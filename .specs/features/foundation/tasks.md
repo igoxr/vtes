@@ -350,12 +350,12 @@ T13
 
 **Done when**:
 
-- [ ] Valid token sets `confirmed_at`, starts session, redirects to `/` with "E-mail confirmado" (AUTH-06)
-- [ ] Expired (25 h, via `travel`), tampered and already-used tokens leave the user unchanged and show "Link inválido ou expirado" with a resend link (AUTH-07)
-- [ ] Resend shows the same neutral message for unknown, confirmed and unconfirmed emails; only unconfirmed sends an email (AUTH-08)
-- [ ] Resend rate limit returns the AUTH-12 message on the 11th attempt
-- [ ] Gate check passes: `bin/rails test`
-- [ ] Test count: ≥ 8 new tests pass
+- [x] Valid token sets `confirmed_at`, starts session, redirects to `/` with "E-mail confirmado" (AUTH-06)
+- [x] Expired (25 h, via `travel`), tampered and already-used tokens leave the user unchanged and show "Link inválido ou expirado" with a resend link (AUTH-07)
+- [x] Resend shows the same neutral message for unknown, confirmed and unconfirmed emails; only unconfirmed sends an email (AUTH-08)
+- [x] Resend rate limit returns the AUTH-12 message on the 11th attempt
+- [x] Gate check passes: `bin/rails test`
+- [x] Test count: ≥ 8 new tests pass
 
 **Tests**: integration
 **Gate**: full

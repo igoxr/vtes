@@ -177,9 +177,9 @@ e um gate de qualidade local que as próximas fases vão usar.
 | AUTH-03 | P1: Cadastro | Tasks | Implemented |
 | AUTH-04 | P1: Cadastro | Tasks | Implemented |
 | AUTH-05 | P1: Cadastro | Tasks | Implemented |
-| AUTH-06 | P1: Cadastro | Tasks | Pending |
-| AUTH-07 | P1: Cadastro | Tasks | Pending |
-| AUTH-08 | P1: Cadastro | Tasks | Pending |
+| AUTH-06 | P1: Cadastro | Tasks | Implemented |
+| AUTH-07 | P1: Cadastro | Tasks | Implemented |
+| AUTH-08 | P1: Cadastro | Tasks | Implemented |
 | AUTH-09 | P1: Entrar e sair | Tasks | Pending |
 | AUTH-10 | P1: Entrar e sair | Tasks | Pending |
 | AUTH-11 | P1: Entrar e sair | Tasks | Pending |

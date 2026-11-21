@@ -13,6 +13,15 @@ pt-BR:
       sign_in: "Já tenho conta"
     create:
       success: "Conta criada. Enviamos um e-mail para você confirmar o endereço."
+  confirmations:
+    new:
+      title: "Reenviar confirmação de e-mail"
+      submit: "Reenviar e-mail de confirmação"
+    create:
+      resent: "Se houver uma conta não confirmada com esse e-mail, enviamos um novo link de confirmação."
+    show:
+      confirmed: "E-mail confirmado"
+      invalid_link: "Link inválido ou expirado"
   user_mailer:
     confirmation:
       subject: "Confirme seu e-mail"

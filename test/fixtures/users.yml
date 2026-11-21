@@ -11,3 +11,9 @@ two:
   username: user_two
   password_digest: <%= password_digest %>
   confirmed_at: <%= Time.current %>
+
+unconfirmed:
+  email_address: unconfirmed@example.com
+  username: user_unconfirmed
+  password_digest: <%= password_digest %>
+  confirmed_at:
