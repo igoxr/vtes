@@ -38,6 +38,7 @@
 
 ## Handoff
 
-- **Fase atual:** F0 `foundation` — spec aprovada; criando tarefas.
-- **Próximo passo:** aprovar `.specs/features/foundation/tasks.md` e executar.
-- **Git:** `main` publicado em `git@github.com:igoxr/vtes.git`; T1 concluída em `d884133`.
+- **Fase atual:** F0 `foundation` — Fase 1 (T1–T5) concluída; `bin/ci` verde (EXIT=0, 0 testes).
+- **Próximo passo:** executar a Fase 2 (T6–T8: base de autenticação, modelo `User`, páginas raiz e conta).
+- **Git:** branch `feature/foundation`; T2 `4c8a2c5`, T3 `fbcbdeb`, T4 `4523c26`, Ruby 4.0.10 (AD-008) `72a7ddc`, T5 `6fc55eb`.
+- **Ambiente:** Ruby 4.0.10 via asdf. TCP em `localhost:5432` trava no sandbox; usar `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root` na sessão.
