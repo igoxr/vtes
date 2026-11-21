@@ -18,6 +18,27 @@ pt-BR:
     create:
       invalid_credentials: "E-mail ou senha inválidos"
       unconfirmed: "Confirme seu e-mail para entrar"
+  passwords:
+    invalid_link: "Link inválido ou expirado"
+    new:
+      title: "Esqueceu a senha?"
+      email_address: "E-mail"
+      submit: "Enviar instruções por e-mail"
+    create:
+      instructions_sent: "Se houver uma conta com esse e-mail, enviamos as instruções para redefinir a senha."
+    edit:
+      title: "Redefinir senha"
+      password: "Nova senha"
+      password_confirmation: "Repita a nova senha"
+      submit: "Salvar"
+    update:
+      success: "Senha redefinida. Entre com a nova senha."
+  passwords_mailer:
+    reset:
+      subject: "Redefina sua senha"
+      body: "Você pode redefinir sua senha em"
+      link: "esta página de redefinição"
+      expiry: "Este link expira em %{duration}."
   registrations:
     new:
       title: "Criar conta"

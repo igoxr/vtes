@@ -410,13 +410,13 @@ T13
 
 **Done when**:
 
-- [ ] Reset request shows the same message for known and unknown emails; email sent only for known (AUTH-16)
-- [ ] Valid token + valid password updates the password, deletes all of the user's sessions, redirects to sign-in (AUTH-17)
-- [ ] Expired (16 min) and tampered tokens leave the password unchanged and show "Link inválido ou expirado" (AUTH-18)
-- [ ] 11th reset request in 3 minutes shows the AUTH-12 message
-- [ ] `PasswordsMailer` test checks recipient, pt-BR subject and reset link
-- [ ] Gate check passes: `bin/rails test`
-- [ ] Test count: ≥ 6 passwords tests pass
+- [x] Reset request shows the same message for known and unknown emails; email sent only for known (AUTH-16)
+- [x] Valid token + valid password updates the password, deletes all of the user's sessions, redirects to sign-in (AUTH-17)
+- [x] Expired (16 min) and tampered tokens leave the password unchanged and show "Link inválido ou expirado" (AUTH-18)
+- [x] 11th reset request in 3 minutes shows the AUTH-12 message
+- [x] `PasswordsMailer` test checks recipient, pt-BR subject and reset link
+- [x] Gate check passes: `bin/rails test`
+- [x] Test count: ≥ 6 passwords tests pass
 
 **Tests**: integration
 **Gate**: full
