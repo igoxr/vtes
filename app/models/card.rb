@@ -14,6 +14,7 @@ class Card < ApplicationRecord
   has_many :sects, -> { where(category: "sect") }, class_name: "CardAttribute"
   has_many :titles, -> { where(category: "title") }, class_name: "CardAttribute"
   has_many :traits, -> { where(category: "trait") }, class_name: "CardAttribute"
+  has_many :printings
 
   validates :name, :card_type, presence: true
 

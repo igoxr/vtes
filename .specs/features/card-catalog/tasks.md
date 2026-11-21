@@ -246,8 +246,8 @@ T29
 
 **Done when**:
 
-- [ ] Tests: duplicate (card, set) printing rejected; several segments of one printing preserved in order (CAT-21); `quantity` accepts `"½"` and `nil`; `precon?` false for `C U R V` and empty, true for `PTo`, `DoF`
-- [ ] Gate check passes: **Build (N3)**, end of Phase 1
+- [x] Tests: duplicate (card, set) printing rejected; several segments of one printing preserved in order (CAT-21); `quantity` accepts `"½"` and `nil`; `precon?` false for `C U R V` and empty, true for `PTo`, `DoF`
+- [x] Gate check passes: **Build (N3)**, end of Phase 1
 
 **Tests**: unit
 **Gate**: build

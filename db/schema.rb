@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_21_120400) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_21_120500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -145,6 +145,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_120400) do
     t.index ["name"], name: "index_disciplines_on_name", unique: true
   end
 
+  create_table "printing_segments", force: :cascade do |t|
+    t.bigint "printing_id", null: false
+    t.integer "position", null: false
+    t.string "code", default: "", null: false
+    t.string "quantity"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["printing_id", "position"], name: "index_printing_segments_on_printing_id_and_position", unique: true
+  end
+
+  create_table "printings", force: :cascade do |t|
+    t.bigint "card_id", null: false
+    t.bigint "card_set_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["card_id", "card_set_id"], name: "index_printings_on_card_id_and_card_set_id", unique: true
+    t.index ["card_set_id"], name: "index_printings_on_card_set_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -176,5 +195,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_120400) do
   add_foreign_key "card_discipline_requirements", "disciplines"
   add_foreign_key "card_disciplines", "cards", on_delete: :cascade
   add_foreign_key "card_disciplines", "disciplines"
+  add_foreign_key "printing_segments", "printings", on_delete: :cascade
+  add_foreign_key "printings", "card_sets"
+  add_foreign_key "printings", "cards", on_delete: :cascade
   add_foreign_key "sessions", "users"
 end
