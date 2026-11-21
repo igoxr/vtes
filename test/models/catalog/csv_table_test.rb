@@ -72,6 +72,20 @@ class Catalog::CsvTableTest < ActiveSupport::TestCase
     assert_equal "1", table.rows.first["Id"]
   end
 
+  test "spaces around quoted fields, as in the real vtessets.csv, are accepted; spaces inside quotes are kept" do
+    bytes = <<~CSV
+      "Id","Abbrev","Release Date","Full Name","Company"
+      "300025","DM","20131005","Danse Macabre","White Wolf Entertainment AB"#{' '}
+      "310071","Promo-20220730","20220730","2022 European GP Promo", "Paradox Interactive AB"
+      "300099","XYZ","20260301","Trailing ","Test"
+    CSV
+    table = parse(bytes, name: "vtessets.csv")
+
+    assert table.success?
+    assert_equal [ "White Wolf Entertainment AB", "Paradox Interactive AB", "Test" ], table.rows.map { |row| row["Company"] }
+    assert_equal "Trailing ", table.rows.last["Full Name"]
+  end
+
   test "a row whose length differs from the header is an error with its line" do
     table = parse("\"Id\",\"Name\",\"Requirement\"\n\"1\",\"Abbot\"\n")
 

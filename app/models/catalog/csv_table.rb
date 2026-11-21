@@ -37,7 +37,10 @@ module Catalog
       text = bytes.dup.force_encoding(Encoding::UTF_8)
       return add_error(:invalid_encoding) unless text.valid_encoding?
 
-      csv = CSV.new(text.delete_prefix(BOM))
+      # The real vtessets.csv has spaces around quoted fields
+      # (`"x", "Paradox Interactive AB"`, `"White Wolf Entertainment AB" `);
+      # strip: " " accepts them and keeps spaces inside quotes.
+      csv = CSV.new(text.delete_prefix(BOM), strip: " ")
       @consumed_lines = 0
       header = read_row(csv) || []
       return self unless check_header(header, required_headers)
