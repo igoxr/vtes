@@ -96,6 +96,15 @@ class Catalog::CardSearchTest < ActiveSupport::TestCase
     end
   end
 
+  test "a page past the last one lists nothing, even beyond the integer range" do
+    [ 2, "99999999999999999999" ].each do |page|
+      result = search(page:)
+
+      assert_empty result.records, page.inspect
+      assert_equal 6, result.total_count
+    end
+  end
+
   test "criteria keep the normalized kind, term and scope; the term is capped at 200 characters" do
     criteria = Catalog::CardSearch.new(kind: "library", q: "  ward  ", scope: "name", extra: "x").criteria
     long = Catalog::CardSearch.new(q: "a" * 250).criteria

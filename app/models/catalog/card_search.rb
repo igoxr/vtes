@@ -48,12 +48,17 @@ module Catalog
     end
 
     # Loads the records and the count, so nothing lazy escapes a timed block.
+    # A page past the last one skips the records query, so a huge page
+    # number never reaches the database as an offset.
     def load_page(page)
-      ResultPage.new(
-        records: relation.order(Arel.sql("lower(cards.name_search), cards.id"))
-                         .limit(PER_PAGE).offset((page - 1) * PER_PAGE).to_a,
-        page:, per_page: PER_PAGE, total_count: relation.count
-      )
+      total_count = relation.count
+      offset = (page - 1) * PER_PAGE
+      records = if offset < total_count
+        relation.order(Arel.sql("lower(cards.name_search), cards.id")).limit(PER_PAGE).offset(offset).to_a
+      else
+        []
+      end
+      ResultPage.new(records:, page:, per_page: PER_PAGE, total_count:)
     end
 
     def empty_page(page) = ResultPage.new(records: [], page:, per_page: PER_PAGE, total_count: 0)
