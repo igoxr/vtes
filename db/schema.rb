@@ -10,10 +10,45 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_21_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_21_120200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
+
+  create_table "artists", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_artists_on_name", unique: true
+  end
+
+  create_table "card_artists", force: :cascade do |t|
+    t.bigint "card_id", null: false
+    t.bigint "artist_id", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["artist_id"], name: "index_card_artists_on_artist_id"
+    t.index ["card_id", "artist_id"], name: "index_card_artists_on_card_id_and_artist_id", unique: true
+  end
+
+  create_table "card_card_types", force: :cascade do |t|
+    t.bigint "card_id", null: false
+    t.bigint "card_type_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["card_id", "card_type_id"], name: "index_card_card_types_on_card_id_and_card_type_id", unique: true
+    t.index ["card_type_id"], name: "index_card_card_types_on_card_type_id"
+  end
+
+  create_table "card_clans", force: :cascade do |t|
+    t.bigint "card_id", null: false
+    t.bigint "clan_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["card_id", "clan_id"], name: "index_card_clans_on_card_id_and_clan_id", unique: true
+    t.index ["clan_id"], name: "index_card_clans_on_clan_id"
+  end
 
   create_table "card_sets", force: :cascade do |t|
     t.integer "vekn_id"
@@ -26,6 +61,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_120100) do
     t.datetime "updated_at", null: false
     t.index ["abbrev"], name: "index_card_sets_on_abbrev", unique: true
     t.index ["vekn_id"], name: "index_card_sets_on_vekn_id", unique: true, where: "(vekn_id IS NOT NULL)"
+  end
+
+  create_table "card_types", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_card_types_on_name", unique: true
   end
 
   create_table "cards", id: :bigint, default: nil, force: :cascade do |t|
@@ -55,6 +97,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_120100) do
     t.check_constraint "kind::text = ANY (ARRAY['crypt'::character varying, 'library'::character varying]::text[])", name: "cards_kind"
   end
 
+  create_table "clans", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_clans_on_name", unique: true
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -75,5 +124,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_120100) do
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
+  add_foreign_key "card_artists", "artists"
+  add_foreign_key "card_artists", "cards", on_delete: :cascade
+  add_foreign_key "card_card_types", "card_types"
+  add_foreign_key "card_card_types", "cards", on_delete: :cascade
+  add_foreign_key "card_clans", "cards", on_delete: :cascade
+  add_foreign_key "card_clans", "clans"
   add_foreign_key "sessions", "users"
 end

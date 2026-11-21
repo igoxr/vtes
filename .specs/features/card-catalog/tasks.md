@@ -168,8 +168,8 @@ T29
 
 **Done when**:
 
-- [ ] Tests: unique names; duplicate pair (card, clan) rejected; `card.artists` ordered by `position`; deleting a card removes its joins (cascade) and keeps clan/type/artist
-- [ ] Gate check passes (Quick N2)
+- [x] Tests: unique names; duplicate pair (card, clan) rejected; `card.artists` ordered by `position`; deleting a card removes its joins (cascade) and keeps clan/type/artist
+- [x] Gate check passes (Quick N2)
 
 **Tests**: unit
 **Gate**: quick
