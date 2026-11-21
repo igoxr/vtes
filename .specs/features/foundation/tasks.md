@@ -202,8 +202,8 @@ T13
 
 **Done when**:
 
-- [ ] `config.action_mailer.delivery_method = :letter_opener` in development only
-- [ ] Gate check passes: `bin/ci` (closes Phase 1)
+- [x] `config.action_mailer.delivery_method = :letter_opener` in development only
+- [x] Gate check passes: `bin/ci` (closes Phase 1)
 
 **Tests**: none
 **Gate**: build
