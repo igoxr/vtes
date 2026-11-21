@@ -440,10 +440,10 @@ T13
 
 **Done when**:
 
-- [ ] `bin/ci` exits 0 (QA-01)
-- [ ] A temporary rubocop offense makes `bin/ci` exit non-zero, then is reverted (QA-02)
-- [ ] README lists Ruby/Rails versions, `PGHOST`/`PGUSER`/`PGPASSWORD` and `bin/setup`, `bin/dev`, `bin/ci`
-- [ ] Gate check passes: `bin/ci`
+- [x] `bin/ci` exits 0 (QA-01)
+- [x] A temporary rubocop offense makes `bin/ci` exit non-zero, then is reverted (QA-02)
+- [x] README lists Ruby/Rails versions, `PGHOST`/`PGUSER`/`PGPASSWORD` and `bin/setup`, `bin/dev`, `bin/ci`
+- [x] Gate check passes: `bin/ci`
 
 **Tests**: none
 **Gate**: build
