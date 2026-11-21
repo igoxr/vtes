@@ -379,14 +379,14 @@ T13
 
 **Done when**:
 
-- [ ] Confirmed user with correct credentials gets a session and lands on `/` (AUTH-09)
-- [ ] Unknown email and wrong password both show "E-mail ou senha inválidos", no session (AUTH-10)
-- [ ] Unconfirmed user with correct credentials gets no session and sees "Confirme seu e-mail para entrar" with resend link (AUTH-11)
-- [ ] 11th attempt in 3 minutes shows the AUTH-12 message
-- [ ] Sign-out destroys the current session and redirects to `new_session_path` (AUTH-13)
-- [ ] Logged-in user visiting `/session/new` is redirected to `/` (AUTH-19)
-- [ ] Gate check passes: `bin/rails test`
-- [ ] Test count: ≥ 7 sessions tests pass
+- [x] Confirmed user with correct credentials gets a session and lands on `/` (AUTH-09)
+- [x] Unknown email and wrong password both show "E-mail ou senha inválidos", no session (AUTH-10)
+- [x] Unconfirmed user with correct credentials gets no session and sees "Confirme seu e-mail para entrar" with resend link (AUTH-11)
+- [x] 11th attempt in 3 minutes shows the AUTH-12 message
+- [x] Sign-out destroys the current session and redirects to `new_session_path` (AUTH-13)
+- [x] Logged-in user visiting `/session/new` is redirected to `/` (AUTH-19)
+- [x] Gate check passes: `bin/rails test`
+- [x] Test count: ≥ 7 sessions tests pass
 
 **Tests**: integration
 **Gate**: full

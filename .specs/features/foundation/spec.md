@@ -180,17 +180,17 @@ e um gate de qualidade local que as próximas fases vão usar.
 | AUTH-06 | P1: Cadastro | Tasks | Implemented |
 | AUTH-07 | P1: Cadastro | Tasks | Implemented |
 | AUTH-08 | P1: Cadastro | Tasks | Implemented |
-| AUTH-09 | P1: Entrar e sair | Tasks | Pending |
-| AUTH-10 | P1: Entrar e sair | Tasks | Pending |
-| AUTH-11 | P1: Entrar e sair | Tasks | Pending |
+| AUTH-09 | P1: Entrar e sair | Tasks | Implemented |
+| AUTH-10 | P1: Entrar e sair | Tasks | Implemented |
+| AUTH-11 | P1: Entrar e sair | Tasks | Implemented |
 | AUTH-12 | P1: Entrar e sair | Tasks | Pending |
-| AUTH-13 | P1: Entrar e sair | Tasks | Pending |
+| AUTH-13 | P1: Entrar e sair | Tasks | Implemented |
 | AUTH-14 | P1: Entrar e sair | Tasks | Implemented |
 | AUTH-15 | P1: Entrar e sair | Tasks | Implemented |
 | AUTH-16 | P1: Redefinir senha | Tasks | Pending |
 | AUTH-17 | P1: Redefinir senha | Tasks | Pending |
 | AUTH-18 | P1: Redefinir senha | Tasks | Pending |
-| AUTH-19 | P1: Entrar e sair | Tasks | Pending |
+| AUTH-19 | P1: Entrar e sair | Tasks | Implemented |
 | QA-01 | P2: Gate de qualidade | Tasks | Pending |
 | QA-02 | P2: Gate de qualidade | Tasks | Pending |
 | QA-03 | P2: Gate de qualidade | Tasks | Implemented |

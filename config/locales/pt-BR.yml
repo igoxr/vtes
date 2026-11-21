@@ -6,6 +6,18 @@ pt-BR:
       welcome: "Bem-vindo ao VTES."
   authentication:
     rate_limited: "Muitas tentativas. Tente novamente mais tarde."
+  sessions:
+    new:
+      title: "Entrar"
+      email_address: "E-mail"
+      password: "Senha"
+      submit: "Entrar"
+      forgot_password: "Esqueci minha senha"
+      resend_confirmation: "Reenviar e-mail de confirmação"
+      sign_up: "Criar conta"
+    create:
+      invalid_credentials: "E-mail ou senha inválidos"
+      unconfirmed: "Confirme seu e-mail para entrar"
   registrations:
     new:
       title: "Criar conta"
