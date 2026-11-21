@@ -220,8 +220,8 @@ T29
 
 **Done when**:
 
-- [ ] Tests: invalid `category` rejected; duplicate triple rejected; the scopes return only their category
-- [ ] Gate check passes (Quick N2)
+- [x] Tests: invalid `category` rejected; duplicate triple rejected; the scopes return only their category
+- [x] Gate check passes (Quick N2)
 
 **Tests**: unit
 **Gate**: quick

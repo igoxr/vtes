@@ -10,6 +10,10 @@ class Card < ApplicationRecord
   has_many :card_disciplines
   has_many :disciplines, through: :card_disciplines
   has_many :card_discipline_requirements
+  has_many :card_attributes
+  has_many :sects, -> { where(category: "sect") }, class_name: "CardAttribute"
+  has_many :titles, -> { where(category: "title") }, class_name: "CardAttribute"
+  has_many :traits, -> { where(category: "trait") }, class_name: "CardAttribute"
 
   validates :name, :card_type, presence: true
 

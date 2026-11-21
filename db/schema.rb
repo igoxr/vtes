@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_21_120300) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_21_120400) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -30,6 +30,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_120300) do
     t.datetime "updated_at", null: false
     t.index ["artist_id"], name: "index_card_artists_on_artist_id"
     t.index ["card_id", "artist_id"], name: "index_card_artists_on_card_id_and_artist_id", unique: true
+  end
+
+  create_table "card_attributes", force: :cascade do |t|
+    t.bigint "card_id", null: false
+    t.string "category", null: false
+    t.string "value", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["card_id", "category", "value"], name: "index_card_attributes_on_card_id_and_category_and_value", unique: true
+    t.index ["category", "value"], name: "index_card_attributes_on_category_and_value"
+    t.check_constraint "category::text = ANY (ARRAY['sect'::character varying, 'title'::character varying, 'trait'::character varying]::text[])", name: "card_attributes_category"
   end
 
   create_table "card_card_types", force: :cascade do |t|
@@ -156,6 +167,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_120300) do
 
   add_foreign_key "card_artists", "artists"
   add_foreign_key "card_artists", "cards", on_delete: :cascade
+  add_foreign_key "card_attributes", "cards", on_delete: :cascade
   add_foreign_key "card_card_types", "card_types"
   add_foreign_key "card_card_types", "cards", on_delete: :cascade
   add_foreign_key "card_clans", "cards", on_delete: :cascade
