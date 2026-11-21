@@ -381,9 +381,9 @@ T29
 
 **Done when**:
 
-- [ ] Tests (CAT-29, CAT-31): `type: "Imbued"` → sect `imbued` and no header sect; `"Laibon: …"` → `laibon`; `"laibon"` (lowercase header) → `laibon`; library `Requirement` `imbued` → sect `imbued`, `non-camarilla` → trait only
-- [ ] Tests: `"Sabbat cardinal: …"` → sect `sabbat`; `"Advanced, Camarilla: …"` → `camarilla`; `"Independent. 2 votes (titled): …"` → `independent`; `"During your …"` → no sect; `"Sabbat. Black Hand: …"` does **not** produce a `black hand` trait (CAT-26); `"justicar,inner circle"` → two titles; `"non-anarch,titled"` → trait `non-anarch` + title `titled`; `"anarch"` → sect; `"Independent"` (capital I, as in `vteslibmeta`) → sect `independent`
-- [ ] Gate check passes (Quick N2)
+- [x] Tests (CAT-29, CAT-31): `type: "Imbued"` → sect `imbued` and no header sect; `"Laibon: …"` → `laibon`; `"laibon"` (lowercase header) → `laibon`; library `Requirement` `imbued` → sect `imbued`, `non-camarilla` → trait only
+- [x] Tests: `"Sabbat cardinal: …"` → sect `sabbat`; `"Advanced, Camarilla: …"` → `camarilla`; `"Independent. 2 votes (titled): …"` → `independent`; `"During your …"` → no sect; `"Sabbat. Black Hand: …"` does **not** produce a `black hand` trait (CAT-26); `"justicar,inner circle"` → two titles; `"non-anarch,titled"` → trait `non-anarch` + title `titled`; `"anarch"` → sect; `"Independent"` (capital I, as in `vteslibmeta`) → sect `independent`
+- [x] Gate check passes (Quick N2)
 
 **Tests**: unit
 **Gate**: quick
