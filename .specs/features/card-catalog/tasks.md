@@ -881,8 +881,10 @@ T29
 
 **Done when**:
 
-- [ ] Tests: the layout shows the catalog link (pt-BR text); a missing key in a test view raises (checked once by temporarily removing a key, then reverted); the whole suite passes with the flag on (existing F0 screens included)
-- [ ] Gate check passes: **Build (N3)**, end of Phase 4 (test env config → N3)
+- [x] Tests: the layout shows the catalog link (pt-BR text); a missing key in a test view raises (checked once by temporarily removing a key, then reverted); the whole suite passes with the flag on (existing F0 screens included)
+  - Evidence: test/controllers/cards_controller_test.rb:500 (layout catalog link in pt-BR), :510 (missing key raises MissingTranslationData); one-off check: removing cards.index.title made the controller tests fail with 'Translation missing: pt-BR.cards.index.title', then pt-BR.yml was restored byte for byte
+- [x] Gate check passes: **Build (N3)**, end of Phase 4 (test env config → N3)
+  - Gate: T28 | base bb172d6 | required N3 | executed N3 (`bin/ci`: Setup, rubocop, bundler-audit, importmap audit, brakeman, `bin/rails test`, seeds; PARALLEL_WORKERS=2): 298 runs, 1801 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; `db/schema.rb` unchanged; whole suite passes with raise_on_missing_translations on, F0 screens included
 
 **Tests**: integration
 **Gate**: build

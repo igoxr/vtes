@@ -496,4 +496,18 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_select "h1", text: "Carta não encontrada"
   end
+
+  test "the layout links to the catalog on public pages, in pt-BR (CAT-19)" do
+    get root_path
+
+    assert_select "body > nav a[href=?]", cards_path, text: "Catálogo de cartas"
+
+    get new_session_path
+
+    assert_select "body > nav a[href=?]", cards_path, text: "Catálogo de cartas"
+  end
+
+  test "a key missing from pt-BR.yml raises in test instead of rendering a placeholder (CAT-19)" do
+    assert_raises(I18n::MissingTranslationData) { ActionController::Base.helpers.t("cards.index.no_such_key") }
+  end
 end

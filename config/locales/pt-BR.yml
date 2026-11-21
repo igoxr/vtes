@@ -4,6 +4,9 @@ pt-BR:
   home:
     show:
       welcome: "Bem-vindo ao VTES."
+  layouts:
+    application:
+      catalog: "Catálogo de cartas"
   authentication:
     rate_limited: "Muitas tentativas. Tente novamente mais tarde."
   sessions:
