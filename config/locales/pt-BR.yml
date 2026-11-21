@@ -1,3 +1,13 @@
 pt-BR:
   app:
     name: "VTES"
+  activerecord:
+    attributes:
+      user:
+        email_address: "E-mail"
+        username: "Username"
+        password: "Senha"
+        password_confirmation: "Confirmação de senha"
+    errors:
+      messages:
+        password_too_long: "é muito longa (máximo: 72 bytes)"

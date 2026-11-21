@@ -173,10 +173,10 @@ e um gate de qualidade local que as próximas fases vão usar.
 | DB-03 | P1: Banco PostgreSQL | Tasks | Implemented |
 | DB-04 | P1: Banco PostgreSQL | Tasks | Implemented |
 | AUTH-01 | P1: Cadastro | Tasks | Pending |
-| AUTH-02 | P1: Cadastro | Tasks | Pending |
-| AUTH-03 | P1: Cadastro | Tasks | Pending |
-| AUTH-04 | P1: Cadastro | Tasks | Pending |
-| AUTH-05 | P1: Cadastro | Tasks | Pending |
+| AUTH-02 | P1: Cadastro | Tasks | Partial (T7 model; T9 pending) |
+| AUTH-03 | P1: Cadastro | Tasks | Partial (T7 model; T9 pending) |
+| AUTH-04 | P1: Cadastro | Tasks | Partial (T7 model; T9 pending) |
+| AUTH-05 | P1: Cadastro | Tasks | Implemented |
 | AUTH-06 | P1: Cadastro | Tasks | Pending |
 | AUTH-07 | P1: Cadastro | Tasks | Pending |
 | AUTH-08 | P1: Cadastro | Tasks | Pending |

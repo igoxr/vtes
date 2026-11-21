@@ -2,8 +2,12 @@
 
 one:
   email_address: one@example.com
+  username: user_one
   password_digest: <%= password_digest %>
+  confirmed_at: <%= Time.current %>
 
 two:
   email_address: two@example.com
+  username: user_two
   password_digest: <%= password_digest %>
+  confirmed_at: <%= Time.current %>

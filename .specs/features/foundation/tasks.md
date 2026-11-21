@@ -258,13 +258,16 @@ T13
 
 **Done when**:
 
-- [ ] Email: required, valid format, stripped and downcased, unique case-insensitively ("E-mail já está em uso") (AUTH-03)
-- [ ] Username: required, 5–30 chars, `[a-z0-9_-]`, downcased, unique ("Username já está em uso") (AUTH-04)
-- [ ] Password: 8 chars minimum, over 72 bytes rejected (AUTH-02, edge case)
-- [ ] Duplicate insert bypassing validations raises `ActiveRecord::RecordNotUnique` (AUTH-05)
-- [ ] Confirmation token resolves within 24 h, fails after 24 h and after `confirmed_at` is set
-- [ ] Gate check passes: `bin/rails test test/models`
-- [ ] Test count: ≥ 14 model tests pass
+- [x] Email: required, valid format, stripped and downcased, unique case-insensitively ("E-mail já está em uso") (AUTH-03) — `app/models/user.rb:5,8-10`; `test/models/user_test.rb:17,27,33,39`
+- [x] Username: required, 5–30 chars, `[a-z0-9_-]`, downcased, unique ("Username já está em uso") (AUTH-04) — `app/models/user.rb:6,11-14`; `test/models/user_test.rb:45,49-52,56-59,63-64,70`
+- [x] Password: 8 chars minimum, over 72 bytes rejected (AUTH-02, edge case) — `app/models/user.rb:15`, `config/locales/pt-BR.yml` (`password_too_long`); `test/models/user_test.rb:74-75,79,82-83` (74-byte/37-char multibyte password)
+- [x] Duplicate insert bypassing validations raises `ActiveRecord::RecordNotUnique` (AUTH-05) — `db/schema.rb:32-33` (`lower(email_address)`, `username`); `test/models/user_test.rb:87,93` (raw SQL, unnormalized email)
+- [x] Confirmation token resolves within 24 h, fails after 24 h and after `confirmed_at` is set — `app/models/user.rb:17-19`; `test/models/user_test.rb:104,113,122`
+- [x] Gate check passes: `bin/rails test test/models` — ran full `bin/rails test` (auth + migration boundary): 28 runs, 85 assertions, 0 failures, 0 errors, 0 skips
+- [x] Test count: ≥ 14 model tests pass — 17 model tests
+
+> Test-data adjustment: `test/controllers/passwords_controller_test.rb:44` (generated) used password `"new"` (3 chars), now invalid under AUTH-02's 8-char minimum. Input changed to `"new_password"`; assertions untouched.
+> AUTH-02/03/04 covered at model level only; 422 response and sign-up form arrive in T9.
 
 **Tests**: unit
 **Gate**: quick
