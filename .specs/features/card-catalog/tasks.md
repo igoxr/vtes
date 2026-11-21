@@ -713,8 +713,10 @@ T29
 
 **Done when**:
 
-- [ ] Tests: `GET /cards` without a session → 200 (CAT-15); default tab is crypt with only crypt cards; `kind=library` shows only library cards (CAT-08); tab texts from `pt-BR.yml`
-- [ ] Gate check passes (Full N2, boundary routes + `test/controllers`)
+- [x] Tests: `GET /cards` without a session → 200 (CAT-15); default tab is crypt with only crypt cards; `kind=library` shows only library cards (CAT-08); tab texts from `pt-BR.yml`
+  - Evidence: test/controllers/cards_controller_test.rb:13 (200 without session, CAT-15), :19 (crypt default), :25 (library only, CAT-08), :38 (pt-BR title and tabs), :48 (NUL byte in q returns 200)
+- [x] Gate check passes (Full N2, boundary routes + `test/controllers`)
+  - Gate: T22 | base e51a5e2 | required N2 | executed N2 (`bin/rails test`, 1 worker pair): 265 runs, 1523 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; rubocop and brakeman clean
 
 **Tests**: integration
 **Gate**: full

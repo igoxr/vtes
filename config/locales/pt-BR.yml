@@ -95,6 +95,12 @@ pt-BR:
         import_in_progress: "importação em andamento; tente novamente mais tarde"
         unmapped_set: "expansão %{value} sem opção canônica de filtro; visível apenas em ANY"
         unlisted_v5_segment: "segmento %{value} do V5 fora da lista; associado a 5TH20"
+  cards:
+    index:
+      title: "Catálogo de cartas"
+      tabs:
+        crypt: "Cripta"
+        library: "Biblioteca"
   activerecord:
     attributes:
       user:

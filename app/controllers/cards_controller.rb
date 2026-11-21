@@ -1,0 +1,15 @@
+class CardsController < ApplicationController
+  allow_unauthenticated_access
+
+  def index
+    @search = Catalog::CardSearch.new(search_params)
+    @page = @search.results(page: request.query_parameters["page"])
+  end
+
+  private
+    # A NUL byte cannot reach PostgreSQL (the driver raises ArgumentError), so
+    # it is dropped from every submitted string, arrays included.
+    def search_params
+      request.query_parameters.deep_transform_values { |value| value.is_a?(String) ? value.delete("\0") : value }
+    end
+end

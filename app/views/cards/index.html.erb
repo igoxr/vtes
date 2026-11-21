@@ -1,0 +1,18 @@
+<% content_for :title, t(".title") %>
+<h1><%= t(".title") %></h1>
+
+<nav>
+  <% Catalog::CardSearch::KINDS.each do |kind| %>
+    <% if kind == @search.kind %>
+      <strong><%= t(".tabs.#{kind}") %></strong>
+    <% else %>
+      <%= link_to t(".tabs.#{kind}"), cards_path(kind: kind) %>
+    <% end %>
+  <% end %>
+</nav>
+
+<ul>
+  <% @page.records.each do |card| %>
+    <li><%= link_to card.name, card_path(card) %> (<%= card.card_type %>)</li>
+  <% end %>
+</ul>
