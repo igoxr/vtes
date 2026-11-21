@@ -151,8 +151,8 @@ T13
 
 **Done when**:
 
-- [ ] `.github/` no longer exists (QA-03)
-- [ ] Gate check passes: `bin/rails test`
+- [x] `.github/` no longer exists (QA-03)
+- [x] Gate check passes: `bin/rails test`
 
 **Tests**: none
 **Gate**: quick

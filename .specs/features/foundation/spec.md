@@ -193,7 +193,7 @@ e um gate de qualidade local que as próximas fases vão usar.
 | AUTH-19 | P1: Entrar e sair | Tasks | Pending |
 | QA-01 | P2: Gate de qualidade | Tasks | Pending |
 | QA-02 | P2: Gate de qualidade | Tasks | Pending |
-| QA-03 | P2: Gate de qualidade | Tasks | Pending |
+| QA-03 | P2: Gate de qualidade | Tasks | Implemented |
 | QA-04 | P2: Gate de qualidade | Tasks | Pending |
 
 **Coverage:** 27 total, 0 mapped to tasks, 27 unmapped ⚠️ (tarefas criadas após aprovação da spec)
