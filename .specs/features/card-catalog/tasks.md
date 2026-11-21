@@ -909,9 +909,15 @@ T29
 
 **Done when**:
 
-- [ ] README describes the command, the four required files, the pt-BR messages, `unaccent` and the no-change-on-failure guarantee
+- [x] README describes the command, the four required files, the pt-BR messages, `unaccent` and the no-change-on-failure guarantee
+  - Evidence: README.md:30 (section), :35 (command), :40-43 (the four entries, size caps), :47-53 (pt-BR messages and exit codes, quoted from config/locales/pt-BR.yml `catalog.import`), :57 (no change on failure), :58 (idempotent reimport), :60-72 (`unaccent`: trusted extension on PG ≥ 13, DB owner or superuser `CREATE EXTENSION`, deploy steps; design R3)
 - [ ] With authorization: importing the real ZIP into development → 1822 crypt and 2390 library cards (or the counts of the ZIP in force, recorded); a second import keeps the counts (CAT-04)
-- [ ] Gate check passes: **Build (N3)**, before merge
+  - **Pending the user's explicit authorization**: the real ZIP was NOT imported into any persistent database (`vtes_development` has no catalog tables). Command to run once authorized: `bin/rails catalog:import FILE=/caminho/vtescsv_utf8.zip`, twice, recording the counts.
+  - Read-only check of the real ZIP (sha256 `940cd736ad8fe9d6490e1e9f4a735929d62ecba63f9757c4fe0869919270a520`, Archive + CsvTable + DatasetBuilder, no DB writes): 0 errors, 0 warnings; crypt=1822, library=2390, sets=132 (12 derived), printings=9721, artists=364, disciplines=39
+  - Fixture-based coverage of the same paths: test/models/catalog/importer_test.rb:60 (second import keeps counts and IDs, CAT-04), :94 (invalid ZIP leaves the catalog identical, CAT-05), :109 (exception rolls back), :124 (concurrent import fails, nothing changes); test/integration/catalog_import_task_test.rb:26, :38, :50 (rake task messages and exit codes)
+- [x] Gate check passes: **Build (N3)**, before merge
+  - Gate: T29 | base c051531 | required N3 | executed N3 (`bin/ci` under `flock /tmp/vtes-test-db.lock`, RAILS_ENV=test, PARALLEL_WORKERS=2: Setup, rubocop, bundler-audit, importmap audit, brakeman, `bin/rails test`, seeds): 298 runs, 1801 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; `db/schema.rb` unchanged (md5 d6e01e53… before and after)
+  - Risk (not resolved here): `Gemfile.lock` has an empty CHECKSUMS entry for `csv (3.3.5)`; `BUNDLE_FROZEN=true bundle check` exits 16, so the Docker build (`BUNDLE_DEPLOYMENT=1`, Dockerfile:25, :42) fails until the checksum is filled in
 
 **Tests**: integration
 **Gate**: build
