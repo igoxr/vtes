@@ -1,0 +1,124 @@
+module Catalog
+  # Reads, validates and applies a VEKN ZIP. Nothing is written unless the
+  # whole file is valid; the write is one transaction that upserts by natural
+  # key (stable IDs, CAT-04) and prunes what left the source (CAT-05).
+  class Importer
+    LOCK_KEY = 7_420_011_001
+
+    def initialize(path)
+      @path = path
+    end
+
+    def call
+      contents = Archive.read(@path)
+      return ImportResult.failure(contents.errors, contents.warnings) unless contents.success?
+
+      tables = contents.entries.to_h { |name, bytes| [ name, CsvTable.parse(name, bytes) ] }
+      warnings = contents.warnings + tables.values.flat_map(&:warnings)
+      errors = tables.values.flat_map(&:errors)
+      return ImportResult.failure(errors, warnings) if errors.any?
+
+      dataset = DatasetBuilder.new(tables).build
+      warnings += dataset.warnings
+      return ImportResult.failure(dataset.errors, warnings) unless dataset.success?
+
+      apply(dataset, warnings)
+    end
+
+    private
+
+    def apply(dataset, warnings)
+      Card.transaction(requires_new: true) do
+        unless Card.connection.select_value("SELECT pg_try_advisory_xact_lock(#{LOCK_KEY})")
+          next ImportResult.failure([ ImportError.new(key: :import_in_progress) ], warnings)
+        end
+
+        set_ids = upsert_lookups(dataset)
+        upsert_cards(dataset)
+        replace_card_joins(dataset)
+        printing_count = replace_printings(dataset, set_ids)
+        prune_lookups(dataset)
+        recompute_search_columns
+
+        ImportResult.new(success: true, warnings:, errors: [], counts: {
+          crypt: Card.crypt.count, library: Card.library.count, sets: CardSet.count, printings: printing_count
+        })
+      end
+    end
+
+    def upsert_lookups(dataset)
+      upsert(CardSet, dataset.sets, unique_by: :abbrev)
+      upsert(Discipline, dataset.disciplines.map { |abbrev, name| { abbrev:, name: } }, unique_by: :abbrev)
+      upsert(Clan, dataset.clans.map { { name: _1 } }, unique_by: :name)
+      upsert(CardType, dataset.card_types.map { { name: _1 } }, unique_by: :name)
+      upsert(Artist, dataset.artists.map { { name: _1 } }, unique_by: :name)
+      CardSet.pluck(:abbrev, :id).to_h
+    end
+
+    def upsert_cards(dataset)
+      upsert(Card, dataset.cards, unique_by: :id)
+      Card.where.not(id: dataset.cards.map { _1[:id] }).delete_all
+    end
+
+    # Join rows carry no identity of their own: replace them wholesale.
+    def replace_card_joins(dataset)
+      [ CardClan, CardCardType, CardArtist, CardDiscipline, CardDisciplineRequirement, CardAttribute ].each(&:delete_all)
+
+      clans = Clan.pluck(:name, :id).to_h
+      types = CardType.pluck(:name, :id).to_h
+      artists = Artist.pluck(:name, :id).to_h
+      disciplines = Discipline.pluck(:abbrev, :id).to_h
+
+      insert(CardClan, dataset.card_clans.map { |card_id, name| { card_id:, clan_id: clans.fetch(name) } })
+      insert(CardCardType, dataset.card_card_types.map { |card_id, name| { card_id:, card_type_id: types.fetch(name) } })
+      insert(CardArtist, dataset.card_artists.map { |card_id, name, position| { card_id:, artist_id: artists.fetch(name), position: } })
+      insert(CardDiscipline, dataset.card_disciplines.map do |card_id, abbrev, level|
+        { card_id:, discipline_id: disciplines.fetch(abbrev), level: }
+      end)
+      insert(CardDisciplineRequirement, dataset.card_discipline_requirements.map do |card_id, abbrev, group|
+        { card_id:, discipline_id: disciplines.fetch(abbrev), group: }
+      end)
+      insert(CardAttribute, dataset.card_attributes.map { |card_id, category, value| { card_id:, category:, value: } })
+    end
+
+    # Printings are upserted by (card, set) so their IDs survive a reimport
+    # (AD-005, F2); their segments are replaced.
+    def replace_printings(dataset, set_ids)
+      rows = dataset.printings.map { |printing| { card_id: printing[:card_id], card_set_id: set_ids.fetch(printing[:abbrev]) } }
+      upsert(Printing, rows, unique_by: %i[card_id card_set_id])
+      wanted = rows.to_set { |row| [ row[:card_id], row[:card_set_id] ] }
+      ids = Printing.pluck(:card_id, :card_set_id, :id).to_h { |card_id, set_id, id| [ [ card_id, set_id ], id ] }
+                    .select { |key, _| wanted.include?(key) }
+      Printing.where.not(id: ids.values).delete_all
+      PrintingSegment.delete_all
+
+      insert(PrintingSegment, dataset.printings.zip(rows).flat_map do |printing, row|
+        printing_id = ids.fetch([ row[:card_id], row[:card_set_id] ])
+        printing[:segments].map.with_index(1) { |(code, quantity), position| { printing_id:, position:, code:, quantity: } }
+      end)
+      ids.size
+    end
+
+    def prune_lookups(dataset)
+      CardSet.where.not(abbrev: dataset.sets.map { _1[:abbrev] }).delete_all
+      Discipline.where.not(abbrev: dataset.disciplines.map(&:first)).delete_all
+      Clan.where.not(name: dataset.clans).delete_all
+      CardType.where.not(name: dataset.card_types).delete_all
+      Artist.where.not(name: dataset.artists).delete_all
+    end
+
+    def recompute_search_columns
+      Card.update_all("name_search = unaccent(name), text_search = unaccent(text)")
+    end
+
+    def upsert(model, rows, **options)
+      return [] if rows.empty?
+
+      model.upsert_all(rows, **options)
+    end
+
+    def insert(model, rows)
+      model.insert_all!(rows) if rows.any?
+    end
+  end
+end

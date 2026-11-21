@@ -25,6 +25,11 @@ module CatalogImportHelper
     (@catalog_zip_files ||= []) << file
     file.path
   end
+
+  # Imports the fixture ZIP (with optional entry overrides) and returns the result.
+  def import_catalog_fixture(overrides = {})
+    Catalog::Importer.new(build_catalog_zip(overrides)).call
+  end
 end
 
 ActiveSupport.on_load(:active_support_test_case) do

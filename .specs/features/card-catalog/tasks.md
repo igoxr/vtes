@@ -464,8 +464,8 @@ T29
 
 **Done when**:
 
-- [ ] Tests: valid import publishes the counts from the fixtures; a second import of the same ZIP keeps the counts and the IDs of `cards` and `printings` (CAT-04); an import with one card removed and one changed reflects both and keeps the other printings' IDs; invalid ZIP (missing entry, bad header, CAT-06 error) leaves the previously imported catalog identical (CAT-05); an exception injected after the upserts rolls back everything; the lock held by another connection → failure with no change; `name_search` of an accented name is unaccented
-- [ ] Gate check passes (Full N2: `test/models/catalog` + `test/models`)
+- [x] Tests: valid import publishes the counts from the fixtures; a second import of the same ZIP keeps the counts and the IDs of `cards` and `printings` (CAT-04); an import with one card removed and one changed reflects both and keeps the other printings' IDs; invalid ZIP (missing entry, bad header, CAT-06 error) leaves the previously imported catalog identical (CAT-05); an exception injected after the upserts rolls back everything; the lock held by another connection → failure with no change; `name_search` of an accented name is unaccented
+- [x] Gate check passes (Full N2: `test/models/catalog` + `test/models`)
 
 **Tests**: integration
 **Gate**: full

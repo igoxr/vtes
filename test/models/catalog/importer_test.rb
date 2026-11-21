@@ -1,0 +1,141 @@
+require "test_helper"
+
+class Catalog::ImporterTest < ActiveSupport::TestCase
+  CATALOG_TABLES = %w[
+    card_sets cards clans card_types artists disciplines card_clans card_card_types card_artists
+    card_disciplines card_discipline_requirements card_attributes printings printing_segments
+  ].freeze
+
+  # Every row of every catalog table, timestamps included.
+  def catalog_snapshot
+    CATALOG_TABLES.index_with { |table| ActiveRecord::Base.connection.select_rows("SELECT * FROM #{table} ORDER BY id") }
+  end
+
+  def printing_ids
+    Printing.joins(:card_set).pluck(:card_id, "card_sets.abbrev", :id).to_h { |card_id, abbrev, id| [ [ card_id, abbrev ], id ] }
+  end
+
+  test "valid import publishes the fixture counts" do
+    result = import_catalog_fixture
+
+    assert result.success?, result.errors.inspect
+    assert_equal({ crypt: 6, library: 6, sets: 22, printings: 29 }, result.counts)
+    assert_equal 6, Card.crypt.count
+    assert_equal 6, Card.library.count
+    assert_equal 22, CardSet.count
+    assert_equal 29, Printing.count
+    assert_equal [ :unlisted_v5_segment, :unmapped_set ], result.warnings.map(&:key).sort
+  end
+
+  test "imported relations match the source (CAT-01, CAT-02, CAT-03)" do
+    import_catalog_fixture
+
+    celeste = Card.find(200002)
+    assert_equal "Céleste Ancien", celeste.name
+    assert_equal [ "Toreador" ], celeste.clans.map(&:name)
+    assert_equal [ [ "ani", "inferior" ], [ "aus", "superior" ], [ "cel", "inferior" ], [ "pre", "superior" ] ],
+                 celeste.card_disciplines.joins(:discipline).order("disciplines.abbrev").pluck("disciplines.abbrev", :level)
+    assert_equal [ "Ken Meyer, Jr.", "Other Artist" ], celeste.card_artists.includes(:artist).map { _1.artist.name }
+    assert_equal [ [ "sect", "camarilla" ], [ "title", "prince" ], [ "trait", "advanced" ] ],
+                 celeste.card_attributes.order(:id).pluck(:category, :value)
+
+    abbot = Card.find(100002)
+    assert_equal "sabbat", abbot.requirement
+    assert_equal [ [ 1, "pot" ], [ 1, "pre" ] ],
+                 abbot.card_discipline_requirements.joins(:discipline).order("disciplines.abbrev").pluck(:group, "disciplines.abbrev")
+
+    kot = Card.find(200001).printings.joins(:card_set).find_by!(card_sets: { abbrev: "KoT" })
+    assert_equal [ [ 1, "C", nil ], [ 2, "B", "2" ] ], kot.printing_segments.pluck(:position, :code, :quantity)
+    assert_equal Date.new(2008, 11, 19), kot.card_set.release_date
+    assert CardSet.find_by!(abbrev: "POD").derived
+  end
+
+  test "name_search and text_search are unaccented" do
+    import_catalog_fixture
+
+    assert_equal "Celeste Ancien", Card.find(200002).name_search
+    assert_equal Card.find(100001).text, Card.find(100001).text_search
+  end
+
+  test "a second import of the same ZIP keeps counts and the IDs of cards and printings (CAT-04)" do
+    path = build_catalog_zip
+    Catalog::Importer.new(path).call
+    card_ids = Card.order(:id).pluck(:id)
+    before = printing_ids
+
+    result = Catalog::Importer.new(path).call
+
+    assert result.success?
+    assert_equal({ crypt: 6, library: 6, sets: 22, printings: 29 }, result.counts)
+    assert_equal card_ids, Card.order(:id).pluck(:id)
+    assert_equal before, printing_ids
+    assert_equal 29, PrintingSegment.distinct.count(:printing_id)
+  end
+
+  test "an import with one card removed and one changed reflects both and keeps the other printings" do
+    import_catalog_fixture
+    before = printing_ids
+
+    crypt = catalog_fixture_entries["vtescrypt.csv"].lines.reject { _1.start_with?("\"200004\"") }.join
+    lib = catalog_fixture_entries["vteslib.csv"].sub("\"Independent: +1 bleed.\"", "\"Independent: +2 bleed.\"")
+                                                 .sub("\"Jyhad:U2\"", "\"Jyhad:U2, EK:C\"")
+    result = import_catalog_fixture("vtescrypt.csv" => crypt, "vteslib.csv" => lib)
+
+    assert result.success?, result.errors.inspect
+    assert_not Card.exists?(200004)
+    assert_equal "Independent: +2 bleed.", Card.find(100006).text
+    after = printing_ids
+    assert_equal before.except([ 200004, "NB" ], [ 200004, "V5C" ]), after.except([ 100006, "EK" ])
+    assert after.key?([ 100006, "EK" ])
+    assert_equal 5, Card.crypt.count
+    assert_not CardAttribute.exists?(card_id: 200004)
+  end
+
+  test "an invalid ZIP leaves the previously imported catalog identical (CAT-05)" do
+    import_catalog_fixture
+    snapshot = catalog_snapshot
+
+    missing = import_catalog_fixture("vtessets.csv" => nil)
+    bad_header = import_catalog_fixture("vteslibmeta.csv" => "\"Id\",\"Name\"\n\"100002\",\"Abbot\"\n")
+    bad_meta = import_catalog_fixture("vteslibmeta.csv" => catalog_fixture_entries["vteslibmeta.csv"] + "\"199999\",\"Ghost\",\"\"\n")
+
+    assert_equal [ :missing_entry ], missing.errors.map(&:key)
+    assert_equal [ :missing_column ], bad_header.errors.map(&:key)
+    assert_equal [ Catalog::ImportError.new(key: :unknown_card, file: "vteslibmeta.csv", line: 7, card_id: 199999) ], bad_meta.errors
+    [ missing, bad_header, bad_meta ].each { assert_not _1.success? }
+    assert_equal snapshot, catalog_snapshot
+  end
+
+  test "an exception after the upserts rolls everything back" do
+    import_catalog_fixture
+    snapshot = catalog_snapshot
+
+    crypt = catalog_fixture_entries["vtescrypt.csv"].lines.reject { _1.start_with?("\"200004\"") }.join
+    importer = Catalog::Importer.new(build_catalog_zip("vtescrypt.csv" => crypt))
+    importer.define_singleton_method(:recompute_search_columns) { raise "boom after upserts" }
+
+    error = assert_raises(RuntimeError) { importer.call }
+    assert_equal "boom after upserts", error.message
+    assert_equal snapshot, catalog_snapshot
+  end
+
+  # The lock is taken before any import here: within the test transaction an
+  # import's xact-level lock would be held until the test ends.
+  test "an import while another connection holds the lock fails and changes nothing" do
+    Card.create!(id: 100099, kind: "library", name: "Previously Published", card_type: "Master")
+    snapshot = catalog_snapshot
+    config = ActiveRecord::Base.connection_db_config.configuration_hash
+    other = PG.connect(dbname: config[:database], host: config[:host], user: config[:username],
+                       password: config[:password], port: config[:port])
+    assert_equal "t", other.exec("SELECT pg_try_advisory_lock(#{Catalog::Importer::LOCK_KEY})").getvalue(0, 0)
+
+    result = import_catalog_fixture
+
+    assert_not result.success?
+    assert_equal [ :import_in_progress ], result.errors.map(&:key)
+    assert_equal snapshot, catalog_snapshot
+    assert_equal [ 100099 ], Card.pluck(:id)
+  ensure
+    other&.close
+  end
+end
