@@ -36,4 +36,4 @@
 
 - **Fase atual:** F0 `foundation` — spec aprovada; criando tarefas.
 - **Próximo passo:** aprovar `.specs/features/foundation/tasks.md` e executar.
-- **Git:** esqueleto Rails gerado e ainda não commitado.
+- **Git:** `main` publicado em `git@github.com:igoxr/vtes.git`; T1 concluída em `d884133`.
