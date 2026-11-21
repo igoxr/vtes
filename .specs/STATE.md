@@ -32,6 +32,10 @@
 - **Decisão:** código, rotas, tabelas, colunas e chaves I18n em inglês; todo texto exibido vem do locale `pt-BR`.
 - **Motivo:** decisão do usuário em 2026-10-18.
 
+### AD-008 — Ruby atualizado para 4.0.10 por correção de segurança
+- **Decisão:** Ruby 4.0.7 → 4.0.10 em `.tool-versions`, `.ruby-version`, `Dockerfile` e `config/deploy.yml`. Supera o patch fixado na AD-001; Rails 8.1.4 e o isolamento (asdf, nada global) permanecem.
+- **Motivo:** Brakeman 8.1.1 (Ruby2Shell) aponta CVE-2026-132825, execução remota de código no Ruby 4.0.7, corrigida na 4.0.10. Usuário mandou corrigir a vulnerabilidade, sem `brakeman.ignore`, em 2026-11-20.
+
 ## Handoff
 
 - **Fase atual:** F0 `foundation` — spec aprovada; criando tarefas.
