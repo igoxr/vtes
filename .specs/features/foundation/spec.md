@@ -185,8 +185,8 @@ e um gate de qualidade local que as próximas fases vão usar.
 | AUTH-11 | P1: Entrar e sair | Tasks | Pending |
 | AUTH-12 | P1: Entrar e sair | Tasks | Pending |
 | AUTH-13 | P1: Entrar e sair | Tasks | Pending |
-| AUTH-14 | P1: Entrar e sair | Tasks | Pending |
-| AUTH-15 | P1: Entrar e sair | Tasks | Pending |
+| AUTH-14 | P1: Entrar e sair | Tasks | Implemented |
+| AUTH-15 | P1: Entrar e sair | Tasks | Implemented |
 | AUTH-16 | P1: Redefinir senha | Tasks | Pending |
 | AUTH-17 | P1: Redefinir senha | Tasks | Pending |
 | AUTH-18 | P1: Redefinir senha | Tasks | Pending |

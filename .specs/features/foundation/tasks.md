@@ -291,11 +291,11 @@ T13
 
 **Done when**:
 
-- [ ] `GET /` responds 200 without login
-- [ ] `GET /account` without login redirects to `new_session_path` (AUTH-14)
-- [ ] `GET /account` logged in shows the user's email and username (AUTH-15)
-- [ ] Gate check passes: `bin/ci` (closes Phase 2)
-- [ ] Test count: ≥ 3 new integration tests pass
+- [x] `GET /` responds 200 without login — `test/controllers/home_controller_test.rb:7` (`assert_response :success`)
+- [x] `GET /account` without login redirects to `new_session_path` (AUTH-14) — `test/controllers/accounts_controller_test.rb:7` (`assert_redirected_to new_session_path`)
+- [x] `GET /account` logged in shows the user's email and username (AUTH-15) — `test/controllers/accounts_controller_test.rb:15-18` (`assert_select "dd"` for `one@example.com`, `user_one`; other user's email absent)
+- [x] Gate check passes: `bin/ci` (closes Phase 2) — all 7 steps passed; 31 runs, 95 assertions, 0 failures, 0 errors, 0 skips; EXIT=0
+- [x] Test count: ≥ 3 new integration tests pass — 3 new (28 → 31)
 
 **Tests**: integration
 **Gate**: build

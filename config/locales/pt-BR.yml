@@ -1,6 +1,12 @@
 pt-BR:
   app:
     name: "VTES"
+  home:
+    show:
+      welcome: "Bem-vindo ao VTES."
+  accounts:
+    show:
+      title: "Minha conta"
   activerecord:
     attributes:
       user:
