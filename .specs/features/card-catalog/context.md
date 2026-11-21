@@ -121,3 +121,12 @@ Importar e manter o catálogo oficial VEKN, oferecer busca e filtros públicos p
 - Importação automática via rede, histórico/versionamento de mudanças e atualização incremental por API.
 - Traduções, rulings, hospedagem de imagens e taxonomia editorial não fornecida pela fonte oficial, caso não sejam aprovadas como parte desta fase.
 - Coleção por impressão pertence à F2; deckbuilder e legalidade pertencem à F3.
+
+---
+
+## Decisões posteriores ao design (usuário, 2026-11-21)
+
+- **Q18 (D4):** a sigla só leva o ano quando se repete. O `V5` é dividido por segmento: `PM`/`PN`/`PTo`/`PTr`/`PV` → `5TH20`; `PL` → `5TH24-LAS`; `PH` → `5TH25-HEC`; `NBr`/`SoNY` → `5TH26`; `V5A` (`PB`/`PBh`/`PG`/`PMin`) → `5TH21`; `V5C` (`PR`/`PSal`/`PTz`) → `5TH24-CMP`; `SV5` → `5TH25-SAB`; `SP` (2019) → `SP19`. Segmento de `V5` fora da lista → `5TH20` com aviso. (Q21(2) revogada: PL e PH são Lasombra e Hecata.)
+- **Q19 (D5=A):** "ANY BCP (incl. Promo)" = `5TH26` até `ANT17` (ordem de CAT-27) mais todo `PROMO`, sem `POD`.
+- **Q20 (D6=B):** "mais novo/mais antigo/primeira impressão/reimpressão" comparam pela `release_date` do CSV; chaves derivadas de segmentos do `V5` herdam a data do set de origem (limite R14 do design).
+- **Q21(1):** `Requirement` `imbued` da biblioteca conta como seita Imbued.
