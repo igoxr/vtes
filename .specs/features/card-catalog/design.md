@@ -2,7 +2,7 @@
 
 **Spec**: `.specs/features/card-catalog/spec.md`
 **Context**: `.specs/features/card-catalog/context.md`
-**Status**: Draft. D1–D3 are resolved by the approved spec (Q1, Q8–Q17). Three new pending decisions, D4, D5 and D6, came from reconciling the approved spec with the real ZIP; the design applies the recommended option of each.
+**Status**: Draft, with no pending decisions. D1–D3 are resolved by the approved spec (Q1, Q8–Q17), and D4–D6 by the user's decisions Q18–Q21.
 
 Constraints: AD-002 (single PostgreSQL), AD-003 (fully relational, no `jsonb`), AD-004 (VEKN CSV is the canonical source), AD-005 (a collection item references a printing, card × set), AD-007 (code, routes, tables, columns and I18n keys in English; displayed text in `config/locales/pt-BR.yml`), AD-008 (Ruby 4.0.10, Rails 8.1.4). There are no confirmed lessons in the store.
 
@@ -49,7 +49,7 @@ The official file was downloaded on 2026-11-21 from `https://www.vekn.net/images
 | `Set` (abbreviations) | `POD` (1000 tokens), `Promo` (24), `PROMO` (1) and 9 `Promo-YYYYMMDD` values (e.g. `Promo-20221101`) are **missing from `vtessets.csv`**; `Promo:202404235` uses abbreviation `Promo`. `vtessets.csv` has 45 product sets and 75 `Promo-YYYYMMDD` rows; `SoNY`, `NBr` and `Promo-20201123` have no card token. No `Abbrev` repeats. | A `card_sets` row without metadata (`derived: true`) keeps the printing FK; every such abbreviation maps to `PROMO` or `POD` (CAT-30). See "Expansion Options". |
 | `Set` (segments) | `C U R V` plus `A B X DTC`, `P*` codes (`PTo`, `PB`, `PSal`) and set-specific ones (`PoS`, `DoF`, `LB` in SP; `SKTz` in Third); numeric suffix (quantity) or `½`; empty segment (fixed set). **`V5` tokens carry later products as segments**: `PL` 36, `PH` 39, `SoNY` 32, `NBr` 31, besides `PTr PTo PV PM PN`. No card repeats a set. | Raw code plus raw quantity; precon = code outside `C U R V` (uncertain, R4). `V5` segments decide `5TH20`/`5TH24-LAS`/`5TH25-HEC`/`5TH26` (D4). |
 | `Company` | Values with stray quotes or spaces (` "Paradox Interactive AB"`). | `strip` plus surrounding quotes removed. |
-| `Release Date` | `YYYYMMDD` on all 120 rows; SoB/EoG and SoNY/NBr share a date. | `date`, display only. Set-mode comparisons use the CAT-27 rank (D6-A), so date ties do not matter. |
+| `Release Date` | `YYYYMMDD` on all 120 rows; SoB/EoG and SoNY/NBr share a date. | `date`, used by the set-mode comparisons (D6/Q20=B); a tie is neither newer nor older. |
 
 ### Expansion Options (CAT-27, CAT-30, CAT-32, CAT-33)
 
@@ -76,7 +76,7 @@ The canonical keys are exactly the CAT-27 acronyms, in CAT-27 order. They are ne
 | `NB22` | `NB` "New Blood" 2022 | renamed |
 | `5TH21` | `V5A` "Fifth Edition (Anarch)" 2021 | renamed |
 | `UNL` | none today (the 2021 Kickstarter rows are `Promo-*` → `PROMO`) | no source |
-| `5TH20` | `V5` "Fifth Edition" 2020, every segment other than `PL`, `PH`, `SoNY`, `NBr` | renamed, segment-narrowed (D4) |
+| `5TH20` | `V5` "Fifth Edition" 2020, segments `PM`, `PN`, `PTo`, `PTr`, `PV`; any unlisted `V5` segment also lands here, with an import warning | renamed, segment-narrowed (D4/Q18) |
 | `FB` | `FB` 2019 | direct |
 | `25TH` | `25th` 2019 | case-only difference |
 | `SP19` | `SP` "Sabbat Preconstructed" 2019-02-16 | renamed (D4) |
@@ -300,9 +300,8 @@ graph TD
   - `GROUP_KEYS = %w[ANY BCP PROMO POD]`, `BCP_KEYS` (D5), and `ALIASES`: a list of `Rule(keys:, abbrev:, full_name: nil, year: nil, segments: nil, except_segments: nil)`. `abbrev` is a string, or a regexp for `Promo*`.
   - `keys_for(abbrev:, full_name:, release_date:, segment: nil) → [key, …]`: `[]` for an unmapped set (Q17=A). `full_name` and `year` act as guards, so a rule never matches a homonymous `Abbrev` from another year (CAT-30).
   - `conditions_for(keys, card_sets) → [[card_set_id, codes | nil, except_codes | nil], …]`: `PrintingFilters` turns these into SQL binds. `ANY` → `nil` (no filter), and `BCP` expands to `BCP_KEYS`.
-  - `rank_rows(card_sets) → [[card_set_id, codes | nil, except_codes | nil, rank], …]` (D6-A): one row per (set, segment rule, specific key). `rank` is the key's position in `OPTIONS`. A `KoT` set yields two rows (`KOT08`, `KOT18`). `PROMO`/`POD`/unmapped sets yield none. `PrintingFilters` loads these rows as a `VALUES` CTE joined to `printings`/`printing_segments`, and the set modes compare the printing ranks with the rank of the selected options.
-  - `unmapped(card_sets) → [abbrev, …]`: consumed by the builder's warning.
-- **Rules**: the table in "Expansion Options". `V5` is split by segment (`PL` → `5TH24-LAS`, `PH` → `5TH25-HEC`, `SoNY`/`NBr` → `5TH26`, every other segment → `5TH20`), per D4. `KoT`/`HttB` → two keys each (Q14). `SV5` and the name aliases `Sabbat Paths` / `Fifth Edition (Sabbat)` with year 2025 → `5TH25-SAB`. CSV `SP` "Sabbat Preconstructed" 2019 → `SP19` (D4). `BAnt` / `Berlin Anthology` → `ANT17`.
+  - `unmapped(card_sets) → [abbrev, …]` and `unlisted_v5_segments(codes) → [code, …]`: both feed the builder's warnings.
+- **Rules**: the table in "Expansion Options". The `V5` segment split is authoritative (D4/Q18): `PM`, `PN`, `PTo`, `PTr`, `PV` → `5TH20`; `PL` → `5TH24-LAS`; `PH` → `5TH25-HEC`; `NBr`, `SoNY` → `5TH26`. A `V5` segment outside this list → `5TH20`, with an import warning. `V5A` (`PB`, `PBh`, `PG`, `PMin`) → `5TH21` and `V5C` (`PR`, `PSal`, `PTz`) → `5TH24-CMP`, each as a whole set. `KoT`/`HttB` → two keys each (Q14). `SV5` and the name aliases `Sabbat Paths` / `Fifth Edition (Sabbat)` with year 2025 → `5TH25-SAB`. CSV `SP` "Sabbat Preconstructed" 2019 → `SP19` (D4). `BAnt` / `Berlin Anthology` → `ANT17`.
 
 ### Catalog::DatasetBuilder
 
@@ -316,6 +315,7 @@ graph TD
   - A meta ID that is not in the library is an error (CAT-06).
   - An abbreviation missing from `vtessets.csv` becomes a derived set (`derived: true`, no date or name), so that its printing has an FK. It gets no warning when `Catalog::Expansions` maps it (`POD`, `Promo*`).
   - Any set, derived or not, that `Catalog::Expansions` cannot map produces a warning naming the `Abbrev` (Q17=A). The import still succeeds.
+  - A `V5` segment outside the Q18 list produces a warning naming the segment; its printing resolves to `5TH20`.
 
 ### Catalog::Importer and Catalog::ImportResult
 
@@ -361,7 +361,7 @@ graph TD
 | both | `precons[]` (`"<card_set_id>:<code>"`) | segment with that set and code |
 | both | `artists[]` (`artists.id`) | card-level artist |
 
-- **Set modes** (OR across the selected options `s`). Under D6-A, the "date" of an option is its rank in CAT-27: the list runs newest first, so a lower position is newer. Each printing segment takes the rank of the specific keys it resolves to. `BCP` expands to its member options. `PROMO`, `POD`, unmapped sets, and options without a source have no rank, so they take no part in comparisons and the date modes return nothing for them. In the table, `release_date` reads as "rank":
+- **Set modes** (OR across the selected options; D6/Q20=B). Each selected option is expanded into the `card_sets` that `conditions_for` resolves (`BCP` → its members, `PROMO` → every promo set). `s.release_date` is the `release_date` of each resolved CSV set, and dates are compared only between dated sets. A key derived from a `V5` segment inherits the `V5` date (2020), and `KOT18`/`HTB18` inherit the `KoT`/`HttB` dates (R14). Derived sets without a date (`POD`, `Promo`, `PROMO`, the 9 `Promo-YYYYMMDD` tokens) take no part in the comparisons:
 
 | `set_mode` | The card qualifies when… |
 | ---------- | ------------------------ |
@@ -374,7 +374,7 @@ graph TD
 | `print_status=first` | it has a printing in `s` and none with `release_date < s.release_date` |
 | `print_status=reprint` | it has a printing in `s` and one with `release_date < s.release_date` |
 
-An option without a rank takes no part in comparisons, and the date modes return nothing for it. A `KoT` printing ranks as both `KOT08` and `KOT18`, so `print_status=first` with `KOT18` never matches a `KoT` card, because `KOT08` is older (R12).
+An option that resolves only to undated sets (`POD`, or an option with no source) returns nothing in the date modes. Sets that share a date (SoB/EoG) count as neither newer nor older than each other. `KOT08` and `KOT18` resolve to the same `KoT` set and date, so they behave identically in every mode (R12). The `V5` segment keys compare as 2020: for example, `newer` than `5TH24-CMP` (`V5C`, 2024) does not return a card printed only in `V5:PL` (R14).
 
 ### Catalog::FilterOptions
 
@@ -463,6 +463,7 @@ Every table uses `timestamps`. FKs use `on_delete: :cascade` from `cards` to its
 | `Set` token that does not parse | Error (file, line, ID, token) | Same |
 | Set abbreviation missing from `vtessets.csv` | Derived set (no date or name) | Import succeeds. It is mapped to `PROMO`/`POD` when it matches, otherwise it falls under the next row |
 | Set with no canonical key in `Catalog::Expansions` | Warning naming the `Abbrev` | Import succeeds; its cards are visible only under `ANY` (Q17=A) |
+| `V5` segment outside the Q18 list | Warning naming the segment | Import succeeds; the printing resolves to `5TH20` |
 | Extra column or entry | Warning | Import succeeds |
 | Concurrent import | `pg_try_advisory_xact_lock` fails → error | "Importação em andamento"; nothing changes |
 | Exception while applying | Rollback | Previous catalog stays visible (CAT-05) |
@@ -484,10 +485,11 @@ Every table uses `timestamps`. FKs use `on_delete: :cascade` from `cards` to its
 | R5. Lookup data outside the source (discipline code↔name map) | `app/models/catalog/disciplines.rb` (new) | A new discipline in a future ZIP blocks the import | Fail-safe: the import fails and names the token, so the operator updates the map. A test ensures every code in the real ZIP (listed in this design) maps. |
 | R6. Gems: `csv` is a bundled gem in Ruby 4.0 (not in `Gemfile.lock`); `rubyzip` is transitive in the test group only | `Gemfile:1`, `Gemfile.lock:324` | `LoadError` in production or development | Declare both in the default group in T7; `bin/bundler-audit` in the N3 gate. |
 | R7. Pruning cards missing from the source will conflict with F2 FKs | importer (T13) | A reimport after F2 could fail or cascade-delete collection items | F1 prunes (there are no dependents yet). F2 must define the `printings` FK with `on_delete: :restrict`, so the import fails loudly instead of deleting a collection. Recorded for F2's design. |
-| R8. Test gap: search tests depend on data | `test/test_helpers/` | Fragile fixtures hide filter errors | Small synthetic fixture ZIP (`test/fixtures/files/vekn/*.csv`) imported by `catalog_import_helper.rb`, with accented names, an `ANY` group, `X` costs, `/` and `&` disciplines, a multi-set printing, `½`, a derived set, a card without a sect, an Imbued card, and the expansion sources from "Expansion Options" (`KoT`, `HttB`, `SP`, `SV5`, `V5` with `PL`/`PH`/`SoNY`/`NBr`/`PTr`, `V5A`, `V5C`, `NB`, `NB2`, `NB3`, `Anthology`, `POD`, `Promo` variants, one unmapped `Abbrev`). |
+| R8. Test gap: search tests depend on data | `test/test_helpers/` | Fragile fixtures hide filter errors | Small synthetic fixture ZIP (`test/fixtures/files/vekn/*.csv`) imported by `catalog_import_helper.rb`, with accented names, an `ANY` group, `X` costs, `/` and `&` disciplines, a multi-set printing, `½`, a derived set, a card without a sect, an Imbued card, and the expansion sources from "Expansion Options" (`KoT`, `HttB`, `SP`, `SV5`, `V5` with `PL`/`PH`/`SoNY`/`NBr`/`PTr` and one unlisted segment, `V5A`, `V5C`, `NB`, `NB2`, `NB3`, `Anthology`, `POD`, `Promo` variants, one unmapped `Abbrev`). |
 | R11. CAT-27 options with no source in the real CSV (`NB26`, `UNL`, `ANT19`) | `app/models/catalog/expansions.rb` (new) | The person selects an option and gets the empty state | CAT-27 requires offering them. They return no cards until a future ZIP brings a source and an alias entry is added. A test asserts that they are offered and return nothing. |
-| R12. `KoT`/`HttB` tokens do not distinguish the 2008/2010 printing from the 2018 reprint | `app/models/catalog/expansions.rb` (new) | `KOT08`/`KOT18` and `HTB10`/`HTB18` return identical results; `first` with `KOT18`/`HTB18` never matches | Approved in Q14. Recorded in the tests (T30, T19). |
-| R13. `V5` segment codes `PL`/`PH` are read as the Lasombra/Hecata products (D4) | `app/models/catalog/expansions.rb` (new) | If the reading is wrong, `5TH24-LAS`/`5TH25-HEC` list the wrong cards | The segment rule lives in one alias entry, with tests per segment. Revisit with R4. |
+| R12. `KoT`/`HttB` tokens do not distinguish the 2008/2010 printing from the 2018 reprint | `app/models/catalog/expansions.rb` (new) | `KOT08`/`KOT18` and `HTB10`/`HTB18` return identical results in every mode, including dates | Approved in Q14. Recorded in the tests (T30, T19). |
+| R13. A future ZIP adds a `V5` segment outside the Q18 list | `app/models/catalog/expansions.rb` (new) | The cards land in `5TH20` even if they belong to a new product | Q18 rule: map to `5TH20` and warn on import, naming the segment, so the operator updates the alias table. Tested in T30/T12. |
+| R14. Date limit (D6/Q20=B): keys derived from shared sets inherit the CSV date of their source set | `app/models/catalog/search/printing_filters.rb` (new) | `5TH24-LAS`, `5TH25-HEC` and `5TH26` compare as `V5` (2020), and `KOT18`/`HTB18` as 2008/2010. For example, `newer` than `5TH24-CMP` (2024) does not return a `V5:PL`-only card | An accepted limit, documented. Tests in T19 pin the behavior, so a future change is deliberate. |
 | R9. Transactional tests and a failed statement (invalid regex) abort the transaction | `test/test_helper.rb:9` | Spurious errors in later tests | Validation in a savepoint (`transaction(requires_new: true)`). |
 | R10. Missing translations go unnoticed | `config/environments/test.rb:46` (commented out) | Text outside `pt-BR.yml` (CAT-19) | Enable `raise_on_missing_translations` in test (T28). |
 
@@ -521,31 +523,10 @@ No new AD is proposed. R7 must be considered in F2's design.
 | D1 | Abbreviations missing from `vtessets.csv` become derived sets so the printing FK exists. They are mapped by `Catalog::Expansions` (`POD` → `POD`; `Promo`, `PROMO`, `Promo-YYYYMMDD` → `PROMO`). The derived set has no invented date. An unmapped set only produces a warning and is visible under `ANY`. This replaces the earlier "derived set plus warning, undated" rule. | Q8, Q11, Q16, Q17=A; CAT-27, CAT-30 |
 | D2 | Crypt sect comes from the `Card Text` header (closed list); `Type=Imbued` → `Imbued`; no recognized sect → `Not Required`. | Q9, Q12=B; CAT-28, CAT-29, CAT-31 |
 | D3 | The spec now names the four real files; artist is card-level; printings come from `Set`. | Q1, Q10; CAT-01, CAT-03, CAT-25 |
-
-## Pending Decisions
-
-### D4: Real `Abbrev` values differ from the CAT-30/CAT-33 aliases
-
-In the real `vtessets.csv`, `SP` is "Sabbat Preconstructed" (2019-02-16), and it holds the `PoS`/`DoF`/`PwN`/`LB` precons. The 2025 Sabbat product is `SV5` "Sabbat V5" (2025-10-26). There is no `5th` or repeated `NB` abbreviation. Instead, `V5` (2020) holds the later products as segments: `PL`, `PH`, `SoNY`, `NBr`. Applying "`SP` → `5TH25-SAB`" literally to `Abbrev` would put the 2019 cards in `5TH25-SAB`, leave `SP19` empty and leave `SV5` unmapped.
-
-- **A (Recommended, applied):** resolve with `Abbrev` guarded by `Full Name` and year, as CAT-30 itself prescribes: CSV `SP` 2019 → `SP19`; `SV5`, and the `Sabbat Paths` / `Fifth Edition (Sabbat)` names with year 2025, → `5TH25-SAB`; `V5` split by segment (`PL` → `5TH24-LAS`, `PH` → `5TH25-HEC`, `SoNY`/`NBr` → `5TH26`, others → `5TH20`). *Consequence:* every CAT-27 option with data lists the right cards. The `PL`/`PH` reading is an inference from segment codes (R13).
-- **B:** apply `SP` → `5TH25-SAB` literally and map `V5` only to `5TH20`. *Consequence:* the 2019 precons appear as `5TH25-SAB`, and `SP19`, `5TH24-LAS` and `5TH25-HEC` stay empty.
-- **C:** option A without the `V5` segment split. *Consequence:* `SP19`/`5TH25-SAB` are correct, but `5TH24-LAS`/`5TH25-HEC` return nothing and `5TH26` relies on `SoNY`/`NBr` sets, which have no tokens.
-
-### D5: Membership of `ANY BCP (incl. Promo)`
-
-`Company` cannot decide it: "White Wolf Entertainment AB" covers both the PDF sets `DM`/`TU`/`AU` and `LK`/`SP`/`25th`/`FB`. The spec does not list the BCP sets, which promos count, or whether `POD` is included.
-
-- **A (Recommended, applied):** `BCP_KEYS` = the specific options from `5TH26` down to `ANT17` in CAT-27 order (the block before the PDF sets), plus `PROMO` (every promo); `POD` excluded. *Consequence:* a deterministic rule taken from the approved order. Old promos (1996+) and every `KoT`/`HttB` card (through `KOT18`/`HTB18`) count as BCP.
-- **B:** same block, but only promos dated on or after `ANT17` (2017-05-11); `KOT18`/`HTB18` excluded. *Consequence:* closer to the "BCP era", but it creates a date rule the spec does not state, and the 9 undated `Promo-*` and `Promo` tokens drop out.
-- **C:** the user provides the explicit list of BCP keys. *Consequence:* authoritative, but it blocks T30 until the list arrives.
-
-### D6: Date comparisons for options that are segments or shared tokens
-
-`5TH24-LAS`, `5TH25-HEC` and `5TH26` live inside `V5` (dated 2020), and `KOT18`/`HTB18` share the 2008/2010 sets. `release_date` alone would compare them as 2020/2008/2010.
-
-- **A (Recommended, applied):** compare options by their rank in the CAT-27 order (newest first); `PROMO`/`POD`/unmapped have no rank and stay out of date modes. *Consequence:* "newer/older/first/reprint" follow the approved chronology; SoB and EoG are no longer a tie (`EOG` ranks newer). Promo printings have real dates in `vtessets.csv`, but they drop out of the comparisons. For example, a card first released as a 2008 promo and later in `KoT` counts as a **first** printing in `KOT08` (under B it would be a reprint).
-- **B:** keep `card_sets.release_date`. *Consequence:* uses only source dates, but the segment options and the reprints compare by their parent set's date.
+| D4 | Real `Abbrev` values are mapped by an explicit alias table. An `Abbrev` carries a year only when it repeats (Q15 rule kept); the CAT-27 keys stay as they are. `V5` is split by segment (authoritative user mapping; `PL` = Lasombra and `PH` = Hecata are confirmed): `PM PN PTo PTr PV` → `5TH20`, `PL` → `5TH24-LAS`, `PH` → `5TH25-HEC`, `NBr`/`SoNY` → `5TH26`; a `V5` segment outside the list → `5TH20` plus an import warning. `V5A` → `5TH21`, `V5C` → `5TH24-CMP`, `SV5` → `5TH25-SAB`, CSV `SP` (2019) → `SP19`. | Q18 (user, via coordinator); CAT-30, CAT-32, CAT-33 |
+| D5 | `BCP_KEYS` = the specific options from `5TH26` down to `ANT17` in CAT-27 order, plus every `PROMO`; `POD` excluded. Consequence: old promos (1996+) and every `KoT`/`HttB` card (through `KOT18`/`HTB18`) count as BCP. | Q19=A; CAT-27, CAT-30 |
+| D6 | Newer/older/first/reprint compare by the CSV `release_date` of the resolved sets. Consequence (R14): the keys derived from `V5` segments (`5TH20`, `5TH24-LAS`, `5TH25-HEC`, `5TH26`) inherit the `V5` date (2020-11-30), and `KOT18`/`HTB18` inherit the `KoT`/`HttB` dates (2008/2010), so they compare as those sets. `5TH21` (`V5A`, 2021) and `5TH24-CMP` (`V5C`, 2024) have their own sets and dates. | Q20=B; CAT-25 |
+| Q21(1) | The library `Requirement` `imbued` counts as the sect Imbued. | Q21 (user); CAT-28, CAT-31 |
 
 ---
 

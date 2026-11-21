@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/card-catalog/spec.md`
 **Context**: `.specs/features/card-catalog/context.md`
 **Design**: `.specs/features/card-catalog/design.md`
-**Status**: Draft. D1–D3 are resolved by the approved spec (Q1, Q8–Q17). The tasks depend on the approval of the design and of pending decisions D4/D5/D6, and apply option A of each.
+**Status**: Draft, with no pending decisions. D1–D3 are resolved by the approved spec (Q1, Q8–Q17), and D4–D6 by the user's decisions Q18–Q21 (D4/Q18 segment mapping, D5/Q19=A, D6/Q20=B, Q21(1)).
 
 Conventions (AD-007): code, routes, tables, columns and I18n keys in English; every displayed text comes from `config/locales/pt-BR.yml`. Official card content (names, texts, VEKN values) is shown as in the source.
 
@@ -276,7 +276,7 @@ T29
   - accented name, `Group` `ANY`, `X` cost, `/` and `&` disciplines, `-none-`, `/` clans, `Burn Option` `Y`/`Yes`, multi-segment printing, `½`, and an artist `Ken Meyer, Jr.; Other`;
   - a `POD:DTC` token, and `Promo-YYYYMMDD` without `:`, `Promo:…` and `PROMO`;
   - a crypt card without a recognized sect, an `Imbued` crypt card, a `Laibon` card, and a library card with `Requirement` `imbued`;
-  - the expansion sources of the design: `KoT`, `HttB`, `SP` "Sabbat Preconstructed" 2019, `SV5`, `V5` with `PL`/`PH`/`SoNY`/`NBr`/`PTr`, `V5A`, `V5C`, `NB`, `NB2`, `NB3`, `Anthology`, the `SoNY`/`NBr` sets, and one set whose `Abbrev` has no alias entry.
+  - the expansion sources of the design: `KoT`, `HttB`, `SP` "Sabbat Preconstructed" 2019, `SV5`, `V5` with `PL`/`PH`/`SoNY`/`NBr`/`PTr` and one unlisted segment, `V5A`, `V5C`, `NB`, `NB2`, `NB3`, `Anthology`, the `SoNY`/`NBr` sets, and one set whose `Abbrev` has no alias entry.
 - [ ] Tests: valid ZIP returns four entries; missing entry → error naming it; non-ZIP file → error; oversized entry → error without reading everything; extra entry → warning; nothing is written to disk
 - [ ] Gate check passes (Quick N2 + `test/models/catalog`)
 
@@ -394,7 +394,7 @@ T29
 
 ### T30: Canonical expansion options and alias table
 
-**What**: `Catalog::Expansions` with `OPTIONS` (the 55 CAT-27 keys in order), `GROUP_KEYS`, `BCP_KEYS` (D5-A), `ALIASES` (explicit rules by `Abbrev`, guarded by `Full Name`/year, optionally narrowed by segment, per the "Expansion Options" table and D4-A), `keys_for`, `conditions_for`, `rank_rows` (D6-A) and `unmapped`.
+**What**: `Catalog::Expansions` with `OPTIONS` (the 55 CAT-27 keys in order), `GROUP_KEYS`, `BCP_KEYS` (D5/Q19=A), `ALIASES` (explicit rules by `Abbrev`, guarded by `Full Name`/year, optionally narrowed by segment, per the "Expansion Options" table and D4/Q18), `keys_for`, `conditions_for`, `unmapped` and `unlisted_v5_segments`.
 **Where**: `app/models/catalog/expansions.rb`
 **Also**: `test/models/catalog/expansions_test.rb`
 **Depends on**: T11
@@ -410,10 +410,9 @@ T29
 
 - [ ] Tests (CAT-27, CAT-32): `OPTIONS` equals the CAT-27 key list in order (an explicit 55-item list in the test, from `ANY` to `JYH`); no key is built from `Abbrev` + year
 - [ ] Tests (CAT-30), one case per row of the design table, covering all 120 real `vtessets.csv` abbreviations: `POD` → `POD`; `Promo`, `PROMO`, `Promo-20080203` and the derived `Promo-20221101` → `PROMO`; `KoT` → `KOT08` + `KOT18`; `HttB` → `HTB10` + `HTB18`; `BAnt` and `Anthology` → `ANT17`; `V5`/`V5A`/`V5C` → `5TH20`/`5TH21`/`5TH24-CMP`; `NB`/`NB2`/`NB3` → `NB22`/`NB23`/`NB25`; `Third` → `3RD`; `LotN` → `LOTN`; `Jyhad` → `JYH`
-- [ ] Tests (CAT-30, D4-A): `V5` segment `PL` → `5TH24-LAS`, `PH` → `5TH25-HEC`, `SoNY`/`NBr` → `5TH26`, `PTr` → `5TH20`; CSV `SP` "Sabbat Preconstructed" 2019 → `SP19`, never `5TH25-SAB`; a homonymous `NB` with year 2026 does not resolve to `NB22`
+- [ ] Tests (CAT-30, D4/Q18), one per segment: `V5` segments `PM`, `PN`, `PTo`, `PTr`, `PV` → `5TH20`; `PL` → `5TH24-LAS`; `PH` → `5TH25-HEC`; `NBr`, `SoNY` → `5TH26`; an unlisted `V5` segment (e.g. `PX`) → `5TH20` and listed by `unlisted_v5_segments`; `V5A` with `PB`/`PBh`/`PG`/`PMin` → `5TH21`; `V5C` with `PR`/`PSal`/`PTz` → `5TH24-CMP`; `SV5` → `5TH25-SAB`; CSV `SP` "Sabbat Preconstructed" 2019 → `SP19`, never `5TH25-SAB`; a homonymous `NB` with year 2026 does not resolve to `NB22`
 - [ ] Tests (CAT-33): `SV5`, and `Sabbat Paths` with year 2025, → `5TH25-SAB` (same entity); `SoNY` and `NBr` sets → `5TH26`; `Fifth Edition (SoNY & NBr)` resolves without the `'26` suffix
-- [ ] Tests (Q17=A, D5-A): unknown `Abbrev` → `[]` and listed by `unmapped`; `conditions_for(%w[ANY])` → `nil`; `BCP` expands to `BCP_KEYS` incl. `PROMO`, excl. `POD`; `NB26`/`UNL`/`ANT19` → no conditions (R11)
-- [ ] Tests (D6-A): `rank_rows` gives the `V5` + `PL` rule the position of `5TH24-LAS` in `OPTIONS`; `KoT` yields two rows (`KOT08`, `KOT18`); `Promo`/`POD`/unmapped sets yield no row
+- [ ] Tests (Q17=A, D5/Q19=A): unknown `Abbrev` → `[]` and listed by `unmapped`; `conditions_for(%w[ANY])` → `nil`; `BCP` expands to `BCP_KEYS` incl. `PROMO`, excl. `POD`; `NB26`/`UNL`/`ANT19` → no conditions (R11)
 - [ ] Gate check passes (Quick N2 + `test/models/catalog`)
 
 **Tests**: unit
@@ -439,7 +438,7 @@ T29
 
 **Done when**:
 
-- [ ] Tests: valid fixtures → crypt and library separated with ID, name, text and attributes (CAT-01); meta requirement associated by ID (CAT-02); printings with set, segments, quantity and artists (CAT-03); meta ID missing from the library → error with `vteslibmeta.csv`, line and ID (CAT-06); duplicate ID, empty name, non-integer crypt capacity, unknown discipline, invalid `Set` token → errors; several errors reported together; `POD` and `Promo-20221101` → derived set without a date and without a warning (mapped by T30); the fixture's unmapped `Abbrev` → one warning naming it and the import data still valid (Q17=A, CAT-30); `Imbued` crypt card → sect `imbued` (CAT-29); empty field → `nil` (CAT-20); `Hecata ` → `Hecata`; `Ken Meyer, Jr.` kept whole; library `Path` (e.g. `Caine`) preserved
+- [ ] Tests: valid fixtures → crypt and library separated with ID, name, text and attributes (CAT-01); meta requirement associated by ID (CAT-02); printings with set, segments, quantity and artists (CAT-03); meta ID missing from the library → error with `vteslibmeta.csv`, line and ID (CAT-06); duplicate ID, empty name, non-integer crypt capacity, unknown discipline, invalid `Set` token → errors; several errors reported together; `POD` and `Promo-20221101` → derived set without a date and without a warning (mapped by T30); the fixture's unmapped `Abbrev` → one warning naming it and the import data still valid (Q17=A, CAT-30); the unlisted `V5` segment → one warning naming it, printing resolved to `5TH20` (Q18); `Imbued` crypt card → sect `imbued` (CAT-29); empty field → `nil` (CAT-20); `Hecata ` → `Hecata`; `Ken Meyer, Jr.` kept whole; library `Path` (e.g. `Caine`) preserved
 - [ ] Gate check passes (Quick N2)
 
 **Tests**: unit
@@ -492,7 +491,7 @@ T29
 **Done when**:
 
 - [ ] Tests: valid file → pt-BR success message with counts; ZIP with an invalid meta ID → message naming `vteslibmeta.csv` and the ID, exit status 1; without `FILE` → pt-BR usage message, status 1
-- [ ] Read-only check of the real ZIP, with no DB writes: `RAILS_ENV=test bin/rails runner` calling `Archive` + `CsvTable` + `DatasetBuilder` on the official ZIP in the scratchpad → 0 errors and 0 unmapped-set warnings (every real `Abbrev` and `V5` segment resolves through T30); record the card count per non-empty CAT-27 key and the empty keys (expected `NB26`, `UNL`, `ANT19`) in the task
+- [ ] Read-only check of the real ZIP, with no DB writes: `RAILS_ENV=test bin/rails runner` calling `Archive` + `CsvTable` + `DatasetBuilder` on the official ZIP in the scratchpad → 0 errors, 0 unmapped-set warnings and 0 unlisted-`V5`-segment warnings (every real `Abbrev` and `V5` segment resolves through T30); record the card count per non-empty CAT-27 key and the empty keys (expected `NB26`, `UNL`, `ANT19`) in the task
 - [ ] Gate check passes: **Build (N3)**, end of Phase 2
 
 **Tests**: integration
@@ -608,7 +607,7 @@ T29
 
 ### T19: Printing filters: set, set mode and first printing
 
-**What**: `Catalog::Search::PrintingFilters` with `expansions[]` (CAT-27 keys resolved by `Catalog::Expansions.conditions_for` into set/segment conditions) + `set_mode` (`any`, `only`, `newer`, `older`, `not_newer`, `not_older`) and `print_status` (`first`/`reprint`) following the design table, comparing by CAT-27 rank through `Catalog::Expansions.rank_rows` loaded as a `VALUES` CTE (D6-A); options without a rank (`PROMO`, `POD`, unmapped) left out of the comparisons.
+**What**: `Catalog::Search::PrintingFilters` with `expansions[]` (CAT-27 keys resolved by `Catalog::Expansions.conditions_for` into set/segment conditions) + `set_mode` (`any`, `only`, `newer`, `older`, `not_newer`, `not_older`) and `print_status` (`first`/`reprint`) following the design table, comparing by the CSV `release_date` of the resolved sets (D6/Q20=B); derived sets without a date (`POD`, `Promo`, `PROMO`, undated `Promo-*`) left out of the comparisons.
 **Where**: `app/models/catalog/search/printing_filters.rb`
 **Also**: `test/models/catalog/search/printing_filters_test.rb`
 **Depends on**: T18
@@ -622,8 +621,9 @@ T29
 
 **Done when**:
 
-- [ ] Tests with the T7 fixtures: every mode in the table with a positive and a negative case; two options in `any` → OR; `first`/`reprint` per option; `print_status` without a specific option ignored; `PROMO`/`POD` do not take part in date modes; combination with the term → AND
-- [ ] Tests (CAT-27, CAT-30, CAT-33): `ANY` → same result as no expansion filter, and it includes the card of the unmapped set (Q17=A), which no specific key returns; `BCP` returns the `V5` and `Promo` cards and not a `Jyhad`-only or `POD`-only card (D5-A); `PROMO` returns `Promo-YYYYMMDD`, `Promo:…` and `PROMO` cards; `POD` returns only `POD` cards; `KOT08` and `KOT18` return the same `KoT` card (R12); `5TH24-LAS` returns the `V5:PL` card but not the `V5:PTr` card; `5TH26` returns the `V5:SoNY` card; `SP19` returns the `SP` card and `5TH25-SAB` the `SV5` card; `NB26` → empty; unknown key → empty without an exception
+- [ ] Tests with the T7 fixtures: every mode in the table with a positive and a negative case; two options in `any` → OR; `first`/`reprint` per option; `print_status` without a specific option ignored; same date (SoB/EoG) is neither newer nor older; `POD` returns nothing in date modes; combination with the term → AND
+- [ ] Tests (R14, D6/Q20=B): a `V5:PL`-only card compares as 2020, so `newer` than `5TH24-CMP` does not return it and `older` than `5TH21` does; `KOT18` and `KOT08` give identical results in `first`/`reprint`
+- [ ] Tests (CAT-27, CAT-30, CAT-33): `ANY` → same result as no expansion filter, and it includes the card of the unmapped set (Q17=A), which no specific key returns; `BCP` returns the `V5` and `Promo` cards and not a `Jyhad`-only or `POD`-only card (D5/Q19=A); `PROMO` returns `Promo-YYYYMMDD`, `Promo:…` and `PROMO` cards; `POD` returns only `POD` cards; `KOT08` and `KOT18` return the same `KoT` card (R12); `5TH24-LAS` returns the `V5:PL` card but not the `V5:PTr` card; `5TH26` returns the `V5:SoNY` card; `SP19` returns the `SP` card and `5TH25-SAB` the `SV5` card; `NB26` → empty; unknown key → empty without an exception
 - [ ] Gate check passes (Full N2)
 
 **Tests**: integration
