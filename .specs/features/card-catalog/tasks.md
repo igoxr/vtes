@@ -520,8 +520,9 @@ T29
 
 **Done when**:
 
-- [ ] Tests: no criteria → only the selected kind, never mixed (CAT-08); `"celeste"` finds a name with `Céleste` and `"CÉLESTE"` too (CAT-09); a passage from the text found with scope `all` and `text` but not with `name` (CAT-22); `%`/`_` treated literally; alphabetical order; page 2 with the remaining items; `page=0`/`abc` → 1; invalid `kind` → `crypt`
-- [ ] Gate check passes (Full N2)
+- [x] Tests: no criteria → only the selected kind, never mixed (CAT-08); `"celeste"` finds a name with `Céleste` and `"CÉLESTE"` too (CAT-09); a passage from the text found with scope `all` and `text` but not with `name` (CAT-22); `%`/`_` treated literally; alphabetical order; page 2 with the remaining items; `page=0`/`abc` → 1; invalid `kind` → `crypt`
+- [x] Gate check passes (Full N2)
+  - Gate: T15 | base 8a57380 | required N2 | executed N2 (`bin/rails test`): 196 runs, 983 assertions, 0 failures, 0 errors, 0 skips, EXIT=0
 
 **Tests**: integration
 **Gate**: full
