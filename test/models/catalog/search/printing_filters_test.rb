@@ -154,6 +154,31 @@ class Catalog::Search::PrintingFiltersTest < ActiveSupport::TestCase
     assert_empty names(expansions: [ "NOPE" ])
   end
 
+  def precon(abbrev, code) = "#{CardSet.find_by!(abbrev:).id}:#{code}"
+  def artist(name) = Artist.find_by!(name:).id.to_s
+
+  test "precon: a segment code of that set, never a rarity code (CAT-25)" do
+    assert_equal [ ".44 Magnum" ], names(precons: [ precon("CE", "PTo") ])
+    assert_not_includes names(precons: [ precon("CE", "PTo") ]), "Camarilla Common"
+    assert_empty names(precons: [ precon("CE", "C") ])
+    assert_equal [ ".44 Magnum", "Abbot" ], names(precons: [ precon("CE", "PTo"), precon("HttB", "PSal") ])
+  end
+
+  test "precon: a malformed value matches nothing without raising" do
+    assert_empty names(precons: [ "x:y" ])
+    assert_empty names(precons: [ "CE:PTo" ])
+    assert_empty names(precons: [ "99999999999999999999:PTo" ])
+  end
+
+  test "artist: a two-artist card is found by either one; artist and set combine with AND (CAT-12, CAT-25)" do
+    assert_equal [ ".44 Magnum" ], names(artists: [ artist("Né Né Thomas") ])
+    assert_equal [ ".44 Magnum" ], names(artists: [ artist("Greg Simanson") ])
+    assert_equal [ ".44 Magnum", "Abbot" ], names(artists: [ artist("Greg Simanson"), artist("Artist One") ])
+    assert_equal [ "Abbot" ], names(artists: [ artist("Artist One") ], expansions: [ "HTB10" ])
+    assert_empty names(artists: [ artist("Artist One") ], expansions: [ "CE" ])
+    assert_empty names(artists: [ "abc" ])
+  end
+
   test "criteria keep valid set mode and print status only" do
     criteria = Catalog::CardSearch.new(expansions: [ "CE" ], set_mode: "sideways", print_status: "first").criteria
 

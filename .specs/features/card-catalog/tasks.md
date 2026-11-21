@@ -657,8 +657,9 @@ T29
 
 **Done when**:
 
-- [ ] Tests: precon `CE:PTo` finds the card with `CE:PTo3` and not the one with `CE:C`; two precons → OR; two-artist card found by either one; artist + set → AND; malformed value `"x:y"` → empty with no exception
-- [ ] Gate check passes (Full N2)
+- [x] Tests: precon `CE:PTo` finds the card with `CE:PTo3` and not the one with `CE:C`; two precons → OR; two-artist card found by either one; artist + set → AND; malformed value `"x:y"` → empty with no exception
+- [x] Gate check passes (Full N2)
+  - Gate: T20 | base d884ed5 | required N2 | executed N2 (`bin/rails test`): 247 runs, 1429 assertions, 0 failures, 0 errors, 0 skips, EXIT=0
 
 **Tests**: integration
 **Gate**: full

@@ -6,13 +6,19 @@ module Catalog
     # release_date of the resolved sets (D6/Q20=B), and undated sets take no
     # part in the comparisons.
     module PrintingFilters
-      KEYS = %w[expansions].freeze
+      KEYS = %w[expansions precons artists].freeze
+      PRECON = /\A(\d+):([A-Za-z]+)\z/
       SET_MODES = %w[any only newer older not_newer not_older].freeze
       PRINT_STATUSES = %w[first reprint].freeze
 
       def self.apply(relation, criteria)
-        return relation unless criteria["expansions"]
+        relation = expansions(relation, criteria) if criteria["expansions"]
+        relation = precons(relation, criteria["precons"]) if criteria["precons"]
+        relation = artists(relation, criteria["artists"]) if criteria["artists"]
+        relation
+      end
 
+      def self.expansions(relation, criteria)
         conditions = Expansions.conditions_for(criteria["expansions"], CardSet.all)
         return relation if conditions.nil?
         return relation.none if conditions.empty?
@@ -77,8 +83,26 @@ module Catalog
         relation.where(id: matches.select(:card_id))
       end
 
+      # "<card_set_id>:<code>" of a precon segment (outside C U R V); a
+      # malformed value matches nothing.
+      def self.precons(relation, values)
+        pairs = values.filter_map { PRECON.match(_1)&.captures }.reject { |_, code| PrintingSegment::RARITY_CODES.include?(code) }
+        return relation.none if pairs.empty?
+
+        matches = pairs.map { |set_id, code|
+          Printing.joins(:printing_segments).where(card_set_id: set_id.to_i, printing_segments: { code: })
+        }.reduce(:or)
+        relation.where(id: matches.select(:card_id))
+      end
+
+      # Card-level artists (artists.id).
+      def self.artists(relation, values)
+        relation.where(id: CardArtist.where(artist_id: CardConditions.integers(values)).select(:card_id))
+      end
+
       def self.sanitize(sql) = ActiveRecord::Base.sanitize_sql_array(sql)
-      private_class_method :sanitize, :set_mode, :by_date, :print_status, :selected_printings
+      private_class_method :sanitize, :set_mode, :by_date, :print_status, :selected_printings,
+                           :expansions, :precons, :artists
     end
   end
 end
