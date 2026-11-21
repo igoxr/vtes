@@ -168,10 +168,10 @@ e um gate de qualidade local que as próximas fases vão usar.
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| DB-01 | P1: Banco PostgreSQL | Tasks | Pending |
-| DB-02 | P1: Banco PostgreSQL | Tasks | Pending |
-| DB-03 | P1: Banco PostgreSQL | Tasks | Pending |
-| DB-04 | P1: Banco PostgreSQL | Tasks | Pending |
+| DB-01 | P1: Banco PostgreSQL | Tasks | Implemented |
+| DB-02 | P1: Banco PostgreSQL | Tasks | Implemented |
+| DB-03 | P1: Banco PostgreSQL | Tasks | Implemented |
+| DB-04 | P1: Banco PostgreSQL | Tasks | Implemented |
 | AUTH-01 | P1: Cadastro | Tasks | Pending |
 | AUTH-02 | P1: Cadastro | Tasks | Pending |
 | AUTH-03 | P1: Cadastro | Tasks | Pending |

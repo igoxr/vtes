@@ -122,12 +122,12 @@ T13
 
 **Done when**:
 
-- [ ] `Gemfile` has `pg` and no `sqlite3`; `Dockerfile` no longer installs sqlite
-- [ ] `config/database.yml` uses `adapter: postgresql` in every environment (DB-01)
-- [ ] `bin/rails db:prepare` creates `vtes_development` and `vtes_test` (DB-02)
-- [ ] `grep -nE "password|username" config/database.yml` returns only comments (DB-03)
-- [ ] production defines `primary`, `cache`, `queue`, `cable` on PostgreSQL (DB-04)
-- [ ] Gate check passes: `bin/rails test`
+- [x] `Gemfile` has `pg` and no `sqlite3`; `Dockerfile` no longer installs sqlite
+- [x] `config/database.yml` uses `adapter: postgresql` in every environment (DB-01)
+- [x] `bin/rails db:prepare` creates `vtes_development` and `vtes_test` (DB-02)
+- [x] `grep -nE "password|username" config/database.yml` returns only comments (DB-03)
+- [x] production defines `primary`, `cache`, `queue`, `cable` on PostgreSQL (DB-04)
+- [x] Gate check passes: `bin/rails test`
 
 **Tests**: none
 **Gate**: quick
