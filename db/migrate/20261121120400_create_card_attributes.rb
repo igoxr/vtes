@@ -7,7 +7,7 @@ class CreateCardAttributes < ActiveRecord::Migration[8.1]
       t.timestamps
       t.index [ :card_id, :category, :value ], unique: true
       t.index [ :category, :value ]
-      t.check_constraint "category IN ('sect', 'title', 'trait')", name: "card_attributes_category"
+      t.check_constraint "category::text = ANY (ARRAY['sect'::text, 'title'::text, 'trait'::text])", name: "card_attributes_category"
     end
   end
 end

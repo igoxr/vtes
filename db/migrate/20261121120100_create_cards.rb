@@ -30,7 +30,7 @@ class CreateCards < ActiveRecord::Migration[8.1]
     end
 
     add_index :cards, [ :kind, :name_search ]
-    add_check_constraint :cards, "kind IN ('crypt', 'library')", name: "cards_kind"
+    add_check_constraint :cards, "kind::text = ANY (ARRAY['crypt'::text, 'library'::text])", name: "cards_kind"
     add_check_constraint :cards,
       "(kind = 'crypt' AND pool_cost IS NULL AND blood_cost IS NULL AND conviction_cost IS NULL) OR " \
       "(kind = 'library' AND capacity IS NULL AND crypt_group IS NULL)",

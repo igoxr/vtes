@@ -40,7 +40,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_120400) do
     t.datetime "updated_at", null: false
     t.index ["card_id", "category", "value"], name: "index_card_attributes_on_card_id_and_category_and_value", unique: true
     t.index ["category", "value"], name: "index_card_attributes_on_category_and_value"
-    t.check_constraint "category::text = ANY (ARRAY['sect'::character varying, 'title'::character varying, 'trait'::character varying]::text[])", name: "card_attributes_category"
+    t.check_constraint "category::text = ANY (ARRAY['sect'::text, 'title'::text, 'trait'::text])", name: "card_attributes_category"
   end
 
   create_table "card_card_types", force: :cascade do |t|
@@ -79,7 +79,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_120400) do
     t.datetime "updated_at", null: false
     t.index ["card_id", "discipline_id"], name: "index_card_disciplines_on_card_id_and_discipline_id", unique: true
     t.index ["discipline_id"], name: "index_card_disciplines_on_discipline_id"
-    t.check_constraint "level::text = ANY (ARRAY['inferior'::character varying, 'superior'::character varying]::text[])", name: "card_disciplines_level"
+    t.check_constraint "level::text = ANY (ARRAY['inferior'::text, 'superior'::text])", name: "card_disciplines_level"
   end
 
   create_table "card_sets", force: :cascade do |t|
@@ -126,7 +126,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_120400) do
     t.datetime "updated_at", null: false
     t.index ["kind", "name_search"], name: "index_cards_on_kind_and_name_search"
     t.check_constraint "kind::text = 'crypt'::text AND pool_cost IS NULL AND blood_cost IS NULL AND conviction_cost IS NULL OR kind::text = 'library'::text AND capacity IS NULL AND crypt_group IS NULL", name: "cards_kind_columns"
-    t.check_constraint "kind::text = ANY (ARRAY['crypt'::character varying, 'library'::character varying]::text[])", name: "cards_kind"
+    t.check_constraint "kind::text = ANY (ARRAY['crypt'::text, 'library'::text])", name: "cards_kind"
   end
 
   create_table "clans", force: :cascade do |t|

@@ -15,7 +15,7 @@ class CreateDisciplines < ActiveRecord::Migration[8.1]
       t.string :level, null: false
       t.timestamps
       t.index [ :card_id, :discipline_id ], unique: true
-      t.check_constraint "level IN ('inferior', 'superior')", name: "card_disciplines_level"
+      t.check_constraint "level::text = ANY (ARRAY['inferior'::text, 'superior'::text])", name: "card_disciplines_level"
     end
 
     # Library requirements (AD-003): rows of one group are required together;
