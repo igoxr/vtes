@@ -688,6 +688,7 @@ T29
 - [x] Gate check passes: **Build (N3)**, end of Phase 3
   - Gate: T21 | base db316e8 | required N3 | executed N3 (`bin/ci`: Setup, rubocop, bundler-audit, importmap audit, brakeman, `bin/rails test`, seeds): 254 runs, 1482 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; `db/schema.rb` unchanged
   - The T21 code commit (`2fed88d`) left out this status update; it was recorded in the follow-up `docs` commit.
+  - Phase 3 follow-ups: `d8a58e1` (a page past the last one skips the records query; a huge page no longer overflows the bigint OFFSET) and a `test` commit (BCP includes an old-promo-only card; `only` works per printing for mixed `V5` segments). Phase close N3 rerun on the final tree (base db316e8, `bin/ci`): 257 runs, 1498 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; `db/schema.rb` unchanged.
 
 **Tests**: integration
 **Gate**: build

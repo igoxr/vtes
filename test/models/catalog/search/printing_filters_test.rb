@@ -134,6 +134,28 @@ class Catalog::Search::PrintingFiltersTest < ActiveSupport::TestCase
     assert_not_includes bcp, "Print Only"
   end
 
+  # Re-imports the fixture plus one more library card printed as `set`.
+  def import_with_card(name, set)
+    entries = catalog_fixture_entries
+    row = %("100022","#{name}","","Master","","","","","","","","Text.","","#{set}","","","")
+    result = import_catalog_fixture("vtessets.csv" => entries["vtessets.csv"] + EXTRA_SETS,
+                                    "vteslib.csv" => entries["vteslib.csv"] + EXTRA_LIBRARY + row + "\n")
+    assert result.success?, result.errors.inspect
+  end
+
+  test "BCP includes a card printed only as an old promo (D5/Q19=A)" do
+    import_with_card("Old Promo", "Promo-20080203")
+
+    assert_includes names(expansions: [ "BCP" ]), "Old Promo"
+    assert_includes names(expansions: [ "PROMO" ]), "Old Promo"
+  end
+
+  test "only works per printing: a V5 printing matching a selected segment key is inside the selection" do
+    import_with_card("Mixed Fifth", "V5:PL1/PTr1")
+
+    assert_equal [ "Lasombra Lure", "Mixed Fifth" ], names(expansions: [ "5TH24-LAS" ], set_mode: "only")
+  end
+
   test "group keys PROMO and POD (CAT-30)" do
     assert_equal [ ".44 Magnum", "Spirit Ward", "Unaligned Vote" ], names(expansions: [ "PROMO" ])
     assert_equal [ "Print Only" ], names(expansions: [ "POD" ])
