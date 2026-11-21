@@ -303,8 +303,8 @@ T29
 
 **Done when**:
 
-- [ ] Tests: valid file → rows with line numbers; invalid UTF-8 → error (file); unclosed quote → error (file + line); missing column → error (file + column); duplicate column → error; extra column → warning; BOM ignored; a text field with `\n` preserved
-- [ ] Gate check passes (Quick N2)
+- [x] Tests: valid file → rows with line numbers; invalid UTF-8 → error (file); unclosed quote → error (file + line); missing column → error (file + column); duplicate column → error; extra column → warning; BOM ignored; a text field with `\n` preserved
+- [x] Gate check passes (Quick N2)
 
 **Tests**: unit
 **Gate**: quick
