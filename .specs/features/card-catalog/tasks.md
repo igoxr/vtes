@@ -408,12 +408,12 @@ T29
 
 **Done when**:
 
-- [ ] Tests (CAT-27, CAT-32): `OPTIONS` equals the CAT-27 key list in order (an explicit 55-item list in the test, from `ANY` to `JYH`); no key is built from `Abbrev` + year
-- [ ] Tests (CAT-30), one case per row of the design table, covering all 120 real `vtessets.csv` abbreviations: `POD` → `POD`; `Promo`, `PROMO`, `Promo-20080203` and the derived `Promo-20221101` → `PROMO`; `KoT` → `KOT08` + `KOT18`; `HttB` → `HTB10` + `HTB18`; `BAnt` and `Anthology` → `ANT17`; `V5`/`V5A`/`V5C` → `5TH20`/`5TH21`/`5TH24-CMP`; `NB`/`NB2`/`NB3` → `NB22`/`NB23`/`NB25`; `Third` → `3RD`; `LotN` → `LOTN`; `Jyhad` → `JYH`
-- [ ] Tests (CAT-30, D4/Q18), one per segment: `V5` segments `PM`, `PN`, `PTo`, `PTr`, `PV` → `5TH20`; `PL` → `5TH24-LAS`; `PH` → `5TH25-HEC`; `NBr`, `SoNY` → `5TH26`; an unlisted `V5` segment (e.g. `PX`) → `5TH20` and listed by `unlisted_v5_segments`; `V5A` with `PB`/`PBh`/`PG`/`PMin` → `5TH21`; `V5C` with `PR`/`PSal`/`PTz` → `5TH24-CMP`; `SV5` → `5TH25-SAB`; CSV `SP` "Sabbat Preconstructed" 2019 → `SP19`, never `5TH25-SAB`; a homonymous `NB` with year 2026 does not resolve to `NB22`
-- [ ] Tests (CAT-33): `SV5`, and `Sabbat Paths` with year 2025, → `5TH25-SAB` (same entity); `SoNY` and `NBr` sets → `5TH26`; `Fifth Edition (SoNY & NBr)` resolves without the `'26` suffix
-- [ ] Tests (Q17=A, D5/Q19=A): unknown `Abbrev` → `[]` and listed by `unmapped`; `conditions_for(%w[ANY])` → `nil`; `BCP` expands to `BCP_KEYS` incl. `PROMO`, excl. `POD`; `NB26`/`UNL`/`ANT19` → no conditions (R11)
-- [ ] Gate check passes (Quick N2 + `test/models/catalog`)
+- [x] Tests (CAT-27, CAT-32): `OPTIONS` equals the CAT-27 key list in order (an explicit 55-item list in the test, from `ANY` to `JYH`); no key is built from `Abbrev` + year
+- [x] Tests (CAT-30), one case per row of the design table, covering all 120 real `vtessets.csv` abbreviations: `POD` → `POD`; `Promo`, `PROMO`, `Promo-20080203` and the derived `Promo-20221101` → `PROMO`; `KoT` → `KOT08` + `KOT18`; `HttB` → `HTB10` + `HTB18`; `BAnt` and `Anthology` → `ANT17`; `V5`/`V5A`/`V5C` → `5TH20`/`5TH21`/`5TH24-CMP`; `NB`/`NB2`/`NB3` → `NB22`/`NB23`/`NB25`; `Third` → `3RD`; `LotN` → `LOTN`; `Jyhad` → `JYH`
+- [x] Tests (CAT-30, D4/Q18), one per segment: `V5` segments `PM`, `PN`, `PTo`, `PTr`, `PV` → `5TH20`; `PL` → `5TH24-LAS`; `PH` → `5TH25-HEC`; `NBr`, `SoNY` → `5TH26`; an unlisted `V5` segment (e.g. `PX`) → `5TH20` and listed by `unlisted_v5_segments`; `V5A` with `PB`/`PBh`/`PG`/`PMin` → `5TH21`; `V5C` with `PR`/`PSal`/`PTz` → `5TH24-CMP`; `SV5` → `5TH25-SAB`; CSV `SP` "Sabbat Preconstructed" 2019 → `SP19`, never `5TH25-SAB`; a homonymous `NB` with year 2026 does not resolve to `NB22`
+- [x] Tests (CAT-33): `SV5`, and `Sabbat Paths` with year 2025, → `5TH25-SAB` (same entity); `SoNY` and `NBr` sets → `5TH26`; `Fifth Edition (SoNY & NBr)` resolves without the `'26` suffix
+- [x] Tests (Q17=A, D5/Q19=A): unknown `Abbrev` → `[]` and listed by `unmapped`; `conditions_for(%w[ANY])` → `nil`; `BCP` expands to `BCP_KEYS` incl. `PROMO`, excl. `POD`; `NB26`/`UNL`/`ANT19` → no conditions (R11)
+- [x] Gate check passes (Quick N2 + `test/models/catalog`)
 
 **Tests**: unit
 **Gate**: quick
