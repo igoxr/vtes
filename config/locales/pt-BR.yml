@@ -257,6 +257,10 @@ pt-BR:
       not_informed: "Não informado"
       none: "Esta carta não possui impressões importadas."
       artists: "Artistas"
+    not_found:
+      title: "Carta não encontrada"
+      message: "Não existe uma carta com esse identificador."
+      back: "Voltar ao catálogo"
   activerecord:
     attributes:
       user:

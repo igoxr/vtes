@@ -1,6 +1,8 @@
 class CardsController < ApplicationController
   allow_unauthenticated_access
 
+  rescue_from ActiveRecord::RecordNotFound, with: :card_not_found
+
   def index
     @search = Catalog::CardSearch.new(search_params)
     @page = @search.results(page: request.query_parameters["page"])
@@ -15,6 +17,10 @@ class CardsController < ApplicationController
   end
 
   private
+    def card_not_found
+      render :not_found, status: :not_found
+    end
+
     # A NUL byte cannot reach PostgreSQL (the driver raises ArgumentError), so
     # it is dropped from every submitted string, arrays included.
     def search_params

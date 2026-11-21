@@ -853,8 +853,10 @@ T29
 
 **Done when**:
 
-- [ ] Tests: `/cards/999999` → 404 with the pt-BR text; `/cards/abc` → 404; the page does not use `public/404.html`
-- [ ] Gate check passes (Full N2)
+- [x] Tests: `/cards/999999` → 404 with the pt-BR text; `/cards/abc` → 404; the page does not use `public/404.html`
+  - Evidence: test/controllers/cards_controller_test.rb:482 (/cards/999999 -> 404, pt-BR text, no public/404.html), :493 (/cards/abc -> 404)
+- [x] Gate check passes (Full N2)
+  - Gate: T27 | base 77fb68d | required N2 | executed N2 (`bin/rails test`, PARALLEL_WORKERS=2): 296 runs, 1794 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; rubocop and brakeman clean
 
 **Tests**: integration
 **Gate**: full

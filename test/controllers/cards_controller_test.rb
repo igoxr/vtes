@@ -478,4 +478,22 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "Esta carta não possui impressões importadas."
     assert_equal "Não informado", css_select("h2 + p").last.text.strip
   end
+
+  test "an unknown card id answers 404 with the pt-BR page, not public/404.html (CAT-18)" do
+    get "/cards/999999"
+
+    assert_response :not_found
+    assert_select "title", text: "Carta não encontrada"
+    assert_select "h1", text: "Carta não encontrada"
+    assert_select "p", text: "Não existe uma carta com esse identificador."
+    assert_select "a[href=?]", cards_path, text: "Voltar ao catálogo"
+    assert_no_match(/The page you were looking for/, response.body)
+  end
+
+  test "a non-numeric card id answers 404 with the same page (CAT-18)" do
+    get "/cards/abc"
+
+    assert_response :not_found
+    assert_select "h1", text: "Carta não encontrada"
+  end
 end
