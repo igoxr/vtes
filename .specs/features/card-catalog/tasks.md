@@ -684,8 +684,10 @@ T29
 
 **Done when**:
 
-- [ ] Tests: crypt lists only crypt clans/disciplines/groups/capacities; library lists types/costs; traits only from `card_attributes`; precon lists exclude `C U R V`; `expansions` equals the 55 CAT-27 keys in order for both kinds, including keys with no cards (`NB26`) and never a raw `Abbrev` such as `V5` (CAT-27, CAT-32); `sects` equals the 8 CAT-28 values in order for both kinds
-- [ ] Gate check passes: **Build (N3)**, end of Phase 3
+- [x] Tests: crypt lists only crypt clans/disciplines/groups/capacities; library lists types/costs; traits only from `card_attributes`; precon lists exclude `C U R V`; `expansions` equals the 55 CAT-27 keys in order for both kinds, including keys with no cards (`NB26`) and never a raw `Abbrev` such as `V5` (CAT-27, CAT-32); `sects` equals the 8 CAT-28 values in order for both kinds
+- [x] Gate check passes: **Build (N3)**, end of Phase 3
+  - Gate: T21 | base db316e8 | required N3 | executed N3 (`bin/ci`: Setup, rubocop, bundler-audit, importmap audit, brakeman, `bin/rails test`, seeds): 254 runs, 1482 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; `db/schema.rb` unchanged
+  - The T21 code commit (`2fed88d`) left out this status update; it was recorded in the follow-up `docs` commit.
 
 **Tests**: integration
 **Gate**: build
