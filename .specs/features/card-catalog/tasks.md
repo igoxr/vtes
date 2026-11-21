@@ -438,8 +438,8 @@ T29
 
 **Done when**:
 
-- [ ] Tests: valid fixtures → crypt and library separated with ID, name, text and attributes (CAT-01); meta requirement associated by ID (CAT-02); printings with set, segments, quantity and artists (CAT-03); meta ID missing from the library → error with `vteslibmeta.csv`, line and ID (CAT-06); duplicate ID, empty name, non-integer crypt capacity, unknown discipline, invalid `Set` token → errors; several errors reported together; `POD` and `Promo-20221101` → derived set without a date and without a warning (mapped by T30); the fixture's unmapped `Abbrev` → one warning naming it and the import data still valid (Q17=A, CAT-30); the unlisted `V5` segment → one warning naming it, printing resolved to `5TH20` (Q18); `Imbued` crypt card → sect `imbued` (CAT-29); empty field → `nil` (CAT-20); `Hecata ` → `Hecata`; `Ken Meyer, Jr.` kept whole; library `Path` (e.g. `Caine`) preserved
-- [ ] Gate check passes (Quick N2)
+- [x] Tests: valid fixtures → crypt and library separated with ID, name, text and attributes (CAT-01); meta requirement associated by ID (CAT-02); printings with set, segments, quantity and artists (CAT-03); meta ID missing from the library → error with `vteslibmeta.csv`, line and ID (CAT-06); duplicate ID, empty name, non-integer crypt capacity, unknown discipline, invalid `Set` token → errors; several errors reported together; `POD` and `Promo-20221101` → derived set without a date and without a warning (mapped by T30); the fixture's unmapped `Abbrev` → one warning naming it and the import data still valid (Q17=A, CAT-30); the unlisted `V5` segment → one warning naming it, printing resolved to `5TH20` (Q18); `Imbued` crypt card → sect `imbued` (CAT-29); empty field → `nil` (CAT-20); `Hecata ` → `Hecata`; `Ken Meyer, Jr.` kept whole; library `Path` (e.g. `Caine`) preserved
+- [x] Gate check passes (Quick N2)
 
 **Tests**: unit
 **Gate**: quick
