@@ -139,11 +139,11 @@ T29
 
 **Done when**:
 
-- [ ] Creating `Card` with an explicit `id: 200001` persists that ID; there is no sequence for `cards.id`
-- [ ] `name_search`/`text_search` default to `''`, so inserting before the `unaccent` update does not violate NOT NULL; `path` is a common column (crypt and library)
-- [ ] Tests: invalid `kind` rejected by the DB; crypt card with `pool_cost` rejected by `cards_kind_columns`; library card with `capacity` rejected; `to_param` returns `"200001-aabbt-kindred"`; empty attributes stay `nil` (CAT-20)
-- [ ] Schema test: no `json`/`jsonb` column in any catalog table (CAT-07)
-- [ ] Gate check passes (Quick N2)
+- [x] Creating `Card` with an explicit `id: 200001` persists that ID; there is no sequence for `cards.id`
+- [x] `name_search`/`text_search` default to `''`, so inserting before the `unaccent` update does not violate NOT NULL; `path` is a common column (crypt and library)
+- [x] Tests: invalid `kind` rejected by the DB; crypt card with `pool_cost` rejected by `cards_kind_columns`; library card with `capacity` rejected; `to_param` returns `"200001-aabbt-kindred"`; empty attributes stay `nil` (CAT-20)
+- [x] Schema test: no `json`/`jsonb` column in any catalog table (CAT-07)
+- [x] Gate check passes (Quick N2)
 
 **Tests**: unit
 **Gate**: quick
