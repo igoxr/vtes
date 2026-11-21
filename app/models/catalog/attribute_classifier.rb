@@ -8,7 +8,8 @@ module Catalog
                "cardinal", "regent", "magaji", "titled", "city title" ].freeze
 
     # Type=Imbued wins; otherwise the first word of the text header, after an
-    # optional "Advanced, ", checked against CRYPT_SECTS (CAT-29).
+    # optional "Advanced, ", checked against CRYPT_SECTS (CAT-29). Markup around
+    # that word (e.g. "{Anarch}:", "Independent{}:") is ignored.
     def self.crypt(type:, text:, title:, advanced:, banned:)
       attributes = []
       if type.to_s.strip.casecmp?("imbued")

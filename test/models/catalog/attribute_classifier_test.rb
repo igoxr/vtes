@@ -32,6 +32,22 @@ class Catalog::AttributeClassifierTest < ActiveSupport::TestCase
     assert_equal [ "independent" ], sects(crypt(text: "Independent. 2 votes (titled): +1 bleed."))
   end
 
+  # Real lines of vtescrypt.csv: braces around the sect word are markup and do
+  # not change the sect; the card text itself stays literal (Q4).
+  test "crypt header {Anarch} gives anarch (200655 Jack Drake)" do
+    text = "{Anarch}: When you put a younger vampire in play from your uncontrolled region, " \
+           "that vampire may burn a blood to become anarch. +1 strength."
+
+    assert_equal [ "anarch" ], sects(crypt(text:))
+  end
+
+  test "crypt header Independent{} gives independent and later braces do not leak (200293 Count Germaine)" do
+    text = "Independent{}: Germaine gets +2 bleed {against} a Methuselah who controls a titled " \
+           "non-Independent{, non-Anarch} vampire."
+
+    assert_equal [ "independent" ], sects(crypt(text:))
+  end
+
   test "crypt header without a known sect gives no sect (Not Required)" do
     assert_equal [], crypt(text: "During your untap phase, burn 1 blood.")
   end
