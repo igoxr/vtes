@@ -112,9 +112,9 @@ T29
 
 **Done when**:
 
-- [ ] `db/schema.rb` contains `enable_extension "unaccent"` and `card_sets` with a unique index on `abbrev` and a partial unique index on `vekn_id`
-- [ ] Tests: `abbrev` required and unique; `vekn_id` optional (derived set); `derived` defaults to `false`; `SELECT unaccent('Céleste')` returns `Celeste`
-- [ ] Gate check passes (Quick N2 + `test/models` boundary)
+- [x] `db/schema.rb` contains `enable_extension "unaccent"` and `card_sets` with a unique index on `abbrev` and a partial unique index on `vekn_id`
+- [x] Tests: `abbrev` required and unique; `vekn_id` optional (derived set); `derived` defaults to `false`; `SELECT unaccent('Céleste')` returns `Celeste`
+- [x] Gate check passes (Quick N2 + `test/models` boundary)
 
 **Tests**: unit
 **Gate**: quick

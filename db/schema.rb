@@ -10,9 +10,23 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_21_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_21_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+  enable_extension "unaccent"
+
+  create_table "card_sets", force: :cascade do |t|
+    t.integer "vekn_id"
+    t.string "abbrev", null: false
+    t.string "full_name"
+    t.date "release_date"
+    t.string "company"
+    t.boolean "derived", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["abbrev"], name: "index_card_sets_on_abbrev", unique: true
+    t.index ["vekn_id"], name: "index_card_sets_on_vekn_id", unique: true, where: "(vekn_id IS NOT NULL)"
+  end
 
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
