@@ -64,6 +64,37 @@ pt-BR:
   accounts:
     show:
       title: "Minha conta"
+  catalog:
+    import:
+      usage: "Uso: bin/rails catalog:import FILE=/caminho/vtescsv_utf8.zip"
+      success: "Importação concluída: %{crypt} cartas de cripta, %{library} de biblioteca, %{sets} expansões e %{printings} impressões."
+      failure: "Importação rejeitada; o catálogo publicado não foi alterado."
+      error: "Erro: %{message}"
+      warning: "Aviso: %{message}"
+      problems:
+        file_not_found: "arquivo %{file} não encontrado"
+        not_a_zip: "%{file} não é um arquivo ZIP válido"
+        missing_entry: "entrada obrigatória %{file} ausente no ZIP"
+        entry_too_large: "entrada %{file} excede o limite de tamanho"
+        archive_too_large: "o conteúdo do ZIP excede o limite total de tamanho"
+        extra_entry: "entrada extra %{file} ignorada"
+        invalid_encoding: "%{file} não está em UTF-8 válido"
+        malformed_csv: "%{file}, linha %{line}: CSV malformado"
+        malformed_row: "%{file}, linha %{line}: quantidade de colunas diferente do cabeçalho"
+        missing_column: "%{file}: coluna obrigatória %{value} ausente"
+        duplicate_column: "%{file}: coluna %{value} duplicada"
+        extra_column: "%{file}: coluna extra %{value} ignorada"
+        invalid_id: "%{file}, linha %{line}: ID inválido %{value}"
+        duplicate_id: "%{file}, linha %{line}: ID %{card_id} duplicado"
+        empty_name: "%{file}, linha %{line}, ID %{card_id}: nome vazio"
+        invalid_capacity: "%{file}, linha %{line}, ID %{card_id}: capacidade inválida %{value}"
+        unknown_discipline: "%{file}, linha %{line}, ID %{card_id}: disciplina desconhecida %{value}"
+        invalid_set: "%{file}, linha %{line}: impressão ou sigla de expansão inválida %{value}"
+        invalid_date: "%{file}, linha %{line}: data de lançamento inválida %{value}"
+        unknown_card: "%{file}, linha %{line}: ID %{card_id} não corresponde a uma carta de biblioteca"
+        import_in_progress: "importação em andamento; tente novamente mais tarde"
+        unmapped_set: "expansão %{value} sem opção canônica de filtro; visível apenas em ANY"
+        unlisted_v5_segment: "segmento %{value} do V5 fora da lista; associado a 5TH20"
   activerecord:
     attributes:
       user:

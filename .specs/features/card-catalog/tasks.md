@@ -490,9 +490,12 @@ T29
 
 **Done when**:
 
-- [ ] Tests: valid file → pt-BR success message with counts; ZIP with an invalid meta ID → message naming `vteslibmeta.csv` and the ID, exit status 1; without `FILE` → pt-BR usage message, status 1
-- [ ] Read-only check of the real ZIP, with no DB writes: `RAILS_ENV=test bin/rails runner` calling `Archive` + `CsvTable` + `DatasetBuilder` on the official ZIP in the scratchpad → 0 errors, 0 unmapped-set warnings and 0 unlisted-`V5`-segment warnings (every real `Abbrev` and `V5` segment resolves through T30); record the card count per non-empty CAT-27 key and the empty keys (expected `NB26`, `UNL`, `ANT19`) in the task
-- [ ] Gate check passes: **Build (N3)**, end of Phase 2
+- [x] Tests: valid file → pt-BR success message with counts; ZIP with an invalid meta ID → message naming `vteslibmeta.csv` and the ID, exit status 1; without `FILE` → pt-BR usage message, status 1
+- [x] Read-only check of the real ZIP, with no DB writes: `RAILS_ENV=test bin/rails runner` calling `Archive` + `CsvTable` + `DatasetBuilder` on the official ZIP in the scratchpad → 0 errors, 0 unmapped-set warnings and 0 unlisted-`V5`-segment warnings (every real `Abbrev` and `V5` segment resolves through T30); record the card count per non-empty CAT-27 key and the empty keys (expected `NB26`, `UNL`, `ANT19`) in the task
+  - Recorded 2026-11-21 (`vtescsv_utf8.zip`, entries dated 2026-10-28): 0 errors, 0 warnings; 1822 crypt, 2390 library, 120 sets + 12 derived, 9721 printings.
+  - Cards per key: PROMO 161, POD 1000, 5TH26 63, 5TH25-SAB 146, NB25 131, 5TH25-HEC 39, 5TH24-LAS 36, 30TH 55, 5TH24-CMP 115, NB23 119, EOG 30, SOB 9, FOL 30, NB22 130, 5TH21 135, 5TH20 137, FB 109, 25TH 61, SP19 125, HTB18 324, KOT18 460, LK 41, ANT17 65, AU 42, TU 76, DM 34, HTB10 324, EK 62, KOT08 460, TR 60, BSC 100, LOTN 295, SOC 60, 3RD 537, NOR 60, LOB 461, KMW 314, 10TH 190, GEH 150, BH 286, ANA 260, CE 547, BL 196, FN 386, SW 437, SAB 410, AH 179, DS 173, VTES 436, JYH 437.
+  - Empty keys: `NB26`, `UNL`, `ANT19` (as expected).
+- [x] Gate check passes: **Build (N3)**, end of Phase 2
 
 **Tests**: integration
 **Gate**: build
