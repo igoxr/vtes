@@ -319,14 +319,14 @@ T13
 
 **Done when**:
 
-- [ ] Valid sign-up creates user with `confirmed_at: nil`, enqueues 1 confirmation email, starts no session (AUTH-01)
-- [ ] Invalid sign-up returns 422 with pt-BR errors, creates no user, sends no email (AUTH-02)
-- [ ] Duplicate email (case/whitespace variants) and duplicate username are rejected with their messages (AUTH-03, AUTH-04)
-- [ ] 11th attempt from the same IP within 3 minutes shows "Muitas tentativas. Tente novamente mais tarde." (AUTH-12)
-- [ ] Logged-in user visiting `/registration/new` is redirected to `/` (AUTH-19)
-- [ ] `UserMailer#confirmation` test checks recipient, pt-BR subject and confirmation link
-- [ ] Gate check passes: `bin/rails test`
-- [ ] Test count: ≥ 7 new tests pass
+- [x] Valid sign-up creates user with `confirmed_at: nil`, enqueues 1 confirmation email, starts no session (AUTH-01)
+- [x] Invalid sign-up returns 422 with pt-BR errors, creates no user, sends no email (AUTH-02)
+- [x] Duplicate email (case/whitespace variants) and duplicate username are rejected with their messages (AUTH-03, AUTH-04)
+- [x] 11th attempt from the same IP within 3 minutes shows "Muitas tentativas. Tente novamente mais tarde." (AUTH-12)
+- [x] Logged-in user visiting `/registration/new` is redirected to `/` (AUTH-19)
+- [x] `UserMailer#confirmation` test checks recipient, pt-BR subject and confirmation link
+- [x] Gate check passes: `bin/rails test`
+- [x] Test count: ≥ 7 new tests pass
 
 **Tests**: integration
 **Gate**: full

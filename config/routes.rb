@@ -1,5 +1,7 @@
 Rails.application.routes.draw do
   resource :session
+  resource :registration, only: %i[ new create ]
+  resources :confirmations, only: %i[ new create show ], param: :token
   resource :account, only: :show
   resources :passwords, param: :token
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
