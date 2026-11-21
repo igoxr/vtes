@@ -243,4 +243,101 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "form"
   end
+
+  # Crypt cards the fixture lacks, with the search columns filled as the importer does.
+  def insert_fillers(count)
+    now = Time.current
+    Card.insert_all!((1..count).map do |number|
+      { id: 280000 + number, kind: "crypt", name: format("Filler %02d", number), card_type: "Vampire", crypt_group: "3",
+        capacity: 5, text: "", created_at: now, updated_at: now }
+    end)
+    Card.where(id: 280001..(280000 + count)).update_all("name_search = unaccent(name), text_search = unaccent(text)")
+  end
+
+  def link_href(text)
+    css_select("a").find { _1.text.strip == text }&.[]("href")
+  end
+
+  def query_of(href) = Rack::Utils.parse_nested_query(URI(href).query)
+
+  test "the next link keeps kind, term, scope, regex and filters and page 2 shows the rest (CAT-13)" do
+    insert_fillers(55)
+    criteria = { "kind" => "crypt", "q" => "filler", "scope" => "name", "groups" => [ "3" ], "capacities" => [ "5" ] }
+
+    get cards_path(criteria)
+
+    assert_equal 50, listed_names.size
+    assert_equal "Filler 01", listed_names.first
+    assert_nil link_href("Anterior")
+    assert_equal criteria.merge("page" => "2"), query_of(link_href("Próxima"))
+
+    get link_href("Próxima")
+
+    assert_equal (51..55).map { format("Filler %02d", _1) }, listed_names
+    assert_nil link_href("Próxima")
+    assert_equal criteria.merge("page" => "1"), query_of(link_href("Anterior"))
+  end
+
+  test "the pagination links keep the regex flag (CAT-13)" do
+    insert_fillers(55)
+    criteria = { "kind" => "crypt", "q" => "^filler", "scope" => "name", "regex" => "1", "groups" => [ "3" ] }
+
+    get cards_path(criteria)
+
+    assert_equal criteria.merge("page" => "2"), query_of(link_href("Próxima"))
+    get link_href("Próxima")
+    assert_equal 5, listed_names.size
+  end
+
+  test "the total and the page position are shown in pt-BR" do
+    insert_fillers(55)
+
+    get cards_path(q: "filler")
+
+    assert_select "p", text: "55 cartas encontradas (Página 1 de 2)"
+  end
+
+  test "criteria without a match show the pt-BR empty state with a link to clear them (CAT-14)" do
+    get cards_path(q: "zzzz-no-card")
+
+    assert_select "p", text: /Nenhuma carta encontrada para os critérios informados/
+    assert_select "ul li", count: 0
+    assert_equal "/cards?kind=crypt", link_href("Limpar critérios")
+
+    get cards_path(kind: "library", q: "zzzz-no-card")
+
+    assert_equal "/cards?kind=library", css_select("p a").find { _1.text == "Limpar critérios" }["href"]
+  end
+
+  test "a page past the last one answers 200 with a link back to the last page and no empty state" do
+    insert_fillers(55)
+
+    get cards_path(q: "filler", page: 99)
+
+    assert_response :success
+    assert_select "ul li", count: 0
+    assert_select "p", text: /Esta página está além do último resultado/
+    assert_select "p", text: /Nenhuma carta encontrada/, count: 0
+    assert_equal "2", query_of(link_href("Ir para a última página"))["page"]
+    assert_nil link_href("Anterior")
+  end
+
+  test "an invalid page number falls back to the first page" do
+    get cards_path(page: "abc")
+    assert_equal 6, listed_names.size
+
+    get cards_path(page: "-3")
+    assert_equal 6, listed_names.size
+
+    get cards_path(page: "99999999999999999999999")
+    assert_response :success
+    assert_select "ul li", count: 0
+  end
+
+  test "a result shows its name as a link, its type and short attributes" do
+    get cards_path(q: "celeste")
+
+    assert_select "li a[href=?]", card_path(Card.find(200002)), text: "Céleste Ancien"
+    assert_select "li", text: "Céleste Ancien (Vampire) Clã: Toreador | Capacidade: 7 | Grupo: 5"
+  end
 end

@@ -209,6 +209,23 @@ pt-BR:
       errors:
         invalid_regex: "O padrão da expressão regular é inválido. Corrija o termo; os demais filtros foram mantidos."
         regex_timeout: "A busca por expressão regular demorou demais e foi interrompida. Simplifique o padrão."
+    results:
+      total:
+        one: "1 carta encontrada"
+        other: "%{count} cartas encontradas"
+      clans: "Clã"
+      capacity: "Capacidade"
+      group: "Grupo"
+      pool_cost: "Custo em pool"
+      blood_cost: "Custo em sangue"
+      conviction_cost: "Custo em convicção"
+      empty: "Nenhuma carta encontrada para os critérios informados. Altere a busca ou limpe os critérios."
+      clear: "Limpar critérios"
+      page: "Página %{page} de %{total}"
+      previous: "Anterior"
+      next: "Próxima"
+      out_of_range: "Esta página está além do último resultado."
+      last_page: "Ir para a última página"
   activerecord:
     attributes:
       user:

@@ -4,6 +4,7 @@ class CardsController < ApplicationController
   def index
     @search = Catalog::CardSearch.new(search_params)
     @page = @search.results(page: request.query_parameters["page"])
+    ActiveRecord::Associations::Preloader.new(records: @page.records, associations: :clans).call
     @options = Catalog::FilterOptions.for(@search.kind)
   end
 

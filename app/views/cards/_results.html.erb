@@ -1,0 +1,33 @@
+<%# locals: (search:, page:) %>
+<% crypt = search.kind == "crypt" %>
+<% link = ->(number) { cards_path(search.criteria.merge("page" => number)) } %>
+
+<% if search.error %>
+  <%# The message is shown with the form; nothing is listed as if the pattern had run. %>
+<% elsif page.total_count.zero? %>
+  <p><%= t(".empty") %> <%= link_to t(".clear"), cards_path(kind: search.kind) %></p>
+<% else %>
+  <p><%= t(".total", count: page.total_count) %> (<%= t(".page", page: page.page, total: page.total_pages) %>)</p>
+
+  <% if page.records.empty? %>
+    <p><%= t(".out_of_range") %> <%= link_to t(".last_page"), link.(page.total_pages) %></p>
+  <% end %>
+
+  <ul>
+    <% page.records.each do |card| %>
+      <li>
+        <%= link_to card.name, card_path(card) %> (<%= card.card_type %>)
+        <% details = [ [ :clans, card.clans.map(&:name).presence&.join(", ") ] ] %>
+        <% details += crypt ? [ [ :capacity, card.capacity ], [ :group, card.crypt_group ] ] : [ [ :pool_cost, card.pool_cost ], [ :blood_cost, card.blood_cost ], [ :conviction_cost, card.conviction_cost ] ] %>
+        <%= details.select { _2.present? }.map { |key, value| "#{t(".#{key}")}: #{value}" }.join(" | ") %>
+      </li>
+    <% end %>
+  </ul>
+
+  <% if page.total_pages > 1 %>
+    <nav>
+      <%= link_to t(".previous"), link.(page.page - 1) if page.page > 1 && page.page <= page.total_pages %>
+      <%= link_to t(".next"), link.(page.page + 1) if page.page < page.total_pages %>
+    </nav>
+  <% end %>
+<% end %>

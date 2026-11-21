@@ -769,8 +769,10 @@ T29
 
 **Done when**:
 
-- [ ] Tests: with more than 50 results (fixture repeated in the test), the "next" link keeps `kind`, `q`, `scope`, `regex` and filters (CAT-13); page 2 shows the remaining items; criteria with no result → empty state in pt-BR with a link to `/cards?kind=<kind>` (CAT-14)
-- [ ] Gate check passes (Full N2)
+- [x] Tests: with more than 50 results (fixture repeated in the test), the "next" link keeps `kind`, `q`, `scope`, `regex` and filters (CAT-13); page 2 shows the remaining items; criteria with no result → empty state in pt-BR with a link to `/cards?kind=<kind>` (CAT-14)
+  - Evidence: test/controllers/cards_controller_test.rb:263 (next link keeps kind, q, scope, groups, capacities; page 2 shows the 5 remaining), :281 (regex flag kept), :300 (empty state with link to /cards?kind=<kind>, CAT-14), :312 (page past the last), :325 (invalid page), :337 (name link, type, short attributes)
+- [x] Gate check passes (Full N2)
+  - Gate: T24 | base 9551b7a | required N2 | executed N2 (`bin/rails test`, PARALLEL_WORKERS=2): 283 runs, 1703 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; rubocop and brakeman clean
 
 **Tests**: integration
 **Gate**: full
