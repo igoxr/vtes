@@ -4,6 +4,72 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   CRYPT_NAMES = [ "Aabbt Kindred", "Aaradhya, The Callous Tyrant", "Céleste Ancien", "Mzee", "Nameless Wanderer", "Sister Vigil" ].freeze
   LIBRARY_NAMES = [ ".44 Magnum", "Abbot", "Independent Gambit", "Path Devotion", "Spirit Ward", "Unaligned Vote" ].freeze
 
+
+  # CAT-27 in the order listed by the spec: [label, canonical key].
+  EXPANSIONS = [
+    [ "ANY", "ANY" ],
+    [ "ANY BCP (incl. Promo)", "BCP" ],
+    [ "Promo", "PROMO" ],
+    [ "Print-on-Demand (DTC)", "POD" ],
+    [ "Fifth Edition (SoNY & NBr) '26", "5TH26" ],
+    [ "New Blood III (Companion) '26", "NB26" ],
+    [ "Fifth Edition (Sabbat) '25", "5TH25-SAB" ],
+    [ "New Blood III '25", "NB25" ],
+    [ "Fifth Edition (Hecata) '25", "5TH25-HEC" ],
+    [ "Fifth Edition (Lasombra) '24", "5TH24-LAS" ],
+    [ "30th Anniversary '24", "30TH" ],
+    [ "Fifth Edition (Companion) '24", "5TH24-CMP" ],
+    [ "New Blood II '23", "NB23" ],
+    [ "Echoes of Gehenna '23", "EOG" ],
+    [ "Shadows of Berlin '23", "SOB" ],
+    [ "Fall of London '22", "FOL" ],
+    [ "New Blood '22", "NB22" ],
+    [ "Fifth Edition (Anarchs) '21", "5TH21" ],
+    [ "Unleashed (Kickstarter) '21", "UNL" ],
+    [ "Fifth Edition '20", "5TH20" ],
+    [ "First Blood '19", "FB" ],
+    [ "25th Anniversary '19", "25TH" ],
+    [ "Sabbat Preconstructed '19", "SP19" ],
+    [ "Anthology I '19", "ANT19" ],
+    [ "Heirs to the Blood Reprint '18", "HTB18" ],
+    [ "Keepers of Tradition Reprint '18", "KOT18" ],
+    [ "Lost Kindred '18", "LK" ],
+    [ "Anthology '17", "ANT17" ],
+    [ "Anarchs Unbound (PDF) '16", "AU" ],
+    [ "The Unaligned (PDF) '14", "TU" ],
+    [ "Danse Macabre (PDF) '13", "DM" ],
+    [ "Heirs to the Blood '10", "HTB10" ],
+    [ "Ebony Kingdom '09", "EK" ],
+    [ "Keepers of Tradition '08", "KOT08" ],
+    [ "Twilight Rebellion '08", "TR" ],
+    [ "Blood Shadowed Court '08", "BSC" ],
+    [ "Lords of the Night '07", "LOTN" ],
+    [ "Sword of Caine '07", "SOC" ],
+    [ "Third Edition '06", "3RD" ],
+    [ "Nights of Reckoning '06", "NOR" ],
+    [ "Legacies of Blood '05", "LOB" ],
+    [ "Kindred Most Wanted '05", "KMW" ],
+    [ "10th Anniversary '04", "10TH" ],
+    [ "Gehenna '04", "GEH" ],
+    [ "Black Hand '03", "BH" ],
+    [ "Anarchs '03", "ANA" ],
+    [ "Camarilla Edition '02", "CE" ],
+    [ "Bloodlines '01", "BL" ],
+    [ "Final Nights '01", "FN" ],
+    [ "Sabbat War '00", "SW" ],
+    [ "Sabbat '96", "SAB" ],
+    [ "Ancient Hearts '96", "AH" ],
+    [ "Dark Sovereigns '95", "DS" ],
+    [ "V:TES '95", "VTES" ],
+    [ "Jyhad '94", "JYH" ]
+  ].freeze
+
+  # CAT-28.
+  SECTS = [
+    [ "ANY", "any" ], [ "Not Required", "not_required" ], [ "Camarilla", "camarilla" ], [ "Sabbat", "sabbat" ],
+    [ "Laibon", "laibon" ], [ "Independent", "independent" ], [ "Anarch", "anarch" ], [ "Imbued", "imbued" ]
+  ].freeze
+
   setup { assert import_catalog_fixture.success? }
 
   def listed_names
@@ -50,5 +116,131 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal [ "Mzee" ], listed_names
+  end
+
+  def assert_controls(*names)
+    names.each { |name| assert_select "form [name=?]", name }
+  end
+
+  def options_of(name)
+    css_select("form select[name='#{name}'] option").map { [ _1.text.strip, _1["value"] ] }
+  end
+
+  def selected_values(name)
+    css_select("form select[name='#{name}'] option[selected]").map { _1["value"] }
+  end
+
+  test "the crypt form offers clan, discipline, capacity, group, sect, title, traits and printing fields (CAT-10, CAT-25)" do
+    get cards_path
+
+    assert_select "form[action=?][method=get]", cards_path
+    assert_controls "q", "scope", "regex", "clans[]", "disciplines[]", "capacities[]", "groups[]", "sects[]",
+                    "titles[]", "traits[]", "expansions[]", "set_mode", "print_status", "precons[]", "artists[]"
+    assert_select "form [name=?]", "types[]", count: 0
+    assert_select "form [name=?]", "pool_costs[]", count: 0
+  end
+
+  test "the library form offers type, discipline, clan, sect, title, cost, traits and printing fields (CAT-10, CAT-25)" do
+    get cards_path(kind: "library")
+
+    assert_controls "q", "scope", "regex", "types[]", "disciplines[]", "clans[]", "sects[]", "titles[]",
+                    "pool_costs[]", "blood_costs[]", "conviction_costs[]", "traits[]",
+                    "expansions[]", "set_mode", "print_status", "precons[]", "artists[]"
+    assert_select "form [name=?]", "capacities[]", count: 0
+    assert_select "form [name=?]", "groups[]", count: 0
+  end
+
+  test "the expansion control lists the 55 CAT-27 labels in order with the canonical key as value, ANY selected (CAT-27)" do
+    get cards_path
+
+    assert_equal 55, EXPANSIONS.size
+    assert_equal EXPANSIONS, options_of("expansions[]")
+    assert_equal [ "ANY" ], selected_values("expansions[]")
+  end
+
+  test "the sect control lists the 8 CAT-28 options in order, ANY selected by default (CAT-28)" do
+    get cards_path(kind: "library")
+
+    assert_equal SECTS, options_of("sects[]")
+    assert_equal [ "any" ], selected_values("sects[]")
+  end
+
+  test "a submitted expansion and sect are selected and ANY is not (CAT-27, CAT-28)" do
+    get cards_path(expansions: [ "NB22" ], sects: [ "camarilla", "sabbat" ])
+
+    assert_equal [ "NB22" ], selected_values("expansions[]")
+    assert_equal [ "camarilla", "sabbat" ], selected_values("sects[]")
+  end
+
+  test "labels come from pt-BR.yml (CAT-19)" do
+    get cards_path
+
+    assert_select "legend", text: "Atributos"
+    assert_select "legend", text: "Impressões"
+    assert_select "input[type=submit][value=?]", "Buscar"
+    assert_select "label", text: /Expressão regular/
+    assert_select "a[href=?]", cards_path(kind: "crypt"), text: "Limpar critérios"
+    assert_select ".translation_missing", count: 0
+  end
+
+  test "submitted filters appear checked and the crypt discipline offers any level and superior" do
+    get cards_path(clans: [ "Toreador" ], disciplines: [ "ANI" ], capacities: [ "7" ], groups: [ "5" ], regex: "1", q: "cel")
+
+    assert_select "input[type=checkbox][name=?][value=?][checked]", "clans[]", "Toreador"
+    assert_select "input[type=checkbox][name=?][value=?]", "clans[]", "Ventrue"
+    assert_select "input[type=checkbox][name=?][value=?]:not([checked])", "clans[]", "Ventrue"
+    assert_select "input[type=checkbox][name=?][value=?][checked]", "disciplines[]", "ANI"
+    assert_select "input[type=checkbox][name=?][value=?]:not([checked])", "disciplines[]", "ani"
+    assert_select "input[type=checkbox][name=?][value=?][checked]", "capacities[]", "7"
+    assert_select "input[type=checkbox][name=?][value=?][checked]", "groups[]", "5"
+    assert_select "input[type=checkbox][name=regex][checked]"
+    assert_select "input[name=q][value=?]", "cel"
+  end
+
+  test "an invalid regex shows the pt-BR message, lists nothing and keeps term and filters (CAT-24)" do
+    get cards_path(regex: "1", q: "(abc", clans: [ "Toreador" ], scope: "name")
+
+    assert_response :success
+    assert_select "[role=alert]", text: "O padrão da expressão regular é inválido. Corrija o termo; os demais filtros foram mantidos."
+    assert_select "ul li", count: 0
+    assert_select "input[name=q][value=?]", "(abc"
+    assert_select "input[type=checkbox][name=regex][checked]"
+    assert_select "input[type=checkbox][name=?][value=?][checked]", "clans[]", "Toreador"
+    assert_select "select[name=scope] option[selected][value=name]"
+  end
+
+  test "a regex that times out shows the pt-BR message and keeps the filters (CAT-24)" do
+    now = Time.current
+    Card.insert_all!([ { id: 290001, kind: "crypt", name: "Slow Vampire", card_type: "Vampire", crypt_group: "3",
+                         text: "#{"a" * 1501}z", created_at: now, updated_at: now } ])
+    Card.where(id: 290001).update_all("name_search = unaccent(name), text_search = unaccent(text)")
+
+    stub_const(Catalog::Search::RegexTerm, :TIMEOUT, "200ms") do
+      get cards_path(regex: "1", q: '^(a+)(a+)\1\2z$', scope: "text", groups: [ "3" ])
+    end
+
+    assert_response :success
+    assert_select "[role=alert]", text: "A busca por expressão regular demorou demais e foi interrompida. Simplifique o padrão."
+    assert_select "ul li", count: 0
+    assert_select "input[type=checkbox][name=?][value=?][checked]", "groups[]", "3"
+  end
+
+  test "NUL bytes in a regex term or in an array filter do not break the page" do
+    get cards_path, params: { regex: "1", q: "mz\0ee" }
+
+    assert_response :success
+    assert_equal [ "Mzee" ], listed_names
+
+    get cards_path, params: { clans: [ "Toreador\0" ] }
+
+    assert_response :success
+    assert_equal [ "Céleste Ancien" ], listed_names
+  end
+
+  test "malformed filter parameters are ignored without an error" do
+    get "/cards?kind[]=x&q[a]=b&scope=%27&set_mode=drop&print_status=x&sects[a]=b&expansions[][x]=y&page[]=3"
+
+    assert_response :success
+    assert_select "form"
   end
 end

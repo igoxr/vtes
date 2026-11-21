@@ -714,7 +714,7 @@ T29
 **Done when**:
 
 - [x] Tests: `GET /cards` without a session → 200 (CAT-15); default tab is crypt with only crypt cards; `kind=library` shows only library cards (CAT-08); tab texts from `pt-BR.yml`
-  - Evidence: test/controllers/cards_controller_test.rb:13 (200 without session, CAT-15), :19 (crypt default), :25 (library only, CAT-08), :38 (pt-BR title and tabs), :48 (NUL byte in q returns 200)
+  - Evidence: test/controllers/cards_controller_test.rb:79 (200 without session, CAT-15), :85 (crypt default), :91 (library only, CAT-08), :104 (pt-BR title and tabs), :114 (NUL byte in q returns 200)
 - [x] Gate check passes (Full N2, boundary routes + `test/controllers`)
   - Gate: T22 | base e51a5e2 | required N2 | executed N2 (`bin/rails test`, 1 worker pair): 265 runs, 1523 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; rubocop and brakeman clean
 
@@ -741,8 +741,10 @@ T29
 
 **Done when**:
 
-- [ ] Tests: crypt shows clan, discipline, capacity, group, sect, title, traits and printing fields; library shows type, discipline, clan, sect, title, costs, traits and printing fields (CAT-10, CAT-25); the expansion control lists the 55 CAT-27 labels exactly as in the spec and in that order, from `ANY` to `Jyhad '94`, with the canonical key as the submitted value, and `ANY` selected by default (CAT-27); the sect control lists `ANY`, `Not Required`, `Camarilla`, `Sabbat`, `Laibon`, `Independent`, `Anarch`, `Imbued` in that order (CAT-28); labels come from `pt-BR.yml` (CAT-19); a submitted filter appears checked; `regex=1&q=(abc` → pt-BR message, no results, term and filters kept in the fields (CAT-24)
-- [ ] Gate check passes (Full N2)
+- [x] Tests: crypt shows clan, discipline, capacity, group, sect, title, traits and printing fields; library shows type, discipline, clan, sect, title, costs, traits and printing fields (CAT-10, CAT-25); the expansion control lists the 55 CAT-27 labels exactly as in the spec and in that order, from `ANY` to `Jyhad '94`, with the canonical key as the submitted value, and `ANY` selected by default (CAT-27); the sect control lists `ANY`, `Not Required`, `Camarilla`, `Sabbat`, `Laibon`, `Independent`, `Anarch`, `Imbued` in that order (CAT-28); labels come from `pt-BR.yml` (CAT-19); a submitted filter appears checked; `regex=1&q=(abc` → pt-BR message, no results, term and filters kept in the fields (CAT-24)
+  - Evidence: test/controllers/cards_controller_test.rb:133 (crypt fields), :143 (library fields), :153 (55 labels/keys in order, ANY selected), :161 (8 sects in order), :168 (submitted values selected), :175 (pt-BR labels), :186 (checked filters), :200 (invalid regex message, term/filters kept), :212 (timeout message), :228 (NUL in regex and array filter), :240 (malformed params)
+- [x] Gate check passes (Full N2)
+  - Gate: T23 | base bfd19cb | required N2 | executed N2 (`bin/rails test`, PARALLEL_WORKERS=2): 276 runs, 1665 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; rubocop and brakeman clean
 
 **Tests**: integration
 **Gate**: full
