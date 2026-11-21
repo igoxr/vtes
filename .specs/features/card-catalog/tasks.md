@@ -547,8 +547,9 @@ T29
 
 **Done when**:
 
-- [ ] Tests: `^aabbt` finds by name regardless of case; a pattern with an accent matches the text without the accent (CAT-23); scope `name` ignores the text; `"(abc"` → `:invalid_regex`, `results` empty and criteria preserved, and the next query in the same test works (CAT-24); a forced timeout (short `statement_timeout` in the test) → `:regex_timeout`; pattern > 200 chars rejected; records and `total_count` are loaded inside the timed transaction (`results` never returns a lazy relation for regex)
-- [ ] Gate check passes (Full N2)
+- [x] Tests: `^aabbt` finds by name regardless of case; a pattern with an accent matches the text without the accent (CAT-23); scope `name` ignores the text; `"(abc"` → `:invalid_regex`, `results` empty and criteria preserved, and the next query in the same test works (CAT-24); a forced timeout (short `statement_timeout` in the test) → `:regex_timeout`; pattern > 200 chars rejected; records and `total_count` are loaded inside the timed transaction (`results` never returns a lazy relation for regex)
+- [x] Gate check passes (Full N2)
+  - Gate: T16 | base e865c61 | required N2 | executed N2 (`bin/rails test`): 204 runs, 1034 assertions, 0 failures, 0 errors, 0 skips, EXIT=0
 
 **Tests**: integration
 **Gate**: full

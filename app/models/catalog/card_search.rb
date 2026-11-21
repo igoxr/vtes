@@ -1,7 +1,7 @@
 module Catalog
   # Turns request parameters into one page of cards of a single kind
-  # (CAT-08, CAT-09, CAT-13, CAT-22). Unknown parameters are dropped and
-  # invalid values fall back to their defaults.
+  # (CAT-08, CAT-09, CAT-13, CAT-22, CAT-23, CAT-24). Unknown parameters are
+  # dropped and invalid values fall back to their defaults.
   class CardSearch
     KINDS = %w[crypt library].freeze
     SCOPES = %w[all name text].freeze
@@ -16,9 +16,35 @@ module Catalog
       @criteria = normalize(params)
     end
 
+    # nil, :invalid_regex or :regex_timeout (the latter known after #results).
+    def error
+      return @error if defined?(@error)
+
+      @error = regex? ? Search::RegexTerm.validate(criteria["q"]) : nil
+    end
+
     def results(page: 1)
       page = normalize_page(page)
-      relation = Search::TextTerm.apply(Card.where(kind:), criteria)
+      return empty_page(page) if error
+      return load_page(page) unless regex?
+
+      Search::RegexTerm.timed { load_page(page) }
+    rescue ActiveRecord::QueryCanceled
+      @error = :regex_timeout
+      empty_page(page)
+    end
+
+    private
+
+    def regex? = criteria["regex"] == "1" && criteria.key?("q")
+
+    def relation
+      term = regex? ? Search::RegexTerm : Search::TextTerm
+      term.apply(Card.where(kind:), criteria)
+    end
+
+    # Loads the records and the count, so nothing lazy escapes a timed block.
+    def load_page(page)
       ResultPage.new(
         records: relation.order(Arel.sql("lower(cards.name_search), cards.id"))
                          .limit(PER_PAGE).offset((page - 1) * PER_PAGE).to_a,
@@ -26,14 +52,18 @@ module Catalog
       )
     end
 
-    private
+    def empty_page(page) = ResultPage.new(records: [], page:, per_page: PER_PAGE, total_count: 0)
 
+    # A plain term is capped; a regex is kept whole so RegexTerm rejects it
+    # instead of running a truncated pattern.
     def normalize(params)
-      term = params["q"].to_s.strip.first(MAX_TERM_LENGTH)
+      regex = params["regex"].to_s == "1" ? "1" : nil
+      term = params["q"].to_s.strip
       {
         "kind" => kind,
-        "q" => term.presence,
-        "scope" => SCOPES.include?(params["scope"]) ? params["scope"] : SCOPES.first
+        "q" => (regex ? term : term.first(MAX_TERM_LENGTH)).presence,
+        "scope" => SCOPES.include?(params["scope"]) ? params["scope"] : SCOPES.first,
+        "regex" => regex
       }.compact
     end
 
