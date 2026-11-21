@@ -825,8 +825,10 @@ T29
 
 **Done when**:
 
-- [ ] Tests: card with printings in two sets lists both with quantity; `KoT:C/B2` shows both segments, not collapsed (CAT-21); derived set without a date shows "Não informado"; artists in source order; card without printings → pt-BR message
-- [ ] Gate check passes (Full N2)
+- [x] Tests: card with printings in two sets lists both with quantity; `KoT:C/B2` shows both segments, not collapsed (CAT-21); derived set without a date shows "Não informado"; artists in source order; card without printings → pt-BR message
+  - Evidence: test/controllers/cards_controller_test.rb:445 (two sets with date and quantity, CAT-17), :453 (KoT:C/B2 both segments, CAT-21), :460 (derived set without date), :466 (artists in source order), :472 (no printings, pt-BR message)
+- [x] Gate check passes (Full N2)
+  - Gate: T26 | base 87de79d | required N2 | executed N2 (`bin/rails test`, PARALLEL_WORKERS=2): 294 runs, 1778 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; rubocop and brakeman clean
 
 **Tests**: integration
 **Gate**: full

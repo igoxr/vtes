@@ -248,6 +248,15 @@ pt-BR:
       conviction_cost: "Custo em convicção"
       requirement: "Requisito"
       library_capacity: "Capacidade (biblioteca)"
+    printings:
+      title: "Impressões"
+      set: "Expansão"
+      release_date: "Data de lançamento"
+      segments: "Segmentos"
+      quantity: "×%{quantity}"
+      not_informed: "Não informado"
+      none: "Esta carta não possui impressões importadas."
+      artists: "Artistas"
   activerecord:
     attributes:
       user:

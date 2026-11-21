@@ -14,3 +14,5 @@
     <dd><%= @card.flavor_text.present? ? multiline(@card.flavor_text) : t(".not_informed") %></dd>
   <% end %>
 </dl>
+
+<%= render "printings", card: @card %>

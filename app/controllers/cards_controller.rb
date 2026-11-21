@@ -9,7 +9,8 @@ class CardsController < ApplicationController
   end
 
   def show
-    @card = Card.includes(:clans, :card_attributes, card_disciplines: :discipline, card_discipline_requirements: :discipline)
+    @card = Card.includes(:clans, :card_attributes, card_disciplines: :discipline, card_discipline_requirements: :discipline,
+                             card_artists: :artist, printings: [ :card_set, :printing_segments ])
                 .find(params[:id].to_i)
   end
 

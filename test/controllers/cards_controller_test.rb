@@ -437,4 +437,45 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", cards_path(kind: "crypt"), text: "Voltar ao catálogo"
     assert_select ".translation_missing", count: 0
   end
+
+  def printing_rows
+    css_select("table tbody tr").map { |row| row.css("td").map { _1.text.strip } }
+  end
+
+  test "a card printed in two sets lists both with date and quantity (CAT-17)" do
+    get card_path(200002)
+
+    assert_select "h2", text: "Impressões"
+    assert_equal [ [ "Fifth Edition", "30/11/2020", "PL ×1" ],
+                   [ "2008 Tournament promo", "03/02/2008", "Não informado" ] ], printing_rows
+  end
+
+  test "KoT:C/B2 lists both segments of the printing, not collapsed (CAT-21)" do
+    get card_path(200001)
+
+    assert_equal [ "Keepers of Tradition", "19/11/2008", "C, B ×2" ], printing_rows.first
+    assert_equal 2, printing_rows.size
+  end
+
+  test "a derived set without a date shows Não informado" do
+    get card_path(200001)
+
+    assert_equal [ "POD", "Não informado", "DTC" ], printing_rows.last
+  end
+
+  test "the card-level artists are listed in source order (CAT-17)" do
+    get card_path(200002)
+
+    assert_equal [ "Ken Meyer, Jr.", "Other Artist" ], css_select("h2 + ul li").map { _1.text.strip }
+  end
+
+  test "a card without printings or artists shows pt-BR messages" do
+    card = Card.create!(id: 270001, kind: "crypt", name: "Never Printed", card_type: "Vampire")
+
+    get card_path(card)
+
+    assert_select "table", count: 0
+    assert_select "p", text: "Esta carta não possui impressões importadas."
+    assert_equal "Não informado", css_select("h2 + p").last.text.strip
+  end
 end

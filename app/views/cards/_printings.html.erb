@@ -1,0 +1,40 @@
+<%# locals: (card:) %>
+<h2><%= t(".title") %></h2>
+
+<% if card.printings.empty? %>
+  <p><%= t(".none") %></p>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th><%= t(".set") %></th>
+        <th><%= t(".release_date") %></th>
+        <th><%= t(".segments") %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% card.printings.sort_by(&:id).each do |printing| %>
+        <% set = printing.card_set %>
+        <tr>
+          <td><%= set.full_name.presence || set.abbrev %></td>
+          <td><%= set.release_date ? l(set.release_date) : t(".not_informed") %></td>
+          <td>
+            <%= printing.printing_segments.map { |segment| [ segment.code.presence, (t(".quantity", quantity: segment.quantity) if segment.quantity) ].compact.join(" ") }
+                        .reject(&:empty?).join(", ").presence || t(".not_informed") %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<h2><%= t(".artists") %></h2>
+<% if card.card_artists.empty? %>
+  <p><%= t(".not_informed") %></p>
+<% else %>
+  <ul>
+    <% card.card_artists.each do |link| %>
+      <li><%= link.artist.name %></li>
+    <% end %>
+  </ul>
+<% end %>
