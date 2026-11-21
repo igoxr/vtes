@@ -39,7 +39,7 @@
 ## Handoff
 
 - **Fase atual:** F0 `foundation` — Fases 1 a 4 (T1–T13) implementadas; `bin/ci` verde (EXIT=0, 57 testes, 285 asserts, 0 falhas).
-- **Próximo passo:** Verifier independente escreve `validation.md` e roda `validate_state.py foundation`; fechamento depende de aprovação do usuário.
+- **Próximo passo:** F0 validada (PASS, `validation.md`) e mesclada em `main`; próxima fase é F1 `card-catalog` (specify pelo Engenheiro-de-produto, nova demanda). Validador (opencode): usar `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` (maior modelo gratuito disponível em `opencode models`) em vez de `openrouter/openrouter/free`.
 - **Git:** branch `feature/foundation`; T9 `c3f9009`, T10 `7088183`, T11 `f91b5ad`, T12 `e5ff633`, T13 `257a7e8`.
 - **Ambiente:** Ruby 4.0.10 via asdf (AD-008). TCP em `localhost:5432` trava no sandbox; usar `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root` na sessão.
 - **Nota de teste:** `config/environments/test.rb` usa `memory_store` para o `rate_limit` funcionar; `test_helper.rb` limpa o cache a cada teste.

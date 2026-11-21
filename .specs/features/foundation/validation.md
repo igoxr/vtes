@@ -1,6 +1,6 @@
 # Foundation Validation Report
 
-**Session:** ses_validator_20261120  
+**Session:** ses_e0422e6e4ffemiq5qP9Ug6jcaF  
 **Feature:** foundation  
 **Branch:** feature/foundation  
 **HEAD:** 38ced9b (base b6af47c)  
@@ -189,6 +189,6 @@ All acceptance criteria verified with file:line evidence. N3 gate green. AD-007 
 
 ---
 
-**Session:** ses_validator_20261120  
+**Session:** ses_e0422e6e4ffemiq5qP9Ug6jcaF  
 **Veredito:** PASS  
 **Resumo:** 57 testes passam, `bin/ci` verde (7 etapas), AD-007/AD-008 em conformidade, zero bugs, zero gaps. Foundation pronta para merge/fechamento.
