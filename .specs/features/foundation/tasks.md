@@ -227,10 +227,14 @@ T13
 
 **Done when**:
 
-- [ ] `users` and `sessions` tables exist in `db/schema.rb`
-- [ ] Generated tests pass unchanged
-- [ ] Gate check passes: `bin/rails test`
-- [ ] Test count: all generated tests pass (no deletions)
+- [x] `users` and `sessions` tables exist in `db/schema.rb` (`db/schema.rb:17`, `db/schema.rb:26`)
+- [x] Generated tests pass unchanged (`test/controllers/sessions_controller_test.rb`, `test/controllers/passwords_controller_test.rb`, `test/models/user_test.rb` untouched)
+- [x] Gate check passes: `bin/rails test` (12 runs, 48 assertions, 0 failures, 0 errors, 0 skips)
+- [x] Test count: all generated tests pass (no deletions) — 12 generated tests
+
+> SPEC_DEVIATION: `root "home#show"` (`config/routes.rb`) and a bare `HomeController` with `allow_unauthenticated_access` moved here from T8.
+> Reason: the generated `Authentication#after_authentication_url` uses `root_url` and `sessions_controller_test.rb` asserts `root_path`; without a root route the generated tests fail (`NameError: root_url`). T8 keeps the home view and its tests.
+> Generated sessions/passwords views and flashes stay in English until T11/T12 (temporary AD-007 gap).
 
 **Tests**: integration
 **Gate**: full
