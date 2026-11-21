@@ -1,0 +1,976 @@
+# Card Catalog Tasks
+
+## Execution Protocol (MANDATORY -- do not skip)
+
+Implement these tasks with the `tlc-spec-driven` skill: **activate it by name and follow its Execute flow and Critical Rules.** Do not search for skill files by filesystem path. The skill is the source of truth for the full flow (per-task cycle, sub-agent delegation, adequacy review, Verifier, discrimination sensor).
+
+**If the skill cannot be activated, STOP and tell the user - do not proceed without it.**
+
+---
+
+**Spec**: `.specs/features/card-catalog/spec.md`
+**Context**: `.specs/features/card-catalog/context.md`
+**Design**: `.specs/features/card-catalog/design.md`
+**Status**: Draft (depends on the approval of the design and of decisions D1/D2/D3; the tasks apply option A of each)
+
+Conventions (AD-007): code, routes, tables, columns and I18n keys in English; every displayed text comes from `config/locales/pt-BR.yml`. Official card content (names, texts, VEKN values) is shown as in the source.
+
+Environment (never committed): `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root` exported in the shell; Ruby 4.0.10 via asdf (AD-008). Every battery runs under `flock /tmp/vtes-test-db.lock`, with `RAILS_ENV=test` and an explicit `PARALLEL_WORKERS`. Nobody edits the tree while a battery is running.
+
+Test sizing (skill `dimensionar-gate-de-testes`): **N2** on every task, before the commit (the task's tests plus the boundary named in `Gate`); **N3** (`bin/ci`) on the last task of each phase and before merge. A migration, route, locale or test environment config pulls N2 up to the boundary named in the task. A green gate below the required level is PARTIAL.
+
+---
+
+## Test Coverage Matrix
+
+> Generated from codebase, project guidelines, and spec - confirm before Execute. Guidelines found: `config/ci.rb` (local gate), `test/test_helper.rb` (Minitest, `parallelize`, `fixtures :all`), `~/.claude/skills/dimensionar-gate-de-testes/SKILL.md` (N1/N2/N3); no coverage threshold configured, so strong defaults apply. Existing samples: `test/models/user_test.rb`, `test/controllers/*_controller_test.rb`.
+
+| Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
+| ---------- | ------------------ | -------------------- | ---------------- | ----------- |
+| Catalog model (AR) + migration | unit | Every validation, constraint (unique, check, FK cascade) and association 1:1 to the CAT-* items of the task; CAT-07 schema assertion | `test/models/*_test.rb` | `bin/rails test test/models` |
+| Catalog parser/PORO (`Catalog::*`) | unit | All branches; 1:1 to the ACs; every value observed in the real ZIP (design table) has a case | `test/models/catalog/*_test.rb` | `bin/rails test test/models/catalog` |
+| Importer (transaction, DB) | integration | Happy path, reimport without duplicates, every CAT-05/06 failure leaving the catalog intact, concurrency | `test/models/catalog/importer_test.rb`, `test/integration/catalog_import_task_test.rb` | `bin/rails test test/models/catalog test/integration` |
+| Search (`Catalog::CardSearch` + filters, DB) | integration | Every parameter: match, non-match, AND between categories, OR within a category, absent attribute, invalid value | `test/models/catalog/card_search_test.rb`, `test/models/catalog/search/*_test.rb` | `bin/rails test test/models/catalog` |
+| Controller + routes + views | integration | Every route: happy + edge + error; pt-BR texts; public access without a session | `test/controllers/cards_controller_test.rb` | `bin/rails test test/controllers` |
+| Gemfile / config / locale / README | none at their own layer | Covered by the test of the task that uses them; N3 build gate | - | `bin/ci` |
+
+## Gate Check Commands
+
+> Generated from codebase - confirm before Execute. Environment variables exported in the shell, never in the repository.
+
+| Gate Level | When to Use | Command |
+| ---------- | ----------- | ------- |
+| Quick (N2) | Task with unit tests only | `flock /tmp/vtes-test-db.lock env RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/models` |
+| Full (N2) | Task with integration tests (importer, search, controller, route, locale) | `flock /tmp/vtes-test-db.lock env RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test` |
+| Build (N3) | Last task of a phase; before merge | `flock /tmp/vtes-test-db.lock env RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci` |
+
+Report: `Gate: T<n> | base <sha> | required N2|N3 | executed N2|N3`, plus `runs/failures/errors/skips` and `EXIT=`.
+
+---
+
+## Execution Plan
+
+Phases run sequentially; tasks within a phase run in order. Planned batches (~7 tasks, whole phases): [Phase 1], [Phase 2], [Phase 3], [Phase 4 + Phase 5].
+
+### Phase 1: Relational catalog schema
+
+**Role**: Arquiteto
+
+```
+T1 → T2 → T3 → T4 → T5 → T6
+```
+
+### Phase 2: Atomic VEKN ZIP importer
+
+**Role**: Arquiteto
+
+```
+T7 → T8 → T9 → T10 → T11 → T12 → T13 → T14
+```
+
+### Phase 3: Search and filter domain
+
+**Role**: Arquiteto
+
+```
+T15 → T16 → T17 → T18 → T19 → T20 → T21
+```
+
+### Phase 4: Catalog screens (implementation on the existing ERB pattern, no UX exploration)
+
+**Role**: Desenvolvedor
+
+```
+T22 → T23 → T24 → T25 → T26 → T27 → T28
+```
+
+### Phase 5: Operation and closing gate
+
+**Role**: Devops
+
+```
+T29
+```
+
+---
+
+## Task Breakdown
+
+### T1: Card sets table and `unaccent` extension
+
+**What**: Migration enabling `unaccent` and creating `card_sets` (`vekn_id` unique and nullable, `abbrev` unique, `full_name`, `release_date`, `company`, `derived`), plus the `CardSet` model with validations.
+**Where**: `app/models/card_set.rb`
+**Also**: migration `db/migrate/*_create_card_sets.rb`, `db/schema.rb`, `test/models/card_set_test.rb`
+**Depends on**: None
+**Reuses**: `app/models/application_record.rb`
+**Requirement**: CAT-03, CAT-07, CAT-09
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] `db/schema.rb` contains `enable_extension "unaccent"` and `card_sets` with a unique index on `abbrev` and a partial unique index on `vekn_id`
+- [ ] Tests: `abbrev` required and unique; `vekn_id` optional (derived set); `derived` defaults to `false`; `SELECT unaccent('Céleste')` returns `Celeste`
+- [ ] Gate check passes (Quick N2 + `test/models` boundary)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(catalog): criar tabela de expansões e extensão unaccent`
+
+---
+
+### T2: Cards table keyed by the VEKN ID
+
+**What**: `cards` with PK = VEKN ID (no sequence), `kind` with a check constraint, common columns, crypt- and library-specific columns, `name_search`/`text_search`, and the `cards_kind_columns` check; `Card` model with `enum :kind`, the `crypt`/`library` scopes and `to_param` `"<id>-<slug>"`.
+**Where**: `app/models/card.rb`
+**Also**: migration `db/migrate/*_create_cards.rb`, `test/models/card_test.rb`
+**Depends on**: T1
+**Reuses**: `app/models/application_record.rb`
+**Requirement**: CAT-01, CAT-07, CAT-20
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Creating `Card` with an explicit `id: 200001` persists that ID; there is no sequence for `cards.id`
+- [ ] `name_search`/`text_search` default to `''`, so inserting before the `unaccent` update does not violate NOT NULL; `path` is a common column (crypt and library)
+- [ ] Tests: invalid `kind` rejected by the DB; crypt card with `pool_cost` rejected by `cards_kind_columns`; library card with `capacity` rejected; `to_param` returns `"200001-aabbt-kindred"`; empty attributes stay `nil` (CAT-20)
+- [ ] Schema test: no `json`/`jsonb` column in any catalog table (CAT-07)
+- [ ] Gate check passes (Quick N2)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(catalog): criar tabela de cartas com id oficial vekn`
+
+---
+
+### T3: Clans, types and artists with join tables
+
+**What**: Migration creating `clans`, `card_types`, `artists` (unique name) and `card_clans`, `card_card_types`, `card_artists` (`position`), with FK `on_delete: :cascade` from `cards`; models and associations in `Card`.
+**Where**: `db/migrate/*_create_card_lookups.rb`
+**Also**: `app/models/clan.rb`, `app/models/card_type.rb`, `app/models/artist.rb`, the join models, `test/models/card_lookups_test.rb`
+**Depends on**: T2
+**Reuses**: `app/models/card.rb` (T2)
+**Requirement**: CAT-03, CAT-07, CAT-10
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: unique names; duplicate pair (card, clan) rejected; `card.artists` ordered by `position`; deleting a card removes its joins (cascade) and keeps clan/type/artist
+- [ ] Gate check passes (Quick N2)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(catalog): relacionar cartas a clãs, tipos e artistas`
+
+---
+
+### T4: Disciplines and discipline requirements
+
+**What**: `disciplines` (unique `abbrev` and `name`), `card_disciplines` (`level` inferior/superior with a check), `card_discipline_requirements` (`group`, per AD-003), with models and associations.
+**Where**: `app/models/discipline.rb`
+**Also**: migration `db/migrate/*_create_disciplines.rb`, `app/models/card_discipline.rb`, `app/models/card_discipline_requirement.rb`, `test/models/discipline_test.rb`
+**Depends on**: T3
+**Reuses**: `app/models/card.rb`
+**Requirement**: CAT-07, CAT-10
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: invalid `level` rejected; same discipline twice on one crypt card rejected; `Potence & Presence` represented as two rows of the same `group` and `Visceratika/Thaumaturgy` as distinct groups (AD-003)
+- [ ] Gate check passes (Quick N2)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(catalog): modelar disciplinas e requisitos de disciplina`
+
+---
+
+### T5: Structured card attributes
+
+**What**: `card_attributes` (`category` sect/title/trait with a check, `value`, unique `(card_id, category, value)`) and the `CardAttribute` model with `sects`, `titles`, `traits` scopes on `Card`.
+**Where**: `app/models/card_attribute.rb`
+**Also**: migration `db/migrate/*_create_card_attributes.rb`, `test/models/card_attribute_test.rb`
+**Depends on**: T4
+**Reuses**: `app/models/card.rb`
+**Requirement**: CAT-02, CAT-07, CAT-26
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: invalid `category` rejected; duplicate triple rejected; the scopes return only their category
+- [ ] Gate check passes (Quick N2)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(catalog): armazenar seita, título e traits estruturadas`
+
+---
+
+### T6: Printings and printing segments
+
+**What**: `printings` (unique `(card_id, card_set_id)`, AD-005) and `printing_segments` (`position`, `code`, `quantity` string, unique `(printing_id, position)`); models, the `precon?` method (code outside `RARITY_CODES`) and associations ordered by `position`.
+**Where**: `app/models/printing.rb`
+**Also**: migration `db/migrate/*_create_printings.rb`, `app/models/printing_segment.rb`, `test/models/printing_test.rb`
+**Depends on**: T5
+**Reuses**: `app/models/card_set.rb`, `app/models/card.rb`
+**Requirement**: CAT-03, CAT-07, CAT-21
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: duplicate (card, set) printing rejected; several segments of one printing preserved in order (CAT-21); `quantity` accepts `"½"` and `nil`; `precon?` false for `C U R V` and empty, true for `PTo`, `DoF`
+- [ ] Gate check passes: **Build (N3)**, end of Phase 1
+
+**Tests**: unit
+**Gate**: build
+
+**Commit**: `feat(catalog): modelar impressões por carta e expansão`
+
+---
+
+### T7: Read the VEKN ZIP in memory, with caps
+
+**What**: `Catalog::Archive.read(path)`, which reads the four required entries by exact name, with a cap on the bytes read (10 MB/entry, 25 MB total), plus a warning for extra entries; declares the `csv` and `rubyzip` gems in the `Gemfile` default group; creates the synthetic fixture CSVs and the helper that zips them.
+**Where**: `app/models/catalog/archive.rb`
+**Also**: `Gemfile`, `Gemfile.lock`, `test/fixtures/files/vekn/*.csv`, `test/test_helpers/catalog_import_helper.rb`, `test/models/catalog/archive_test.rb`
+**Depends on**: None (requires Phase 1 complete)
+**Reuses**: `rubyzip` (already resolved in `Gemfile.lock`)
+**Requirement**: CAT-01, CAT-05
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] The fixtures use the real headers from the design and cover: accented name, `Group` `ANY`, `X` cost, `/` and `&` disciplines, `-none-`, `/` clans, `Burn Option` `Y`/`Yes`, multi-segment printing, `½`, a `POD:DTC` token, `Promo-YYYYMMDD` without `:`, a crypt card without a recognized sect, and an artist `Ken Meyer, Jr.; Other`
+- [ ] Tests: valid ZIP returns four entries; missing entry → error naming it; non-ZIP file → error; oversized entry → error without reading everything; extra entry → warning; nothing is written to disk
+- [ ] Gate check passes (Quick N2 + `test/models/catalog`)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(catalog): ler zip oficial vekn em memória com limites`
+
+---
+
+### T8: Validate encoding, CSV and headers
+
+**What**: `Catalog::CsvTable.parse(name, bytes, required_headers:)` with `HEADERS` = the real headers of the four files; validates UTF-8, strips a BOM, handles malformed CSV and missing/duplicate/extra columns.
+**Where**: `app/models/catalog/csv_table.rb`
+**Also**: `test/models/catalog/csv_table_test.rb`
+**Depends on**: T7
+**Reuses**: `test/test_helpers/catalog_import_helper.rb` (T7)
+**Requirement**: CAT-01, CAT-05
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: valid file → rows with line numbers; invalid UTF-8 → error (file); unclosed quote → error (file + line); missing column → error (file + column); duplicate column → error; extra column → warning; BOM ignored; a text field with `\n` preserved
+- [ ] Gate check passes (Quick N2)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(catalog): validar codificação e cabeçalhos dos csv`
+
+---
+
+### T9: Parse the `Set` column
+
+**What**: `Catalog::SetField.parse(value)` following the grammar in the design (token `Abbrev[:seg/seg]`, segment `code + quantity`), with `Invalid` for a token outside the grammar and repeated sets merged into one printing.
+**Where**: `app/models/catalog/set_field.rb`
+**Also**: `test/models/catalog/set_field_test.rb`
+**Depends on**: T8
+**Reuses**: none
+**Requirement**: CAT-03, CAT-21
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests with real values: `Jyhad:U2`, `CE:PTo3`, `KoT:C/B2`, `SV5:PPower1`, `POD:DTC`, `Promo-20080203`, `EK:C½`, `Anthology:LARP1`, `Promo:202404235`, empty value; a segment with an invalid character → `Invalid`; repeated set → segments added in order
+- [ ] Gate check passes (Quick N2)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(catalog): interpretar campo de impressões do csv`
+
+---
+
+### T10: Discipline map and parsers
+
+**What**: `Catalog::Disciplines` with `MAP` (the 36 crypt codes and the 39 library names from the design, plus `fli`/`mal`/`str`), `parse_crypt` (case = level, `-none-`) and `parse_library` (`/` = new group, `&` = same group), raising `Unknown`.
+**Where**: `app/models/catalog/disciplines.rb`
+**Also**: `test/models/catalog/disciplines_test.rb`
+**Depends on**: T9
+**Reuses**: none
+**Requirement**: CAT-01, CAT-05, CAT-10
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: every code and name listed in the design maps (an explicit list in the test); `"ani AUS"` → ani inferior, aus superior; `"-none-"` → `[]`; `"Potence & Presence"` → one group; `"Spiritus/Animalism"` → two groups; `"xyz"` → `Unknown`
+- [ ] Gate check passes (Quick N2)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(catalog): mapear disciplinas de cripta e biblioteca`
+
+---
+
+### T11: Classify sect, title and traits from structured data
+
+**What**: `Catalog::AttributeClassifier.crypt` (sect from the header against the whitelist, per D2-A; `Title` column; traits `advanced`, `banned`) and `.library` (`Requirement` items by `SECTS`/`TITLES`/trait; traits `burn_option`, `banned`).
+**Where**: `app/models/catalog/attribute_classifier.rb`
+**Also**: `test/models/catalog/attribute_classifier_test.rb`
+**Depends on**: T10
+**Reuses**: none
+**Requirement**: CAT-02, CAT-10, CAT-26
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: `"Sabbat cardinal: …"` → sect `sabbat`; `"Advanced, Camarilla: …"` → `camarilla`; `"Independent. 2 votes (titled): …"` → `independent`; `"During your …"` → no sect; `"Sabbat. Black Hand: …"` does **not** produce a `black hand` trait (CAT-26); `"justicar,inner circle"` → two titles; `"non-anarch,titled"` → trait `non-anarch` + title `titled`; `"anarch"` → sect; `"Independent"` (capital I, as in `vteslibmeta`) → sect `independent`
+- [ ] Gate check passes (Quick N2)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(catalog): classificar seita, título e traits estruturadas`
+
+---
+
+### T12: Build and validate the dataset
+
+**What**: `Catalog::DatasetBuilder#build` turns the four tables into a `Catalog::Dataset`, normalizes values (`strip`, empty → `nil`, `Y`/`Yes`, Company quotes, artists on `;`), creates derived sets (D1-A) with a warning, and accumulates `ImportError(file:, line:, card_id:, key:, value:)`.
+**Where**: `app/models/catalog/dataset_builder.rb`
+**Also**: `app/models/catalog/dataset.rb`, `app/models/catalog/import_error.rb`, `test/models/catalog/dataset_builder_test.rb`
+**Depends on**: T11
+**Reuses**: `Catalog::SetField` (T9), `Catalog::Disciplines` (T10), `Catalog::AttributeClassifier` (T11)
+**Requirement**: CAT-01, CAT-02, CAT-03, CAT-05, CAT-06, CAT-20
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: valid fixtures → crypt and library separated with ID, name, text and attributes (CAT-01); meta requirement associated by ID (CAT-02); printings with set, segments, quantity and artists (CAT-03); meta ID missing from the library → error with `vteslibmeta.csv`, line and ID (CAT-06); duplicate ID, empty name, non-integer crypt capacity, unknown discipline, invalid `Set` token → errors; several errors reported together; `POD` → derived set + warning; empty field → `nil` (CAT-20); `Hecata ` → `Hecata`; `Ken Meyer, Jr.` kept whole; library `Path` (e.g. `Caine`) preserved
+- [ ] Gate check passes (Quick N2)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(catalog): montar e validar conjunto de dados da importação`
+
+---
+
+### T13: Apply the import atomically
+
+**What**: `Catalog::Importer#call` reads → builds → (no errors) opens one transaction with `pg_try_advisory_xact_lock`, upserts lookup tables, cards, joins and printings by natural key, prunes what left the source, recomputes `name_search`/`text_search` with `unaccent`, and returns an `ImportResult`.
+**Where**: `app/models/catalog/importer.rb`
+**Also**: `app/models/catalog/import_result.rb`, `test/models/catalog/importer_test.rb`, `test/test_helpers/catalog_import_helper.rb` (`import_catalog_fixture`)
+**Depends on**: T12
+**Reuses**: `Catalog::Archive`, `Catalog::CsvTable`, `Catalog::DatasetBuilder`, the Phase 1 models
+**Requirement**: CAT-01, CAT-02, CAT-03, CAT-04, CAT-05
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: valid import publishes the counts from the fixtures; a second import of the same ZIP keeps the counts and the IDs of `cards` and `printings` (CAT-04); an import with one card removed and one changed reflects both and keeps the other printings' IDs; invalid ZIP (missing entry, bad header, CAT-06 error) leaves the previously imported catalog identical (CAT-05); an exception injected after the upserts rolls back everything; the lock held by another connection → failure with no change; `name_search` of an accented name is unaccented
+- [ ] Gate check passes (Full N2: `test/models/catalog` + `test/models`)
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(catalog): aplicar importação atômica e reexecutável`
+
+---
+
+### T14: Operator task `catalog:import`
+
+**What**: `bin/rails catalog:import FILE=…` runs the importer, prints counts, warnings and errors (file, line, ID) in pt-BR from `catalog.import.*`, and exits 1 on failure or a missing `FILE`.
+**Where**: `lib/tasks/catalog.rake`
+**Also**: `config/locales/pt-BR.yml` (`catalog.import.*`), `test/integration/catalog_import_task_test.rb`
+**Depends on**: T13
+**Reuses**: `Catalog::Importer` (T13)
+**Requirement**: CAT-05, CAT-06, CAT-19
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: valid file → pt-BR success message with counts; ZIP with an invalid meta ID → message naming `vteslibmeta.csv` and the ID, exit status 1; without `FILE` → pt-BR usage message, status 1
+- [ ] Read-only check of the real ZIP, with no DB writes: `RAILS_ENV=test bin/rails runner` calling `Archive` + `CsvTable` + `DatasetBuilder` on the official ZIP in the scratchpad → 0 errors; warnings limited to the derived sets from D1 (result recorded in the task)
+- [ ] Gate check passes: **Build (N3)**, end of Phase 2
+
+**Tests**: integration
+**Gate**: build
+
+**Commit**: `feat(catalog): adicionar tarefa de importação do catálogo`
+
+---
+
+### T15: Base search: kind, term, scope, order and pages
+
+**What**: `Catalog::CardSearch` with `kind` whitelisted (default `crypt`), `criteria` normalized, `Catalog::Search::TextTerm` (`unaccent` + `ILIKE` + `sanitize_sql_like`, scope `all`/`name`/`text`, max 200 chars), order `lower(name_search), id`, and `ResultPage` with 50 per page.
+**Where**: `app/models/catalog/card_search.rb`
+**Also**: `app/models/catalog/search/text_term.rb`, `app/models/catalog/result_page.rb`, `test/models/catalog/card_search_test.rb`
+**Depends on**: None (requires Phase 2 complete)
+**Reuses**: `import_catalog_fixture` (T13)
+**Requirement**: CAT-08, CAT-09, CAT-13, CAT-22
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: no criteria → only the selected kind, never mixed (CAT-08); `"celeste"` finds a name with `Céleste` and `"CÉLESTE"` too (CAT-09); a passage from the text found with scope `all` and `text` but not with `name` (CAT-22); `%`/`_` treated literally; alphabetical order; page 2 with the remaining items; `page=0`/`abc` → 1; invalid `kind` → `crypt`
+- [ ] Gate check passes (Full N2)
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(catalog): buscar cartas por tipo e termo sem acento`
+
+---
+
+### T16: Regex mode with validation and time limit
+
+**What**: `Catalog::Search::RegexTerm` validates the pattern in PG within a savepoint, applies `~* unaccent(:pattern)` to the scope, runs under `SET LOCAL statement_timeout = '2s'`, and exposes `:invalid_regex`/`:regex_timeout` in `CardSearch#error` without running the pattern.
+**Where**: `app/models/catalog/search/regex_term.rb`
+**Also**: `test/models/catalog/search/regex_term_test.rb`
+**Depends on**: T15
+**Reuses**: `Catalog::CardSearch` (T15)
+**Requirement**: CAT-23, CAT-24
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: `^aabbt` finds by name regardless of case; a pattern with an accent matches the text without the accent (CAT-23); scope `name` ignores the text; `"(abc"` → `:invalid_regex`, `results` empty and criteria preserved, and the next query in the same test works (CAT-24); a forced timeout (short `statement_timeout` in the test) → `:regex_timeout`; pattern > 200 chars rejected; records and `total_count` are loaded inside the timed transaction (`results` never returns a lazy relation for regex)
+- [ ] Gate check passes (Full N2)
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(catalog): adicionar modo regex com validação e limite de tempo`
+
+---
+
+### T17: Crypt filters
+
+**What**: `Catalog::Search::CryptFilters` for `clans[]`, `disciplines[]` (lowercase = any level, uppercase = superior), `capacities[]`, `groups[]`, `sects[]`, `titles[]`, `traits[]`, each one an OR inside an `EXISTS`/`IN`, combined by AND.
+**Where**: `app/models/catalog/search/crypt_filters.rb`
+**Also**: `test/models/catalog/search/crypt_filters_test.rb`
+**Depends on**: T16
+**Reuses**: `Catalog::CardSearch` (T15)
+**Requirement**: CAT-10, CAT-11, CAT-12, CAT-20, CAT-26
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests per category: match and non-match; two values of the same category → OR (CAT-12); clan + discipline + term → AND (CAT-11); `ANI` excludes inferior `ani`; `ani` includes both; group `ANY` only by explicit selection; card without a sect never appears in `sects[]` (CAT-20); trait `advanced` works and no text trait exists (CAT-26); unknown value → empty
+- [ ] Gate check passes (Full N2)
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(catalog): filtrar cartas de cripta por atributos`
+
+---
+
+### T18: Library filters
+
+**What**: `Catalog::Search::LibraryFilters` for `types[]`, `disciplines[]` (any requirement group), `clans[]`, `sects[]`, `titles[]`, `pool_costs[]`, `blood_costs[]`, `conviction_costs[]`, `traits[]`.
+**Where**: `app/models/catalog/search/library_filters.rb`
+**Also**: `test/models/catalog/search/library_filters_test.rb`
+**Depends on**: T17
+**Reuses**: `Catalog::CardSearch` (T15)
+**Requirement**: CAT-10, CAT-11, CAT-12, CAT-20, CAT-26
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests per category: `Action` matches `Action/Combat`; Potence matches `Potence & Presence` and `Potence/X`; clan matches a `Tremere/Tremere antitribu` card; cost `X` filterable; card without a cost does not appear in the cost filter (CAT-20); OR within, AND between categories; trait `burn_option` and a `vteslibmeta` trait (e.g. `non-sterile`) filterable
+- [ ] Gate check passes (Full N2)
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(catalog): filtrar cartas de biblioteca por atributos`
+
+---
+
+### T19: Printing filters: set, set mode and first printing
+
+**What**: `Catalog::Search::PrintingFilters` with `sets[]` + `set_mode` (`any`, `only`, `newer`, `older`, `not_newer`, `not_older`) and `print_status` (`first`/`reprint`) following the design table; undated sets left out of the comparisons.
+**Where**: `app/models/catalog/search/printing_filters.rb`
+**Also**: `test/models/catalog/search/printing_filters_test.rb`
+**Depends on**: T18
+**Reuses**: `Catalog::CardSearch` (T15)
+**Requirement**: CAT-11, CAT-12, CAT-25
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests with fixtures of three dated sets plus one derived set: every mode in the table with a positive and a negative case; two sets in `any` → OR; same date counts as neither newer nor older; `first`/`reprint` per set; `print_status` without `sets[]` ignored; derived set does not take part in date modes; combination with the term → AND
+- [ ] Gate check passes (Full N2)
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(catalog): filtrar por expansão e ordem de impressão`
+
+---
+
+### T20: Printing filters: precon and artist
+
+**What**: Extends `PrintingFilters` with `precons[]` (`"<card_set_id>:<code>"`, a segment with `precon?`) and `artists[]` (card-level artist).
+**Where**: `app/models/catalog/search/printing_filters.rb`
+**Also**: `test/models/catalog/search/printing_filters_test.rb`
+**Depends on**: T19
+**Reuses**: `PrintingSegment#precon?` (T6)
+**Requirement**: CAT-12, CAT-25
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: precon `CE:PTo` finds the card with `CE:PTo3` and not the one with `CE:C`; two precons → OR; two-artist card found by either one; artist + set → AND; malformed value `"x:y"` → empty with no exception
+- [ ] Gate check passes (Full N2)
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(catalog): filtrar por precon e artista`
+
+---
+
+### T21: Filter options per kind
+
+**What**: `Catalog::FilterOptions.for(kind)` returns the distinct published values for each category of the kind (sets ordered by date, undated last; precons as `SET code`).
+**Where**: `app/models/catalog/filter_options.rb`
+**Also**: `test/models/catalog/filter_options_test.rb`
+**Depends on**: T20
+**Reuses**: Phase 1 models, `import_catalog_fixture`
+**Requirement**: CAT-10, CAT-25, CAT-26
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: crypt lists only crypt clans/disciplines/groups/capacities; library lists types/costs; traits only from `card_attributes`; derived set at the end; precon lists exclude `C U R V`
+- [ ] Gate check passes: **Build (N3)**, end of Phase 3
+
+**Tests**: integration
+**Gate**: build
+
+**Commit**: `feat(catalog): listar opções de filtro por tipo de carta`
+
+---
+
+### T22: Public route and catalog listing with tabs
+
+**What**: `resources :cards, only: %i[index show]`; `CardsController#index` with `allow_unauthenticated_access`, crypt/library tabs and a minimal list of results; the layout's `<title>` and texts from the locale.
+**Where**: `app/controllers/cards_controller.rb`
+**Also**: `config/routes.rb`, `app/views/cards/index.html.erb`, `config/locales/pt-BR.yml` (`cards.index.*`), `test/controllers/cards_controller_test.rb`
+**Depends on**: None (requires Phase 3 complete)
+**Reuses**: `app/controllers/home_controller.rb`, `Catalog::CardSearch`
+**Requirement**: CAT-08, CAT-15, CAT-19
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: `GET /cards` without a session → 200 (CAT-15); default tab is crypt with only crypt cards; `kind=library` shows only library cards (CAT-08); tab texts from `pt-BR.yml`
+- [ ] Gate check passes (Full N2, boundary routes + `test/controllers`)
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(cards): exibir catálogo público com abas de cripta e biblioteca`
+
+---
+
+### T23: Search form with filters per kind
+
+**What**: `_search_form` (GET) with term, scope, regex checkbox, and filter fieldsets per kind fed by `FilterOptions`, with the selected values marked and the pt-BR regex error message.
+**Where**: `app/views/cards/_search_form.html.erb`
+**Also**: `app/controllers/cards_controller.rb`, `config/locales/pt-BR.yml` (`cards.search_form.*`), `test/controllers/cards_controller_test.rb`
+**Depends on**: T22
+**Reuses**: `Catalog::FilterOptions` (T21)
+**Requirement**: CAT-10, CAT-22, CAT-23, CAT-24, CAT-25
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: crypt shows clan, discipline, capacity, group, sect, title, traits and printing fields; library shows type, discipline, clan, sect, title, costs, traits and printing fields (CAT-10, CAT-25); a submitted filter appears checked; `regex=1&q=(abc` → pt-BR message, no results, term and filters kept in the fields (CAT-24)
+- [ ] Gate check passes (Full N2)
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(cards): adicionar formulário de busca e filtros`
+
+---
+
+### T24: Results, pagination and empty state
+
+**What**: `_results` with name (link to the card), type and short attributes; pagination links built from `criteria` + `page`; empty state with a link to clear the criteria.
+**Where**: `app/views/cards/_results.html.erb`
+**Also**: `config/locales/pt-BR.yml` (`cards.results.*`), `test/controllers/cards_controller_test.rb`
+**Depends on**: T23
+**Reuses**: `Catalog::ResultPage` (T15)
+**Requirement**: CAT-13, CAT-14
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: with more than 50 results (fixture repeated in the test), the "next" link keeps `kind`, `q`, `scope`, `regex` and filters (CAT-13); page 2 shows the remaining items; criteria with no result → empty state in pt-BR with a link to `/cards?kind=<kind>` (CAT-14)
+- [ ] Gate check passes (Full N2)
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(cards): paginar resultados e exibir estado vazio`
+
+---
+
+### T25: Card page with attributes
+
+**What**: `CardsController#show` (`Card.find(params[:id].to_i)`) and `show.html.erb` with name, aka, type, text and every attribute of the kind, using the pt-BR label "Não informado" for absent values.
+**Where**: `app/views/cards/show.html.erb`
+**Also**: `app/controllers/cards_controller.rb`, `config/locales/pt-BR.yml` (`cards.show.*`), `test/controllers/cards_controller_test.rb`
+**Depends on**: T24
+**Reuses**: `Card` associations (Phase 1)
+**Requirement**: CAT-15, CAT-16, CAT-19, CAT-20
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: crypt card shows capacity, group, clan, disciplines with level, sect, title, traits; library card shows type, costs, discipline, clan, path, requirement, flavor text; `/cards/<id>-<slug>` and `/cards/<id>` resolve; absent attribute → "Não informado" with no invented value (CAT-20); official text shown with line breaks; no session required
+- [ ] Gate check passes (Full N2)
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(cards): exibir página da carta com atributos`
+
+---
+
+### T26: Printings section on the card page
+
+**What**: `_printings` with one row per printing: set (full name or abbreviation), date (or "Não informado"), segments with code and quantity, plus the card-level artist list.
+**Where**: `app/views/cards/_printings.html.erb`
+**Also**: `config/locales/pt-BR.yml` (`cards.printings.*`), `test/controllers/cards_controller_test.rb`
+**Depends on**: T25
+**Reuses**: `Printing`/`PrintingSegment` (T6)
+**Requirement**: CAT-17, CAT-21
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: card with printings in two sets lists both with quantity; `KoT:C/B2` shows both segments, not collapsed (CAT-21); derived set without a date shows "Não informado"; artists in source order; card without printings → pt-BR message
+- [ ] Gate check passes (Full N2)
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(cards): listar impressões e artistas da carta`
+
+---
+
+### T27: Not-found page in pt-BR
+
+**What**: `rescue_from ActiveRecord::RecordNotFound` in `CardsController`, rendering `not_found` with status 404, text from the locale and a link back to the catalog.
+**Where**: `app/views/cards/not_found.html.erb`
+**Also**: `app/controllers/cards_controller.rb`, `config/locales/pt-BR.yml` (`cards.not_found.*`), `test/controllers/cards_controller_test.rb`
+**Depends on**: T26
+**Reuses**: `CardsController` (T22)
+**Requirement**: CAT-18, CAT-19
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: `/cards/999999` → 404 with the pt-BR text; `/cards/abc` → 404; the page does not use `public/404.html`
+- [ ] Gate check passes (Full N2)
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(cards): responder carta inexistente com página em pt-br`
+
+---
+
+### T28: Navigation link and strict translations in test
+
+**What**: Link to the catalog in the layout; enable `config.i18n.raise_on_missing_translations = true` in `config/environments/test.rb`, so that any key missing from `pt-BR.yml` fails the suite.
+**Where**: `config/environments/test.rb`
+**Also**: `app/views/layouts/application.html.erb`, `config/locales/pt-BR.yml` (`layouts.application.*`), `test/controllers/cards_controller_test.rb`
+**Depends on**: T27
+**Reuses**: `app/views/layouts/application.html.erb`
+**Requirement**: CAT-19
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: the layout shows the catalog link (pt-BR text); a missing key in a test view raises (checked once by temporarily removing a key, then reverted); the whole suite passes with the flag on (existing F0 screens included)
+- [ ] Gate check passes: **Build (N3)**, end of Phase 4 (test env config → N3)
+
+**Tests**: integration
+**Gate**: build
+
+**Commit**: `feat(cards): ligar catálogo na navegação e exigir traduções`
+
+---
+
+### T29: Operational docs and import of the real ZIP
+
+**What**: README documents `bin/rails catalog:import FILE=…`, the required files, the `unaccent` requirement (trusted extension, DB owner) and the behavior on failure; import the official ZIP into the development database **only after explicit authorization from the user**, recording the counts; N3 gate.
+**Where**: `README.md`
+**Also**: `.specs/features/card-catalog/tasks.md` (evidence)
+**Depends on**: None (requires Phase 4 complete)
+**Reuses**: `lib/tasks/catalog.rake` (T14)
+**Requirement**: CAT-01, CAT-04, CAT-05
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] README describes the command, the four required files, the pt-BR messages, `unaccent` and the no-change-on-failure guarantee
+- [ ] With authorization: importing the real ZIP into development → 1822 crypt and 2390 library cards (or the counts of the ZIP in force, recorded); a second import keeps the counts (CAT-04)
+- [ ] Gate check passes: **Build (N3)**, before merge
+
+**Tests**: integration
+**Gate**: build
+
+**Commit**: `docs(catalog): documentar importação do catálogo vekn`
+
+---
+
+## Phase Execution Map
+
+```
+Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5
+
+Phase 1:  T1 → T2 → T3 → T4 → T5 → T6
+Phase 2:  T7 → T8 → T9 → T10 → T11 → T12 → T13 → T14
+Phase 3:  T15 → T16 → T17 → T18 → T19 → T20 → T21
+Phase 4:  T22 → T23 → T24 → T25 → T26 → T27 → T28
+Phase 5:  T29
+```
+
+Batches: B1 = Phase 1 (6), B2 = Phase 2 (8), B3 = Phase 3 (7), B4 = Phases 4 + 5 (8). Batches run sequentially. 29 tasks > 8, so delegation follows the environment's orchestration skill (`orca-orchestrator`).
+
+---
+
+## Task Granularity Check
+
+| Task | Scope | Status |
+| ---- | ----- | ------ |
+| T1 | 1 model + migration (extension + table) | ✅ Cohesive |
+| T2 | 1 model + migration | ✅ Granular |
+| T3 | 1 migration of lookups (3 lookups + 3 joins of the same pattern) | ⚠️ Cohesive: same structure, one migration |
+| T4 | discipline model + 2 joins | ⚠️ Cohesive: AD-003 in one migration |
+| T5 | 1 model + migration | ✅ Granular |
+| T6 | printing + segments | ✅ Cohesive |
+| T7 | 1 PORO + gems + test fixtures | ⚠️ Cohesive: the gems and fixtures exist for the reader |
+| T8 | 1 PORO | ✅ Granular |
+| T9 | 1 parser | ✅ Granular |
+| T10 | 1 map + 2 parse functions | ✅ Granular |
+| T11 | 1 classifier | ✅ Granular |
+| T12 | 1 builder + 2 value objects | ✅ Cohesive |
+| T13 | 1 service + result | ✅ Cohesive |
+| T14 | 1 rake task + locale | ✅ Granular |
+| T15 | 1 query object + term + page | ✅ Cohesive |
+| T16 | 1 filter | ✅ Granular |
+| T17 | 1 filter class | ✅ Granular |
+| T18 | 1 filter class | ✅ Granular |
+| T19 | 1 filter class (sets) | ✅ Granular |
+| T20 | same class (precon/artist) | ✅ Granular |
+| T21 | 1 PORO | ✅ Granular |
+| T22 | 1 controller action + route | ✅ Granular |
+| T23 | 1 partial | ✅ Granular |
+| T24 | 1 partial | ✅ Granular |
+| T25 | 1 action + view | ✅ Granular |
+| T26 | 1 partial | ✅ Granular |
+| T27 | 1 rescue + view | ✅ Granular |
+| T28 | 1 config + 1 link | ✅ Cohesive |
+| T29 | README + operation | ✅ Granular |
+
+## Diagram-Definition Cross-Check
+
+| Task | Depends On (task body) | Diagram Shows | Status |
+| ---- | ---------------------- | ------------- | ------ |
+| T1 | None | start | ✅ Match |
+| T2 | T1 | T1 → T2 | ✅ Match |
+| T3 | T2 | T2 → T3 | ✅ Match |
+| T4 | T3 | T3 → T4 | ✅ Match |
+| T5 | T4 | T4 → T5 | ✅ Match |
+| T6 | T5 | T5 → T6 | ✅ Match |
+| T7 | None (Phase 1 complete) | phase start | ✅ Match |
+| T8 | T7 | T7 → T8 | ✅ Match |
+| T9 | T8 | T8 → T9 | ✅ Match |
+| T10 | T9 | T9 → T10 | ✅ Match |
+| T11 | T10 | T10 → T11 | ✅ Match |
+| T12 | T11 | T11 → T12 | ✅ Match |
+| T13 | T12 | T12 → T13 | ✅ Match |
+| T14 | T13 | T13 → T14 | ✅ Match |
+| T15 | None (Phase 2 complete) | phase start | ✅ Match |
+| T16 | T15 | T15 → T16 | ✅ Match |
+| T17 | T16 | T16 → T17 | ✅ Match |
+| T18 | T17 | T17 → T18 | ✅ Match |
+| T19 | T18 | T18 → T19 | ✅ Match |
+| T20 | T19 | T19 → T20 | ✅ Match |
+| T21 | T20 | T20 → T21 | ✅ Match |
+| T22 | None (Phase 3 complete) | phase start | ✅ Match |
+| T23 | T22 | T22 → T23 | ✅ Match |
+| T24 | T23 | T23 → T24 | ✅ Match |
+| T25 | T24 | T24 → T25 | ✅ Match |
+| T26 | T25 | T25 → T26 | ✅ Match |
+| T27 | T26 | T26 → T27 | ✅ Match |
+| T28 | T27 | T27 → T28 | ✅ Match |
+| T29 | None (Phase 4 complete) | phase start | ✅ Match |
+
+## Test Co-location Validation
+
+| Task | Code Layer Created/Modified | Matrix Requires | Task Says | Status |
+| ---- | --------------------------- | --------------- | --------- | ------ |
+| T1 | model + migration | unit | unit | ✅ OK |
+| T2 | model + migration | unit | unit | ✅ OK |
+| T3 | models + migration | unit | unit | ✅ OK |
+| T4 | models + migration | unit | unit | ✅ OK |
+| T5 | model + migration | unit | unit | ✅ OK |
+| T6 | models + migration | unit | unit | ✅ OK |
+| T7 | Catalog PORO + Gemfile | unit | unit | ✅ OK |
+| T8 | Catalog PORO | unit | unit | ✅ OK |
+| T9 | Catalog PORO | unit | unit | ✅ OK |
+| T10 | Catalog PORO | unit | unit | ✅ OK |
+| T11 | Catalog PORO | unit | unit | ✅ OK |
+| T12 | Catalog PORO | unit | unit | ✅ OK |
+| T13 | importer (DB) | integration | integration | ✅ OK |
+| T14 | importer (rake) + locale | integration | integration | ✅ OK |
+| T15 | search (DB) | integration | integration | ✅ OK |
+| T16 | search (DB) | integration | integration | ✅ OK |
+| T17 | search (DB) | integration | integration | ✅ OK |
+| T18 | search (DB) | integration | integration | ✅ OK |
+| T19 | search (DB) | integration | integration | ✅ OK |
+| T20 | search (DB) | integration | integration | ✅ OK |
+| T21 | search (DB) | integration | integration | ✅ OK |
+| T22 | controller + route + locale | integration | integration | ✅ OK |
+| T23 | controller + view + locale | integration | integration | ✅ OK |
+| T24 | view + locale | integration | integration | ✅ OK |
+| T25 | controller + view + locale | integration | integration | ✅ OK |
+| T26 | view + locale | integration | integration | ✅ OK |
+| T27 | controller + view + locale | integration | integration | ✅ OK |
+| T28 | test config + layout | integration | integration | ✅ OK |
+| T29 | docs + operation | integration (N3 + real import) | integration | ✅ OK |
