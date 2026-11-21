@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/card-catalog/spec.md`
 **Context**: `.specs/features/card-catalog/context.md`
 **Design**: `.specs/features/card-catalog/design.md`
-**Status**: Draft (depends on the approval of the design and of decisions D1/D2/D3; the tasks apply option A of each)
+**Status**: Draft. D1–D3 are resolved by the approved spec (Q1, Q8–Q17). The tasks depend on the approval of the design and of pending decisions D4/D5/D6, and apply option A of each.
 
 Conventions (AD-007): code, routes, tables, columns and I18n keys in English; every displayed text comes from `config/locales/pt-BR.yml`. Official card content (names, texts, VEKN values) is shown as in the source.
 
@@ -65,7 +65,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 **Role**: Arquiteto
 
 ```
-T7 → T8 → T9 → T10 → T11 → T12 → T13 → T14
+T7 → T8 → T9 → T10 → T11 → T30 → T12 → T13 → T14
 ```
 
 ### Phase 3: Search and filter domain
@@ -272,7 +272,11 @@ T29
 
 **Done when**:
 
-- [ ] The fixtures use the real headers from the design and cover: accented name, `Group` `ANY`, `X` cost, `/` and `&` disciplines, `-none-`, `/` clans, `Burn Option` `Y`/`Yes`, multi-segment printing, `½`, a `POD:DTC` token, `Promo-YYYYMMDD` without `:`, a crypt card without a recognized sect, and an artist `Ken Meyer, Jr.; Other`
+- [ ] The fixtures use the real headers from the design and cover:
+  - accented name, `Group` `ANY`, `X` cost, `/` and `&` disciplines, `-none-`, `/` clans, `Burn Option` `Y`/`Yes`, multi-segment printing, `½`, and an artist `Ken Meyer, Jr.; Other`;
+  - a `POD:DTC` token, and `Promo-YYYYMMDD` without `:`, `Promo:…` and `PROMO`;
+  - a crypt card without a recognized sect, an `Imbued` crypt card, a `Laibon` card, and a library card with `Requirement` `imbued`;
+  - the expansion sources of the design: `KoT`, `HttB`, `SP` "Sabbat Preconstructed" 2019, `SV5`, `V5` with `PL`/`PH`/`SoNY`/`NBr`/`PTr`, `V5A`, `V5C`, `NB`, `NB2`, `NB3`, `Anthology`, the `SoNY`/`NBr` sets, and one set whose `Abbrev` has no alias entry.
 - [ ] Tests: valid ZIP returns four entries; missing entry → error naming it; non-ZIP file → error; oversized entry → error without reading everything; extra entry → warning; nothing is written to disk
 - [ ] Gate check passes (Quick N2 + `test/models/catalog`)
 
@@ -363,12 +367,12 @@ T29
 
 ### T11: Classify sect, title and traits from structured data
 
-**What**: `Catalog::AttributeClassifier.crypt` (sect from the header against the whitelist, per D2-A; `Title` column; traits `advanced`, `banned`) and `.library` (`Requirement` items by `SECTS`/`TITLES`/trait; traits `burn_option`, `banned`).
+**What**: `Catalog::AttributeClassifier.crypt(type:, …)` (`Type=Imbued` → sect `imbued`; otherwise sect from the header against `CRYPT_SECTS`; no match → no sect, i.e. `Not Required`, per CAT-29/Q12=B; `Title` column; traits `advanced`, `banned`) and `.library` (`Requirement` items by `LIBRARY_SECTS` (incl. `imbued`)/`TITLES`/trait; traits `burn_option`, `banned`).
 **Where**: `app/models/catalog/attribute_classifier.rb`
 **Also**: `test/models/catalog/attribute_classifier_test.rb`
 **Depends on**: T10
 **Reuses**: none
-**Requirement**: CAT-02, CAT-10, CAT-26
+**Requirement**: CAT-02, CAT-10, CAT-26, CAT-29, CAT-31
 
 **Tools**:
 
@@ -377,6 +381,7 @@ T29
 
 **Done when**:
 
+- [ ] Tests (CAT-29, CAT-31): `type: "Imbued"` → sect `imbued` and no header sect; `"Laibon: …"` → `laibon`; `"laibon"` (lowercase header) → `laibon`; library `Requirement` `imbued` → sect `imbued`, `non-camarilla` → trait only
 - [ ] Tests: `"Sabbat cardinal: …"` → sect `sabbat`; `"Advanced, Camarilla: …"` → `camarilla`; `"Independent. 2 votes (titled): …"` → `independent`; `"During your …"` → no sect; `"Sabbat. Black Hand: …"` does **not** produce a `black hand` trait (CAT-26); `"justicar,inner circle"` → two titles; `"non-anarch,titled"` → trait `non-anarch` + title `titled`; `"anarch"` → sect; `"Independent"` (capital I, as in `vteslibmeta`) → sect `independent`
 - [ ] Gate check passes (Quick N2)
 
@@ -387,14 +392,14 @@ T29
 
 ---
 
-### T12: Build and validate the dataset
+### T30: Canonical expansion options and alias table
 
-**What**: `Catalog::DatasetBuilder#build` turns the four tables into a `Catalog::Dataset`, normalizes values (`strip`, empty → `nil`, `Y`/`Yes`, Company quotes, artists on `;`), creates derived sets (D1-A) with a warning, and accumulates `ImportError(file:, line:, card_id:, key:, value:)`.
-**Where**: `app/models/catalog/dataset_builder.rb`
-**Also**: `app/models/catalog/dataset.rb`, `app/models/catalog/import_error.rb`, `test/models/catalog/dataset_builder_test.rb`
+**What**: `Catalog::Expansions` with `OPTIONS` (the 55 CAT-27 keys in order), `GROUP_KEYS`, `BCP_KEYS` (D5-A), `ALIASES` (explicit rules by `Abbrev`, guarded by `Full Name`/year, optionally narrowed by segment, per the "Expansion Options" table and D4-A), `keys_for`, `conditions_for`, `rank_rows` (D6-A) and `unmapped`.
+**Where**: `app/models/catalog/expansions.rb`
+**Also**: `test/models/catalog/expansions_test.rb`
 **Depends on**: T11
-**Reuses**: `Catalog::SetField` (T9), `Catalog::Disciplines` (T10), `Catalog::AttributeClassifier` (T11)
-**Requirement**: CAT-01, CAT-02, CAT-03, CAT-05, CAT-06, CAT-20
+**Reuses**: none
+**Requirement**: CAT-27, CAT-30, CAT-32, CAT-33
 
 **Tools**:
 
@@ -403,7 +408,38 @@ T29
 
 **Done when**:
 
-- [ ] Tests: valid fixtures → crypt and library separated with ID, name, text and attributes (CAT-01); meta requirement associated by ID (CAT-02); printings with set, segments, quantity and artists (CAT-03); meta ID missing from the library → error with `vteslibmeta.csv`, line and ID (CAT-06); duplicate ID, empty name, non-integer crypt capacity, unknown discipline, invalid `Set` token → errors; several errors reported together; `POD` → derived set + warning; empty field → `nil` (CAT-20); `Hecata ` → `Hecata`; `Ken Meyer, Jr.` kept whole; library `Path` (e.g. `Caine`) preserved
+- [ ] Tests (CAT-27, CAT-32): `OPTIONS` equals the CAT-27 key list in order (an explicit 55-item list in the test, from `ANY` to `JYH`); no key is built from `Abbrev` + year
+- [ ] Tests (CAT-30), one case per row of the design table, covering all 120 real `vtessets.csv` abbreviations: `POD` → `POD`; `Promo`, `PROMO`, `Promo-20080203` and the derived `Promo-20221101` → `PROMO`; `KoT` → `KOT08` + `KOT18`; `HttB` → `HTB10` + `HTB18`; `BAnt` and `Anthology` → `ANT17`; `V5`/`V5A`/`V5C` → `5TH20`/`5TH21`/`5TH24-CMP`; `NB`/`NB2`/`NB3` → `NB22`/`NB23`/`NB25`; `Third` → `3RD`; `LotN` → `LOTN`; `Jyhad` → `JYH`
+- [ ] Tests (CAT-30, D4-A): `V5` segment `PL` → `5TH24-LAS`, `PH` → `5TH25-HEC`, `SoNY`/`NBr` → `5TH26`, `PTr` → `5TH20`; CSV `SP` "Sabbat Preconstructed" 2019 → `SP19`, never `5TH25-SAB`; a homonymous `NB` with year 2026 does not resolve to `NB22`
+- [ ] Tests (CAT-33): `SV5`, and `Sabbat Paths` with year 2025, → `5TH25-SAB` (same entity); `SoNY` and `NBr` sets → `5TH26`; `Fifth Edition (SoNY & NBr)` resolves without the `'26` suffix
+- [ ] Tests (Q17=A, D5-A): unknown `Abbrev` → `[]` and listed by `unmapped`; `conditions_for(%w[ANY])` → `nil`; `BCP` expands to `BCP_KEYS` incl. `PROMO`, excl. `POD`; `NB26`/`UNL`/`ANT19` → no conditions (R11)
+- [ ] Tests (D6-A): `rank_rows` gives the `V5` + `PL` rule the position of `5TH24-LAS` in `OPTIONS`; `KoT` yields two rows (`KOT08`, `KOT18`); `Promo`/`POD`/unmapped sets yield no row
+- [ ] Gate check passes (Quick N2 + `test/models/catalog`)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(catalog): mapear expansões às chaves canônicas do filtro`
+
+---
+
+### T12: Build and validate the dataset
+
+**What**: `Catalog::DatasetBuilder#build` turns the four tables into a `Catalog::Dataset`, normalizes values (`strip`, empty → `nil`, `Y`/`Yes`, Company quotes, artists on `;`), creates derived sets (no date or name) for abbreviations missing from `vtessets.csv`, warns for every set that `Catalog::Expansions` cannot map (Q17=A), and accumulates `ImportError(file:, line:, card_id:, key:, value:)`.
+**Where**: `app/models/catalog/dataset_builder.rb`
+**Also**: `app/models/catalog/dataset.rb`, `app/models/catalog/import_error.rb`, `test/models/catalog/dataset_builder_test.rb`
+**Depends on**: T30
+**Reuses**: `Catalog::SetField` (T9), `Catalog::Disciplines` (T10), `Catalog::AttributeClassifier` (T11), `Catalog::Expansions` (T30)
+**Requirement**: CAT-01, CAT-02, CAT-03, CAT-05, CAT-06, CAT-20, CAT-30
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: valid fixtures → crypt and library separated with ID, name, text and attributes (CAT-01); meta requirement associated by ID (CAT-02); printings with set, segments, quantity and artists (CAT-03); meta ID missing from the library → error with `vteslibmeta.csv`, line and ID (CAT-06); duplicate ID, empty name, non-integer crypt capacity, unknown discipline, invalid `Set` token → errors; several errors reported together; `POD` and `Promo-20221101` → derived set without a date and without a warning (mapped by T30); the fixture's unmapped `Abbrev` → one warning naming it and the import data still valid (Q17=A, CAT-30); `Imbued` crypt card → sect `imbued` (CAT-29); empty field → `nil` (CAT-20); `Hecata ` → `Hecata`; `Ken Meyer, Jr.` kept whole; library `Path` (e.g. `Caine`) preserved
 - [ ] Gate check passes (Quick N2)
 
 **Tests**: unit
@@ -446,7 +482,7 @@ T29
 **Also**: `config/locales/pt-BR.yml` (`catalog.import.*`), `test/integration/catalog_import_task_test.rb`
 **Depends on**: T13
 **Reuses**: `Catalog::Importer` (T13)
-**Requirement**: CAT-05, CAT-06, CAT-19
+**Requirement**: CAT-05, CAT-06, CAT-19, CAT-30
 
 **Tools**:
 
@@ -456,7 +492,7 @@ T29
 **Done when**:
 
 - [ ] Tests: valid file → pt-BR success message with counts; ZIP with an invalid meta ID → message naming `vteslibmeta.csv` and the ID, exit status 1; without `FILE` → pt-BR usage message, status 1
-- [ ] Read-only check of the real ZIP, with no DB writes: `RAILS_ENV=test bin/rails runner` calling `Archive` + `CsvTable` + `DatasetBuilder` on the official ZIP in the scratchpad → 0 errors; warnings limited to the derived sets from D1 (result recorded in the task)
+- [ ] Read-only check of the real ZIP, with no DB writes: `RAILS_ENV=test bin/rails runner` calling `Archive` + `CsvTable` + `DatasetBuilder` on the official ZIP in the scratchpad → 0 errors and 0 unmapped-set warnings (every real `Abbrev` and `V5` segment resolves through T30); record the card count per non-empty CAT-27 key and the empty keys (expected `NB26`, `UNL`, `ANT19`) in the task
 - [ ] Gate check passes: **Build (N3)**, end of Phase 2
 
 **Tests**: integration
@@ -520,12 +556,12 @@ T29
 
 ### T17: Crypt filters
 
-**What**: `Catalog::Search::CryptFilters` for `clans[]`, `disciplines[]` (lowercase = any level, uppercase = superior), `capacities[]`, `groups[]`, `sects[]`, `titles[]`, `traits[]`, each one an OR inside an `EXISTS`/`IN`, combined by AND.
+**What**: `Catalog::Search::CryptFilters` for `clans[]`, `disciplines[]` (lowercase = any level, uppercase = superior), `capacities[]`, `groups[]`, `sects[]` (`any` = no filter, `not_required` = no sect attribute, the five sects and `imbued`), `titles[]`, `traits[]`, each one an OR inside an `EXISTS`/`IN`, combined by AND.
 **Where**: `app/models/catalog/search/crypt_filters.rb`
 **Also**: `test/models/catalog/search/crypt_filters_test.rb`
 **Depends on**: T16
 **Reuses**: `Catalog::CardSearch` (T15)
-**Requirement**: CAT-10, CAT-11, CAT-12, CAT-20, CAT-26
+**Requirement**: CAT-10, CAT-11, CAT-12, CAT-20, CAT-26, CAT-28, CAT-29, CAT-31
 
 **Tools**:
 
@@ -534,7 +570,7 @@ T29
 
 **Done when**:
 
-- [ ] Tests per category: match and non-match; two values of the same category → OR (CAT-12); clan + discipline + term → AND (CAT-11); `ANI` excludes inferior `ani`; `ani` includes both; group `ANY` only by explicit selection; card without a sect never appears in `sects[]` (CAT-20); trait `advanced` works and no text trait exists (CAT-26); unknown value → empty
+- [ ] Tests per category: match and non-match; two values of the same category → OR (CAT-12); clan + discipline + term → AND (CAT-11); `ANI` excludes inferior `ani`; `ani` includes both; group `ANY` only by explicit selection; card without a sect never appears under a named sect (CAT-20); `not_required` returns the card without a recognized sect and excludes the `Imbued` card (CAT-29, CAT-31); `imbued` returns only the `Imbued` card; `laibon` works; `not_required` + `camarilla` → OR; `any` (alone or with `sabbat`) → same result as no sect filter (CAT-28); trait `advanced` works and no text trait exists (CAT-26); unknown value → empty
 - [ ] Gate check passes (Full N2)
 
 **Tests**: integration
@@ -546,12 +582,12 @@ T29
 
 ### T18: Library filters
 
-**What**: `Catalog::Search::LibraryFilters` for `types[]`, `disciplines[]` (any requirement group), `clans[]`, `sects[]`, `titles[]`, `pool_costs[]`, `blood_costs[]`, `conviction_costs[]`, `traits[]`.
+**What**: `Catalog::Search::LibraryFilters` for `types[]`, `disciplines[]` (any requirement group), `clans[]`, `sects[]` (same values and semantics as T17), `titles[]`, `pool_costs[]`, `blood_costs[]`, `conviction_costs[]`, `traits[]`.
 **Where**: `app/models/catalog/search/library_filters.rb`
 **Also**: `test/models/catalog/search/library_filters_test.rb`
 **Depends on**: T17
 **Reuses**: `Catalog::CardSearch` (T15)
-**Requirement**: CAT-10, CAT-11, CAT-12, CAT-20, CAT-26
+**Requirement**: CAT-10, CAT-11, CAT-12, CAT-20, CAT-26, CAT-28, CAT-31
 
 **Tools**:
 
@@ -560,7 +596,7 @@ T29
 
 **Done when**:
 
-- [ ] Tests per category: `Action` matches `Action/Combat`; Potence matches `Potence & Presence` and `Potence/X`; clan matches a `Tremere/Tremere antitribu` card; cost `X` filterable; card without a cost does not appear in the cost filter (CAT-20); OR within, AND between categories; trait `burn_option` and a `vteslibmeta` trait (e.g. `non-sterile`) filterable
+- [ ] Tests per category: `Action` matches `Action/Combat`; Potence matches `Potence & Presence` and `Potence/X`; clan matches a `Tremere/Tremere antitribu` card; cost `X` filterable; card without a cost does not appear in the cost filter (CAT-20); OR within, AND between categories; trait `burn_option` and a `vteslibmeta` trait (e.g. `non-sterile`) filterable; `not_required` returns cards with no sect requirement (including a `non-camarilla`-only card) and excludes `anarch`/`imbued` requirement cards (CAT-31); `imbued` requirement found by `imbued`; `any` → no sect filter (CAT-28)
 - [ ] Gate check passes (Full N2)
 
 **Tests**: integration
@@ -572,12 +608,12 @@ T29
 
 ### T19: Printing filters: set, set mode and first printing
 
-**What**: `Catalog::Search::PrintingFilters` with `sets[]` + `set_mode` (`any`, `only`, `newer`, `older`, `not_newer`, `not_older`) and `print_status` (`first`/`reprint`) following the design table; undated sets left out of the comparisons.
+**What**: `Catalog::Search::PrintingFilters` with `expansions[]` (CAT-27 keys resolved by `Catalog::Expansions.conditions_for` into set/segment conditions) + `set_mode` (`any`, `only`, `newer`, `older`, `not_newer`, `not_older`) and `print_status` (`first`/`reprint`) following the design table, comparing by CAT-27 rank through `Catalog::Expansions.rank_rows` loaded as a `VALUES` CTE (D6-A); options without a rank (`PROMO`, `POD`, unmapped) left out of the comparisons.
 **Where**: `app/models/catalog/search/printing_filters.rb`
 **Also**: `test/models/catalog/search/printing_filters_test.rb`
 **Depends on**: T18
-**Reuses**: `Catalog::CardSearch` (T15)
-**Requirement**: CAT-11, CAT-12, CAT-25
+**Reuses**: `Catalog::CardSearch` (T15), `Catalog::Expansions` (T30)
+**Requirement**: CAT-11, CAT-12, CAT-25, CAT-27, CAT-30, CAT-33
 
 **Tools**:
 
@@ -586,7 +622,8 @@ T29
 
 **Done when**:
 
-- [ ] Tests with fixtures of three dated sets plus one derived set: every mode in the table with a positive and a negative case; two sets in `any` → OR; same date counts as neither newer nor older; `first`/`reprint` per set; `print_status` without `sets[]` ignored; derived set does not take part in date modes; combination with the term → AND
+- [ ] Tests with the T7 fixtures: every mode in the table with a positive and a negative case; two options in `any` → OR; `first`/`reprint` per option; `print_status` without a specific option ignored; `PROMO`/`POD` do not take part in date modes; combination with the term → AND
+- [ ] Tests (CAT-27, CAT-30, CAT-33): `ANY` → same result as no expansion filter, and it includes the card of the unmapped set (Q17=A), which no specific key returns; `BCP` returns the `V5` and `Promo` cards and not a `Jyhad`-only or `POD`-only card (D5-A); `PROMO` returns `Promo-YYYYMMDD`, `Promo:…` and `PROMO` cards; `POD` returns only `POD` cards; `KOT08` and `KOT18` return the same `KoT` card (R12); `5TH24-LAS` returns the `V5:PL` card but not the `V5:PTr` card; `5TH26` returns the `V5:SoNY` card; `SP19` returns the `SP` card and `5TH25-SAB` the `SV5` card; `NB26` → empty; unknown key → empty without an exception
 - [ ] Gate check passes (Full N2)
 
 **Tests**: integration
@@ -624,12 +661,12 @@ T29
 
 ### T21: Filter options per kind
 
-**What**: `Catalog::FilterOptions.for(kind)` returns the distinct published values for each category of the kind (sets ordered by date, undated last; precons as `SET code`).
+**What**: `Catalog::FilterOptions.for(kind)` returns the distinct published values for each attribute category of the kind (precons as `SET code`), plus the fixed ordered lists `expansions` (`Catalog::Expansions::OPTIONS`) and `sects` (`any`, `not_required`, the five sects, `imbued`).
 **Where**: `app/models/catalog/filter_options.rb`
 **Also**: `test/models/catalog/filter_options_test.rb`
 **Depends on**: T20
-**Reuses**: Phase 1 models, `import_catalog_fixture`
-**Requirement**: CAT-10, CAT-25, CAT-26
+**Reuses**: Phase 1 models, `import_catalog_fixture`, `Catalog::Expansions` (T30)
+**Requirement**: CAT-10, CAT-25, CAT-26, CAT-27, CAT-28, CAT-32
 
 **Tools**:
 
@@ -638,7 +675,7 @@ T29
 
 **Done when**:
 
-- [ ] Tests: crypt lists only crypt clans/disciplines/groups/capacities; library lists types/costs; traits only from `card_attributes`; derived set at the end; precon lists exclude `C U R V`
+- [ ] Tests: crypt lists only crypt clans/disciplines/groups/capacities; library lists types/costs; traits only from `card_attributes`; precon lists exclude `C U R V`; `expansions` equals the 55 CAT-27 keys in order for both kinds, including keys with no cards (`NB26`) and never a raw `Abbrev` such as `V5` (CAT-27, CAT-32); `sects` equals the 8 CAT-28 values in order for both kinds
 - [ ] Gate check passes: **Build (N3)**, end of Phase 3
 
 **Tests**: integration
@@ -678,10 +715,10 @@ T29
 
 **What**: `_search_form` (GET) with term, scope, regex checkbox, and filter fieldsets per kind fed by `FilterOptions`, with the selected values marked and the pt-BR regex error message.
 **Where**: `app/views/cards/_search_form.html.erb`
-**Also**: `app/controllers/cards_controller.rb`, `config/locales/pt-BR.yml` (`cards.search_form.*`), `test/controllers/cards_controller_test.rb`
+**Also**: `app/controllers/cards_controller.rb`, `config/locales/pt-BR.yml` (`cards.search_form.*`, `catalog.expansions.*`, `catalog.sects.*`), `test/controllers/cards_controller_test.rb`
 **Depends on**: T22
 **Reuses**: `Catalog::FilterOptions` (T21)
-**Requirement**: CAT-10, CAT-22, CAT-23, CAT-24, CAT-25
+**Requirement**: CAT-10, CAT-19, CAT-22, CAT-23, CAT-24, CAT-25, CAT-27, CAT-28
 
 **Tools**:
 
@@ -690,7 +727,7 @@ T29
 
 **Done when**:
 
-- [ ] Tests: crypt shows clan, discipline, capacity, group, sect, title, traits and printing fields; library shows type, discipline, clan, sect, title, costs, traits and printing fields (CAT-10, CAT-25); a submitted filter appears checked; `regex=1&q=(abc` → pt-BR message, no results, term and filters kept in the fields (CAT-24)
+- [ ] Tests: crypt shows clan, discipline, capacity, group, sect, title, traits and printing fields; library shows type, discipline, clan, sect, title, costs, traits and printing fields (CAT-10, CAT-25); the expansion control lists the 55 CAT-27 labels exactly as in the spec and in that order, from `ANY` to `Jyhad '94`, with the canonical key as the submitted value, and `ANY` selected by default (CAT-27); the sect control lists `ANY`, `Not Required`, `Camarilla`, `Sabbat`, `Laibon`, `Independent`, `Anarch`, `Imbued` in that order (CAT-28); labels come from `pt-BR.yml` (CAT-19); a submitted filter appears checked; `regex=1&q=(abc` → pt-BR message, no results, term and filters kept in the fields (CAT-24)
 - [ ] Gate check passes (Full N2)
 
 **Tests**: integration
@@ -863,13 +900,13 @@ T29
 Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5
 
 Phase 1:  T1 → T2 → T3 → T4 → T5 → T6
-Phase 2:  T7 → T8 → T9 → T10 → T11 → T12 → T13 → T14
+Phase 2:  T7 → T8 → T9 → T10 → T11 → T30 → T12 → T13 → T14
 Phase 3:  T15 → T16 → T17 → T18 → T19 → T20 → T21
 Phase 4:  T22 → T23 → T24 → T25 → T26 → T27 → T28
 Phase 5:  T29
 ```
 
-Batches: B1 = Phase 1 (6), B2 = Phase 2 (8), B3 = Phase 3 (7), B4 = Phases 4 + 5 (8). Batches run sequentially. 29 tasks > 8, so delegation follows the environment's orchestration skill (`orca-orchestrator`).
+Batches: B1 = Phase 1 (6), B2 = Phase 2 (9), B3 = Phase 3 (7), B4 = Phases 4 + 5 (8). Batches run sequentially. 30 tasks > 8 (T30 is numbered last but runs between T11 and T12), so delegation follows the environment's orchestration skill (`orca-orchestrator`).
 
 ---
 
@@ -888,6 +925,7 @@ Batches: B1 = Phase 1 (6), B2 = Phase 2 (8), B3 = Phase 3 (7), B4 = Phases 4 + 5
 | T9 | 1 parser | ✅ Granular |
 | T10 | 1 map + 2 parse functions | ✅ Granular |
 | T11 | 1 classifier | ✅ Granular |
+| T30 | 1 constant PORO (options + aliases) | ✅ Granular |
 | T12 | 1 builder + 2 value objects | ✅ Cohesive |
 | T13 | 1 service + result | ✅ Cohesive |
 | T14 | 1 rake task + locale | ✅ Granular |
@@ -922,7 +960,8 @@ Batches: B1 = Phase 1 (6), B2 = Phase 2 (8), B3 = Phase 3 (7), B4 = Phases 4 + 5
 | T9 | T8 | T8 → T9 | ✅ Match |
 | T10 | T9 | T9 → T10 | ✅ Match |
 | T11 | T10 | T10 → T11 | ✅ Match |
-| T12 | T11 | T11 → T12 | ✅ Match |
+| T30 | T11 | T11 → T30 | ✅ Match |
+| T12 | T30 | T30 → T12 | ✅ Match |
 | T13 | T12 | T12 → T13 | ✅ Match |
 | T14 | T13 | T13 → T14 | ✅ Match |
 | T15 | None (Phase 2 complete) | phase start | ✅ Match |
@@ -956,6 +995,7 @@ Batches: B1 = Phase 1 (6), B2 = Phase 2 (8), B3 = Phase 3 (7), B4 = Phases 4 + 5
 | T9 | Catalog PORO | unit | unit | ✅ OK |
 | T10 | Catalog PORO | unit | unit | ✅ OK |
 | T11 | Catalog PORO | unit | unit | ✅ OK |
+| T30 | Catalog PORO | unit | unit | ✅ OK |
 | T12 | Catalog PORO | unit | unit | ✅ OK |
 | T13 | importer (DB) | integration | integration | ✅ OK |
 | T14 | importer (rake) + locale | integration | integration | ✅ OK |
