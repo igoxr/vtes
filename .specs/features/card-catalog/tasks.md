@@ -329,8 +329,8 @@ T29
 
 **Done when**:
 
-- [ ] Tests with real values: `Jyhad:U2`, `CE:PTo3`, `KoT:C/B2`, `SV5:PPower1`, `POD:DTC`, `Promo-20080203`, `EK:C½`, `Anthology:LARP1`, `Promo:202404235`, empty value; a segment with an invalid character → `Invalid`; repeated set → segments added in order
-- [ ] Gate check passes (Quick N2)
+- [x] Tests with real values: `Jyhad:U2`, `CE:PTo3`, `KoT:C/B2`, `SV5:PPower1`, `POD:DTC`, `Promo-20080203`, `EK:C½`, `Anthology:LARP1`, `Promo:202404235`, empty value; a segment with an invalid character → `Invalid`; repeated set → segments added in order
+- [x] Gate check passes (Quick N2)
 
 **Tests**: unit
 **Gate**: quick
