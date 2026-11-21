@@ -340,4 +340,101 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "li a[href=?]", card_path(Card.find(200002)), text: "Céleste Ancien"
     assert_select "li", text: "Céleste Ancien (Vampire) Clã: Toreador | Capacidade: 7 | Grupo: 5"
   end
+
+  # The text of the <dd> that follows the <dt> with this label on the card page.
+  def attribute(label)
+    css_select("dt").find { _1.text.strip == label }.next_element.text.strip
+  end
+
+  test "a crypt card page shows its attributes (CAT-16)" do
+    get card_path(200002)
+
+    assert_response :success
+    assert_select "h1", text: "Céleste Ancien"
+    assert_equal "Vampire", attribute("Tipo")
+    assert_equal "Celeste", attribute("Também conhecida como")
+    assert_equal "7", attribute("Capacidade")
+    assert_equal "5", attribute("Grupo")
+    assert_equal "Toreador", attribute("Clã")
+    assert_equal "Animalism, Auspex (superior), Celerity, Presence (superior)", attribute("Disciplinas")
+    assert_equal "Camarilla", attribute("Seita")
+    assert_equal "prince", attribute("Título")
+    assert_equal "advanced", attribute("Traits")
+    assert_equal "Advanced, Camarilla prince: +1 bleed.", attribute("Texto")
+
+    get card_path(200003)
+    assert_equal "Power and the Inner Voice", attribute("Caminho")
+  end
+
+  test "a library card page shows its attributes (CAT-16)" do
+    get card_path(100003)
+
+    assert_equal "Combat", attribute("Tipo")
+    assert_equal "X", attribute("Custo em sangue")
+    assert_equal "Spiritus / Animalism", attribute("Disciplinas")
+    assert_equal "Tremere, Tremere antitribu", attribute("Clã")
+    assert_equal "justicar,inner circle", attribute("Requisito")
+    assert_equal "An old ward.", attribute("Texto de ambientação")
+    assert_equal "Prevent 1 damage.", attribute("Texto")
+
+    get card_path(100002)
+    assert_equal "Potence & Presence", attribute("Disciplinas")
+
+    get card_path(100004)
+    assert_equal "Caine", attribute("Caminho")
+    assert_equal "imbued", attribute("Requisito")
+    assert_equal "+1", attribute("Capacidade (biblioteca)")
+    assert_equal "Imbued", attribute("Seita")
+    assert_equal "1", attribute("Custo em convicção")
+  end
+
+  test "the card resolves by its id, with or without the slug, and needs no session (CAT-15, CAT-16)" do
+    get "/cards/200002-celeste-ancien"
+    assert_response :success
+    assert_select "h1", text: "Céleste Ancien"
+
+    get "/cards/200002"
+    assert_response :success
+    assert_select "h1", text: "Céleste Ancien"
+  end
+
+  test "an absent attribute shows Não informado and no invented value (CAT-20)" do
+    get card_path(200006)
+
+    assert_equal "Não informado", attribute("Disciplinas")
+    assert_equal "Não informado", attribute("Seita")
+    assert_equal "Não informado", attribute("Título")
+    assert_equal "Não informado", attribute("Também conhecida como")
+    assert_equal "2020", attribute("Banida")
+
+    get card_path(100001)
+
+    assert_equal "Não informado", attribute("Clã")
+    assert_equal "Não informado", attribute("Disciplinas")
+    assert_equal "Não informado", attribute("Requisito")
+    assert_equal "Não informado", attribute("Texto de ambientação")
+    assert_equal "Não informado", attribute("Banida")
+    assert_equal "2", attribute("Custo em pool")
+  end
+
+  test "the official text keeps its line breaks and is escaped" do
+    get card_path(100001)
+
+    assert_select "dt", text: "Texto"
+    assert_select "dd br", count: 1
+    assert_equal "Weapon: gun.Strike: 2R damage, with 1 optional maneuver each combat.", attribute("Texto")
+
+    Card.where(id: 100001).update_all(text: "<i>raw</i>\nsecond")
+    get card_path(100001)
+
+    assert_select "dd i", count: 0
+    assert_equal "<i>raw</i>second", attribute("Texto")
+  end
+
+  test "the card page texts come from pt-BR.yml (CAT-19)" do
+    get card_path(200002)
+
+    assert_select "a[href=?]", cards_path(kind: "crypt"), text: "Voltar ao catálogo"
+    assert_select ".translation_missing", count: 0
+  end
 end

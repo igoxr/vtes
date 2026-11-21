@@ -226,6 +226,28 @@ pt-BR:
       next: "Próxima"
       out_of_range: "Esta página está além do último resultado."
       last_page: "Ir para a última página"
+    show:
+      back: "Voltar ao catálogo"
+      text: "Texto"
+      flavor_text: "Texto de ambientação"
+      not_informed: "Não informado"
+      superior: "superior"
+      type: "Tipo"
+      aka: "Também conhecida como"
+      capacity: "Capacidade"
+      group: "Grupo"
+      clans: "Clã"
+      disciplines: "Disciplinas"
+      sect: "Seita"
+      title: "Título"
+      traits: "Traits"
+      path: "Caminho"
+      banned: "Banida"
+      pool_cost: "Custo em pool"
+      blood_cost: "Custo em sangue"
+      conviction_cost: "Custo em convicção"
+      requirement: "Requisito"
+      library_capacity: "Capacidade (biblioteca)"
   activerecord:
     attributes:
       user:

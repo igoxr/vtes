@@ -1,0 +1,16 @@
+<% content_for :title, @card.name %>
+<h1><%= @card.name %></h1>
+<p><%= link_to t(".back"), cards_path(kind: @card.kind) %></p>
+
+<dl>
+  <% card_attribute_rows(@card).each do |key, value| %>
+    <dt><%= t(".#{key}") %></dt>
+    <dd><%= value.presence || t(".not_informed") %></dd>
+  <% end %>
+  <dt><%= t(".text") %></dt>
+  <dd><%= @card.text.present? ? multiline(@card.text) : t(".not_informed") %></dd>
+  <% if @card.library? %>
+    <dt><%= t(".flavor_text") %></dt>
+    <dd><%= @card.flavor_text.present? ? multiline(@card.flavor_text) : t(".not_informed") %></dd>
+  <% end %>
+</dl>

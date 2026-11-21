@@ -797,8 +797,10 @@ T29
 
 **Done when**:
 
-- [ ] Tests: crypt card shows capacity, group, clan, disciplines with level, sect, title, traits; library card shows type, costs, discipline, clan, path, requirement, flavor text; `/cards/<id>-<slug>` and `/cards/<id>` resolve; absent attribute → "Não informado" with no invented value (CAT-20); official text shown with line breaks; no session required
-- [ ] Gate check passes (Full N2)
+- [x] Tests: crypt card shows capacity, group, clan, disciplines with level, sect, title, traits; library card shows type, costs, discipline, clan, path, requirement, flavor text; `/cards/<id>-<slug>` and `/cards/<id>` resolve; absent attribute → "Não informado" with no invented value (CAT-20); official text shown with line breaks; no session required
+  - Evidence: test/controllers/cards_controller_test.rb:349 (crypt attributes), :369 (library attributes), :391 (/cards/<id>-<slug> and /cards/<id>, no session), :401 (Não informado, CAT-20), :420 (line breaks, escaping), :434 (pt-BR texts)
+- [x] Gate check passes (Full N2)
+  - Gate: T25 | base 4659fe2 | required N2 | executed N2 (`bin/rails test`, PARALLEL_WORKERS=2): 289 runs, 1762 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; rubocop and brakeman clean
 
 **Tests**: integration
 **Gate**: full

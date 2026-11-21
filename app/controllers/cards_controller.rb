@@ -8,6 +8,11 @@ class CardsController < ApplicationController
     @options = Catalog::FilterOptions.for(@search.kind)
   end
 
+  def show
+    @card = Card.includes(:clans, :card_attributes, card_disciplines: :discipline, card_discipline_requirements: :discipline)
+                .find(params[:id].to_i)
+  end
+
   private
     # A NUL byte cannot reach PostgreSQL (the driver raises ArgumentError), so
     # it is dropped from every submitted string, arrays included.
