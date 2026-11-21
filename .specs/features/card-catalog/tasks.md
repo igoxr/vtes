@@ -574,8 +574,9 @@ T29
 
 **Done when**:
 
-- [ ] Tests per category: match and non-match; two values of the same category → OR (CAT-12); clan + discipline + term → AND (CAT-11); `ANI` excludes inferior `ani`; `ani` includes both; group `ANY` only by explicit selection; card without a sect never appears under a named sect (CAT-20); `not_required` returns the card without a recognized sect and excludes the `Imbued` card (CAT-29, CAT-31); `imbued` returns only the `Imbued` card; `laibon` works; `not_required` + `camarilla` → OR; `any` (alone or with `sabbat`) → same result as no sect filter (CAT-28); trait `advanced` works and no text trait exists (CAT-26); unknown value → empty
-- [ ] Gate check passes (Full N2)
+- [x] Tests per category: match and non-match; two values of the same category → OR (CAT-12); clan + discipline + term → AND (CAT-11); `ANI` excludes inferior `ani`; `ani` includes both; group `ANY` only by explicit selection; card without a sect never appears under a named sect (CAT-20); `not_required` returns the card without a recognized sect and excludes the `Imbued` card (CAT-29, CAT-31); `imbued` returns only the `Imbued` card; `laibon` works; `not_required` + `camarilla` → OR; `any` (alone or with `sabbat`) → same result as no sect filter (CAT-28); trait `advanced` works and no text trait exists (CAT-26); unknown value → empty
+- [x] Gate check passes (Full N2)
+  - Gate: T17 | base b033878 | required N2 | executed N2 (`bin/rails test`): 217 runs, 1121 assertions, 0 failures, 0 errors, 0 skips, EXIT=0. Deviation: the sect/title/trait/clan conditions shared with T18 live in `app/models/catalog/search/card_conditions.rb`.
 
 **Tests**: integration
 **Gate**: full

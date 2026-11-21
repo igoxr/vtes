@@ -7,6 +7,7 @@ module Catalog
     SCOPES = %w[all name text].freeze
     PER_PAGE = 50
     MAX_TERM_LENGTH = 200
+    FILTERS = { "crypt" => Search::CryptFilters }.freeze
 
     attr_reader :kind, :criteria
 
@@ -40,7 +41,8 @@ module Catalog
 
     def relation
       term = regex? ? Search::RegexTerm : Search::TextTerm
-      term.apply(Card.where(kind:), criteria)
+      relation = term.apply(Card.where(kind:), criteria)
+      FILTERS.key?(kind) ? FILTERS[kind].apply(relation, criteria) : relation
     end
 
     # Loads the records and the count, so nothing lazy escapes a timed block.
@@ -64,7 +66,14 @@ module Catalog
         "q" => (regex ? term : term.first(MAX_TERM_LENGTH)).presence,
         "scope" => SCOPES.include?(params["scope"]) ? params["scope"] : SCOPES.first,
         "regex" => regex
-      }.compact
+      }.merge(filter_values(params)).compact
+    end
+
+    # Array filters of the kind: blank values dropped, duplicates removed,
+    # and a category without values left out.
+    def filter_values(params)
+      keys = FILTERS.key?(kind) ? FILTERS[kind]::KEYS : []
+      keys.index_with { |key| Array(params[key]).map { _1.to_s.strip }.compact_blank.uniq.presence }
     end
 
     def normalize_page(page)
