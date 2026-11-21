@@ -272,13 +272,13 @@ T29
 
 **Done when**:
 
-- [ ] The fixtures use the real headers from the design and cover:
+- [x] The fixtures use the real headers from the design and cover:
   - accented name, `Group` `ANY`, `X` cost, `/` and `&` disciplines, `-none-`, `/` clans, `Burn Option` `Y`/`Yes`, multi-segment printing, `½`, and an artist `Ken Meyer, Jr.; Other`;
   - a `POD:DTC` token, and `Promo-YYYYMMDD` without `:`, `Promo:…` and `PROMO`;
   - a crypt card without a recognized sect, an `Imbued` crypt card, a `Laibon` card, and a library card with `Requirement` `imbued`;
   - the expansion sources of the design: `KoT`, `HttB`, `SP` "Sabbat Preconstructed" 2019, `SV5`, `V5` with `PL`/`PH`/`SoNY`/`NBr`/`PTr` and one unlisted segment, `V5A`, `V5C`, `NB`, `NB2`, `NB3`, `Anthology`, the `SoNY`/`NBr` sets, and one set whose `Abbrev` has no alias entry.
-- [ ] Tests: valid ZIP returns four entries; missing entry → error naming it; non-ZIP file → error; oversized entry → error without reading everything; extra entry → warning; nothing is written to disk
-- [ ] Gate check passes (Quick N2 + `test/models/catalog`)
+- [x] Tests: valid ZIP returns four entries; missing entry → error naming it; non-ZIP file → error; oversized entry → error without reading everything; extra entry → warning; nothing is written to disk
+- [x] Gate check passes (Quick N2 + `test/models/catalog`)
 
 **Tests**: unit
 **Gate**: quick

@@ -1,0 +1,8 @@
+"Id","Name","Aka","Type","Clan","Path","Discipline","Pool Cost","Blood Cost","Conviction Cost","Burn Option","Card Text","Flavor Text","Set","Banned","Artist","Capacity"
+"100001",".44 Magnum","","Equipment","","","","2","","","","Weapon: gun.
+Strike: 2R damage, with 1 optional maneuver each combat.","","Jyhad:C, CE:PTo3, V5:PTr1, Promo:202404235","","Né Né Thomas; Greg Simanson",""
+"100002","Abbot","","Action Modifier/Reaction","","","Potence & Presence","","1","","Y","+1 stealth.","","HttB:C/PSal2, NB2:PM1","","Artist One",""
+"100003","Spirit Ward","","Combat","Tremere/Tremere antitribu","","Spiritus/Animalism","","X","","Yes","Prevent 1 damage.","An old ward.","Anthology:LARP1, V5C:PR1, PROMO","","",""
+"100004","Path Devotion","","Power","","Caine","","","","1","","Requires an Imbued.","","NB3:C, V5:SoNY1/NBr1/PH1, SoNY:C","","","+1"
+"100005","Unaligned Vote","","Political Action","","","","","","","","Requires a titled non-anarch vampire.","","Promo-20221101, Promo-20080203, NBr:C","1995","",""
+"100006","Independent Gambit","","Action","","","","X","","","","Independent: +1 bleed.","","Jyhad:U2","","",""
