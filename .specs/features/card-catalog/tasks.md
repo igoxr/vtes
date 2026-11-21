@@ -355,8 +355,8 @@ T29
 
 **Done when**:
 
-- [ ] Tests: every code and name listed in the design maps (an explicit list in the test); `"ani AUS"` → ani inferior, aus superior; `"-none-"` → `[]`; `"Potence & Presence"` → one group; `"Spiritus/Animalism"` → two groups; `"xyz"` → `Unknown`
-- [ ] Gate check passes (Quick N2)
+- [x] Tests: every code and name listed in the design maps (an explicit list in the test); `"ani AUS"` → ani inferior, aus superior; `"-none-"` → `[]`; `"Potence & Presence"` → one group; `"Spiritus/Animalism"` → two groups; `"xyz"` → `Unknown`
+- [x] Gate check passes (Quick N2)
 
 **Tests**: unit
 **Gate**: quick
