@@ -38,9 +38,8 @@
 
 ## Handoff
 
-- **Fase atual:** F0 `foundation` — Fases 1 (T1–T5) e 2 (T6–T8) concluídas; `bin/ci` verde (EXIT=0; 31 runs, 95 assertions, 0 failures, 0 errors, 0 skips).
-- **Próximo passo:** executar a Fase 3 (T9–T12: cadastro, confirmação e reenvio, regras de login/logout, regras de reset).
-- **Git:** branch `feature/foundation`; T2 `4c8a2c5`, T3 `fbcbdeb`, T4 `4523c26`, Ruby 4.0.10 (AD-008) `72a7ddc`, T5 `6fc55eb`, T6 `ce95b44`, T7 `147b72a`, T8 `318572c`.
-- **Desvios da Fase 2:** `root "home#show"` e `HomeController` mínimo entraram em T6 (o gerador redireciona para `root_url`); senha do `passwords_controller_test.rb` gerado trocada de `"new"` para `"new_password"` (regra de 8 caracteres, asserts intactos).
-- **Pendências para a Fase 3:** views e flashes gerados de sessions/passwords ainda em inglês (lacuna temporária da AD-007, T11/T12); AUTH-02..04 cobertos só no modelo (422 e formulário em T9); fixtures `users.yml` estão confirmadas, e T11 precisa de uma fixture não confirmada.
-- **Ambiente:** Ruby 4.0.10 via asdf. TCP em `localhost:5432` trava no sandbox; usar `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root` na sessão.
+- **Fase atual:** F0 `foundation` — Fases 1 a 4 (T1–T13) implementadas; `bin/ci` verde (EXIT=0, 57 testes, 285 asserts, 0 falhas).
+- **Próximo passo:** Verifier independente escreve `validation.md` e roda `validate_state.py foundation`; fechamento depende de aprovação do usuário.
+- **Git:** branch `feature/foundation`; T9 `c3f9009`, T10 `7088183`, T11 `f91b5ad`, T12 `e5ff633`, T13 `257a7e8`.
+- **Ambiente:** Ruby 4.0.10 via asdf (AD-008). TCP em `localhost:5432` trava no sandbox; usar `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root` na sessão.
+- **Nota de teste:** `config/environments/test.rb` usa `memory_store` para o `rate_limit` funcionar; `test_helper.rb` limpa o cache a cada teste.

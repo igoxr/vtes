@@ -205,3 +205,26 @@ e um gate de qualidade local que as próximas fases vão usar.
 - [ ] Fluxo completo cadastro → confirmação → login → `/account` → logout funciona no navegador.
 - [ ] `bin/ci` termina com código 0.
 - [ ] Nenhuma credencial de banco versionada.
+
+### Evidence (file:line), Phases 3 and 4
+
+| Requirement | Implementation | Test |
+| ----------- | -------------- | ---- |
+| AUTH-01 | `app/controllers/registrations_controller.rb:14` | `test/controllers/registrations_controller_test.rb:15`, `test/mailers/user_mailer_test.rb:4` |
+| AUTH-02 | `app/controllers/registrations_controller.rb:17` | `test/controllers/registrations_controller_test.rb:31`, `:43` |
+| AUTH-03 |  `app/models/user.rb:10` | `test/controllers/registrations_controller_test.rb:53` |
+| AUTH-04 |  `app/models/user.rb:14` | `test/controllers/registrations_controller_test.rb:62` |
+| AUTH-06 | `app/controllers/confirmations_controller.rb:17` | `test/controllers/confirmations_controller_test.rb:17` |
+| AUTH-07 | `app/controllers/confirmations_controller.rb:21` | `test/controllers/confirmations_controller_test.rb:27`, `:38`, `:46` |
+| AUTH-08 | `app/controllers/confirmations_controller.rb:10` | `test/controllers/confirmations_controller_test.rb:67`, `:77`, `:86` |
+| AUTH-09 | `app/controllers/sessions_controller.rb:17` | `test/controllers/sessions_controller_test.rb:13` |
+| AUTH-10 | `app/controllers/sessions_controller.rb:11` | `test/controllers/sessions_controller_test.rb:22`, `:33` |
+| AUTH-11 | `app/controllers/sessions_controller.rb:14` | `test/controllers/sessions_controller_test.rb:42` |
+| AUTH-12 | `registrations_controller.rb:4`, `sessions_controller.rb:4`, `confirmations_controller.rb:3`, `passwords_controller.rb:4` | `registrations_controller_test.rb:71`, `sessions_controller_test.rb:54`, `confirmations_controller_test.rb:95`, `passwords_controller_test.rb:37` |
+| AUTH-13 | `app/controllers/sessions_controller.rb:23` | `test/controllers/sessions_controller_test.rb:63` |
+| AUTH-16 | `app/controllers/passwords_controller.rb:11` | `test/controllers/passwords_controller_test.rb:16`, `:27`; `test/mailers/passwords_mailer_test.rb:4` |
+| AUTH-17 | `app/controllers/passwords_controller.rb:22` | `test/controllers/passwords_controller_test.rb:60` |
+| AUTH-18 | `app/controllers/passwords_controller.rb:33` | `test/controllers/passwords_controller_test.rb:52`, `:76`, `:90` |
+| AUTH-19 | `app/controllers/concerns/authentication.rb` (`redirect_if_authenticated`), `registrations_controller.rb:3`, `sessions_controller.rb:3` | `registrations_controller_test.rb:81`, `sessions_controller_test.rb:74` |
+| QA-01 | `config/ci.rb` | `bin/ci` EXIT=0 (57 runs, 285 assertions, 0 failures, 0 errors, 0 skips) |
+| QA-02 | `config/ci.rb` | temporary offense in `app/models/rubocop_probe.rb` made `bin/ci` exit 1 (Style: Ruby failed); file removed |
