@@ -176,9 +176,9 @@ T13
 
 **Done when**:
 
-- [ ] `bin/rails runner 'puts I18n.default_locale'` prints `pt-BR` (QA-04)
-- [ ] `config/locales/pt-BR.yml` exists with English keys
-- [ ] Gate check passes: `bin/rails test`
+- [x] `bin/rails runner 'puts I18n.default_locale'` prints `pt-BR` (QA-04)
+- [x] `config/locales/pt-BR.yml` exists with English keys
+- [x] Gate check passes: `bin/rails test`
 
 **Tests**: none
 **Gate**: quick

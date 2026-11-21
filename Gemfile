@@ -6,6 +6,8 @@ gem "rails", "~> 8.1.4"
 gem "propshaft"
 # Use pg as the database for Active Record
 gem "pg", "~> 1.1"
+# Locale data for Rails (pt-BR translations)
+gem "rails-i18n", "~> 8.0"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]

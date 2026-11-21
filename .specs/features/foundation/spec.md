@@ -194,7 +194,7 @@ e um gate de qualidade local que as próximas fases vão usar.
 | QA-01 | P2: Gate de qualidade | Tasks | Pending |
 | QA-02 | P2: Gate de qualidade | Tasks | Pending |
 | QA-03 | P2: Gate de qualidade | Tasks | Implemented |
-| QA-04 | P2: Gate de qualidade | Tasks | Pending |
+| QA-04 | P2: Gate de qualidade | Tasks | Implemented |
 
 **Coverage:** 27 total, 0 mapped to tasks, 27 unmapped ⚠️ (tarefas criadas após aprovação da spec)
 
