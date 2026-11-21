@@ -601,8 +601,9 @@ T29
 
 **Done when**:
 
-- [ ] Tests per category: `Action` matches `Action/Combat`; Potence matches `Potence & Presence` and `Potence/X`; clan matches a `Tremere/Tremere antitribu` card; cost `X` filterable; card without a cost does not appear in the cost filter (CAT-20); OR within, AND between categories; trait `burn_option` and a `vteslibmeta` trait (e.g. `non-sterile`) filterable; `not_required` returns cards with no sect requirement (including a `non-camarilla`-only card) and excludes `anarch`/`imbued` requirement cards (CAT-31); `imbued` requirement found by `imbued`; `any` → no sect filter (CAT-28)
-- [ ] Gate check passes (Full N2)
+- [x] Tests per category: `Action` matches `Action/Combat`; Potence matches `Potence & Presence` and `Potence/X`; clan matches a `Tremere/Tremere antitribu` card; cost `X` filterable; card without a cost does not appear in the cost filter (CAT-20); OR within, AND between categories; trait `burn_option` and a `vteslibmeta` trait (e.g. `non-sterile`) filterable; `not_required` returns cards with no sect requirement (including a `non-camarilla`-only card) and excludes `anarch`/`imbued` requirement cards (CAT-31); `imbued` requirement found by `imbued`; `any` → no sect filter (CAT-28)
+- [x] Gate check passes (Full N2)
+  - Gate: T18 | base e50582e | required N2 | executed N2 (`bin/rails test`): 228 runs, 1187 assertions, 0 failures, 0 errors, 0 skips, EXIT=0
 
 **Tests**: integration
 **Gate**: full
