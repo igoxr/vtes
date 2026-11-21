@@ -628,10 +628,11 @@ T29
 
 **Done when**:
 
-- [ ] Tests with the T7 fixtures: every mode in the table with a positive and a negative case; two options in `any` → OR; `first`/`reprint` per option; `print_status` without a specific option ignored; same date (SoB/EoG) is neither newer nor older; `POD` returns nothing in date modes; combination with the term → AND
-- [ ] Tests (R14, D6/Q20=B): a `V5:PL`-only card compares as 2020, so `newer` than `5TH24-CMP` does not return it and `older` than `5TH21` does; `KOT18` and `KOT08` give identical results in `first`/`reprint`
-- [ ] Tests (CAT-27, CAT-30, CAT-33): `ANY` → same result as no expansion filter, and it includes the card of the unmapped set (Q17=A), which no specific key returns; `BCP` returns the `V5` and `Promo` cards and not a `Jyhad`-only or `POD`-only card (D5/Q19=A); `PROMO` returns `Promo-YYYYMMDD`, `Promo:…` and `PROMO` cards; `POD` returns only `POD` cards; `KOT08` and `KOT18` return the same `KoT` card (R12); `5TH24-LAS` returns the `V5:PL` card but not the `V5:PTr` card; `5TH26` returns the `V5:SoNY` card; `SP19` returns the `SP` card and `5TH25-SAB` the `SV5` card; `NB26` → empty; unknown key → empty without an exception
-- [ ] Gate check passes (Full N2)
+- [x] Tests with the T7 fixtures: every mode in the table with a positive and a negative case; two options in `any` → OR; `first`/`reprint` per option; `print_status` without a specific option ignored; same date (SoB/EoG) is neither newer nor older; `POD` returns nothing in date modes; combination with the term → AND
+- [x] Tests (R14, D6/Q20=B): a `V5:PL`-only card compares as 2020, so `newer` than `5TH24-CMP` does not return it and `older` than `5TH21` does; `KOT18` and `KOT08` give identical results in `first`/`reprint`
+- [x] Tests (CAT-27, CAT-30, CAT-33): `ANY` → same result as no expansion filter, and it includes the card of the unmapped set (Q17=A), which no specific key returns; `BCP` returns the `V5` and `Promo` cards and not a `Jyhad`-only or `POD`-only card (D5/Q19=A); `PROMO` returns `Promo-YYYYMMDD`, `Promo:…` and `PROMO` cards; `POD` returns only `POD` cards; `KOT08` and `KOT18` return the same `KoT` card (R12); `5TH24-LAS` returns the `V5:PL` card but not the `V5:PTr` card; `5TH26` returns the `V5:SoNY` card; `SP19` returns the `SP` card and `5TH25-SAB` the `SV5` card; `NB26` → empty; unknown key → empty without an exception
+- [x] Gate check passes (Full N2)
+  - Gate: T19 | base 75968da | required N2 | executed N2 (`bin/rails test`): 244 runs, 1406 assertions, 0 failures, 0 errors, 0 skips, EXIT=0. Interpretation: `only` works at the printing level (card × set, AD-005): a `V5` printing that matches a selected segment key counts as inside the selection even if it also carries segments of other keys.
 
 **Tests**: integration
 **Gate**: full

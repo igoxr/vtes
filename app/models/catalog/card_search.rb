@@ -40,9 +40,11 @@ module Catalog
     def regex? = criteria["regex"] == "1" && criteria.key?("q")
 
     def relation
-      term = regex? ? Search::RegexTerm : Search::TextTerm
-      relation = term.apply(Card.where(kind:), criteria)
-      FILTERS[kind].apply(relation, criteria)
+      @relation ||= begin
+        term = regex? ? Search::RegexTerm : Search::TextTerm
+        filtered = FILTERS[kind].apply(term.apply(Card.where(kind:), criteria), criteria)
+        Search::PrintingFilters.apply(filtered, criteria)
+      end
     end
 
     # Loads the records and the count, so nothing lazy escapes a timed block.
@@ -65,14 +67,18 @@ module Catalog
         "kind" => kind,
         "q" => (regex ? term : term.first(MAX_TERM_LENGTH)).presence,
         "scope" => SCOPES.include?(params["scope"]) ? params["scope"] : SCOPES.first,
-        "regex" => regex
+        "regex" => regex,
+        "set_mode" => params["set_mode"].presence_in(Search::PrintingFilters::SET_MODES),
+        "print_status" => params["print_status"].presence_in(Search::PrintingFilters::PRINT_STATUSES)
       }.merge(filter_values(params)).compact
     end
 
     # Array filters of the kind: blank values dropped, duplicates removed,
     # and a category without values left out.
     def filter_values(params)
-      FILTERS[kind]::KEYS.index_with { |key| Array(params[key]).map { _1.to_s.strip }.compact_blank.uniq.presence }
+      (FILTERS[kind]::KEYS + Search::PrintingFilters::KEYS).index_with do |key|
+        Array(params[key]).map { _1.to_s.strip }.compact_blank.uniq.presence
+      end
     end
 
     def normalize_page(page)
