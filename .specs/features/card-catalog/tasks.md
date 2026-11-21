@@ -194,8 +194,8 @@ T29
 
 **Done when**:
 
-- [ ] Tests: invalid `level` rejected; same discipline twice on one crypt card rejected; `Potence & Presence` represented as two rows of the same `group` and `Visceratika/Thaumaturgy` as distinct groups (AD-003)
-- [ ] Gate check passes (Quick N2)
+- [x] Tests: invalid `level` rejected; same discipline twice on one crypt card rejected; `Potence & Presence` represented as two rows of the same `group` and `Visceratika/Thaumaturgy` as distinct groups (AD-003)
+- [x] Gate check passes (Quick N2)
 
 **Tests**: unit
 **Gate**: quick

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_21_120200) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_21_120300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -48,6 +48,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_120200) do
     t.datetime "updated_at", null: false
     t.index ["card_id", "clan_id"], name: "index_card_clans_on_card_id_and_clan_id", unique: true
     t.index ["clan_id"], name: "index_card_clans_on_clan_id"
+  end
+
+  create_table "card_discipline_requirements", force: :cascade do |t|
+    t.bigint "card_id", null: false
+    t.bigint "discipline_id", null: false
+    t.integer "group", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["card_id", "discipline_id", "group"], name: "idx_on_card_id_discipline_id_group_acf64d933f", unique: true
+    t.index ["discipline_id"], name: "index_card_discipline_requirements_on_discipline_id"
+  end
+
+  create_table "card_disciplines", force: :cascade do |t|
+    t.bigint "card_id", null: false
+    t.bigint "discipline_id", null: false
+    t.string "level", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["card_id", "discipline_id"], name: "index_card_disciplines_on_card_id_and_discipline_id", unique: true
+    t.index ["discipline_id"], name: "index_card_disciplines_on_discipline_id"
+    t.check_constraint "level::text = ANY (ARRAY['inferior'::character varying, 'superior'::character varying]::text[])", name: "card_disciplines_level"
   end
 
   create_table "card_sets", force: :cascade do |t|
@@ -104,6 +125,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_120200) do
     t.index ["name"], name: "index_clans_on_name", unique: true
   end
 
+  create_table "disciplines", force: :cascade do |t|
+    t.string "abbrev", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["abbrev"], name: "index_disciplines_on_abbrev", unique: true
+    t.index ["name"], name: "index_disciplines_on_name", unique: true
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -130,5 +160,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_120200) do
   add_foreign_key "card_card_types", "cards", on_delete: :cascade
   add_foreign_key "card_clans", "cards", on_delete: :cascade
   add_foreign_key "card_clans", "clans"
+  add_foreign_key "card_discipline_requirements", "cards", on_delete: :cascade
+  add_foreign_key "card_discipline_requirements", "disciplines"
+  add_foreign_key "card_disciplines", "cards", on_delete: :cascade
+  add_foreign_key "card_disciplines", "disciplines"
   add_foreign_key "sessions", "users"
 end
