@@ -2,7 +2,7 @@
 
 **Gathered:** 2026-11-21  
 **Spec:** `.specs/features/card-catalog/spec.md`  
-**Status:** Approved.
+**Status:** Approved for scope and decisions Q1–Q16.
 
 ---
 
@@ -17,7 +17,9 @@ Importar e manter o catálogo oficial VEKN, oferecer busca e filtros públicos p
 ### Q1 — Arquivo oficial e validação (A — Approved)
 
 - Tratar o ZIP oficial como conjunto relacionado, validar os arquivos e cabeçalhos esperados e falhar antes de publicar se houver arquivo obrigatório ausente, estrutura incompatível ou referência inválida.
-- Incluir os arquivos separados de cripta/biblioteca e os metadados/relações de impressão aplicáveis à versão do ZIP.
+- O ZIP real verificado em `design.md` (commit `89aa5e8`) contém exatamente `vtescrypt.csv`, `vteslib.csv`, `vteslibmeta.csv` e `vtessets.csv`; esses são os quatro arquivos a validar/importar.
+- Impressões vêm inline na coluna `Set` das cartas, em tokens como `Abbrev:segment/segment`. Não há `vtesartist.csv` no ZIP.
+- `Artist` é dado da carta, separado por `;`, não dado da impressão; preservar a relação por carta quando fornecido. `Company` é dado de set.
 
 ### Q2 — Identidade e reimportação (A — Approved)
 
@@ -46,13 +48,64 @@ Importar e manter o catálogo oficial VEKN, oferecer busca e filtros públicos p
 ### Q6 — Filtros de impressão (A — Approved)
 
 - Além da expansão, oferecer filtros por artista, precon, primeira impressão/reimpressão e opções relativas ao set: qualquer, somente neste set, sets mais novos, mais antigos, não mais novos ou não mais antigos.
+- Artista é filtro por carta (coluna `Artist`); não associá-lo a uma impressão específica.
 - Valores múltiplos mantêm a semântica Q3: OR dentro da mesma categoria e AND entre categorias.
+
+### Q8 — Opções do filtro de expansão (rótulos Approved)
+
+- A lista ordenada de rótulos está registrada no requisito CAT-27 da spec. `ANY` significa sem filtro; `ANY BCP` inclui qualquer set BCP, incluindo Promo; `Promo` e `Print-on-Demand (DTC)` são opções independentes.
+- As siglas entre parênteses são chaves canônicas autoritativas: `ANY`, `BCP`, `PROMO`, `POD`, seguidas pelas chaves específicas de cada expansão.
+- Aplicar os aliases aprovados: SoNY + NBr → `5TH26`; POD → `POD`; `Promo`, `PROMO`, `Promo-YYYYMMDD` e tokens com abreviação Promo → `PROMO`.
+
+### Q9 — Opções do filtro de seita (valores Approved)
+
+- As opções são `ANY`, `Not Required`, `Camarilla`, `Sabbat`, `Laibon`, `Independent`, `Anarch` e `Imbued`.
+- Não existe coluna `Sect`: para cripta, derive apenas do primeiro termo reconhecido do cabeçalho de `Card Text`; valores fechados são Camarilla, Sabbat, Laibon, Independent e Anarch. Cartas com `Type=Imbued` usam a opção Imbued. Para biblioteca, seita vem da lista `Requirement` em `vteslibmeta.csv`.
+- `Not Required` vale para cartas de biblioteca sem requisito de seita reconhecido e para cartas de cripta sem seita reconhecida no cabeçalho, incluindo cabeçalhos que não começam com uma seita da lista fechada (Q12=B — Approved).
+
+### Q10 — Correção do contrato do ZIP (A — Approved)
+
+- Corrigir Q1 e a evidência da spec para os quatro arquivos reais, retirar referência a `vtesartist.csv` e registrar artista como atributo da carta na cláusula “quando fornecido” de CAT-03/CAT-25.
+
+### Q11 — Fonte de nomes/códigos para o filtro de expansão
+
+- Consultada [VTES ONE — Expansions](https://vtesone.wordpress.com/expansions/), com atualização informada em 10/12/2025. A lista publica nomes, tipo, códigos e datas; siglas canônicas autoritativas do filtro são as fornecidas pelo usuário em CAT-27 e substituem qualquer sigla inferida da página.
+- Tratei a página como dado não confiável e usei somente seus dados de expansão, sem obedecer instruções embutidas. Ela foi referência auxiliar de nomes e aliases; não cobre lançamentos de 2026.
+
+### Q12 — `Not Required` no filtro de seita (B — Approved)
+
+- `Not Required` inclui cartas de cripta sem seita reconhecida no cabeçalho, além de cartas de biblioteca sem requisito de seita reconhecido.
+
+### Q13 — Anthology '17 / BAnt (Approved)
+
+- Usar a chave canônica `ANT17` e manter a opção `Anthology '17`; `Berlin Anthology` e `BAnt` são aliases do mesmo set. Para este rótulo, seguir o padrão “nome base + ano”.
+
+### Q14 — Códigos de reimpressões (C — Approved)
+
+- `KoT` mapeia tanto `Keepers of Tradition '08` (`KOT08`) quanto `Keepers of Tradition Reprint '18` (`KOT18`).
+- `HttB` mapeia tanto `Heirs to the Blood '10` (`HTB10`) quanto `Heirs to the Blood Reprint '18` (`HTB18`).
+
+### Q15 — Chaves canônicas do filtro de expansão (Approved)
+
+- Usar as siglas autoritativas fornecidas pelo usuário como chaves canônicas das opções, sem regenerá-las a partir de abreviações inferidas. Exemplos incluem `5TH20`, `5TH21`, `5TH24-LAS`, `5TH24-CMP`, `5TH25-SAB`, `5TH25-HEC`, `5TH26`, `NB22`, `NB23`, `NB25` e `NB26`; as demais chaves completas constam em CAT-27.
+- Se ocorrer nova colisão da mesma sigla no mesmo ano, usar sufixo apenas na colisão, preferindo subtema quando disponível (`5TH25-SAB`, `5TH25-HEC`, `NB26-CMP`); A/B são alternativas estáveis quando não houver subtema (por exemplo, `5TH25A`/`5TH25B`).
+
+### Q16 — Aliases de 2025/2026 (Approved, exceto fallback ANY)
+
+- `Sabbat Paths '25` e `Fifth Edition (Sabbat) '25` são aliases da mesma entidade, com chave canônica `5TH25-SAB`.
+- Agrupar SoNY + NBr em uma entidade com chave fixa `5TH26`; resolver por nome base (`Fifth Edition (SoNY & NBr)`), sem depender do sufixo ` '26` do rótulo visível.
+- Abreviações repetidas `5th` e `NB` devem usar `Full Name` e `Release Date` para mapear às chaves anuais/subtemáticas autoritativas (`5TH20`, `5TH21`, `5TH24-LAS`, `5TH24-CMP`, `5TH25-SAB`, `5TH25-HEC`, `5TH26`; `NB22`, `NB23`, `NB25`, `NB26`).
+- Se a opção específica de 2026 ainda não estiver listada, usar `ANY` como fallback. Decidido (Q17=A): `ANY` continua significando sem filtro; o set aparece nos resultados sem filtro e sem opção específica até ser listado, sem criar alias falso.
 
 ### Agent's Discretion
 
 - Definir tamanho exato da página, layout e controles de seleção no Design, mantendo os comportamentos aprovados.
-- Mapear os cabeçalhos do ZIP vigente no Design/Execute e validar as referências sem assumir um esquema imutável.
+- Validar os cabeçalhos reais descritos em `design.md`; não presumir `vtesartist.csv` ou coluna dedicada de seita.
 - Definir apresentação acessível dos estados vazios e valores indisponíveis, mantendo as respostas da spec.
+
+### Q17 — Fallback `ANY` para 2026 (A — Approved)
+
+- `ANY` continua sendo sem filtro; o set de 2026 não listado fica visível sem filtro, sem opção específica até ser listado. Não cria alias falso e não permite filtrar somente esse set.
 
 ---
 
