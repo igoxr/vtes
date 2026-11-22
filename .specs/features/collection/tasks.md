@@ -132,10 +132,10 @@ T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Tests: import the fixture, add a collection item to one printing, reimport with that card removed (and, in a second case, with only that printing removed from the card's `Set`) → result is a failure with key `printing_in_collection`; card, printing and collection item still exist; catalog counts unchanged
-- [ ] Test: reimport that prunes a printing nobody collects still succeeds (F1 behavior kept)
-- [ ] Existing `importer_test.rb` cases still pass with no edits to their assertions
-- [ ] Gate check passes (Full N2, boundary `test/models/catalog` + `test/integration/catalog_import_task_test.rb`)
+- [x] Tests: import the fixture, add a collection item to one printing, reimport with that card removed (and, in a second case, with only that printing removed from the card's `Set`) → result is a failure with key `printing_in_collection`; card, printing and collection item still exist; catalog counts unchanged
+- [x] Test: reimport that prunes a printing nobody collects still succeeds (F1 behavior kept)
+- [x] Existing `importer_test.rb` cases still pass with no edits to their assertions
+- [x] Gate check passes (Full N2, boundary `test/models/catalog` + `test/integration/catalog_import_task_test.rb`)
 
 **Tests**: integration
 **Gate**: full
@@ -494,7 +494,7 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phases 3 + 4 (6). Batches run sequentially.
 | COL-03 | T4 | Pending |
 | COL-04 | T6 | Pending |
 | COL-05 | T4, T5, T6 | Pending |
-| COL-06 | T1, T2 | In Progress |
+| COL-06 | T1, T2 | Implemented |
 | COL-07 | T3, T8, T10 | Pending |
 | COL-08 | T8, T10 | Pending |
 | COL-09 | T3, T7, T12 | Pending |

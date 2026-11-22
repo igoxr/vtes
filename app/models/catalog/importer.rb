@@ -44,6 +44,12 @@ module Catalog
           crypt: Card.crypt.count, library: Card.library.count, sets: CardSet.count, printings: printing_count
         })
       end
+    rescue ActiveRecord::InvalidForeignKey => error
+      # The prune reached a printing some collection holds (AD-009). The aborted
+      # transaction has rolled back by now, so catalog and collections are intact.
+      raise unless error.message.include?("collection_items")
+
+      ImportResult.failure([ ImportError.new(key: :printing_in_collection) ], warnings)
     end
 
     def upsert_lookups(dataset)

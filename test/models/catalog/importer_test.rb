@@ -119,6 +119,41 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
     assert_equal snapshot, catalog_snapshot
   end
 
+  test "an import that would prune a collected printing fails and leaves catalog and collection intact (COL-06)" do
+    import_catalog_fixture
+    collected = Printing.find_by!(card_id: 200004, card_set: CardSet.find_by!(abbrev: "V5C"))
+    CollectionItem.create!(user: users(:one), printing: collected, quantity: 2)
+    snapshot = catalog_snapshot
+
+    without_card = catalog_fixture_entries["vtescrypt.csv"].lines.reject { _1.start_with?("\"200004\"") }.join
+    without_printing = catalog_fixture_entries["vtescrypt.csv"].sub("\"NB:C, V5C:PR1\"", "\"NB:C\"")
+
+    { "card removed" => without_card, "printing removed from the card's set" => without_printing }.each do |label, crypt|
+      result = import_catalog_fixture("vtescrypt.csv" => crypt)
+
+      assert_not result.success?, label
+      assert_equal [ :printing_in_collection ], result.errors.map(&:key), label
+      assert_includes result.messages.join(" "), I18n.t("catalog.import.problems.printing_in_collection"), label
+      assert Card.exists?(200004), label
+      assert Printing.exists?(collected.id), label
+      assert_equal [ [ collected.id, 2 ] ], CollectionItem.pluck(:printing_id, :quantity), label
+      assert_equal snapshot, catalog_snapshot, label
+    end
+  end
+
+  test "an import that prunes a printing nobody collects still succeeds (COL-06)" do
+    import_catalog_fixture
+    collected = Printing.find_by!(card_id: 200004, card_set: CardSet.find_by!(abbrev: "NB"))
+    CollectionItem.create!(user: users(:one), printing: collected, quantity: 1)
+
+    result = import_catalog_fixture("vtescrypt.csv" => catalog_fixture_entries["vtescrypt.csv"].sub("\"NB:C, V5C:PR1\"", "\"NB:C\""))
+
+    assert result.success?, result.errors.inspect
+    assert_not Printing.exists?(card_id: 200004, card_set: CardSet.find_by!(abbrev: "V5C"))
+    assert Printing.exists?(collected.id)
+    assert_equal 1, CollectionItem.count
+  end
+
   # The lock is taken before any import here: within the test transaction an
   # import's xact-level lock would be held until the test ends.
   test "an import while another connection holds the lock fails and changes nothing" do
