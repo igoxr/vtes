@@ -297,10 +297,10 @@ T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Tests (file rejected, COL-08): nil upload; 5 MiB + 1 byte (exactly 5 MiB accepted); 10,001 data rows (10,000 accepted); invalid UTF-8; malformed quote; a row with 4 fields; missing `quantity` column; duplicated `language` column. Each returns `success? == false`, the matching error key, and no rows
-- [ ] Tests (rows, COL-07, COL-12): BOM + extra column → success with a warning; file with the `card_id` column and file without it → both succeed with no warning; `card_id` filled resolves a same-set homonym; `card_id` `12a` → `card_id_invalid`; blank `card_name` with `card_id` filled is valid, without `card_id` → `card_name_blank`; valid row resolved to its printing; `quantity` `0`, `-1`, `1.5`, `abc`, `10000`, blank → `quantity_invalid`; ` NM `-style unknown condition → `condition_invalid`, `Near_Mint` accepted (case-insensitive); unknown language → `language_invalid`; blank set/name → `*_blank`; unknown set or card → `printing_not_found`; homonym by plain name → `printing_ambiguous`; a row with several problems lists all keys; line numbers are the physical lines (quoted multi-line field included)
-- [ ] Tests (duplicates, COL-10): two rows of the same key are both valid; rows of one key summing exactly 9,999 are valid; rows of one key summing 10,000 (e.g. 9,999 + 1, plus a third row of the same key) all get `quantity_total_exceeded` while other keys stay valid (D2:A); a row referencing the same printing by `card_id` and another by name count as the same key; header-only file → success with zero rows
-- [ ] Gate check passes (Quick N2 + `test/models` boundary)
+- [x] Tests (file rejected, COL-08): nil upload; 5 MiB + 1 byte (exactly 5 MiB accepted); 10,001 data rows (10,000 accepted); invalid UTF-8; malformed quote; a row with 4 fields; missing `quantity` column; duplicated `language` column. Each returns `success? == false`, the matching error key, and no rows
+- [x] Tests (rows, COL-07, COL-12): BOM + extra column → success with a warning; file with the `card_id` column and file without it → both succeed with no warning; `card_id` filled resolves a same-set homonym; `card_id` `12a` → `card_id_invalid`; blank `card_name` with `card_id` filled is valid, without `card_id` → `card_name_blank`; valid row resolved to its printing; `quantity` `0`, `-1`, `1.5`, `abc`, `10000`, blank → `quantity_invalid`; ` NM `-style unknown condition → `condition_invalid`, `Near_Mint` accepted (case-insensitive); unknown language → `language_invalid`; blank set/name → `*_blank`; unknown set or card → `printing_not_found`; homonym by plain name → `printing_ambiguous`; a row with several problems lists all keys; line numbers are the physical lines (quoted multi-line field included)
+- [x] Tests (duplicates, COL-10): two rows of the same key are both valid; rows of one key summing exactly 9,999 are valid; rows of one key summing 10,000 (e.g. 9,999 + 1, plus a third row of the same key) all get `quantity_total_exceeded` while other keys stay valid (D2:A); a row referencing the same printing by `card_id` and another by name count as the same key; header-only file → success with zero rows
+- [x] Gate check passes (Quick N2 + `test/models` boundary)
 
 **Tests**: unit
 **Gate**: quick
@@ -496,11 +496,11 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phases 3 + 4 (6). Batches run sequentially.
 | COL-05 | T4, T5, T6 | Implemented |
 | COL-06 | T1, T2 | Implemented |
 | COL-07 | T3, T8, T10 | In Progress |
-| COL-08 | T8, T10 | Pending |
+| COL-08 | T8, T10 | In Progress |
 | COL-09 | T3, T7, T12 | In Progress |
-| COL-10 | T8, T9 | Pending |
+| COL-10 | T8, T9 | In Progress |
 | COL-11 | T10, T12 | Pending |
-| COL-12 | T8, T9, T10, T11 | Pending |
+| COL-12 | T8, T9, T10, T11 | In Progress |
 | COL-13 | T9, T11 | Pending |
 
 Coverage: 13 of 13 requirements mapped. The spec's own traceability table stays as approved; the executor updates it per task (Execute rule), not this planning step.
