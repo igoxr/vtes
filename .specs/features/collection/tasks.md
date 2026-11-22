@@ -270,9 +270,9 @@ T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Tests: exact output for a user with items of two sets, one with empty condition/language and one with a name containing a comma and an accent (quoted, UTF-8 preserved); empty collection → header only; another user's items never appear (COL-09)
-- [ ] Test: every row has `card_id` filled, and each exported row resolves through `PrintingReference.resolve` to the item's own printing, a same-set base/advanced homonym pair included (round-trip at the reference level, D1:B)
-- [ ] Gate check passes (Quick N2 + `test/models` boundary)
+- [x] Tests: exact output for a user with items of two sets, one with empty condition/language and one with a name containing a comma and an accent (quoted, UTF-8 preserved); empty collection → header only; another user's items never appear (COL-09)
+- [x] Test: every row has `card_id` filled, and each exported row resolves through `PrintingReference.resolve` to the item's own printing, a same-set base/advanced homonym pair included (round-trip at the reference level, D1:B)
+- [x] Gate check passes (Quick N2 + `test/models` boundary)
 
 **Tests**: unit
 **Gate**: quick
