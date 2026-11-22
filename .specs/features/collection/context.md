@@ -2,7 +2,7 @@
 
 **Gathered:** 2026-11-22  
 **Spec:** `.specs/features/collection/spec.md`  
-**Status:** Q1–Q9 approved; ready for spec approval
+**Status:** Q1–Q9 approved; Q4 amended by D1:B and Q5/COL-10 by D2:A (2026-11-22)
 
 ## Feature Boundary
 
@@ -39,9 +39,10 @@ Q1–Q9 foram respondidas e estão aprovadas conforme as opções escolhidas. As
 - **B:** uma linha por exemplar com quantidade implícita 1. Permite observações futuras por cópia, mas aumenta volume e complexidade sem campo solicitado.
 - **C:** uma linha agregada por impressão, sem separar condição ou idioma. Mais simples, porém perde os atributos pedidos quando os exemplares diferem.
 
-### Q4 — Qual contrato de CSV adotar? — Approved: A
+### Q4 — Qual contrato de CSV adotar? — Approved: A (emendada por D1:B)
 
 - **A (aprovada):** CSV próprio UTF-8 com cabeçalho obrigatório e colunas `set_abbrev`, `card_name`, `quantity`, `condition`, `language`; `set_abbrev` + `card_name` identifica a impressão, e o exportador produz o mesmo formato. É explícito e permite round-trip por impressão.
+- **Emenda D1:B (aprovada em 2026-11-22, fase de design):** acrescenta a 6ª coluna opcional `card_id` (ID VEKN da carta, estável por AD-004). A exportação sempre a preenche; na importação, `card_id` + `set_abbrev` identifica a impressão quando presente, e `set_abbrev` + `card_name` continua valendo quando ausente. Motivo: no catálogo real, 26 pares nome × expansão (52 impressões de cripta, base/avançada ou grupos diferentes) não se distinguem pelo nome, o que quebraria o round-trip da COL-09. Alternativas descartadas: sufixo `(G<n> ADV)` no `card_name` (D1:A) e aceitar a perda (D1:C).
 - **B:** aceitar somente a saída nativa da própria aplicação e não documentar colunas para edição manual. Minimiza ambiguidade, mas dificulta migração e construção de CSVs externos.
 - **C:** compatibilidade com um formato externo específico (indique qual). Facilita migração dessa ferramenta, mas acopla regras às suas variações.
 
@@ -74,6 +75,8 @@ Q1–Q9 foram respondidas e estão aprovadas conforme as opções escolhidas. As
 - **A (aprovada):** mostrar uma prévia das linhas válidas e rejeitadas; após confirmação, substituir a coleção pelas linhas válidas, somando duplicatas, e disponibilizar relatório das rejeitadas para revisão. Cancelar ou não confirmar preserva a coleção anterior. Mantém a semântica de substituição da Q5 e evita aplicar um arquivo parcial sem revisão, mas exige etapa de prévia e significa que itens existentes ausentes das linhas importáveis serão removidos ao confirmar.
 - **B:** substituir imediatamente a coleção pelas linhas válidas e disponibilizar um relatório das rejeitadas. Menos etapas, mas a coleção pode mudar antes de a pessoa revisar os erros.
 - **C:** mesclar as linhas válidas com a coleção existente, somando duplicatas, e disponibilizar relatório das rejeitadas. Preserva itens existentes, mas repetir a importação aumenta quantidades e diverge da substituição aprovada em Q5.
+
+**Emenda D2:A (aprovada em 2026-11-22, fase de design):** quando linhas duplicadas da mesma chave somam mais de 9.999, todas as linhas dessa chave são rejeitadas com `quantity_total_exceeded`; a adição manual que passaria de 9.999 também é rejeitada. Alternativas descartadas: limitar a 9.999 com aviso (D2:B) e rejeitar só as linhas que ultrapassam o total (D2:C).
 
 **Decisão aprovada:** Q9:A. A prévia e a confirmação mantêm Q5:A, com decisão humana explícita antes de aplicar as linhas válidas. COL-12 e COL-13 em `spec.md` definem este comportamento.
 

@@ -1,6 +1,6 @@
 # Collection Specification
 
-**Status:** Approved (Q1–Q9)
+**Status:** Approved (Q1–Q9; Q4 emendada por D1:B e COL-10 por D2:A em 2026-11-22)
 
 ## Problem Statement
 
@@ -32,11 +32,11 @@ Jogadores precisam registrar quais exemplares físicos possuem, distinguindo imp
 | Condições aceitas (Q1:A) | Cinco níveis: Near Mint, Lightly Played, Moderately Played, Heavily Played e Damaged; condição pode ficar vazia. | Escala aprovada pelo usuário; valores consistentes para edição e CSV. | y |
 | Idiomas aceitos (Q2:A) | Lista fechada: inglês, português, espanhol, francês, alemão e italiano; idioma pode ficar vazio. | Lista aprovada pelo usuário para a coleção inicial. | y |
 | Modelo do item (Q3:A) | Uma linha por usuário, impressão, condição e idioma; `quantity` é inteiro positivo. | Permite quantificar exemplares equivalentes sem armazenar uma linha por cópia e mantém atributos por grupo. | y |
-| CSV (Q4:A) | UTF-8 com cabeçalho, delimitador vírgula e colunas `set_abbrev`, `card_name`, `quantity`, `condition`, `language`; exportação usa o mesmo formato. | CSV portátil e round-trip simples; a impressão é identificada pela expansão e pelo nome. | y |
-| Correspondência da impressão no CSV (Q4:A, Q8:C) | Resolver a impressão por `set_abbrev` + `card_name`; classificar linhas não resolvidas ou ambíguas como rejeitadas na prévia, sem associá-las a outra impressão. | AD-005 exige precisão por impressão; nome sozinho não é chave suficiente. | y |
+| CSV (Q4:A, emendada por D1:B) | UTF-8 com cabeçalho, delimitador vírgula, colunas obrigatórias `set_abbrev`, `card_name`, `quantity`, `condition`, `language` e 6ª coluna opcional `card_id` (ID VEKN da carta); a exportação usa o mesmo formato e sempre preenche `card_id`. | CSV portátil e round-trip por impressão, inclusive para cartas homônimas na mesma expansão (26 pares nome × expansão, 52 impressões no catálogo real). | y |
+| Correspondência da impressão no CSV (Q4:A emendada por D1:B, Q8:C) | Com `card_id` preenchido, resolver a impressão por `card_id` + `set_abbrev`; sem `card_id`, por `set_abbrev` + `card_name`; classificar linhas não resolvidas ou ambíguas como rejeitadas na prévia, sem associá-las a outra impressão. | AD-005 exige precisão por impressão; nome sozinho não é chave suficiente. | y |
 | Importação repetida e duplicatas (Q5:A, Q9:A) | Mostrar prévia; após confirmação, substituir a coleção inteira pelas linhas válidas, somando linhas duplicadas com mesma impressão/condição/idioma. Cancelar preserva a coleção anterior; entregar relatório das linhas rejeitadas. | Reimportar um export recompõe o estado válido e a confirmação evita alteração não revisada. | y |
 | Acesso e visibilidade (Q6:A) | Somente usuários autenticados acessam e alteram a própria coleção; dados não são públicos. | Coleção representa posse pessoal e F0 fornece contas e sessões. | y |
-| Limites (Q7:A) | Quantidade entre 1 e 9.999 por linha; arquivo CSV limitado a 5 MiB e 10.000 linhas de dados. | Limites concretos aprovados para validação e processamento. | y |
+| Limites (Q7:A, D2:A) | Quantidade entre 1 e 9.999 por linha e por item (a soma de duplicatas ou de uma adição manual não pode passar de 9.999); arquivo CSV limitado a 5 MiB e 10.000 linhas de dados. | Limites concretos aprovados para validação e processamento. | y |
 | Importação parcial (Q8:C, Q9:A) | Para CSV estruturalmente válido, pré-visualizar linhas válidas/rejeitadas; confirmação substitui a coleção pelas válidas e fornece relatório das rejeitadas; cancelamento mantém a coleção anterior. Erro estrutural ou limite excedido rejeita o arquivo inteiro. | Concilia a importação parcial escolhida em Q8 com a substituição integral aprovada em Q5. | y |
 
 **Open questions:** none - Q1–Q9 are approved and recorded in `context.md`.
@@ -68,12 +68,12 @@ Jogadores precisam registrar quais exemplares físicos possuem, distinguindo imp
 
 **Acceptance Criteria**:
 
-1. WHEN um usuário envia um CSV UTF-8 com cabeçalho e colunas definidos THEN the system SHALL validar a estrutura e os limites do arquivo e classificar cada linha conforme quantidade inteira de 1 a 9.999, condição aprovada ou vazia, idioma aprovado ou vazio, e referência da impressão por código da expansão e nome da carta (COL-07).
+1. WHEN um usuário envia um CSV UTF-8 com cabeçalho e colunas definidos THEN the system SHALL validar a estrutura e os limites do arquivo e classificar cada linha conforme quantidade inteira de 1 a 9.999, condição aprovada ou vazia, idioma aprovado ou vazio, e referência da impressão por `card_id` e código da expansão quando `card_id` estiver preenchido, ou por código da expansão e nome da carta quando estiver vazio ou ausente (COL-07).
 2. IF o CSV exceder os limites ou tiver encoding, cabeçalho ou estrutura inválidos THEN the system SHALL rejeitar o arquivo inteiro sem alterar a coleção e informar o erro (COL-08).
 3. WHEN um CSV estruturalmente válido contém linhas válidas e linhas com dados ou impressão inválidos THEN the system SHALL apresentar, antes da aplicação, as linhas importáveis e as rejeitadas com seus erros, sem alterar a coleção até confirmação (COL-12).
 4. WHEN o usuário confirma a prévia de importação THEN the system SHALL substituir a coleção pelas linhas válidas, somar duplicatas e disponibilizar relatório das linhas rejeitadas para revisão (COL-13).
-5. WHEN um usuário exporta sua coleção THEN the system SHALL gerar um CSV UTF-8 com cabeçalho e as colunas `set_abbrev`, `card_name`, `quantity`, `condition` e `language`, preservando dados suficientes para reimportar as mesmas impressões e quantidades (COL-09).
-6. WHEN um CSV contém mais de uma linha para a mesma chave de item THEN the system SHALL somar as quantidades das linhas com mesma impressão, condição e idioma (COL-10).
+5. WHEN um usuário exporta sua coleção THEN the system SHALL gerar um CSV UTF-8 com cabeçalho e as colunas `set_abbrev`, `card_name`, `quantity`, `condition`, `language` e `card_id` (sempre preenchida), preservando dados suficientes para reimportar as mesmas impressões e quantidades (COL-09).
+6. WHEN um CSV contém mais de uma linha para a mesma chave de item THEN the system SHALL somar as quantidades das linhas com mesma impressão, condição e idioma e, se a soma exceder 9.999, rejeitar todas as linhas dessa chave com o erro de total excedido (COL-10).
 7. IF uma pessoa não autenticada solicita importação ou exportação THEN the system SHALL exigir autenticação sem revelar dados da coleção (COL-11).
 
 **Independent Test**: Importar CSV com mais de uma impressão, exportar o resultado e reimportar o arquivo para verificar equivalência dos itens.
