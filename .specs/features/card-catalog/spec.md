@@ -134,39 +134,39 @@ A aplicação ainda não possui catálogo de cartas. Jogadores precisam consulta
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| CAT-01 | P1: Importar catálogo oficial | Tasks | Pending |
-| CAT-02 | P1: Importar catálogo oficial | Tasks | Pending |
-| CAT-03 | P1: Importar catálogo oficial | Tasks | Pending |
-| CAT-04 | P1: Importar catálogo oficial | Tasks | Pending |
-| CAT-05 | P1: Importar catálogo oficial | Tasks | Pending |
-| CAT-06 | P1: Importar catálogo oficial | Tasks | Pending |
-| CAT-07 | P1: Importar catálogo oficial | Tasks | Pending |
-| CAT-08 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-09 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-10 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-11 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-12 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-13 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-14 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-15 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-16 | P1: Consultar carta e impressões | Tasks | Pending |
-| CAT-17 | P1: Consultar carta e impressões | Tasks | Pending |
-| CAT-18 | P1: Consultar carta e impressões | Tasks | Pending |
-| CAT-19 | P1: Consultar carta e impressões | Tasks | Pending |
-| CAT-20 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-21 | P1: Importar catálogo oficial | Tasks | Pending |
-| CAT-22 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-23 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-24 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-25 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-26 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-27 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-28 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-29 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-30 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-31 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-32 | P1: Buscar e filtrar cartas | Tasks | Pending |
-| CAT-33 | P1: Buscar e filtrar cartas | Tasks | Pending |
+| CAT-01 | P1: Importar catálogo oficial | Tasks | Done |
+| CAT-02 | P1: Importar catálogo oficial | Tasks | Done |
+| CAT-03 | P1: Importar catálogo oficial | Tasks | Done |
+| CAT-04 | P1: Importar catálogo oficial | Tasks | Done |
+| CAT-05 | P1: Importar catálogo oficial | Tasks | Done |
+| CAT-06 | P1: Importar catálogo oficial | Tasks | Done |
+| CAT-07 | P1: Importar catálogo oficial | Tasks | Done |
+| CAT-08 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-09 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-10 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-11 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-12 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-13 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-14 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-15 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-16 | P1: Consultar carta e impressões | Tasks | Done |
+| CAT-17 | P1: Consultar carta e impressões | Tasks | Done |
+| CAT-18 | P1: Consultar carta e impressões | Tasks | Done |
+| CAT-19 | P1: Consultar carta e impressões | Tasks | Done |
+| CAT-20 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-21 | P1: Importar catálogo oficial | Tasks | Done |
+| CAT-22 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-23 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-24 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-25 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-26 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-27 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-28 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-29 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-30 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-31 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-32 | P1: Buscar e filtrar cartas | Tasks | Done |
+| CAT-33 | P1: Buscar e filtrar cartas | Tasks | Done |
 
 **Coverage:** 33 total, 33 mapped to tasks, 0 unmapped.
 

@@ -38,8 +38,8 @@
 
 ## Handoff
 
-- **Fase atual:** F0 `foundation` — Fases 1 a 4 (T1–T13) implementadas; `bin/ci` verde (EXIT=0, 57 testes, 285 asserts, 0 falhas).
-- **Próximo passo:** F0 validada (PASS, `validation.md`) e mesclada em `main`; próxima fase é F1 `card-catalog` (specify pelo Engenheiro-de-produto, nova demanda). Validador (opencode): usar `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` (maior modelo gratuito disponível em `opencode models`) em vez de `openrouter/openrouter/free`.
-- **Git:** branch `feature/foundation`; T9 `c3f9009`, T10 `7088183`, T11 `f91b5ad`, T12 `e5ff633`, T13 `257a7e8`.
+- **Fase atual:** F1 `card-catalog` — T1–T30 implementadas e validadas (PASS, `validation.md`); `bin/ci` verde (EXIT=0, 299 testes, 1840 asserts, 0 falhas). Importação real aplicada no `vtes_development` (4212 cartas, 132 sets, 9721 impressões; reexecução com IDs estáveis).
+- **Próximo passo:** F1 mesclada em `main` após aprovação do usuário; próxima fase do roadmap é F2 `collection` (nova demanda). Validador (opencode): `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` bateu a cota diária `free-models-per-day` do OpenRouter na F1; o usuário aprovou (Q28) o Validador Claude `claude-opus-5-5` como substituto naquela rodada. Pendência operacional: `unaccent` exige dono do banco/superusuário em produção (R3); build Docker e navegador não exercitados.
+- **Git:** branch `feature/card-catalog`; fases: schema T1–T6 (`f34fb17`..`8a2f941`), importador T7–T14/T30 (`21a981e`..`8a57380`), busca T15–T21 (`e865c61`..`ed17536`), telas T22–T28 (`bfd19cb`..`c051531`), operação T29 (`f084741`, `8352fdd`, `a2bb744`), correções do Validador (`e702cff`, `d1c6c50`).
 - **Ambiente:** Ruby 4.0.10 via asdf (AD-008). TCP em `localhost:5432` trava no sandbox; usar `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root` na sessão.
 - **Nota de teste:** `config/environments/test.rb` usa `memory_store` para o `rate_limit` funcionar; `test_helper.rb` limpa o cache a cada teste.
