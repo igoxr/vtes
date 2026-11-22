@@ -96,9 +96,9 @@ Jogadores precisam registrar quais exemplares físicos possuem, distinguindo imp
 | COL-04 | P1: Manter a coleção pessoal | Design | Pending |
 | COL-05 | P1: Manter a coleção pessoal / importar-exportar | Design | Pending |
 | COL-06 | P1: Manter a coleção pessoal | Design | Implemented |
-| COL-07 | P1: Importar e exportar coleção em CSV | Design | Pending |
+| COL-07 | P1: Importar e exportar coleção em CSV | Design | In Progress |
 | COL-08 | P1: Importar e exportar coleção em CSV | Design | Pending |
-| COL-09 | P1: Importar e exportar coleção em CSV | Design | Pending |
+| COL-09 | P1: Importar e exportar coleção em CSV | Design | In Progress |
 | COL-10 | P1: Importar e exportar coleção em CSV | Design | Pending |
 | COL-11 | P1: Importar e exportar coleção em CSV | Design | Pending |
 | COL-12 | P1: Importar e exportar coleção em CSV | Design | Pending |

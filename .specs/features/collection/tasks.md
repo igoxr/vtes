@@ -160,10 +160,10 @@ T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Tests: unique name in its set resolves to its printing; unknown set → `:not_found`; known set without that card → `:not_found`; name with different case or accents → `:not_found` (exact match); two printings with the same name in one set (base and advanced) → `:ambiguous` when referenced by plain name
-- [ ] Tests (D1:B): `card_id` + set resolves each printing of a base/advanced homonym pair in the same set to that exact printing; `card_id` + set with a wrong or blank `card_name` still resolves (name is informative); `card_id` of a card not printed in that set → `:not_found`; unknown `card_id` → `:not_found`; a name with its own parentheses (`Lodin (Olaf Holte)`) resolves by name
-- [ ] `resolve` runs a bounded number of queries for any number of references (asserted with `assert_queries_count` or equivalent)
-- [ ] Gate check passes (Build N3, last task of Phase 1: `bin/ci`)
+- [x] Tests: unique name in its set resolves to its printing; unknown set → `:not_found`; known set without that card → `:not_found`; name with different case or accents → `:not_found` (exact match); two printings with the same name in one set (base and advanced) → `:ambiguous` when referenced by plain name
+- [x] Tests (D1:B): `card_id` + set resolves each printing of a base/advanced homonym pair in the same set to that exact printing; `card_id` + set with a wrong or blank `card_name` still resolves (name is informative); `card_id` of a card not printed in that set → `:not_found`; unknown `card_id` → `:not_found`; a name with its own parentheses (`Lodin (Olaf Holte)`) resolves by name
+- [x] `resolve` runs a bounded number of queries for any number of references (asserted with `assert_queries_count` or equivalent)
+- [x] Gate check passes (Build N3, last task of Phase 1: `bin/ci`)
 
 **Tests**: unit
 **Gate**: build
@@ -495,9 +495,9 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phases 3 + 4 (6). Batches run sequentially.
 | COL-04 | T6 | Pending |
 | COL-05 | T4, T5, T6 | Pending |
 | COL-06 | T1, T2 | Implemented |
-| COL-07 | T3, T8, T10 | Pending |
+| COL-07 | T3, T8, T10 | In Progress |
 | COL-08 | T8, T10 | Pending |
-| COL-09 | T3, T7, T12 | Pending |
+| COL-09 | T3, T7, T12 | In Progress |
 | COL-10 | T8, T9 | Pending |
 | COL-11 | T10, T12 | Pending |
 | COL-12 | T8, T9, T10, T11 | Pending |
