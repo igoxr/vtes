@@ -302,4 +302,34 @@ class CollectionImportsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
     assert_no_match "line,set_abbrev", response.body.to_s
   end
+
+  test "confirm and cancel act only on the signed-in user's import, never another user's (COL-05)" do
+    sign_in_as @one
+    upload_csv "mixed.csv"
+    before_one = collection_of(@one)
+
+    sign_in_as @two
+    confirm_import
+    assert_redirected_to collection_path
+    assert_equal "Não há importação pendente para confirmar.", flash[:notice]
+    delete collection_import_path
+    assert_redirected_to collection_path
+
+    assert_equal "pending", @one.reload.collection_import.status
+    assert_equal before_one, collection_of(@one)
+    assert_equal [], collection_of(@two)
+
+    upload_csv "mixed.csv" # still signed in as @two
+    sign_in_as @one
+    delete collection_import_path
+    assert_nil @one.reload.collection_import
+    assert_equal "pending", @two.reload.collection_import.status
+
+    upload_csv "mixed.csv" # signed in as @one again
+    sign_in_as @two
+    confirm_import
+    assert_equal "applied", @two.reload.collection_import.status
+    assert_equal "pending", @one.reload.collection_import.status
+    assert_equal before_one, collection_of(@one)
+  end
 end
