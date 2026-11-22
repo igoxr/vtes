@@ -156,4 +156,36 @@ class CollectionItemTest < ActiveSupport::TestCase
       assert item.errors.any?
     end
   end
+
+  # Simulates a concurrent request: the rival row lands after this one's
+  # validations passed, so only the unique index can still reject the write.
+  def with_rival_item(**attrs)
+    rival = proc { CollectionItem.insert_all!([ attrs.merge(quantity: 1) ]) }
+    CollectionItem.after_validation(rival)
+    yield
+  ensure
+    CollectionItem.skip_callback(:validation, :after, rival)
+  end
+
+  test "add that loses a race on the unique key returns the taken error instead of raising" do
+    item = nil
+    with_rival_item(user_id: @user.id, printing_id: @printing.id, condition: "", language: "") do
+      item = CollectionItem.add(user: @user, printing: @printing, quantity: "2")
+    end
+
+    assert_equal [ "já está na coleção com essa condição e idioma" ], item.errors.messages_for(:printing_id)
+    assert_not item.persisted?
+    assert_equal 0, CollectionItem.where(user: @user).count
+  end
+
+  test "an update that loses a race on the unique key is a taken error and keeps the stored values" do
+    item = CollectionItem.create!(user: @user, printing: @printing, quantity: 3, condition: "damaged")
+
+    with_rival_item(user_id: @user.id, printing_id: @printing.id, condition: "near_mint", language: "") do
+      assert_not item.update(condition: "near_mint")
+    end
+
+    assert item.errors.of_kind?(:printing_id, :taken)
+    assert_equal [ [ "damaged", 3 ] ], CollectionItem.where(user: @user).pluck(:condition, :quantity)
+  end
 end

@@ -20,6 +20,15 @@ class CollectionItem < ApplicationRecord
       .order(Arel.sql("cards.name, card_sets.release_date NULLS LAST, collection_items.condition, collection_items.language, collection_items.id"))
   }
 
+  # The uniqueness validation can pass in two concurrent requests; the unique
+  # index then rejects the second write, reported as the same validation error.
+  def save(**)
+    super
+  rescue ActiveRecord::RecordNotUnique
+    errors.add(:printing_id, :taken)
+    false
+  end
+
   # Adds to the user's item with the same key or builds a new one. Returns the
   # record, persisted or carrying errors (a sum past the maximum is rejected).
   def self.add(user:, printing:, quantity:, condition: "", language: "")

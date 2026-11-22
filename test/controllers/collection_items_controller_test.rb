@@ -247,4 +247,39 @@ class CollectionItemsControllerTest < ActionDispatch::IntegrationTest
       assert_select "button, input[type=submit]", /Remover/
     end
   end
+
+  # Simulates a concurrent request: the rival row lands after this one's
+  # validations passed, so only the unique index can still reject the write.
+  def with_rival_item(**attrs)
+    rival = proc { CollectionItem.insert_all!([ attrs.merge(quantity: 1) ]) }
+    CollectionItem.after_validation(rival)
+    yield
+  ensure
+    CollectionItem.skip_callback(:validation, :after, rival)
+  end
+
+  test "an add that loses a race on the unique key is 422 with a pt-BR message, not 500" do
+    sign_in_as @one
+
+    with_rival_item(user_id: @one.id, printing_id: @printing.id, condition: "", language: "") do
+      add(quantity: 2)
+    end
+
+    assert_response :unprocessable_content
+    assert_select "ul li", "Impressão já está na coleção com essa condição e idioma"
+    assert_equal 0, @one.collection_items.count
+  end
+
+  test "an edit that loses a race on the unique key is 422 with a pt-BR message, not 500" do
+    item = item_of(@one, quantity: 3, condition: "damaged", language: "pt")
+    sign_in_as @one
+
+    with_rival_item(user_id: @one.id, printing_id: @printing.id, condition: "near_mint", language: "pt") do
+      patch collection_item_path(item), params: { collection_item: { quantity: "3", condition: "near_mint", language: "pt" } }
+    end
+
+    assert_response :unprocessable_content
+    assert_select "ul li", "Impressão já está na coleção com essa condição e idioma"
+    assert_equal [ [ "damaged", 3 ] ], @one.collection_items.pluck(:condition, :quantity)
+  end
 end
