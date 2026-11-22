@@ -1,0 +1,113 @@
+# Collection Specification
+
+**Status:** Approved (Q1–Q9)
+
+## Problem Statement
+
+Jogadores precisam registrar quais exemplares físicos possuem, distinguindo impressões da mesma carta e características de cada exemplar. A F2 entrega uma coleção privada ligada ao catálogo da F1, com quantidade, condição e idioma, além de importação e exportação para transporte e cópia de segurança.
+
+## Goals
+
+- [ ] Permitir que uma pessoa autenticada registre e consulte exemplares por impressão (carta × expansão), quantidade, condição e idioma.
+- [ ] Permitir importar e exportar a coleção em CSV com dados suficientes para reconstruir a coleção por impressão.
+- [ ] Manter cada coleção isolada por usuário e preservar dados existentes diante de uma importação inválida.
+
+## Out of Scope
+
+| Feature | Reason |
+| ------- | ------ |
+| Coleções públicas, compartilhadas ou trocas | A F2 trata do inventário pessoal; exposição e negociação são capacidades distintas. |
+| Preços, avaliação financeira ou histórico de preço | Não fazem parte do escopo do roadmap F2. |
+| Scanner, OCR ou identificação por imagem | A entrada desta fase é manual ou via CSV. |
+| Importadores específicos de serviços terceiros | A fase define CSV próprio; conversores por fornecedor podem ser adicionados depois. |
+| Integração de quantidade disponível em decks | A integração “tenho × falta” pertence à F3 (`deck-builder`). |
+| Criação ou edição de cartas e impressões | F1 é a fonte do catálogo e AD-005 fixa coleção na impressão. |
+
+---
+
+## Assumptions & Open Questions
+
+| Assumption / decision | Chosen default | Rationale | Confirmed? |
+| --------------------- | -------------- | --------- | ---------- |
+| Condições aceitas (Q1:A) | Cinco níveis: Near Mint, Lightly Played, Moderately Played, Heavily Played e Damaged; condição pode ficar vazia. | Escala aprovada pelo usuário; valores consistentes para edição e CSV. | y |
+| Idiomas aceitos (Q2:A) | Lista fechada: inglês, português, espanhol, francês, alemão e italiano; idioma pode ficar vazio. | Lista aprovada pelo usuário para a coleção inicial. | y |
+| Modelo do item (Q3:A) | Uma linha por usuário, impressão, condição e idioma; `quantity` é inteiro positivo. | Permite quantificar exemplares equivalentes sem armazenar uma linha por cópia e mantém atributos por grupo. | y |
+| CSV (Q4:A) | UTF-8 com cabeçalho, delimitador vírgula e colunas `set_abbrev`, `card_name`, `quantity`, `condition`, `language`; exportação usa o mesmo formato. | CSV portátil e round-trip simples; a impressão é identificada pela expansão e pelo nome. | y |
+| Correspondência da impressão no CSV (Q4:A, Q8:C) | Resolver a impressão por `set_abbrev` + `card_name`; classificar linhas não resolvidas ou ambíguas como rejeitadas na prévia, sem associá-las a outra impressão. | AD-005 exige precisão por impressão; nome sozinho não é chave suficiente. | y |
+| Importação repetida e duplicatas (Q5:A, Q9:A) | Mostrar prévia; após confirmação, substituir a coleção inteira pelas linhas válidas, somando linhas duplicadas com mesma impressão/condição/idioma. Cancelar preserva a coleção anterior; entregar relatório das linhas rejeitadas. | Reimportar um export recompõe o estado válido e a confirmação evita alteração não revisada. | y |
+| Acesso e visibilidade (Q6:A) | Somente usuários autenticados acessam e alteram a própria coleção; dados não são públicos. | Coleção representa posse pessoal e F0 fornece contas e sessões. | y |
+| Limites (Q7:A) | Quantidade entre 1 e 9.999 por linha; arquivo CSV limitado a 5 MiB e 10.000 linhas de dados. | Limites concretos aprovados para validação e processamento. | y |
+| Importação parcial (Q8:C, Q9:A) | Para CSV estruturalmente válido, pré-visualizar linhas válidas/rejeitadas; confirmação substitui a coleção pelas válidas e fornece relatório das rejeitadas; cancelamento mantém a coleção anterior. Erro estrutural ou limite excedido rejeita o arquivo inteiro. | Concilia a importação parcial escolhida em Q8 com a substituição integral aprovada em Q5. | y |
+
+**Open questions:** none - Q1–Q9 are approved and recorded in `context.md`.
+
+## User Stories
+
+### P1: Manter a coleção pessoal ⭐ MVP
+
+**User Story**: Como usuário autenticado, quero registrar exemplares que possuo por impressão, condição e idioma para consultar meu inventário real.
+
+**Why P1**: Esta é a entrega central da F2 e a base para “tenho × falta” da F3.
+
+**Acceptance Criteria**:
+
+1. WHEN um usuário autenticado adiciona uma impressão à coleção THEN the system SHALL criar ou atualizar uma entrada somente desse usuário, ligada à impressão (carta × expansão), com quantidade inteira de 1 a 9.999, condição vazia ou um dos cinco níveis aprovados e idioma vazio ou um dos seis idiomas aprovados (COL-01).
+2. IF uma entrada tem quantidade não inteira ou menor que 1 THEN the system SHALL rejeitá-la sem alterar a coleção (COL-02).
+3. WHEN um usuário consulta sua coleção THEN the system SHALL exibir apenas entradas de sua propriedade, identificando carta, expansão, quantidade, condição e idioma (COL-03).
+4. WHEN um usuário altera ou remove uma entrada própria THEN the system SHALL persistir a alteração ou remoção sem modificar entradas de outros usuários (COL-04).
+5. IF uma pessoa não autenticada solicita uma operação da coleção THEN the system SHALL exigir autenticação antes de ler ou alterar dados da coleção (COL-05).
+6. The system SHALL armazenar cada entrada associada a uma impressão existente, sem referenciar a carta diretamente no lugar da impressão (COL-06).
+
+**Independent Test**: Autenticar dois usuários, registrar impressões e confirmar que cada um vê e altera somente seus próprios exemplares.
+
+### P1: Importar e exportar coleção em CSV ⭐ MVP
+
+**User Story**: Como usuário autenticado, quero transferir minha coleção por CSV para inserir vários itens e manter uma cópia portátil.
+
+**Why P1**: Importar e exportar fazem parte explícita da entrega da F2 e permitem povoar coleções extensas.
+
+**Acceptance Criteria**:
+
+1. WHEN um usuário envia um CSV UTF-8 com cabeçalho e colunas definidos THEN the system SHALL validar a estrutura e os limites do arquivo e classificar cada linha conforme quantidade inteira de 1 a 9.999, condição aprovada ou vazia, idioma aprovado ou vazio, e referência da impressão por código da expansão e nome da carta (COL-07).
+2. IF o CSV exceder os limites ou tiver encoding, cabeçalho ou estrutura inválidos THEN the system SHALL rejeitar o arquivo inteiro sem alterar a coleção e informar o erro (COL-08).
+3. WHEN um CSV estruturalmente válido contém linhas válidas e linhas com dados ou impressão inválidos THEN the system SHALL apresentar, antes da aplicação, as linhas importáveis e as rejeitadas com seus erros, sem alterar a coleção até confirmação (COL-12).
+4. WHEN o usuário confirma a prévia de importação THEN the system SHALL substituir a coleção pelas linhas válidas, somar duplicatas e disponibilizar relatório das linhas rejeitadas para revisão (COL-13).
+5. WHEN um usuário exporta sua coleção THEN the system SHALL gerar um CSV UTF-8 com cabeçalho e as colunas `set_abbrev`, `card_name`, `quantity`, `condition` e `language`, preservando dados suficientes para reimportar as mesmas impressões e quantidades (COL-09).
+6. WHEN um CSV contém mais de uma linha para a mesma chave de item THEN the system SHALL somar as quantidades das linhas com mesma impressão, condição e idioma (COL-10).
+7. IF uma pessoa não autenticada solicita importação ou exportação THEN the system SHALL exigir autenticação sem revelar dados da coleção (COL-11).
+
+**Independent Test**: Importar CSV com mais de uma impressão, exportar o resultado e reimportar o arquivo para verificar equivalência dos itens.
+
+## Edge Cases
+
+- IF a impressão indicada no CSV não existir ou for ambígua THEN the system SHALL marcar a linha como rejeitada, informar a linha e a referência, e não associá-la a outra impressão (COL-12).
+- IF um CSV estruturalmente válido não contém linhas de dados THEN the system SHALL mostrar uma prévia vazia e não substituir a coleção sem confirmação explícita (COL-12).
+- IF o usuário cancela uma prévia de importação THEN the system SHALL preservar a coleção anterior sem aplicar nenhuma linha (COL-12).
+- IF um usuário tenta alterar uma entrada pertencente a outro usuário THEN the system SHALL negar a operação sem revelar seus dados (COL-05).
+- WHEN a coleção não contém entradas THEN the system SHALL exibir um estado vazio em pt-BR com acesso às ações de adicionar e importar.
+
+## Requirement Traceability
+
+| Requirement ID | Story | Phase | Status |
+| -------------- | ----- | ----- | ------ |
+| COL-01 | P1: Manter a coleção pessoal | Design | Pending |
+| COL-02 | P1: Manter a coleção pessoal | Design | Pending |
+| COL-03 | P1: Manter a coleção pessoal | Design | Pending |
+| COL-04 | P1: Manter a coleção pessoal | Design | Pending |
+| COL-05 | P1: Manter a coleção pessoal / importar-exportar | Design | Pending |
+| COL-06 | P1: Manter a coleção pessoal | Design | Pending |
+| COL-07 | P1: Importar e exportar coleção em CSV | Design | Pending |
+| COL-08 | P1: Importar e exportar coleção em CSV | Design | Pending |
+| COL-09 | P1: Importar e exportar coleção em CSV | Design | Pending |
+| COL-10 | P1: Importar e exportar coleção em CSV | Design | Pending |
+| COL-11 | P1: Importar e exportar coleção em CSV | Design | Pending |
+| COL-12 | P1: Importar e exportar coleção em CSV | Design | Pending |
+| COL-13 | P1: Importar e exportar coleção em CSV | Design | Pending |
+
+**ID format:** `COL-NN`. **Coverage:** 13 total, 0 mapped to tasks, 13 unmapped (design not started).
+
+## Success Criteria
+
+- [ ] Um usuário autenticado registra, consulta, edita e remove seus itens por impressão, com quantidade, condição e idioma.
+- [ ] Uma coleção exportada em CSV pode ser reimportada sem perda de impressão ou quantidade.
+- [ ] CSV estruturalmente inválido não altera a coleção; CSV estruturalmente válido substitui a coleção pelas linhas válidas somente após confirmação da prévia e oferece relatório das rejeitadas.
