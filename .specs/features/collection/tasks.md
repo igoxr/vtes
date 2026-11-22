@@ -381,9 +381,9 @@ T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Tests: confirm → the collection equals the valid rows with duplicates summed, and the report page lists the rejected rows (COL-13); `GET /collection/import.csv` → `text/csv` with the rejected rows; confirm twice → applied once; stale preview → message and the collection unchanged
-- [ ] Tests: cancel → the import is gone and the collection is identical to before (COL-12); confirm or cancel without a pending import → redirect with a notice and no change; no session → redirect to sign-in for confirm, destroy and the CSV report
-- [ ] Gate check passes (Full N2, boundary routes + `test/controllers`)
+- [x] Tests: confirm → the collection equals the valid rows with duplicates summed, and the report page lists the rejected rows (COL-13); `GET /collection/import.csv` → `text/csv` with the rejected rows; confirm twice → applied once; stale preview → message and the collection unchanged
+- [x] Tests: cancel → the import is gone and the collection is identical to before (COL-12); confirm or cancel without a pending import → redirect with a notice and no change; no session → redirect to sign-in for confirm, destroy and the CSV report
+- [x] Gate check passes (Full N2, boundary routes + `test/controllers`)
 
 **Tests**: integration
 **Gate**: full
@@ -500,7 +500,7 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phases 3 + 4 (6). Batches run sequentially.
 | COL-09 | T3, T7, T12 | In Progress |
 | COL-10 | T8, T9 | Implemented |
 | COL-11 | T10, T12 | In Progress |
-| COL-12 | T8, T9, T10, T11 | In Progress |
-| COL-13 | T9, T11 | In Progress |
+| COL-12 | T8, T9, T10, T11 | Implemented |
+| COL-13 | T9, T11 | Implemented |
 
 Coverage: 13 of 13 requirements mapped. The spec's own traceability table stays as approved; the executor updates it per task (Execute rule), not this planning step.

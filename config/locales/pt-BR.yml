@@ -353,12 +353,27 @@ pt-BR:
       current: "Sua coleção atual tem %{count} itens."
       replace_warning: "Ao confirmar, sua coleção atual será substituída pelas linhas importáveis. Linhas rejeitadas não são aplicadas."
       empties_collection: "Nenhuma linha é importável: confirmar esvazia a sua coleção."
+      confirm: "Confirmar importação"
+      cancel: "Cancelar importação"
+      report_title: "Relatório da importação"
+      report_counts: "%{applied} linhas aplicadas e %{rejected} rejeitadas."
+      download_rejected: "Baixar linhas rejeitadas (CSV)"
+      rejected_rows: "Linhas rejeitadas"
+      back: "Voltar à coleção"
       previous: "Anterior"
       next: "Próxima"
       filter:
         all: "Todas"
         valid: "Importáveis"
         rejected: "Rejeitadas"
+    confirm:
+      none: "Não há importação pendente para confirmar."
+      applied: "Importação aplicada: sua coleção foi substituída."
+      already_applied: "Esta importação já foi aplicada."
+      stale: "Uma impressão do arquivo deixou de existir no catálogo. Envie o arquivo novamente."
+    destroy:
+      none: "Não há importação pendente para cancelar."
+      destroyed: "Importação cancelada; sua coleção não foi alterada."
     rows:
       empty: "Nenhuma linha neste filtro."
       line: "Linha"

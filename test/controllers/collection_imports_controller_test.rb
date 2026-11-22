@@ -165,4 +165,141 @@ class CollectionImportsControllerTest < ActionDispatch::IntegrationTest
     get collection_path
     assert_select "a[href=?]", new_collection_import_path, "Importar CSV"
   end
+
+  # Simulates another tab cancelling the import between the controller lookup
+  # and the locked re-read inside apply!.
+  module CancelBeforeApply
+    def apply!
+      self.class.where(id:).delete_all if Thread.current[:cancel_before_apply]
+      super
+    end
+  end
+  CollectionImport.prepend(CancelBeforeApply)
+
+  def confirm_import = post(confirm_collection_import_path)
+
+  test "confirm replaces the collection with the valid rows, sums duplicates and shows the report (COL-13)" do
+    sign_in_as @one
+    CollectionItem.create!(user: @two, printing: @abactor_v5, quantity: 3, language: "pt")
+    upload_csv "mixed.csv"
+    confirm_import
+
+    assert_redirected_to collection_import_path
+    kot_adv = Printing.joins(:card).find_by!(cards: { id: 200_002 })
+    assert_equal [ [ @abactor_v5.id, "near_mint", "en", 5 ], [ kot_adv.id, "", "", 1 ] ].sort, collection_of(@one)
+    assert_equal [ [ @abactor_v5.id, "", "pt", 3 ] ], collection_of(@two)
+
+    follow_redirect!
+    assert_select "h1", "Relatório da importação"
+    assert_select "p", text: "3 linhas aplicadas e 2 rejeitadas."
+    assert_select "tbody tr", 2
+    assert_select "a[href=?]", collection_import_path(format: :csv)
+    assert_match "impressão ambígua", response.body
+  end
+
+  test "GET import.csv returns the rejected rows after applying (COL-13)" do
+    sign_in_as @one
+    upload_csv "mixed.csv"
+    confirm_import
+    get collection_import_path(format: :csv)
+
+    assert_response :success
+    assert_equal "text/csv; charset=utf-8", response.content_type
+    assert_match(/attachment; filename="collection-rejected-\d{4}-\d{2}-\d{2}\.csv"/, response.headers["Content-Disposition"])
+    lines = response.body.lines(chomp: true)
+    assert_equal "line,set_abbrev,card_name,quantity,condition,language,card_id,errors", lines.first
+    assert_equal 3, lines.size
+    assert_match(/\A5,KoT,Anson,1,,,,printing_ambiguous\z/, lines[1])
+    assert_match(/\A6,V5,"Abactor, again",abc,bad,,,quantity_invalid condition_invalid printing_not_found\z/, lines[2])
+  end
+
+  test "confirming twice applies once" do
+    sign_in_as @one
+    upload_csv "mixed.csv"
+    confirm_import
+    after_first = collection_of(@one)
+    confirm_import
+
+    assert_redirected_to collection_path
+    assert_equal "Não há importação pendente para confirmar.", flash[:notice]
+    assert_equal after_first, collection_of(@one)
+  end
+
+  test "stale preview: message, collection unchanged and the upload form again" do
+    sign_in_as @one
+    upload_csv "mixed.csv"
+    @one.collection_import.rows.where(error_keys: "").first.update_columns(printing_id: nil)
+    confirm_import
+
+    assert_redirected_to new_collection_import_path
+    assert_equal "Uma impressão do arquivo deixou de existir no catálogo. Envie o arquivo novamente.", flash[:alert]
+    assert_equal [ [ @abactor_v5.id, "", "", 7 ] ], collection_of(@one)
+    assert_equal "pending", @one.collection_import.status
+  end
+
+  test "confirm cancelled by another tab in the meantime redirects with a notice and changes nothing" do
+    sign_in_as @one
+    upload_csv "mixed.csv"
+    Thread.current[:cancel_before_apply] = true
+    confirm_import
+
+    assert_redirected_to collection_path
+    assert_equal "Não há importação pendente para confirmar.", flash[:notice]
+    assert_equal [ [ @abactor_v5.id, "", "", 7 ] ], collection_of(@one)
+  ensure
+    Thread.current[:cancel_before_apply] = nil
+  end
+
+  test "cancel removes the import and leaves the collection identical (COL-12)" do
+    sign_in_as @one
+    upload_csv "mixed.csv"
+    delete collection_import_path
+
+    assert_redirected_to collection_path
+    assert_equal "Importação cancelada; sua coleção não foi alterada.", flash[:notice]
+    assert_equal 0, CollectionImport.count
+    assert_equal 0, CollectionImportRow.count
+    assert_equal [ [ @abactor_v5.id, "", "", 7 ] ], collection_of(@one)
+  end
+
+  test "confirm or cancel without a pending import redirects with a notice and changes nothing" do
+    sign_in_as @one
+    confirm_import
+    assert_redirected_to collection_path
+    assert_equal "Não há importação pendente para confirmar.", flash[:notice]
+
+    delete collection_import_path
+    assert_redirected_to collection_path
+    assert_equal "Não há importação pendente para cancelar.", flash[:notice]
+    assert_equal [ [ @abactor_v5.id, "", "", 7 ] ], collection_of(@one)
+  end
+
+  test "cancel does not discard an applied report" do
+    sign_in_as @one
+    upload_csv "mixed.csv"
+    confirm_import
+    delete collection_import_path
+
+    assert_equal "Não há importação pendente para cancelar.", flash[:notice]
+    assert_equal "applied", @one.reload.collection_import.status
+  end
+
+  test "the preview offers confirm and cancel buttons" do
+    sign_in_as @one
+    upload_csv "mixed.csv"
+    get collection_import_path
+
+    assert_select "form[action=?] button", confirm_collection_import_path, "Confirmar importação"
+    assert_select "form[action=?] button", collection_import_path, "Cancelar importação"
+  end
+
+  test "no session: confirm, destroy and the CSV report redirect to sign-in" do
+    post confirm_collection_import_path
+    assert_redirected_to new_session_path
+    delete collection_import_path
+    assert_redirected_to new_session_path
+    get collection_import_path(format: :csv)
+    assert_redirected_to new_session_path
+    assert_no_match "line,set_abbrev", response.body.to_s
+  end
 end
