@@ -130,3 +130,10 @@ Importar e manter o catálogo oficial VEKN, oferecer busca e filtros públicos p
 - **Q19 (D5=A):** "ANY BCP (incl. Promo)" = `5TH26` até `ANT17` (ordem de CAT-27) mais todo `PROMO`, sem `POD`.
 - **Q20 (D6=B):** "mais novo/mais antigo/primeira impressão/reimpressão" comparam pela `release_date` do CSV; chaves derivadas de segmentos do `V5` herdam a data do set de origem (limite R14 do design).
 - **Q21(1):** `Requirement` `imbued` da biblioteca conta como seita Imbued.
+- **Q22:** os segmentos `PL`/`PH` do `V5` são Lasombra e Hecata, conforme o mapeamento da Q18 (`PL` → `5TH24-LAS`; `PH` → `5TH25-HEC`).
+- **Q23=A:** o marcador `{Anarch}` conta como seita Anarch.
+- **Q24=A:** `set_mode=only` é avaliado por impressão (carta × set, AD-005): uma impressão do `V5` que casa com uma chave de segmento selecionada conta como dentro da seleção, mesmo que tenha segmentos de outras chaves.
+- **Q25=A:** `newer`/`older` são inclusivos (`release_date >=`/`<=` a do set selecionado): incluem o próprio set e os sets de mesma data (SoB/EoG). `not_newer`, `not_older`, `first` e `reprint` são estritos (`>`/`<`): um set de mesma data não conta como mais novo nem como mais antigo.
+- **Q26:** importação real do ZIP oficial autorizada no `vtes_development` (registro em tasks.md, seção da importação real).
+- **Q27:** checksum oficial do `csv 3.3.5` registrado no `Gemfile.lock` (commit 8352fdd), para o bundle em modo frozen do Dockerfile.
+- **Q28=A:** o Validador da F1 é um agente Claude (substituto aprovado do Validador opencode, por cota).

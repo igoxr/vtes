@@ -49,7 +49,7 @@ The official file was downloaded on 2026-11-21 from `https://www.vekn.net/images
 | `Set` (abbreviations) | `POD` (1000 tokens), `Promo` (24), `PROMO` (1) and 9 `Promo-YYYYMMDD` values (e.g. `Promo-20221101`) are **missing from `vtessets.csv`**; `Promo:202404235` uses abbreviation `Promo`. `vtessets.csv` has 45 product sets and 75 `Promo-YYYYMMDD` rows; `SoNY`, `NBr` and `Promo-20201123` have no card token. No `Abbrev` repeats. | A `card_sets` row without metadata (`derived: true`) keeps the printing FK; every such abbreviation maps to `PROMO` or `POD` (CAT-30). See "Expansion Options". |
 | `Set` (segments) | `C U R V` plus `A B X DTC`, `P*` codes (`PTo`, `PB`, `PSal`) and set-specific ones (`PoS`, `DoF`, `LB` in SP; `SKTz` in Third); numeric suffix (quantity) or `½`; empty segment (fixed set). **`V5` tokens carry later products as segments**: `PL` 36, `PH` 39, `SoNY` 32, `NBr` 31, besides `PTr PTo PV PM PN`. No card repeats a set. | Raw code plus raw quantity; precon = code outside `C U R V` (uncertain, R4). `V5` segments decide `5TH20`/`5TH24-LAS`/`5TH25-HEC`/`5TH26` (D4). |
 | `Company` | Values with stray quotes or spaces (` "Paradox Interactive AB"`). | `strip` plus surrounding quotes removed. |
-| `Release Date` | `YYYYMMDD` on all 120 rows; SoB/EoG and SoNY/NBr share a date. | `date`, used by the set-mode comparisons (D6/Q20=B); a tie is neither newer nor older. |
+| `Release Date` | `YYYYMMDD` on all 120 rows; SoB/EoG and SoNY/NBr share a date. | `date`, used by the set-mode comparisons (D6/Q20=B); a tie falls inside `newer`/`older` (inclusive, Q25=A) and is neither newer nor older in the strict modes. |
 
 ### Expansion Options (CAT-27, CAT-30, CAT-32, CAT-33)
 
@@ -374,7 +374,7 @@ graph TD
 | `print_status=first` | it has a printing in `s` and none with `release_date < s.release_date` |
 | `print_status=reprint` | it has a printing in `s` and one with `release_date < s.release_date` |
 
-An option that resolves only to undated sets (`POD`, or an option with no source) returns nothing in the date modes. Sets that share a date (SoB/EoG) count as neither newer nor older than each other. `KOT08` and `KOT18` resolve to the same `KoT` set and date, so they behave identically in every mode (R12). The `V5` segment keys compare as 2020: for example, `newer` than `5TH24-CMP` (`V5C`, 2024) does not return a card printed only in `V5:PL` (R14).
+An option that resolves only to undated sets (`POD`, or an option with no source) returns nothing in the date modes. Sets that share a date (SoB/EoG) fall inside `newer` and `older` of each other (inclusive, Q25=A), but a same-date set is neither "newer" for `not_newer` nor "older" for `not_older`/`first`/`reprint` (strict). `KOT08` and `KOT18` resolve to the same `KoT` set and date, so they behave identically in every mode (R12). The `V5` segment keys compare as 2020: for example, `newer` than `5TH24-CMP` (`V5C`, 2024) does not return a card printed only in `V5:PL` (R14).
 
 ### Catalog::FilterOptions
 
