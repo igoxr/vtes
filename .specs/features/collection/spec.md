@@ -8,9 +8,9 @@ Jogadores precisam registrar quais exemplares físicos possuem, distinguindo imp
 
 ## Goals
 
-- [ ] Permitir que uma pessoa autenticada registre e consulte exemplares por impressão (carta × expansão), quantidade, condição e idioma.
-- [ ] Permitir importar e exportar a coleção em CSV com dados suficientes para reconstruir a coleção por impressão.
-- [ ] Manter cada coleção isolada por usuário e preservar dados existentes diante de uma importação inválida.
+- [x] Permitir que uma pessoa autenticada registre e consulte exemplares por impressão (carta × expansão), quantidade, condição e idioma.
+- [x] Permitir importar e exportar a coleção em CSV com dados suficientes para reconstruir a coleção por impressão.
+- [x] Manter cada coleção isolada por usuário e preservar dados existentes diante de uma importação inválida.
 
 ## Out of Scope
 
@@ -90,24 +90,24 @@ Jogadores precisam registrar quais exemplares físicos possuem, distinguindo imp
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| COL-01 | P1: Manter a coleção pessoal | Design | Implemented |
-| COL-02 | P1: Manter a coleção pessoal | Design | Implemented |
-| COL-03 | P1: Manter a coleção pessoal | Design | Implemented |
-| COL-04 | P1: Manter a coleção pessoal | Design | Implemented |
-| COL-05 | P1: Manter a coleção pessoal / importar-exportar | Design | Implemented |
-| COL-06 | P1: Manter a coleção pessoal | Design | Implemented |
-| COL-07 | P1: Importar e exportar coleção em CSV | Design | Implemented |
-| COL-08 | P1: Importar e exportar coleção em CSV | Design | Implemented |
-| COL-09 | P1: Importar e exportar coleção em CSV | Design | Implemented |
-| COL-10 | P1: Importar e exportar coleção em CSV | Design | Implemented |
-| COL-11 | P1: Importar e exportar coleção em CSV | Design | Implemented |
-| COL-12 | P1: Importar e exportar coleção em CSV | Design | Implemented |
-| COL-13 | P1: Importar e exportar coleção em CSV | Design | Implemented |
+| COL-01 | P1: Manter a coleção pessoal | T1, T5 | Implemented |
+| COL-02 | P1: Manter a coleção pessoal | T1, T5, T6 | Implemented |
+| COL-03 | P1: Manter a coleção pessoal | T4 | Implemented |
+| COL-04 | P1: Manter a coleção pessoal | T6 | Implemented |
+| COL-05 | P1: Manter a coleção pessoal / importar-exportar | T4, T5, T6 | Implemented |
+| COL-06 | P1: Manter a coleção pessoal | T1, T2 | Implemented |
+| COL-07 | P1: Importar e exportar coleção em CSV | T3, T8, T10 | Implemented |
+| COL-08 | P1: Importar e exportar coleção em CSV | T8, T10 | Implemented |
+| COL-09 | P1: Importar e exportar coleção em CSV | T3, T7, T12 | Implemented |
+| COL-10 | P1: Importar e exportar coleção em CSV | T8, T9 | Implemented |
+| COL-11 | P1: Importar e exportar coleção em CSV | T10, T12 | Implemented |
+| COL-12 | P1: Importar e exportar coleção em CSV | T8, T9, T10, T11 | Implemented |
+| COL-13 | P1: Importar e exportar coleção em CSV | T9, T11 | Implemented |
 
-**ID format:** `COL-NN`. **Coverage:** 13 total, 0 mapped to tasks, 13 unmapped (design not started).
+**ID format:** `COL-NN`. **Coverage:** 13 total, 13 mapped to tasks (T1–T12), 0 unmapped.
 
 ## Success Criteria
 
-- [ ] Um usuário autenticado registra, consulta, edita e remove seus itens por impressão, com quantidade, condição e idioma.
-- [ ] Uma coleção exportada em CSV pode ser reimportada sem perda de impressão ou quantidade.
-- [ ] CSV estruturalmente inválido não altera a coleção; CSV estruturalmente válido substitui a coleção pelas linhas válidas somente após confirmação da prévia e oferece relatório das rejeitadas.
+- [x] Um usuário autenticado registra, consulta, edita e remove seus itens por impressão, com quantidade, condição e idioma.
+- [x] Uma coleção exportada em CSV pode ser reimportada sem perda de impressão ou quantidade.
+- [x] CSV estruturalmente inválido não altera a coleção; CSV estruturalmente válido substitui a coleção pelas linhas válidas somente após confirmação da prévia e oferece relatório das rejeitadas.
