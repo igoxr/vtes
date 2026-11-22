@@ -1,4 +1,4 @@
-<%# locals: (card:) %>
+<%# locals: (card:, collection_item: nil) %>
 <h2><%= t(".title") %></h2>
 
 <% if card.printings.empty? %>
@@ -10,6 +10,7 @@
         <th><%= t(".set") %></th>
         <th><%= t(".release_date") %></th>
         <th><%= t(".segments") %></th>
+        <th><%= t(".collection") %></th>
       </tr>
     </thead>
     <tbody>
@@ -21,6 +22,33 @@
           <td>
             <%= printing.printing_segments.map { |segment| [ segment.code.presence, (t(".quantity", quantity: segment.quantity) if segment.quantity) ].compact.join(" ") }
                         .reject(&:empty?).join(", ").presence || t(".not_informed") %>
+          </td>
+          <td>
+            <% if authenticated? %>
+              <% failed = collection_item&.printing_id == printing.id && collection_item.errors.any? %>
+              <% submitted = failed ? params.fetch(:collection_item, {}) : {} %>
+              <% if failed %>
+                <ul style="color:red">
+                  <% collection_item.errors.full_messages.each do |message| %>
+                    <li><%= message %></li>
+                  <% end %>
+                </ul>
+              <% end %>
+              <%= form_with scope: :collection_item, url: collection_items_path do |form| %>
+                <%= form.hidden_field :printing_id, value: printing.id, id: nil %>
+                <%= form.label :quantity, t(".add_quantity"), for: "quantity_#{printing.id}" %>
+                <%= form.number_field :quantity, value: submitted[:quantity].presence || 1, min: 1, max: CollectionItem::QUANTITY_RANGE.end, id: "quantity_#{printing.id}" %>
+                <%= form.label :condition, t(".add_condition"), for: "condition_#{printing.id}" %>
+                <%= form.select :condition, CollectionItem::CONDITIONS.map { [ t("collection_items.conditions.#{_1}"), _1 ] },
+                                { include_blank: t(".not_informed"), selected: submitted[:condition].to_s }, id: "condition_#{printing.id}" %>
+                <%= form.label :language, t(".add_language"), for: "language_#{printing.id}" %>
+                <%= form.select :language, CollectionItem::LANGUAGES.map { [ t("collection_items.languages.#{_1}"), _1 ] },
+                                { include_blank: t(".not_informed"), selected: submitted[:language].to_s }, id: "language_#{printing.id}" %>
+                <%= form.submit t(".add") %>
+              <% end %>
+            <% else %>
+              <%= link_to t(".sign_in_to_add"), new_session_path %>
+            <% end %>
           </td>
         </tr>
       <% end %>

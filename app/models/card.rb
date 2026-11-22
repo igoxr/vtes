@@ -18,6 +18,12 @@ class Card < ApplicationRecord
 
   validates :name, :card_type, presence: true
 
+  # Everything the card page shows, loaded up front.
+  scope :detailed, -> {
+    includes(:clans, :card_attributes, card_disciplines: :discipline, card_discipline_requirements: :discipline,
+             card_artists: :artist, printings: [ :card_set, :printing_segments ])
+  }
+
   def to_param
     "#{id}-#{name.parameterize}"
   end

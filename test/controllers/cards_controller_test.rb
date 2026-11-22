@@ -438,8 +438,9 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".translation_missing", count: 0
   end
 
+  # Set, date and segments; the fourth cell is the collection column (COL-01).
   def printing_rows
-    css_select("table tbody tr").map { |row| row.css("td").map { _1.text.strip } }
+    css_select("table tbody tr").map { |row| row.css("td").first(3).map { _1.text.strip } }
   end
 
   test "a card printed in two sets lists both with date and quantity (CAT-17)" do
@@ -448,6 +449,28 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Impressões"
     assert_equal [ [ "Fifth Edition", "30/11/2020", "PL ×1" ],
                    [ "2008 Tournament promo", "03/02/2008", "Não informado" ] ], printing_rows
+  end
+
+  test "with a session each printing has an add-to-collection form (COL-01)" do
+    sign_in_as users(:one)
+
+    get card_path(200002)
+
+    assert_select "th", text: "Coleção"
+    assert_select "tbody tr", 2
+    assert_select "tbody tr form[action=?][method=post]", collection_items_path, 2
+    assert_select "tbody tr form input[name='collection_item[quantity]'][value='1']", 2
+    assert_select "tbody tr form select[name='collection_item[condition]'] option", 12
+    assert_select "tbody tr form select[name='collection_item[language]'] option", 14
+    assert_select "tbody tr form input[type=submit][value=Adicionar]", 2
+    assert_select "a", text: "Entre para adicionar à coleção", count: 0
+  end
+
+  test "without a session each printing shows the sign-in link and no form (COL-05)" do
+    get card_path(200002)
+
+    assert_select "tbody tr form", 0
+    assert_select "tbody tr a[href=?]", new_session_path, text: "Entre para adicionar à coleção", count: 2
   end
 
   test "KoT:C/B2 lists both segments of the printing, not collapsed (CAT-21)" do

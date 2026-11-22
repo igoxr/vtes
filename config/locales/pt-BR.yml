@@ -258,6 +258,12 @@ pt-BR:
       set: "Expansão"
       release_date: "Data de lançamento"
       segments: "Segmentos"
+      collection: "Coleção"
+      add_quantity: "Quantidade"
+      add_condition: "Condição"
+      add_language: "Idioma"
+      add: "Adicionar"
+      sign_in_to_add: "Entre para adicionar à coleção"
       quantity: "×%{quantity}"
       not_informed: "Não informado"
       none: "Esta carta não possui impressões importadas."
@@ -289,6 +295,8 @@ pt-BR:
       advanced: "Avançada"
       not_informed: "Não informado"
   collection_items:
+    create:
+      added: "Impressão adicionada à coleção."
     conditions:
       near_mint: "Praticamente nova"
       lightly_played: "Levemente usada"

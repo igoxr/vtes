@@ -215,9 +215,9 @@ T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Tests: create with quantity 3, `near_mint`, `pt` → one item of the signed-in user linked to that printing (COL-01); the same key again adds the quantity; a different condition creates a second item; quantity `0`, `"1.5"`, `10000` and an add of 2 to an item of 9998 (sum past 9999, D2:A) → 422 and the collection unchanged (COL-02); unknown `printing_id` → 404 with nothing created; no session → redirect to sign-in and no item created (COL-05)
-- [ ] Tests: card page with a session renders one add form per printing; without a session renders the sign-in link and no form
-- [ ] Gate check passes (Full N2, boundary routes + `test/controllers`)
+- [x] Tests: create with quantity 3, `near_mint`, `pt` → one item of the signed-in user linked to that printing (COL-01); the same key again adds the quantity; a different condition creates a second item; quantity `0`, `"1.5"`, `10000` and an add of 2 to an item of 9998 (sum past 9999, D2:A) → 422 and the collection unchanged (COL-02); unknown `printing_id` → 404 with nothing created; no session → redirect to sign-in and no item created (COL-05)
+- [x] Tests: card page with a session renders one add form per printing; without a session renders the sign-in link and no form
+- [x] Gate check passes (Full N2, boundary routes + `test/controllers`)
 
 **Tests**: integration
 **Gate**: full
@@ -489,7 +489,7 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phases 3 + 4 (6). Batches run sequentially.
 
 | Requirement | Tasks | Status |
 | ----------- | ----- | ------ |
-| COL-01 | T1, T5 | In Progress |
+| COL-01 | T1, T5 | Implemented |
 | COL-02 | T1, T5, T6 | In Progress |
 | COL-03 | T4 | Implemented |
 | COL-04 | T6 | Pending |
