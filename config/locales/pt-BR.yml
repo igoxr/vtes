@@ -7,6 +7,7 @@ pt-BR:
   layouts:
     application:
       catalog: "Catálogo de cartas"
+      collection: "Minha coleção"
   authentication:
     rate_limited: "Muitas tentativas. Tente novamente mais tarde."
   sessions:
@@ -265,6 +266,42 @@ pt-BR:
       title: "Carta não encontrada"
       message: "Não existe uma carta com esse identificador."
       back: "Voltar ao catálogo"
+  collections:
+    show:
+      title: "Minha coleção"
+      total:
+        one: "1 item na coleção"
+        other: "%{count} itens na coleção"
+      page: "Página %{page} de %{total}"
+      previous: "Anterior"
+      next: "Próxima"
+      out_of_range: "Esta página está além do último item."
+      last_page: "Ir para a última página"
+      empty: "Sua coleção está vazia."
+      empty_add: "Adicione impressões pelo catálogo de cartas"
+      empty_import: "ou importe um arquivo CSV."
+      card: "Carta"
+      set: "Expansão"
+      quantity: "Quantidade"
+      condition: "Condição"
+      language: "Idioma"
+      group: "Grupo %{group}"
+      advanced: "Avançada"
+      not_informed: "Não informado"
+  collection_items:
+    conditions:
+      near_mint: "Praticamente nova"
+      lightly_played: "Levemente usada"
+      moderately_played: "Moderadamente usada"
+      heavily_played: "Muito usada"
+      damaged: "Danificada"
+    languages:
+      en: "Inglês"
+      pt: "Português"
+      es: "Espanhol"
+      fr: "Francês"
+      de: "Alemão"
+      it: "Italiano"
   activerecord:
     attributes:
       user:

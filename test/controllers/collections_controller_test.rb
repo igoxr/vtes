@@ -1,0 +1,137 @@
+require "test_helper"
+
+class CollectionsControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @one = users(:one)
+    @two = users(:two)
+    @v5 = CardSet.create!(abbrev: "V5", vekn_id: 1, release_date: Date.new(2020, 11, 30))
+    @kot = CardSet.create!(abbrev: "KoT", vekn_id: 2, release_date: Date.new(2002, 1, 1))
+    @abactor = Card.create!(id: 100_001, kind: :library, name: "Abactor", card_type: "Action")
+    @anson_base = Card.create!(id: 200_001, kind: :crypt, name: "Anson", card_type: "Vampire", crypt_group: "3")
+    @anson_adv = Card.create!(id: 200_002, kind: :crypt, name: "Anson", card_type: "Vampire", crypt_group: "3", advanced: true)
+  end
+
+  def printing(card, set) = Printing.find_or_create_by!(card: card, card_set: set)
+
+  test "requires a session (COL-05)" do
+    get collection_path
+    assert_redirected_to new_session_path
+  end
+
+  test "lists only the signed-in user's items with card, set, quantity, condition and language (COL-03)" do
+    CollectionItem.create!(user: @one, printing: printing(@abactor, @v5), quantity: 3, condition: "near_mint", language: "pt")
+    CollectionItem.create!(user: @two, printing: printing(@anson_base, @kot), quantity: 7, condition: "damaged", language: "fr")
+    sign_in_as @one
+
+    get collection_path
+
+    assert_response :success
+    assert_select "h1", "Minha coleção"
+    assert_select "tbody tr", 1
+    assert_select "tbody tr td:nth-child(1) a[href=?]", card_path(@abactor), "Abactor"
+    assert_select "tbody tr td:nth-child(2)", "V5"
+    assert_select "tbody tr td:nth-child(3)", "3"
+    assert_select "tbody tr td:nth-child(4)", "Praticamente nova"
+    assert_select "tbody tr td:nth-child(5)", "Português"
+    assert_no_match "Anson", response.body
+    assert_no_match "Danificada", response.body
+  end
+
+  test "the other user sees only theirs" do
+    CollectionItem.create!(user: @one, printing: printing(@abactor, @v5), quantity: 3)
+    CollectionItem.create!(user: @two, printing: printing(@anson_base, @kot), quantity: 7, condition: "damaged", language: "fr")
+    sign_in_as @two
+
+    get collection_path
+
+    assert_select "tbody tr", 1
+    assert_select "tbody tr td:nth-child(3)", "7"
+    assert_no_match "Abactor", response.body
+  end
+
+  test "an empty collection shows the pt-BR empty state with links to the catalog and the import" do
+    sign_in_as @one
+
+    get collection_path
+
+    assert_response :success
+    assert_select "table", 0
+    assert_select "p", /Sua coleção está vazia\./
+    assert_select "a[href=?]", "/cards"
+    assert_select "a[href=?]", "/collection/import/new"
+  end
+
+  test "base and advanced printings of a same-set homonym pair show distinct markers" do
+    CollectionItem.create!(user: @one, printing: printing(@anson_base, @kot), quantity: 1)
+    CollectionItem.create!(user: @one, printing: printing(@anson_adv, @kot), quantity: 2)
+    sign_in_as @one
+
+    get collection_path
+
+    assert_select "tbody tr", 2
+    assert_select "tbody tr:nth-child(1) td:nth-child(1)", /\(Grupo 3\)/
+    assert_select "tbody tr:nth-child(1) td:nth-child(1)", { text: /Avançada/, count: 0 }
+    assert_select "tbody tr:nth-child(2) td:nth-child(1)", /\(Grupo 3, Avançada\)/
+  end
+
+  test "empty condition and language show the not informed label" do
+    CollectionItem.create!(user: @one, printing: printing(@abactor, @v5), quantity: 1)
+    sign_in_as @one
+
+    get collection_path
+
+    assert_select "tbody tr td:nth-child(4)", "Não informado"
+    assert_select "tbody tr td:nth-child(5)", "Não informado"
+  end
+
+  test "orders by card name, set release date, condition and language" do
+    CollectionItem.create!(user: @one, printing: printing(@anson_base, @v5), quantity: 1, condition: "near_mint")
+    CollectionItem.create!(user: @one, printing: printing(@anson_base, @kot), quantity: 2, condition: "damaged")
+    CollectionItem.create!(user: @one, printing: printing(@abactor, @v5), quantity: 3)
+    CollectionItem.create!(user: @one, printing: printing(@abactor, @kot), quantity: 4, condition: "near_mint", language: "pt")
+    CollectionItem.create!(user: @one, printing: printing(@abactor, @kot), quantity: 5, condition: "near_mint", language: "en")
+    sign_in_as @one
+
+    get collection_path
+
+    assert_equal %w[5 4 3 2 1], css_select("tbody tr td:nth-child(3)").map { _1.text.strip }
+  end
+
+  test "paginates at 50 per page" do
+    (1..51).each do |i|
+      card = Card.create!(id: 300_000 + i, kind: :library, name: format("Card %02d", i), card_type: "Master")
+      CollectionItem.create!(user: @one, printing: printing(card, @v5), quantity: 1)
+    end
+    sign_in_as @one
+
+    get collection_path
+    assert_select "tbody tr", 50
+    assert_no_match "Card 51", response.body
+    assert_select "a[href=?]", collection_path(page: 2), "Próxima"
+
+    get collection_path(page: 2)
+    assert_select "tbody tr", 1
+    assert_select "tbody tr td:nth-child(1) a", "Card 51"
+    assert_select "a[href=?]", collection_path(page: 1), "Anterior"
+  end
+
+  test "a page past the last offers a link to the last page" do
+    CollectionItem.create!(user: @one, printing: printing(@abactor, @v5), quantity: 1)
+    sign_in_as @one
+
+    get collection_path(page: 9)
+
+    assert_response :success
+    assert_select "table", 0
+    assert_select "a[href=?]", collection_path(page: 1), "Ir para a última página"
+  end
+
+  test "layout shows the collection link only with a session" do
+    get cards_path
+    assert_select "nav a[href=?]", collection_path, 0
+
+    sign_in_as @one
+    get cards_path
+    assert_select "nav a[href=?]", collection_path, "Minha coleção"
+  end
+end

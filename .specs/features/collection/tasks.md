@@ -188,9 +188,9 @@ T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Tests: `GET /collection` without a session → redirect to sign-in (COL-05); user one sees only their items with card, set, quantity, condition and language, and none of user two's (COL-03); empty collection shows the pt-BR empty state with links to `/cards` and `/collection/import/new`; base and advanced items of a same-set homonym pair show distinct group/advanced markers; page 2 shows item 51; empty condition/language show the pt-BR "not informed" label
-- [ ] Layout shows the collection link only with a session
-- [ ] Gate check passes (Full N2, boundary routes + `test/controllers`)
+- [x] Tests: `GET /collection` without a session → redirect to sign-in (COL-05); user one sees only their items with card, set, quantity, condition and language, and none of user two's (COL-03); empty collection shows the pt-BR empty state with links to `/cards` and `/collection/import/new`; base and advanced items of a same-set homonym pair show distinct group/advanced markers; page 2 shows item 51; empty condition/language show the pt-BR "not informed" label
+- [x] Layout shows the collection link only with a session
+- [x] Gate check passes (Full N2, boundary routes + `test/controllers`)
 
 **Tests**: integration
 **Gate**: full
@@ -491,9 +491,9 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phases 3 + 4 (6). Batches run sequentially.
 | ----------- | ----- | ------ |
 | COL-01 | T1, T5 | In Progress |
 | COL-02 | T1, T5, T6 | In Progress |
-| COL-03 | T4 | Pending |
+| COL-03 | T4 | Implemented |
 | COL-04 | T6 | Pending |
-| COL-05 | T4, T5, T6 | Pending |
+| COL-05 | T4, T5, T6 | In Progress |
 | COL-06 | T1, T2 | Implemented |
 | COL-07 | T3, T8, T10 | In Progress |
 | COL-08 | T8, T10 | Pending |

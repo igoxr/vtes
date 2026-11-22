@@ -24,7 +24,10 @@
   </head>
 
   <body>
-    <nav><%= link_to t(".catalog"), cards_path %></nav>
+    <nav>
+      <%= link_to t(".catalog"), cards_path %>
+      <%= link_to t(".collection"), collection_path if authenticated? %>
+    </nav>
     <%= tag.div(flash[:alert], style: "color:red") if flash[:alert] %>
     <%= tag.div(flash[:notice], style: "color:green") if flash[:notice] %>
     <%= yield %>

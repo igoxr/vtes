@@ -13,6 +13,13 @@ class CollectionItem < ApplicationRecord
   validates :language, inclusion: { in: [ "" ] + LANGUAGES }
   validates :printing_id, uniqueness: { scope: %i[user_id condition language] }
 
+  # Card, set and ordering shared by the listing and the export (COL-03, COL-09).
+  scope :listing, -> {
+    includes(printing: [ :card, :card_set ])
+      .joins(printing: [ :card, :card_set ])
+      .order(Arel.sql("cards.name, card_sets.release_date NULLS LAST, collection_items.condition, collection_items.language, collection_items.id"))
+  }
+
   # Adds to the user's item with the same key or builds a new one. Returns the
   # record, persisted or carrying errors (a sum past the maximum is rejected).
   def self.add(user:, printing:, quantity:, condition: "", language: "")

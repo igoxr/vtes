@@ -1,0 +1,47 @@
+<h1><%= t(".title") %></h1>
+
+<% if @page.total_count.zero? %>
+  <p><%= t(".empty") %> <%= link_to t(".empty_add"), cards_path %> <%= link_to t(".empty_import"), new_collection_import_path %></p>
+<% else %>
+  <p><%= t(".total", count: @page.total_count) %> (<%= t(".page", page: @page.page, total: @page.total_pages) %>)</p>
+
+  <% if @page.records.empty? %>
+    <p><%= t(".out_of_range") %> <%= link_to t(".last_page"), collection_path(page: @page.total_pages) %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th><%= t(".card") %></th>
+          <th><%= t(".set") %></th>
+          <th><%= t(".quantity") %></th>
+          <th><%= t(".condition") %></th>
+          <th><%= t(".language") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @page.records.each do |item| %>
+          <% card = item.printing.card %>
+          <tr>
+            <td>
+              <%= link_to card.name, card_path(card) %>
+              <% if card.crypt? %>
+                (<%= [ (t(".group", group: card.crypt_group) if card.crypt_group.present?), (t(".advanced") if card.advanced) ].compact.join(", ") %>)
+              <% end %>
+            </td>
+            <td><%= item.printing.card_set.abbrev %></td>
+            <td><%= item.quantity %></td>
+            <td><%= item.condition.present? ? t("collection_items.conditions.#{item.condition}") : t(".not_informed") %></td>
+            <td><%= item.language.present? ? t("collection_items.languages.#{item.language}") : t(".not_informed") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+
+  <% if @page.total_pages > 1 %>
+    <nav>
+      <%= link_to t(".previous"), collection_path(page: @page.page - 1) if @page.page > 1 && @page.page <= @page.total_pages %>
+      <%= link_to t(".next"), collection_path(page: @page.page + 1) if @page.page < @page.total_pages %>
+    </nav>
+  <% end %>
+<% end %>

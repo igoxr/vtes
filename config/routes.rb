@@ -5,6 +5,9 @@ Rails.application.routes.draw do
   resource :account, only: :show
   resources :passwords, param: :token
   resources :cards, only: %i[ index show ]
+  resource :collection, only: :show do
+    resource :import, only: :new, controller: "collection_imports"
+  end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
