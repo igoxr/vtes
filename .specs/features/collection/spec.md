@@ -91,10 +91,10 @@ Jogadores precisam registrar quais exemplares físicos possuem, distinguindo imp
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
 | COL-01 | P1: Manter a coleção pessoal | Design | Implemented |
-| COL-02 | P1: Manter a coleção pessoal | Design | In Progress |
+| COL-02 | P1: Manter a coleção pessoal | Design | Implemented |
 | COL-03 | P1: Manter a coleção pessoal | Design | Implemented |
-| COL-04 | P1: Manter a coleção pessoal | Design | Pending |
-| COL-05 | P1: Manter a coleção pessoal / importar-exportar | Design | In Progress |
+| COL-04 | P1: Manter a coleção pessoal | Design | Implemented |
+| COL-05 | P1: Manter a coleção pessoal / importar-exportar | Design | Implemented |
 | COL-06 | P1: Manter a coleção pessoal | Design | Implemented |
 | COL-07 | P1: Importar e exportar coleção em CSV | Design | In Progress |
 | COL-08 | P1: Importar e exportar coleção em CSV | Design | Pending |

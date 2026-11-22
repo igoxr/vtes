@@ -294,9 +294,26 @@ pt-BR:
       group: "Grupo %{group}"
       advanced: "Avançada"
       not_informed: "Não informado"
+      actions: "Ações"
+      edit: "Editar"
+      remove: "Remover"
+      confirm_remove: "Remover este item da coleção?"
   collection_items:
     create:
       added: "Impressão adicionada à coleção."
+    edit:
+      title: "Editar item da coleção"
+      set: "Expansão"
+      quantity: "Quantidade"
+      condition: "Condição"
+      language: "Idioma"
+      not_informed: "Não informado"
+      save: "Salvar"
+      cancel: "Cancelar"
+    update:
+      updated: "Item atualizado."
+    destroy:
+      destroyed: "Item removido da coleção."
     conditions:
       near_mint: "Praticamente nova"
       lightly_played: "Levemente usada"

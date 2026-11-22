@@ -1,0 +1,24 @@
+<% card = @collection_item.printing.card %>
+<h1><%= t(".title") %></h1>
+<p><%= link_to card.name, card_path(card) %> (<%= t(".set") %>: <%= @collection_item.printing.card_set.abbrev %>)</p>
+
+<% if @collection_item.errors.any? %>
+  <ul style="color:red">
+    <% @collection_item.errors.full_messages.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<%= form_with model: @collection_item, url: collection_item_path(@collection_item) do |form| %>
+  <%= form.label :quantity, t(".quantity") %>
+  <%= form.number_field :quantity, min: 1, max: CollectionItem::QUANTITY_RANGE.end %>
+  <%= form.label :condition, t(".condition") %>
+  <%= form.select :condition, CollectionItem::CONDITIONS.map { [ t("collection_items.conditions.#{_1}"), _1 ] },
+                  { include_blank: t(".not_informed") } %>
+  <%= form.label :language, t(".language") %>
+  <%= form.select :language, CollectionItem::LANGUAGES.map { [ t("collection_items.languages.#{_1}"), _1 ] },
+                  { include_blank: t(".not_informed") } %>
+  <%= form.submit t(".save") %>
+  <%= link_to t(".cancel"), collection_path %>
+<% end %>

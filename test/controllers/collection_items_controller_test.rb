@@ -99,4 +99,152 @@ class CollectionItemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "select[name='collection_item[condition]'] option[selected][value='damaged']"
     assert_select "select[name='collection_item[language]'] option[selected][value='fr']"
   end
+
+  # Maintenance of existing items (COL-04, COL-05).
+  def item_of(user, quantity: 2, condition: "", language: "", printing: @printing)
+    CollectionItem.create!(user:, printing:, quantity:, condition:, language:)
+  end
+
+  # The detailed exception page of the test environment echoes the test source;
+  # the public 404 page is what a user gets.
+  def without_detailed_exceptions
+    env_config = Rails.application.env_config
+    previous = env_config["action_dispatch.show_detailed_exceptions"]
+    env_config["action_dispatch.show_detailed_exceptions"] = false
+    yield
+  ensure
+    env_config["action_dispatch.show_detailed_exceptions"] = previous
+  end
+
+  def snapshot(item) = item.reload.attributes.slice("quantity", "condition", "language", "printing_id", "user_id")
+
+  test "edit shows the form of an own item" do
+    item = item_of(@one, quantity: 4, condition: "damaged", language: "es")
+    sign_in_as @one
+
+    get edit_collection_item_path(item)
+
+    assert_response :success
+    assert_select "h1", "Editar item da coleção"
+    assert_select "input[name='collection_item[quantity]'][value='4']"
+    assert_select "select[name='collection_item[condition]'] option[selected][value='damaged']"
+    assert_select "select[name='collection_item[language]'] option[selected][value='es']"
+  end
+
+  test "owner updates quantity, condition and language and the other user's item is untouched (COL-04)" do
+    mine = item_of(@one)
+    theirs = item_of(@two, quantity: 9, condition: "damaged", language: "fr")
+    before = snapshot(theirs)
+    sign_in_as @one
+
+    patch collection_item_path(mine), params: { collection_item: { quantity: "7", condition: "near_mint", language: "pt" } }
+
+    assert_redirected_to collection_path
+    assert_equal "Item atualizado.", flash[:notice]
+    assert_equal [ 7, "near_mint", "pt" ], mine.reload.then { [ _1.quantity, _1.condition, _1.language ] }
+    assert_equal before, snapshot(theirs)
+  end
+
+  test "owner clears condition and language" do
+    mine = item_of(@one, condition: "damaged", language: "fr")
+    sign_in_as @one
+
+    patch collection_item_path(mine), params: { collection_item: { quantity: "2", condition: "", language: "" } }
+
+    assert_equal [ "", "" ], [ mine.reload.condition, mine.language ]
+  end
+
+  test "owner removes an item and the other user's item stays (COL-04)" do
+    mine = item_of(@one)
+    theirs = item_of(@two)
+    sign_in_as @one
+
+    assert_difference -> { CollectionItem.count }, -1 do
+      delete collection_item_path(mine)
+    end
+
+    assert_redirected_to collection_path
+    assert_equal "Item removido da coleção.", flash[:notice]
+    assert_not CollectionItem.exists?(mine.id)
+    assert CollectionItem.exists?(theirs.id)
+  end
+
+  test "an invalid quantity on update is 422 and the stored values do not change (COL-02)" do
+    mine = item_of(@one, quantity: 5, condition: "damaged")
+    before = snapshot(mine)
+    sign_in_as @one
+
+    [ "0", "1.5", "10000", "-1", "abc", "" ].each do |quantity|
+      patch collection_item_path(mine), params: { collection_item: { quantity:, condition: "near_mint", language: "pt" } }
+
+      assert_response :unprocessable_content, "quantity #{quantity.inspect}"
+      assert_select "ul li", /Quantidade/
+      assert_equal before, snapshot(mine)
+    end
+  end
+
+  test "an edit that collides with another item of the same user is 422 with a pt-BR message and merges nothing" do
+    first = item_of(@one, quantity: 2, condition: "near_mint", language: "pt")
+    second = item_of(@one, quantity: 3, condition: "damaged", language: "pt")
+    before = [ snapshot(first), snapshot(second) ]
+    sign_in_as @one
+
+    patch collection_item_path(second), params: { collection_item: { quantity: "3", condition: "near_mint", language: "pt" } }
+
+    assert_response :unprocessable_content
+    assert_select "ul li", "Impressão já está na coleção com essa condição e idioma"
+    assert_equal before, [ snapshot(first), snapshot(second) ]
+    assert_equal 2, @one.collection_items.count
+  end
+
+  test "another user's item is a 404 for edit, update and destroy and stays unchanged (COL-05)" do
+    theirs = item_of(@two, quantity: 9, condition: "damaged", language: "fr")
+    before = snapshot(theirs)
+    sign_in_as @one
+
+    without_detailed_exceptions do
+      get edit_collection_item_path(theirs)
+      assert_response :not_found
+      assert_no_match "Abactor", response.body
+
+      patch collection_item_path(theirs), params: { collection_item: { quantity: "1", condition: "", language: "" } }
+      assert_response :not_found
+      assert_no_match "Abactor", response.body
+
+      assert_no_difference -> { CollectionItem.count } do
+        delete collection_item_path(theirs)
+      end
+      assert_response :not_found
+    end
+    assert_equal before, snapshot(theirs)
+  end
+
+  test "without a session edit, update and destroy redirect to sign-in and change nothing (COL-05)" do
+    item = item_of(@one)
+    before = snapshot(item)
+
+    get edit_collection_item_path(item)
+    assert_redirected_to new_session_path
+
+    patch collection_item_path(item), params: { collection_item: { quantity: "9", condition: "", language: "" } }
+    assert_redirected_to new_session_path
+
+    assert_no_difference -> { CollectionItem.count } do
+      delete collection_item_path(item)
+    end
+    assert_redirected_to new_session_path
+    assert_equal before, snapshot(item)
+  end
+
+  test "the collection page offers edit and a confirmed remove button per item" do
+    item = item_of(@one)
+    sign_in_as @one
+
+    get collection_path
+
+    assert_select "a[href=?]", edit_collection_item_path(item), "Editar"
+    assert_select "form[action=?][data-turbo-confirm=?]", collection_item_path(item), "Remover este item da coleção?" do
+      assert_select "button, input[type=submit]", /Remover/
+    end
+  end
 end

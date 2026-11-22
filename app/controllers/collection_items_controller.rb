@@ -12,7 +12,31 @@ class CollectionItemsController < ApplicationController
     end
   end
 
+  def edit
+    @collection_item = owned_item
+  end
+
+  def update
+    @collection_item = owned_item
+
+    if @collection_item.update(params.expect(collection_item: %i[quantity condition language]))
+      redirect_to collection_path, notice: t(".updated")
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
+  def destroy
+    owned_item.destroy!
+    redirect_to collection_path, notice: t(".destroyed")
+  end
+
   private
+    # Another user's id is simply not found: nothing about it is revealed (COL-05).
+    def owned_item
+      Current.user.collection_items.includes(printing: [ :card, :card_set ]).find(params[:id])
+    end
+
     def item_params
       params.expect(collection_item: %i[printing_id quantity condition language])
     end

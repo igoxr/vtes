@@ -242,10 +242,10 @@ T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Tests: owner updates quantity/condition/language and the change persists; owner removes an item and it is gone; user two's items are unchanged in both cases (COL-04)
-- [ ] Tests: invalid quantity (`0`, `"1.5"`, `10000`) → 422 and the stored values unchanged (COL-02); edit colliding with an existing key of the same user → 422 with the pt-BR message and both items unchanged
-- [ ] Tests: user one requesting edit/update/destroy of user two's item → 404 and user two's item unchanged, its data absent from the body (COL-05 edge case); no session → redirect to sign-in for each action
-- [ ] Gate check passes (Build N3, last task of Phase 2: `bin/ci`)
+- [x] Tests: owner updates quantity/condition/language and the change persists; owner removes an item and it is gone; user two's items are unchanged in both cases (COL-04)
+- [x] Tests: invalid quantity (`0`, `"1.5"`, `10000`) → 422 and the stored values unchanged (COL-02); edit colliding with an existing key of the same user → 422 with the pt-BR message and both items unchanged
+- [x] Tests: user one requesting edit/update/destroy of user two's item → 404 and user two's item unchanged, its data absent from the body (COL-05 edge case); no session → redirect to sign-in for each action
+- [x] Gate check passes (Build N3, last task of Phase 2: `bin/ci`)
 
 **Tests**: integration
 **Gate**: build
@@ -490,10 +490,10 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phases 3 + 4 (6). Batches run sequentially.
 | Requirement | Tasks | Status |
 | ----------- | ----- | ------ |
 | COL-01 | T1, T5 | Implemented |
-| COL-02 | T1, T5, T6 | In Progress |
+| COL-02 | T1, T5, T6 | Implemented |
 | COL-03 | T4 | Implemented |
-| COL-04 | T6 | Pending |
-| COL-05 | T4, T5, T6 | In Progress |
+| COL-04 | T6 | Implemented |
+| COL-05 | T4, T5, T6 | Implemented |
 | COL-06 | T1, T2 | Implemented |
 | COL-07 | T3, T8, T10 | In Progress |
 | COL-08 | T8, T10 | Pending |
