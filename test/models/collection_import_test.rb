@@ -209,4 +209,19 @@ class CollectionImportTest < ActiveSupport::TestCase
     assert_equal rows_before, rows_of(first.reload)
     assert first.pending?
   end
+
+  # Report cells (CSV injection)
+
+  test "rejected_csv neutralizes formula-like cells and the report stays re-uploadable" do
+    import = stage(@one, "V5,\"=HYPERLINK(\"\"http://x\"\")\",1,,,\n+1,@a,-3,bad,,\n")
+    import.apply!
+    report = import.rejected_csv
+
+    lines = report.lines(chomp: true)
+    assert_equal "2,V5,\"'=HYPERLINK(\"\"http://x\"\")\",1,,,,printing_not_found", lines[1]
+    assert_equal "3,'+1,'@a,'-3,bad,,,quantity_invalid condition_invalid printing_not_found", lines[2]
+
+    again = classify(report.lines.drop(1).join, header: report.lines.first)
+    assert_equal [ [ "V5", "=HYPERLINK(\"http://x\")", "1" ], [ "+1", "@a", "-3" ] ], again.rows.map { [ _1.set_abbrev, _1.card_name, _1.quantity ] }
+  end
 end

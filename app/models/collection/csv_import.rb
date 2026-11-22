@@ -10,6 +10,8 @@ module Collection
     MAX_ROWS = 10_000
     FILE_NAME = "collection.csv".freeze
     DIGITS = /\A\d+\z/
+    # The apostrophe CollectionImport#rejected_csv puts before a formula-like cell.
+    ESCAPED_FORMULA = /\A'(?=[=+\-@\t\r])/
 
     Result = Data.define(:errors, :warnings, :rows) do
       def success? = errors.empty?
@@ -50,7 +52,7 @@ module Collection
     private
 
     def draft(row)
-      values = (HEADERS + OPTIONAL_HEADERS).to_h { |column| [ column.to_sym, row[column].to_s.strip ] }
+      values = (HEADERS + OPTIONAL_HEADERS).to_h { |column| [ column.to_sym, row[column].to_s.sub(ESCAPED_FORMULA, "").strip ] }
       draft = values.merge(line: row.line, printing_id: nil, errors: field_errors(values))
       draft.merge(reference: reference(values))
     end

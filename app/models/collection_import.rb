@@ -3,6 +3,7 @@
 class CollectionImport < ApplicationRecord
   ROW_VALUES = %i[set_abbrev card_name quantity condition language card_id].freeze
   REPORT_HEADERS = %w[line set_abbrev card_name quantity condition language card_id errors].freeze
+  FORMULA_START = /\A[=+\-@\t\r]/
 
   belongs_to :user
   has_many :rows, -> { order(:line) }, class_name: "CollectionImportRow", dependent: :delete_all
@@ -51,10 +52,16 @@ class CollectionImport < ApplicationRecord
     end
   end
 
+  # The report echoes the user's raw cells, so one that a spreadsheet would read
+  # as a formula gets a leading apostrophe (CSV injection); Collection::CsvImport
+  # drops that apostrophe again, keeping the report re-uploadable.
   def rejected_csv
     CSV.generate(+"", quote_empty: false) do |csv|
       csv << REPORT_HEADERS
-      rejected_rows.each { |row| csv << [ row.line, *ROW_VALUES.map { |column| row[column] }, row.error_keys ] }
+      rejected_rows.each { |row| csv << [ row.line, *ROW_VALUES.map { |column| neutralize(row[column]) }, row.error_keys ] }
     end
   end
+
+  private
+    def neutralize(value) = value.is_a?(String) && value.match?(FORMULA_START) ? "'#{value}" : value
 end
