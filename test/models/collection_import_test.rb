@@ -163,4 +163,50 @@ class CollectionImportTest < ActiveSupport::TestCase
     assert_equal 0, CollectionImportRow.where(collection_import_id: import.id).count
     assert_equal before, items_of(@one)
   end
+
+  # Atomicity and lock (COL-13, COL-12)
+
+  def failing(klass, method)
+    klass.define_singleton_method(method) { |*, **| raise "boom" }
+    yield
+  ensure
+    klass.singleton_class.remove_method(method)
+  end
+
+  test "an insert failure after the delete rolls the whole apply back" do
+    import = stage(@one, MIXED)
+    before = items_of(@one)
+
+    error = failing(CollectionItem, :insert_all!) { assert_raises(RuntimeError) { import.apply! } }
+
+    assert_equal "boom", error.message
+    assert_equal before, items_of(@one)
+    assert import.reload.pending?
+    assert_equal 5, import.rows.count
+  end
+
+  test "apply locks the user row inside the transaction, so the lock lasts until commit" do
+    import = stage(@one, "V5,Abactor,2,,,\n")
+    baseline = CollectionImport.connection.open_transactions
+    depths = []
+    user = import.user
+    user.define_singleton_method(:lock!) { |*args| depths << CollectionImport.connection.open_transactions; super(*args) }
+
+    assert_equal :applied, import.apply!
+
+    assert_equal [ baseline + 1 ], depths
+  end
+
+  test "a failure while staging keeps the user's previous import and its rows" do
+    first = stage(@one, "V5,Abactor,1,,,\nKoT,Anson,1,,,200002\n")
+    rows_before = rows_of(first)
+
+    failing(CollectionImportRow, :insert_all!) do
+      assert_raises(RuntimeError) { stage(@one, "KoT,Anson,2,,,200002\n") }
+    end
+
+    assert_equal [ first ], CollectionImport.where(user: @one).to_a
+    assert_equal rows_before, rows_of(first.reload)
+    assert first.pending?
+  end
 end
