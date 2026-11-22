@@ -1,5 +1,5 @@
 <h1><%= t(".title") %></h1>
-<p><%= link_to t(".import"), new_collection_import_path %></p>
+<p><%= link_to t(".import"), new_collection_import_path %> <%= link_to t(".export"), collection_export_path(format: :csv) %></p>
 
 <% if @page.total_count.zero? %>
   <p><%= t(".empty") %> <%= link_to t(".empty_add"), cards_path %> <%= link_to t(".empty_import"), new_collection_import_path %></p>

@@ -408,9 +408,9 @@ T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Tests: `GET /collection/export.csv` with a session → 200, `text/csv`, attachment filename, body equal to `CsvExport` of that user only (COL-09); without a session → redirect to sign-in and no CSV body (COL-11)
-- [ ] Integration test: a collection with several sets, conditions, languages and a same-set base/advanced homonym pair is exported, the collection is emptied, the file is imported and confirmed with zero rejected rows, and the resulting `(printing_id, condition, language, quantity)` set equals the original (spec "Independent Test", D1:B)
-- [ ] Gate check passes (Build N3, last task of the feature: `bin/ci`)
+- [x] Tests: `GET /collection/export.csv` with a session → 200, `text/csv`, attachment filename, body equal to `CsvExport` of that user only (COL-09); without a session → redirect to sign-in and no CSV body (COL-11)
+- [x] Integration test: a collection with several sets, conditions, languages and a same-set base/advanced homonym pair is exported, the collection is emptied, the file is imported and confirmed with zero rejected rows, and the resulting `(printing_id, condition, language, quantity)` set equals the original (spec "Independent Test", D1:B)
+- [x] Gate check passes (Build N3, last task of the feature: `bin/ci`)
 
 **Tests**: integration
 **Gate**: build
@@ -497,9 +497,9 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phases 3 + 4 (6). Batches run sequentially.
 | COL-06 | T1, T2 | Implemented |
 | COL-07 | T3, T8, T10 | Implemented |
 | COL-08 | T8, T10 | Implemented |
-| COL-09 | T3, T7, T12 | In Progress |
+| COL-09 | T3, T7, T12 | Implemented |
 | COL-10 | T8, T9 | Implemented |
-| COL-11 | T10, T12 | In Progress |
+| COL-11 | T10, T12 | Implemented |
 | COL-12 | T8, T9, T10, T11 | Implemented |
 | COL-13 | T9, T11 | Implemented |
 

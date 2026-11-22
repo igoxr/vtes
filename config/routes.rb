@@ -7,6 +7,7 @@ Rails.application.routes.draw do
   resources :cards, only: %i[ index show ]
   resource :collection, only: :show do
     resources :items, only: %i[create edit update destroy], controller: "collection_items"
+    resource :export, only: :show, controller: "collection_exports"
     resource :import, only: %i[new create show destroy], controller: "collection_imports" do
       post :confirm
     end
