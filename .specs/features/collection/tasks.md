@@ -325,10 +325,10 @@ T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Tests (stage, COL-12): staging stores every row with line, raw values (`card_id` included), `printing_id` and error keys, status `pending`; the collection is unchanged; staging again replaces the user's previous import (pending or applied); another user's import is untouched
-- [ ] Tests (apply, COL-13, COL-10): the collection becomes exactly the valid rows (previous items absent from the file are gone); two rows of the same key become one item with the summed quantity; rejected rows are not applied; status becomes `applied` and the rejected rows remain readable; `rejected_csv` has header `line,set_abbrev,card_name,quantity,condition,language,card_id,errors` and one row per rejected line
-- [ ] Tests (edges): header-only import applied → the collection is empty; second `apply!` → `:already_applied` with no change; a valid row whose printing was deleted (nullified) → `:stale` and the collection unchanged; destroying a pending import leaves the collection unchanged (cancel); another user's items are never touched
-- [ ] Gate check passes (Build N3, last task of Phase 3: `bin/ci`)
+- [x] Tests (stage, COL-12): staging stores every row with line, raw values (`card_id` included), `printing_id` and error keys, status `pending`; the collection is unchanged; staging again replaces the user's previous import (pending or applied); another user's import is untouched
+- [x] Tests (apply, COL-13, COL-10): the collection becomes exactly the valid rows (previous items absent from the file are gone); two rows of the same key become one item with the summed quantity; rejected rows are not applied; status becomes `applied` and the rejected rows remain readable; `rejected_csv` has header `line,set_abbrev,card_name,quantity,condition,language,card_id,errors` and one row per rejected line
+- [x] Tests (edges): header-only import applied → the collection is empty; second `apply!` → `:already_applied` with no change; a valid row whose printing was deleted (nullified) → `:stale` and the collection unchanged; destroying a pending import leaves the collection unchanged (cancel); another user's items are never touched
+- [x] Gate check passes (Build N3, last task of Phase 3: `bin/ci`)
 
 **Tests**: integration
 **Gate**: build
@@ -498,9 +498,9 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phases 3 + 4 (6). Batches run sequentially.
 | COL-07 | T3, T8, T10 | In Progress |
 | COL-08 | T8, T10 | In Progress |
 | COL-09 | T3, T7, T12 | In Progress |
-| COL-10 | T8, T9 | In Progress |
+| COL-10 | T8, T9 | Implemented |
 | COL-11 | T10, T12 | Pending |
 | COL-12 | T8, T9, T10, T11 | In Progress |
-| COL-13 | T9, T11 | Pending |
+| COL-13 | T9, T11 | In Progress |
 
 Coverage: 13 of 13 requirements mapped. The spec's own traceability table stays as approved; the executor updates it per task (Execute rule), not this planning step.

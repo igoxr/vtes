@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_22_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_22_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -136,6 +136,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_120000) do
     t.index ["name"], name: "index_clans_on_name", unique: true
   end
 
+  create_table "collection_import_rows", force: :cascade do |t|
+    t.bigint "collection_import_id", null: false
+    t.integer "line", null: false
+    t.string "set_abbrev", default: "", null: false
+    t.string "card_name", default: "", null: false
+    t.string "quantity", default: "", null: false
+    t.string "condition", default: "", null: false
+    t.string "language", default: "", null: false
+    t.string "card_id", default: "", null: false
+    t.bigint "printing_id"
+    t.string "error_keys", default: "", null: false
+    t.index ["collection_import_id", "line"], name: "index_collection_import_rows_on_collection_import_id_and_line", unique: true
+    t.index ["printing_id"], name: "index_collection_import_rows_on_printing_id"
+  end
+
+  create_table "collection_imports", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "status", null: false
+    t.string "filename"
+    t.text "warnings_text", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_collection_imports_on_user_id", unique: true
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'applied'::character varying]::text[])", name: "collection_imports_status"
+  end
+
   create_table "collection_items", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "printing_id", null: false
@@ -210,6 +236,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_120000) do
   add_foreign_key "card_discipline_requirements", "disciplines"
   add_foreign_key "card_disciplines", "cards", on_delete: :cascade
   add_foreign_key "card_disciplines", "disciplines"
+  add_foreign_key "collection_import_rows", "collection_imports", on_delete: :cascade
+  add_foreign_key "collection_import_rows", "printings", on_delete: :nullify
+  add_foreign_key "collection_imports", "users", on_delete: :cascade
   add_foreign_key "collection_items", "printings", on_delete: :restrict
   add_foreign_key "collection_items", "users", on_delete: :cascade
   add_foreign_key "printing_segments", "printings", on_delete: :cascade

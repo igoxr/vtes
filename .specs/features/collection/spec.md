@@ -99,10 +99,10 @@ Jogadores precisam registrar quais exemplares físicos possuem, distinguindo imp
 | COL-07 | P1: Importar e exportar coleção em CSV | Design | In Progress |
 | COL-08 | P1: Importar e exportar coleção em CSV | Design | In Progress |
 | COL-09 | P1: Importar e exportar coleção em CSV | Design | In Progress |
-| COL-10 | P1: Importar e exportar coleção em CSV | Design | In Progress |
+| COL-10 | P1: Importar e exportar coleção em CSV | Design | Implemented |
 | COL-11 | P1: Importar e exportar coleção em CSV | Design | Pending |
 | COL-12 | P1: Importar e exportar coleção em CSV | Design | In Progress |
-| COL-13 | P1: Importar e exportar coleção em CSV | Design | Pending |
+| COL-13 | P1: Importar e exportar coleção em CSV | Design | In Progress |
 
 **ID format:** `COL-NN`. **Coverage:** 13 total, 0 mapped to tasks, 13 unmapped (design not started).
 
