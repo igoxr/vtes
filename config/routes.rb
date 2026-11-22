@@ -7,7 +7,7 @@ Rails.application.routes.draw do
   resources :cards, only: %i[ index show ]
   resource :collection, only: :show do
     resources :items, only: %i[create edit update destroy], controller: "collection_items"
-    resource :import, only: :new, controller: "collection_imports"
+    resource :import, only: %i[new create show], controller: "collection_imports"
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

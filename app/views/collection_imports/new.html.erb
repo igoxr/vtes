@@ -1,0 +1,26 @@
+<h1><%= t(".title") %></h1>
+
+<% if @errors.present? %>
+  <ul style="color:red">
+    <% @errors.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<p><%= t(".intro") %></p>
+<ul>
+  <li><%= t(".required_columns") %> <code><%= Collection::CsvImport::HEADERS.join(",") %></code></li>
+  <li><%= t(".optional_columns") %> <code><%= Collection::CsvImport::OPTIONAL_HEADERS.join(",") %></code></li>
+  <li><%= t(".condition_codes") %> <code><%= CollectionItem::CONDITIONS.join(", ") %></code></li>
+  <li><%= t(".language_codes") %> <code><%= CollectionItem::LANGUAGES.join(", ") %></code></li>
+  <li><%= t(".limits", size: Collection::CsvImport::MAX_BYTES / 1.megabyte, rows: Collection::CsvImport::MAX_ROWS) %></li>
+</ul>
+<p><strong><%= t(".replace_warning") %></strong></p>
+
+<%= form_with url: collection_import_path, multipart: true do |form| %>
+  <%= form.label :file, t(".file") %>
+  <%= form.file_field :file, accept: ".csv,text/csv" %>
+  <%= form.submit t(".submit") %>
+  <%= link_to t(".back"), collection_path %>
+<% end %>

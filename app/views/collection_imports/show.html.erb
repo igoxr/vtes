@@ -1,0 +1,28 @@
+<h1><%= t(".title") %></h1>
+<p><%= t(".file", name: @import.filename) %></p>
+
+<% @import.warnings_text.lines(chomp: true).each do |column| %>
+  <p><%= t("catalog.import.problems.extra_column", file: Collection::CsvImport::FILE_NAME, value: column) %></p>
+<% end %>
+
+<p><%= t(".counts", valid: @valid_count, rejected: @rejected_count) %></p>
+<p><%= t(".current", count: @current_count) %></p>
+<p><strong><%= t(".replace_warning") %></strong></p>
+<% if @valid_count.zero? %>
+  <p style="color:red"><%= t(".empties_collection") %></p>
+<% end %>
+
+<nav>
+  <% CollectionImportsController::STATUSES.each do |status| %>
+    <%= @status == status ? tag.strong(t(".filter.#{status}")) : link_to(t(".filter.#{status}"), collection_import_path(status:)) %>
+  <% end %>
+</nav>
+
+<%= render "rows", page: @page %>
+
+<% if @page.total_pages > 1 %>
+  <nav>
+    <%= link_to t(".previous"), collection_import_path(status: @status, page: @page.page - 1) if @page.page > 1 && @page.page <= @page.total_pages %>
+    <%= link_to t(".next"), collection_import_path(status: @status, page: @page.page + 1) if @page.page < @page.total_pages %>
+  </nav>
+<% end %>

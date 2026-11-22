@@ -1,0 +1,39 @@
+<%# locals: (page:) %>
+<% if page.records.empty? %>
+  <p><%= t("collection_imports.rows.empty") %></p>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th><%= t("collection_imports.rows.line") %></th>
+        <th><%= t("collection_imports.rows.set") %></th>
+        <th><%= t("collection_imports.rows.card") %></th>
+        <th><%= t("collection_imports.rows.quantity") %></th>
+        <th><%= t("collection_imports.rows.condition") %></th>
+        <th><%= t("collection_imports.rows.language") %></th>
+        <th><%= t("collection_imports.rows.card_id") %></th>
+        <th><%= t("collection_imports.rows.result") %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% page.records.each do |row| %>
+        <tr>
+          <td><%= row.line %></td>
+          <td><%= row.set_abbrev %></td>
+          <td><%= row.card_name %></td>
+          <td><%= row.quantity %></td>
+          <td><%= row.condition %></td>
+          <td><%= row.language %></td>
+          <td><%= row.card_id %></td>
+          <td>
+            <% if row.error_keys.blank? %>
+              <%= t("collection_imports.rows.importable") %>
+            <% else %>
+              <%= row.error_keys.split.map { |key| t("collection_imports.row_errors.#{key}") }.join("; ") %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

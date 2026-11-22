@@ -96,11 +96,11 @@ Jogadores precisam registrar quais exemplares físicos possuem, distinguindo imp
 | COL-04 | P1: Manter a coleção pessoal | Design | Implemented |
 | COL-05 | P1: Manter a coleção pessoal / importar-exportar | Design | Implemented |
 | COL-06 | P1: Manter a coleção pessoal | Design | Implemented |
-| COL-07 | P1: Importar e exportar coleção em CSV | Design | In Progress |
-| COL-08 | P1: Importar e exportar coleção em CSV | Design | In Progress |
+| COL-07 | P1: Importar e exportar coleção em CSV | Design | Implemented |
+| COL-08 | P1: Importar e exportar coleção em CSV | Design | Implemented |
 | COL-09 | P1: Importar e exportar coleção em CSV | Design | In Progress |
 | COL-10 | P1: Importar e exportar coleção em CSV | Design | Implemented |
-| COL-11 | P1: Importar e exportar coleção em CSV | Design | Pending |
+| COL-11 | P1: Importar e exportar coleção em CSV | Design | In Progress |
 | COL-12 | P1: Importar e exportar coleção em CSV | Design | In Progress |
 | COL-13 | P1: Importar e exportar coleção em CSV | Design | In Progress |
 

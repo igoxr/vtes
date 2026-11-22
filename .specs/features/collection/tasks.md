@@ -353,10 +353,10 @@ T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Tests: no session → `new`, `create` and `show` redirect to sign-in and nothing is stored (COL-11); invalid file (bad header, invalid UTF-8, too many rows) → 422 with the pt-BR error and the collection and staging unchanged (COL-08)
-- [ ] Tests: mixed file → redirect to the preview listing importable and rejected rows with their pt-BR errors, and the collection unchanged (COL-07, COL-12); `status=rejected` filter shows only rejected rows; header-only file → empty preview with the warning that confirming empties the collection; `show` with no import → redirect to the collection with a notice
-- [ ] Tests: user two never sees user one's preview (the singular route always reads `Current.user`)
-- [ ] Gate check passes (Full N2, boundary routes + `test/controllers`)
+- [x] Tests: no session → `new`, `create` and `show` redirect to sign-in and nothing is stored (COL-11); invalid file (bad header, invalid UTF-8, too many rows) → 422 with the pt-BR error and the collection and staging unchanged (COL-08)
+- [x] Tests: mixed file → redirect to the preview listing importable and rejected rows with their pt-BR errors, and the collection unchanged (COL-07, COL-12); `status=rejected` filter shows only rejected rows; header-only file → empty preview with the warning that confirming empties the collection; `show` with no import → redirect to the collection with a notice
+- [x] Tests: user two never sees user one's preview (the singular route always reads `Current.user`)
+- [x] Gate check passes (Full N2, boundary routes + `test/controllers`)
 
 **Tests**: integration
 **Gate**: full
@@ -495,11 +495,11 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phases 3 + 4 (6). Batches run sequentially.
 | COL-04 | T6 | Implemented |
 | COL-05 | T4, T5, T6 | Implemented |
 | COL-06 | T1, T2 | Implemented |
-| COL-07 | T3, T8, T10 | In Progress |
-| COL-08 | T8, T10 | In Progress |
+| COL-07 | T3, T8, T10 | Implemented |
+| COL-08 | T8, T10 | Implemented |
 | COL-09 | T3, T7, T12 | In Progress |
 | COL-10 | T8, T9 | Implemented |
-| COL-11 | T10, T12 | Pending |
+| COL-11 | T10, T12 | In Progress |
 | COL-12 | T8, T9, T10, T11 | In Progress |
 | COL-13 | T9, T11 | In Progress |
 
