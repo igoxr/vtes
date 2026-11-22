@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_21_120500) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_22_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -136,6 +136,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_120500) do
     t.index ["name"], name: "index_clans_on_name", unique: true
   end
 
+  create_table "collection_items", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "printing_id", null: false
+    t.integer "quantity", null: false
+    t.string "condition", default: "", null: false
+    t.string "language", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["printing_id"], name: "index_collection_items_on_printing_id"
+    t.index ["user_id", "printing_id", "condition", "language"], name: "index_collection_items_on_key", unique: true
+    t.check_constraint "condition::text = ANY (ARRAY[''::character varying, 'near_mint'::character varying, 'lightly_played'::character varying, 'moderately_played'::character varying, 'heavily_played'::character varying, 'damaged'::character varying]::text[])", name: "collection_items_condition"
+    t.check_constraint "language::text = ANY (ARRAY[''::character varying, 'en'::character varying, 'pt'::character varying, 'es'::character varying, 'fr'::character varying, 'de'::character varying, 'it'::character varying]::text[])", name: "collection_items_language"
+    t.check_constraint "quantity >= 1 AND quantity <= 9999", name: "collection_items_quantity"
+  end
+
   create_table "disciplines", force: :cascade do |t|
     t.string "abbrev", null: false
     t.string "name", null: false
@@ -195,6 +210,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_120500) do
   add_foreign_key "card_discipline_requirements", "disciplines"
   add_foreign_key "card_disciplines", "cards", on_delete: :cascade
   add_foreign_key "card_disciplines", "disciplines"
+  add_foreign_key "collection_items", "printings", on_delete: :restrict
+  add_foreign_key "collection_items", "users", on_delete: :cascade
   add_foreign_key "printing_segments", "printings", on_delete: :cascade
   add_foreign_key "printings", "card_sets"
   add_foreign_key "printings", "cards", on_delete: :cascade

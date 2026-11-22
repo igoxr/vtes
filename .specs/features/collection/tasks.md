@@ -104,10 +104,10 @@ T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Tests (validations): quantity 1 and 9999 accepted; 0, 10000, -1, `"1.5"`, `"abc"`, nil rejected (COL-02); each of the 5 conditions and `''` accepted, other values rejected; each of the 6 languages and `''` accepted, other values rejected (COL-01); printing required (COL-06)
-- [ ] Tests (DB): `insert_all`/`update_column` bypassing validation hits the check constraints and the unique key (same user, printing, condition `''`, language `''` twice → `RecordNotUnique`); two users may hold the same key; deleting a referenced printing raises `ActiveRecord::InvalidForeignKey` (COL-06); deleting the user deletes their items only
-- [ ] Tests (`CollectionItem.add`): new key creates; existing key increments; a sum that would pass 9999 returns the record with errors and leaves the stored quantity unchanged (D2:A)
-- [ ] Gate check passes (Quick N2 + `test/models` boundary; migration → schema load)
+- [x] Tests (validations): quantity 1 and 9999 accepted; 0, 10000, -1, `"1.5"`, `"abc"`, nil rejected (COL-02); each of the 5 conditions and `''` accepted, other values rejected; each of the 6 languages and `''` accepted, other values rejected (COL-01); printing required (COL-06)
+- [x] Tests (DB): `insert_all`/`update_column` bypassing validation hits the check constraints and the unique key (same user, printing, condition `''`, language `''` twice → `RecordNotUnique`); two users may hold the same key; deleting a referenced printing raises `ActiveRecord::InvalidForeignKey` (COL-06); deleting the user deletes their items only
+- [x] Tests (`CollectionItem.add`): new key creates; existing key increments; a sum that would pass 9999 returns the record with errors and leaves the stored quantity unchanged (D2:A)
+- [x] Gate check passes (Quick N2 + `test/models` boundary; migration → schema load)
 
 **Tests**: unit
 **Gate**: quick
@@ -489,12 +489,12 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phases 3 + 4 (6). Batches run sequentially.
 
 | Requirement | Tasks | Status |
 | ----------- | ----- | ------ |
-| COL-01 | T1, T5 | Pending |
-| COL-02 | T1, T5, T6 | Pending |
+| COL-01 | T1, T5 | In Progress |
+| COL-02 | T1, T5, T6 | In Progress |
 | COL-03 | T4 | Pending |
 | COL-04 | T6 | Pending |
 | COL-05 | T4, T5, T6 | Pending |
-| COL-06 | T1, T2 | Pending |
+| COL-06 | T1, T2 | In Progress |
 | COL-07 | T3, T8, T10 | Pending |
 | COL-08 | T8, T10 | Pending |
 | COL-09 | T3, T7, T12 | Pending |

@@ -271,6 +271,17 @@ pt-BR:
         username: "Username"
         password: "Senha"
         password_confirmation: "Confirmação de senha"
+      collection_item:
+        quantity: "Quantidade"
+        condition: "Condição"
+        language: "Idioma"
+        printing: "Impressão"
+        printing_id: "Impressão"
     errors:
+      models:
+        collection_item:
+          attributes:
+            printing_id:
+              taken: "já está na coleção com essa condição e idioma"
       messages:
         password_too_long: "é muito longa (máximo: 72 bytes)"
