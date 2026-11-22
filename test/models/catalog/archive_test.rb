@@ -35,12 +35,31 @@ class Catalog::ArchiveTest < ActiveSupport::TestCase
     assert_equal [ :file_not_found ], contents.errors.map(&:key)
   end
 
+  # Records each read on a ZIP entry stream while a recorder is set.
+  module ReadSpy
+    def read(*args)
+      super.tap { |bytes| Thread.current[:archive_reads]&.push([ args.first, bytes.to_s.bytesize ]) }
+    end
+  end
+  Zip::InputStream.prepend(ReadSpy)
+
   test "an entry above the cap is an error and is not read past the cap" do
-    oversized = "\0" * (Catalog::Archive::MAX_ENTRY_BYTES + 1)
-    contents = Catalog::Archive.read(build_catalog_zip("vteslib.csv" => oversized))
+    cap = Catalog::Archive::MAX_ENTRY_BYTES
+    path = build_catalog_zip("vteslib.csv" => "\0" * (3 * cap))
+    reads = Thread.current[:archive_reads] = []
+
+    contents = Catalog::Archive.read(path)
 
     assert_equal [ Catalog::ImportError.new(key: :entry_too_large, file: "vteslib.csv") ], contents.errors
     assert_empty contents.entries
+    assert_not_empty reads
+    reads.each do |length, delivered|
+      assert_not_nil length, "an entry stream was read without a length limit"
+      assert_operator length, :<=, cap + 1
+      assert_operator delivered, :<=, cap + 1
+    end
+  ensure
+    Thread.current[:archive_reads] = nil
   end
 
   test "entries above the total cap are an error" do

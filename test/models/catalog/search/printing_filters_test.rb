@@ -66,6 +66,20 @@ class Catalog::Search::PrintingFiltersTest < ActiveSupport::TestCase
     assert_not_includes older, "Print Only"
   end
 
+  test "newer and older include the selected set itself and a same-date set (Q25=A)" do
+    newer = names(expansions: [ "SOB" ], set_mode: "newer")
+    assert_includes newer, "Berlin Ally"
+    assert_includes newer, "Gehenna Echo"
+    assert_includes newer, "Twin Release"
+    assert_not_includes newer, "Jyhad Relic"
+
+    older = names(expansions: [ "EOG" ], set_mode: "older")
+    assert_includes older, "Gehenna Echo"
+    assert_includes older, "Berlin Ally"
+    assert_includes older, "Twin Release"
+    assert_not_includes older, "Sabbat Path"
+  end
+
   test "not_newer: a dated printing and none after the option; a same-date set is not newer" do
     assert_equal [ ".44 Magnum", "Camarilla Common", "Independent Gambit", "Jyhad Relic", "Lasombra Lure",
                    "New York Night", "Sabbat Pre", "Tremere Trick" ],
