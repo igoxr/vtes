@@ -427,11 +427,11 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests (`parse`): `Alan Sovereign (G3 ADV)` → group 3, advanced; `X (G2)` → group 2, not advanced; `X (ADV)` → advanced, no group; `Lodin (Olaf Holte)` and `Khazar's Diary (Endless Night)` keep the full name; `Lodin (Olaf Holte) (G4)` → name `Lodin (Olaf Holte)`, group 4
-- [ ] Tests (`label`): library → name; crypt base → `Name (G3)`; advanced → `Name (G3 ADV)`; group ANY → `Name` / `Name (ADV)`
-- [ ] Tests (`resolve`): unique library name resolves; case and accent differences resolve (`corine marcon` → `Corine Marcón`); unknown name → `:not_found`; library name looked up as crypt → `:not_found`; plain crypt name with base+advanced → candidates (both); `Theo Bell`-like trio: plain → 3 candidates, `(G6)` → G6 card, `(G2)` → G2 base, `(G2 ADV)` → advanced; `label` of every card of every homonym setup resolves back to that same card (DECK-17)
-- [ ] `resolve` runs a bounded number of queries for any number of references
-- [ ] Gate check passes (Quick N2)
+- [x] Tests (`parse`): `Alan Sovereign (G3 ADV)` → group 3, advanced; `X (G2)` → group 2, not advanced; `X (ADV)` → advanced, no group; `Lodin (Olaf Holte)` and `Khazar's Diary (Endless Night)` keep the full name; `Lodin (Olaf Holte) (G4)` → name `Lodin (Olaf Holte)`, group 4
+- [x] Tests (`label`): library → name; crypt base → `Name (G3)`; advanced → `Name (G3 ADV)`; group ANY → `Name` / `Name (ADV)`
+- [x] Tests (`resolve`): unique library name resolves; case and accent differences resolve (`corine marcon` → `Corine Marcón`); unknown name → `:not_found`; library name looked up as crypt → `:not_found`; plain crypt name with base+advanced → candidates (both); `Theo Bell`-like trio: plain → 3 candidates, `(G6)` → G6 card, `(G2)` → G2 base, `(G2 ADV)` → advanced; `label` of every card of every homonym setup resolves back to that same card (DECK-17)
+- [x] `resolve` runs a bounded number of queries for any number of references
+- [x] Gate check passes (Quick N2) -- 370 runs, 0 failures/errors/skips
 
 **Tests**: unit
 **Gate**: quick
@@ -742,11 +742,11 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phase 3 (5), B3 = Phases 4 + 5 (8). Batches
 | DECK-10 | T4, T8, T10, T11 | In progress |
 | DECK-11 | T5, T8 | In progress |
 | DECK-12 | T5, T8 | In progress |
-| DECK-13 | T12, T14, T16 | Planned |
-| DECK-14 | T12, T14, T16, T17 | Planned |
+| DECK-13 | T12, T14, T16 | In progress |
+| DECK-14 | T12, T14, T16, T17 | In progress |
 | DECK-15 | T14, T16, T17 | Planned |
 | DECK-16 | T13, T15 | Planned |
-| DECK-17 | T12, T13, T14, T17 | Planned |
+| DECK-17 | T12, T13, T14, T17 | In progress |
 | DECK-18 | T1, T9, T18 | In progress |
 | DECK-19 | T9, T18 | Planned |
 | DECK-20 | T18 | Planned |
