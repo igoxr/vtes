@@ -227,10 +227,10 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests (crypt, DECK-11): 2× cap 4 + 1× cap 10 → total 3, min 4, max 10, average 5.33; clan counts by copies; a two-clan card counts in both; groups `{"4"=>2, "5"=>1}`-style map; `ANY` appears as its own group key; empty crypt → total 0 and nil capacities
-- [ ] Tests (library, DECK-12): totals by copies; a `Action Modifier/Reaction` card counts in both types; a card requiring `dom` or `pre` counts in both disciplines; a card with no requirement goes to `:none`; empty library → total 0, empty maps
-- [ ] Ordering: buckets sorted by count desc, then name
-- [ ] Gate check passes (Quick N2)
+- [x] Tests (crypt, DECK-11): 2× cap 4 + 1× cap 10 → total 3, min 4, max 10, average 6.0 (plan said 5.33, an arithmetic slip: 18/3 = 6; the 2-decimal rounding is asserted with 2× cap 3 + 1× cap 10 → 5.33); clan counts by copies; a two-clan card counts in both; groups `{"4"=>2, "5"=>1}`-style map; `ANY` appears as its own group key; empty crypt → total 0 and nil capacities
+- [x] Tests (library, DECK-12): totals by copies; a `Action Modifier/Reaction` card counts in both types; a card requiring `dom` or `pre` counts in both disciplines; a card with no requirement goes to `:none`; empty library → total 0, empty maps
+- [x] Ordering: buckets sorted by count desc, then name
+- [x] Gate check passes (Quick N2: `bin/rails test test/models`, 354 runs, 0 failures/errors/skips)
 
 **Tests**: unit
 **Gate**: quick
@@ -740,8 +740,8 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phase 3 (5), B3 = Phases 4 + 5 (8). Batches
 | DECK-08 | T4, T8 | In progress |
 | DECK-09 | T4, T8 | In progress |
 | DECK-10 | T4, T8, T10, T11 | In progress |
-| DECK-11 | T5, T8 | Planned |
-| DECK-12 | T5, T8 | Planned |
+| DECK-11 | T5, T8 | In progress |
+| DECK-12 | T5, T8 | In progress |
 | DECK-13 | T12, T14, T16 | Planned |
 | DECK-14 | T12, T14, T16, T17 | Planned |
 | DECK-15 | T14, T16, T17 | Planned |
