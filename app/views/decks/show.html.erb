@@ -8,6 +8,7 @@
 </p>
 <p>
   <%= link_to t(".export"), deck_export_path(@deck, format: :txt), data: { turbo: false } %>
+  <%= link_to t(".compare"), deck_comparison_path(@deck) if authenticated? %>
   <% if @owner %>
     <%= link_to t(".edit"), edit_deck_path(@deck) %>
     <%= link_to t(".import"), new_deck_import_path(@deck) %>

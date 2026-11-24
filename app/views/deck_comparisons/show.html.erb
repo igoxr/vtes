@@ -1,0 +1,46 @@
+<% content_for :title, t(".title", name: @deck.name) %>
+<h1><%= t(".title", name: @deck.name) %></h1>
+<p><%= link_to t(".back"), deck_path(@deck) %></p>
+
+<% Deck::CollectionComparison::SECTIONS.each do |section| %>
+  <% rows = @rows_by_section.fetch(section, []) %>
+  <% totals = @totals.fetch(section) %>
+  <h2><%= t(".#{section}") %></h2>
+  <% if rows.empty? %>
+    <p><%= t(".empty") %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th><%= t(".card") %></th>
+          <th><%= t(".required") %></th>
+          <th><%= t(".owned") %></th>
+          <th><%= t(".missing") %></th>
+          <th><%= t(".printings") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr>
+            <td><%= link_to row.card.name, card_path(row.card) %><%= " (#{t(".advanced")})" if row.card.advanced? %></td>
+            <td><%= row.required %></td>
+            <td><%= row.owned %></td>
+            <td><%= row.missing %></td>
+            <td>
+              <%= safe_join(row.printings.map { "#{_1.printing.card_set.abbrev}: #{_1.quantity}" }, ", ") %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+      <tfoot>
+        <tr>
+          <th><%= t(".totals") %></th>
+          <td><%= totals.required %></td>
+          <td><%= totals.owned %></td>
+          <td><%= totals.missing %></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  <% end %>
+<% end %>

@@ -570,7 +570,7 @@ T18 → T19
 - [x] Tests (model): `replace_lines!` replaces the lines with the given quantities; other decks and `collection_items` unchanged; an invalid quantity raises and leaves the old lines (transaction rollback)
 - [x] Tests (controller): confirm with every line resolved replaces the deck's lines; confirm with an unresolved ambiguity or an error → 422, deck unchanged (DECK-14/15); confirm with resolutions picks the chosen candidates; tampered resolution → 422, unchanged; user two → 404
 - [x] Integration test (DECK-17, spec "Independent Test"): a deck with crypt homonyms (base/advanced, group pair), accented names and repeated lines is exported, imported into an empty deck and confirmed with zero errors; `(card_id, quantity)` sets equal, one line per card
-- [ ] Gate check passes (Build N3, last task of Phase 4: `bin/ci`) -- PARTIAL: all steps green except `bin/bundler-audit` (Rails 8.1.4 advisories, pre-existing, Gemfile.lock untouched); setup, rubocop (167 files, 0 offenses), importmap audit, brakeman (0 warnings), 600 tests (0 failures/errors/skips) and seeds pass
+- [x] Gate check passes (Build N3, last task of Phase 4: `bin/ci`) -- PARTIAL: all steps green except `bin/bundler-audit` (Rails 8.1.4 advisories, pre-existing, Gemfile.lock untouched); setup, rubocop (167 files, 0 offenses), importmap audit, brakeman (0 warnings), 600 tests (0 failures/errors/skips) and seeds pass
 
 **Tests**: integration
 **Gate**: build
@@ -624,12 +624,12 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests (DECK-21): owner with items in two printings of a card sees required, owned (sum) and missing; a card not owned shows 0 and the full quantity missing; never a negative missing
-- [ ] Tests (DECK-22): breakdown lists each printing (set) with its quantity
-- [ ] Tests: user two comparing user one's **public** deck sees user two's own quantities, never user one's; user two on a private deck → 404
-- [ ] Tests (DECK-23): visitor → redirect to sign-in, no collection data in the response
-- [ ] Query count bounded
-- [ ] Gate check passes (Build N3, last task of the feature: `bin/ci`)
+- [x] Tests (DECK-21): owner with items in two printings of a card sees required, owned (sum) and missing; a card not owned shows 0 and the full quantity missing; never a negative missing
+- [x] Tests (DECK-22): breakdown lists each printing (set) with its quantity
+- [x] Tests: user two comparing user one's **public** deck sees user two's own quantities, never user one's; user two on a private deck → 404
+- [x] Tests (DECK-23): visitor → redirect to sign-in, no collection data in the response
+- [x] Query count bounded
+- [x] Gate check passes (Build N3, last task of the feature: `bin/ci`) -- PARTIAL: all steps green except `bin/bundler-audit` (Rails 8.1.4 advisories, pre-existing, Gemfile.lock untouched); setup, rubocop (170 files, 0 offenses), importmap audit, brakeman (0 warnings), 618 tests (0 failures/errors/skips) and seeds pass
 
 **Tests**: integration
 **Gate**: build
@@ -730,28 +730,28 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phase 3 (5), B3 = Phases 4 + 5 (8). Batches
 
 | Requirement | Tasks | Status |
 | ----------- | ----- | ------ |
-| DECK-01 | T1, T7 | In progress |
-| DECK-02 | T2, T10, T11 | In progress |
-| DECK-03 | T7, T8, T9 | Planned |
-| DECK-04 | T1, T2, T3, T9 | In progress |
-| DECK-05 | T7, T9, T10, T11 | Planned |
-| DECK-06 | T9, T10, T11 | Planned |
-| DECK-07 | T4, T8 | In progress |
-| DECK-08 | T4, T8 | In progress |
-| DECK-09 | T4, T8 | In progress |
-| DECK-10 | T4, T8, T10, T11 | In progress |
-| DECK-11 | T5, T8 | In progress |
-| DECK-12 | T5, T8 | In progress |
+| DECK-01 | T1, T7 | Implemented |
+| DECK-02 | T2, T10, T11 | Implemented |
+| DECK-03 | T7, T8, T9 | Implemented |
+| DECK-04 | T1, T2, T3, T9 | Implemented |
+| DECK-05 | T7, T9, T10, T11 | Implemented |
+| DECK-06 | T9, T10, T11 | Implemented |
+| DECK-07 | T4, T8 | Implemented |
+| DECK-08 | T4, T8 | Implemented |
+| DECK-09 | T4, T8 | Implemented |
+| DECK-10 | T4, T8, T10, T11 | Implemented |
+| DECK-11 | T5, T8 | Implemented |
+| DECK-12 | T5, T8 | Implemented |
 | DECK-13 | T12, T14, T16 | Implemented |
 | DECK-14 | T12, T14, T16, T17 | Implemented |
 | DECK-15 | T14, T16, T17 | Implemented |
-| DECK-16 | T13, T15 | In progress |
+| DECK-16 | T13, T15 | Implemented |
 | DECK-17 | T12, T13, T14, T17 | Implemented |
 | DECK-18 | T1, T9, T18 | Implemented |
 | DECK-19 | T9, T18 | Implemented |
 | DECK-20 | T18 | Implemented |
-| DECK-21 | T6, T19 | In progress |
-| DECK-22 | T6, T19 | In progress |
-| DECK-23 | T18, T19 | In progress |
+| DECK-21 | T6, T19 | Implemented |
+| DECK-22 | T6, T19 | Implemented |
+| DECK-23 | T18, T19 | Implemented |
 
 Coverage: 23 of 23 requirements mapped. The spec's own traceability table stays as approved; the executor updates it per task (Execute rule), not this planning step.

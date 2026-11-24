@@ -453,6 +453,20 @@ pt-BR:
       quantity_total_exceeded: "a soma das linhas desta carta passa de %{max}"
     warnings:
       declared_total_mismatch: "A seção %{section} declara %{declared} cartas, mas as linhas somam %{counted}."
+  deck_comparisons:
+    show:
+      title: "Tenho × falta: %{name}"
+      back: "Voltar ao deck"
+      crypt: "Cripta"
+      library: "Biblioteca"
+      empty: "Nenhuma carta nesta seção."
+      card: "Carta"
+      advanced: "Avançada"
+      required: "Necessárias"
+      owned: "Tenho"
+      missing: "Faltam"
+      printings: "Por impressão"
+      totals: "Total da seção"
   deck_cards:
     create:
       added: "Carta adicionada ao deck."
@@ -486,6 +500,7 @@ pt-BR:
       private: "Deck privado"
       edit: "Editar"
       export: "Exportar texto"
+      compare: "Comparar com minha coleção"
       import: "Importar texto"
       delete: "Remover deck"
       confirm_delete: "Remover este deck e todas as suas cartas?"
