@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_22_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_24_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -177,6 +177,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_130000) do
     t.check_constraint "quantity >= 1 AND quantity <= 9999", name: "collection_items_quantity"
   end
 
+  create_table "decks", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.boolean "public", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "updated_at"], name: "index_decks_on_user_id_and_updated_at"
+    t.check_constraint "char_length(name::text) >= 1 AND char_length(name::text) <= 100", name: "decks_name_length"
+  end
+
   create_table "disciplines", force: :cascade do |t|
     t.string "abbrev", null: false
     t.string "name", null: false
@@ -241,6 +251,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_130000) do
   add_foreign_key "collection_imports", "users", on_delete: :cascade
   add_foreign_key "collection_items", "printings", on_delete: :restrict
   add_foreign_key "collection_items", "users", on_delete: :cascade
+  add_foreign_key "decks", "users", on_delete: :cascade
   add_foreign_key "printing_segments", "printings", on_delete: :cascade
   add_foreign_key "printings", "card_sets"
   add_foreign_key "printings", "cards", on_delete: :cascade

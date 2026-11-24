@@ -114,10 +114,10 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests (validations): name of 1 and 100 chars accepted; blank, 101 chars, with `\n` and with `\r` rejected; new deck is private (`public == false`) (DECK-01)
-- [ ] Tests (DB): `update_column`/`insert_all` bypassing validation hits the name check; deleting the user deletes their decks only (another user's deck stays)
-- [ ] Tests (`visible_to`): `visible_to(nil)` returns only public decks; `visible_to(owner)` returns owner's private + all public; `visible_to(other)` excludes owner's private deck (DECK-18)
-- [ ] Gate check passes (Quick N2 + `test/models` boundary; migration → schema load)
+- [x] Tests (validations): name of 1 and 100 chars accepted; blank, 101 chars, with `\n` and with `\r` rejected; new deck is private (`public == false`) (DECK-01)
+- [x] Tests (DB): `update_column`/`insert_all` bypassing validation hits the name check; deleting the user deletes their decks only (another user's deck stays)
+- [x] Tests (`visible_to`): `visible_to(nil)` returns only public decks; `visible_to(owner)` returns owner's private + all public; `visible_to(other)` excludes owner's private deck (DECK-18)
+- [x] Gate check passes (Quick N2 + `test/models` boundary; migration → schema load)
 
 **Tests**: unit
 **Gate**: quick
@@ -730,10 +730,10 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phase 3 (5), B3 = Phases 4 + 5 (8). Batches
 
 | Requirement | Tasks | Status |
 | ----------- | ----- | ------ |
-| DECK-01 | T1, T7 | Planned |
+| DECK-01 | T1, T7 | In progress |
 | DECK-02 | T2, T10, T11 | Planned |
 | DECK-03 | T7, T8, T9 | Planned |
-| DECK-04 | T1, T2, T3, T9 | Planned |
+| DECK-04 | T1, T2, T3, T9 | In progress |
 | DECK-05 | T7, T9, T10, T11 | Planned |
 | DECK-06 | T9, T10, T11 | Planned |
 | DECK-07 | T4, T8 | Planned |
@@ -747,7 +747,7 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phase 3 (5), B3 = Phases 4 + 5 (8). Batches
 | DECK-15 | T14, T16, T17 | Planned |
 | DECK-16 | T13, T15 | Planned |
 | DECK-17 | T12, T13, T14, T17 | Planned |
-| DECK-18 | T1, T9, T18 | Planned |
+| DECK-18 | T1, T9, T18 | In progress |
 | DECK-19 | T9, T18 | Planned |
 | DECK-20 | T18 | Planned |
 | DECK-21 | T6, T19 | Planned |

@@ -397,7 +397,12 @@ pt-BR:
       printing_ambiguous: "impressão ambígua; informe o ID da carta"
       quantity_total_exceeded: "soma das linhas desta impressão passa de 9.999"
   activerecord:
+    models:
+      deck: "Deck"
     attributes:
+      deck:
+        name: "Nome"
+        public: "Público"
       user:
         email_address: "E-mail"
         username: "Username"
