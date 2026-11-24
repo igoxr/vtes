@@ -406,6 +406,24 @@ pt-BR:
       printing_not_found: "impressão não encontrada"
       printing_ambiguous: "impressão ambígua; informe o ID da carta"
       quantity_total_exceeded: "soma das linhas desta impressão passa de 9.999"
+  deck_imports:
+    sections:
+      crypt: "Cripta"
+      library: "Biblioteca"
+    errors:
+      text_blank: "Cole o texto do deck."
+      text_too_large: "O texto passa do limite de %{max_kib} KiB."
+      too_many_lines: "O texto passa do limite de %{max_lines} linhas."
+      text_invalid: "O texto precisa estar em UTF-8 e não pode conter caracteres nulos."
+      section_missing: "O texto precisa dos cabeçalhos Crypt e Library; uma seção vazia é só o cabeçalho, sem linhas."
+      card_outside_section: "Há linha de carta antes do primeiro cabeçalho Crypt ou Library."
+      quantity_invalid: "quantidade inválida; use de 1 a %{max}"
+      line_unparseable: "linha não reconhecida; use o formato \"2x Nome da carta\""
+      card_not_found: "carta não encontrada nesta seção"
+      card_ambiguous: "nome ambíguo; escolha a carta"
+      quantity_total_exceeded: "a soma das linhas desta carta passa de %{max}"
+    warnings:
+      declared_total_mismatch: "A seção %{section} declara %{declared} cartas, mas as linhas somam %{counted}."
   deck_cards:
     create:
       added: "Carta adicionada ao deck."

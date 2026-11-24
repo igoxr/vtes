@@ -482,12 +482,12 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests (DECK-13): text with `Deck Name:`, TWDA event header, `Crypt (12 cards, min=4, max=38, avg=5.75)`, TWDA crypt line with extra columns, `Library (90 cards)`, `Master (19; 2 trifle)` sub-header and `Nx Name` lines → every line resolved, `applicable?` true, `quantities` correct
-- [ ] Tests (DECK-14): unknown name → `card_not_found` with section, line number and text; ambiguous plain crypt name → `card_ambiguous` with candidate labels and `applicable?` false; a resolution naming one candidate resolves it; a resolution naming a non-candidate card id is ignored (still ambiguous)
-- [ ] Tests (DECK-15): blank text → `text_blank`; 64 KiB + 1 byte → `text_too_large`; 2,001 lines → `too_many_lines`; no section header, only `Crypt` or only `Library` → `section_missing` (both headers are required; an empty section is written as a header with no lines); card line before any header → `card_outside_section`; `0x Name` and `1000x Name` → `quantity_invalid`; `419 Operation` (no `x`) inside a section → `line_unparseable`; `1x 419 Operation` resolves
-- [ ] Tests (DECK-17 edge): two lines of the same card consolidate into one quantity; sum past 999 → `quantity_total_exceeded` on each of those lines; declared total different from parsed total → warning only
-- [ ] Test: `TextExport` output of a deck with homonyms parses back to the same `quantities` (DECK-17)
-- [ ] Gate check passes (Quick N2)
+- [x] Tests (DECK-13): text with `Deck Name:`, TWDA event header, `Crypt (12 cards, min=4, max=38, avg=5.75)`, TWDA crypt line with extra columns, `Library (90 cards)`, `Master (19; 2 trifle)` sub-header and `Nx Name` lines → every line resolved, `applicable?` true, `quantities` correct
+- [x] Tests (DECK-14): unknown name → `card_not_found` with section, line number and text; ambiguous plain crypt name → `card_ambiguous` with candidate labels and `applicable?` false; a resolution naming one candidate resolves it; a resolution naming a non-candidate card id is ignored (still ambiguous)
+- [x] Tests (DECK-15): blank text → `text_blank`; 64 KiB + 1 byte → `text_too_large`; 2,001 lines → `too_many_lines`; no section header, only `Crypt` or only `Library` → `section_missing` (both headers are required; an empty section is written as a header with no lines); card line before any header → `card_outside_section`; `0x Name` and `1000x Name` → `quantity_invalid`; `419 Operation` (no `x`) inside a section → `line_unparseable`; `1x 419 Operation` resolves
+- [x] Tests (DECK-17 edge): two lines of the same card consolidate into one quantity; sum past 999 → `quantity_total_exceeded` on each of those lines; declared total different from parsed total → warning only
+- [x] Test: `TextExport` output of a deck with homonyms parses back to the same `quantities` (DECK-17)
+- [x] Gate check passes (Quick N2; ran the whole `bin/rails test` because of the locale change) -- 575 runs, 0 failures/errors/skips. Deviation: extra structural error `text_invalid` (invalid UTF-8 or NUL byte) and a leading BOM is stripped
 
 **Tests**: unit
 **Gate**: quick
@@ -744,7 +744,7 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phase 3 (5), B3 = Phases 4 + 5 (8). Batches
 | DECK-12 | T5, T8 | In progress |
 | DECK-13 | T12, T14, T16 | In progress |
 | DECK-14 | T12, T14, T16, T17 | In progress |
-| DECK-15 | T14, T16, T17 | Planned |
+| DECK-15 | T14, T16, T17 | In progress |
 | DECK-16 | T13, T15 | In progress |
 | DECK-17 | T12, T13, T14, T17 | In progress |
 | DECK-18 | T1, T9, T18 | In progress |
