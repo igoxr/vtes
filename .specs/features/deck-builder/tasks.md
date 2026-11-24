@@ -255,11 +255,11 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests (DECK-21): required 3, owned 1 → missing 2; owned 5 → missing 0 (never negative); card not owned → owned 0, missing 3; another user's items never counted
-- [ ] Tests (DECK-22): items of one card in two printings (and two conditions of one printing) → owned is the sum and `printings` lists each printing once with its summed quantity, ordered by set release date
-- [ ] Totals per section sum required, owned capped at required, and missing
-- [ ] Query count is bounded regardless of the number of lines (`assert_queries_count` or equivalent)
-- [ ] Gate check passes (Build N3, last task of Phase 2: `bin/ci`)
+- [x] Tests (DECK-21): required 3, owned 1 → missing 2; owned 5 → missing 0 (never negative); card not owned → owned 0, missing 3; another user's items never counted
+- [x] Tests (DECK-22): items of one card in two printings (and two conditions of one printing) → owned is the sum and `printings` lists each printing once with its summed quantity, ordered by set release date
+- [x] Totals per section sum required, owned capped at required, and missing
+- [x] Query count is bounded regardless of the number of lines (`assert_queries_count(4)` with 1 and 21 lines: deck lines, cards, one aggregate over printings, card sets preload)
+- [ ] Gate check passes (Build N3, last task of Phase 2: `bin/ci`) -- PARTIAL: all steps green except `bin/bundler-audit` (Rails 8.1.4 advisories, pre-existing, Gemfile.lock untouched); rubocop, brakeman, importmap audit, 503 tests (0 failures/errors/skips) and seeds pass
 
 **Tests**: unit
 **Gate**: build
@@ -750,8 +750,8 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phase 3 (5), B3 = Phases 4 + 5 (8). Batches
 | DECK-18 | T1, T9, T18 | In progress |
 | DECK-19 | T9, T18 | Planned |
 | DECK-20 | T18 | Planned |
-| DECK-21 | T6, T19 | Planned |
-| DECK-22 | T6, T19 | Planned |
+| DECK-21 | T6, T19 | In progress |
+| DECK-22 | T6, T19 | In progress |
 | DECK-23 | T18, T19 | Planned |
 
 Coverage: 23 of 23 requirements mapped. The spec's own traceability table stays as approved; the executor updates it per task (Execute rule), not this planning step.
