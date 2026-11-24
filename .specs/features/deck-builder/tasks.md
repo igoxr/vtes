@@ -284,11 +284,11 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests: `GET /decks`, `GET /decks/new`, `POST /decks` without a session → redirect to sign-in and no deck created (DECK-05)
-- [ ] Tests: `POST /decks` creates a private deck owned by the signed-in user and redirects to `deck_path` (assert the record and the `Location` header; the page itself is tested in T8) (DECK-01); invalid name → 422 with pt-BR message
-- [ ] Tests: user one's list shows only their decks, none of user two's (DECK-03); empty state shows the pt-BR text and a link to `/decks/new`; legal/illegal badge rendered
-- [ ] Layout shows the decks link only with a session
-- [ ] Gate check passes (Full N2, boundary routes + `test/controllers`)
+- [x] Tests: `GET /decks`, `GET /decks/new`, `POST /decks` without a session → redirect to sign-in and no deck created (DECK-05)
+- [x] Tests: `POST /decks` creates a private deck owned by the signed-in user and redirects to `deck_path` (assert the record and the `Location` header; the page itself is tested in T8) (DECK-01); invalid name → 422 with pt-BR message
+- [x] Tests: user one's list shows only their decks, none of user two's (DECK-03); empty state shows the pt-BR text and a link to `/decks/new`; legal/illegal badge rendered
+- [x] Layout shows the decks link only with a session
+- [x] Gate check passes (Full N2, boundary routes + `test/controllers`)
 
 **Tests**: integration
 **Gate**: full

@@ -8,6 +8,7 @@ pt-BR:
     application:
       catalog: "Catálogo de cartas"
       collection: "Minha coleção"
+      decks: "Meus decks"
   authentication:
     rate_limited: "Muitas tentativas. Tente novamente mais tarde."
   sessions:
@@ -398,6 +399,25 @@ pt-BR:
       printing_ambiguous: "impressão ambígua; informe o ID da carta"
       quantity_total_exceeded: "soma das linhas desta impressão passa de 9.999"
   decks:
+    index:
+      title: "Meus decks"
+      new: "Novo deck"
+      empty: "Você ainda não tem decks."
+      empty_create: "Crie seu primeiro deck"
+      name: "Nome"
+      visibility: "Visibilidade"
+      crypt: "Cripta"
+      library: "Biblioteca"
+      legality: "Legalidade"
+      public: "Público"
+      private: "Privado"
+      legal: "Legal"
+      illegal: "Ilegal"
+    new:
+      title: "Novo deck"
+      back: "Voltar aos decks"
+    form:
+      submit: "Salvar"
     legality:
       crypt_too_small: "A cripta tem %{count} cartas; o mínimo é %{minimum}."
       library_too_small: "A biblioteca tem %{count} cartas; o mínimo é %{minimum}."

@@ -1,0 +1,13 @@
+<%# locals: (deck:) %>
+<%= form_with model: deck do |form| %>
+  <% if deck.errors.any? %>
+    <ul style="color:red">
+      <% deck.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <%= form.label :name %>
+  <%= form.text_field :name, maxlength: Deck::NAME_LENGTH.end %>
+  <%= form.submit t("decks.form.submit") %>
+<% end %>

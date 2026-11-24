@@ -1,0 +1,30 @@
+<h1><%= t(".title") %></h1>
+<p><%= link_to t(".new"), new_deck_path %></p>
+
+<% if @decks.empty? %>
+  <p><%= t(".empty") %> <%= link_to t(".empty_create"), new_deck_path %></p>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th><%= t(".name") %></th>
+        <th><%= t(".visibility") %></th>
+        <th><%= t(".crypt") %></th>
+        <th><%= t(".library") %></th>
+        <th><%= t(".legality") %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @decks.each do |deck| %>
+        <% legality = Deck::Legality.new(deck.deck_cards) %>
+        <tr>
+          <td><%= link_to deck.name, deck_path(deck) %></td>
+          <td><%= deck.public? ? t(".public") : t(".private") %></td>
+          <td><%= legality.crypt_total %></td>
+          <td><%= legality.library_total %></td>
+          <td><%= legality.legal? ? t(".legal") : t(".illegal") %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
