@@ -144,4 +144,91 @@ class DeckImportsControllerTest < ActionDispatch::IntegrationTest
     preview("Crypt\nLibrary\n1x Blood Doll\n")
     assert_redirected_to new_session_path
   end
+
+  def confirm(text, deck: @deck, **params)
+    post confirm_deck_import_path(deck), params: { text:, **params }
+  end
+
+  test "the preview offers the confirm button" do
+    sign_in_as @one
+    preview("Crypt\nLibrary\n1x Blood Doll\n")
+
+    assert_select "input[type=submit][value=?][formaction=?]", "Confirmar importação", confirm_deck_import_path(@deck)
+  end
+
+  test "confirm with every line resolved replaces the deck's lines (DECK-17)" do
+    other = Deck.create!(user: @one, name: "Other")
+    other.deck_cards.create!(card: @gustaphe, quantity: 1)
+    sign_in_as @one
+
+    confirm("Crypt\n10x Gustaphe Brunnelle\n2x Gustaphe Brunnelle (G2)\nLibrary\n60x Blood Doll\n")
+
+    assert_redirected_to deck_path(@deck)
+    assert_equal "Importação aplicada; o deck foi substituído pelas cartas do texto.", flash[:notice]
+    assert_equal [ [ @blood_doll.id, 60 ], [ @gustaphe.id, 12 ] ], deck_lines
+    assert_equal [ [ @gustaphe.id, 1 ] ], other.deck_cards.pluck(:card_id, :quantity)
+  end
+
+  test "confirm with resolutions applies the chosen candidates (DECK-14)" do
+    sign_in_as @one
+
+    confirm("Crypt\n2x Alan Sovereign\n1x Alan Sovereign\nLibrary\n", resolutions: { "2" => @alan_adv.id, "3" => @alan.id })
+
+    assert_redirected_to deck_path(@deck)
+    assert_equal [ [ @alan.id, 1 ], [ @alan_adv.id, 2 ] ], deck_lines
+  end
+
+  test "confirm with an unresolved ambiguity or a line error shows the preview with 422 (DECK-14, DECK-15)" do
+    sign_in_as @one
+
+    [ "Crypt\n2x Alan Sovereign\nLibrary\n1x Blood Doll\n",
+      "Crypt\n1x Gustaphe Brunnelle\nLibrary\n1x No Such Card\n",
+      "Crypt\nLibrary\n0x Blood Doll\n" ].each do |text|
+      assert_no_changes -> { deck_lines } do
+        confirm(text)
+      end
+      assert_response :unprocessable_content
+      assert_select "h1", "Prévia da importação em My Deck"
+      assert_select "strong", "Corrija ou resolva as linhas com erro antes de confirmar."
+    end
+  end
+
+  test "confirm with a structural error shows the form with 422 (DECK-15)" do
+    sign_in_as @one
+
+    assert_no_changes -> { deck_lines } do
+      confirm("Crypt\n1x Gustaphe Brunnelle\n")
+    end
+    assert_response :unprocessable_content
+    assert_select "textarea[name=text]"
+    assert_select "ul li", "O texto precisa dos cabeçalhos Crypt e Library; uma seção vazia é só o cabeçalho, sem linhas."
+  end
+
+  test "confirm with a tampered resolution keeps the deck (DECK-14)" do
+    sign_in_as @one
+
+    assert_no_changes -> { deck_lines } do
+      confirm("Crypt\n2x Alan Sovereign\nLibrary\n", resolutions: { "2" => @gustaphe.id })
+    end
+    assert_response :unprocessable_content
+    assert_select "#import-line-2 span", "nome ambíguo; escolha a carta"
+  end
+
+  test "another user gets 404 on confirm, private or public, and the deck is kept (DECK-06)" do
+    sign_in_as @two
+
+    [ false, true ].each do |public|
+      @deck.update!(public:)
+      confirm("Crypt\nLibrary\n60x Blood Doll\n")
+      assert_response :not_found
+    end
+    assert_equal [ [ @blood_doll.id, 7 ] ], deck_lines
+  end
+
+  test "confirm without a session redirects to sign-in (DECK-05)" do
+    confirm("Crypt\nLibrary\n60x Blood Doll\n")
+
+    assert_redirected_to new_session_path
+    assert_equal [ [ @blood_doll.id, 7 ] ], deck_lines
+  end
 end

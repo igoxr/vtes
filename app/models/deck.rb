@@ -16,6 +16,20 @@ class Deck < ApplicationRecord
     deck_cards.includes(card: [ :clans, :card_types, { card_discipline_requirements: :discipline } ])
   end
 
+  # Replaces every line by the given { card_id => quantity } under the deck lock
+  # (text import confirm, DECK-17). An invalid row raises and rolls everything
+  # back, keeping the previous lines. Bulk SQL skips `touch: true`, so touch here.
+  def replace_lines!(quantities_by_card_id)
+    with_lock(requires_new: true) do
+      deck_cards.delete_all
+      now = Time.current
+      rows = quantities_by_card_id.map { |card_id, quantity| { deck_id: id, card_id:, quantity:, created_at: now, updated_at: now } }
+      DeckCard.insert_all!(rows) if rows.any?
+      touch
+    end
+    deck_cards.reset
+  end
+
   def to_param
     "#{id}-#{name.parameterize}"
   end

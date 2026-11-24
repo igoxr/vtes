@@ -100,4 +100,41 @@ class DeckTest < ActiveSupport::TestCase
     assert_equal "#{deck.id}-camarilla-tremere", deck.to_param
     assert_equal deck, Deck.find(deck.to_param)
   end
+
+  test "replace_lines! replaces the lines and touches the deck, nothing else (DECK-17)" do
+    doll = Card.create!(id: 100_001, kind: :library, name: "Blood Doll", card_type: "Master")
+    abactor = Card.create!(id: 100_002, kind: :library, name: "Abactor", card_type: "Action")
+    vampire = Card.create!(id: 200_001, kind: :crypt, name: "Alan Sovereign", card_type: "Vampire", crypt_group: "3")
+    deck = Deck.create!(user: @user, name: "Target")
+    other = Deck.create!(user: @user, name: "Other")
+    deck.deck_cards.create!(card: doll, quantity: 7)
+    deck.deck_cards.create!(card: abactor, quantity: 1)
+    other.deck_cards.create!(card: doll, quantity: 3)
+    set = CardSet.create!(abbrev: "V5", vekn_id: 1, release_date: Date.new(2020, 11, 30))
+    item = CollectionItem.create!(user: @user, printing: Printing.create!(card: doll, card_set: set), quantity: 2)
+    deck.update_column(:updated_at, 1.day.ago)
+
+    deck.replace_lines!(vampire.id => 12, doll.id => 60)
+
+    assert_equal [ [ doll.id, 60 ], [ vampire.id, 12 ] ], deck.deck_cards.order(:card_id).pluck(:card_id, :quantity)
+    assert_equal [ [ doll.id, 3 ] ], other.deck_cards.pluck(:card_id, :quantity)
+    assert_equal 2, item.reload.quantity
+    assert_in_delta Time.current, deck.reload.updated_at, 5
+
+    deck.replace_lines!({})
+    assert_empty deck.deck_cards
+  end
+
+  test "replace_lines! with an invalid quantity raises and keeps the old lines (DECK-15)" do
+    doll = Card.create!(id: 100_001, kind: :library, name: "Blood Doll", card_type: "Master")
+    abactor = Card.create!(id: 100_002, kind: :library, name: "Abactor", card_type: "Action")
+    deck = Deck.create!(user: @user, name: "Target")
+    deck.deck_cards.create!(card: doll, quantity: 7)
+
+    # No outer savepoint: only replace_lines!'s own transaction can keep the old lines.
+    assert_raises(ActiveRecord::StatementInvalid) { deck.replace_lines!(abactor.id => 5, doll.id => 0) }
+    assert_raises(ActiveRecord::StatementInvalid) { deck.replace_lines!(abactor.id => 1000) }
+
+    assert_equal [ [ doll.id, 7 ] ], deck.deck_cards.reload.pluck(:card_id, :quantity)
+  end
 end

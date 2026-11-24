@@ -567,10 +567,10 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests (model): `replace_lines!` replaces the lines with the given quantities; other decks and `collection_items` unchanged; an invalid quantity raises and leaves the old lines (transaction rollback)
-- [ ] Tests (controller): confirm with every line resolved replaces the deck's lines; confirm with an unresolved ambiguity or an error → 422, deck unchanged (DECK-14/15); confirm with resolutions picks the chosen candidates; tampered resolution → 422, unchanged; user two → 404
-- [ ] Integration test (DECK-17, spec "Independent Test"): a deck with crypt homonyms (base/advanced, group pair), accented names and repeated lines is exported, imported into an empty deck and confirmed with zero errors; `(card_id, quantity)` sets equal, one line per card
-- [ ] Gate check passes (Build N3, last task of Phase 4: `bin/ci`)
+- [x] Tests (model): `replace_lines!` replaces the lines with the given quantities; other decks and `collection_items` unchanged; an invalid quantity raises and leaves the old lines (transaction rollback)
+- [x] Tests (controller): confirm with every line resolved replaces the deck's lines; confirm with an unresolved ambiguity or an error → 422, deck unchanged (DECK-14/15); confirm with resolutions picks the chosen candidates; tampered resolution → 422, unchanged; user two → 404
+- [x] Integration test (DECK-17, spec "Independent Test"): a deck with crypt homonyms (base/advanced, group pair), accented names and repeated lines is exported, imported into an empty deck and confirmed with zero errors; `(card_id, quantity)` sets equal, one line per card
+- [ ] Gate check passes (Build N3, last task of Phase 4: `bin/ci`) -- PARTIAL: all steps green except `bin/bundler-audit` (Rails 8.1.4 advisories, pre-existing, Gemfile.lock untouched); setup, rubocop (167 files, 0 offenses), importmap audit, brakeman (0 warnings), 600 tests (0 failures/errors/skips) and seeds pass
 
 **Tests**: integration
 **Gate**: build
@@ -742,11 +742,11 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phase 3 (5), B3 = Phases 4 + 5 (8). Batches
 | DECK-10 | T4, T8, T10, T11 | In progress |
 | DECK-11 | T5, T8 | In progress |
 | DECK-12 | T5, T8 | In progress |
-| DECK-13 | T12, T14, T16 | In progress |
-| DECK-14 | T12, T14, T16, T17 | In progress |
-| DECK-15 | T14, T16, T17 | In progress |
+| DECK-13 | T12, T14, T16 | Implemented |
+| DECK-14 | T12, T14, T16, T17 | Implemented |
+| DECK-15 | T14, T16, T17 | Implemented |
 | DECK-16 | T13, T15 | In progress |
-| DECK-17 | T12, T13, T14, T17 | In progress |
+| DECK-17 | T12, T13, T14, T17 | Implemented |
 | DECK-18 | T1, T9, T18 | In progress |
 | DECK-19 | T9, T18 | Planned |
 | DECK-20 | T18 | Planned |

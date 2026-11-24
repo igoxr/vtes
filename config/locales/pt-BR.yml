@@ -433,6 +433,9 @@ pt-BR:
       totals: "Resultado: cripta com %{crypt} cartas e biblioteca com %{library} cartas."
       blocked: "Corrija ou resolva as linhas com erro antes de confirmar."
       refresh: "Atualizar prévia"
+      confirm: "Confirmar importação"
+    confirm:
+      applied: "Importação aplicada; o deck foi substituído pelas cartas do texto."
     sections:
       crypt: "Cripta"
       library: "Biblioteca"
