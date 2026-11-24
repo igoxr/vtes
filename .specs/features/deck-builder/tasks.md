@@ -142,10 +142,10 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests (validations): quantity 1 and 999 accepted; 0, 1000, -1, `"1.5"`, `"abc"`, nil rejected (DECK-02); card required; `section` is `"crypt"` for a crypt card and `"library"` for a library card
-- [ ] Tests (DB): bypassing validation hits the quantity check and the unique `(deck_id, card_id)` → `RecordNotUnique`; the same card may be in two decks; deleting a card referenced by a line raises `ActiveRecord::InvalidForeignKey`; destroying a deck deletes its lines and leaves other decks' lines and every `collection_items` row intact (DECK-04)
-- [ ] Tests (`DeckCard.add`): new card creates a line; existing card increments; a sum past 999 returns the record with errors and leaves the stored quantity unchanged; adding to deck A never changes deck B (DECK-02); `deck.updated_at` moves on add
-- [ ] Gate check passes (Quick N2 + `test/models` boundary; migration → schema load)
+- [x] Tests (validations): quantity 1 and 999 accepted; 0, 1000, -1, `"1.5"`, `"abc"`, nil rejected (DECK-02); card required; `section` is `"crypt"` for a crypt card and `"library"` for a library card
+- [x] Tests (DB): bypassing validation hits the quantity check and the unique `(deck_id, card_id)` → `RecordNotUnique`; the same card may be in two decks; deleting a card referenced by a line raises `ActiveRecord::InvalidForeignKey`; destroying a deck deletes its lines and leaves other decks' lines and every `collection_items` row intact (DECK-04)
+- [x] Tests (`DeckCard.add`): new card creates a line; existing card increments; a sum past 999 returns the record with errors and leaves the stored quantity unchanged; adding to deck A never changes deck B (DECK-02); `deck.updated_at` moves on add
+- [x] Gate check passes (Quick N2 + `test/models` boundary; migration → schema load)
 
 **Tests**: unit
 **Gate**: quick
@@ -731,7 +731,7 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phase 3 (5), B3 = Phases 4 + 5 (8). Batches
 | Requirement | Tasks | Status |
 | ----------- | ----- | ------ |
 | DECK-01 | T1, T7 | In progress |
-| DECK-02 | T2, T10, T11 | Planned |
+| DECK-02 | T2, T10, T11 | In progress |
 | DECK-03 | T7, T8, T9 | Planned |
 | DECK-04 | T1, T2, T3, T9 | In progress |
 | DECK-05 | T7, T9, T10, T11 | Planned |

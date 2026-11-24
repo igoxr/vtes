@@ -403,6 +403,10 @@ pt-BR:
       deck:
         name: "Nome"
         public: "Público"
+      deck_card:
+        quantity: "Quantidade"
+        card: "Carta"
+        card_id: "Carta"
       user:
         email_address: "E-mail"
         username: "Username"
@@ -416,6 +420,10 @@ pt-BR:
         printing_id: "Impressão"
     errors:
       models:
+        deck_card:
+          attributes:
+            card_id:
+              taken: "já está no deck"
         collection_item:
           attributes:
             printing_id:

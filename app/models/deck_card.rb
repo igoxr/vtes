@@ -1,0 +1,42 @@
+# One deck line: a quantity of a logical card (AD-010), at most one line per card.
+class DeckCard < ApplicationRecord
+  QUANTITY_RANGE = 1..999
+
+  belongs_to :deck, touch: true
+  belongs_to :card
+
+  validates :quantity, numericality: { only_integer: true, in: QUANTITY_RANGE }
+  validates :card_id, uniqueness: { scope: :deck_id }
+
+  # The uniqueness validation can pass in two concurrent requests; the unique
+  # index then rejects the second write, reported as the same validation error.
+  def save(**)
+    super
+  rescue ActiveRecord::RecordNotUnique
+    errors.add(:card_id, :taken)
+    false
+  end
+
+  # "crypt" or "library".
+  def section
+    card.kind
+  end
+
+  # Adds to the deck's line for the card or builds a new one, under the deck lock.
+  # Returns the record, persisted or carrying errors (a sum past the maximum is
+  # rejected and the stored quantity stays).
+  def self.add(deck:, card:, quantity:)
+    deck.with_lock do
+      line = deck.deck_cards.find_or_initialize_by(card:)
+      amount = Integer(quantity.to_s, 10, exception: false)
+
+      if line.persisted? && amount && QUANTITY_RANGE.cover?(amount)
+        line.quantity += amount
+      else
+        line.quantity = quantity
+      end
+      line.save
+      line
+    end
+  end
+end
