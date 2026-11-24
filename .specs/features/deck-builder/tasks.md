@@ -399,10 +399,10 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests: update quantity persists; 0 / 1000 → 422 with pt-BR message and stored value unchanged (DECK-02); destroy removes only that line; other decks unchanged
-- [ ] Tests: after an update that brings the library to 60, the deck page no longer lists `library_too_small` (DECK-10)
-- [ ] Tests: user two updating/removing a line of user one's deck → 404, line unchanged; line id of another deck under the owner's deck id → 404; without session → sign-in (DECK-05, DECK-06)
-- [ ] Gate check passes (Build N3, last task of Phase 3: `bin/ci`)
+- [x] Tests: update quantity persists; 0 / 1000 → 422 with pt-BR message and stored value unchanged (DECK-02); destroy removes only that line; other decks unchanged
+- [x] Tests: after an update that brings the library to 60, the deck page no longer lists `library_too_small` (DECK-10)
+- [x] Tests: user two updating/removing a line of user one's deck → 404, line unchanged; line id of another deck under the owner's deck id → 404; without session → sign-in (DECK-05, DECK-06)
+- [ ] Gate check passes (Build N3, last task of Phase 3: `bin/ci`) -- PARTIAL: all steps green except `bin/bundler-audit` (Rails 8.1.4 advisories, pre-existing, Gemfile.lock untouched); rubocop, brakeman, importmap audit, 544 tests (0 failures/errors/skips) and seeds pass
 
 **Tests**: integration
 **Gate**: build

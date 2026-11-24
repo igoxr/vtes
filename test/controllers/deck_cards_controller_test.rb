@@ -142,4 +142,119 @@ class DeckCardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", deck_cards_path, 0
     assert_select "a[href=?]", new_session_path, "Entre para adicionar a um deck"
   end
+
+  def change(line, quantity, deck: @deck)
+    patch deck_card_path(deck, line), params: { deck_card: { quantity: } }
+  end
+
+  test "the owner's deck page shows a quantity field and a remove button per line" do
+    line = @deck.deck_cards.create!(card: @action, quantity: 4)
+    sign_in_as @one
+
+    get deck_path(@deck)
+
+    assert_select "form[action=?] input[name='deck_card[quantity]'][value='4']", deck_card_path(@deck, line)
+    assert_select "form[action=?] input[name='_method'][value='delete']", deck_card_path(@deck, line)
+  end
+
+  test "update persists the new quantity and redirects to the deck page (DECK-02)" do
+    line = @deck.deck_cards.create!(card: @action, quantity: 4)
+    sign_in_as @one
+
+    change(line, 7)
+
+    assert_redirected_to deck_path(@deck)
+    assert_equal "Quantidade atualizada.", flash[:notice]
+    assert_equal 7, line.reload.quantity
+  end
+
+  test "update rejects 0, 1000 and non-integers with 422 and keeps the stored value (DECK-02)" do
+    line = @deck.deck_cards.create!(card: @action, quantity: 4)
+    sign_in_as @one
+
+    [ "0", "1000", "1.5", "abc", "" ].each do |quantity|
+      change(line, quantity)
+
+      assert_response :unprocessable_content, "quantity #{quantity.inspect}"
+      assert_select "ul li", /Quantidade/
+      assert_select "h1", @deck.name
+      assert_select "form[action=?] input[name='deck_card[quantity]'][value='4']", deck_card_path(@deck, line)
+      assert_equal 4, line.reload.quantity
+    end
+  end
+
+  test "an update that brings the library to 60 clears library_too_small (DECK-10)" do
+    line = @deck.deck_cards.create!(card: @action, quantity: 59)
+    sign_in_as @one
+    get deck_path(@deck)
+    assert_select "li", /A biblioteca tem 59 cartas/
+
+    change(line, 60)
+    follow_redirect!
+
+    assert_select "li", { text: /A biblioteca tem/, count: 0 }
+  end
+
+  test "destroy removes only that line and leaves other decks unchanged (DECK-02)" do
+    line = @deck.deck_cards.create!(card: @action, quantity: 4)
+    kept = @deck.deck_cards.create!(card: @vampire, quantity: 2)
+    other = Deck.create!(user: @one, name: "Other")
+    other_line = other.deck_cards.create!(card: @action, quantity: 5)
+    sign_in_as @one
+
+    assert_difference -> { DeckCard.count }, -1 do
+      delete deck_card_path(@deck, line)
+    end
+
+    assert_redirected_to deck_path(@deck)
+    assert_equal "Carta removida do deck.", flash[:notice]
+    assert_equal [ kept ], @deck.deck_cards.to_a
+    assert_equal 5, other_line.reload.quantity
+  end
+
+  test "another user cannot update or remove a line, private or public (DECK-06)" do
+    [ false, true ].each do |visibility|
+      deck = Deck.create!(user: @one, name: "Theirs #{visibility}", public: visibility)
+      line = deck.deck_cards.create!(card: @action, quantity: 4)
+      sign_in_as @two
+
+      change(line, 9, deck:)
+      assert_response :not_found
+      assert_select "a[href=?]", card_path(@action), 0
+
+      assert_no_difference -> { DeckCard.count } do
+        delete deck_card_path(deck, line)
+        assert_response :not_found
+      end
+      assert_equal 4, line.reload.quantity
+    end
+  end
+
+  test "a line of another deck under the owner's deck id is a 404 (DECK-06)" do
+    other = Deck.create!(user: @one, name: "Other")
+    line = other.deck_cards.create!(card: @action, quantity: 4)
+    sign_in_as @one
+
+    change(line, 9)
+    assert_response :not_found
+
+    assert_no_difference -> { DeckCard.count } do
+      delete deck_card_path(@deck, line)
+    end
+    assert_response :not_found
+    assert_equal 4, line.reload.quantity
+  end
+
+  test "without a session update and destroy redirect to sign-in and change nothing (DECK-05)" do
+    line = @deck.deck_cards.create!(card: @action, quantity: 4)
+
+    change(line, 9)
+    assert_redirected_to new_session_path
+
+    assert_no_difference -> { DeckCard.count } do
+      delete deck_card_path(@deck, line)
+    end
+    assert_redirected_to new_session_path
+    assert_equal 4, line.reload.quantity
+  end
 end

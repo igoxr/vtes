@@ -1,4 +1,4 @@
-<%# locals: (section:, lines:) %>
+<%# locals: (section:, lines:, deck:, editable: false) %>
 <h2><%= t(".#{section}") %></h2>
 <% if lines.empty? %>
   <p><%= t(".empty") %></p>
@@ -13,6 +13,9 @@
           <th><%= t(".capacity") %></th>
           <th><%= t(".clans") %></th>
         <% end %>
+        <% if editable %>
+          <th><%= t(".actions") %></th>
+        <% end %>
       </tr>
     </thead>
     <tbody>
@@ -25,6 +28,16 @@
             <td><%= card.crypt_group %></td>
             <td><%= card.capacity %></td>
             <td><%= card.clans.map(&:name).join(", ") %></td>
+          <% end %>
+          <% if editable %>
+            <td>
+              <%= form_with scope: :deck_card, url: deck_card_path(deck, line), method: :patch do |form| %>
+                <%= form.number_field :quantity, value: line.quantity, min: 1, max: DeckCard::QUANTITY_RANGE.end,
+                                      id: "quantity_#{line.id}", "aria-label": t(".quantity") %>
+                <%= form.submit t(".change") %>
+              <% end %>
+              <%= button_to t(".remove"), deck_card_path(deck, line), method: :delete, form: { data: { turbo_confirm: t(".confirm_remove") } } %>
+            </td>
           <% end %>
         </tr>
       <% end %>

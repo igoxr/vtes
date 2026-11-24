@@ -409,6 +409,10 @@ pt-BR:
   deck_cards:
     create:
       added: "Carta adicionada ao deck."
+    update:
+      updated: "Quantidade atualizada."
+    destroy:
+      destroyed: "Carta removida do deck."
   decks:
     index:
       title: "Meus decks"
@@ -453,6 +457,10 @@ pt-BR:
       capacity: "Capacidade"
       clans: "Clã"
       advanced: "Avançada"
+      actions: "Ações"
+      change: "Alterar"
+      remove: "Remover"
+      confirm_remove: "Remover esta carta do deck?"
     statistics:
       title: "Estatísticas"
       crypt: "Cripta"
