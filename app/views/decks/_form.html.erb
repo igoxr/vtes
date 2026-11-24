@@ -9,5 +9,9 @@
   <% end %>
   <%= form.label :name %>
   <%= form.text_field :name, maxlength: Deck::NAME_LENGTH.end %>
+  <% if deck.persisted? %>
+    <%= form.check_box :public %>
+    <%= form.label :public %>
+  <% end %>
   <%= form.submit t("decks.form.submit") %>
 <% end %>

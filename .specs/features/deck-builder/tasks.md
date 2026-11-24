@@ -342,10 +342,10 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests: owner renames and toggles `public` on/off; values persisted (DECK-18/19 flag); invalid name → 422
-- [ ] Tests: `DELETE` removes the deck and its lines; another deck of the same user and the user's collection items unchanged (DECK-04)
-- [ ] Tests: user two `GET edit`, `PATCH`, `DELETE` on user one's deck (private **and** public) → 404, deck unchanged, body without the deck's lines (DECK-06); without session → sign-in, nothing changed (DECK-05)
-- [ ] Gate check passes (Full N2)
+- [x] Tests: owner renames and toggles `public` on/off; values persisted (DECK-18/19 flag); invalid name → 422
+- [x] Tests: `DELETE` removes the deck and its lines; another deck of the same user and the user's collection items unchanged (DECK-04)
+- [x] Tests: user two `GET edit`, `PATCH`, `DELETE` on user one's deck (private **and** public) → 404, deck unchanged, body without the deck's lines (DECK-06); without session → sign-in, nothing changed (DECK-05)
+- [x] Gate check passes (Full N2)
 
 **Tests**: integration
 **Gate**: full

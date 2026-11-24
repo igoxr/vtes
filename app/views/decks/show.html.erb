@@ -1,6 +1,10 @@
 <% content_for :title, @deck.name %>
 <h1><%= @deck.name %></h1>
 <p><%= link_to t(".back"), decks_path %> · <%= @deck.public? ? t(".public") : t(".private") %></p>
+<p>
+  <%= link_to t(".edit"), edit_deck_path(@deck) %>
+  <%= button_to t(".delete"), deck_path(@deck), method: :delete, form: { data: { turbo_confirm: t(".confirm_delete") } } %>
+</p>
 
 <%= render "legality", legality: @legality %>
 <%= render "section", section: :crypt, lines: @crypt_lines %>

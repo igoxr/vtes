@@ -255,4 +255,114 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal query_count { get deck_path(small) }, query_count { get deck_path(large) }
   end
+
+  test "the owner sees the edit form with the public checkbox and the page shows the controls" do
+    deck = Deck.create!(user: @one, name: "My Deck")
+    sign_in_as @one
+
+    get deck_path(deck)
+    assert_select "a[href=?]", edit_deck_path(deck), "Editar"
+    assert_select "form[action=?] input[name='_method'][value='delete']", deck_path(deck)
+
+    get edit_deck_path(deck)
+    assert_response :success
+    assert_select "h1", "Editar deck"
+    assert_select "input[name='deck[name]'][value='My Deck']"
+    assert_select "input[type=checkbox][name='deck[public]']"
+    assert_select "label", "Público"
+  end
+
+  test "the new deck form has no visibility field (DECK-01)" do
+    sign_in_as @one
+
+    get new_deck_path
+
+    assert_select "input[name='deck[public]']", 0
+  end
+
+  test "the owner renames the deck and toggles public on and off (DECK-18, DECK-19)" do
+    deck = Deck.create!(user: @one, name: "My Deck")
+    sign_in_as @one
+
+    patch deck_path(deck), params: { deck: { name: "Renamed", public: "1" } }
+
+    assert_redirected_to deck_path(deck.reload)
+    assert_equal "Deck atualizado.", flash[:notice]
+    assert_equal [ "Renamed", true ], [ deck.name, deck.public ]
+
+    patch deck_path(deck), params: { deck: { name: "Renamed", public: "0" } }
+
+    assert_not deck.reload.public
+  end
+
+  test "rejects an invalid name on update with 422 and keeps the stored values" do
+    deck = Deck.create!(user: @one, name: "My Deck")
+    sign_in_as @one
+
+    [ "", "x" * 101, "two\nlines" ].each do |name|
+      patch deck_path(deck), params: { deck: { name:, public: "1" } }
+
+      assert_response :unprocessable_content, "name #{name.inspect}"
+      assert_select "ul li", /Nome/
+      assert_equal [ "My Deck", false ], [ deck.reload.name, deck.public ]
+    end
+  end
+
+  test "destroy removes the deck and its lines only (DECK-04)" do
+    deck = Deck.create!(user: @one, name: "My Deck")
+    deck.deck_cards.create!(card: @action, quantity: 4)
+    sibling = Deck.create!(user: @one, name: "Sibling")
+    sibling.deck_cards.create!(card: @action, quantity: 2)
+    printing = Printing.create!(card: @action, card_set: CardSet.create!(abbrev: "V5", vekn_id: 1))
+    CollectionItem.create!(user: @one, printing:, quantity: 3)
+    sign_in_as @one
+
+    assert_difference -> { Deck.count } => -1, -> { DeckCard.count } => -1 do
+      delete deck_path(deck)
+    end
+
+    assert_redirected_to decks_path
+    assert_equal "Deck removido.", flash[:notice]
+    assert_equal [ sibling ], @one.decks.to_a
+    assert_equal 2, sibling.deck_cards.sole.quantity
+    assert_equal 3, @one.collection_items.sole.quantity
+  end
+
+  test "another user cannot edit, update or destroy a deck, private or public (DECK-06)" do
+    [ false, true ].each do |visibility|
+      deck = Deck.create!(user: @one, name: "Theirs #{visibility}", public: visibility)
+      deck.deck_cards.create!(card: @action, quantity: 4)
+      sign_in_as @two
+
+      get edit_deck_path(deck)
+      assert_response :not_found
+      assert_select "a[href=?]", card_path(@action), 0
+
+      assert_no_difference -> { Deck.count } do
+        patch deck_path(deck), params: { deck: { name: "Hijacked", public: !visibility } }
+        assert_response :not_found
+        delete deck_path(deck)
+        assert_response :not_found
+      end
+
+      deck.reload
+      assert_equal [ "Theirs #{visibility}", visibility, 1 ], [ deck.name, deck.public, deck.deck_cards.count ]
+    end
+  end
+
+  test "without a session edit, update and destroy redirect to sign-in and change nothing (DECK-05)" do
+    deck = Deck.create!(user: @one, name: "My Deck")
+
+    get edit_deck_path(deck)
+    assert_redirected_to new_session_path
+
+    patch deck_path(deck), params: { deck: { name: "Hijacked", public: "1" } }
+    assert_redirected_to new_session_path
+
+    assert_no_difference -> { Deck.count } do
+      delete deck_path(deck)
+    end
+    assert_redirected_to new_session_path
+    assert_equal [ "My Deck", false ], [ deck.reload.name, deck.public ]
+  end
 end

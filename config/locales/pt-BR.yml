@@ -422,6 +422,16 @@ pt-BR:
       back: "Voltar aos decks"
       public: "Deck público"
       private: "Deck privado"
+      edit: "Editar"
+      delete: "Remover deck"
+      confirm_delete: "Remover este deck e todas as suas cartas?"
+    edit:
+      title: "Editar deck"
+      back: "Voltar ao deck"
+    update:
+      updated: "Deck atualizado."
+    destroy:
+      destroyed: "Deck removido."
     section:
       crypt: "Cripta"
       library: "Biblioteca"
