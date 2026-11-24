@@ -4,6 +4,8 @@ module Catalog
   # key (stable IDs, CAT-04) and prunes what left the source (CAT-05).
   class Importer
     LOCK_KEY = 7_420_011_001
+    # Tables whose RESTRICT foreign key stops a prune, and the error each reports.
+    PRUNE_BLOCKERS = { "collection_items" => :printing_in_collection, "deck_cards" => :card_in_deck }.freeze
 
     def initialize(path)
       @path = path
@@ -45,11 +47,13 @@ module Catalog
         })
       end
     rescue ActiveRecord::InvalidForeignKey => error
-      # The prune reached a printing some collection holds (AD-009). The aborted
-      # transaction has rolled back by now, so catalog and collections are intact.
-      raise unless error.message.include?("collection_items")
+      # The prune reached a printing some collection holds (AD-009) or a card some
+      # deck holds (AD-010). The aborted transaction has rolled back by now, so
+      # catalog, collections and decks are intact.
+      problem = PRUNE_BLOCKERS.find { |table, _| error.message.include?(table) }
+      raise unless problem
 
-      ImportResult.failure([ ImportError.new(key: :printing_in_collection) ], warnings)
+      ImportResult.failure([ ImportError.new(key: problem.last) ], warnings)
     end
 
     def upsert_lookups(dataset)

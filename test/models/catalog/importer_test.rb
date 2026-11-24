@@ -154,6 +154,49 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
     assert_equal 1, CollectionItem.count
   end
 
+  test "an import that would prune a card held in a deck fails and leaves catalog, decks and collections intact (DECK-04)" do
+    import_catalog_fixture
+    held = Card.find(200004)
+    line = DeckCard.create!(deck: Deck.create!(user: users(:one), name: "Held"), card: held, quantity: 3)
+    collected = Printing.find_by!(card_id: 200004, card_set: CardSet.find_by!(abbrev: "NB"))
+    CollectionItem.create!(user: users(:two), printing: collected, quantity: 2)
+    snapshot = catalog_snapshot
+    counts = [ Card.count, Printing.count, CardSet.count ]
+
+    result = import_catalog_fixture("vtescrypt.csv" => catalog_fixture_entries["vtescrypt.csv"].lines.reject { _1.start_with?("\"200004\"") }.join)
+
+    assert_not result.success?
+    assert_equal [ :card_in_deck ], result.errors.map(&:key)
+    assert_includes result.messages.join(" "), I18n.t("catalog.import.problems.card_in_deck")
+    assert Card.exists?(200004)
+    assert_equal [ [ line.id, 200004, 3 ] ], DeckCard.pluck(:id, :card_id, :quantity)
+    assert_equal [ [ collected.id, 2 ] ], CollectionItem.pluck(:printing_id, :quantity)
+    assert_equal counts, [ Card.count, Printing.count, CardSet.count ]
+    assert_equal snapshot, catalog_snapshot
+  end
+
+  test "a reimport of the unchanged fixture keeps a held card and its deck line (DECK-04)" do
+    path = build_catalog_zip
+    Catalog::Importer.new(path).call
+    line = DeckCard.create!(deck: Deck.create!(user: users(:one), name: "Held"), card: Card.find(200004), quantity: 3)
+
+    result = Catalog::Importer.new(path).call
+
+    assert result.success?, result.errors.inspect
+    assert_equal [ [ line.id, 200004, 3 ] ], DeckCard.pluck(:id, :card_id, :quantity)
+  end
+
+  test "an import that prunes a card in nobody's deck or collection still succeeds (DECK-04)" do
+    import_catalog_fixture
+    DeckCard.create!(deck: Deck.create!(user: users(:one), name: "Other card"), card: Card.find(200001), quantity: 1)
+
+    result = import_catalog_fixture("vtescrypt.csv" => catalog_fixture_entries["vtescrypt.csv"].lines.reject { _1.start_with?("\"200004\"") }.join)
+
+    assert result.success?, result.errors.inspect
+    assert_not Card.exists?(200004)
+    assert_equal [ 200001 ], DeckCard.pluck(:card_id)
+  end
+
   # The lock is taken before any import here: within the test transaction an
   # import's xact-level lock would be held until the test ends.
   test "an import while another connection holds the lock fails and changes nothing" do

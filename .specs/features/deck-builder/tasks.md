@@ -170,10 +170,10 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests: import the fixture, put one card in a deck, reimport with that card removed → failure with key `card_in_deck`; card, its printings, the deck line and catalog counts unchanged
-- [ ] Test (regression): reimport of the unchanged fixture while a card is held in a deck succeeds and the deck line keeps its `card_id` and quantity (cards are upserted by id, never deleted and reinserted)
-- [ ] Test: reimport pruning a card in nobody's deck or collection still succeeds (F1 behavior kept); the existing `printing_in_collection` cases still pass with no edits to their assertions
-- [ ] Gate check passes (Build N3, last task of Phase 1: `bin/ci`)
+- [x] Tests: import the fixture, put one card in a deck, reimport with that card removed → failure with key `card_in_deck`; card, its printings, the deck line and catalog counts unchanged
+- [x] Test (regression): reimport of the unchanged fixture while a card is held in a deck succeeds and the deck line keeps its `card_id` and quantity (cards are upserted by id, never deleted and reinserted)
+- [x] Test: reimport pruning a card in nobody's deck or collection still succeeds (F1 behavior kept); the existing `printing_in_collection` cases still pass with no edits to their assertions
+- [ ] Gate check passes (Build N3, last task of Phase 1: `bin/ci`) -- PARTIAL: all steps green except `bin/bundler-audit` (Rails 8.1.4 advisories, pre-existing, Gemfile.lock untouched); rubocop, brakeman, importmap audit, 475 tests (0 failures/errors/skips) and seeds pass
 
 **Tests**: integration
 **Gate**: build

@@ -98,6 +98,7 @@ pt-BR:
         unknown_card: "%{file}, linha %{line}: ID %{card_id} não corresponde a uma carta de biblioteca"
         import_in_progress: "importação em andamento; tente novamente mais tarde"
         printing_in_collection: "a importação removeria uma impressão que consta em coleções de usuários"
+        card_in_deck: "a importação removeria uma carta que consta em decks de usuários"
         unmapped_set: "expansão %{value} sem opção canônica de filtro; visível apenas em ANY"
         unlisted_v5_segment: "segmento %{value} do V5 fora da lista; associado a 5TH20"
     expansions:
