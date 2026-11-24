@@ -313,11 +313,11 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests: owner sees crypt lines under "Cripta" and library lines under "Biblioteca" with quantities; another user and a visitor get 404 / sign-in (until T18 opens public read) (DECK-03)
-- [ ] Tests (DECK-10): an empty deck shows the crypt and library violations in pt-BR; a 12-crypt/60-library same-group deck shows "Deck legal"; a G2+G4 crypt shows the group violation
-- [ ] Tests (DECK-11/12): page shows crypt total, min/max/average capacity, clan and group counts, library total, type and discipline counts (values from a known setup)
-- [ ] Query count of `show` bounded (no N+1 over lines)
-- [ ] Gate check passes (Full N2)
+- [x] Tests: owner sees crypt lines under "Cripta" and library lines under "Biblioteca" with quantities; another user and a visitor get 404 / sign-in (until T18 opens public read) (DECK-03)
+- [x] Tests (DECK-10): an empty deck shows the crypt and library violations in pt-BR; a 12-crypt/60-library same-group deck shows "Deck legal"; a G2+G4 crypt shows the group violation
+- [x] Tests (DECK-11/12): page shows crypt total, min/max/average capacity, clan and group counts, library total, type and discipline counts (values from a known setup)
+- [x] Query count of `show` bounded (no N+1 over lines)
+- [x] Gate check passes (Full N2)
 
 **Tests**: integration
 **Gate**: full

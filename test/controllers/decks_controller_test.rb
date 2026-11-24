@@ -119,4 +119,140 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     get cards_path
     assert_select "nav a[href=?]", decks_path, text: "Meus decks"
   end
+
+  def vampire(id:, name:, group:, capacity:, clan:, advanced: false)
+    card = Card.create!(id:, kind: :crypt, name:, card_type: "Vampire", crypt_group: group, capacity:, advanced:)
+    card.card_clans.create!(clan: Clan.find_or_create_by!(name: clan))
+    card
+  end
+
+  def library_card(id:, name:, type:, discipline: nil)
+    card = Card.create!(id:, kind: :library, name:, card_type: type)
+    card.card_card_types.create!(card_type: CardType.find_or_create_by!(name: type))
+    if discipline
+      card.card_discipline_requirements.create!(discipline: Discipline.find_or_create_by!(abbrev: discipline.first, name: discipline.last), group: 0)
+    end
+    card
+  end
+
+  def query_count
+    count = 0
+    counter = ->(*, payload) { count += 1 unless %w[SCHEMA TRANSACTION].include?(payload[:name]) }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { yield }
+    count
+  end
+
+  test "shows the owner's crypt and library lines with quantities (DECK-03)" do
+    deck = Deck.create!(user: @one, name: "My Deck", public: true)
+    deck.deck_cards.create!(card: @vampire, quantity: 2)
+    deck.deck_cards.create!(card: @action, quantity: 4)
+    other = Deck.create!(user: @two, name: "Their Deck")
+    other.deck_cards.create!(card: library_card(id: 100_002, name: "Blood Doll", type: "Master"), quantity: 9)
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_response :success
+    assert_select "h1", "My Deck"
+    assert_select "h2", "Cripta"
+    assert_select "h2", "Biblioteca"
+    assert_select "table:nth-of-type(1) tbody tr", 1
+    assert_select "table:nth-of-type(1) tbody tr td:nth-child(1)", "2"
+    assert_select "table:nth-of-type(1) tbody tr td:nth-child(2) a[href=?]", card_path(@vampire), "Alan Sovereign"
+    assert_select "table:nth-of-type(2) tbody tr", 1
+    assert_select "table:nth-of-type(2) tbody tr td:nth-child(1)", "4"
+    assert_select "table:nth-of-type(2) tbody tr td:nth-child(2) a[href=?]", card_path(@action), "Abactor"
+    assert_no_match "Blood Doll", response.body
+  end
+
+  test "another user and a visitor cannot read the deck page until public read exists (DECK-03)" do
+    deck = Deck.create!(user: @one, name: "My Deck")
+    deck.deck_cards.create!(card: @action, quantity: 4)
+
+    get deck_path(deck)
+    assert_redirected_to new_session_path
+
+    sign_in_as @two
+    get deck_path(deck)
+    assert_response :not_found
+    assert_select "a[href=?]", card_path(@action), 0
+  end
+
+  test "an empty deck lists the crypt and library violations in pt-BR (DECK-10)" do
+    deck = Deck.create!(user: @one, name: "Empty")
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_response :success
+    assert_select "li", "A cripta tem 0 cartas; o mínimo é 12."
+    assert_select "li", "A biblioteca tem 0 cartas; o mínimo é 60."
+    assert_select "p", { text: "Deck legal", count: 0 }
+    assert_select "p", "Nenhuma carta nesta seção.", 2
+  end
+
+  test "a 12-crypt, 60-library deck of one group is legal (DECK-07, DECK-08)" do
+    deck = Deck.create!(user: @one, name: "Legal")
+    deck.deck_cards.create!(card: @vampire, quantity: 12)
+    deck.deck_cards.create!(card: @action, quantity: 60)
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select "p", "Deck legal"
+    assert_select "h2 + ul li", 0
+  end
+
+  test "a G2 and G4 crypt shows the group violation (DECK-09)" do
+    deck = Deck.create!(user: @one, name: "Groups")
+    deck.deck_cards.create!(card: vampire(id: 200_002, name: "Anson", group: "2", capacity: 8, clan: "Ventrue"), quantity: 6)
+    deck.deck_cards.create!(card: vampire(id: 200_003, name: "Brujah Rebel", group: "4", capacity: 5, clan: "Brujah"), quantity: 6)
+    deck.deck_cards.create!(card: @action, quantity: 60)
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select "li", "A cripta mistura os grupos 2, 4; use um único grupo ou dois grupos consecutivos."
+    assert_select "li", { text: /A cripta tem/, count: 0 }
+  end
+
+  test "shows crypt and library statistics from a known setup (DECK-11, DECK-12)" do
+    deck = Deck.create!(user: @one, name: "Stats")
+    deck.deck_cards.create!(card: vampire(id: 200_002, name: "Anson", group: "3", capacity: 4, clan: "Ventrue"), quantity: 2)
+    deck.deck_cards.create!(card: vampire(id: 200_003, name: "Brujah Rebel", group: "3", capacity: 10, clan: "Brujah"), quantity: 1)
+    deck.deck_cards.create!(card: library_card(id: 100_002, name: "Blood Doll", type: "Master"), quantity: 5)
+    deck.deck_cards.create!(card: library_card(id: 100_003, name: "Forced Awakening", type: "Action", discipline: [ "AUS", "Auspex" ]), quantity: 3)
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select "h2", "Estatísticas"
+    assert_select "li", "Total de cartas: 3"
+    assert_select "li", "Capacidade mínima: 4"
+    assert_select "li", "Capacidade máxima: 10"
+    assert_select "li", "Capacidade média: 6.0"
+    assert_select "li", "Ventrue: 2"
+    assert_select "li", "Brujah: 1"
+    assert_select "li", "Grupo 3: 3"
+    assert_select "li", "Total de cartas: 8"
+    assert_select "li", "Master: 5"
+    assert_select "li", "Action: 3"
+    assert_select "li", "Sem disciplina: 5"
+    assert_select "li", "Auspex: 3"
+  end
+
+  test "the deck page query count does not grow with the number of lines" do
+    small = Deck.create!(user: @one, name: "Small")
+    small.deck_cards.create!(card: vampire(id: 200_900, name: "Small Vampire", group: "3", capacity: 5, clan: "Small Clan"), quantity: 1)
+    small.deck_cards.create!(card: library_card(id: 100_900, name: "Small Library", type: "Small Type", discipline: [ "SML", "Small" ]), quantity: 1)
+    large = Deck.create!(user: @one, name: "Large")
+    10.times do |i|
+      large.deck_cards.create!(card: vampire(id: 210_000 + i, name: "Vampire #{i}", group: "3", capacity: 5, clan: "Clan #{i}"), quantity: 1)
+      large.deck_cards.create!(card: library_card(id: 110_000 + i, name: "Library #{i}", type: "Type #{i}", discipline: [ "D#{i}", "Discipline #{i}" ]), quantity: 1)
+    end
+    sign_in_as @one
+    get deck_path(small) # warm up the session and caches
+
+    assert_equal query_count { get deck_path(small) }, query_count { get deck_path(large) }
+  end
 end

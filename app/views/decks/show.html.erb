@@ -1,0 +1,8 @@
+<% content_for :title, @deck.name %>
+<h1><%= @deck.name %></h1>
+<p><%= link_to t(".back"), decks_path %> · <%= @deck.public? ? t(".public") : t(".private") %></p>
+
+<%= render "legality", legality: @legality %>
+<%= render "section", section: :crypt, lines: @crypt_lines %>
+<%= render "section", section: :library, lines: @library_lines %>
+<%= render "statistics", statistics: @statistics %>

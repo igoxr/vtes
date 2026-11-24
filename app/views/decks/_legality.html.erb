@@ -1,0 +1,11 @@
+<%# locals: (legality:) %>
+<h2><%= t(".title") %></h2>
+<% if legality.legal? %>
+  <p><%= t(".legal") %></p>
+<% else %>
+  <ul>
+    <% legality.messages.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ul>
+<% end %>
