@@ -6,6 +6,7 @@ Rails.application.routes.draw do
   resources :passwords, param: :token
   resources :cards, only: %i[ index show ]
   resources :decks, only: %i[ index new create show edit update destroy ]
+  resources :deck_cards, only: :create
   resource :collection, only: :show do
     resources :items, only: %i[create edit update destroy], controller: "collection_items"
     resource :export, only: :show, controller: "collection_exports"

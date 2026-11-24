@@ -370,11 +370,11 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Test (DECK-10): after a successful add the response redirects to the deck page, which shows the legality panel with the rules still violated
-- [ ] Tests: add a crypt card and a library card → lines in the right sections; adding again increments (DECK-02); quantity 0 / 1000 / `"1.5"` → 422 with pt-BR message and no change
-- [ ] Tests: `deck_id` of user two's deck → 404, no line created (DECK-06); without session → sign-in, nothing created (DECK-05)
-- [ ] Tests (view): card page lists only the signed-in user's decks in the select; user without decks sees the create-deck link; visitor sees the sign-in link
-- [ ] Gate check passes (Full N2)
+- [x] Test (DECK-10): after a successful add the response redirects to the deck page, which shows the legality panel with the rules still violated
+- [x] Tests: add a crypt card and a library card → lines in the right sections; adding again increments (DECK-02); quantity 0 / 1000 / `"1.5"` → 422 with pt-BR message and no change
+- [x] Tests: `deck_id` of user two's deck → 404, no line created (DECK-06); without session → sign-in, nothing created (DECK-05)
+- [x] Tests (view): card page lists only the signed-in user's decks in the select; user without decks sees the create-deck link; visitor sees the sign-in link
+- [x] Gate check passes (Full N2)
 
 **Tests**: integration
 **Gate**: full

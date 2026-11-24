@@ -1,0 +1,29 @@
+<%# locals: (card:, deck_card: nil) %>
+<h2><%= t(".title") %></h2>
+
+<% if authenticated? %>
+  <% decks = Current.user.decks.order(:name, :id).to_a %>
+  <% if decks.empty? %>
+    <p><%= t(".no_decks") %> <%= link_to t(".create_deck"), new_deck_path %></p>
+  <% else %>
+    <% failed = deck_card&.errors&.any? %>
+    <% submitted = failed ? params.fetch(:deck_card, {}) : {} %>
+    <% if failed %>
+      <ul style="color:red">
+        <% deck_card.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    <% end %>
+    <%= form_with scope: :deck_card, url: deck_cards_path do |form| %>
+      <%= form.hidden_field :card_id, value: card.id, id: nil %>
+      <%= form.label :deck_id, t(".deck"), for: "deck_card_deck_id" %>
+      <%= form.select :deck_id, decks.map { [ _1.name, _1.id ] }, { selected: submitted[:deck_id].to_s }, id: "deck_card_deck_id" %>
+      <%= form.label :quantity, t(".quantity"), for: "deck_card_quantity" %>
+      <%= form.number_field :quantity, value: submitted[:quantity].presence || 1, min: 1, max: DeckCard::QUANTITY_RANGE.end, id: "deck_card_quantity" %>
+      <%= form.submit t(".add") %>
+    <% end %>
+  <% end %>
+<% else %>
+  <p><%= link_to t(".sign_in"), new_session_path %></p>
+<% end %>

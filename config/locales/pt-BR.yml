@@ -255,6 +255,14 @@ pt-BR:
       conviction_cost: "Custo em convicção"
       requirement: "Requisito"
       library_capacity: "Capacidade (biblioteca)"
+    deck_form:
+      title: "Decks"
+      deck: "Deck"
+      quantity: "Quantidade"
+      add: "Adicionar ao deck"
+      no_decks: "Você ainda não tem decks."
+      create_deck: "Crie um deck"
+      sign_in: "Entre para adicionar a um deck"
     printings:
       title: "Impressões"
       set: "Expansão"
@@ -398,6 +406,9 @@ pt-BR:
       printing_not_found: "impressão não encontrada"
       printing_ambiguous: "impressão ambígua; informe o ID da carta"
       quantity_total_exceeded: "soma das linhas desta impressão passa de 9.999"
+  deck_cards:
+    create:
+      added: "Carta adicionada ao deck."
   decks:
     index:
       title: "Meus decks"
