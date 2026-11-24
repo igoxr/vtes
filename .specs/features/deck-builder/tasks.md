@@ -538,11 +538,11 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests: valid text → 200 preview listing each card with quantity and section; deck lines unchanged after the request (DECK-13)
-- [ ] Tests: ambiguous line → preview shows section, line number, text and one option per candidate; unknown card → error shown (DECK-14)
-- [ ] Tests: blank / oversized / no-section text → 422 with the pt-BR error; deck unchanged (DECK-15)
-- [ ] Tests: user two → 404 on `new` and `create` for user one's deck (private and public); without session → sign-in
-- [ ] Gate check passes (Full N2)
+- [x] Tests: valid text → 200 preview listing each card with quantity and section; deck lines unchanged after the request (DECK-13)
+- [x] Tests: ambiguous line → preview shows section, line number, text and one option per candidate; unknown card → error shown (DECK-14)
+- [x] Tests: blank / oversized / no-section text → 422 with the pt-BR error; deck unchanged (DECK-15)
+- [x] Tests: user two → 404 on `new` and `create` for user one's deck (private and public); without session → sign-in
+- [x] Gate check passes (Full N2) -- 589 runs, 0 failures/errors/skips. The preview form posts back to `create` ("Atualizar prévia") so a chosen candidate can be reviewed; T17 adds the confirm button
 
 **Tests**: integration
 **Gate**: full

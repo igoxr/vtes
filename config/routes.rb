@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   resources :decks, only: %i[ index new create show edit update destroy ] do
     resources :cards, only: %i[ update destroy ], controller: "deck_cards"
     resource :export, only: :show, controller: "deck_exports"
+    resource :import, only: %i[ new create ], controller: "deck_imports"
   end
   resources :deck_cards, only: :create
   resource :collection, only: :show do

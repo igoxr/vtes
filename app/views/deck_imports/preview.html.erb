@@ -1,0 +1,66 @@
+<% content_for :title, t(".title", name: @deck.name) %>
+<h1><%= t(".title", name: @deck.name) %></h1>
+<p><%= link_to t(".back"), deck_path(@deck) %></p>
+<p><strong><%= t(".replace_warning") %></strong></p>
+
+<% if @result.warnings.any? %>
+  <h2><%= t(".warnings") %></h2>
+  <ul>
+    <% @result.warnings.each do |warning| %>
+      <li><%= warning.message %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<%= form_with url: deck_import_path(@deck), data: { turbo: false } do |form| %>
+  <%= form.hidden_field :text, value: @text %>
+
+  <% Deck::TextImport::SECTIONS.each do |section| %>
+    <% lines = @result.lines.select { _1.section == section } %>
+    <h2><%= t("deck_imports.sections.#{section}") %></h2>
+    <% if lines.empty? %>
+      <p><%= t(".empty") %></p>
+    <% else %>
+      <table id="import-<%= section %>">
+        <thead>
+          <tr>
+            <th><%= t(".line") %></th>
+            <th><%= t(".quantity") %></th>
+            <th><%= t(".text") %></th>
+            <th><%= t(".result") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% lines.each do |line| %>
+            <tr id="import-line-<%= line.number %>">
+              <td><%= line.number %></td>
+              <td><%= line.quantity %></td>
+              <td><%= line.text %></td>
+              <td>
+                <% if line.ambiguous? %>
+                  <%= select_tag "resolutions[#{line.number}]",
+                                 options_for_select(line.candidates.map { [ Catalog::CardReference.label(_1), _1.id ] }, line.card&.id),
+                                 include_blank: t(".choose"), id: "resolution_#{line.number}",
+                                 "aria-label": t(".choice", line: line.number) %>
+                <% end %>
+                <% if line.resolved? %>
+                  <span><%= Catalog::CardReference.label(line.card) %></span>
+                <% else %>
+                  <span style="color:red"><%= line.error_messages.join("; ") %></span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  <% end %>
+
+  <p><%= t(".totals", crypt: @legality.crypt_total, library: @legality.library_total) %></p>
+  <%= render "decks/legality", legality: @legality %>
+
+  <% unless @result.applicable? %>
+    <p><strong><%= t(".blocked") %></strong></p>
+  <% end %>
+  <%= form.submit t(".refresh") %>
+<% end %>

@@ -1,0 +1,26 @@
+<% content_for :title, t(".title", name: @deck.name) %>
+<h1><%= t(".title", name: @deck.name) %></h1>
+
+<% if @result&.errors.present? %>
+  <ul style="color:red">
+    <% @result.error_messages.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<p><%= t(".intro") %></p>
+<ul>
+  <li><%= t(".format_sections") %></li>
+  <li><%= t(".format_lines") %></li>
+  <li><%= t(".format_extras") %></li>
+  <li><%= t(".limits", max_kib: Deck::TextImport::MAX_BYTES / 1.kilobyte, max_lines: Deck::TextImport::MAX_LINES) %></li>
+</ul>
+<p><strong><%= t(".replace_warning") %></strong></p>
+
+<%= form_with url: deck_import_path(@deck), data: { turbo: false } do |form| %>
+  <%= form.label :text, t(".text") %>
+  <%= form.text_area :text, value: @text, rows: 20, cols: 80 %>
+  <%= form.submit t(".submit") %>
+  <%= link_to t(".back"), deck_path(@deck) %>
+<% end %>
