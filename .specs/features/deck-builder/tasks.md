@@ -198,11 +198,11 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests (crypt, DECK-07): 11 copies → `crypt_too_small`; 12 → ok; 40 → ok (no maximum); copies of one card count by quantity
-- [ ] Tests (library, DECK-08): 59 → `library_too_small`; 60 and 90 → ok; 91 → `library_too_large`; empty deck → exactly `crypt_too_small` + `library_too_small`
-- [ ] Tests (groups, DECK-09): only G3 → ok; G2+G3 → ok; G2+G4 → `crypt_groups_invalid`; G2+G3+G4 → invalid; G6+G7 → ok; G3+ANY → ok; ANY only → ok; G2+G4+ANY → invalid; `crypt_groups` returns sorted concrete groups
-- [ ] Tests (DECK-10): every violation key has a pt-BR message (no missing translation); a legal deck has no violations
-- [ ] Gate check passes (Quick N2)
+- [x] Tests (crypt, DECK-07): 11 copies → `crypt_too_small`; 12 → ok; 40 → ok (no maximum); copies of one card count by quantity
+- [x] Tests (library, DECK-08): 59 → `library_too_small`; 60 and 90 → ok; 91 → `library_too_large`; empty deck → exactly `crypt_too_small` + `library_too_small`
+- [x] Tests (groups, DECK-09): only G3 → ok; G2+G3 → ok; G2+G4 → `crypt_groups_invalid`; G2+G3+G4 → invalid; G6+G7 → ok; G3+ANY → ok; ANY only → ok; G2+G4+ANY → invalid; `crypt_groups` returns sorted concrete groups
+- [x] Tests (DECK-10): every violation key has a pt-BR message (no missing translation); a legal deck has no violations
+- [x] Gate check passes (Quick N2; executed Full N2 `bin/rails test` because of the locale change: 486 runs, 0 failures/errors/skips)
 
 **Tests**: unit
 **Gate**: quick
@@ -736,10 +736,10 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phase 3 (5), B3 = Phases 4 + 5 (8). Batches
 | DECK-04 | T1, T2, T3, T9 | In progress |
 | DECK-05 | T7, T9, T10, T11 | Planned |
 | DECK-06 | T9, T10, T11 | Planned |
-| DECK-07 | T4, T8 | Planned |
-| DECK-08 | T4, T8 | Planned |
-| DECK-09 | T4, T8 | Planned |
-| DECK-10 | T4, T8, T10, T11 | Planned |
+| DECK-07 | T4, T8 | In progress |
+| DECK-08 | T4, T8 | In progress |
+| DECK-09 | T4, T8 | In progress |
+| DECK-10 | T4, T8, T10, T11 | In progress |
 | DECK-11 | T5, T8 | Planned |
 | DECK-12 | T5, T8 | Planned |
 | DECK-13 | T12, T14, T16 | Planned |
