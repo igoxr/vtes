@@ -512,8 +512,8 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests: owner `GET /decks/:id/export.txt` → 200, `text/plain; charset=utf-8`, attachment filename, body equal to `Deck::TextExport` (DECK-16); user two → 404 for a private deck; without session → sign-in
-- [ ] Gate check passes (Full N2)
+- [x] Tests: owner `GET /decks/:id/export.txt` → 200, `text/plain; charset=utf-8`, attachment filename, body equal to `Deck::TextExport` (DECK-16); user two → 404 for a private deck; without session → sign-in
+- [x] Gate check passes (Full N2) -- 580 runs, 0 failures/errors/skips
 
 **Tests**: integration
 **Gate**: full

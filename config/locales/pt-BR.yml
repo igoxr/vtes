@@ -456,6 +456,7 @@ pt-BR:
       public: "Deck público"
       private: "Deck privado"
       edit: "Editar"
+      export: "Exportar texto"
       delete: "Remover deck"
       confirm_delete: "Remover este deck e todas as suas cartas?"
     edit:

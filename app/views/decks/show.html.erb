@@ -3,6 +3,7 @@
 <p><%= link_to t(".back"), decks_path %> · <%= @deck.public? ? t(".public") : t(".private") %></p>
 <p>
   <%= link_to t(".edit"), edit_deck_path(@deck) %>
+  <%= link_to t(".export"), deck_export_path(@deck, format: :txt), data: { turbo: false } %>
   <%= button_to t(".delete"), deck_path(@deck), method: :delete, form: { data: { turbo_confirm: t(".confirm_delete") } } %>
 </p>
 
