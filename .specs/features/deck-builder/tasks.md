@@ -456,8 +456,8 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests: exact expected string for a deck with 2 crypt and 2 library cards (headers, totals, order, `x` format, trailing newline) (DECK-16); empty deck → both headers with `(0 cards)`; accented names exported as UTF-8 unchanged; advanced and group homonyms use their canonical labels
-- [ ] Gate check passes (Quick N2)
+- [x] Tests: exact expected string for a deck with 2 crypt and 2 library cards (headers, totals, order, `x` format, trailing newline) (DECK-16); empty deck → both headers with `(0 cards)`; accented names exported as UTF-8 unchanged; advanced and group homonyms use their canonical labels
+- [x] Gate check passes (Quick N2) -- 374 runs, 0 failures/errors/skips
 
 **Tests**: unit
 **Gate**: quick
@@ -745,7 +745,7 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phase 3 (5), B3 = Phases 4 + 5 (8). Batches
 | DECK-13 | T12, T14, T16 | In progress |
 | DECK-14 | T12, T14, T16, T17 | In progress |
 | DECK-15 | T14, T16, T17 | Planned |
-| DECK-16 | T13, T15 | Planned |
+| DECK-16 | T13, T15 | In progress |
 | DECK-17 | T12, T13, T14, T17 | In progress |
 | DECK-18 | T1, T9, T18 | In progress |
 | DECK-19 | T9, T18 | Planned |
