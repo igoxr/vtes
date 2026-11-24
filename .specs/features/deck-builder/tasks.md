@@ -595,11 +595,11 @@ T18 → T19
 
 **Done when**:
 
-- [ ] Tests (DECK-18): visitor and user two read a public deck page and its export (200) without edit/delete/import/line controls
-- [ ] Tests (DECK-19): after the owner unpublishes, the visitor's next request → 404; the owner still reads it (signed in, `show` and export of their own private deck → 200)
-- [ ] Tests (DECK-20): visitor on a private deck and on a missing id → 404 with identical body shape (no deck name in the response)
-- [ ] Tests (DECK-23): public page for a visitor contains no collection quantities
-- [ ] Gate check passes (Full N2)
+- [x] Tests (DECK-18): visitor and user two read a public deck page and its export (200) without edit/delete/import/line controls
+- [x] Tests (DECK-19): after the owner unpublishes, the visitor's next request → 404; the owner still reads it (signed in, `show` and export of their own private deck → 200)
+- [x] Tests (DECK-20): visitor on a private deck and on a missing id → 404 with identical body shape (no deck name in the response)
+- [x] Tests (DECK-23): public page for a visitor contains no collection quantities
+- [x] Gate check passes (Full N2) -- 602 runs (test/controllers + test/models), 0 failures/errors/skips; the visitor-redirect expectations for private deck show/export became 404 (DECK-20); the 404 body test uses `ProductionErrorPagesHelper` because the test env debug page echoes the id
 
 **Tests**: integration
 **Gate**: full
@@ -747,11 +747,11 @@ Batches: B1 = Phases 1 + 2 (6), B2 = Phase 3 (5), B3 = Phases 4 + 5 (8). Batches
 | DECK-15 | T14, T16, T17 | Implemented |
 | DECK-16 | T13, T15 | In progress |
 | DECK-17 | T12, T13, T14, T17 | Implemented |
-| DECK-18 | T1, T9, T18 | In progress |
-| DECK-19 | T9, T18 | Planned |
-| DECK-20 | T18 | Planned |
+| DECK-18 | T1, T9, T18 | Implemented |
+| DECK-19 | T9, T18 | Implemented |
+| DECK-20 | T18 | Implemented |
 | DECK-21 | T6, T19 | In progress |
 | DECK-22 | T6, T19 | In progress |
-| DECK-23 | T18, T19 | Planned |
+| DECK-23 | T18, T19 | In progress |
 
 Coverage: 23 of 23 requirements mapped. The spec's own traceability table stays as approved; the executor updates it per task (Execute rule), not this planning step.

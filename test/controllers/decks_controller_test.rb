@@ -1,6 +1,8 @@
 require "test_helper"
 
 class DecksControllerTest < ActionDispatch::IntegrationTest
+  include ProductionErrorPagesHelper
+
   setup do
     @one = users(:one)
     @two = users(:two)
@@ -165,17 +167,106 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Blood Doll", response.body
   end
 
-  test "another user and a visitor cannot read the deck page until public read exists (DECK-03)" do
+  test "another user cannot read a private deck page (DECK-03)" do
     deck = Deck.create!(user: @one, name: "My Deck")
     deck.deck_cards.create!(card: @action, quantity: 4)
-
-    get deck_path(deck)
-    assert_redirected_to new_session_path
 
     sign_in_as @two
     get deck_path(deck)
     assert_response :not_found
     assert_select "a[href=?]", card_path(@action), 0
+  end
+
+  def public_deck
+    deck = Deck.create!(user: @one, name: "Secret Sauce", public: true)
+    deck.deck_cards.create!(card: @vampire, quantity: 2)
+    deck.deck_cards.create!(card: @action, quantity: 4)
+    deck
+  end
+
+  def assert_read_only_page(deck)
+    assert_response :success
+    assert_select "h1", "Secret Sauce"
+    assert_select "table tbody tr", 2
+    assert_select "a[href=?]", deck_export_path(deck, format: :txt)
+    assert_select "a[href=?]", edit_deck_path(deck), 0
+    assert_select "a[href=?]", new_deck_import_path(deck), 0
+    assert_select "a", text: "Voltar aos decks", count: 0
+    assert_select "form[action=?]", deck_path(deck), 0
+    assert_select "form[action*='/cards/']", 0
+    assert_select "input[name='deck_card[quantity]']", 0
+  end
+
+  test "a visitor reads a public deck without any owner control (DECK-18)" do
+    deck = public_deck
+
+    get deck_path(deck)
+
+    assert_read_only_page(deck)
+  end
+
+  test "another signed-in user reads a public deck without any owner control (DECK-18)" do
+    deck = public_deck
+    sign_in_as @two
+
+    get deck_path(deck)
+
+    assert_read_only_page(deck)
+  end
+
+  test "after the owner unpublishes, the visitor gets 404 and the owner still reads it (DECK-19)" do
+    deck = public_deck
+    get deck_path(deck)
+    assert_response :success
+
+    sign_in_as @one
+    patch deck_path(deck), params: { deck: { name: "Secret Sauce", public: "0" } }
+    get deck_path(deck)
+    assert_response :success
+    assert_select "a[href=?]", edit_deck_path(deck), "Editar"
+    delete session_path
+
+    get deck_path(deck)
+    assert_response :not_found
+  end
+
+  test "the owner reads a private deck signed in with every control (DECK-19)" do
+    deck = Deck.create!(user: @one, name: "Private One")
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_response :success
+    assert_select "a[href=?]", edit_deck_path(deck)
+    assert_select "a[href=?]", new_deck_import_path(deck)
+    assert_select "form[action=?]", deck_path(deck)
+  end
+
+  test "a visitor gets the same 404 for a private deck and a missing id (DECK-20)" do
+    private_deck = Deck.create!(user: @one, name: "Hidden Name")
+
+    with_production_error_pages do
+      get deck_path(private_deck)
+      assert_response :not_found
+      private_body = response.body
+
+      get deck_path(0)
+      assert_response :not_found
+      assert_equal private_body, response.body
+      assert_no_match "Hidden Name", private_body
+    end
+  end
+
+  test "the public page for a visitor shows no collection quantities (DECK-23)" do
+    deck = public_deck
+    printing = Printing.create!(card: @action, card_set: CardSet.create!(abbrev: "Jyhad", vekn_id: 1))
+    CollectionItem.create!(user: @one, printing:, quantity: 7)
+
+    get deck_path(deck)
+
+    assert_response :success
+    assert_no_match(/Jyhad|Tenho|Faltam/, response.body)
+    assert_select "a[href*='comparison']", 0
   end
 
   test "an empty deck lists the crypt and library violations in pt-BR (DECK-10)" do

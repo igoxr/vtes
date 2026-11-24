@@ -1,6 +1,8 @@
 require "test_helper"
 
 class DeckExportsControllerTest < ActionDispatch::IntegrationTest
+  include ProductionErrorPagesHelper
+
   setup do
     @one = users(:one)
     @two = users(:two)
@@ -43,9 +45,52 @@ class DeckExportsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "without a session it redirects to sign-in (DECK-05)" do
-    get deck_export_path(@deck, format: :txt)
+  test "a visitor and another user download a public deck (DECK-18)" do
+    @deck.update!(public: true)
 
-    assert_redirected_to new_session_path
+    get deck_export_path(@deck, format: :txt)
+    assert_response :success
+    assert_equal Deck::TextExport.new(@deck).to_s, response.body.force_encoding(Encoding::UTF_8)
+
+    sign_in_as @two
+    get deck_export_path(@deck, format: :txt)
+    assert_response :success
+    assert_includes response.body, "4x Blood Doll\n"
+  end
+
+  test "the public deck page shows the export link and no owner controls (DECK-18)" do
+    @deck.update!(public: true)
+
+    get deck_path(@deck)
+
+    assert_select "a[href=?]", deck_export_path(@deck, format: :txt), "Exportar texto"
+    assert_select "a[href=?]", new_deck_import_path(@deck), 0
+  end
+
+  test "once unpublished the visitor gets 404 and the owner still downloads (DECK-19)" do
+    @deck.update!(public: true)
+    get deck_export_path(@deck, format: :txt)
+    assert_response :success
+
+    @deck.update!(public: false)
+    get deck_export_path(@deck, format: :txt)
+    assert_response :not_found
+
+    sign_in_as @one
+    get deck_export_path(@deck, format: :txt)
+    assert_response :success
+  end
+
+  test "a visitor gets the same 404 for a private and a missing deck (DECK-20)" do
+    with_production_error_pages do
+      get deck_export_path(@deck, format: :txt)
+      assert_response :not_found
+      private_body = response.body
+
+      get deck_export_path(0, format: :txt)
+      assert_response :not_found
+      assert_equal private_body, response.body
+      assert_no_match "Nosferatu Bleed", private_body
+    end
   end
 end

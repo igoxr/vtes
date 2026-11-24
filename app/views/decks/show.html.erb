@@ -1,11 +1,18 @@
 <% content_for :title, @deck.name %>
 <h1><%= @deck.name %></h1>
-<p><%= link_to t(".back"), decks_path %> · <%= @deck.public? ? t(".public") : t(".private") %></p>
 <p>
-  <%= link_to t(".edit"), edit_deck_path(@deck) %>
+  <% if @owner %>
+    <%= link_to t(".back"), decks_path %> ·
+  <% end %>
+  <%= @deck.public? ? t(".public") : t(".private") %>
+</p>
+<p>
   <%= link_to t(".export"), deck_export_path(@deck, format: :txt), data: { turbo: false } %>
-  <%= link_to t(".import"), new_deck_import_path(@deck) %>
-  <%= button_to t(".delete"), deck_path(@deck), method: :delete, form: { data: { turbo_confirm: t(".confirm_delete") } } %>
+  <% if @owner %>
+    <%= link_to t(".edit"), edit_deck_path(@deck) %>
+    <%= link_to t(".import"), new_deck_import_path(@deck) %>
+    <%= button_to t(".delete"), deck_path(@deck), method: :delete, form: { data: { turbo_confirm: t(".confirm_delete") } } %>
+  <% end %>
 </p>
 
 <% if @line_errors.present? %>
@@ -17,6 +24,6 @@
 <% end %>
 
 <%= render "decks/legality", legality: @legality %>
-<%= render "decks/section", section: :crypt, lines: @crypt_lines, deck: @deck, editable: true %>
-<%= render "decks/section", section: :library, lines: @library_lines, deck: @deck, editable: true %>
+<%= render "decks/section", section: :crypt, lines: @crypt_lines, deck: @deck, editable: @owner %>
+<%= render "decks/section", section: :library, lines: @library_lines, deck: @deck, editable: @owner %>
 <%= render "decks/statistics", statistics: @statistics %>
