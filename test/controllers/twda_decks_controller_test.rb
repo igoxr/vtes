@@ -202,4 +202,113 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal few, many
   end
+
+  # --- show (T13) --------------------------------------------------------------
+
+  def add_line(deck, position, external_card_id, card: nil, count: 1, kind: "library", **attrs)
+    deck.deck_cards.create!({ card:, external_card_id:, kind:, count:, position:, printed_name: "Printed #{external_card_id}" }.merge(attrs))
+  end
+
+  def full_deck
+    country = Twda::Country.create!(code: "PT", name: "Portugal", flag: "🇵🇹")
+    event = Twda::Event.create!(identity_key: "full", name: "Torneio Completo", date: "2022-05-01", end_date: "2022-05-02", place: "Lisboa",
+                                format: "Standard", url: "https://example.test/evento", online: false, finals: true, players_count: 20,
+                                rounds: 3, country:)
+    make_deck("full", name: "Deck Completo", player: "Ana", event:, author: "Autor X", comment: "linha um\nlinha dois",
+              clan: "Ventrue", label: "Ventrue (dom for)", tags: %w[for dom], score_round_gw: 2, score_round_vp: 7.5,
+              score_finals_vp: 3.0, score_win: true)
+  end
+
+  test "the page shows each line with quantity, source label, comment and status (TWDA-16, 18)" do
+    resolved = Card.create!(id: 100_001, kind: :library, name: "Abactor", card_type: "Action")
+    deck = make_deck("l1")
+    add_line(deck, 0, 100_001, card: resolved, count: 2, printed_name: "Abactor", suffix: "(Adv)", card_types: "Action/Reaction", comment: "boa")
+    add_line(deck, 1, 999_999, count: 1, printed_name: "Ghost Card")
+    add_line(deck, 2, 200_001, kind: "crypt", count: 3, printed_name: "Alan Sovereign")
+
+    get twda_deck_path("l1")
+
+    assert_response :success
+    assert_equal [ "Cripta (3 cartas)", "Biblioteca (3 cartas)" ], cells("h2")
+    items = cells("li")
+    assert_includes items, "2x Abactor (Adv) (Action/Reaction) — boa"
+    assert_includes items, "1x Ghost Card não resolvida"
+    assert_includes items, "3x Alan Sovereign não resolvida"
+    assert_equal [ card_path(resolved) ], hrefs("li a")
+    assert_equal 2, items.count { _1.include?("não resolvida") }
+  end
+
+  test "a full deck shows every metadata label and the comment as escaped text with line breaks (TWDA-05)" do
+    full_deck.update!(comment: "<script>alert(1)</script>\nsegunda")
+
+    get twda_deck_path("full")
+
+    assert_response :success
+    labels = cells("dt")
+    %w[Evento Data Local País Formato Online Jogadores Rodadas Jogador Autor Arquétipo].each { assert_includes labels, _1 }
+    assert_includes labels, "Vitórias de jogo nas rodadas"
+    assert_includes labels, "Vencedor do torneio"
+    assert_equal "01/05/2022 – 02/05/2022", css_select("dd")[labels.index("Data")].text.squish
+    assert_equal "🇵🇹 Portugal", css_select("dd")[labels.index("País")].text.squish
+    assert_equal "7.5", css_select("dd")[labels.index("Pontos de vitória nas rodadas")].text.squish
+    assert_select "dd a[href='https://example.test/evento']"
+    assert_includes response.body, "&lt;script&gt;alert(1)&lt;/script&gt;<br>segunda"
+    assert_not_includes response.body, "<script>alert(1)"
+  end
+
+  test "a deck with null country, score, end date, url, author and comment renders without those labels (TWDA-05)" do
+    make_deck("min", author: "", comment: "")
+    add_line(Twda::Deck.find_by!(external_id: "min"), 0, 1)
+
+    get twda_deck_path("min")
+
+    assert_response :success
+    labels = cells("dt")
+    %w[País Autor Endereço\ do\ evento Local Formato Online].each { assert_not_includes labels, _1 }
+    assert_not_includes labels, "Pontos de vitória na final"
+    assert_not_includes labels, "Vencedor do torneio"
+    assert_no_match(/Data final|Comentário do deck/, response.body)
+    assert_equal 1, cells("dt").count("Data")
+  end
+
+  test "a null archetype shows Sem clã linking to the filter; an archetype shows filter links (TWDA-20)" do
+    make_deck("none1")
+    get twda_deck_path("none1")
+    assert_select "dd a[href='#{twda_decks_path(clan: "none")}']", text: "Sem clã"
+
+    full_deck
+    get twda_deck_path("full")
+    assert_select "dd a[href='#{twda_decks_path(archetype: "Ventrue (dom for)")}']", text: "Ventrue (dom for)"
+    assert_select "dd a[href='#{twda_decks_path(clan: "Ventrue")}']"
+    assert_select "dd a[href='#{twda_decks_path(discipline: "dom")}']"
+    assert_select "dd a[href='#{twda_decks_path(discipline: "for")}']"
+  end
+
+  test "an unknown external id is a pt-BR 404" do
+    get twda_deck_path("nope")
+
+    assert_response :not_found
+    assert_select "h1", text: "Deck não encontrado"
+  end
+
+  test "an empty name shows the fallback title" do
+    make_deck("blank", name: "", player: "Dante")
+
+    get twda_deck_path("blank")
+
+    assert_select "h1", text: "Deck sem nome de Dante"
+  end
+
+  test "show does not issue a query per line" do
+    deck = make_deck("many")
+    cards = (1..3).map { |i| Card.create!(id: 100_000 + i, kind: :library, name: "C#{i}", card_type: "Action") }
+    cards.each_with_index { |card, i| add_line(deck, i, card.id, card:) }
+    get twda_deck_path("many")
+    few = query_count { get twda_deck_path("many") }
+
+    (4..30).each { |i| add_line(deck, i, 100_000 + i, card: Card.create!(id: 100_000 + i, kind: :library, name: "C#{i}", card_type: "Action")) }
+    many = query_count { get twda_deck_path("many") }
+
+    assert_equal few, many
+  end
 end

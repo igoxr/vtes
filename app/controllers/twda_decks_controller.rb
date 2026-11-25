@@ -13,6 +13,11 @@ class TwdaDecksController < ApplicationController
     @options = @search.options
   end
 
+  def show
+    @deck = Twda::Deck.includes(:archetype_disciplines, event: :country, deck_cards: :card).find_by!(external_id: params[:id])
+    @sections = @deck.deck_cards.group_by(&:kind)
+  end
+
   private
     def deck_not_found
       render :not_found, status: :not_found

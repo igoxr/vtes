@@ -197,6 +197,32 @@ pt-BR:
     archetype:
       none: "Sem clã"
   twda_decks:
+    show:
+      back: "Voltar aos decks vencedores"
+      "yes": "Sim"
+      "no": "Não"
+      event: "Evento"
+      date: "Data"
+      place: "Local"
+      country: "País"
+      format: "Formato"
+      online: "Online"
+      finals: "Com final"
+      players_count: "Jogadores"
+      rounds: "Rodadas"
+      url: "Endereço do evento"
+      player: "Jogador"
+      author: "Autor"
+      score_round_gw: "Vitórias de jogo nas rodadas"
+      score_round_vp: "Pontos de vitória nas rodadas"
+      score_finals_vp: "Pontos de vitória na final"
+      score_win: "Vencedor do torneio"
+      archetype: "Arquétipo"
+      comment: "Comentário do deck"
+      unresolved: "não resolvida"
+      sections:
+        crypt: "Cripta (%{count} cartas)"
+        library: "Biblioteca (%{count} cartas)"
     not_found:
       title: "Deck não encontrado"
       message: "Não existe um deck vencedor com esse identificador."

@@ -1,0 +1,68 @@
+<% content_for :title, @deck.display_name %>
+<% event = @deck.event %>
+<h1><%= @deck.display_name %></h1>
+<p><%= link_to t(".back"), twda_decks_path %></p>
+
+<%# Only what the source informed: nil and empty values leave no label and no placeholder. %>
+<% yes_no = ->(value) { t(value ? ".yes" : ".no") } %>
+<% safe_url = event.url.to_s.match?(%r{\Ahttps?://}i) %>
+<% rows = [
+  [ :event, event.name ],
+  [ :date, [ l(event.date), (l(event.end_date) if event.end_date) ].compact.join(" – ") ],
+  [ :place, event.place ],
+  [ :country, [ event.country&.flag, event.country&.name ].compact_blank.join(" ").presence ],
+  [ :format, event.format ],
+  [ :online, (yes_no.(event.online) unless event.online.nil?) ],
+  [ :finals, (yes_no.(event.finals) unless event.finals.nil?) ],
+  [ :players_count, event.players_count ],
+  [ :rounds, event.rounds ],
+  [ :url, (link_to(event.url, event.url, rel: "noopener noreferrer") if safe_url && event.url.present?) || event.url.presence ],
+  [ :player, @deck.player ],
+  [ :author, @deck.author ],
+  [ :score_round_gw, @deck.score? ? @deck.score_round_gw : nil ],
+  [ :score_round_vp, @deck.score? ? @deck.score_round_vp.to_s("F") : nil ],
+  [ :score_finals_vp, @deck.score? ? @deck.score_finals_vp.to_s("F") : nil ],
+  [ :score_win, (yes_no.(@deck.score_win) if @deck.score?) ]
+].select { _2.present? || _2 == false } %>
+<dl>
+  <% rows.each do |key, value| %>
+    <dt><%= t(".#{key}") %></dt>
+    <dd><%= value %></dd>
+  <% end %>
+  <dt><%= t(".archetype") %></dt>
+  <dd>
+    <% if @deck.archetype_label %>
+      <%= link_to @deck.archetype_label, twda_decks_path(archetype: @deck.archetype_label) %>
+      | <%= link_to @deck.archetype_clan, twda_decks_path(clan: @deck.archetype_clan) %>
+      <%= safe_join(@deck.archetype_disciplines.map(&:discipline_abbrev).sort_by(&:downcase).map { link_to(_1, twda_decks_path(discipline: _1)) }, " ") %>
+    <% else %>
+      <%= link_to t("twda.archetype.none"), twda_decks_path(clan: Twda::DeckSearch::NO_CLAN) %>
+    <% end %>
+  </dd>
+</dl>
+
+<% if @deck.comment.present? %>
+  <h2><%= t(".comment") %></h2>
+  <p><%= multiline(@deck.comment) %></p>
+<% end %>
+
+<% %w[crypt library].each do |kind| %>
+  <% lines = @sections.fetch(kind, []) %>
+  <% next if lines.empty? %>
+  <h2><%= t(".sections.#{kind}", count: lines.sum(&:count)) %></h2>
+  <ul>
+    <% lines.each do |line| %>
+      <li>
+        <%= line.count %>x
+        <% label = [ line.printed_name, line.suffix.presence, line.unicity_suffix.presence ].compact.join(" ") %>
+        <% if line.resolved? %>
+          <%= link_to label, card_path(line.card) %>
+        <% else %>
+          <%= label %> <em><%= t(".unresolved") %></em>
+        <% end %>
+        <%= tag.span("(#{line.card_types})") if line.card_types.present? %>
+        <%= tag.span("— #{line.comment}") if line.comment.present? %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
