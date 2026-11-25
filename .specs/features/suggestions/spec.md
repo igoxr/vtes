@@ -1,6 +1,6 @@
 # Suggestions Specification
 
-**Status:** Specify; opções recomendadas assumidas conforme `context.md`.
+**Status:** Execute concluído (T1–T8); aguarda a validação independente. Opções D1–D6 = A conforme `context.md`.
 
 ## Problem Statement
 
@@ -107,24 +107,24 @@ O editor da F3 permite montar e validar decks, mas ainda não ajuda a descobrir 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| SUG-01 | P1: Descobrir cartas por coocorrência | Specify | Pending |
-| SUG-02 | P1: Descobrir cartas por coocorrência | Specify | Pending |
-| SUG-03 | P1: Descobrir cartas por coocorrência | Specify | Pending |
-| SUG-04 | P1: Descobrir cartas por coocorrência | Specify | Pending |
-| SUG-05 | P1: Descobrir cartas por coocorrência | Specify | Pending |
-| SUG-06 | P1: Descobrir cartas por coocorrência | Specify | Pending |
-| SUG-07 | P1: Descobrir cartas por coocorrência | Specify | Pending |
-| SUG-08 | P1: Descobrir cartas por coocorrência | Specify | Pending |
-| SUG-09 | P1: Descobrir cartas por coocorrência | Specify | Pending |
-| SUG-10 | P1: Descobrir cartas por coocorrência | Specify | Pending |
-| SUG-11 | P1: Restringir sugestões ao proprietário e consultar sem explosão de consultas | Specify | Pending |
-| SUG-12 | P1: Restringir sugestões ao proprietário e consultar sem explosão de consultas | Specify | Pending |
-| SUG-13 | P1: Restringir sugestões ao proprietário e consultar sem explosão de consultas | Specify | Pending |
-| SUG-14 | P1: Restringir sugestões ao proprietário e consultar sem explosão de consultas | Specify | Pending |
-| SUG-15 | P1: Restringir sugestões ao proprietário e consultar sem explosão de consultas | Specify | Pending |
-| SUG-16 | P1: Restringir sugestões ao proprietário e consultar sem explosão de consultas | Specify | Pending |
+| SUG-01 | P1: Descobrir cartas por coocorrência | Execute | Implemented (T2) |
+| SUG-02 | P1: Descobrir cartas por coocorrência | Execute | Implemented (T2) |
+| SUG-03 | P1: Descobrir cartas por coocorrência | Execute | Implemented (T2, T6) |
+| SUG-04 | P1: Descobrir cartas por coocorrência | Execute | Implemented (T3, T6) |
+| SUG-05 | P1: Descobrir cartas por coocorrência | Execute | Implemented (T2, T6) |
+| SUG-06 | P1: Descobrir cartas por coocorrência | Execute | Implemented (T2, T6) |
+| SUG-07 | P1: Descobrir cartas por coocorrência | Execute | Implemented (T1, T4, T6) |
+| SUG-08 | P1: Descobrir cartas por coocorrência | Execute | Implemented (T5, T6) |
+| SUG-09 | P1: Descobrir cartas por coocorrência | Execute | Implemented (T2, T6) |
+| SUG-10 | P1: Descobrir cartas por coocorrência | Execute | Implemented (T6, T7) |
+| SUG-11 | P1: Restringir sugestões ao proprietário e consultar sem explosão de consultas | Execute | Implemented (T6, T7) |
+| SUG-12 | P1: Restringir sugestões ao proprietário e consultar sem explosão de consultas | Execute | Implemented (T2, T3, T5, T8) |
+| SUG-13 | P1: Restringir sugestões ao proprietário e consultar sem explosão de consultas | Execute | Implemented (T2) |
+| SUG-14 | P1: Restringir sugestões ao proprietário e consultar sem explosão de consultas | Execute | Implemented (T2, T3) |
+| SUG-15 | P1: Restringir sugestões ao proprietário e consultar sem explosão de consultas | Execute | Implemented (T2) |
+| SUG-16 | P1: Restringir sugestões ao proprietário e consultar sem explosão de consultas | Execute | Implemented (T2, T8) |
 
-**ID format:** `SUG-NN`. **Coverage:** 16 requisitos especificados; design, tarefas e validação pendentes.
+**ID format:** `SUG-NN`. **Coverage:** 16 total, 16 mapeados a tarefas e testes (`tasks.md`), 0 sem mapeamento; validação independente pendente.
 
 ## Success Criteria
 

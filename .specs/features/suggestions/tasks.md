@@ -11,7 +11,7 @@ Implemente estas tarefas com a skill `tlc-spec-driven`: **ative-a pelo nome e si
 **Spec**: `.specs/features/suggestions/spec.md`
 **Context**: `.specs/features/suggestions/context.md`
 **Design**: `.specs/features/suggestions/design.md`
-**Status**: Draft. D1–D6 = A (modo autônomo, 2026-11-25). Nenhuma AD nova; padrões de filtro e ponto de entrada em "Tech Decisions" do design.
+**Status**: Implementada (T1–T8); aguarda o Verifier. D1–D6 = A (modo autônomo, 2026-11-25). Nenhuma AD nova; padrões de filtro e ponto de entrada em "Tech Decisions" do design.
 
 Convenções (AD-007): código, rotas, tabelas, colunas e chaves I18n em inglês; todo texto exibido vem de `config/locales/pt-BR.yml` (`raise_on_missing_translations` ativo em teste). Nenhuma migração nesta feature (SUG-16).
 
@@ -318,15 +318,25 @@ T8
 
 **Done when**:
 
-- [ ] Tempos de `EXPLAIN ANALYZE` das três consultas registrados com o tamanho do corpus e do deck; decisão "sem índice novo" ou pendência needs_input justificada pelo número (D6-A)
-- [ ] Handoff cita branch, commits T1–T7, resultado do último `bin/ci`, medição e riscos residuais
-- [ ] Tabela de rastreabilidade da spec com 16/16 requisitos e suas tarefas
-- [ ] `validate_spec.py .specs/features/suggestions/spec.md --strict` sem erros (`validate_state.py` fica para depois do `validation.md` do Verifier)
+- [x] Tempos de `EXPLAIN ANALYZE` das três consultas registrados com o tamanho do corpus e do deck; decisão "sem índice novo" ou pendência needs_input justificada pelo número (D6-A)
+- [x] Handoff cita branch, commits T1–T7, resultado do último `bin/ci`, medição e riscos residuais
+- [x] Tabela de rastreabilidade da spec com 16/16 requisitos e suas tarefas
+- [x] `validate_spec.py .specs/features/suggestions/spec.md --strict` sem erros (`validate_state.py` fica para depois do `validation.md` do Verifier)
 
 **Tests**: doc-checks (validate_spec.py --strict)
 **Gate**: docs
 
 **Commit**: `docs(suggestions): registrar medição, handoff e rastreabilidade da F5`
+
+**Evidence**: medição num banco descartável (`vtes_suggestions_bench`, clonado de `vtes_development` e removido depois; nada gravado no desenvolvimento nem no teste) com a TWDA real (4.709 decks, 174.112 linhas, 0 não resolvidas). Deck do proprietário copiado do deck TWDA `2k6munduko`, o 12 + 60..90 de cartas mais comuns: 12 cripta + 89 biblioteca, 78 sementes, `base_total` 4.660. Tempos em `EXPLAIN ANALYZE`:
+
+| Cenário | Candidatas | Wall `results` | `base_total` | Contagem | Página | Par | Consultas |
+| ------- | ---------- | -------------- | ------------ | -------- | ------ | --- | --------- |
+| Padrão | 3.660 | 480 ms | 18,7 ms | 56,1 ms | 99,8 ms | 367,7 ms | 7 |
+| `exclude_present=0` | 3.738 | 544 ms | 26,9 ms | 54,6 ms | 100,3 ms | 427,6 ms | 7 |
+| cripta + `legal_groups` + `owned` | 494 | 390 ms | 17,8 ms | 57,0 ms | 94,0 ms | 251,4 ms | 11 |
+
+Todas abaixo de 1 s, então fica sem índice novo e sem tabela derivada (D6-A). Handoff da F5 em `.specs/STATE.md` (seção `## Handoff`). Rastreabilidade da spec: 16/16 `Implemented`, com as tarefas, em `.specs/features/suggestions/spec.md:110-125`. Gate N3 `bin/ci` (HEAD de código `09b7f27`): rubocop 205 arquivos sem ofensas, 823 runs, 4803 assertions, 0 falhas, 0 erros, 0 skips, EXIT=0. `validate_spec.py --strict` e `validate_tasks.py --strict`: 0 erros, 0 avisos.
 
 ---
 
@@ -387,21 +397,21 @@ Lotes: B1 = Phase 1 (5, Arquiteto), B2 = Phase 2 (2, Desenvolvedor), B3 = Phase 
 
 | Requirement | Tasks | Tests | Status |
 | ----------- | ----- | ----- | ------ |
-| SUG-01 | T2 | `test/models/deck/suggestions_test.rb` | Pending |
-| SUG-02 | T2 | `test/models/deck/suggestions_test.rb` | Pending |
-| SUG-03 | T2, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Pending |
-| SUG-04 | T3, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Pending |
-| SUG-05 | T2, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Pending |
-| SUG-06 | T2, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Pending |
-| SUG-07 | T1, T4, T6 | `test/models/deck/legality_test.rb`, `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Pending |
-| SUG-08 | T5, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Pending |
-| SUG-09 | T2, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Pending |
-| SUG-10 | T6, T7 | `test/controllers/deck_suggestions_controller_test.rb`, `test/controllers/decks_controller_test.rb` | Pending |
-| SUG-11 | T6, T7 | `test/controllers/deck_suggestions_controller_test.rb`, `test/controllers/decks_controller_test.rb` | Pending |
-| SUG-12 | T2, T3, T5, T8 | `test/models/deck/suggestions_test.rb` (`assert_queries_count`); medição na T8 | Pending |
-| SUG-13 | T2 | `test/models/deck/suggestions_test.rb` | Pending |
-| SUG-14 | T2, T3 | `test/models/deck/suggestions_test.rb` | Pending |
-| SUG-15 | T2 | `test/models/deck/suggestions_test.rb` | Pending |
-| SUG-16 | T2, T8 | `test/models/deck/suggestions_test.rb`; diff de `db/` vazio; medição na T8 | Pending |
+| SUG-01 | T2 | `test/models/deck/suggestions_test.rb` | Implemented |
+| SUG-02 | T2 | `test/models/deck/suggestions_test.rb` | Implemented |
+| SUG-03 | T2, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Implemented |
+| SUG-04 | T3, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Implemented |
+| SUG-05 | T2, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Implemented |
+| SUG-06 | T2, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Implemented |
+| SUG-07 | T1, T4, T6 | `test/models/deck/legality_test.rb`, `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Implemented |
+| SUG-08 | T5, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Implemented |
+| SUG-09 | T2, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Implemented |
+| SUG-10 | T6, T7 | `test/controllers/deck_suggestions_controller_test.rb`, `test/controllers/decks_controller_test.rb` | Implemented |
+| SUG-11 | T6, T7 | `test/controllers/deck_suggestions_controller_test.rb`, `test/controllers/decks_controller_test.rb` | Implemented |
+| SUG-12 | T2, T3, T5, T8 | `test/models/deck/suggestions_test.rb` (`assert_queries_count`); medição na T8 | Implemented |
+| SUG-13 | T2 | `test/models/deck/suggestions_test.rb` | Implemented |
+| SUG-14 | T2, T3 | `test/models/deck/suggestions_test.rb` | Implemented |
+| SUG-15 | T2 | `test/models/deck/suggestions_test.rb` | Implemented |
+| SUG-16 | T2, T8 | `test/models/deck/suggestions_test.rb`; diff de `db/` vazio; medição na T8 | Implemented |
 
-Coverage: 16 de 16 requisitos mapeados a tarefa e teste. A tabela da spec é atualizada na T8.
+Coverage: 16 de 16 requisitos mapeados a tarefa e teste. A tabela da spec foi consolidada na T8 (16 de 16 `Implemented`, com as tarefas).
