@@ -193,6 +193,8 @@ pt-BR:
     decks:
       untitled: "Deck sem nome de %{player}"
       untitled_anonymous: "Deck sem nome"
+    archetype:
+      none: "Sem clã"
   cards:
     index:
       title: "Catálogo de cartas"

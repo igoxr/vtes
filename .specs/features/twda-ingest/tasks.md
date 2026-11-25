@@ -287,11 +287,11 @@ T16
 
 **Done when**:
 
-- [ ] Tests (TWDA-19): clã dominante por cópias (não por cartas distintas); empate 6×6 resolvido pelo nome normalizado (ex.: `Ventrue` × `Tremere`, e nome acentuado/caixa diferente); carta multiclã soma nos dois
-- [ ] Tests (TWDA-19, limite): disciplina em exatamente metade das cópias vira tag; abaixo de metade não; total ímpar (7 cópias: 3 não, 4 sim); disciplina superior e inferior contam igual; cartas de outro clã não contam no numerador nem no total
-- [ ] Tests (TWDA-20): cripta sem clã resolvido, cripta vazia e só linhas não resolvidas → `clan: nil, tags: [], label: nil`
-- [ ] Tests: entrada embaralhada produz o mesmo resultado (determinismo)
-- [ ] Gate check passes (Quick N2 + `test/models`)
+- [x] Tests (TWDA-19): clã dominante por cópias (não por cartas distintas); empate 6×6 resolvido pelo nome normalizado (ex.: `Ventrue` × `Tremere`, e nome acentuado/caixa diferente); carta multiclã soma nos dois
+- [x] Tests (TWDA-19, limite): disciplina em exatamente metade das cópias vira tag; abaixo de metade não; total ímpar (7 cópias: 3 não, 4 sim); disciplina superior e inferior contam igual; cartas de outro clã não contam no numerador nem no total
+- [x] Tests (TWDA-20): cripta sem clã resolvido, cripta vazia e só linhas não resolvidas → `clan: nil, tags: [], label: nil`
+- [x] Tests: entrada embaralhada produz o mesmo resultado (determinismo)
+- [x] Gate check passes (Quick N2 + `test/models`) -- base 95c8429, test/models: 482 runs, 0 failures/errors/skips, EXIT=0
 
 **Tests**: unit
 **Gate**: quick
