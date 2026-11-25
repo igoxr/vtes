@@ -136,6 +136,14 @@ class Twda::DeckSearchTest < ActiveSupport::TestCase
 
   # --- TWDA-14 ---------------------------------------------------------------
 
+  test "sorting by event breaks a tie on name and date by external ID (TWDA-14)" do
+    event = make_event("Same Event", "2022-01-01")
+    %w[9 1 5].each { make_deck(_1, event:) }
+
+    assert_equal %w[1 5 9], ids(sort: "event")
+    assert_equal %w[1 5 9], ids(sort: "date")
+  end
+
   test "each supported sort orders with a stable external ID tie-break (TWDA-14)" do
     make_deck("3", name: "beta", player: "Zé", event_name: "Ánfora", date: "2020-01-01")
     make_deck("1", name: "Alpha", player: "ana", event_name: "Copa", date: "2021-01-01")
