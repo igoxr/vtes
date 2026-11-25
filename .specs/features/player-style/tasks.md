@@ -13,7 +13,7 @@ Implemente estas tarefas com a skill `tlc-spec-driven`: **ative-a pelo nome e si
 **Design**: `.specs/features/player-style/design.md`
 **Status**: Implementada (T1–T5), aguardando validação independente.
 
-- [ ] Validação independente da F6 (Verifier ≠ autor; `validation.md` com veredito e N3 `bin/ci` na HEAD) antes do merge local ff-only em `main` Q1–Q4 = A (adotadas). Nenhuma AD nova: fórmula, ponto de cálculo e ponto de entrada estão em "Tech Decisions" do design.
+- [x] Validação independente da F6 (Verifier ≠ autor; `validation.md` com veredito e N3 `bin/ci` na HEAD) antes do merge local ff-only em `main` Q1–Q4 = A (adotadas). Nenhuma AD nova: fórmula, ponto de cálculo e ponto de entrada estão em "Tech Decisions" do design.
 
 Convenções (AD-007): código, rotas, tabelas, colunas e chaves I18n em inglês; todo texto exibido vem de `config/locales/pt-BR.yml` (`raise_on_missing_translations` ativo em teste). Nenhuma migração nesta feature (STY-05). Gaps G-01..G-07 da F5 estão fora de escopo.
 
