@@ -60,6 +60,15 @@ class Deck::LegalityTest < ActiveSupport::TestCase
     end
   end
 
+  test "groups_legal? applies the crypt group rule to any list of concrete groups (SUG-07, DECK-09)" do
+    [ [], [ 3 ], [ 3, 3 ], [ 3, 4 ], [ 4, 3 ] ].each do |groups|
+      assert Deck::Legality.groups_legal?(groups), groups.inspect
+    end
+    [ [ 1, 3 ], [ 1, 2, 3 ], [ 1, 10 ] ].each do |groups|
+      assert_not Deck::Legality.groups_legal?(groups), groups.inspect
+    end
+  end
+
   test "ANY is neutral among crypt groups (DECK-09, DKB-05)" do
     assert_empty with_library(crypt(6, group: "3"), crypt(6, group: "ANY")).violations
     assert_empty with_library(crypt(12, group: "ANY")).violations

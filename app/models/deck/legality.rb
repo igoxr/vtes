@@ -8,6 +8,13 @@ class Deck
     LIBRARY_RANGE = 60..90
     ANY_GROUP = "ANY"
 
+    # The crypt group rule (DECK-09) over concrete integer groups, in any order
+    # and with repeats: one group, or two consecutive ones. No group is legal.
+    def self.groups_legal?(groups)
+      distinct = groups.uniq.sort
+      distinct.size <= 1 || (distinct.size == 2 && distinct.last - distinct.first == 1)
+    end
+
     def initialize(lines)
       @lines = lines.to_a
     end
@@ -60,9 +67,8 @@ class Deck
       end
     end
 
-    # One group, or two consecutive ones.
     def groups_legal?
-      crypt_groups.size <= 1 || (crypt_groups.size == 2 && crypt_groups.last - crypt_groups.first == 1)
+      self.class.groups_legal?(crypt_groups)
     end
   end
 end

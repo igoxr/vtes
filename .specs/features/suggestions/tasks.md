@@ -97,14 +97,16 @@ T8
 
 **Done when**:
 
-- [ ] Tests (predicado): `[]`, `[3]`, `[3, 3]`, `[3, 4]`, `[4, 3]` legais; `[1, 3]`, `[1, 2, 3]`, `[1, 10]` ilegais (SUG-07, regra DECK-09)
-- [ ] Testes existentes de `test/models/deck/legality_test.rb` verdes sem alteração
-- [ ] Gate check passes (Quick N2 `test/models`)
+- [x] Tests (predicado): `[]`, `[3]`, `[3, 3]`, `[3, 4]`, `[4, 3]` legais; `[1, 3]`, `[1, 2, 3]`, `[1, 10]` ilegais (SUG-07, regra DECK-09)
+- [x] Testes existentes de `test/models/deck/legality_test.rb` verdes sem alteração
+- [x] Gate check passes (Quick N2 `test/models`)
 
 **Tests**: unit
 **Gate**: quick
 
 **Commit**: `refactor(deck-builder): expor a regra de grupos da cripta como predicado`
+
+**Evidence**: predicado em `app/models/deck/legality.rb:13`, instância delega em `app/models/deck/legality.rb:70`; testes em `test/models/deck/legality_test.rb:63` (legais `:65`, ilegais `:68`). Gate N2 (base `44d8755`): `test/models` + controllers consumidores de `Deck::Legality` (`decks`, `deck_imports`, `deck_cards`): 586 runs, 3307 assertions, 0 falhas, 0 erros, 0 skips, EXIT=0.
 
 ---
 
