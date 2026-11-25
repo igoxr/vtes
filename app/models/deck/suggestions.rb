@@ -7,13 +7,22 @@ class Deck
   class Suggestions
     PER_PAGE = 50
     SECTIONS = %w[all crypt library].freeze
-    FLAGS = %w[exclude_present legal_groups owned].freeze
-    DEFAULTS = { "section" => "all", "exclude_present" => "1", "legal_groups" => "0", "owned" => "0" }.freeze
+    FLAGS = %w[exclude_present legal_groups owned style].freeze
+    DEFAULTS = { "section" => "all", "exclude_present" => "1", "legal_groups" => "0", "owned" => "0", "style" => "1" }.freeze
+    F5_ORDER = "candidates.support DESC, lower(unaccent(cards.name)), cards.id".freeze
 
-    Row = Data.define(:card, :support, :frequency, :pair, :owned)
+    Row = Data.define(:card, :support, :frequency, :pair, :owned, :affinity)
     # The seed seen most often with a candidate: decks holding both, and
     # decks holding the seed (SUG-04).
     Pair = Data.define(:seed, :together, :seed_total)
+    # The factor that weighted the candidate's order (STY-07, STY-10), the
+    # profile dimensions it could be compared on (none: factor 1, STY-11) and
+    # its buckets found in the profile (STY-08).
+    Affinity = Data.define(:factor, :comparable, :matches)
+    # A candidate's bucket with copies in the profile and the profile's share
+    # of that bucket over its section.
+    Match = Data.define(:dimension, :bucket, :share)
+    NEUTRAL = Affinity.new(factor: BigDecimal("1"), comparable: [], matches: [])
 
     attr_reader :criteria
 
@@ -35,8 +44,10 @@ class Deck
       @base_total ||= seeds? ? Twda::DeckCard.where(card_id: seed_ids).distinct.count(:twda_deck_id) : 0
     end
 
-    # One page of candidates by support, then normalized name, then id.
-    # A page past the last one skips the records query.
+    # One page of candidates by support, then normalized name, then id. With
+    # style=1 and a profile to compare, by support × affinity factor first,
+    # before the page is cut (STY-07). A page past the last one skips the
+    # records query.
     def results(page: 1)
       page = [ Integer(page.to_s, 10, exception: false).to_i, 1 ].max
       return Catalog::ResultPage.new(records: [], page:, per_page: PER_PAGE, total_count: 0) if base_total.zero?
@@ -44,17 +55,23 @@ class Deck
       total_count = relation.count
       offset = (page - 1) * PER_PAGE
       cards = if offset < total_count
-        relation.select("cards.*, candidates.support")
-          .order(Arel.sql("candidates.support DESC, lower(unaccent(cards.name)), cards.id"))
-          .limit(PER_PAGE).offset(offset).to_a
+        scope = relation.select("cards.*, candidates.support")
+        scope = if weighted?
+          scope.joins(affinity_join).select("m.affinity_factor")
+            .order(Arel.sql("candidates.support * m.affinity_factor DESC, #{F5_ORDER}"))
+        else
+          scope.order(Arel.sql(F5_ORDER))
+        end
+        scope.limit(PER_PAGE).offset(offset).to_a
       else
         []
       end
       pairs = pairs_for(cards.map(&:id))
       owned = owned_by_card(cards.map(&:id)) if criteria["owned"] == "1"
+      affinities = affinities_for(cards) if criteria["style"] == "1"
       records = cards.map do |card|
         Row.new(card:, support: card.support, frequency: Rational(card.support, base_total), pair: pairs[card.id],
-          owned: owned&.fetch(card.id, 0))
+          owned: owned&.fetch(card.id, 0), affinity: affinities&.fetch(card.id))
       end
       Catalog::ResultPage.new(records:, page:, per_page: PER_PAGE, total_count:)
     end
@@ -124,6 +141,103 @@ class Deck
         Card.crypt.where.not(crypt_group: [ nil, Deck::Legality::ANY_GROUP ]).distinct.pluck(:crypt_group)
           .select { Deck::Legality.groups_legal?(current + [ _1.to_i ]) }
       end
+    end
+
+    def profile
+      @profile ||= User::StyleProfile.new(@user)
+    end
+
+    # Weighting needs style=1 and a profile dimension; otherwise every
+    # candidate is neutral and the order is F5's (STY-04, STY-09, STY-11).
+    def weighted?
+      criteria["style"] == "1" && profile.dimensions.any?
+    end
+
+    # { card_id => Affinity } for the page. The factor is the one read from
+    # SQL, the one that ordered the page; Ruby only lists the buckets.
+    def affinities_for(cards)
+      return cards.to_h { [ _1.id, NEUTRAL ] } unless weighted?
+
+      ActiveRecord::Associations::Preloader.new(records: cards,
+        associations: [ :clans, :card_types, { card_discipline_requirements: :discipline } ]).call
+      cards.to_h do |card|
+        buckets = comparable_buckets(card)
+        matches = buckets.flat_map do |dimension, names|
+          names.select { profile.dimensions[dimension].key?(_1) }
+            .map { Match.new(dimension:, bucket: _1, share: profile.share(dimension, _1)) }
+        end
+        [ card.id, Affinity.new(factor: card.affinity_factor, comparable: buckets.keys, matches:) ]
+      end
+    end
+
+    # { dimension => candidate buckets } for the dimensions the candidate can
+    # be compared on, by the same rule as `affinity_join`.
+    def comparable_buckets(card)
+      dimensions = profile.dimensions
+      buckets = {}
+      if card.crypt?
+        clans = card.clans.map(&:name).uniq.sort
+        buckets["clan"] = clans if dimensions.key?("clan") && clans.any?
+      else
+        types = card.card_types.map(&:name).uniq.sort
+        buckets["type"] = types if dimensions.key?("type") && types.any?
+        if dimensions.key?("discipline")
+          names = card.card_discipline_requirements.map { _1.discipline.name }.uniq.sort
+          buckets["discipline"] = names.empty? ? [ :none ] : names
+        end
+      end
+      buckets
+    end
+
+    # The profile as rows (dimension, bucket, copies, top); `:none` is ''.
+    def profile_values
+      @profile_values ||= begin
+        rows = profile.dimensions.flat_map do |dimension, counts|
+          top = counts.values.max
+          counts.map do |bucket, copies|
+            ActiveRecord::Base.sanitize_sql_array([ "(?::text, ?::text, ?::integer, ?::integer)",
+              dimension, bucket == :none ? "" : bucket, copies, top ])
+          end
+        end
+        "(VALUES #{rows.join(', ')}) AS p(dimension, bucket, copies, top)"
+      end
+    end
+
+    # The affinity factor as column m.affinity_factor (STY-10, STY-11). Per
+    # dimension, the candidate's best bucket weight relative to the profile's
+    # top bucket (0 if none is in the profile, NULL if not comparable); the
+    # factor is 0.75 + 0.5 × their mean, or 1 with no comparable dimension.
+    def affinity_join
+      dimensions = profile.dimensions
+      weight = "MAX(COALESCE(p.copies::numeric / p.top, 0))"
+      on = ->(dimension, column) { "LEFT JOIN #{profile_values} ON p.dimension = '#{dimension}' AND p.bucket = #{column}" }
+      clan = if dimensions.key?("clan")
+        "CASE WHEN cards.kind = 'crypt' THEN (SELECT #{weight} FROM card_clans cc JOIN clans c ON c.id = cc.clan_id " \
+          "#{on.("clan", "c.name")} WHERE cc.card_id = cards.id) END"
+      end
+      type = if dimensions.key?("type")
+        "CASE WHEN cards.kind = 'library' THEN (SELECT #{weight} FROM card_card_types ct " \
+          "JOIN card_types t ON t.id = ct.card_type_id #{on.("type", "t.name")} WHERE ct.card_id = cards.id) END"
+      end
+      discipline = if dimensions.key?("discipline")
+        "CASE WHEN cards.kind = 'library' THEN COALESCE((SELECT #{weight} FROM card_discipline_requirements r " \
+          "JOIN disciplines d ON d.id = r.discipline_id #{on.("discipline", "d.name")} WHERE r.card_id = cards.id), " \
+          "(SELECT p.copies::numeric / p.top FROM #{profile_values} WHERE p.dimension = 'discipline' AND p.bucket = ''), 0) END"
+      end
+
+      <<~SQL.squish
+        LEFT JOIN LATERAL (
+          SELECT CASE WHEN n = 0 THEN 1::numeric ELSE ROUND(0.75 + 0.5 * total / n, 4) END AS affinity_factor
+          FROM (
+            SELECT COALESCE(clan_match, 0) + COALESCE(type_match, 0) + COALESCE(discipline_match, 0) AS total,
+              (clan_match IS NOT NULL)::int + (type_match IS NOT NULL)::int + (discipline_match IS NOT NULL)::int AS n
+            FROM (
+              SELECT #{clan || 'NULL::numeric'} AS clan_match, #{type || 'NULL::numeric'} AS type_match,
+                #{discipline || 'NULL::numeric'} AS discipline_match
+            ) matches
+          ) agg
+        ) m ON true
+      SQL
     end
 
     # Unknown or invalid values fall back to the defaults.

@@ -131,21 +131,23 @@ T5
 
 **Done when**:
 
-- [ ] Tests: com perfil Tremere, uma candidata Tremere de suporte menor ultrapassa uma Ventrue de suporte maior quando `support × factor` inverte a ordem; com `style=0` a ordem volta a ser a da F5 (STY-07, STY-09)
-- [ ] Tests: escores ponderados iguais caem no desempate F5 (suporte desc, nome sem acento, id) (STY-07)
-- [ ] Tests: fator 0,75 para carta só com baldes ausentes do perfil; 1,25 para carta no balde topo de toda dimensão comparável; 1,125 exato para biblioteca com tipo a metade do topo e disciplina topo (`a = 3/4`, discrimina um fator neutro fixo) (STY-10)
-- [ ] Tests: fator 1 para cripta quando o perfil não tem cripta, e para toda candidata com perfil vazio, sendo a ordem igual à da F5 (STY-04, STY-11)
-- [ ] Tests: ordem ponderada coerente entre a página 1 e a 2 (candidata promovida da página 2 aparece na 1); `total_count` igual ao da F5 (R4)
-- [ ] Tests: suporte, frequência e par de cada linha iguais com `style=1` e `style=0`; `matches` lista os baldes casados com a fatia absoluta do perfil; carta comparável sem balde casado tem `comparable` não vazio e `matches` vazio (0,75), e carta sem dimensão comparável tem `comparable` vazio (1) (STY-08)
-- [ ] Tests: `style=0` não consulta o perfil e mantém a contagem de consultas da F5; `style=1` tem contagem constante entre 2 e muitas candidatas (`assert_queries_count`); `style=x` normaliza para `"1"`
-- [ ] Tests: `assert_no_changes` sobre linhas e decks com `style=1` (STY-13)
-- [ ] Testes da F5 só ganham `style: "0"`; nenhuma asserção removida; contagem de testes da F5 igual
-- [ ] Gate check passes (Build N3 `bin/ci`, última tarefa da fase; inclui o Full N2)
+- [x] Tests: com perfil Tremere, uma candidata Tremere de suporte menor ultrapassa uma Ventrue de suporte maior quando `support × factor` inverte a ordem; com `style=0` a ordem volta a ser a da F5 (STY-07, STY-09)
+- [x] Tests: escores ponderados iguais caem no desempate F5 (suporte desc, nome sem acento, id) (STY-07)
+- [x] Tests: fator 0,75 para carta só com baldes ausentes do perfil; 1,25 para carta no balde topo de toda dimensão comparável; 1,125 exato para biblioteca com tipo a metade do topo e disciplina topo (`a = 3/4`, discrimina um fator neutro fixo) (STY-10)
+- [x] Tests: fator 1 para cripta quando o perfil não tem cripta, e para toda candidata com perfil vazio, sendo a ordem igual à da F5 (STY-04, STY-11)
+- [x] Tests: ordem ponderada coerente entre a página 1 e a 2 (candidata promovida da página 2 aparece na 1); `total_count` igual ao da F5 (R4)
+- [x] Tests: suporte, frequência e par de cada linha iguais com `style=1` e `style=0`; `matches` lista os baldes casados com a fatia absoluta do perfil; carta comparável sem balde casado tem `comparable` não vazio e `matches` vazio (0,75), e carta sem dimensão comparável tem `comparable` vazio (1) (STY-08)
+- [x] Tests: `style=0` não consulta o perfil e mantém a contagem de consultas da F5; `style=1` tem contagem constante entre 2 e muitas candidatas (`assert_queries_count`); `style=x` normaliza para `"1"`
+- [x] Tests: `assert_no_changes` sobre linhas e decks com `style=1` (STY-13)
+- [x] Testes da F5 só ganham `style: "0"`; nenhuma asserção removida; contagem de testes da F5 igual
+- [x] Gate check passes (Build N3 `bin/ci`, última tarefa da fase; inclui o Full N2)
 
 **Tests**: unit
 **Gate**: build
 
 **Commit**: `feat(suggestions): ponderar a ordem das sugestões pelo perfil de estilo`
+
+**Evidence**: flag `style` padrão `"1"` em `app/models/deck/suggestions.rb:10`–`:11`; `Row#affinity`, `Affinity`, `Match` `:14`–`:25`; ordem `support * m.affinity_factor` antes do `LIMIT` `:61`; `affinity` só com `style=1` `:71`; caminho ponderado só com dimensão no perfil `:152`; `comparable`/`matches` em Ruby para a página `:158`/`:175`; perfil em `VALUES` sanitizado `:193`; `LEFT JOIN LATERAL` com o fator `:210` (fórmula `:230`). Testes em `test/models/deck/suggestions_test.rb`: STY-07/09 `:410`–`:411`; desempate F5 `:423`; STY-10 0,75 `:434`–`:435`, 1,25 `:436`–`:437`, 1,125 `:438`; STY-04/11 `:443`–`:448` e perfil sem cripta `:517`–`:519`; páginas e `total_count` (R4) `:459`–`:464`; STY-08 `:474`–`:482`; `style=0` sem perfil e 7 consultas da F5 `:487`–`:490`, `style=x` `:492`–`:493`; consultas constantes com `style=1` `:502`; STY-13 `:507`. Testes da F5 recebem `style=0` pelo helper `:40`–`:44` e em `test/controllers/deck_suggestions_controller_test.rb:78`, `:112`, `:169`, `:171`; 29 testes F5 do modelo intactos (39 com os 10 novos). Gate N3 (base `3da8e00`): `bin/ci` todos os passos verdes, 842 runs, 4884 assertions, 0 falhas, 0 erros, 0 skips, EXIT=0.
 
 ---
 

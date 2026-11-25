@@ -37,8 +37,10 @@ class Deck::SuggestionsTest < ActiveSupport::TestCase
     deck
   end
 
+  # F5 tests run unweighted: style=0 is the F5 order and evidence (STY-09).
+  # The style tests pass "style" => "1".
   def suggestions(params = {}, deck = @deck)
-    Deck::Suggestions.new(deck, @user, params)
+    Deck::Suggestions.new(deck, @user, { "style" => "0" }.merge(params))
   end
 
   def cards(params = {})
@@ -357,5 +359,163 @@ class Deck::SuggestionsTest < ActiveSupport::TestCase
     48.times { |i| twda("cl#{i + 1}", [ seed, 1 ], [ library(106_002 + i, "Cl #{i + 2}"), 1 ]) }
     assert_equal 1, cost.call
     assert_no_queries_match(/collection_items/) { suggestions({ "owned" => "0" }, deck).results.records }
+  end
+
+  # --- Style weighting (F6) ---
+
+  STYLE = { "style" => "1" }.freeze
+
+  def clanned(id, name, clans:)
+    card = crypt(id, name, group: "3")
+    clans.each { card.card_clans.create!(clan: Clan.find_or_create_by!(name: _1)) }
+    card
+  end
+
+  def typed(id, name, types:, disciplines: [])
+    card = library(id, name)
+    types.each { card.card_card_types.create!(card_type: CardType.find_or_create_by!(name: _1)) }
+    disciplines.each_with_index do |name, group|
+      discipline = Discipline.find_or_create_by!(name:) { _1.abbrev = name.downcase[0, 3] }
+      card.card_discipline_requirements.create!(discipline:, group:)
+    end
+    card
+  end
+
+  # `count` TWDA decks holding the library seed and the card.
+  def support(card, count)
+    count.times { twda("s#{card.id}-#{_1}", [ @seed_library, 1 ], [ card, 1 ]) }
+    card
+  end
+
+  # The owner's other deck. With @deck's seeds the profile is:
+  # clan { Tremere 4 } over a crypt of 5; type { Action 4, Reaction 2 } and
+  # discipline { Dominate 4, none 4 } over a library of 8.
+  def build_profile
+    style = Deck.create!(user: @user, name: "Estilo")
+    style.deck_cards.create!(card: clanned(210_001, "Perfil Tremere", clans: [ "Tremere" ]), quantity: 4)
+    style.deck_cards.create!(card: typed(110_001, "Perfil Action", types: [ "Action" ], disciplines: [ "Dominate" ]), quantity: 4)
+    style.deck_cards.create!(card: typed(110_002, "Perfil Reaction", types: [ "Reaction" ]), quantity: 2)
+  end
+
+  def affinity(card, params = {})
+    row(card, STYLE.merge(params)).affinity
+  end
+
+  test "a profile-matching candidate with less support passes one with more; style=0 restores F5 (STY-07, STY-09)" do
+    build_profile
+    tremere = support(clanned(210_010, "Candidata Tremere", clans: [ "Tremere" ]), 2)
+    ventrue = support(clanned(210_011, "Candidata Ventrue", clans: [ "Ventrue" ]), 3)
+
+    # 2 × 1.25 = 2.5 against 3 × 0.75 = 2.25; Ezra has no clan: 1 × 1.
+    assert_equal [ tremere, ventrue, @ezra ], cards(STYLE.merge("section" => "crypt"))
+    assert_equal [ ventrue, tremere, @ezra ], cards("section" => "crypt", "style" => "0")
+  end
+
+  test "equal weighted scores fall back to the F5 order: support, unaccented name, id (STY-07)" do
+    build_profile
+    alpha = support(crypt(210_020, "Alpha", group: "3"), 3)                      # 3 × 1 = 3
+    zulu = support(clanned(210_021, "Zulu", clans: [ "Ventrue" ]), 4)            # 4 × 0.75 = 3
+    elan = support(clanned(210_022, "Élan", clans: [ "Tremere" ]), 2)            # 2 × 1.25 = 2.5
+    ebon = support(clanned(210_023, "Ebon", clans: [ "Tremere" ]), 2)
+    twin_b = support(clanned(210_025, "Twin", clans: [ "Tremere" ]), 2)
+    twin_a = support(clanned(210_024, "Twin", clans: [ "Tremere" ]), 2)
+
+    assert_equal [ zulu, alpha, ebon, elan, twin_a, twin_b, @ezra ], cards(STYLE.merge("section" => "crypt"))
+  end
+
+  test "the factor is 0.75 with no bucket in the profile, 1.25 at the top of every dimension, 1.125 halfway (STY-10)" do
+    build_profile
+    none = support(typed(110_010, "Nenhuma", types: [ "Combat" ], disciplines: [ "Potence" ]), 1)
+    top = support(typed(110_011, "Topo", types: [ "Action" ], disciplines: [ "Dominate" ]), 1)
+    half = support(typed(110_012, "Metade", types: [ "Reaction" ], disciplines: [ "Dominate" ]), 1)
+    ventrue = support(clanned(210_030, "Ventrue", clans: [ "Ventrue" ]), 1)
+    tremere = support(clanned(210_031, "Tremere", clans: [ "Tremere" ]), 1)
+
+    assert_equal BigDecimal("0.75"), affinity(none).factor
+    assert_equal BigDecimal("0.75"), affinity(ventrue).factor
+    assert_equal BigDecimal("1.25"), affinity(top).factor
+    assert_equal BigDecimal("1.25"), affinity(tremere).factor
+    assert_equal BigDecimal("1.125"), affinity(half).factor # type 2/4, discipline 4/4: a = 3/4
+  end
+
+  test "the factor is 1 for crypt without a crypt profile and for everything with an empty profile (STY-04, STY-11)" do
+    # @deck's seeds alone: a clanless vampire and a library card with no requirement.
+    assert_equal BigDecimal("1"), affinity(@ezra).factor
+    assert_equal [], affinity(@ezra).comparable
+
+    stranger = ->(style) { Deck::Suggestions.new(@deck, users(:two), "style" => style).results.records }
+    assert(stranger.call("1").all? { _1.affinity.factor == 1 && _1.affinity.comparable.empty? && _1.affinity.matches.empty? })
+    assert_equal stranger.call("0").map(&:card), stranger.call("1").map(&:card)
+  end
+
+  test "the weighted order holds across pages and keeps the F5 total (R4)" do
+    build_profile
+    50.times { |i| support(typed(111_000 + i, "Filler %02d" % i, types: [ "Combat" ], disciplines: [ "Potence" ]), 1) }
+    promoted = support(typed(110_020, "Zz Topo", types: [ "Action" ], disciplines: [ "Dominate" ]), 1)
+    library = STYLE.merge("section" => "library")
+    weighted = suggestions(library)
+    plain = suggestions(library.merge("style" => "0"))
+
+    assert_includes weighted.results(page: 1).records.map(&:card), promoted
+    assert_includes plain.results(page: 2).records.map(&:card), promoted
+    assert_equal plain.results.total_count, weighted.results.total_count
+    both = weighted.results(page: 1).records + weighted.results(page: 2).records
+    assert_equal weighted.results.total_count, both.map(&:card).uniq.size
+    assert_equal both.map { _1.support * _1.affinity.factor }, both.map { _1.support * _1.affinity.factor }.sort.reverse
+  end
+
+  test "evidence is the same with style on and off; matches list the profile's shares (STY-08)" do
+    build_profile
+    tremere = support(clanned(210_040, "Tremere", clans: [ "Tremere" ]), 1)
+    ventrue = support(clanned(210_041, "Ventrue", clans: [ "Ventrue" ]), 1)
+    half = support(typed(110_030, "Metade", types: [ "Reaction" ], disciplines: [ "Dominate" ]), 1)
+    evidence = ->(style) { suggestions("style" => style).results.records.to_h { [ _1.card, [ _1.support, _1.frequency, _1.pair ] ] } }
+
+    assert_equal evidence.call("0"), evidence.call("1")
+    assert_equal [ Deck::Suggestions::Match.new(dimension: "clan", bucket: "Tremere", share: Rational(4, 5)) ], affinity(tremere).matches
+    assert_equal [ Deck::Suggestions::Match.new(dimension: "type", bucket: "Reaction", share: Rational(1, 4)),
+      Deck::Suggestions::Match.new(dimension: "discipline", bucket: "Dominate", share: Rational(1, 2)) ], affinity(half).matches
+    assert_equal [ "clan" ], affinity(ventrue).comparable
+    assert_empty affinity(ventrue).matches
+    assert_equal BigDecimal("0.75"), affinity(ventrue).factor
+    assert_empty affinity(@ezra).comparable
+    assert_equal BigDecimal("1"), affinity(@ezra).factor
+  end
+
+  test "style=0 never reads the profile and keeps the F5 queries; invalid style means 1 (STY-09)" do
+    build_profile
+    assert_nil row(@abactor).affinity
+    assert_no_queries_match(/FROM "decks"|card_clans|card_card_types|card_discipline_requirements/) do
+      # seeds?, base_total, count, page, best pair, pair seeds, seed totals
+      assert_equal 7, query_count { suggestions.results.records }
+    end
+    assert_equal "1", suggestions("style" => "x").criteria["style"]
+    assert_equal "1", Deck::Suggestions.new(@deck, @user, {}).criteria["style"]
+  end
+
+  test "style=1 costs a constant number of queries, whatever the candidates (SUG-12)" do
+    build_profile
+    support(typed(110_040, "Com tipo", types: [ "Combat" ], disciplines: [ "Potence" ]), 1)
+    small = query_count { suggestions(STYLE).results.records }
+    20.times { |i| support(typed(112_000 + i, "Extra %02d" % i, types: [ "Combat" ], disciplines: [ "Potence" ]), 1) }
+
+    assert_queries_count(small) { assert_operator suggestions(STYLE).results.records.size, :>, 20 }
+  end
+
+  test "weighted suggestions change no deck line nor deck (STY-13)" do
+    build_profile
+    assert_no_changes -> { [ DeckCard.order(:id).pluck(:id, :quantity, :updated_at), Deck.order(:id).pluck(:updated_at) ] } do
+      suggestions(STYLE).results.records
+    end
+  end
+
+  test "crypt candidates are neutral when the profile has no crypt at all (STY-11)" do
+    library_only = Deck.create!(user: users(:two), name: "Só biblioteca")
+    library_only.deck_cards.create!(card: library(100_095, "Só Master"), quantity: 3)
+    rows = Deck::Suggestions.new(@deck, users(:two), STYLE).results.records.index_by(&:card)
+
+    assert_equal BigDecimal("1"), rows[@ezra].affinity.factor
+    assert_empty rows[@ezra].affinity.comparable
+    assert_equal BigDecimal("1.25"), rows[@abactor].affinity.factor # discipline :none, the profile's top bucket
   end
 end

@@ -75,7 +75,7 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
   test "lists candidates with support, frequency and the best seed pair in the PORO order (SUG-03, SUG-04)" do
     sign_in_as @one
 
-    get deck_suggestions_path(@deck)
+    get deck_suggestions_path(@deck, style: "0")
 
     assert_equal [ "Abactor", "Ezra" ], names
     rows = css_select("tbody tr").map { |tr| tr.css("td").map { _1.text.strip } }
@@ -109,7 +109,7 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
   test "an invalid value falls back to the default (SUG-05)" do
     sign_in_as @one
 
-    get deck_suggestions_path(@deck, section: "bogus", owned: "x")
+    get deck_suggestions_path(@deck, section: "bogus", owned: "x", style: "0")
 
     assert_equal [ "Abactor", "Ezra" ], names
     assert_select "select[name=section] option[selected][value=all]"
@@ -166,9 +166,9 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     twda("big", [ @seed, 1 ], *extra.map { [ _1, 1 ] })
     sign_in_as @one
 
-    get deck_suggestions_path(@deck, section: "library", owned: "1")
+    get deck_suggestions_path(@deck, section: "library", owned: "1", style: "0")
     assert_select "tbody tr", 50
-    assert_select "nav a[href=?]", deck_suggestions_path(@deck, section: "library", exclude_present: "1", legal_groups: "0", owned: "1", page: 2), text: "Próxima"
+    assert_select "nav a[href=?]", deck_suggestions_path(@deck, section: "library", exclude_present: "1", legal_groups: "0", owned: "1", style: "0", page: 2), text: "Próxima"
     assert_select "nav a", text: "Anterior", count: 0
 
     get deck_suggestions_path(@deck, page: 9)
