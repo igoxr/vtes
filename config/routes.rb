@@ -5,7 +5,9 @@ Rails.application.routes.draw do
   resource :account, only: :show
   resources :passwords, param: :token
   resources :cards, only: %i[ index show ]
-  resources :twda_decks, path: "twda", only: %i[ index show ]
+  resources :twda_decks, path: "twda", only: %i[ index show ] do
+    resource :copy, only: %i[ new create ], controller: "twda_deck_copies"
+  end
   resources :decks, only: %i[ index new create show edit update destroy ] do
     resources :cards, only: %i[ update destroy ], controller: "deck_cards"
     resource :export, only: :show, controller: "deck_exports"

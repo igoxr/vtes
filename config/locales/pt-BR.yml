@@ -196,9 +196,31 @@ pt-BR:
       untitled_anonymous: "Deck sem nome"
     archetype:
       none: "Sem clã"
+  twda_deck_copies:
+    new:
+      title: "Copiar %{name}"
+      back: "Voltar ao deck vencedor"
+      new_deck_name: "Nome do novo deck"
+      private: "privado"
+      summary: "Serão copiadas %{lines} linhas (%{copies} cartas no total) do catálogo para o novo deck."
+      nothing_to_copy: "Nenhuma linha deste deck está no catálogo; não há o que copiar."
+      omitted_title:
+        one: "1 linha omitida"
+        other: "%{count} linhas omitidas"
+      omitted_intro: "Estas linhas não estão no catálogo e não serão copiadas."
+      label: "Carta"
+      external_id: "ID da carta"
+      quantity: "Quantidade"
+      confirm: "Criar deck"
+    create:
+      created:
+        zero: "Deck criado com %{lines} linhas; nenhuma linha omitida."
+        one: "Deck criado com %{lines} linhas; 1 linha omitida por não estar no catálogo."
+        other: "Deck criado com %{lines} linhas; %{count} linhas omitidas por não estarem no catálogo."
   twda_decks:
     show:
       back: "Voltar aos decks vencedores"
+      copy: "Copiar para meus decks"
       "yes": "Sim"
       "no": "Não"
       event: "Evento"

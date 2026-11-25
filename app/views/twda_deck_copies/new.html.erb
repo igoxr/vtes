@@ -1,0 +1,37 @@
+<% content_for :title, t(".title", name: @twda_deck.display_name) %>
+<h1><%= t(".title", name: @twda_deck.display_name) %></h1>
+<p><%= link_to t(".back"), twda_deck_path(@twda_deck) %></p>
+
+<% if @copy.copyable? %>
+  <p><%= t(".new_deck_name") %>: <strong><%= @copy.name %></strong> (<%= t(".private") %>)</p>
+  <p><%= t(".summary", lines: @copy.resolved_lines.size, copies: @copy.resolved_lines.sum(&:count)) %></p>
+<% else %>
+  <%= tag.p t(".nothing_to_copy"), role: "alert", style: "color:red" %>
+<% end %>
+
+<% if @copy.omitted_lines.any? %>
+  <h2><%= t(".omitted_title", count: @copy.omitted_lines.size) %></h2>
+  <p><%= t(".omitted_intro") %></p>
+  <table>
+    <thead>
+      <tr>
+        <th><%= t(".label") %></th>
+        <th><%= t(".external_id") %></th>
+        <th><%= t(".quantity") %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @copy.omitted_lines.each do |line| %>
+        <tr>
+          <td><%= [ line.printed_name, line.suffix.presence, line.unicity_suffix.presence ].compact.join(" ") %></td>
+          <td><%= line.external_card_id %></td>
+          <td><%= line.count %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<% if @copy.copyable? %>
+  <%= button_to t(".confirm"), twda_deck_copy_path(@twda_deck), method: :post, data: { turbo: false } %>
+<% end %>
