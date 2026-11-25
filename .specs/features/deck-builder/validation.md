@@ -272,3 +272,19 @@ Resultado: 27 mortos, 1 equivalente e 3 sobreviventes reais, que viram as tarefa
 - Interoperabilidade TWDA real não confirmada com amostra (G-03, G-04). A F4 deve reaproveitar `Catalog::CardReference` com dados reais.
 - Advisories de dependências pendentes (G-06).
 - A confirmação da importação substitui o deck inteiro (decisão de design, avisada na prévia em `deck_imports/preview.html.erb:4`). Uma adição feita em outra aba entre a prévia e a confirmação é sobrescrita.
+
+---
+
+## Ciclo 1 de correções
+
+Aplicado pelo Desenvolvedor sobre `875bb3a`; o Validador reverifica. Gate N2 por item e N3 ao final (`bin/ci` exigido; executado: rubocop 170 arquivos sem ofensas, importmap audit, brakeman 0 avisos, 623 testes / 3672 asserts / 0 falhas, seeds; `bin/bundler-audit` falha, preexistente).
+
+| Gap | Ação | Commit | Evidência |
+|---|---|---|---|
+| G-01 | Teste `update ignores user_id` em `test/controllers/decks_controller_test.rb`. Código inalterado. | `af5dea2` | M24 reaplicado: 1 falha (morto) |
+| G-02 | Testes de `lock!` dentro de uma transação em `Deck#replace_lines!` (`test/models/deck_test.rb`) e `DeckCard.add` (`test/models/deck_card_test.rb`), no padrão de `collection_import_test.rb:188`. | `1eaefd4` | M30 e M31 reaplicados: 1 falha cada (mortos) |
+| G-03 | `SEPARATOR = /\A-{2,}(?:\s+-{2,})*\z/` em `app/models/deck/text_import.rb`: linhas só de hífens (2+, com espaços) são ignoradas em qualquer seção. Testes de aceite e de que `-`, `- -`, `-- x`, `=====`, `-----1` seguem `line_unparseable`. | `951d93f` | sem o `SEPARATOR`, o teste de aceite falha |
+| G-04 | Não alterado (limite conhecido). Registrado como risco residual no `STATE.md`. | `73ba50c` e commit de estado | n/a |
+| G-05 | `number_with_precision(..., precision: 2)` em `app/views/decks/_statistics.html.erb`; teste passa a esperar `6,00`. | `d17e6c4` | `decks_controller_test.rb` verde |
+| G-06 | Não alterado (preexistente, fora do escopo). Risco residual. | n/a | `bin/bundler-audit` ainda falha |
+| G-07 | `tasks.md`: gate N3 PARTIAL em `[x]` com nota única "PARTIAL (bundler-audit preexistente)" (T3, T6, T11, T17, T19 e fases). `spec.md`: rastreabilidade em Implemented/Validated (DECK-06, 11 e 13 ficam Implemented até a reverificação). `context.md` DKB-01..06 inalterado (decisão do usuário). | `73ba50c` | n/a |
