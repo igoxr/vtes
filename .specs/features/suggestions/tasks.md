@@ -126,23 +126,25 @@ T8
 
 **Done when**:
 
-- [ ] Tests (SUG-01): só decks TWDA com ao menos uma semente contam; deck TWDA sem semente não contribui para suporte nem para `base_total`
-- [ ] Tests (SUG-02): candidata com `count` 4 num deck e deck TWDA com duas sementes coincidentes contam suporte 1 cada deck
-- [ ] Tests (SUG-03): suporte e `frequency == Rational(support, base_total)` com valores esperados de corpus controlado (ex.: 3 decks de suporte, candidata em 2 → `2/3`); ordem suporte desc, depois nome normalizado (nome com acento ordena como sem acento), depois id para homônimos de cripta
-- [ ] Tests (SUG-05): `section=crypt` só cripta; `library` só biblioteca; `all` e valor inválido → ambas
-- [ ] Tests (SUG-06): padrão exclui todas as cartas do deck; `exclude_present=0` as inclui; valor inválido → padrão
-- [ ] Tests (SUG-09): deck sem linhas → `seeds?` falso e `results` vazio sem consultar `twda_deck_cards`; corpus sem semente → `base_total` 0 e página vazia sem erro
-- [ ] Tests (SUG-12): `assert_queries_count` igual para corpus com N e 2N candidatas
-- [ ] Tests (SUG-13): deck privado de outro usuário contendo a semente e a candidata não altera suporte nem `base_total`
-- [ ] Tests (SUG-14): duas chamadas com o mesmo corpus/filtros retornam a mesma sequência; paginação com 51 candidatas: página 2 tem 1 registro, página 3 vazia
-- [ ] Tests (SUG-15): linha TWDA com `card_id` nulo não vira candidata nem semente, e as linhas resolvidas do mesmo deck continuam contando
-- [ ] Tests (SUG-16): resultado reflete linhas TWDA inseridas no próprio teste sem nenhuma etapa de atualização; `git diff --stat db/` vazio
-- [ ] Gate check passes (Quick N2 `test/models`)
+- [x] Tests (SUG-01): só decks TWDA com ao menos uma semente contam; deck TWDA sem semente não contribui para suporte nem para `base_total`
+- [x] Tests (SUG-02): candidata com `count` 4 num deck e deck TWDA com duas sementes coincidentes contam suporte 1 cada deck
+- [x] Tests (SUG-03): suporte e `frequency == Rational(support, base_total)` com valores esperados de corpus controlado (ex.: 3 decks de suporte, candidata em 2 → `2/3`); ordem suporte desc, depois nome normalizado (nome com acento ordena como sem acento), depois id para homônimos de cripta
+- [x] Tests (SUG-05): `section=crypt` só cripta; `library` só biblioteca; `all` e valor inválido → ambas
+- [x] Tests (SUG-06): padrão exclui todas as cartas do deck; `exclude_present=0` as inclui; valor inválido → padrão
+- [x] Tests (SUG-09): deck sem linhas → `seeds?` falso e `results` vazio sem consultar `twda_deck_cards`; corpus sem semente → `base_total` 0 e página vazia sem erro
+- [x] Tests (SUG-12): `assert_queries_count` igual para corpus com N e 2N candidatas
+- [x] Tests (SUG-13): deck privado de outro usuário contendo a semente e a candidata não altera suporte nem `base_total`
+- [x] Tests (SUG-14): duas chamadas com o mesmo corpus/filtros retornam a mesma sequência; paginação com 51 candidatas: página 2 tem 1 registro, página 3 vazia
+- [x] Tests (SUG-15): linha TWDA com `card_id` nulo não vira candidata nem semente, e as linhas resolvidas do mesmo deck continuam contando
+- [x] Tests (SUG-16): resultado reflete linhas TWDA inseridas no próprio teste sem nenhuma etapa de atualização; `git diff --stat db/` vazio
+- [x] Gate check passes (Quick N2 `test/models`)
 
 **Tests**: unit
 **Gate**: quick
 
 **Commit**: `feat(suggestions): calcular coocorrência na TWDA condicionada ao deck`
+
+**Evidence**: `app/models/deck/suggestions.rb` (candidatas `:61`, `COUNT(DISTINCT ...)` `:65`, ordem `:45`, filtros `:68`, normalização `:76`); testes em `test/models/deck/suggestions_test.rb`: SUG-01 `:60`, SUG-02 `:66`, SUG-03 `:76`/`:81`/`:85`, SUG-05 `:101`, SUG-06 `:109`, SUG-09 `:116`/`:128`, SUG-12 `:138`, SUG-13 `:146`, SUG-14 `:93`/`:155` (53 candidatas: 50 + 3 + vazia), SUG-15 `:167`, SUG-16 `:183`; `git diff --stat db/` vazio. Desvio do design: o nome normalizado da ordem é `lower(unaccent(cards.name))` (padrão de `Twda::DeckSearch`), não `name_search`, que só o importador preenche. Mutantes no recorte: sem `unaccent` e `COUNT(*)` morrem; `where.not(card_id: nil)` é equivalente (o `JOIN cards` já descarta linha nula). Gate N2 Quick (base `cffdf7f`) `test/models`: 536 runs, 2754 assertions, 0 falhas, 0 erros, 0 skips, EXIT=0; rubocop sem ofensas.
 
 ---
 
