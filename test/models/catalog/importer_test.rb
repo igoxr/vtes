@@ -175,6 +175,62 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
     assert_equal snapshot, catalog_snapshot
   end
 
+  def without_sister_vigil
+    { "vtescrypt.csv" => catalog_fixture_entries["vtescrypt.csv"].lines.reject { _1.start_with?("\"200004\"") }.join }
+  end
+
+  def twda_deck_with_line(card_id:, archetype_clan: nil, archetype_label: nil)
+    event = Twda::Event.create!(identity_key: "e#{card_id}", name: "Evento", date: Date.new(2025, 11, 29))
+    deck = Twda::Deck.create!(external_id: "d#{card_id}", event:, name: "Deck TWDA", archetype_clan:, archetype_label:)
+    line = Twda::DeckCard.create!(deck:, card_id:, external_card_id: card_id, kind: "crypt", count: 2, position: 0,
+                                  printed_name: "Sister Vigil", suffix: "(Adv)", comment: "nota")
+    [ deck, line ]
+  end
+
+  test "pruning a card used only by a TWDA line succeeds and keeps the line snapshot (TWDA-08)" do
+    import_catalog_fixture
+    _, line = twda_deck_with_line(card_id: 200004)
+
+    result = import_catalog_fixture(without_sister_vigil)
+
+    assert result.success?, result.errors.inspect
+    assert_not Card.exists?(200004)
+    line.reload
+    assert_nil line.card_id
+    assert_equal [ 200004, "Sister Vigil", "(Adv)", "nota" ], line.attributes.values_at("external_card_id", "printed_name", "suffix", "comment")
+    assert_not line.resolved?
+  end
+
+  test "a card also held in a user deck still fails with card_in_deck and the TWDA line is untouched (AD-010)" do
+    import_catalog_fixture
+    _, line = twda_deck_with_line(card_id: 200004)
+    DeckCard.create!(deck: Deck.create!(user: users(:one), name: "Held"), card: Card.find(200004), quantity: 1)
+
+    result = import_catalog_fixture(without_sister_vigil)
+
+    assert_not result.success?
+    assert_equal [ :card_in_deck ], result.errors.map(&:key)
+    assert Card.exists?(200004)
+    assert_equal 200004, line.reload.card_id
+  end
+
+  test "pruning the clan and disciplines a TWDA deck snapshot names succeeds and keeps the archetype (TWDA-08)" do
+    import_catalog_fixture
+    assert Clan.exists?(name: "Avenger")
+    assert Discipline.exists?(abbrev: "jud")
+    deck, = twda_deck_with_line(card_id: 200004, archetype_clan: "Avenger", archetype_label: "Avenger (def jud)")
+    deck.archetype_disciplines.create!(discipline_abbrev: "jud")
+
+    result = import_catalog_fixture(without_sister_vigil)
+
+    assert result.success?, result.errors.inspect
+    assert_not Clan.exists?(name: "Avenger")
+    assert_not Discipline.exists?(abbrev: "jud")
+    deck.reload
+    assert_equal [ "Avenger", "Avenger (def jud)" ], [ deck.archetype_clan, deck.archetype_label ]
+    assert_equal [ "jud" ], deck.archetype_disciplines.pluck(:discipline_abbrev)
+  end
+
   test "a reimport of the unchanged fixture keeps a held card and its deck line (DECK-04)" do
     path = build_catalog_zip
     Catalog::Importer.new(path).call
