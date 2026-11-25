@@ -349,11 +349,11 @@ T16
 
 **Done when**:
 
-- [ ] Tests (TWDA-10): amostra → primeira linha de stdout é o resumo pt-BR exato com as contagens; stderr vazio; sem `exit`
-- [ ] Tests: sem `FILE` → uso em stderr, `exit 1`; JSON inválido → mensagem de erro pt-BR identificando o problema, `exit 1`, base intacta (TWDA-02, TWDA-04)
-- [ ] Antes da medição, carregar o catálogo VEKN completo no banco de desenvolvimento (`bin/rails catalog:import FILE=...`) se ainda não estiver carregado; sem isso a taxa de não resolvidas não tem significado
-- [ ] Medição registrada no relatório da tarefa (não versionada em teste): tempo de `twda:import` com `/tmp/claude-1831212669/twda/twda.json` em desenvolvimento (meta < 60 s), contagens finais, nº de linhas e IDs distintos não resolvidos com o catálogo completo, tempo da reimportação idêntica (R4)
-- [ ] Gate check passes (Full N2)
+- [x] Tests (TWDA-10): amostra → primeira linha de stdout é o resumo pt-BR exato com as contagens; stderr vazio; sem `exit`
+- [x] Tests: sem `FILE` → uso em stderr, `exit 1`; JSON inválido → mensagem de erro pt-BR identificando o problema, `exit 1`, base intacta (TWDA-02, TWDA-04)
+- [x] Antes da medição, carregar o catálogo VEKN completo no banco de desenvolvimento (`bin/rails catalog:import FILE=...`) se ainda não estiver carregado; sem isso a taxa de não resolvidas não tem significado
+- [x] Medição registrada no relatório da tarefa (não versionada em teste): tempo de `twda:import` com `/tmp/claude-1831212669/twda/twda.json` em desenvolvimento (meta < 60 s), contagens finais, nº de linhas e IDs distintos não resolvidos com o catálogo completo, tempo da reimportação idêntica (R4)
+- [x] Gate check passes (Full N2) -- base 004b5c1, bin/rails test: 724 runs, 0 failures/errors/skips, EXIT=0. Medição (banco isolado vtes_twda_measure, catálogo VEKN completo 1822+2390 cartas): 1ª carga 37,6 s / RSS 589 MiB; reimportação 33,5 s / 594 MiB; 4709 decks, 4708 eventos, 38 países, 174112 linhas, 0 não resolvidas; 1 aviso event_conflict (2012mosieb)
 
 **Tests**: integration
 **Gate**: full
