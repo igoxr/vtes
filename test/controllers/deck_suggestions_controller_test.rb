@@ -174,6 +174,25 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     get deck_suggestions_path(@deck, page: 9)
     assert_select "tbody tr", 0
     assert_select "a", text: "Ir para a última página"
+    assert_select "nav a", text: "Anterior", count: 0 # past the end there is no "previous" either (G-05)
+  end
+
+  test "card and seed names are escaped, never rendered as markup (G-04)" do
+    seed = library(100_900, "<i>seed</i>")
+    candidate = library(100_901, "<b>x</b>")
+    deck = Deck.create!(user: @one, name: "Escape")
+    deck.deck_cards.create!(card: seed, quantity: 1)
+    twda("esc", [ seed, 1 ], [ candidate, 1 ])
+    sign_in_as @one
+
+    get deck_suggestions_path(deck, style: "0")
+
+    assert_response :success
+    assert_select "tbody tr", 1
+    assert_includes response.body, "&lt;b&gt;x&lt;/b&gt;"
+    assert_includes response.body, "&lt;i&gt;seed&lt;/i&gt;"
+    assert_select "tbody b", 0
+    assert_select "tbody i", 0
   end
 
   def rows

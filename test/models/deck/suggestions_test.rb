@@ -180,6 +180,31 @@ class Deck::SuggestionsTest < ActiveSupport::TestCase
     assert_equal 1, pair.together
   end
 
+  test "pair ties on the unaccented seed name, so only the id splits Álfa from Alfa (SUG-14, G-01)" do
+    candidate = library(100_072, "Empatada acento")
+    accented = library(100_092, "Álfa")
+    plain = library(100_093, "Alfa")
+    named = Deck.create!(user: @user, name: "Acentos")
+    named.deck_cards.create!(card: plain, quantity: 1)
+    named.deck_cards.create!(card: accented, quantity: 1)
+    twda("ua", [ plain, 1 ], [ candidate, 1 ])
+    twda("ub", [ accented, 1 ], [ candidate, 1 ])
+
+    assert_equal accented, suggestions({}, named).results.records.find { _1.card == candidate }.pair.seed
+  end
+
+  test "pair counts decks once even with several lines of the candidate and of the seed in one deck (SUG-02, G-03)" do
+    candidate = library(100_073, "Duplicada")
+    dup = twda("dup", [ @seed_library, 1 ], [ candidate, 1 ])
+    dup.deck_cards.create!(card: candidate, external_card_id: 777_001, kind: "library", count: 1, position: 8, printed_name: "Dup a")
+    dup.deck_cards.create!(card: @seed_library, external_card_id: 777_002, kind: "library", count: 1, position: 9, printed_name: "Dup b")
+
+    pair = row(candidate).pair
+    assert_equal @seed_library, pair.seed
+    assert_equal 1, pair.together
+    assert_equal 3, pair.seed_total # d1, d2 and dup
+  end
+
   test "a seed shown as a candidate never pairs with itself (SUG-04)" do
     single = Deck.create!(user: @user, name: "Uma semente")
     single.deck_cards.create!(card: @seed_library, quantity: 1)
