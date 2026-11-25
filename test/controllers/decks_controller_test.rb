@@ -386,6 +386,16 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_not deck.reload.public
   end
 
+  test "update ignores user_id: the owner cannot hand the deck over (DECK-06)" do
+    deck = Deck.create!(user: @one, name: "My Deck")
+    sign_in_as @one
+
+    patch deck_path(deck), params: { deck: { name: "Renamed", user_id: @two.id } }
+
+    assert_redirected_to deck_path(deck.reload)
+    assert_equal [ "Renamed", @one.id ], [ deck.name, deck.user_id ]
+  end
+
   test "rejects an invalid name on update with 422 and keeps the stored values" do
     deck = Deck.create!(user: @one, name: "My Deck")
     sign_in_as @one
