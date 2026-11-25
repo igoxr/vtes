@@ -316,15 +316,15 @@ T16
 
 **Done when**:
 
-- [ ] Tests (TWDA-01): amostra importada — metadados de deck, evento, país e placar iguais à fonte; comentários preservados
-- [ ] Tests (TWDA-03): segunda carga idêntica mantém contagens e IDs de eventos/decks; valor alterado na fonte (nome do deck, placar) é atualizado; deck removido da fonte é podado com suas linhas; evento/país órfãos são podados
-- [ ] Tests (TWDA-06/07): linha com ID existente e `kind` igual liga `card_id`; ID inexistente e ID de biblioteca marcado `Crypt` ficam com `card_id` nulo; aviso agregado por ID com contagem de linhas; 60 IDs distintos não resolvidos → 60 avisos no resultado (a impressão limitada é da T5)
-- [ ] Tests (TWDA-02): arquivo inválido com dados já publicados → `failure` e banco idêntico; exceção forçada após os upserts (stub) → rollback total
-- [ ] Tests: outra conexão segurando `Catalog::Importer::LOCK_KEY` → `import_in_progress`, nada alterado (padrão do teste de lock F1)
-- [ ] Tests (TWDA-19): arquétipo gravado reflete as cartas do catálogo; nova carga após mudar o clã de uma carta recalcula
-- [ ] Tests (TWDA-04): `counts` com decks, eventos, países, linhas, resolvidas, não resolvidas, removidos
-- [ ] Número de consultas SQL da carga da amostra limitado e independente do nº de decks (assert de contagem com 8 e 16 decks)
-- [ ] Gate check passes (Full N2)
+- [x] Tests (TWDA-01): amostra importada — metadados de deck, evento, país e placar iguais à fonte; comentários preservados
+- [x] Tests (TWDA-03): segunda carga idêntica mantém contagens e IDs de eventos/decks; valor alterado na fonte (nome do deck, placar) é atualizado; deck removido da fonte é podado com suas linhas; evento/país órfãos são podados
+- [x] Tests (TWDA-06/07): linha com ID existente e `kind` igual liga `card_id`; ID inexistente e ID de biblioteca marcado `Crypt` ficam com `card_id` nulo; aviso agregado por ID com contagem de linhas; 60 IDs distintos não resolvidos → 60 avisos no resultado (a impressão limitada é da T5)
+- [x] Tests (TWDA-02): arquivo inválido com dados já publicados → `failure` e banco idêntico; exceção forçada após os upserts (stub) → rollback total
+- [x] Tests: outra conexão segurando `Catalog::Importer::LOCK_KEY` → `import_in_progress`, nada alterado (padrão do teste de lock F1)
+- [x] Tests (TWDA-19): arquétipo gravado reflete as cartas do catálogo; nova carga após mudar o clã de uma carta recalcula
+- [x] Tests (TWDA-04): `counts` com decks, eventos, países, linhas, resolvidas, não resolvidas, removidos
+- [x] Número de consultas SQL da carga da amostra limitado e independente do nº de decks (assert de contagem com 8 e 16 decks)
+- [x] Gate check passes (Full N2) -- base a54b3d3, bin/rails test: 721 runs, 0 failures/errors/skips, EXIT=0
 
 **Tests**: integration
 **Gate**: full

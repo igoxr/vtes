@@ -1,0 +1,278 @@
+require "test_helper"
+
+class Twda::ImporterTest < ActiveSupport::TestCase
+  TWDA_TABLES = %w[twda_countries twda_events twda_decks twda_deck_cards twda_archetype_disciplines].freeze
+  UUID = "0bbf344e-f63e-41bf-9b74-0fc82e91ae61".freeze
+  LINE_FIELDS = %w[external_card_id kind count printed_name suffix unicity_suffix card_types comment].freeze
+
+  def sample = JSON.parse(file_fixture("twda_sample.json").read)
+
+  # Writes the data to a temp file kept until the test ends and imports it.
+  def import(data = sample)
+    file = Tempfile.new([ "twda", ".json" ])
+    file.write(JSON.generate(data))
+    file.flush
+    (@files ||= []) << file
+    Twda::Importer.new(file.path).call
+  end
+
+  def snapshot
+    TWDA_TABLES.index_with { |table| ActiveRecord::Base.connection.select_rows("SELECT * FROM #{table} ORDER BY id") }
+  end
+
+  def deck(external_id) = Twda::Deck.find_by!(external_id:)
+
+  def crypt_card(id, name, clans: [], disciplines: {})
+    card = Card.create!(id:, kind: "crypt", name:, card_type: "Vampire")
+    clans.each { CardClan.create!(card:, clan: Clan.find_or_create_by!(name: _1)) }
+    disciplines.each do |abbrev, level|
+      discipline = Discipline.find_or_create_by!(abbrev:) { _1.name = "Discipline #{abbrev}" }
+      CardDiscipline.create!(card:, discipline:, level:)
+    end
+    card
+  end
+
+  def library_card(id, name) = Card.create!(id:, kind: "library", name:, card_type: "Master")
+
+  def assert_success(result)
+    assert result.success?, result.errors.map(&:to_h).inspect
+  end
+
+  # --- TWDA-01 ---------------------------------------------------------------
+
+  test "the sample keeps deck, event, country and score metadata as in the source (TWDA-01)" do
+    assert_success import
+
+    royal = deck("10122")
+    assert_equal [ "Royal with Cheese", "Vincent Ripoll", "", 0 ], [ royal.name, royal.player, royal.author, royal.raven ]
+    assert_equal [ nil, nil, nil, nil ], [ royal.score_round_gw, royal.score_round_vp, royal.score_finals_vp, royal.score_win ]
+    event = royal.event
+    assert_equal [ "Coupe de Paris 2022", Date.new(2022, 3, 19), nil, "Paris, France", "Standard", false, true, 18, 3,
+                   "https://www.vekn.net/event-calendar/event/10122" ],
+                 event.attributes.values_at(*%w[name date end_date place format online finals players_count rounds url])
+    assert_equal [ "FR", "France", "EU", "🇫🇷" ], event.country.attributes.values_at(*%w[code name continent flag])
+
+    uuid = deck(UUID)
+    assert_equal [ 1, BigDecimal("3.0"), BigDecimal("1.0"), true ],
+                 [ uuid.score_round_gw, uuid.score_round_vp, uuid.score_finals_vp, uuid.score_win ]
+    assert_equal "PH", uuid.event.country.code
+    assert_nil deck("10008").event.country
+  end
+
+  test "deck comments and every line field are preserved in source order (TWDA-01, TWDA-06)" do
+    assert_success import
+    source = sample
+
+    assert_equal source["10073"]["comment"], deck("10073").comment
+    assert_predicate deck("10073").comment, :present?
+
+    expected = source["10109"]["cards"].map do |line|
+      [ line["id"], line["kind"].downcase, line["count"], line["printed_name"], line["suffix"], line["unicity_suffix"],
+        line["types"].join("/"), line["comment"] ]
+    end
+    assert_equal expected, deck("10109").deck_cards.map { _1.attributes.values_at(*LINE_FIELDS) }
+    assert_includes expected.map(&:last), source["10109"]["cards"].find { _1["id"] == 100374 }["comment"]
+    assert_predicate source["10109"]["cards"].find { _1["id"] == 100374 }["comment"], :present?
+  end
+
+  # --- TWDA-04 ---------------------------------------------------------------
+
+  test "the result counts decks, events, countries, lines, resolved, unresolved and removed (TWDA-04)" do
+    library_card(100001, ".44 Magnum")
+
+    result = import
+
+    assert_success result
+    assert_equal({ decks: 8, events: 8, countries: 4, lines: 312, resolved: 2, unresolved: 310, removed: 0 }, result.counts)
+    assert_equal [ 8, 8, 4, 312 ], [ Twda::Deck.count, Twda::Event.count, Twda::Country.count, Twda::DeckCard.count ]
+  end
+
+  # --- TWDA-03 ---------------------------------------------------------------
+
+  test "a second identical import keeps counts and the IDs of events, decks and countries (TWDA-03)" do
+    assert_success import
+    ids = [ Twda::Event.pluck(:identity_key, :id).sort, Twda::Deck.pluck(:external_id, :id).sort, Twda::Country.pluck(:code, :id).sort ]
+
+    result = import
+
+    assert_success result
+    assert_equal ids, [ Twda::Event.pluck(:identity_key, :id).sort, Twda::Deck.pluck(:external_id, :id).sort, Twda::Country.pluck(:code, :id).sort ]
+    assert_equal 312, Twda::DeckCard.count
+    assert_equal 1, Twda::DeckCard.where(twda_deck_id: deck("10009").id, external_card_id: 201393).count
+    assert_equal 0, result.counts[:removed]
+  end
+
+  test "a reimport updates values that changed in the source (TWDA-03)" do
+    assert_success import
+    id = deck("10009").id
+    data = sample
+    data["10009"]["name"] = "4 Tupdog revisado"
+    data[UUID]["score"] = { "round_gw" => 3, "round_vp" => 9.5, "finals_vp" => 2.0, "win" => false }
+    data["10009"]["cards"].find { _1["id"] == 201393 }["count"] = 20
+
+    assert_success import(data)
+
+    assert_equal [ id, "4 Tupdog revisado" ], [ deck("10009").id, deck("10009").name ]
+    uuid = deck(UUID)
+    assert_equal [ 3, BigDecimal("9.5"), BigDecimal("2.0"), false ],
+                 [ uuid.score_round_gw, uuid.score_round_vp, uuid.score_finals_vp, uuid.score_win ]
+    assert_equal 20, Twda::DeckCard.find_by!(twda_deck_id: id, external_card_id: 201393).count
+  end
+
+  test "a deck that left the source is pruned with its lines, and orphan events and countries go too (TWDA-03)" do
+    assert_success import
+    royal_id = deck("10122").id
+    data = sample
+    data.delete("10122")
+
+    result = import(data)
+
+    assert_success result
+    assert_equal 1, result.counts[:removed]
+    assert_not Twda::Deck.exists?(royal_id)
+    assert_equal 0, Twda::DeckCard.where(twda_deck_id: royal_id).count
+    assert_not Twda::Event.exists?(name: "Coupe de Paris 2022")
+    assert_not Twda::Country.exists?(code: "FR")
+    assert_equal %w[ES PH US], Twda::Country.order(:code).pluck(:code)
+    assert_equal 7, Twda::Deck.count
+  end
+
+  # --- TWDA-06 / TWDA-07 -------------------------------------------------------
+
+  test "a line links to the card only when the VEKN ID exists with the same kind (TWDA-06, TWDA-07)" do
+    library_card(100001, ".44 Magnum")
+    crypt_card(201393, "Tupdog")
+    library_card(201222, "Not a vampire") # the source says Crypt (Saiz)
+
+    result = import
+
+    assert_success result
+    assert_equal [ 100001, 100001 ], Twda::DeckCard.where(external_card_id: 100001).pluck(:card_id)
+    assert_equal 201393, Twda::DeckCard.find_by!(external_card_id: 201393).card_id
+    saiz = Twda::DeckCard.find_by!(external_card_id: 201222)
+    assert_nil saiz.card_id
+    assert_equal [ "Saiz", "G3", 1 ], [ saiz.printed_name, saiz.suffix, saiz.count ]
+    assert_nil Twda::DeckCard.find_by!(external_card_id: 201663).card_id
+
+    mismatch = result.warnings.find { _1.key == :kind_mismatch }
+    assert_equal({ key: :kind_mismatch, deck_id: nil, card_id: 201222, field: nil, value: "Saiz", count: 1 }, mismatch.to_h)
+    missing = result.warnings.find { _1.key == :card_missing && _1.card_id == 201663 }
+    assert_equal [ "Abaddon", Twda::DeckCard.where(external_card_id: 201663).count ], [ missing.value, missing.count ]
+    assert_not result.warnings.any? { _1.card_id.in?([ 100001, 201393 ]) }
+  end
+
+  test "every distinct unresolved card ID is in the result, ordered by ID, even past 50 (TWDA-07)" do
+    library_card(100001, ".44 Magnum")
+    lines = sample.values.flat_map { _1["cards"] }
+    unresolved_ids = lines.map { _1["id"] }.uniq.sort - [ 100001 ]
+
+    result = import
+
+    warnings = result.warnings.select { _1.key == :card_missing }
+    assert_operator unresolved_ids.size, :>, 60
+    assert_equal unresolved_ids, warnings.map(&:card_id)
+    assert_equal lines.count { _1["id"] != 100001 }, warnings.sum(&:count)
+  end
+
+  # --- TWDA-02 ---------------------------------------------------------------
+
+  test "an invalid file leaves the published TWDA data identical (TWDA-02)" do
+    assert_success import
+    before = snapshot
+    data = sample
+    data["10009"].delete("cards")
+
+    result = import(data)
+
+    assert_not result.success?
+    assert_equal [ :missing_field ], result.errors.map(&:key)
+    assert_equal({}, result.counts)
+    assert_equal before, snapshot
+  end
+
+  test "an exception after the upserts rolls everything back (TWDA-02)" do
+    assert_success import
+    before = snapshot
+    data = sample
+    data.delete("10122")
+    data["10009"]["name"] = "Changed"
+    file = Tempfile.new([ "twda", ".json" ])
+    file.write(JSON.generate(data))
+    file.flush
+    importer = Twda::Importer.new(file.path)
+    importer.define_singleton_method(:prune_orphans) { raise "boom after upserts" }
+
+    error = assert_raises(RuntimeError) { importer.call }
+    assert_equal "boom after upserts", error.message
+    assert_equal before, snapshot
+  ensure
+    file&.close!
+  end
+
+  # The lock is taken by another connection before the import; within the test
+  # transaction an xact-level lock would be held until the test ends.
+  test "an import while another connection holds the catalog lock fails and changes nothing" do
+    config = ActiveRecord::Base.connection_db_config.configuration_hash
+    other = PG.connect(dbname: config[:database], host: config[:host], user: config[:username],
+                       password: config[:password], port: config[:port])
+    assert_equal "t", other.exec("SELECT pg_try_advisory_lock(#{Catalog::Importer::LOCK_KEY})").getvalue(0, 0)
+
+    result = import
+
+    assert_not result.success?
+    assert_equal [ :import_in_progress ], result.errors.map(&:key)
+    assert_equal TWDA_TABLES.index_with { [] }, snapshot
+  ensure
+    other&.close
+  end
+
+  # --- TWDA-19 ---------------------------------------------------------------
+
+  test "the stored archetype reflects the catalog clans and disciplines of either level (TWDA-19)" do
+    crypt_card(201393, "Tupdog", clans: [ "Gangrel" ], disciplines: { "ANI" => "superior", "pro" => "inferior" })
+    crypt_card(200767, "Keith Moody", clans: [ "Brujah" ], disciplines: { "pot" => "superior" })
+
+    assert_success import
+
+    tupdog = deck("10009")
+    assert_equal [ "Gangrel", "Gangrel (ANI pro)" ], [ tupdog.archetype_clan, tupdog.archetype_label ]
+    assert_equal %w[ANI pro], tupdog.archetype_disciplines.pluck(:discipline_abbrev).sort_by(&:downcase)
+    assert_equal [ nil, nil ], [ deck("10122").archetype_clan, deck("10122").archetype_label ]
+    assert_equal 0, deck("10122").archetype_disciplines.count
+  end
+
+  test "a new import after a card changes clan recalculates the archetype (TWDA-19)" do
+    tupdog = crypt_card(201393, "Tupdog", clans: [ "Gangrel" ], disciplines: { "ani" => "superior" })
+    assert_success import
+    assert_equal "Gangrel (ani)", deck("10009").archetype_label
+
+    CardClan.where(card: tupdog).update_all(clan_id: Clan.create!(name: "Brujah").id)
+    CardDiscipline.where(card: tupdog).delete_all
+
+    assert_success import
+
+    assert_equal [ "Brujah", "Brujah" ], [ deck("10009").archetype_clan, deck("10009").archetype_label ]
+    assert_equal 0, deck("10009").archetype_disciplines.count
+  end
+
+  # --- performance -------------------------------------------------------------
+
+  test "the number of SQL statements does not grow with the number of decks" do
+    count_queries = lambda do |data|
+      count = 0
+      counter = ->(*, payload) { count += 1 unless payload[:name].in?([ "SCHEMA", "TRANSACTION" ]) }
+      ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { assert_success import(data) }
+      count
+    end
+    doubled = sample.flat_map { |id, value| [ [ id, value ], [ "copy-#{id}", value.merge("id" => "copy-#{id}") ] ] }.to_h
+
+    eight = count_queries.call(sample)
+    Twda::Deck.delete_all
+    Twda::Event.delete_all
+    Twda::Country.delete_all
+    sixteen = count_queries.call(doubled)
+
+    assert_equal 16, Twda::Deck.count
+    assert_equal eight, sixteen
+  end
+end
