@@ -12,7 +12,7 @@
         <%= label_tag :section, t(".section") %>
         <%= select_tag :section, options_for_select(Deck::Suggestions::SECTIONS.map { [ t(".sections.#{_1}"), _1 ] }, criteria["section"]) %>
       </p>
-      <% { "exclude_present" => ".exclude_present", "legal_groups" => ".legal_groups", "owned" => ".owned" }.each do |flag, key| %>
+      <% { "exclude_present" => ".exclude_present", "legal_groups" => ".legal_groups", "owned" => ".owned", "style" => ".style" }.each do |flag, key| %>
         <p>
           <%= hidden_field_tag flag, "0", id: nil %>
           <%= check_box_tag flag, "1", criteria[flag] == "1" %>
@@ -23,6 +23,9 @@
     <% end %>
 
     <p><%= t(".context", count: @suggestions.base_total) %></p>
+    <% if criteria["style"] == "1" %>
+      <p><small><%= t(".style_explanation") %></small></p>
+    <% end %>
 
     <% if @page.total_count.zero? %>
       <p><%= t(".empty") %></p>
@@ -41,6 +44,9 @@
             <th><%= t(".columns.support") %></th>
             <th><%= t(".columns.frequency") %></th>
             <th><%= t(".columns.pair") %></th>
+            <% if criteria["style"] == "1" %>
+              <th><%= t(".columns.affinity") %></th>
+            <% end %>
             <% if criteria["owned"] == "1" %>
               <th><%= t(".columns.owned") %></th>
             <% end %>
@@ -58,6 +64,24 @@
                   <%= t(".pair", seed: row.pair.seed.name, together: row.pair.together, total: row.pair.seed_total) %>
                 <% end %>
               </td>
+              <% if criteria["style"] == "1" %>
+                <% affinity = row.affinity %>
+                <td>
+                  <%= number_with_precision(affinity.factor, precision: 2) %>
+                  <small>
+                    <% if affinity.comparable.empty? %>
+                      <%= t(".affinity.not_comparable") %>
+                    <% elsif affinity.matches.empty? %>
+                      <%= t(".affinity.no_match") %>
+                    <% else %>
+                      <%= safe_join(affinity.matches.map { |match|
+                        t(".affinity.#{match.dimension}", bucket: match.bucket == :none ? t(".affinity.no_discipline") : match.bucket,
+                          share: number_to_percentage(match.share.to_f * 100, precision: 1))
+                      }, "; ") %>
+                    <% end %>
+                  </small>
+                </td>
+              <% end %>
               <% if criteria["owned"] == "1" %>
                 <td><%= t(".owned_copies", count: row.owned) if row.owned.to_i.positive? %></td>
               <% end %>

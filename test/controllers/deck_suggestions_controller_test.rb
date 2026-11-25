@@ -87,7 +87,7 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
   test "a candidate that is itself the only seed has no pair to show (SUG-04)" do
     sign_in_as @one
 
-    get deck_suggestions_path(@deck, exclude_present: "0")
+    get deck_suggestions_path(@deck, exclude_present: "0", style: "0")
 
     row = css_select("tbody tr").find { _1.at_css("td a").text == "Seed One" }
     assert_equal [ "Seed One", "Biblioteca", "3", "100,0%", "" ], row.css("td").map { _1.text.strip }
@@ -174,6 +174,69 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     get deck_suggestions_path(@deck, page: 9)
     assert_select "tbody tr", 0
     assert_select "a", text: "Ir para a última página"
+  end
+
+  def rows
+    css_select("tbody tr").map { |tr| tr.css("td").map { _1.text.squish } }
+  end
+
+  test "the style checkbox is checked by default, unchecked with style=0 and pagination carries it (STY-09)" do
+    extra = (1..55).map { library(101_000 + _1, "Extra %02d" % _1) }
+    twda("big", [ @seed, 1 ], *extra.map { [ _1, 1 ] })
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck)
+    assert_select "input[type=checkbox][name=style][checked]"
+    assert_select "input[type=hidden][name=style][value='0']"
+    assert_select "nav a[href=?]", deck_suggestions_path(@deck, section: "all", exclude_present: "1", legal_groups: "0", owned: "0", style: "1", page: 2), text: "Próxima"
+
+    get deck_suggestions_path(@deck, style: "0")
+    assert_select "input[type=checkbox][name=style]:not([checked])"
+    assert_select "nav a[href=?]", deck_suggestions_path(@deck, section: "all", exclude_present: "1", legal_groups: "0", owned: "0", style: "0", page: 2), text: "Próxima"
+  end
+
+  test "style=1 keeps support, frequency and pair and shows the factor and the matched buckets in pt-BR (STY-08, STY-12)" do
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck)
+
+    assert_select "th", text: "Afinidade"
+    assert_match "Sugestões ordenadas por suporte multiplicado pela afinidade", response.body
+    assert_equal [ "Abactor", "Biblioteca", "2", "66,7%", "Seed One: 2 de 3 decks", "1,25 disciplina sem disciplina: 100,0% da sua biblioteca" ], rows.first
+    assert_equal [ "Ezra", "Cripta", "1", "33,3%", "Seed One: 1 de 3 decks", "1,00 sem dimensão comparável" ], rows.last
+    assert_no_match(/\bnone\b/, response.body)
+  end
+
+  test "a comparable candidate with no bucket in the profile says so and gets the lowest factor (STY-08, STY-12)" do
+    @abactor.card_discipline_requirements.create!(discipline: Discipline.find_or_create_by!(abbrev: "dom", name: "Dominate"), group: 0)
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck)
+
+    assert_equal [ "Abactor", "Biblioteca", "2", "66,7%", "Seed One: 2 de 3 decks", "0,75 nenhum no seu perfil" ], rows.first
+  end
+
+  test "a clan match is explained over the crypt (STY-08, STY-12)" do
+    @ezra.card_clans.create!(clan: Clan.find_or_create_by!(name: "Tremere"))
+    mine = Deck.create!(user: @one, name: "Tremere deck")
+    mine.deck_cards.create!(card: @ezra, quantity: 3)
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck, exclude_present: "0")
+
+    ezra = rows.find { _1.first == "Ezra" }
+    assert_equal "1,25 clã Tremere: 100,0% da sua cripta", ezra.last
+  end
+
+  test "style=0 has no affinity column nor explanation and keeps the F5 order (STY-09)" do
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck, style: "0")
+
+    assert_select "th", text: "Afinidade", count: 0
+    assert_no_match "Sugestões ordenadas por suporte", response.body
+    assert_equal [ "Abactor", "Ezra" ], names
+    assert_equal [ "Abactor", "Biblioteca", "2", "66,7%", "Seed One: 2 de 3 decks" ], rows.first
   end
 
   test "is read-only: the GET changes neither the cards nor updated_at (SUG-10)" do

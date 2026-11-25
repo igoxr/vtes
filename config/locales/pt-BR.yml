@@ -598,6 +598,8 @@ pt-BR:
       exclude_present: "Excluir cartas já presentes no deck"
       legal_groups: "Somente grupos de cripta compatíveis com o deck"
       owned: "Destacar cartas da minha coleção"
+      style: "Priorizar meu estilo"
+      style_explanation: "Sugestões ordenadas por suporte multiplicado pela afinidade com o seu estilo (fator de 0,75 a 1,25). O estilo vem das cartas de todos os seus decks."
       submit: "Filtrar"
       context:
         zero: "Nenhum deck da TWDA tem cartas deste deck."
@@ -618,7 +620,15 @@ pt-BR:
         support: "Suporte"
         frequency: "Frequência"
         pair: "Mais usada com"
+        affinity: "Afinidade"
         owned: "Coleção"
+      affinity:
+        clan: "clã %{bucket}: %{share} da sua cripta"
+        type: "tipo %{bucket}: %{share} da sua biblioteca"
+        discipline: "disciplina %{bucket}: %{share} da sua biblioteca"
+        no_discipline: "sem disciplina"
+        no_match: "nenhum no seu perfil"
+        not_comparable: "sem dimensão comparável"
       pair: "%{seed}: %{together} de %{total} decks"
       owned_copies:
         one: "Possui 1 cópia"

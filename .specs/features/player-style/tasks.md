@@ -198,15 +198,17 @@ T5
 
 **Done when**:
 
-- [ ] Tests: checkbox `style` marcada sem parâmetro; desmarcada com `style=0`; links de paginação carregam `style` (STY-09)
-- [ ] Tests: com `style=1`, a linha mostra suporte, frequência e par inalterados, o fator formatado e a explicação dos baldes casados em pt-BR; carta comparável sem balde casado mostra "nenhum no seu perfil" e carta sem dimensão comparável mostra "sem dimensão comparável" (STY-08, STY-12)
-- [ ] Tests: com `style=0`, sem coluna de afinidade e mesma ordem da F5 (STY-09); F5 sem candidatas mostra o estado vazio da F5 sem erro do perfil (edge case)
-- [ ] Gate check passes (Build N3 `bin/ci`, última tarefa da fase; inclui o Full N2)
+- [x] Tests: checkbox `style` marcada sem parâmetro; desmarcada com `style=0`; links de paginação carregam `style` (STY-09)
+- [x] Tests: com `style=1`, a linha mostra suporte, frequência e par inalterados, o fator formatado e a explicação dos baldes casados em pt-BR; carta comparável sem balde casado mostra "nenhum no seu perfil" e carta sem dimensão comparável mostra "sem dimensão comparável" (STY-08, STY-12)
+- [x] Tests: com `style=0`, sem coluna de afinidade e mesma ordem da F5 (STY-09); F5 sem candidatas mostra o estado vazio da F5 sem erro do perfil (edge case)
+- [x] Gate check passes (Build N3 `bin/ci`, última tarefa da fase; inclui o Full N2)
 
 **Tests**: integration
 **Gate**: build
 
 **Commit**: `feat(suggestions): exibir controle e fator de estilo no painel`
+
+**Evidence**: checkbox `style` no laço de flags `app/views/deck_suggestions/show.html.erb:15` (marcada por padrão via `criteria`, paginação propaga `criteria` `:2`); explicação da ponderação só com `style=1` `:26`; coluna `th` `:47` e célula com fator em 2 casas e os três casos (`not_comparable` `:73`, `no_match` `:75`, baldes casados `:77`; `:none` exibido por `affinity.no_discipline`, não `.to_s`) `:67`–`:84`; chaves `deck_suggestions.show.{style,style_explanation,columns.affinity,affinity.*}` em `config/locales/pt-BR.yml`. Testes em `test/controllers/deck_suggestions_controller_test.rb`: checkbox, `style=0` e links de paginação com `style` `:183`; linha com suporte, frequência e par inalterados, fator e explicação, sem `none` na resposta `:198`; "nenhum no seu perfil" (0,75) `:210`; casamento de clã sobre a cripta `:219`; `style=0` sem coluna nem explicação e ordem da F5 `:231`; estado vazio da F5 com `style=1` padrão em `:145` (já existente, sem erro do perfil). Testes da F5 que assertam a linha ganham `style: "0"` em `:90`. Gate N3 (base `2bfabae`): `bin/ci` todos os passos verdes, 855 runs, 4960 assertions, 0 falhas, 0 erros, 0 skips, EXIT=0.
 
 ---
 
