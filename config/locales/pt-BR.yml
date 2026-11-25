@@ -558,6 +558,7 @@ pt-BR:
       deck: "Deck"
       twda/country: "País"
       twda/deck: "Deck TWDA"
+      twda/deck_card: "Linha de deck TWDA"
       twda/event: "Evento"
     attributes:
       twda/country:
@@ -578,6 +579,17 @@ pt-BR:
         score_win: "Vencedor"
         archetype_clan: "Clã do arquétipo"
         archetype_label: "Arquétipo"
+      twda/deck_card:
+        external_card_id: "ID da carta"
+        kind: "Seção"
+        count: "Quantidade"
+        position: "Posição"
+        printed_name: "Nome impresso"
+        suffix: "Sufixo"
+        unicity_suffix: "Sufixo de unicidade"
+        card_types: "Tipos"
+        comment: "Comentário"
+        card: "Carta"
       twda/event:
         name: "Nome"
         date: "Data"

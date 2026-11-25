@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_131000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_24_132000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -254,6 +254,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_131000) do
     t.index ["code"], name: "index_twda_countries_on_code", unique: true
   end
 
+  create_table "twda_deck_cards", force: :cascade do |t|
+    t.bigint "twda_deck_id", null: false
+    t.bigint "card_id"
+    t.integer "external_card_id", null: false
+    t.string "kind", null: false
+    t.integer "count", null: false
+    t.integer "position", null: false
+    t.string "printed_name", null: false
+    t.string "suffix"
+    t.string "unicity_suffix"
+    t.string "card_types"
+    t.text "comment"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["card_id", "twda_deck_id"], name: "index_twda_deck_cards_on_card_and_deck"
+    t.index ["twda_deck_id", "external_card_id"], name: "index_twda_deck_cards_on_deck_and_external_card", unique: true
+    t.check_constraint "count >= 1 AND count <= 999", name: "twda_deck_cards_count"
+    t.check_constraint "kind::text = ANY (ARRAY['crypt'::character varying, 'library'::character varying]::text[])", name: "twda_deck_cards_kind"
+  end
+
   create_table "twda_decks", force: :cascade do |t|
     t.string "external_id", null: false
     t.bigint "twda_event_id", null: false
@@ -334,6 +354,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_131000) do
   add_foreign_key "printings", "cards", on_delete: :cascade
   add_foreign_key "sessions", "users"
   add_foreign_key "twda_archetype_disciplines", "twda_decks", on_delete: :cascade
+  add_foreign_key "twda_deck_cards", "cards", on_delete: :nullify
+  add_foreign_key "twda_deck_cards", "twda_decks", on_delete: :cascade
   add_foreign_key "twda_decks", "twda_events", on_delete: :restrict
   add_foreign_key "twda_events", "twda_countries", column: "country_id", on_delete: :restrict
 end

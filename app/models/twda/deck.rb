@@ -1,6 +1,8 @@
 module Twda
   class Deck < ApplicationRecord
     belongs_to :event, class_name: "Twda::Event", foreign_key: :twda_event_id, inverse_of: :decks
+    has_many :deck_cards, -> { order(:position) }, class_name: "Twda::DeckCard", foreign_key: :twda_deck_id,
+                          inverse_of: :deck, dependent: :delete_all
     has_many :archetype_disciplines, class_name: "Twda::ArchetypeDiscipline", foreign_key: :twda_deck_id,
                                      inverse_of: :deck, dependent: :delete_all
 
