@@ -289,14 +289,16 @@ T8
 
 **Done when**:
 
-- [ ] Tests (SUG-11): proprietário vê o frame `deck_suggestions` com `src` = `deck_suggestions_path` e `loading="lazy"`; visitante e outro usuário num deck público não veem o frame
-- [ ] Tests (SUG-10): título e texto de carregamento em pt-BR; nenhum cálculo de sugestão na renderização de `show` (consulta a `twda_deck_cards` ausente)
-- [ ] Gate check passes (Build N3 `bin/ci`, última tarefa da fase)
+- [x] Tests (SUG-11): proprietário vê o frame `deck_suggestions` com `src` = `deck_suggestions_path` e `loading="lazy"`; visitante e outro usuário num deck público não veem o frame
+- [x] Tests (SUG-10): título e texto de carregamento em pt-BR; nenhum cálculo de sugestão na renderização de `show` (consulta a `twda_deck_cards` ausente)
+- [x] Gate check passes (Build N3 `bin/ci`, última tarefa da fase)
 
 **Tests**: integration
 **Gate**: build
 
 **Commit**: `feat(suggestions): carregar o painel de sugestões na página do deck`
+
+**Evidence**: frame lazy só para `@owner` em `app/views/decks/show.html.erb:32-37` (`turbo_frame_tag` `:33`); chaves `decks.show.suggestions` e `suggestions_loading` em `config/locales/pt-BR.yml`. Testes em `test/controllers/decks_controller_test.rb`: proprietário vê o frame com `src` e `loading=lazy`, título e texto pt-BR, nenhuma consulta a `twda_deck_cards` na renderização `:245`; visitante e outro usuário em deck público sem o frame `:262`. Gate N3 Build (base `ba1c093`, fim da Phase 2) `bin/ci`: rubocop 205 arquivos sem ofensas, bundler-audit/importmap/brakeman sem alertas, 823 runs, 4803 assertions, 0 falhas, 0 erros, 0 skips, seeds OK, EXIT=0.
 
 ---
 

@@ -660,6 +660,8 @@ pt-BR:
       import: "Importar texto"
       delete: "Remover deck"
       confirm_delete: "Remover este deck e todas as suas cartas?"
+      suggestions: "Sugestões da TWDA"
+      suggestions_loading: "Carregando sugestões..."
     edit:
       title: "Editar deck"
       back: "Voltar ao deck"

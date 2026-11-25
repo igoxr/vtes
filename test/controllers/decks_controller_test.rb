@@ -242,6 +242,34 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", deck_path(deck)
   end
 
+  test "the owner sees the lazy suggestions frame with pt-BR loading text and no suggestion query (SUG-10, SUG-11)" do
+    deck = Deck.create!(user: @one, name: "My Deck")
+    deck.deck_cards.create!(card: @action, quantity: 4)
+    sign_in_as @one
+
+    queries = []
+    collector = ->(*, payload) { queries << payload[:sql] }
+    ActiveSupport::Notifications.subscribed(collector, "sql.active_record") { get deck_path(deck) }
+
+    assert_response :success
+    assert_select "turbo-frame#deck_suggestions[src=?][loading=lazy]", deck_suggestions_path(deck) do
+      assert_select "h2", "Sugestões da TWDA"
+      assert_select "p", "Carregando sugestões..."
+    end
+    assert_empty queries.grep(/twda_deck_cards/)
+  end
+
+  test "a visitor and another user on a public deck do not get the suggestions frame (SUG-11)" do
+    deck = public_deck
+
+    get deck_path(deck)
+    assert_select "turbo-frame#deck_suggestions", 0
+
+    sign_in_as @two
+    get deck_path(deck)
+    assert_select "turbo-frame#deck_suggestions", 0
+  end
+
   test "a visitor gets the same 404 for a private deck and a missing id (DECK-20)" do
     private_deck = Deck.create!(user: @one, name: "Hidden Name")
 
