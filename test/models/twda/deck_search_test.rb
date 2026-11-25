@@ -113,6 +113,19 @@ class Twda::DeckSearchTest < ActiveSupport::TestCase
     assert_equal %w[b], ids(year: "1999")
   end
 
+  test "the year filter accepts the bounds 1990 and 2100 and ignores 1989 and 2101 (TWDA-13)" do
+    make_deck("low", date: "1990-01-01")
+    make_deck("high", date: "2100-12-31")
+    make_deck("mid", date: "2021-06-01")
+
+    assert_equal %w[low], ids(year: "1990")
+    assert_equal %w[high], ids(year: "2100")
+    %w[1989 2101].each do |year|
+      assert_equal %w[high mid low], ids(year:), year
+      assert_equal({}, search(year:).criteria, year)
+    end
+  end
+
   test "decks with the same player and event text in distinct events are all returned (TWDA-13 edge)" do
     make_deck("one", player: "Same Player", event_name: "Same Event", date: "2020-01-01")
     make_deck("two", player: "Same Player", event_name: "Same Event", date: "2021-01-01")
