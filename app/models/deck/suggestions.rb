@@ -51,8 +51,10 @@ class Deck
         []
       end
       pairs = pairs_for(cards.map(&:id))
+      owned = owned_by_card(cards.map(&:id)) if criteria["owned"] == "1"
       records = cards.map do |card|
-        Row.new(card:, support: card.support, frequency: Rational(card.support, base_total), pair: pairs[card.id], owned: nil)
+        Row.new(card:, support: card.support, frequency: Rational(card.support, base_total), pair: pairs[card.id],
+          owned: owned&.fetch(card.id, 0))
       end
       Catalog::ResultPage.new(records:, page:, per_page: PER_PAGE, total_count:)
     end
@@ -92,6 +94,15 @@ class Deck
       seeds = Card.where(id: seed_ids_shown).index_by(&:id)
       seed_totals = Twda::DeckCard.where(card_id: seed_ids_shown).group(:card_id).distinct.count(:twda_deck_id)
       best.to_h { |candidate_id, seed_id, together| [ candidate_id, Pair.new(seed: seeds[seed_id], together:, seed_total: seed_totals[seed_id]) ] }
+    end
+
+    # { card_id => copies the user owns over every printing, condition and
+    # language } in one query (SUG-08, AD-005).
+    def owned_by_card(card_ids)
+      return {} if card_ids.empty?
+
+      CollectionItem.joins(:printing).where(user_id: @user.id, printings: { card_id: card_ids })
+        .group("printings.card_id").sum(:quantity)
     end
 
     def relation

@@ -49,10 +49,10 @@ class Deck::SuggestionsTest < ActiveSupport::TestCase
     suggestions(params).results.records.find { _1.card == card }
   end
 
-  # Statements sent to the database, schema and transaction housekeeping aside.
+  # Statements the code issues (query-cache hits included), schema and transaction housekeeping aside.
   def query_count(&block)
     count = 0
-    counter = ->(*, payload) { count += 1 unless payload[:cached] || %w[SCHEMA TRANSACTION].include?(payload[:name]) }
+    counter = ->(*, payload) { count += 1 unless %w[SCHEMA TRANSACTION].include?(payload[:name]) }
     ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &block)
     count
   end
@@ -310,5 +310,52 @@ class Deck::SuggestionsTest < ActiveSupport::TestCase
     assert_equal everything, legal_cards(deck, {}).sort_by(&:id)
     assert_equal everything, legal_cards(deck, { "legal_groups" => "sim" }).sort_by(&:id)
     assert_equal "0", suggestions({ "legal_groups" => "sim" }, deck).criteria["legal_groups"]
+  end
+
+  def own(card, quantity, user: @user, set_id: 1, condition: "", language: "")
+    set = CardSet.find_or_create_by!(vekn_id: set_id) { _1.abbrev = "Set#{set_id}" }
+    printing = Printing.find_or_create_by!(card:, card_set: set)
+    CollectionItem.create!(user:, printing:, quantity:, condition:, language:)
+  end
+
+  test "owned copies add up over every printing of the candidate, for the user only (SUG-08)" do
+    own(@abactor, 2, set_id: 1)
+    own(@abactor, 3, set_id: 2, condition: "lightly_played")
+    own(@ecrin, 7, user: users(:two))
+
+    assert_equal 5, row(@abactor, "owned" => "1").owned
+    assert_equal 0, row(@ecrin, "owned" => "1").owned
+    assert_equal 0, row(@ezra, "owned" => "1").owned
+  end
+
+  test "owned copies are left out when the highlight is off or invalid (SUG-08)" do
+    own(@abactor, 2)
+
+    assert_nil row(@abactor).owned
+    assert_nil row(@abactor, "owned" => "talvez").owned
+  end
+
+  test "the highlight never changes the candidates, their order or the counts (SUG-08)" do
+    own(@ezra, 1)
+    with = suggestions("owned" => "1").results
+    without = suggestions("owned" => "0").results
+
+    assert_equal without.records.map { [ _1.card, _1.support, _1.frequency, _1.pair ] },
+      with.records.map { [ _1.card, _1.support, _1.frequency, _1.pair ] }
+    assert_equal without.total_count, with.total_count
+  end
+
+  test "the highlight costs one query whatever the page size, and none when off (SUG-12)" do
+    deck = Deck.create!(user: @user, name: "Coleção")
+    seed = library(100_085, "Semente da coleção")
+    deck.deck_cards.create!(card: seed, quantity: 1)
+    twda("cl0", [ seed, 1 ], [ library(106_000, "Cl 0"), 1 ], [ library(106_001, "Cl 1"), 1 ])
+    count = ->(owned) { query_count { suggestions({ "owned" => owned }, deck).results.records } }
+    cost = -> { count.call("1") - count.call("0") }
+
+    assert_equal 1, cost.call
+    48.times { |i| twda("cl#{i + 1}", [ seed, 1 ], [ library(106_002 + i, "Cl #{i + 2}"), 1 ]) }
+    assert_equal 1, cost.call
+    assert_no_queries_match(/collection_items/) { suggestions({ "owned" => "0" }, deck).results.records }
   end
 end

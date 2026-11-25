@@ -227,15 +227,17 @@ T8
 
 **Done when**:
 
-- [ ] Tests (SUG-08): duas impressões da candidata (2 + 3) → `owned` 5; candidata sem itens → `owned` 0 e continua na lista; itens de outro usuário não contam
-- [ ] Tests (SUG-08): sequência de cartas, suportes e `total_count` idênticos com `owned=1` e `owned=0`
-- [ ] Tests (SUG-12): `owned=1` adiciona exatamente uma consulta, igual para 2 e 50 candidatas; `owned=0` não consulta `collection_items`
-- [ ] Gate check passes (Build N3 `bin/ci`, última tarefa da fase)
+- [x] Tests (SUG-08): duas impressões da candidata (2 + 3) → `owned` 5; candidata sem itens → `owned` 0 e continua na lista; itens de outro usuário não contam
+- [x] Tests (SUG-08): sequência de cartas, suportes e `total_count` idênticos com `owned=1` e `owned=0`
+- [x] Tests (SUG-12): `owned=1` adiciona exatamente uma consulta, igual para 2 e 50 candidatas; `owned=0` não consulta `collection_items`
+- [x] Gate check passes (Build N3 `bin/ci`, última tarefa da fase)
 
 **Tests**: unit
 **Gate**: build
 
 **Commit**: `feat(suggestions): destacar cartas sugeridas que o usuário possui`
+
+**Evidence**: `owned_by_card` em `app/models/deck/suggestions.rb:101`, `Row#owned` em `:57`; testes em `test/models/deck/suggestions_test.rb`: soma 2 + 3 = 5 por impressões, 0 sem itens, outro usuário não conta `:321`; desligado/inválido → nil `:331`; ordem, suportes e `total_count` idênticos `:338`; custo de uma consulta com 2 e 50 candidatas e nenhuma em `collection_items` quando desligado `:348`. O contador de consultas do teste passou a incluir acertos do query cache (o cache de teste mascarava a consulta repetida); os testes SUG-12 da T2/T3 continuam verdes com o contador mais estrito. Gate N3 Build (base `cc2a558`, fim da Phase 1) `bin/ci`: rubocop 203 arquivos sem ofensas, bundler-audit/importmap/brakeman sem alertas, 809 runs, 4735 assertions, 0 falhas, 0 erros, 0 skips, seeds OK, EXIT=0.
 
 ---
 
