@@ -257,17 +257,19 @@ T8
 
 **Done when**:
 
-- [ ] Tests (SUG-11): proprietário recebe 200; deck de outro usuário (privado e público) e id inexistente → 404; visitante é redirecionado ao login
-- [ ] Tests (SUG-03/04): página mostra nome da candidata, suporte, frequência em % e par com nome da semente e contagens, na ordem do PORO
-- [ ] Tests (SUG-05..08): parâmetros do formulário chegam ao PORO e os controles refletem o estado (seção selecionada, caixas marcadas); posse aparece só com `owned=1`, e candidata com 0 cópias não mostra indicador de posse (edge case da spec); valor inválido mostra o padrão
-- [ ] Tests (SUG-09): deck sem cartas mostra o estado vazio pt-BR pedindo para adicionar cartas
-- [ ] Tests (SUG-10): `assert_no_changes` em `deck.deck_cards.count` e `deck.reload.updated_at` após o GET; link da candidata aponta para `card_path` com `data-turbo-frame="_top"`; textos vêm de `pt-BR.yml` (`raise_on_missing_translations`)
-- [ ] Gate check passes (Full N2; rota e locale)
+- [x] Tests (SUG-11): proprietário recebe 200; deck de outro usuário (privado e público) e id inexistente → 404; visitante é redirecionado ao login
+- [x] Tests (SUG-03/04): página mostra nome da candidata, suporte, frequência em % e par com nome da semente e contagens, na ordem do PORO
+- [x] Tests (SUG-05..08): parâmetros do formulário chegam ao PORO e os controles refletem o estado (seção selecionada, caixas marcadas); posse aparece só com `owned=1`, e candidata com 0 cópias não mostra indicador de posse (edge case da spec); valor inválido mostra o padrão
+- [x] Tests (SUG-09): deck sem cartas mostra o estado vazio pt-BR pedindo para adicionar cartas
+- [x] Tests (SUG-10): `assert_no_changes` em `deck.deck_cards.count` e `deck.reload.updated_at` após o GET; link da candidata aponta para `card_path` com `data-turbo-frame="_top"`; textos vêm de `pt-BR.yml` (`raise_on_missing_translations`)
+- [x] Gate check passes (Full N2; rota e locale)
 
 **Tests**: integration
 **Gate**: full
 
 **Commit**: `feat(suggestions): exibir sugestões do deck para o proprietário`
+
+**Evidence**: rota em `config/routes.rb:15`; `DeckSuggestionsController#show` com `Current.user.decks.find` em `app/controllers/deck_suggestions_controller.rb:4`; view em `app/views/deck_suggestions/show.html.erb` (frame `:4`, formulário `:10`, tabela `:36`, paginação `:70`); chaves `deck_suggestions.show.*` em `config/locales/pt-BR.yml`. Testes em `test/controllers/deck_suggestions_controller_test.rb`: 200 do proprietário `:46`; 404 de deck alheio privado/público e id inexistente, visitante ao login `:55`; suporte, frequência e par na ordem do PORO `:75` e `:87`; parâmetros e controles `:96`, valor inválido `:109`; posse só com `owned=1` e 0 cópias sem indicador `:119`; estado vazio sem cartas `:133` e sem sugestões `:145`; link `_top` `:156`; paginação `:164`; somente leitura (`deck_cards.count` e `updated_at`) `:179`. Gate N2 (base `1ecddc2`; rota e locale: `test/controllers`, `test/integration`, `test/helpers`, `test/models/deck`, rubocop dos arquivos novos): 351 runs, 2326 assertions, 0 falhas, 0 erros, 0 skips, EXIT=0.
 
 ---
 

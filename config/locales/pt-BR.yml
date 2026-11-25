@@ -586,6 +586,43 @@ pt-BR:
       missing: "Faltam"
       printings: "Por impressão"
       totals: "Total da seção"
+  deck_suggestions:
+    show:
+      title: "Sugestões da TWDA"
+      no_seeds: "Adicione cartas ao deck para ver sugestões baseadas nos decks vencedores."
+      section: "Seção"
+      sections:
+        all: "Todas"
+        crypt: "Cripta"
+        library: "Biblioteca"
+      exclude_present: "Excluir cartas já presentes no deck"
+      legal_groups: "Somente grupos de cripta compatíveis com o deck"
+      owned: "Destacar cartas da minha coleção"
+      submit: "Filtrar"
+      context:
+        zero: "Nenhum deck da TWDA tem cartas deste deck."
+        one: "Baseado em 1 deck da TWDA que tem cartas deste deck."
+        other: "Baseado em %{count} decks da TWDA que têm cartas deste deck."
+      empty: "Nenhuma sugestão para os critérios informados. Altere os filtros."
+      total:
+        one: "1 sugestão"
+        other: "%{count} sugestões"
+      page: "Página %{page} de %{total}"
+      previous: "Anterior"
+      next: "Próxima"
+      out_of_range: "Esta página está além da última sugestão."
+      last_page: "Ir para a última página"
+      columns:
+        card: "Carta"
+        section: "Seção"
+        support: "Suporte"
+        frequency: "Frequência"
+        pair: "Mais usada com"
+        owned: "Coleção"
+      pair: "%{seed}: %{together} de %{total} decks"
+      owned_copies:
+        one: "Possui 1 cópia"
+        other: "Possui %{count} cópias"
   deck_cards:
     create:
       added: "Carta adicionada ao deck."

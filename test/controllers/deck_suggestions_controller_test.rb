@@ -1,0 +1,186 @@
+require "test_helper"
+
+class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
+  include ProductionErrorPagesHelper
+
+  setup do
+    @one = users(:one)
+    @two = users(:two)
+    @deck = Deck.create!(user: @one, name: "Deck A")
+    @event = Twda::Event.create!(identity_key: "e", name: "Evento", date: "2022-05-01")
+    @seed = library(100_001, "Seed One")
+    @abactor = library(100_002, "Abactor")
+    @ezra = crypt(200_002, "Ezra")
+    @deck.deck_cards.create!(card: @seed, quantity: 2)
+
+    # d1 and d2 hold the seed; Abactor in both, Ezra in d2 only.
+    twda("d1", [ @seed, 1 ], [ @abactor, 2 ])
+    twda("d2", [ @seed, 1 ], [ @abactor, 1 ], [ @ezra, 1 ])
+    twda("d3", [ @seed, 1 ])
+  end
+
+  def library(id, name)
+    Card.create!(id:, kind: :library, name:, card_type: "Master")
+  end
+
+  def crypt(id, name)
+    Card.create!(id:, kind: :crypt, name:, card_type: "Vampire", crypt_group: "3")
+  end
+
+  def twda(external_id, *lines)
+    deck = Twda::Deck.create!(external_id:, event: @event, name: "TWDA #{external_id}")
+    lines.each_with_index do |(card, count), position|
+      deck.deck_cards.create!(card:, external_card_id: card.id, kind: card.kind, count:, position:, printed_name: card.name)
+    end
+  end
+
+  def own(card, quantity)
+    set = CardSet.find_or_create_by!(abbrev: "Jyhad", vekn_id: 1, release_date: Date.new(1994, 8, 16))
+    CollectionItem.create!(user: @one, printing: Printing.find_or_create_by!(card:, card_set: set), quantity:)
+  end
+
+  def names
+    css_select("tbody tr td:first-child a").map(&:text)
+  end
+
+  test "the owner gets the panel inside the deck_suggestions frame (SUG-11)" do
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck)
+
+    assert_response :success
+    assert_select "turbo-frame#deck_suggestions h2", "Sugestões da TWDA"
+  end
+
+  test "another user's deck, private or public, and a missing id are 404; a visitor goes to login (SUG-11)" do
+    [ false, true ].each do |visibility|
+      deck = Deck.create!(user: @one, name: "Theirs #{visibility}", public: visibility)
+      deck.deck_cards.create!(card: @seed, quantity: 1)
+      sign_in_as @two
+      with_production_error_pages do
+        get deck_suggestions_path(deck)
+        assert_response :not_found
+      end
+    end
+    with_production_error_pages do
+      get deck_suggestions_path(0)
+      assert_response :not_found
+    end
+
+    delete session_path
+    get deck_suggestions_path(@deck)
+    assert_redirected_to new_session_path
+  end
+
+  test "lists candidates with support, frequency and the best seed pair in the PORO order (SUG-03, SUG-04)" do
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck)
+
+    assert_equal [ "Abactor", "Ezra" ], names
+    rows = css_select("tbody tr").map { |tr| tr.css("td").map { _1.text.strip } }
+    assert_equal [ "Abactor", "Biblioteca", "2", "66,7%", "Seed One: 2 de 3 decks" ], rows.first
+    assert_equal [ "Ezra", "Cripta", "1", "33,3%", "Seed One: 1 de 3 decks" ], rows.last
+    assert_match "3 decks da TWDA", css_select("turbo-frame p").map(&:text).join
+  end
+
+  test "a candidate that is itself the only seed has no pair to show (SUG-04)" do
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck, exclude_present: "0")
+
+    row = css_select("tbody tr").find { _1.at_css("td a").text == "Seed One" }
+    assert_equal [ "Seed One", "Biblioteca", "3", "100,0%", "" ], row.css("td").map { _1.text.strip }
+  end
+
+  test "form parameters reach the PORO and the controls reflect them (SUG-05, SUG-06, SUG-07)" do
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck, section: "crypt", exclude_present: "0", legal_groups: "1")
+
+    assert_equal [ "Ezra" ], names
+    assert_select "select[name=section] option[selected][value=crypt]"
+    assert_select "input[type=checkbox][name=exclude_present]:not([checked])"
+    assert_select "input[type=checkbox][name=legal_groups][checked]"
+    assert_select "input[type=checkbox][name=owned]:not([checked])"
+    assert_select "input[type=hidden][name=exclude_present][value='0']"
+  end
+
+  test "an invalid value falls back to the default (SUG-05)" do
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck, section: "bogus", owned: "x")
+
+    assert_equal [ "Abactor", "Ezra" ], names
+    assert_select "select[name=section] option[selected][value=all]"
+    assert_select "input[type=checkbox][name=exclude_present][checked]"
+  end
+
+  test "ownership shows only with owned=1 and never for a candidate with no copies (SUG-08)" do
+    own(@abactor, 3)
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck)
+    assert_select "th", text: "Coleção", count: 0
+    assert_no_match "Possui", response.body
+
+    get deck_suggestions_path(@deck, owned: "1")
+    assert_select "th", text: "Coleção"
+    assert_equal "Possui 3 cópias", css_select("tbody tr").find { _1.at_css("td a").text == "Abactor" }.css("td").last.text.strip
+    assert_equal "", css_select("tbody tr").find { _1.at_css("td a").text == "Ezra" }.css("td").last.text.strip
+  end
+
+  test "a deck without cards shows the pt-BR empty state asking for cards (SUG-09)" do
+    empty = Deck.create!(user: @one, name: "Empty")
+    sign_in_as @one
+
+    get deck_suggestions_path(empty)
+
+    assert_response :success
+    assert_match "Adicione cartas ao deck", response.body
+    assert_select "table", 0
+    assert_select "form", 0
+  end
+
+  test "seeds that appear in no TWDA deck show the no-suggestions state (SUG-09)" do
+    other = Deck.create!(user: @one, name: "Other")
+    other.deck_cards.create!(card: library(100_009, "Lonely"), quantity: 1)
+    sign_in_as @one
+
+    get deck_suggestions_path(other)
+
+    assert_match "Nenhuma sugestão", response.body
+    assert_select "table", 0
+  end
+
+  test "candidate links break out of the frame to the card page (SUG-10)" do
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck)
+
+    assert_select "tbody a[href=?][data-turbo-frame=_top]", card_path(@abactor), text: "Abactor"
+  end
+
+  test "paginates keeping the criteria; a page past the end offers the last page" do
+    extra = (1..55).map { library(101_000 + _1, "Extra %02d" % _1) }
+    twda("big", [ @seed, 1 ], *extra.map { [ _1, 1 ] })
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck, section: "library", owned: "1")
+    assert_select "tbody tr", 50
+    assert_select "nav a[href=?]", deck_suggestions_path(@deck, section: "library", exclude_present: "1", legal_groups: "0", owned: "1", page: 2), text: "Próxima"
+    assert_select "nav a", text: "Anterior", count: 0
+
+    get deck_suggestions_path(@deck, page: 9)
+    assert_select "tbody tr", 0
+    assert_select "a", text: "Ir para a última página"
+  end
+
+  test "is read-only: the GET changes neither the cards nor updated_at (SUG-10)" do
+    sign_in_as @one
+
+    assert_no_changes -> { [ @deck.deck_cards.count, @deck.reload.updated_at ] } do
+      get deck_suggestions_path(@deck, owned: "1")
+    end
+  end
+end
