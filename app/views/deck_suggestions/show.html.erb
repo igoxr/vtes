@@ -61,13 +61,13 @@
               <td><%= number_to_percentage(row.frequency.to_f * 100, precision: 1) %></td>
               <td>
                 <% if row.pair %>
-                  <%= t(".pair", seed: row.pair.seed.name, together: row.pair.together, total: row.pair.seed_total) %>
+                  <%= t(".pair", seed: row.pair.seed.name, together: row.pair.together, count: row.pair.seed_total) %>
                 <% end %>
               </td>
               <% if criteria["style"] == "1" %>
                 <% affinity = row.affinity %>
                 <td>
-                  <%= number_with_precision(affinity.factor, precision: 2) %>
+                  <%= number_with_precision(affinity.factor, precision: 4, strip_insignificant_zeros: true) %>
                   <small>
                     <% if affinity.comparable.empty? %>
                       <%= t(".affinity.not_comparable") %>

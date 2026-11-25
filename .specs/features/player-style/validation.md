@@ -171,6 +171,6 @@ Só testes; nenhum código de produção alterado. Commit `583893e`.
 | G-01 (STY-06 com parâmetro forjado) | `style_profiles_controller_test.rb` "forged user_id and id parameters never reveal another user's profile" | feito (guarda de regressão; seguro por construção) |
 | G-02 (escape) | `style_profiles_controller_test.rb` "clan, type and discipline names are escaped..." e `deck_suggestions_controller_test.rb` "the affinity explanation escapes the profile bucket names"; `raw` em `_buckets.html.erb:8` aplicado e **morto** | feito |
 | G-03 (`style=1` com filtros e página fora do intervalo) | `deck_suggestions_controller_test.rb` "style=1 with a non-empty profile still honors legal_groups and owned", "style=1 past the last page..." | feito |
-| G-04 (fator com 2 casas × ordenação com 4) | não feito: é mudança de exibição na view/modelo | aberto |
+| G-04 (fator com 2 casas × ordenação com 4) | view exibe `precision: 4, strip_insignificant_zeros: true` (1,125 → "1,125", 1,25 → "1,25", 1 → "1"); teste "the factor shows the four ordering decimals…" em `deck_suggestions_controller_test.rb`, mutante com `precision: 2` morto | feito |
 
-Riscos residuais: G-04; F5 G-06/G-07 (ver validação da F5); R4 (custo da ponderação).
+Riscos residuais: F5 G-07 (ver validação da F5); R4 (custo da ponderação).

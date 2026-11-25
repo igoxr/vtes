@@ -237,7 +237,7 @@ Só testes; nenhum código de produção alterado. Mutantes aplicados à mão e 
 | G-03 (M10, M11, `DISTINCT`) | `suggestions_test.rb` "pair counts decks once even with several lines..." | M10 e M11 **mortos** |
 | G-04 (M25, escape) | `deck_suggestions_controller_test.rb` "card and seed names are escaped, never rendered as markup" | `raw` no nome da candidata **morto**; `raw` no nome da semente é equivalente (a interpolação do `t` sem `_html` escapa de qualquer jeito) |
 | G-05 (M28, "Anterior" além da última) | asserção acrescentada ao teste de paginação | M28 **morto** |
-| G-06 (plural "1 de 1 decks") | não feito: pluralizar exige mudar a view (`t(".pair", count:)`), não só o locale | aberto |
+| G-06 (plural "1 de 1 decks") | `pair` com `one`/`other` em `pt-BR.yml` e `t(".pair", count: …)` na view; teste "the pair says '1 de 1 deck' in the singular (G-06)" em `deck_suggestions_controller_test.rb` | feito |
 | G-07 (citações em `tasks.md`) | não tratado | aberto (doc) |
 
-Riscos residuais: G-06, G-07; frame lazy e formulário GET sem navegador; custo por requisição cresce com a TWDA.
+Riscos residuais: G-07 (citações de linha em `tasks.md`, só docs, mantido aberto por custo × valor); frame lazy e formulário GET sem navegador; custo por requisição cresce com a TWDA.

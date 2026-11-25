@@ -203,6 +203,6 @@ Só testes e docs; nenhum código de produção alterado. Cada mutante foi aplic
 | G1 (atomicidade de `apply!`; M08b) | `collection_import_test.rb` "an insert failure after the delete rolls the whole apply back" e "apply locks the user row inside the transaction" (commit `8a6871a`, anterior a este ciclo) | M08b **morto** (2 falhas) |
 | G2 (atomicidade de `stage!`; M08c) | `collection_import_test.rb` "a failure while staging keeps the user's previous import and its rows" (`8a6871a`) | M08c **morto** (1 falha) |
 | G3 (isolamento de `confirm`/`destroy`; M24, M25) | `collection_imports_controller_test.rb`: "another user without an import cannot confirm or cancel...", "with two pending imports, confirm and cancel only act on the signed-in user's own" (commit `3130733`); já existia "confirm and cancel act only on the signed-in user's import" (COL-05) | M24 **morto** (3 falhas), M25 **morto** (2F 1E) |
-| G4, G5, G6 (docs do `spec.md`) | não tratados neste ciclo | aberto (baixo, doc) |
+| G4, G5, G6 (docs do `spec.md`) | tratados em `28f62b3` (cobertura 13 mapeados, fase T1–T12, checkboxes marcados); conferido em `spec.md:11-13,93-111` | feito |
 
 Riscos residuais: S1 já corrigido em `81e0ec9`; R1 (corrida em `CollectionItem.add`) e a concorrência real seguem sem teste; navegador não exercitado.

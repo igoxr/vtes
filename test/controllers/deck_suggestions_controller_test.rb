@@ -222,8 +222,37 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "th", text: "Afinidade"
     assert_match "Sugestões ordenadas por suporte multiplicado pela afinidade", response.body
     assert_equal [ "Abactor", "Biblioteca", "2", "66,7%", "Seed One: 2 de 3 decks", "1,25 disciplina sem disciplina: 100,0% da sua biblioteca" ], rows.first
-    assert_equal [ "Ezra", "Cripta", "1", "33,3%", "Seed One: 1 de 3 decks", "1,00 sem dimensão comparável" ], rows.last
+    assert_equal [ "Ezra", "Cripta", "1", "33,3%", "Seed One: 1 de 3 decks", "1 sem dimensão comparável" ], rows.last
     assert_no_match(/\bnone\b/, response.body)
+  end
+
+  test "the pair says '1 de 1 deck' in the singular (G-06)" do
+    lone = library(100_050, "Lone Seed")
+    solo = library(100_051, "Solo Card")
+    @deck.deck_cards.create!(card: lone, quantity: 1)
+    twda("d4", [ lone, 1 ], [ solo, 1 ])
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck, style: "0")
+
+    assert_equal "Lone Seed: 1 de 1 deck", rows.find { _1.first == "Solo Card" }.last
+  end
+
+  test "the factor shows the four ordering decimals, so 1.125 is not rounded to 1,13 (G-04)" do
+    [ [ @seed, "Action" ], [ @abactor, "Reaction" ] ].each do |card, type|
+      card.card_card_types.create!(card_type: CardType.find_or_create_by!(name: type))
+    end
+    filler = library(100_060, "Filler")
+    filler.card_card_types.create!(card_type: CardType.find_by!(name: "Action"))
+    @deck.deck_cards.create!(card: filler, quantity: 2) # type Action 4; discipline: none 4
+    react = library(100_061, "React")
+    react.card_card_types.create!(card_type: CardType.find_by!(name: "Reaction"))
+    @deck.deck_cards.create!(card: react, quantity: 2) # type Reaction 2: 2/4 of the top
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck)
+
+    assert_match(/\A1,125 /, rows.find { _1.first == "Abactor" }.last)
   end
 
   test "a comparable candidate with no bucket in the profile says so and gets the lowest factor (STY-08, STY-12)" do
