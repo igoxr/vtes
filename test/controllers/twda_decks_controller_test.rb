@@ -271,6 +271,23 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, cells("dt").count("Data")
   end
 
+  test "only an http(s) event URL becomes a link; other schemes show as text (G-01)" do
+    {
+      "javascript:alert(1)" => false, "JAVASCRIPT:alert(1)" => false, "data:text/html,x" => false, "ftp://example.test/x" => false,
+      "https://example.test/ok" => true, "http://example.test/ok" => true
+    }.each do |url, linked|
+      deck = make_deck("u#{url.hash.abs}")
+      deck.event.update!(url:)
+
+      get twda_deck_path(deck)
+
+      assert_response :success
+      assert_equal linked, css_select("dd a").any? { _1["href"] == url }, url
+      assert_empty css_select("a").select { _1["href"].to_s.match?(/\Ajavascript:/i) }, url
+      assert_equal url, css_select("dd").map { _1.text.squish }.find { _1 == url }, "the URL stays visible as text: #{url}"
+    end
+  end
+
   test "a null archetype shows Sem clã linking to the filter; an archetype shows filter links (TWDA-20)" do
     make_deck("none1")
     get twda_deck_path("none1")
