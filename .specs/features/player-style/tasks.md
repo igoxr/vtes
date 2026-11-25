@@ -99,17 +99,19 @@ T5
 
 **Done when**:
 
-- [ ] Tests: dois decks do dono com quantidades e atributos conhecidos somam cópias entre decks; um deck de outro usuário com as mesmas cartas não altera nada (STY-01, Q2-A)
-- [ ] Tests: `share` de clã sobre o total da cripta, de tipo e disciplina sobre o total da biblioteca; carta multiclã e multitipo conta em cada balde e a soma passa de 100%; carta de biblioteca sem requisito cai em `:none` (STY-02)
-- [ ] Tests: totais de cripta e biblioteca; média de capacidade ponderada por cópia, 2 casas, ignorando carta sem capacidade; `nil` quando nenhuma qualifica (STY-03)
-- [ ] Tests: dono sem decks, ou só com decks vazios → `empty?` verdadeiro e `dimensions` vazio; deck vazio ao lado de um cheio não muda os denominadores (STY-04, edge case)
-- [ ] Tests: linha alterada entre duas instâncias aparece na segunda (sem cache, STY-05); `assert_no_changes` sobre `DeckCard.pluck(:id, :quantity, :updated_at)` e `Deck.pluck(:updated_at)` (STY-13); número de consultas não cresce com o número de decks (`assert_queries_count` com 1 e 3 decks)
-- [ ] Gate check passes (Quick N2 `test/models`)
+- [x] Tests: dois decks do dono com quantidades e atributos conhecidos somam cópias entre decks; um deck de outro usuário com as mesmas cartas não altera nada (STY-01, Q2-A)
+- [x] Tests: `share` de clã sobre o total da cripta, de tipo e disciplina sobre o total da biblioteca; carta multiclã e multitipo conta em cada balde e a soma passa de 100%; carta de biblioteca sem requisito cai em `:none` (STY-02)
+- [x] Tests: totais de cripta e biblioteca; média de capacidade ponderada por cópia, 2 casas, ignorando carta sem capacidade; `nil` quando nenhuma qualifica (STY-03)
+- [x] Tests: dono sem decks, ou só com decks vazios → `empty?` verdadeiro e `dimensions` vazio; deck vazio ao lado de um cheio não muda os denominadores (STY-04, edge case)
+- [x] Tests: linha alterada entre duas instâncias aparece na segunda (sem cache, STY-05); `assert_no_changes` sobre `DeckCard.pluck(:id, :quantity, :updated_at)` e `Deck.pluck(:updated_at)` (STY-13); número de consultas não cresce com o número de decks (`assert_queries_count` com 1 e 3 decks)
+- [x] Gate check passes (Quick N2 `test/models`)
 
 **Tests**: unit
 **Gate**: quick
 
 **Commit**: `feat(player-style): calcular o perfil de estilo a partir dos decks do dono`
+
+**Evidence**: leitura das linhas de todos os decks do dono em `app/models/user/style_profile.rb:10`, `empty?` `:16`, totais `:20`/`:24`, média `:28`, `dimensions` `:34`, `share` `:44`. Testes em `test/models/user/style_profile_test.rb`: STY-01 `:52`–`:56` (deck de `users(:two)` com 10 cópias ignorado); STY-02 `:65`–`:75` (soma dos clãs `Rational(5, 4)` `:67`, `:none` `:73`); STY-03 `:83`–`:85` (`5.33`) e `nil` `:91`; STY-04 `:96`–`:103` e denominadores `:112`–`:115`; STY-05 `:123`–`:125` e consultas constantes 1 × 3 decks `:145`; STY-13 `:131`. Gate N2 (base `7c5d25f`): `test/models`, 559 runs, 2828 assertions, 0 falhas, 0 erros, 0 skips, EXIT=0.
 
 ---
 
