@@ -131,3 +131,6 @@ O Design define limites práticos de tamanho/lote e paginação, índices, estra
 - Curadoria manual, múltiplos arquétipos editoriais e histórico de versões de classificação.
 - Corrigir G-04 no parser textual da F3 em demanda própria.
 - Estatísticas, coocorrência e sugestões personalizadas de F5/F6.
+## Decisões do Arquiteto (2026-11-24, modo autônomo)
+- **D1 — A (adotada):** nome de deck vazio é válido (670 decks reais); só chave ausente ou valor não textual rejeita a carga (ajusta a leitura da TWDA-02). A tela mostra "Deck sem nome de %{player}".
+- **D2 — A (adotada, AD-013 na T16):** o evento é identificado pela combinação normalizada de URL, nome, data, local e país, nunca só pela URL (9 URLs reais compartilhadas por eventos distintos).
