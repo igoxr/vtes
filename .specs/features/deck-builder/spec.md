@@ -139,14 +139,14 @@ Jogadores precisam montar decks VTES e conferir legalidade, composição e dispo
 | DECK-03 | P1: Manter decks pessoais | Specify | Validated |
 | DECK-04 | P1: Manter decks pessoais | Specify | Validated |
 | DECK-05 | P1: Manter decks pessoais | Specify | Validated |
-| DECK-06 | P1: Manter decks pessoais | Specify | Implemented |
+| DECK-06 | P1: Manter decks pessoais | Specify | Validated |
 | DECK-07 | P1: Validar legalidade e consultar estatísticas | Specify | Validated |
 | DECK-08 | P1: Validar legalidade e consultar estatísticas | Specify | Validated |
 | DECK-09 | P1: Validar legalidade e consultar estatísticas | Specify | Validated |
 | DECK-10 | P1: Validar legalidade e consultar estatísticas | Specify | Validated |
-| DECK-11 | P1: Validar legalidade e consultar estatísticas | Specify | Implemented |
+| DECK-11 | P1: Validar legalidade e consultar estatísticas | Specify | Validated |
 | DECK-12 | P1: Validar legalidade e consultar estatísticas | Specify | Validated |
-| DECK-13 | P1: Importar e exportar deck em texto | Specify | Implemented |
+| DECK-13 | P1: Importar e exportar deck em texto | Specify | Validated |
 | DECK-14 | P1: Importar e exportar deck em texto | Specify | Validated |
 | DECK-15 | P1: Importar e exportar deck em texto | Specify | Validated |
 | DECK-16 | P1: Importar e exportar deck em texto | Specify | Validated |

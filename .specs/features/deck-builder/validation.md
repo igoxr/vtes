@@ -288,3 +288,60 @@ Aplicado pelo Desenvolvedor sobre `875bb3a`; o Validador reverifica. Gate N2 por
 | G-05 | `number_with_precision(..., precision: 2)` em `app/views/decks/_statistics.html.erb`; teste passa a esperar `6,00`. | `d17e6c4` | `decks_controller_test.rb` verde |
 | G-06 | Não alterado (preexistente, fora do escopo). Risco residual. | n/a | `bin/bundler-audit` ainda falha |
 | G-07 | `tasks.md`: gate N3 PARTIAL em `[x]` com nota única "PARTIAL (bundler-audit preexistente)" (T3, T6, T11, T17, T19 e fases). `spec.md`: rastreabilidade em Implemented/Validated (DECK-06, 11 e 13 ficam Implemented até a reverificação). `context.md` DKB-01..06 inalterado (decisão do usuário). | `73ba50c` | n/a |
+
+---
+
+## Reverificação (ciclo 1)
+
+**Validador:** dkb-Validador-2 (independente do Desenvolvedor do ciclo 1 e do dkb-Validador; não editou código, testes nem spec)
+**Base / alvo:** `875bb3a..d6ec58a` (`af5dea2`, `1eaefd4`, `951d93f`, `d17e6c4`, `73ba50c`, `d6ec58a`) | **Data:** 2026-11-24
+
+**Veredito final:** PASS da feature. O gate N3 rodou no nível exigido. O `EXIT=1` do `bin/ci` vem apenas de G-06 (`bundler-audit`, preexistente em `main`), classificado como não bloqueante no despacho. O veredito PARTIAL da rodada anterior se devia ao sensor (M24, M30 e M31), não ao `bundler-audit` (ver `:21` e `:42`). Os precedentes `card-catalog` e `collection` tiveram `EXIT=0` e não cobrem este caso. Este veredito substitui o PARTIAL do cabeçalho (`:8`). A nota "PARTIAL (bundler-audit preexistente)" de `tasks.md` e do `STATE.md` qualifica apenas o passo de auditoria de gems do gate. Riscos residuais: G-04 e G-06, ambos Baixos.
+
+### Gate N3
+
+```text
+Gate: reverificação antes de merge | base main 28f62b3 (merge-base; feature inteira) | nível exigido N3 | executado N3 (bin/ci) | modos: único
+Seleção: manual (projeto sem bin/testes-afetados nem skill de projeto) → N3 por fim de feature
+Comando: (PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2
+          flock /tmp/vtes-test-db.lock bin/ci) > tmp/dkb-val2-ci.log 2>&1; echo "EXIT=$?"
+  Ruby 4.0.10 (conferido no log); terminal Orca "dkb-Validador-tests", fechado ao fim; árvore d6ec58a limpa antes e depois
+Setup ✅ | Style: rubocop 170 files, no offenses ✅ | Security: bundler-audit ❌ (72 advisories, mesmos de G-06)
+importmap audit: No vulnerable packages found ✅ | brakeman: Security Warnings: 0 ✅
+Tests: Rails: 623 runs, 3672 assertions, 0 failures, 0 errors, 0 skips (2 processos, seed 10203) ✅ | Tests: Seeds ✅
+Continuous Integration failed in 44.17s | EXIT=1 (único passo vermelho: bundler-audit, preexistente)
+Artefatos: validate_spec.py --strict e validate_tasks.py --strict: 0 erros, 0 avisos
+Não coberto: navegador; concorrência real entre conexões (os testes de G-02 provam o lock dentro da transação, não a disputa)
+```
+
+### Sensor de discriminação (cópia descartável)
+
+`git worktree add --detach` no scratchpad, em `d6ec58a`. Um mutante por vez e `git checkout -- .` entre eles. Rodou sob `flock`, com `RAILS_ENV=test` e `PARALLEL_WORKERS=1`. A worktree foi removida ao fim e nada foi commitado.
+
+| Mutante | Testes rodados | Resultado |
+|---|---|---|
+| M24: `update` aceita `user_id` | `decks_controller_test.rb` (29 runs) | **morto**: 1 falha em `decks_controller_test.rb:396` |
+| M30: `replace_lines!` `with_lock` → `transaction` | deck, deck_card, deck_cards_controller e deck_imports_controller (71 runs) | **morto**: 1 falha em `deck_test.rb:149` |
+| M31: `DeckCard.add` `with_lock` → `transaction` | idem (71 runs) | **morto**: 1 falha em `deck_card_test.rb:138` |
+| G-03: sem o `SEPARATOR` | `text_import_test.rb` (20 runs) | **morto**: 1 falha em `:83` |
+| G-03: `SEPARATOR` frouxo `/\A-+(?:\s+-+)*\z/`, `/\A-{2,}/` ou `/\A[-\s]{2,}\z/` | `text_import_test.rb` | **3 mortos**: 1 falha cada no teste DECK-14 de `:87` |
+| G-05: sem `number_with_precision` | `decks_controller_test.rb` | **morto**: 1 falha em `:324` |
+
+### Correções
+
+| Gap | Evidência | Situação |
+|---|---|---|
+| G-01 (Médio) | `test/controllers/decks_controller_test.rb:389`. O teste prova que o `PATCH` com `user_id` de outro usuário mantém o dono. O código `decks_controller.rb:36` não mudou. | **Fechado** (M24 morto) |
+| G-02 (Baixo) | `test/models/deck_test.rb:141` e `test/models/deck_card_test.rb:131`: `lock!` chamado uma vez, com profundidade de transação igual à base + 1. | **Fechado** (M30 e M31 mortos). Concorrência real segue como risco residual. |
+| G-03 (Médio) | `app/models/deck/text_import.rb:23` e `:112`; testes em `text_import_test.rb:77` (aceite) e `:87` (`-`, `- -`, `-- x`, `=====` e `-----1` seguem como `line_unparseable`). | **Fechado.** Sem bypass, conferido com 4 provas. (1) A regex é ancorada e só aceita hífens, ao menos 2 por bloco, com blocos separados por espaço. Uma linha de carta começa com dígito, então nunca casa. (2) A sonda descartável com `-----`, `--  --`, ` -- -- ` e `--` entre cartas, nas duas seções, deu `errors == []`, 4 linhas e `quantities` iguais às do texto sem separadores ({Gustaphe 2, Corine 1, Blood Doll 4, Abactor 1}). (3) `- 1x Abactor`, `-- 1x Abactor`, `1x Abactor --`, `---x`, `——` e `- - -` deixam o import não aplicável. (4) Os 3 mutantes frouxos morrem. |
+| G-05 (Baixo) | `app/views/decks/_statistics.html.erb:13` (`number_with_precision`, precision 2, separador do locale pt-BR) e `decks_controller_test.rb:324`, que espera `6,00`. O valor `nil` continua mostrando "não informado". | **Fechado** |
+| G-07 (Baixo) | `tasks.md`: nenhum `- [ ]` restante, e as 5 notas de gate usam a forma única "PARTIAL (bundler-audit preexistente)". `spec.md:135-161`: 20 requisitos Validated e DECK-06, 11 e 13 Implemented, "até a reverificação". `context.md` DKB-01..06 não mudou, por decisão do usuário. | **Fechado.** Com esta reverificação, DECK-06, DECK-11 e DECK-13 podem passar a **Validated** (ação do Orquestrador). |
+| Handoff `STATE.md` | Está coerente com o código e com os commits: fase F3, hashes do ciclo 1, números do `bin/ci` (623/3672, iguais aos desta rodada), ambiente e riscos (1)–(5). | **OK.** Depois desta reverificação, o Orquestrador deve atualizar o "Próximo passo", que hoje diz "reverificação do Validador". |
+
+### Gaps restantes
+
+- **G-04 (Baixo, não bloqueia):** um comentário inline em linha de carta vira `card_not_found`. É um limite conhecido, registrado no `STATE.md`.
+- **G-06 (Baixo, preexistente, não bloqueia):** `bin/bundler-audit` aponta 72 advisories (Rails 8.1.4 e gems transitivas). Precisa de uma demanda própria antes do deploy.
+- **Riscos residuais:** a interoperabilidade com a TWDA real ainda não tem amostra (F4), e o navegador e a concorrência real entre conexões não foram exercitados.
+
+Nenhum achado Crítico, Alto ou Médio em aberto. O nível exigido (N3) foi o executado.
