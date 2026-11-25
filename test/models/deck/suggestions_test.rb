@@ -143,6 +143,65 @@ class Deck::SuggestionsTest < ActiveSupport::TestCase
     assert_equal small, large
   end
 
+  test "the pair is the seed found with the candidate in most decks (SUG-04)" do
+    candidate = library(100_070, "Parceira")
+    3.times { |i| twda("pa#{i}", [ @seed_library, 1 ], [ candidate, 1 ]) }
+    twda("pb", [ @seed_crypt, 1 ], [ candidate, 1 ])
+
+    pair = row(candidate).pair
+    assert_equal @seed_library, pair.seed
+    assert_equal 3, pair.together
+    assert_equal 5, pair.seed_total # d1, d2 and the three new decks
+  end
+
+  test "a pair tie goes to the seed's normalized name, then to its id (SUG-14)" do
+    candidate = library(100_071, "Empatada")
+    zeta = library(100_090, "Zeta")
+    alfa = library(100_091, "Álfa")
+    named = Deck.create!(user: @user, name: "Nomes")
+    named.deck_cards.create!(card: zeta, quantity: 1)
+    named.deck_cards.create!(card: alfa, quantity: 1)
+    twda("ta", [ zeta, 1 ], [ candidate, 1 ])
+    twda("tb", [ alfa, 1 ], [ candidate, 1 ])
+    assert_equal alfa, suggestions({}, named).results.records.find { _1.card == candidate }.pair.seed # name beats id
+
+    twin_b = crypt(200_021, "Twin", group: "5")
+    twin_a = crypt(200_020, "Twin", group: "4")
+    twins = Deck.create!(user: @user, name: "Gêmeos")
+    twins.deck_cards.create!(card: twin_b, quantity: 1)
+    twins.deck_cards.create!(card: twin_a, quantity: 1)
+    twda("tc", [ twin_b, 1 ], [ candidate, 1 ])
+    twda("td", [ twin_a, 1 ], [ candidate, 1 ])
+
+    pair = suggestions({}, twins).results.records.find { _1.card == candidate }.pair
+    assert_equal twin_a, pair.seed
+    assert_equal 1, pair.together
+  end
+
+  test "a seed shown as a candidate never pairs with itself (SUG-04)" do
+    single = Deck.create!(user: @user, name: "Uma semente")
+    single.deck_cards.create!(card: @seed_library, quantity: 1)
+    alone = suggestions({ "exclude_present" => "0" }, single).results.records.find { _1.card == @seed_library }
+    assert_nil alone.pair
+
+    pair = row(@seed_library, "exclude_present" => "0").pair
+    assert_equal @seed_crypt, pair.seed
+    assert_equal 1, pair.together # d2
+    assert_equal 2, pair.seed_total
+  end
+
+  test "pair queries do not grow with the page size (SUG-12)" do
+    deck = Deck.create!(user: @user, name: "Página")
+    seed = library(100_080, "Semente da página")
+    deck.deck_cards.create!(card: seed, quantity: 1)
+    twda("pg0", [ seed, 1 ], [ library(103_000, "Pg 0"), 1 ], [ library(103_001, "Pg 1"), 1 ])
+    two = query_count { assert_equal 2, suggestions({}, deck).results.records.count(&:pair) }
+    48.times { |i| twda("pg#{i + 1}", [ seed, 1 ], [ library(103_002 + i, "Pg #{i + 2}"), 1 ]) }
+    fifty = query_count { assert_equal 50, suggestions({}, deck).results.records.count(&:pair) }
+
+    assert_equal two, fifty
+  end
+
   test "another user's private deck is not evidence (SUG-13)" do
     other = Deck.create!(user: users(:two), name: "Privado")
     other.deck_cards.create!(card: @seed_library, quantity: 1)

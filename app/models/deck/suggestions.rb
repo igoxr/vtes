@@ -11,6 +11,9 @@ class Deck
     DEFAULTS = { "section" => "all", "exclude_present" => "1", "legal_groups" => "0", "owned" => "0" }.freeze
 
     Row = Data.define(:card, :support, :frequency, :pair, :owned)
+    # The seed seen most often with a candidate: decks holding both, and
+    # decks holding the seed (SUG-04).
+    Pair = Data.define(:seed, :together, :seed_total)
 
     attr_reader :criteria
 
@@ -47,7 +50,10 @@ class Deck
       else
         []
       end
-      records = cards.map { Row.new(card: _1, support: _1.support, frequency: Rational(_1.support, base_total), pair: nil, owned: nil) }
+      pairs = pairs_for(cards.map(&:id))
+      records = cards.map do |card|
+        Row.new(card:, support: card.support, frequency: Rational(card.support, base_total), pair: pairs[card.id], owned: nil)
+      end
       Catalog::ResultPage.new(records:, page:, per_page: PER_PAGE, total_count:)
     end
 
@@ -63,6 +69,29 @@ class Deck
         .where(twda_deck_id: Twda::DeckCard.where(card_id: seed_ids).select(:twda_deck_id))
         .group(:card_id)
         .select("twda_deck_cards.card_id, COUNT(DISTINCT twda_deck_cards.twda_deck_id) AS support")
+    end
+
+    # { candidate_id => Pair } in three queries whatever the page size. A
+    # candidate that is itself a seed never pairs with itself. Ties go to the
+    # seed's normalized name, then its id (SUG-14).
+    def pairs_for(card_ids)
+      return {} if card_ids.empty?
+
+      best = Twda::DeckCard.from("twda_deck_cards c")
+        .joins("JOIN twda_deck_cards s ON s.twda_deck_id = c.twda_deck_id AND s.card_id <> c.card_id")
+        .joins("JOIN cards seed_card ON seed_card.id = s.card_id")
+        .where(c: { card_id: card_ids })
+        .where("s.card_id IN (#{seed_ids.to_sql})")
+        .group("c.card_id", "s.card_id", "seed_card.name")
+        .select("DISTINCT ON (c.card_id) c.card_id AS candidate_id, s.card_id AS seed_id, COUNT(DISTINCT c.twda_deck_id) AS together")
+        .order(Arel.sql("c.card_id, together DESC, lower(unaccent(seed_card.name)), s.card_id"))
+        .map { [ _1.candidate_id, _1.seed_id, _1.together ] }
+      return {} if best.empty?
+
+      seed_ids_shown = best.map(&:second).uniq
+      seeds = Card.where(id: seed_ids_shown).index_by(&:id)
+      seed_totals = Twda::DeckCard.where(card_id: seed_ids_shown).group(:card_id).distinct.count(:twda_deck_id)
+      best.to_h { |candidate_id, seed_id, together| [ candidate_id, Pair.new(seed: seeds[seed_id], together:, seed_total: seed_totals[seed_id]) ] }
     end
 
     def relation

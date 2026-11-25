@@ -164,16 +164,18 @@ T8
 
 **Done when**:
 
-- [ ] Tests (SUG-04): com sementes A (em 3 decks com a candidata) e B (em 1), o par é A com `together` 3 e `seed_total` = decks TWDA com A
-- [ ] Tests (SUG-14): empate de `together` resolve pelo nome normalizado da semente e depois pelo id
-- [ ] Tests (SUG-04): candidata que também é a única semente (com `exclude_present=0`) fica com `pair` nil; com segunda semente coocorrente, o par é a outra semente
-- [ ] Tests (SUG-12): `assert_queries_count` igual para páginas com 2 e 50 candidatas
-- [ ] Gate check passes (Quick N2 `test/models`)
+- [x] Tests (SUG-04): com sementes A (em 3 decks com a candidata) e B (em 1), o par é A com `together` 3 e `seed_total` = decks TWDA com A
+- [x] Tests (SUG-14): empate de `together` resolve pelo nome normalizado da semente e depois pelo id
+- [x] Tests (SUG-04): candidata que também é a única semente (com `exclude_present=0`) fica com `pair` nil; com segunda semente coocorrente, o par é a outra semente
+- [x] Tests (SUG-12): `assert_queries_count` igual para páginas com 2 e 50 candidatas
+- [x] Gate check passes (Quick N2 `test/models`)
 
 **Tests**: unit
 **Gate**: quick
 
 **Commit**: `feat(suggestions): mostrar o par semente-candidata de maior suporte`
+
+**Evidence**: `Deck::Suggestions#pairs_for` em `app/models/deck/suggestions.rb:77` (`s.card_id <> c.card_id` `:81`, `DISTINCT ON` `:86`); testes em `test/models/deck/suggestions_test.rb`: SUG-04 `:146` (A, 3, `seed_total` 5) e `:181` (semente única sem par; segunda semente vira par), SUG-14 `:157` (nome "Álfa" vence id menor de "Zeta"; homônimos por id), SUG-12 `:193` (2 × 50 candidatas, mesmas consultas). Mutantes mortos: sem `<>`, `together` ascendente, sem desempate por nome; sobrevive só `unaccent` no nome da semente (a collation do banco já iguala acentos). Nome normalizado como na T2 (`lower(unaccent(name))`). Gate N2 Quick (base `373b1f2`) `test/models`: 540 runs, 2767 assertions, 0 falhas, 0 erros, 0 skips, EXIT=0; rubocop sem ofensas.
 
 ---
 
