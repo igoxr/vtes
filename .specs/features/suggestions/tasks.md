@@ -1,0 +1,393 @@
+# Suggestions Tasks
+
+## Execution Protocol (MANDATORY -- do not skip)
+
+Implemente estas tarefas com a skill `tlc-spec-driven`: **ative-a pelo nome e siga o fluxo Execute e as Critical Rules.** Não procure os arquivos da skill pelo caminho no sistema de arquivos. A skill é a fonte da verdade do fluxo completo (ciclo por tarefa, delegação a subagentes, revisão de adequação, Verifier, sensor de discriminação).
+
+**Se a skill não puder ser ativada, PARE e avise o usuário - não prossiga sem ela.**
+
+---
+
+**Spec**: `.specs/features/suggestions/spec.md`
+**Context**: `.specs/features/suggestions/context.md`
+**Design**: `.specs/features/suggestions/design.md`
+**Status**: Draft. D1–D6 = A (modo autônomo, 2026-11-25). Nenhuma AD nova; padrões de filtro e ponto de entrada em "Tech Decisions" do design.
+
+Convenções (AD-007): código, rotas, tabelas, colunas e chaves I18n em inglês; todo texto exibido vem de `config/locales/pt-BR.yml` (`raise_on_missing_translations` ativo em teste). Nenhuma migração nesta feature (SUG-16).
+
+Ambiente (nunca versionado): `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root` exportados no shell; Ruby 4.0.10 via asdf (AD-008). Toda bateria roda sob `flock /tmp/vtes-test-db.lock`, com `RAILS_ENV=test` e `PARALLEL_WORKERS` explícito. Ninguém edita a árvore enquanto uma bateria roda.
+
+Dimensionamento (skill `dimensionar-gate-de-testes`): **N2** em toda tarefa antes do commit (testes da tarefa + fronteira nomeada em `Gate`); **N3** (`bin/ci`) na última tarefa de cada fase e antes do merge. Rota, locale ou layout sobem o N2 até a fronteira indicada. Gate verde abaixo do nível exigido é PARTIAL.
+
+Dados de teste: cartas criadas com `Card.create!` (padrão de `test/models/deck/collection_comparison_test.rb`), decks TWDA com `Twda::Event`/`Twda::Deck`/`Twda::DeckCard` criados no próprio teste (helper local no arquivo de teste, sem fixture nova). Carga real só em `/tmp/claude-1831212669/twda/twda.json`, nunca versionada.
+
+---
+
+## Test Coverage Matrix
+
+> Generated from codebase, project guidelines, and spec - confirm before Execute. Guidelines found: `config/ci.rb` (rubocop, bundler-audit, importmap audit, brakeman, `bin/rails test`, seeds), `test/test_helper.rb` (Minitest, `parallelize`, `fixtures :all`), `~/.claude/skills/dimensionar-gate-de-testes/SKILL.md` (N1/N2/N3); sem limiar de cobertura configurado. Amostras: `test/models/deck/legality_test.rb`, `test/models/deck/collection_comparison_test.rb` (`assert_queries_count`), `test/controllers/deck_comparisons_controller_test.rb`, `test/controllers/decks_controller_test.rb`.
+
+| Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
+| ---------- | ------------------ | -------------------- | ---------------- | ----------- |
+| POROs de domínio (`Deck::Legality`, `Deck::Suggestions`) | unit | Todos os ramos; 1:1 com os SUG-NN da tarefa; todo edge case da spec que toca a classe; consultas limitadas por `assert_queries_count` | `test/models/deck/*_test.rb` | `bin/rails test test/models/deck` |
+| Controllers + rotas + views | integration | Feliz + borda + erro; proprietário × terceiro × visitante; 404; textos pt-BR; nenhuma escrita | `test/controllers/deck_suggestions_controller_test.rb`, `test/controllers/decks_controller_test.rb` | `bin/rails test test/controllers` |
+| Locale / config | none na própria camada | Coberto pelo teste da tarefa que usa; gate N3 | - | `bin/ci` |
+| Documentação (`STATE.md`, rastreabilidade, medição) | doc-checks | `validate_spec.py --strict` sem erros | `.specs/**` | `python3 ~/.claude/skills/tlc-spec-driven/scripts/validate_spec.py .specs/features/suggestions/spec.md --strict` |
+
+## Gate Check Commands
+
+> Generated from codebase - confirm before Execute. Variáveis de ambiente exportadas no shell, nunca no repositório.
+
+| Gate Level | When to Use | Command |
+| ---------- | ----------- | ------- |
+| Quick (N2) | Tarefa só com testes unitários de PORO | `flock /tmp/vtes-test-db.lock env RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/models` |
+| Full (N2) | Tarefa com controller, rota, view ou locale | `flock /tmp/vtes-test-db.lock env RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test` |
+| Build (N3) | Última tarefa de cada fase; antes do merge | `flock /tmp/vtes-test-db.lock env RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci` |
+| Docs | Tarefa só de documentação | `python3 ~/.claude/skills/tlc-spec-driven/scripts/validate_spec.py .specs/features/suggestions/spec.md --strict` (sem bateria de testes: mudança só de documentação) |
+
+Relato: `Gate: T<n> | base <sha> | required N2|N3 | executed N2|N3`, mais `runs/failures/errors/skips` e `EXIT=`.
+
+---
+
+## Execution Plan
+
+Fases em sequência; tarefas de uma fase em ordem. 8 tarefas cabem num lote de tamanho, mas os papéis mudam por fase, então cada fase é despachada ao seu papel: B1 = [Phase 1] Arquiteto (5 tarefas), B2 = [Phase 2] Desenvolvedor (2 tarefas), B3 = [Phase 3] Arquiteto (1 tarefa).
+
+### Phase 1: Domínio das sugestões
+
+**Role**: Arquiteto
+
+```
+T1 → T2 → T3 → T4 → T5
+```
+
+### Phase 2: Painel no deck
+
+**Role**: Desenvolvedor
+
+```
+T6 → T7
+```
+
+### Phase 3: Medição, handoff e rastreabilidade
+
+**Role**: Arquiteto
+
+```
+T8
+```
+
+---
+
+## Task Breakdown
+
+### T1: Predicado público da regra de grupos da cripta
+
+**What**: Extrair a regra privada `groups_legal?` de `Deck::Legality` para `Deck::Legality.groups_legal?(groups)` (lista de grupos concretos inteiros; verdadeiro para 0 ou 1 grupo distinto ou 2 consecutivos); o método de instância delega a ele. `violations`/`messages`/`crypt_groups` inalterados.
+**Where**: `app/models/deck/legality.rb`
+**Also**: `test/models/deck/legality_test.rb`
+**Depends on**: None
+**Reuses**: corpo atual de `Deck::Legality#groups_legal?`
+**Requirement**: SUG-07
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests (predicado): `[]`, `[3]`, `[3, 3]`, `[3, 4]`, `[4, 3]` legais; `[1, 3]`, `[1, 2, 3]`, `[1, 10]` ilegais (SUG-07, regra DECK-09)
+- [ ] Testes existentes de `test/models/deck/legality_test.rb` verdes sem alteração
+- [ ] Gate check passes (Quick N2 `test/models`)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `refactor(deck-builder): expor a regra de grupos da cripta como predicado`
+
+---
+
+### T2: Coocorrência, frequência, filtros básicos e estado vazio
+
+**What**: `Deck::Suggestions` conforme design "Components": normalização de `params` (`section` `all|crypt|library`; `exclude_present` padrão `"1"`; `legal_groups`/`owned` padrão `"0"`; inválido → padrão), `#seeds?`, `#base_total`, `#results(page:)` com `Catalog::ResultPage` (`PER_PAGE = 50`; página < 1 → 1; além da última sem consulta de registros) e `Row` (`card`, `support`, `frequency` Rational; `pair`/`owned` `nil` nesta tarefa). Consulta única de candidatas com CTEs `seeds`/`support_decks`/`candidates`, `COUNT(DISTINCT twda_deck_id)`, `card_id IS NOT NULL`, filtros `section` e `exclude_present`, ordem suporte desc, `lower(cards.name_search)`, `cards.id`.
+**Where**: `app/models/deck/suggestions.rb`
+**Also**: `test/models/deck/suggestions_test.rb`
+**Depends on**: T1
+**Reuses**: `Catalog::ResultPage`, normalização e paginação de `Twda::DeckSearch`
+**Requirement**: SUG-01, SUG-02, SUG-03, SUG-05, SUG-06, SUG-09, SUG-12, SUG-13, SUG-14, SUG-15, SUG-16
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests (SUG-01): só decks TWDA com ao menos uma semente contam; deck TWDA sem semente não contribui para suporte nem para `base_total`
+- [ ] Tests (SUG-02): candidata com `count` 4 num deck e deck TWDA com duas sementes coincidentes contam suporte 1 cada deck
+- [ ] Tests (SUG-03): suporte e `frequency == Rational(support, base_total)` com valores esperados de corpus controlado (ex.: 3 decks de suporte, candidata em 2 → `2/3`); ordem suporte desc, depois nome normalizado (nome com acento ordena como sem acento), depois id para homônimos de cripta
+- [ ] Tests (SUG-05): `section=crypt` só cripta; `library` só biblioteca; `all` e valor inválido → ambas
+- [ ] Tests (SUG-06): padrão exclui todas as cartas do deck; `exclude_present=0` as inclui; valor inválido → padrão
+- [ ] Tests (SUG-09): deck sem linhas → `seeds?` falso e `results` vazio sem consultar `twda_deck_cards`; corpus sem semente → `base_total` 0 e página vazia sem erro
+- [ ] Tests (SUG-12): `assert_queries_count` igual para corpus com N e 2N candidatas
+- [ ] Tests (SUG-13): deck privado de outro usuário contendo a semente e a candidata não altera suporte nem `base_total`
+- [ ] Tests (SUG-14): duas chamadas com o mesmo corpus/filtros retornam a mesma sequência; paginação com 51 candidatas: página 2 tem 1 registro, página 3 vazia
+- [ ] Tests (SUG-15): linha TWDA com `card_id` nulo não vira candidata nem semente, e as linhas resolvidas do mesmo deck continuam contando
+- [ ] Tests (SUG-16): resultado reflete linhas TWDA inseridas no próprio teste sem nenhuma etapa de atualização; `git diff --stat db/` vazio
+- [ ] Gate check passes (Quick N2 `test/models`)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(suggestions): calcular coocorrência na TWDA condicionada ao deck`
+
+---
+
+### T3: Par semente-candidata de maior suporte
+
+**What**: Consulta do par para as candidatas da página (design "Par de maior suporte"): `DISTINCT ON (candidata)`, `s.card_id <> c.card_id`, ordem `together` desc, `lower(seed.name_search)`, `seed.id`; `Pair` (`seed`, `together`, `seed_total`) em `Row#pair`, com `seed_total` e cartas-semente carregados em número fixo de consultas.
+**Where**: `app/models/deck/suggestions.rb`
+**Also**: `test/models/deck/suggestions_test.rb`
+**Depends on**: T2
+**Reuses**: CTE `seeds` da T2
+**Requirement**: SUG-04, SUG-12, SUG-14
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests (SUG-04): com sementes A (em 3 decks com a candidata) e B (em 1), o par é A com `together` 3 e `seed_total` = decks TWDA com A
+- [ ] Tests (SUG-14): empate de `together` resolve pelo nome normalizado da semente e depois pelo id
+- [ ] Tests (SUG-04): candidata que também é a única semente (com `exclude_present=0`) fica com `pair` nil; com segunda semente coocorrente, o par é a outra semente
+- [ ] Tests (SUG-12): `assert_queries_count` igual para páginas com 2 e 50 candidatas
+- [ ] Gate check passes (Quick N2 `test/models`)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(suggestions): mostrar o par semente-candidata de maior suporte`
+
+---
+
+### T4: Filtro de grupos legais da cripta
+
+**What**: Filtro `legal_groups=1`: grupos concretos permitidos calculados em Ruby com `Deck::Legality.groups_legal?(Deck::Legality.new(deck.lines).crypt_groups + [g])` para cada `cards.crypt_group` concreto distinto do catálogo (a regra recebe `g.to_i`; o `IN` recebe os valores originais em string, pois a coluna é `varchar`); `WHERE kind = 'library' OR crypt_group = 'ANY' OR crypt_group IN (:allowed)` antes da ordenação e da paginação; lista vazia → nenhuma cripta concreta.
+**Where**: `app/models/deck/suggestions.rb`
+**Also**: `test/models/deck/suggestions_test.rb`
+**Depends on**: T3
+**Reuses**: `Deck::Legality.groups_legal?` (T1), `Deck::Legality#crypt_groups`, `Deck#lines`
+**Requirement**: SUG-07
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests (SUG-07): deck com grupo 4 → candidatas G3, G4, G5 e `ANY` ficam, G2 e G6 saem; biblioteca intacta
+- [ ] Tests (SUG-07): deck com grupos 4 e 5 → só G4, G5 e `ANY`; deck sem cripta concreta (só `ANY` ou sem cripta) → todos os grupos ficam
+- [ ] Tests (SUG-07): deck com grupo 9 → candidata G10 fica e G8 também; deck com grupo 1 → G10 sai (comparação numérica, não lexical)
+- [ ] Tests (edge): deck já ilegal (grupos 1 e 3) → nenhuma cripta concreta, `ANY` e biblioteca ficam, sem erro
+- [ ] Tests: filtro desligado (padrão) e valor inválido não omitem nada; `total_count` da página reflete o filtro
+- [ ] Gate check passes (Quick N2 `test/models`)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(suggestions): filtrar cripta por grupos compatíveis com o deck`
+
+---
+
+### T5: Destaque de posse na coleção
+
+**What**: Com `owned=1`, soma de `collection_items.quantity` do usuário por `printings.card_id` para as candidatas da página (todas as impressões, condições e idiomas) em `Row#owned`; desligado, nenhuma consulta e `owned` nil. Ordem, filtros e contagens inalterados.
+**Where**: `app/models/deck/suggestions.rb`
+**Also**: `test/models/deck/suggestions_test.rb`
+**Depends on**: T4
+**Reuses**: agregação de `Deck::CollectionComparison#owned_by_card`
+**Requirement**: SUG-08, SUG-12
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests (SUG-08): duas impressões da candidata (2 + 3) → `owned` 5; candidata sem itens → `owned` 0 e continua na lista; itens de outro usuário não contam
+- [ ] Tests (SUG-08): sequência de cartas, suportes e `total_count` idênticos com `owned=1` e `owned=0`
+- [ ] Tests (SUG-12): `owned=1` adiciona exatamente uma consulta, igual para 2 e 50 candidatas; `owned=0` não consulta `collection_items`
+- [ ] Gate check passes (Build N3 `bin/ci`, última tarefa da fase)
+
+**Tests**: unit
+**Gate**: build
+
+**Commit**: `feat(suggestions): destacar cartas sugeridas que o usuário possui`
+
+---
+
+### T6: Recurso de sugestões do proprietário
+
+**What**: Rota `resource :suggestions, only: :show, controller: "deck_suggestions"` em `resources :decks`; `DeckSuggestionsController#show` com `Current.user.decks.find(params[:deck_id])`, `@suggestions = Deck::Suggestions.new(deck, Current.user, params)` e `@page`; view `deck_suggestions/show.html.erb` dentro de `turbo_frame_tag "deck_suggestions"`: formulário GET (seção, excluir presentes, grupos compatíveis, destacar coleção), contexto "N decks da TWDA", tabela (carta com link `card_path` `_top`, seção, suporte, frequência em %, par "<semente>: X de Y decks", posse), paginação no markup de `twda_decks/index`, estados vazios sem sementes e sem sugestões; chaves `deck_suggestions.show.*` em pt-BR.
+**Where**: `app/controllers/deck_suggestions_controller.rb`
+**Also**: `config/routes.rb`, `app/views/deck_suggestions/show.html.erb`, `config/locales/pt-BR.yml`, `test/controllers/deck_suggestions_controller_test.rb`
+**Depends on**: None (Phase 1 complete)
+**Reuses**: `owned_deck` de `DecksController`, paginação de `app/views/twda_decks/index.html.erb`
+**Requirement**: SUG-03, SUG-04, SUG-05, SUG-06, SUG-07, SUG-08, SUG-09, SUG-10, SUG-11
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests (SUG-11): proprietário recebe 200; deck de outro usuário (privado e público) e id inexistente → 404; visitante é redirecionado ao login
+- [ ] Tests (SUG-03/04): página mostra nome da candidata, suporte, frequência em % e par com nome da semente e contagens, na ordem do PORO
+- [ ] Tests (SUG-05..08): parâmetros do formulário chegam ao PORO e os controles refletem o estado (seção selecionada, caixas marcadas); posse aparece só com `owned=1`, e candidata com 0 cópias não mostra indicador de posse (edge case da spec); valor inválido mostra o padrão
+- [ ] Tests (SUG-09): deck sem cartas mostra o estado vazio pt-BR pedindo para adicionar cartas
+- [ ] Tests (SUG-10): `assert_no_changes` em `deck.deck_cards.count` e `deck.reload.updated_at` após o GET; link da candidata aponta para `card_path` com `data-turbo-frame="_top"`; textos vêm de `pt-BR.yml` (`raise_on_missing_translations`)
+- [ ] Gate check passes (Full N2; rota e locale)
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(suggestions): exibir sugestões do deck para o proprietário`
+
+---
+
+### T7: Painel de sugestões na página do deck
+
+**What**: Em `decks/show.html.erb`, `turbo_frame_tag "deck_suggestions", src: deck_suggestions_path(@deck), loading: :lazy` com título e texto de carregamento pt-BR, só quando `@owner`; chaves `decks.show.suggestions*`.
+**Where**: `app/views/decks/show.html.erb`
+**Also**: `config/locales/pt-BR.yml`, `test/controllers/decks_controller_test.rb`
+**Depends on**: T6
+**Reuses**: `@owner` de `DeckPage`
+**Requirement**: SUG-10, SUG-11
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests (SUG-11): proprietário vê o frame `deck_suggestions` com `src` = `deck_suggestions_path` e `loading="lazy"`; visitante e outro usuário num deck público não veem o frame
+- [ ] Tests (SUG-10): título e texto de carregamento em pt-BR; nenhum cálculo de sugestão na renderização de `show` (consulta a `twda_deck_cards` ausente)
+- [ ] Gate check passes (Build N3 `bin/ci`, última tarefa da fase)
+
+**Tests**: integration
+**Gate**: build
+
+**Commit**: `feat(suggestions): carregar o painel de sugestões na página do deck`
+
+---
+
+### T8: Medição da consulta, handoff e rastreabilidade da F5
+
+**What**: Medir com `EXPLAIN ANALYZE` (banco de desenvolvimento com catálogo VEKN e `bin/rails twda:import FILE=/tmp/claude-1831212669/twda/twda.json`) a consulta de candidatas, a contagem e a do par para um deck 12 + 60 com sementes comuns, registrando tempos e planos em "Evidence" desta tarefa. Acima de 1 s: registrar proposta de índice ou tabela derivada como pendência (needs_input), sem implementar. Atualizar `.specs/STATE.md` (Handoff da F5: branch, commits T1–T7, último `bin/ci`, medição, riscos residuais R1/R2/R7), a tabela de rastreabilidade da spec (SUG-NN → tarefa, status) e a seção "Requirement Traceability" deste arquivo; marcar `Done when` com evidência `arquivo:linha`.
+**Where**: `.specs/STATE.md`
+**Also**: `.specs/features/suggestions/spec.md`, `.specs/features/suggestions/tasks.md`
+**Depends on**: None (Phase 2 complete)
+**Reuses**: formato do Handoff da F4 em `.specs/STATE.md`
+**Requirement**: SUG-12, SUG-16 (medição D6); SUG-01..SUG-16 (somente rastreabilidade)
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`
+
+**Done when**:
+
+- [ ] Tempos de `EXPLAIN ANALYZE` das três consultas registrados com o tamanho do corpus e do deck; decisão "sem índice novo" ou pendência needs_input justificada pelo número (D6-A)
+- [ ] Handoff cita branch, commits T1–T7, resultado do último `bin/ci`, medição e riscos residuais
+- [ ] Tabela de rastreabilidade da spec com 16/16 requisitos e suas tarefas
+- [ ] `validate_spec.py .specs/features/suggestions/spec.md --strict` sem erros (`validate_state.py` fica para depois do `validation.md` do Verifier)
+
+**Tests**: doc-checks (validate_spec.py --strict)
+**Gate**: docs
+
+**Commit**: `docs(suggestions): registrar medição, handoff e rastreabilidade da F5`
+
+---
+
+## Phase Execution Map
+
+```
+Phase 1 → Phase 2 → Phase 3
+
+Phase 1:  T1 → T2 → T3 → T4 → T5
+Phase 2:  T6 → T7
+Phase 3:  T8
+```
+
+Lotes: B1 = Phase 1 (5, Arquiteto), B2 = Phase 2 (2, Desenvolvedor), B3 = Phase 3 (1, Arquiteto). Lotes em sequência, um papel por lote; o despacho segue a skill de orquestração do ambiente (`orca-orchestrator`).
+
+---
+
+## Task Granularity Check
+
+| Task | Scope | Status |
+| ---- | ----- | ------ |
+| T1 | 1 método extraído | ✅ Granular |
+| T2 | 1 PORO (consulta principal + normalização) | ⚠️ Coeso: núcleo da consulta; par, legalidade e posse separados |
+| T3 | 1 consulta | ✅ Granular |
+| T4 | 1 filtro | ✅ Granular |
+| T5 | 1 consulta | ✅ Granular |
+| T6 | 1 ação + rota + view | ⚠️ Coeso: uma página |
+| T7 | 1 frame | ✅ Granular |
+| T8 | medição + documentação | ✅ Granular |
+
+## Diagram-Definition Cross-Check
+
+| Task | Depends On (task body) | Diagram Shows | Status |
+| ---- | ---------------------- | ------------- | ------ |
+| T1 | None | start | ✅ Match |
+| T2 | T1 | T1 → T2 | ✅ Match |
+| T3 | T2 | T2 → T3 | ✅ Match |
+| T4 | T3 | T3 → T4 | ✅ Match |
+| T5 | T4 | T4 → T5 | ✅ Match |
+| T6 | None (Phase 1 complete) | phase start | ✅ Match |
+| T7 | T6 | T6 → T7 | ✅ Match |
+| T8 | None (Phase 2 complete) | phase start | ✅ Match |
+
+## Test Co-location Validation
+
+| Task | Code Layer Created/Modified | Matrix Requires | Task Says | Status |
+| ---- | --------------------------- | --------------- | --------- | ------ |
+| T1: Predicado de grupos | PORO de domínio | unit | unit | ✅ OK |
+| T2: Coocorrência | PORO de domínio | unit | unit | ✅ OK |
+| T3: Par | PORO de domínio | unit | unit | ✅ OK |
+| T4: Grupos legais | PORO de domínio | unit | unit | ✅ OK |
+| T5: Posse | PORO de domínio | unit | unit | ✅ OK |
+| T6: Recurso | Controller + rota + view | integration | integration | ✅ OK |
+| T7: Painel | View + controller existente | integration | integration | ✅ OK |
+| T8: Medição e handoff | Documentação | doc-checks | doc-checks | ✅ OK |
+
+## Requirement Traceability
+
+| Requirement | Tasks | Tests | Status |
+| ----------- | ----- | ----- | ------ |
+| SUG-01 | T2 | `test/models/deck/suggestions_test.rb` | Pending |
+| SUG-02 | T2 | `test/models/deck/suggestions_test.rb` | Pending |
+| SUG-03 | T2, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Pending |
+| SUG-04 | T3, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Pending |
+| SUG-05 | T2, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Pending |
+| SUG-06 | T2, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Pending |
+| SUG-07 | T1, T4, T6 | `test/models/deck/legality_test.rb`, `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Pending |
+| SUG-08 | T5, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Pending |
+| SUG-09 | T2, T6 | `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` | Pending |
+| SUG-10 | T6, T7 | `test/controllers/deck_suggestions_controller_test.rb`, `test/controllers/decks_controller_test.rb` | Pending |
+| SUG-11 | T6, T7 | `test/controllers/deck_suggestions_controller_test.rb`, `test/controllers/decks_controller_test.rb` | Pending |
+| SUG-12 | T2, T3, T5, T8 | `test/models/deck/suggestions_test.rb` (`assert_queries_count`); medição na T8 | Pending |
+| SUG-13 | T2 | `test/models/deck/suggestions_test.rb` | Pending |
+| SUG-14 | T2, T3 | `test/models/deck/suggestions_test.rb` | Pending |
+| SUG-15 | T2 | `test/models/deck/suggestions_test.rb` | Pending |
+| SUG-16 | T2, T8 | `test/models/deck/suggestions_test.rb`; diff de `db/` vazio; medição na T8 | Pending |
+
+Coverage: 16 de 16 requisitos mapeados a tarefa e teste. A tabela da spec é atualizada na T8.
