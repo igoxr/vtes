@@ -26,6 +26,7 @@
   <body>
     <nav>
       <%= link_to t(".catalog"), cards_path %>
+      <%= link_to t(".twda"), twda_decks_path %>
       <%= link_to t(".collection"), collection_path if authenticated? %>
       <%= link_to t(".decks"), decks_path if authenticated? %>
     </nav>

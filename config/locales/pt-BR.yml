@@ -7,6 +7,7 @@ pt-BR:
   layouts:
     application:
       catalog: "Catálogo de cartas"
+      twda: "Decks vencedores"
       collection: "Minha coleção"
       decks: "Meus decks"
   authentication:
@@ -195,6 +196,47 @@ pt-BR:
       untitled_anonymous: "Deck sem nome"
     archetype:
       none: "Sem clã"
+  twda_decks:
+    not_found:
+      title: "Deck não encontrado"
+      message: "Não existe um deck vencedor com esse identificador."
+      back: "Voltar aos decks vencedores"
+    index:
+      title: "Decks vencedores (TWDA)"
+      term: "Texto"
+      event: "Evento"
+      player: "Jogador"
+      year: "Ano"
+      clan: "Clã"
+      discipline: "Disciplina"
+      card: "Carta (nome)"
+      archetype: "Arquétipo"
+      sort: "Ordenar por"
+      any: "Todos"
+      submit: "Buscar"
+      clear: "Limpar critérios"
+      sorts:
+        date: "Data"
+        name: "Nome"
+        event: "Evento"
+        player: "Jogador"
+      columns:
+        name: "Deck"
+        event: "Evento"
+        date: "Data"
+        player: "Jogador"
+        archetype: "Arquétipo"
+      total:
+        one: "1 deck encontrado"
+        other: "%{count} decks encontrados"
+      page: "Página %{page} de %{total}"
+      previous: "Anterior"
+      next: "Próxima"
+      empty: "Nenhum deck vencedor encontrado para os critérios informados. Altere a busca ou limpe os critérios."
+      out_of_range: "Esta página está além do último resultado."
+      last_page: "Ir para a última página"
+      errors:
+        card_not_found: "Nenhuma carta do catálogo se chama \"%{card}\"."
   cards:
     index:
       title: "Catálogo de cartas"
