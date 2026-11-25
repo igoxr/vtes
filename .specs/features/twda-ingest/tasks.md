@@ -117,15 +117,17 @@ T16
 
 **Done when**:
 
-- [ ] Tests (identity_key): mesma URL com nomes/datas diferentes (caso `almadrava.net/damnans`) gera chaves diferentes; URL `""` e `nil` geram a mesma chave; diferença só de caixa/acentos/espaços gera a mesma chave; país `nil` aceito (TWDA-03, D2)
-- [ ] Tests (DB): `identity_key` duplicada via `insert_all` viola UNIQUE; `players_count`/`rounds` negativos violam CHECK; evento com `end_date`, `url`, `country` nulos é salvo (TWDA-05); apagar país referenciado falha (RESTRICT)
-- [ ] Nenhuma coluna `jsonb`/array em `db/schema.rb` para `twda_*` (TWDA-09)
-- [ ] Gate check passes (Quick N2 + `test/models`; migração → carga do schema)
+- [x] Tests (identity_key): mesma URL com nomes/datas diferentes (caso `almadrava.net/damnans`) gera chaves diferentes; URL `""` e `nil` geram a mesma chave; diferença só de caixa/acentos/espaços gera a mesma chave; país `nil` aceito (TWDA-03, D2)
+- [x] Tests (DB): `identity_key` duplicada via `insert_all` viola UNIQUE; `players_count`/`rounds` negativos violam CHECK; evento com `end_date`, `url`, `country` nulos é salvo (TWDA-05); apagar país referenciado falha (RESTRICT)
+- [x] Nenhuma coluna `jsonb`/array em `db/schema.rb` para `twda_*` (TWDA-09)
+- [x] Gate check passes (Quick N2 + `test/models`; migração → carga do schema)
 
 **Tests**: unit
 **Gate**: quick
 
 **Commit**: `feat(twda-ingest): criar países e eventos da TWDA`
+
+**Evidence**: commit `5690d3e`; Quick N2 `test/models`: 409 runs, 0 falhas, 0 erros, 0 skips; testes em `test/models/twda/event_test.rb`.
 
 ---
 
@@ -145,14 +147,16 @@ T16
 
 **Done when**:
 
-- [ ] Tests (DB): `external_id` duplicado viola UNIQUE; placar parcial (3 de 4 colunas) viola CHECK; placar todo nulo e todo preenchido aceitos; apagar evento com deck falha (RESTRICT); apagar deck apaga suas tags (CASCADE); tag duplicada viola UNIQUE (TWDA-03, TWDA-09)
-- [ ] Tests (modelo): `to_param == external_id` (UUID e `"10008"`); `display_name` de nome `""` usa o texto pt-BR com o jogador; nome preenchido aparece como recebido (D1, TWDA-05)
-- [ ] Gate check passes (Quick N2 + `test/models`)
+- [x] Tests (DB): `external_id` duplicado viola UNIQUE; placar parcial (3 de 4 colunas) viola CHECK; placar todo nulo e todo preenchido aceitos; apagar evento com deck falha (RESTRICT); apagar deck apaga suas tags (CASCADE); tag duplicada viola UNIQUE (TWDA-03, TWDA-09)
+- [x] Tests (modelo): `to_param == external_id` (UUID e `"10008"`); `display_name` de nome `""` usa o texto pt-BR com o jogador; nome preenchido aparece como recebido (D1, TWDA-05)
+- [x] Gate check passes (Quick N2 + `test/models`)
 
 **Tests**: unit
 **Gate**: quick
 
 **Commit**: `feat(twda-ingest): criar decks TWDA com placar e arquétipo`
+
+**Evidence**: commit `1416461`; Quick N2 `test/models`: 420 runs, 0 falhas, 0 erros, 0 skips; testes em `test/models/twda/deck_test.rb`.
 
 ---
 
@@ -172,15 +176,17 @@ T16
 
 **Done when**:
 
-- [ ] Tests (DB): `count` 0 e 1000 violam CHECK, 1 e 999 aceitos; `kind` fora de crypt/library viola CHECK; mesma `external_card_id` duas vezes no deck viola UNIQUE (TWDA-03); linha com `card_id` nulo é salva e `resolved?` é falso (TWDA-07)
-- [ ] Tests (FK): `Card#delete` de carta referenciada deixa a linha com `card_id` nulo e mantém `external_card_id`, `printed_name`, sufixos e comentário (TWDA-08); apagar o deck apaga as linhas
-- [ ] Tests: `deck.deck_cards` sai na ordem de `position`
-- [ ] Gate check passes (Quick N2 + `test/models`)
+- [x] Tests (DB): `count` 0 e 1000 violam CHECK, 1 e 999 aceitos; `kind` fora de crypt/library viola CHECK; mesma `external_card_id` duas vezes no deck viola UNIQUE (TWDA-03); linha com `card_id` nulo é salva e `resolved?` é falso (TWDA-07)
+- [x] Tests (FK): `Card#delete` de carta referenciada deixa a linha com `card_id` nulo e mantém `external_card_id`, `printed_name`, sufixos e comentário (TWDA-08); apagar o deck apaga as linhas
+- [x] Tests: `deck.deck_cards` sai na ordem de `position`
+- [x] Gate check passes (Quick N2 + `test/models`)
 
 **Tests**: unit
 **Gate**: quick
 
 **Commit**: `feat(twda-ingest): guardar linhas TWDA com vínculo anulável ao catálogo`
+
+**Evidence**: commit `0d9f107`; Quick N2 `test/models`: 429 runs, 0 falhas, 0 erros, 0 skips; testes em `test/models/twda/deck_card_test.rb`.
 
 ---
 
@@ -200,15 +206,17 @@ T16
 
 **Done when**:
 
-- [ ] Tests (TWDA-08): reimportação sem a carta X, usada só por uma linha TWDA, retorna `success?`; a linha existe com `card_id` nulo, `external_card_id == X` e `printed_name` original
-- [ ] Tests: carta X também num `deck_cards` continua falhando com `card_in_deck` (AD-010 preservada) e a linha TWDA não muda
-- [ ] Tests: poda de clã e de disciplina referenciados por `archetype_clan`/tag conclui; deck TWDA mantém `archetype_label`
-- [ ] Gate check passes (Build N3, última tarefa da fase: `bin/ci`)
+- [x] Tests (TWDA-08): reimportação sem a carta X, usada só por uma linha TWDA, retorna `success?`; a linha existe com `card_id` nulo, `external_card_id == X` e `printed_name` original
+- [x] Tests: carta X também num `deck_cards` continua falhando com `card_in_deck` (AD-010 preservada) e a linha TWDA não muda
+- [x] Tests: poda de clã e de disciplina referenciados por `archetype_clan`/tag conclui; deck TWDA mantém `archetype_label`
+- [x] Gate check passes (Build N3, última tarefa da fase: `bin/ci`)
 
 **Tests**: integration
 **Gate**: build
 
 **Commit**: `test(twda-ingest): garantir que a poda do catálogo preserva linhas TWDA`
+
+**Evidence**: commit `351d7cc`; Build N3 `bin/ci`: 657 runs, 0 falhas, 0 erros, 0 skips, EXIT=0; testes em `test/models/catalog/importer_test.rb`.
 
 ---
 
@@ -228,15 +236,17 @@ T16
 
 **Done when**:
 
-- [ ] Tests: `Twda::ImportResult.failure([...])` devolve instância da subclasse com `success? == false`; `messages` de sucesso traz o resumo pt-BR com todas as contagens; cada chave de problema renderiza com seus campos (deck, carta, campo, valor, contagem) (TWDA-04)
-- [ ] Tests (TWDA-04/07): 60 avisos `card_missing` distintos → `warnings.size == 60`; `messages` mostra 50 deles + a linha "e mais 10"; outros avisos (`event_conflict`) não entram no limite
-- [ ] Tests (regressão F1): `test/models/catalog/importer_test.rb` e `test/integration/catalog_import_task_test.rb` continuam verdes; mensagens do catálogo idênticas
-- [ ] Gate check passes (Quick N2 + `test/models`; locale → `raise_on_missing_translations`)
+- [x] Tests: `Twda::ImportResult.failure([...])` devolve instância da subclasse com `success? == false`; `messages` de sucesso traz o resumo pt-BR com todas as contagens; cada chave de problema renderiza com seus campos (deck, carta, campo, valor, contagem) (TWDA-04)
+- [x] Tests (TWDA-04/07): 60 avisos `card_missing` distintos → `warnings.size == 60`; `messages` mostra 50 deles + a linha "e mais 10"; outros avisos (`event_conflict`) não entram no limite
+- [x] Tests (regressão F1): `test/models/catalog/importer_test.rb` e `test/integration/catalog_import_task_test.rb` continuam verdes; mensagens do catálogo idênticas
+- [x] Gate check passes (Quick N2 + `test/models`; locale → `raise_on_missing_translations`)
 
 **Tests**: unit
 **Gate**: quick
 
 **Commit**: `feat(twda-ingest): definir o resultado operacional da importação TWDA`
+
+**Evidence**: commit `cd0b50b`; N2 `test/models` + `catalog_import_task_test`: 443 runs, 0 falhas, 0 erros, 0 skips; testes em `test/models/twda/import_result_test.rb`.
 
 ---
 
@@ -256,18 +266,20 @@ T16
 
 **Done when**:
 
-- [ ] Tests (TWDA-01): a amostra produz 8 decks, 312 linhas, eventos/países esperados e preserva comentário de deck, comentário de linha, nome com diacrítico, evento online
-- [ ] Tests (TWDA-02): arquivo inexistente, > `MAX_BYTES` (stub de tamanho), bytes não UTF-8, JSON inválido, array no topo, objeto vazio, `id` ausente/divergente da chave, `name` não string, `cards` vazio/não array, linha com `count` 0/1000/`"2"`, `kind` desconhecido, `id` não inteiro, carta duplicada no deck, evento sem `date` ou data inválida → erro identificado por deck/campo
-- [ ] Tests (D1): `name: ""` é válido e preservado
-- [ ] Tests (TWDA-05): país, placar, `end_date` nulos e chaves opcionais ausentes viram `nil` sem erro; placar com subchave ausente → `invalid_field`
-- [ ] Tests (D2): dois decks com a mesma URL e eventos diferentes geram 2 eventos; dois decks sem URL e mesma chave composta geram 1; metadados divergentes na mesma chave → aviso `event_conflict` e vence o primeiro `external_id`
-- [ ] Tests: 60 registros inválidos → 50 erros + `too_many_errors`
-- [ ] Gate check passes (Build N3, última tarefa da fase: `bin/ci`)
+- [x] Tests (TWDA-01): a amostra produz 8 decks, 312 linhas, eventos/países esperados e preserva comentário de deck, comentário de linha, nome com diacrítico, evento online
+- [x] Tests (TWDA-02): arquivo inexistente, > `MAX_BYTES` (stub de tamanho), bytes não UTF-8, JSON inválido, array no topo, objeto vazio, `id` ausente/divergente da chave, `name` não string, `cards` vazio/não array, linha com `count` 0/1000/`"2"`, `kind` desconhecido, `id` não inteiro, carta duplicada no deck, evento sem `date` ou data inválida → erro identificado por deck/campo
+- [x] Tests (D1): `name: ""` é válido e preservado
+- [x] Tests (TWDA-05): país, placar, `end_date` nulos e chaves opcionais ausentes viram `nil` sem erro; placar com subchave ausente → `invalid_field`
+- [x] Tests (D2): dois decks com a mesma URL e eventos diferentes geram 2 eventos; dois decks sem URL e mesma chave composta geram 1; metadados divergentes na mesma chave → aviso `event_conflict` e vence o primeiro `external_id`
+- [x] Tests: 60 registros inválidos → 50 erros + `too_many_errors`
+- [x] Gate check passes (Build N3, última tarefa da fase: `bin/ci`)
 
 **Tests**: unit
 **Gate**: build
 
 **Commit**: `feat(twda-ingest): ler e validar o JSON da TWDA antes de gravar`
+
+**Evidence**: commit `95c8429`; Build N3 `bin/ci`: 693 runs, 0 falhas, 0 erros, 0 skips, EXIT=0; testes em `test/models/twda/source_test.rb`.
 
 ---
 
@@ -440,17 +452,19 @@ T16
 
 **Done when**:
 
-- [ ] Tests (TWDA-11): visitante recebe 200 com nome, torneio, data, jogador e arquétipo; deck de nome vazio mostra o texto pt-BR; ordem padrão
-- [ ] Tests (TWDA-12/13/21): texto + filtros pela URL retornam só os decks esperados
-- [ ] Tests (TWDA-14/15): links de página e de ordenação mantêm todos os critérios; campos do formulário voltam preenchidos; sem resultados → mensagem de estado vazio pt-BR
-- [ ] Tests (TWDA-17): rótulos, cabeçalhos e mensagens vêm do locale (`raise_on_missing_translations`); arquétipo nulo exibe "Sem clã"
-- [ ] Tests: `page=-1`, `sort=x`, `year=abc`, `q` com `\0` → 200; usuário autenticado vê o layout autenticado; número de consultas limitado
-- [ ] Gate check passes (Full N2)
+- [x] Tests (TWDA-11): visitante recebe 200 com nome, torneio, data, jogador e arquétipo; deck de nome vazio mostra o texto pt-BR; ordem padrão
+- [x] Tests (TWDA-12/13/21): texto + filtros pela URL retornam só os decks esperados
+- [x] Tests (TWDA-14/15): links de página e de ordenação mantêm todos os critérios; campos do formulário voltam preenchidos; sem resultados → mensagem de estado vazio pt-BR
+- [x] Tests (TWDA-17): rótulos, cabeçalhos e mensagens vêm do locale (`raise_on_missing_translations`); arquétipo nulo exibe "Sem clã"
+- [x] Tests: `page=-1`, `sort=x`, `year=abc`, `q` com `\0` → 200; usuário autenticado vê o layout autenticado; número de consultas limitado
+- [x] Gate check passes (Full N2)
 
 **Tests**: integration
 **Gate**: full
 
 **Commit**: `feat(twda-ingest): listar decks vencedores com busca e filtros`
+
+**Evidence**: commit `aaf306b`; Full N2 `bin/rails test`: 759 runs, 0 falhas, 0 erros, 0 skips; testes em `test/controllers/twda_decks_controller_test.rb`.
 
 ---
 
@@ -470,17 +484,19 @@ T16
 
 **Done when**:
 
-- [ ] Tests (TWDA-16): página mostra cada linha com quantidade, rótulo da fonte, comentário e status; linha resolvida tem link para `card_path`; não resolvida tem o selo pt-BR e nenhum link (TWDA-18)
-- [ ] Tests (TWDA-05): deck com país, placar, `end_date`, URL, autor e comentário nulos/vazios renderiza 200 sem esses rótulos; deck completo mostra todos
-- [ ] Tests (TWDA-20): arquétipo nulo mostra "Sem clã"; arquétipo com tags tem links para os filtros
-- [ ] Tests: `external_id` inexistente → 404; comentário com `<script>` sai escapado
-- [ ] Número de consultas limitado (sem N+1 por linha)
-- [ ] Gate check passes (Full N2)
+- [x] Tests (TWDA-16): página mostra cada linha com quantidade, rótulo da fonte, comentário e status; linha resolvida tem link para `card_path`; não resolvida tem o selo pt-BR e nenhum link (TWDA-18)
+- [x] Tests (TWDA-05): deck com país, placar, `end_date`, URL, autor e comentário nulos/vazios renderiza 200 sem esses rótulos; deck completo mostra todos
+- [x] Tests (TWDA-20): arquétipo nulo mostra "Sem clã"; arquétipo com tags tem links para os filtros
+- [x] Tests: `external_id` inexistente → 404; comentário com `<script>` sai escapado
+- [x] Número de consultas limitado (sem N+1 por linha)
+- [x] Gate check passes (Full N2)
 
 **Tests**: integration
 **Gate**: full
 
 **Commit**: `feat(twda-ingest): exibir deck vencedor somente leitura`
+
+**Evidence**: commit `22b6605`; Full N2 `bin/rails test`: 766 runs, 0 falhas, 0 erros, 0 skips; testes em `test/controllers/twda_decks_controller_test.rb (seção show)`.
 
 ---
 
@@ -500,13 +516,15 @@ T16
 
 **Done when**:
 
-- [ ] Tests (TWDA-18): a página da carta contém o link com `card_id`; seguir o link lista o deck que tem a carta resolvida e não lista o deck em que a mesma ID externa está não resolvida
-- [ ] Gate check passes (Full N2; fronteira `test/controllers`)
+- [x] Tests (TWDA-18): a página da carta contém o link com `card_id`; seguir o link lista o deck que tem a carta resolvida e não lista o deck em que a mesma ID externa está não resolvida
+- [x] Gate check passes (Full N2; fronteira `test/controllers`)
 
 **Tests**: integration
 **Gate**: full
 
 **Commit**: `feat(twda-ingest): ligar a página da carta aos decks vencedores`
+
+**Evidence**: commit `d27c9d6`; Full N2 `bin/rails test`: 767 runs, 0 falhas, 0 erros, 0 skips; testes em `test/controllers/cards_controller_test.rb`.
 
 ---
 
@@ -526,17 +544,19 @@ T16
 
 **Done when**:
 
-- [ ] Tests (TWDA-24): visitante em `new` e em `create` → redireciona ao login; contagem de `Deck` e `DeckCard` inalterada
-- [ ] Tests (TWDA-23): `new` lista as linhas omitidas (rótulo, ID externo, quantidade) antes de qualquer criação; nada é criado por `new`
-- [ ] Tests (TWDA-22): `create` cria um deck privado do usuário atual com as linhas resolvidas, redireciona para ele e mostra o aviso com o nº de omitidas; deck TWDA inalterado; outro usuário não vê o deck criado
-- [ ] Tests (edge TWDA-23): deck sem linhas resolvidas → `new` sem botão de confirmar e com a mensagem; `create` → 422, nenhum deck criado
-- [ ] Tests: `external_id` inexistente → 404
-- [ ] Gate check passes (Build N3, última tarefa da fase: `bin/ci`)
+- [x] Tests (TWDA-24): visitante em `new` e em `create` → redireciona ao login; contagem de `Deck` e `DeckCard` inalterada
+- [x] Tests (TWDA-23): `new` lista as linhas omitidas (rótulo, ID externo, quantidade) antes de qualquer criação; nada é criado por `new`
+- [x] Tests (TWDA-22): `create` cria um deck privado do usuário atual com as linhas resolvidas, redireciona para ele e mostra o aviso com o nº de omitidas; deck TWDA inalterado; outro usuário não vê o deck criado
+- [x] Tests (edge TWDA-23): deck sem linhas resolvidas → `new` sem botão de confirmar e com a mensagem; `create` → 422, nenhum deck criado
+- [x] Tests: `external_id` inexistente → 404
+- [x] Gate check passes (Build N3, última tarefa da fase: `bin/ci`)
 
 **Tests**: integration
 **Gate**: build
 
 **Commit**: `feat(twda-ingest): copiar deck TWDA com prévia das linhas omitidas`
+
+**Evidence**: commit `6feb123`; Build N3 `bin/ci`: 776 runs, 0 falhas, 0 erros, 0 skips, EXIT=0; testes em `test/controllers/twda_deck_copies_controller_test.rb`.
 
 ---
 
@@ -556,15 +576,17 @@ T16
 
 **Done when**:
 
-- [ ] AD-013 presente em `STATE.md` com decisão, motivo e custo de reverter (ou registro de que o usuário escolheu outra opção e a tarefa que a aplicou)
-- [ ] Handoff cita branch, commits T1–T15, resultado do último `bin/ci`, medição da T9 e riscos R2–R6 que restarem
-- [ ] Tabela de rastreabilidade da spec com 24/24 requisitos e suas tarefas
-- [ ] `validate_spec.py .specs/features/twda-ingest/spec.md --strict` sem erros (`validate_state.py` fica para depois do `validation.md` do Verifier)
+- [x] AD-013 presente em `STATE.md` com decisão, motivo e custo de reverter (ou registro de que o usuário escolheu outra opção e a tarefa que a aplicou)
+- [x] Handoff cita branch, commits T1–T15, resultado do último `bin/ci`, medição da T9 e riscos R2–R6 que restarem
+- [x] Tabela de rastreabilidade da spec com 24/24 requisitos e suas tarefas
+- [x] `validate_spec.py .specs/features/twda-ingest/spec.md --strict` sem erros (`validate_state.py` fica para depois do `validation.md` do Verifier)
 
 **Tests**: doc-checks (validate_spec.py --strict)
 **Gate**: docs
 
 **Commit**: `docs(twda-ingest): atualizar handoff e rastreabilidade da F4`
+
+**Evidence**: AD-013 e Handoff em `.specs/STATE.md`; spec com 24/24 requisitos `Implemented` com tarefas; `validate_spec.py --strict`: 0 erros, 0 avisos.
 
 ---
 
@@ -651,29 +673,29 @@ Lotes: B1 = Phases 1 + 2 (6, Desenvolvedor), B2 = Phase 3 (5, Arquiteto), B3 = P
 
 | Requirement | Tasks | Status |
 | ----------- | ----- | ------ |
-| TWDA-01 | T1, T2, T6, T8 | Pending |
-| TWDA-02 | T6, T8, T9 | Pending |
-| TWDA-03 | T1, T2, T3, T6, T8 | Pending |
-| TWDA-04 | T5, T8, T9 | Pending |
-| TWDA-05 | T1, T2, T6, T13 | Pending |
-| TWDA-06 | T3, T8 | Pending |
-| TWDA-07 | T3, T5, T8 | Pending |
-| TWDA-08 | T3, T4 | Pending |
-| TWDA-09 | T1, T2, T3 | Pending |
-| TWDA-10 | T9 | Pending |
-| TWDA-11 | T10, T12 | Pending |
-| TWDA-12 | T10, T12 | Pending |
-| TWDA-13 | T10, T12 | Pending |
-| TWDA-14 | T10, T12 | Pending |
-| TWDA-15 | T10, T12 | Pending |
-| TWDA-16 | T13 | Pending |
-| TWDA-17 | T5, T9, T12, T13, T14, T15 | Pending |
-| TWDA-18 | T10, T13, T14 | Pending |
-| TWDA-19 | T7, T8 | Pending |
-| TWDA-20 | T7, T13 | Pending |
-| TWDA-21 | T10, T12 | Pending |
-| TWDA-22 | T11, T15 | Pending |
-| TWDA-23 | T11, T15 | Pending |
-| TWDA-24 | T15 | Pending |
+| TWDA-01 | T1, T2, T6, T8 | Implemented |
+| TWDA-02 | T6, T8, T9 | Implemented |
+| TWDA-03 | T1, T2, T3, T6, T8 | Implemented |
+| TWDA-04 | T5, T8, T9 | Implemented |
+| TWDA-05 | T1, T2, T6, T13 | Implemented |
+| TWDA-06 | T3, T8 | Implemented |
+| TWDA-07 | T3, T5, T8 | Implemented |
+| TWDA-08 | T3, T4 | Implemented |
+| TWDA-09 | T1, T2, T3 | Implemented |
+| TWDA-10 | T9 | Implemented |
+| TWDA-11 | T10, T12 | Implemented |
+| TWDA-12 | T10, T12 | Implemented |
+| TWDA-13 | T10, T12 | Implemented |
+| TWDA-14 | T10, T12 | Implemented |
+| TWDA-15 | T10, T12 | Implemented |
+| TWDA-16 | T13 | Implemented |
+| TWDA-17 | T5, T9, T12, T13, T14, T15 | Implemented |
+| TWDA-18 | T10, T13, T14 | Implemented |
+| TWDA-19 | T7, T8 | Implemented |
+| TWDA-20 | T7, T13 | Implemented |
+| TWDA-21 | T10, T12 | Implemented |
+| TWDA-22 | T11, T15 | Implemented |
+| TWDA-23 | T11, T15 | Implemented |
+| TWDA-24 | T15 | Implemented |
 
-Coverage: 24 de 24 requisitos mapeados. A tabela de rastreabilidade da spec fica como aprovada; o executor a atualiza por tarefa (regra do Execute) e a T16 consolida.
+Coverage: 24 de 24 requisitos mapeados. A tabela de rastreabilidade da spec foi consolidada na T16 (24 de 24 `Implemented`, com as tarefas).

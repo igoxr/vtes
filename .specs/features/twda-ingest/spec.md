@@ -124,30 +124,30 @@ A aplicação possui catálogo VEKN e decks pessoais, mas não oferece os decks 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| TWDA-01 | P1: Importar arquivo TWDA | Specify | Pending |
-| TWDA-02 | P1: Importar arquivo TWDA | Specify | Pending |
-| TWDA-03 | P1: Importar arquivo TWDA | Specify | Pending |
-| TWDA-04 | P1: Importar arquivo TWDA | Specify | Pending |
-| TWDA-05 | P1: Importar arquivo TWDA | Specify | Pending |
-| TWDA-06 | P1: Importar arquivo TWDA | Specify | Pending |
-| TWDA-07 | P1: Importar arquivo TWDA | Specify | Pending |
-| TWDA-08 | P1: Importar arquivo TWDA | Specify | Pending |
-| TWDA-09 | P1: Importar arquivo TWDA | Specify | Pending |
-| TWDA-10 | P1: Importar arquivo TWDA | Specify | Pending |
-| TWDA-11 | P1: Navegar e buscar decks vencedores | Specify | Pending |
-| TWDA-12 | P1: Navegar e buscar decks vencedores | Specify | Pending |
-| TWDA-13 | P1: Navegar e buscar decks vencedores | Specify | Pending |
-| TWDA-14 | P1: Navegar e buscar decks vencedores | Specify | Pending |
-| TWDA-15 | P1: Navegar e buscar decks vencedores | Specify | Pending |
-| TWDA-16 | P1: Navegar e buscar decks vencedores | Specify | Pending |
-| TWDA-17 | P1: Navegar e buscar decks vencedores | Specify | Pending |
-| TWDA-18 | P1: Navegar e buscar decks vencedores | Specify | Pending |
-| TWDA-19 | P1: Classificar e reutilizar decks | Specify | Pending |
-| TWDA-20 | P1: Classificar e reutilizar decks | Specify | Pending |
-| TWDA-21 | P1: Classificar e reutilizar decks | Specify | Pending |
-| TWDA-22 | P1: Classificar e reutilizar decks | Specify | Pending |
-| TWDA-23 | P1: Classificar e reutilizar decks | Specify | Pending |
-| TWDA-24 | P1: Classificar e reutilizar decks | Specify | Pending |
+| TWDA-01 | P1: Importar arquivo TWDA | Execute | Implemented (T1, T2, T6, T8) |
+| TWDA-02 | P1: Importar arquivo TWDA | Execute | Implemented (T6, T8, T9) |
+| TWDA-03 | P1: Importar arquivo TWDA | Execute | Implemented (T1, T2, T3, T6, T8) |
+| TWDA-04 | P1: Importar arquivo TWDA | Execute | Implemented (T5, T8, T9) |
+| TWDA-05 | P1: Importar arquivo TWDA | Execute | Implemented (T1, T2, T6, T13) |
+| TWDA-06 | P1: Importar arquivo TWDA | Execute | Implemented (T3, T8) |
+| TWDA-07 | P1: Importar arquivo TWDA | Execute | Implemented (T3, T5, T8) |
+| TWDA-08 | P1: Importar arquivo TWDA | Execute | Implemented (T3, T4) |
+| TWDA-09 | P1: Importar arquivo TWDA | Execute | Implemented (T1, T2, T3) |
+| TWDA-10 | P1: Importar arquivo TWDA | Execute | Implemented (T9) |
+| TWDA-11 | P1: Navegar e buscar decks vencedores | Execute | Implemented (T10, T12) |
+| TWDA-12 | P1: Navegar e buscar decks vencedores | Execute | Implemented (T10, T12) |
+| TWDA-13 | P1: Navegar e buscar decks vencedores | Execute | Implemented (T10, T12) |
+| TWDA-14 | P1: Navegar e buscar decks vencedores | Execute | Implemented (T10, T12) |
+| TWDA-15 | P1: Navegar e buscar decks vencedores | Execute | Implemented (T10, T12) |
+| TWDA-16 | P1: Navegar e buscar decks vencedores | Execute | Implemented (T13) |
+| TWDA-17 | P1: Navegar e buscar decks vencedores | Execute | Implemented (T5, T9, T12, T13, T14, T15) |
+| TWDA-18 | P1: Navegar e buscar decks vencedores | Execute | Implemented (T10, T13, T14) |
+| TWDA-19 | P1: Classificar e reutilizar decks | Execute | Implemented (T7, T8) |
+| TWDA-20 | P1: Classificar e reutilizar decks | Execute | Implemented (T7, T13) |
+| TWDA-21 | P1: Classificar e reutilizar decks | Execute | Implemented (T10, T12) |
+| TWDA-22 | P1: Classificar e reutilizar decks | Execute | Implemented (T11, T15) |
+| TWDA-23 | P1: Classificar e reutilizar decks | Execute | Implemented (T11, T15) |
+| TWDA-24 | P1: Classificar e reutilizar decks | Execute | Implemented (T15) |
 
 **Coverage:** 24 total, 24 mapped to stories, 0 unmapped.
 
