@@ -5,6 +5,7 @@
 ### AD-001 — Ruby 4.0.7 e Rails 8.1.4 fixados no projeto
 - **Decisão:** Ruby 4.0.7 fixado em `.tool-versions` (asdf) e `.ruby-version`; Rails 8.1.4 fixado em `Gemfile`/`Gemfile.lock`. Nada global.
 - **Motivo:** versões mais recentes disponíveis em 2026-10-18; isoladas do resto da máquina.
+- **Atualização (G-06):** Rails 8.1.4 → 8.1.4.1 (patch de segurança dentro de 8.1.x, `Gemfile` `~> 8.1.4` inalterado), com puma 8.1.2, rack 3.2.9 e demais gems transitivas corrigidas no `Gemfile.lock`; sem exceção de advisory (AD-012 não necessária).
 
 ### AD-002 — PostgreSQL como único banco
 - **Decisão:** PostgreSQL (ActiveRecord) para todo o domínio e para a infraestrutura do Rails 8 (Solid Queue/Cache/Cable, Active Storage, autenticação gerada). Substitui a escolha inicial por MongoDB e o SQLite gerado pelo `rails new`.
