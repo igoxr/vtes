@@ -3,6 +3,7 @@ module Twda
     SEPARATOR = "\u001F"
 
     belongs_to :country, class_name: "Twda::Country", foreign_key: :country_id, optional: true, inverse_of: :events
+    has_many :decks, class_name: "Twda::Deck", foreign_key: :twda_event_id, inverse_of: :event, dependent: :restrict_with_exception
 
     validates :identity_key, :name, :date, presence: true
 

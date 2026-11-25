@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_24_131000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -235,6 +235,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_130000) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "twda_archetype_disciplines", force: :cascade do |t|
+    t.bigint "twda_deck_id", null: false
+    t.string "discipline_abbrev", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["discipline_abbrev"], name: "index_twda_archetype_disciplines_on_discipline_abbrev"
+    t.index ["twda_deck_id", "discipline_abbrev"], name: "index_twda_archetype_disciplines_on_deck_and_abbrev", unique: true
+  end
+
   create_table "twda_countries", force: :cascade do |t|
     t.string "code", null: false
     t.string "name", null: false
@@ -243,6 +252,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_130000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["code"], name: "index_twda_countries_on_code", unique: true
+  end
+
+  create_table "twda_decks", force: :cascade do |t|
+    t.string "external_id", null: false
+    t.bigint "twda_event_id", null: false
+    t.string "name", null: false
+    t.string "player"
+    t.string "author"
+    t.text "comment"
+    t.integer "raven"
+    t.integer "score_round_gw"
+    t.decimal "score_round_vp", precision: 6, scale: 1
+    t.decimal "score_finals_vp", precision: 6, scale: 1
+    t.boolean "score_win"
+    t.string "archetype_clan"
+    t.string "archetype_label"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["archetype_clan"], name: "index_twda_decks_on_archetype_clan"
+    t.index ["archetype_label"], name: "index_twda_decks_on_archetype_label"
+    t.index ["external_id"], name: "index_twda_decks_on_external_id", unique: true
+    t.index ["twda_event_id"], name: "index_twda_decks_on_twda_event_id"
+    t.check_constraint "score_round_gw IS NULL AND score_round_vp IS NULL AND score_finals_vp IS NULL AND score_win IS NULL OR score_round_gw IS NOT NULL AND score_round_vp IS NOT NULL AND score_finals_vp IS NOT NULL AND score_win IS NOT NULL", name: "twda_decks_score_all_or_none"
   end
 
   create_table "twda_events", force: :cascade do |t|
@@ -301,5 +333,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_130000) do
   add_foreign_key "printings", "card_sets"
   add_foreign_key "printings", "cards", on_delete: :cascade
   add_foreign_key "sessions", "users"
+  add_foreign_key "twda_archetype_disciplines", "twda_decks", on_delete: :cascade
+  add_foreign_key "twda_decks", "twda_events", on_delete: :restrict
   add_foreign_key "twda_events", "twda_countries", column: "country_id", on_delete: :restrict
 end

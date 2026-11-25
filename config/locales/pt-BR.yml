@@ -167,6 +167,10 @@ pt-BR:
       independent: "Independent"
       anarch: "Anarch"
       imbued: "Imbued"
+  twda:
+    decks:
+      untitled: "Deck sem nome de %{player}"
+      untitled_anonymous: "Deck sem nome"
   cards:
     index:
       title: "Catálogo de cartas"
@@ -553,6 +557,7 @@ pt-BR:
     models:
       deck: "Deck"
       twda/country: "País"
+      twda/deck: "Deck TWDA"
       twda/event: "Evento"
     attributes:
       twda/country:
@@ -560,6 +565,19 @@ pt-BR:
         name: "Nome"
         continent: "Continente"
         flag: "Bandeira"
+      twda/deck:
+        external_id: "Identificador"
+        name: "Nome"
+        player: "Jogador"
+        author: "Autor"
+        comment: "Comentário"
+        raven: "Raven"
+        score_round_gw: "Vitórias de jogo nas rodadas"
+        score_round_vp: "Pontos de vitória nas rodadas"
+        score_finals_vp: "Pontos de vitória na final"
+        score_win: "Vencedor"
+        archetype_clan: "Clã do arquétipo"
+        archetype_label: "Arquétipo"
       twda/event:
         name: "Nome"
         date: "Data"
