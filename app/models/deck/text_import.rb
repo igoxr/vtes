@@ -9,7 +9,8 @@ class Deck
   # the first section are metadata; inside a section a card line is
   # `<quantity>x <name>` (the `x` is mandatory), crypt names stop at a tab or two
   # spaces (TWDA columns), and library sub-headers like `Master (19; 2 trifle)`
-  # are skipped. Anything else in a section is a line error.
+  # are skipped, as are separator lines made only of hyphens (`-----`, two or
+  # more, spaces allowed between runs). Anything else in a section is a line error.
   class TextImport
     MAX_BYTES = 64.kilobytes
     MAX_LINES = 2_000
@@ -19,6 +20,7 @@ class Deck
     CARD_LINE = /\A(\d+)\s*x\s+(.+)\z/i
     CARD_LIKE = /\A\d+\s*x\s/i
     SUB_HEADER = /\A\D.*\(\d[^)]*\)\z/
+    SEPARATOR = /\A-{2,}(?:\s+-{2,})*\z/
     CRYPT_COLUMNS = /\t| {2,}/
     LINE_BREAK = /\r\n|\r|\n/
     BOM = "﻿".freeze
@@ -107,7 +109,7 @@ class Deck
 
       @rows.each.with_index(1) do |row, number|
         text = row.strip
-        next if text.empty?
+        next if text.empty? || SEPARATOR.match?(text)
 
         if (header = HEADER.match(text))
           section = header[1].downcase

@@ -74,6 +74,25 @@ class Deck::TextImportTest < ActiveSupport::TestCase
     assert_equal({ @gustaphe.id => 1, @blood_doll.id => 1 }, result.quantities)
   end
 
+  test "hyphen-only separator lines are ignored in any section (DECK-13)" do
+    text = "Deck Name: X\n-----\nCrypt (1 cards, min=4 max=4 avg=4)\n------------------------------------\n" \
+           "1x Gustaphe Brunnelle  4  adv\n--  --\nLibrary (1 cards)\n--\n1x Blood Doll\n -- \n"
+    result = import(text)
+
+    assert_equal [], result.errors
+    assert_equal [ [ 5, "crypt" ], [ 9, "library" ] ], result.lines.map { [ _1.number, _1.section ] }
+    assert result.applicable?
+  end
+
+  test "a lone hyphen or other junk is still an unparseable line (DECK-14)" do
+    [ "-", "- -", "-- x", "=====", "-----1" ].each do |junk|
+      result = import(deck_text(crypt: "1x Alan Sovereign\n#{junk}"))
+
+      assert_equal [ :line_unparseable ], line(result, 3).errors, junk
+      assert_not result.applicable?, junk
+    end
+  end
+
   test "an unknown card is a line error with section, line number and text (DECK-14)" do
     result = import(deck_text(crypt: "1x Gustaphe Brunnelle", library: "3x No Such Card"))
 
