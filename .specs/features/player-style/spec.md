@@ -102,21 +102,21 @@ F5 orders card suggestions from TWDA co-occurrence and synergy for the deck curr
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| STY-01 | P1: Understand my deck-building style | Specify | Pending |
-| STY-02 | P1: Understand my deck-building style | Specify | Pending |
-| STY-03 | P1: Understand my deck-building style | Specify | Pending |
-| STY-04 | P1: Understand my deck-building style | Specify | Pending |
-| STY-05 | P1: Understand my deck-building style | Specify | Pending |
-| STY-06 | P1: Understand my deck-building style | Specify | Pending |
-| STY-07 | P1: Priorizar sugestões pelo meu estilo | Specify | Pending |
-| STY-08 | P1: Priorizar sugestões pelo meu estilo | Specify | Pending |
-| STY-09 | P1: Priorizar sugestões pelo meu estilo | Specify | Pending |
-| STY-10 | P1: Priorizar sugestões pelo meu estilo | Specify | Pending |
-| STY-11 | P1: Priorizar sugestões pelo meu estilo | Specify | Pending |
-| STY-12 | P1: Priorizar sugestões pelo meu estilo | Specify | Pending |
-| STY-13 | P1: Priorizar sugestões pelo meu estilo | Specify | Pending |
+| STY-01 | P1: Understand my deck-building style | Execute | Implemented (T1, T3) |
+| STY-02 | P1: Understand my deck-building style | Execute | Implemented (T1, T3) |
+| STY-03 | P1: Understand my deck-building style | Execute | Implemented (T1, T3) |
+| STY-04 | P1: Understand my deck-building style | Execute | Implemented (T1, T2, T3) |
+| STY-05 | P1: Understand my deck-building style | Execute | Implemented (T1, T5) |
+| STY-06 | P1: Understand my deck-building style | Execute | Implemented (T3) |
+| STY-07 | P1: Priorizar sugestões pelo meu estilo | Execute | Implemented (T2) |
+| STY-08 | P1: Priorizar sugestões pelo meu estilo | Execute | Implemented (T2, T4) |
+| STY-09 | P1: Priorizar sugestões pelo meu estilo | Execute | Implemented (T2, T4) |
+| STY-10 | P1: Priorizar sugestões pelo meu estilo | Execute | Implemented (T2) |
+| STY-11 | P1: Priorizar sugestões pelo meu estilo | Execute | Implemented (T2) |
+| STY-12 | P1: Priorizar sugestões pelo meu estilo | Execute | Implemented (T3, T4) |
+| STY-13 | P1: Priorizar sugestões pelo meu estilo | Execute | Implemented (T1, T2, T3) |
 
-**ID format:** `STY-NN`. **Coverage:** 13 requirements, 0 mapped to tasks (tracking none), 0 completed.
+**ID format:** `STY-NN`. **Coverage:** 13 requirements, 13 mapped to tasks (T1–T5, tracking none), 13 implemented; validação independente pendente.
 
 ## Success Criteria
 

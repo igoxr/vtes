@@ -11,7 +11,9 @@ Implemente estas tarefas com a skill `tlc-spec-driven`: **ative-a pelo nome e si
 **Spec**: `.specs/features/player-style/spec.md`
 **Context**: `.specs/features/player-style/context.md`
 **Design**: `.specs/features/player-style/design.md`
-**Status**: Planejada (T1–T5). Q1–Q4 = A (adotadas). Nenhuma AD nova: fórmula, ponto de cálculo e ponto de entrada estão em "Tech Decisions" do design.
+**Status**: Implementada (T1–T5), aguardando validação independente.
+
+- [ ] Validação independente da F6 (Verifier ≠ autor; `validation.md` com veredito e N3 `bin/ci` na HEAD) antes do merge local ff-only em `main` Q1–Q4 = A (adotadas). Nenhuma AD nova: fórmula, ponto de cálculo e ponto de entrada estão em "Tech Decisions" do design.
 
 Convenções (AD-007): código, rotas, tabelas, colunas e chaves I18n em inglês; todo texto exibido vem de `config/locales/pt-BR.yml` (`raise_on_missing_translations` ativo em teste). Nenhuma migração nesta feature (STY-05). Gaps G-01..G-07 da F5 estão fora de escopo.
 
@@ -228,11 +230,13 @@ T5
 
 **Done when**:
 
-- [ ] Medição registrada no Handoff: tempos `style=1` × `style=0`, consultas e plano dominante; banco descartável removido depois
-- [ ] Rastreabilidade de `spec.md` com os 13 STY mapeados para T1–T4
-- [ ] Gate check passes (Docs: `validate_spec.py --strict` e `validate_tasks.py --strict` EXIT=0; sem bateria de testes, mudança só de documentação)
+- [x] Medição registrada no Handoff: tempos `style=1` × `style=0`, consultas e plano dominante; banco descartável removido depois
+- [x] Rastreabilidade de `spec.md` com os 13 STY mapeados para T1–T4
+- [x] Gate check passes (Docs: `validate_spec.py --strict` e `validate_tasks.py --strict` EXIT=0; sem bateria de testes, mudança só de documentação)
 
 **Tests**: doc-checks
 **Gate**: docs
 
 **Commit**: `docs(player-style): registrar medição, handoff e rastreabilidade da F6`
+
+**Evidence**: medição no Handoff de `.specs/STATE.md:68`, no banco descartável `vtes_pst_measure` (TWDA real, 4.709 decks, 174.112 linhas; removido com `dropdb`): página padrão `style=1` 427–639 ms e 20 consultas no modelo (437–449 ms e 23 consultas por HTTP); `style=0` 221–236 ms e 7 consultas (226–229 ms e 10 por HTTP); `/style_profile` 17–28 ms e 10 consultas; plano dominante da consulta ponderada (243–288 ms): `Index Scan` em `cards` com o fator por candidata (~152 ms) e `GroupAggregate` das candidatas (~79 ms). Pior caso abaixo de 1 s: sem índice nem tabela derivada. Fase, próximo passo, git, ambiente e operação em `.specs/STATE.md:63`–`:67`; riscos residuais `:69`. Rastreabilidade em `.specs/features/player-style/spec.md:105`–`:117` (13 STY, Execute, Implemented com as tarefas) e cobertura `:119`. Gate Docs: `validate_spec.py --strict` e `validate_tasks.py --strict` EXIT=0; `validate_state.py` (verificação cruzada) EXIT=0, com a F6 em andamento até o `validation.md` do Verifier (item pendente no cabeçalho); sem bateria de testes (mudança só de documentação).
