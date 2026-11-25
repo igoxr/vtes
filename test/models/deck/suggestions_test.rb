@@ -246,4 +246,69 @@ class Deck::SuggestionsTest < ActiveSupport::TestCase
     assert_equal 1, row(fresh).support
     assert_equal 4, suggestions.base_total
   end
+
+  # A deck whose crypt holds the given groups (and a library seed), and one
+  # TWDA deck holding that seed with a crypt candidate of each group in
+  # `candidates` plus a library candidate. Returns the candidates by group.
+  # `n` keeps the ids of a second case in the same test apart.
+  def group_case(deck_groups, candidates, n: 0)
+    deck = Deck.create!(user: @user, name: "Grupos #{deck_groups.join('-')}")
+    seed = library(104_000 + n, "Semente de grupo")
+    deck.deck_cards.create!(card: seed, quantity: 1)
+    deck_groups.each_with_index { |g, i| deck.deck_cards.create!(card: crypt(204_000 + 100 * n + i, "Na cripta #{g}", group: g), quantity: 1) }
+    by_group = candidates.each_with_index.to_h { |g, i| [ g, crypt(205_000 + 100 * n + i, "Candidata G#{g}", group: g) ] }
+    other = library(104_100 + n, "Candidata da biblioteca")
+    twda("g#{n}", [ seed, 1 ], [ other, 1 ], *by_group.values.map { [ _1, 1 ] })
+    [ deck, by_group, other ]
+  end
+
+  def legal_cards(deck, params = { "legal_groups" => "1" })
+    suggestions(params, deck).results.records.map(&:card)
+  end
+
+  test "the legal groups filter keeps crypt candidates whose group fits the deck's (SUG-07)" do
+    deck, by_group, other = group_case(%w[4], %w[2 3 4 5 6 ANY])
+    kept = legal_cards(deck)
+
+    assert_equal [ by_group["3"], by_group["4"], by_group["5"], by_group["ANY"], other ].sort_by(&:id), kept.sort_by(&:id)
+    assert_equal 5, suggestions({ "legal_groups" => "1" }, deck).results.total_count
+  end
+
+  test "two consecutive groups keep only themselves and ANY (SUG-07)" do
+    deck, by_group, other = group_case(%w[4 5], %w[3 4 5 6 ANY])
+
+    assert_equal [ by_group["4"], by_group["5"], by_group["ANY"], other ].sort_by(&:id), legal_cards(deck).sort_by(&:id)
+  end
+
+  test "a crypt with no concrete group keeps every group (SUG-07)" do
+    deck, by_group, other = group_case(%w[ANY], %w[1 3 7 ANY])
+    assert_equal [ *by_group.values, other ].sort_by(&:id), legal_cards(deck).sort_by(&:id)
+
+    no_crypt, no_crypt_groups, no_crypt_other = group_case([], %w[1 7], n: 1)
+    assert_equal [ *no_crypt_groups.values, no_crypt_other ].sort_by(&:id), legal_cards(no_crypt).sort_by(&:id)
+  end
+
+  test "groups compare as numbers: 9 accepts 8 and 10, 1 refuses 10 (SUG-07)" do
+    deck, by_group, other = group_case(%w[9], %w[8 10])
+    assert_equal [ by_group["8"], by_group["10"], other ].sort_by(&:id), legal_cards(deck).sort_by(&:id)
+
+    low, low_groups, low_other = group_case(%w[1], %w[10], n: 1)
+    assert_not_includes legal_cards(low), low_groups["10"]
+    assert_includes legal_cards(low), low_other
+  end
+
+  test "an already illegal deck keeps only ANY and library candidates, without error (SUG-07)" do
+    deck, by_group, other = group_case(%w[1 3], %w[1 2 3 ANY])
+
+    assert_equal [ by_group["ANY"], other ].sort_by(&:id), legal_cards(deck).sort_by(&:id)
+  end
+
+  test "the legal groups filter is off by default and for invalid values (SUG-07)" do
+    deck, by_group, other = group_case(%w[4], %w[2 6])
+    everything = [ *by_group.values, other ].sort_by(&:id)
+
+    assert_equal everything, legal_cards(deck, {}).sort_by(&:id)
+    assert_equal everything, legal_cards(deck, { "legal_groups" => "sim" }).sort_by(&:id)
+    assert_equal "0", suggestions({ "legal_groups" => "sim" }, deck).criteria["legal_groups"]
+  end
 end

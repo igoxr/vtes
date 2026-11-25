@@ -195,17 +195,19 @@ T8
 
 **Done when**:
 
-- [ ] Tests (SUG-07): deck com grupo 4 → candidatas G3, G4, G5 e `ANY` ficam, G2 e G6 saem; biblioteca intacta
-- [ ] Tests (SUG-07): deck com grupos 4 e 5 → só G4, G5 e `ANY`; deck sem cripta concreta (só `ANY` ou sem cripta) → todos os grupos ficam
-- [ ] Tests (SUG-07): deck com grupo 9 → candidata G10 fica e G8 também; deck com grupo 1 → G10 sai (comparação numérica, não lexical)
-- [ ] Tests (edge): deck já ilegal (grupos 1 e 3) → nenhuma cripta concreta, `ANY` e biblioteca ficam, sem erro
-- [ ] Tests: filtro desligado (padrão) e valor inválido não omitem nada; `total_count` da página reflete o filtro
-- [ ] Gate check passes (Quick N2 `test/models`)
+- [x] Tests (SUG-07): deck com grupo 4 → candidatas G3, G4, G5 e `ANY` ficam, G2 e G6 saem; biblioteca intacta
+- [x] Tests (SUG-07): deck com grupos 4 e 5 → só G4, G5 e `ANY`; deck sem cripta concreta (só `ANY` ou sem cripta) → todos os grupos ficam
+- [x] Tests (SUG-07): deck com grupo 9 → candidata G10 fica e G8 também; deck com grupo 1 → G10 sai (comparação numérica, não lexical)
+- [x] Tests (edge): deck já ilegal (grupos 1 e 3) → nenhuma cripta concreta, `ANY` e biblioteca ficam, sem erro
+- [x] Tests: filtro desligado (padrão) e valor inválido não omitem nada; `total_count` da página reflete o filtro
+- [x] Gate check passes (Quick N2 `test/models`)
 
 **Tests**: unit
 **Gate**: quick
 
 **Commit**: `feat(suggestions): filtrar cripta por grupos compatíveis com o deck`
+
+**Evidence**: filtro em `app/models/deck/suggestions.rb:102`, `allowed_groups` em `:110` (regra via `Deck::Legality.groups_legal?`, `IN` com as strings originais); testes em `test/models/deck/suggestions_test.rb`: grupo 4 `:269` (inclui `total_count` 5), grupos 4+5 `:277`, sem grupo concreto (`ANY` e sem cripta) `:283`, comparação numérica 9/8/10 e 1/10 `:289`, deck já ilegal `:298`, padrão e valor inválido `:304`. Gate N2 Quick (base `e01dc31`) `test/models`: 546 runs, 2781 assertions, 0 falhas, 0 erros, 0 skips, EXIT=0; rubocop sem ofensas.
 
 ---
 

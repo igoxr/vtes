@@ -98,7 +98,21 @@ class Deck
       scope = Card.joins("JOIN (#{candidates.to_sql}) candidates ON candidates.card_id = cards.id")
       scope = scope.where(kind: criteria["section"]) unless criteria["section"] == "all"
       scope = scope.where.not(id: seed_ids) if criteria["exclude_present"] == "1"
+      if criteria["legal_groups"] == "1"
+        scope = scope.where("cards.kind = 'library' OR cards.crypt_group = :any OR cards.crypt_group IN (:allowed)",
+          any: Deck::Legality::ANY_GROUP, allowed: allowed_groups)
+      end
       scope
+    end
+
+    # Concrete catalog groups that keep the deck's crypt groups legal once
+    # added, per Deck::Legality (SUG-07). An already illegal deck allows none.
+    def allowed_groups
+      @allowed_groups ||= begin
+        current = Deck::Legality.new(@deck.deck_cards.includes(:card)).crypt_groups
+        Card.crypt.where.not(crypt_group: [ nil, Deck::Legality::ANY_GROUP ]).distinct.pluck(:crypt_group)
+          .select { Deck::Legality.groups_legal?(current + [ _1.to_i ]) }
+      end
     end
 
     # Unknown or invalid values fall back to the defaults.
