@@ -247,6 +247,45 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "1,25 clã Tremere: 100,0% da sua cripta", ezra.last
   end
 
+  test "the affinity explanation escapes the profile bucket names (G-02)" do
+    @ezra.card_clans.create!(clan: Clan.find_or_create_by!(name: "<script>x</script>"))
+    mine = Deck.create!(user: @one, name: "Escape")
+    mine.deck_cards.create!(card: @ezra, quantity: 3)
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck, exclude_present: "0")
+
+    assert_response :success
+    assert_includes response.body, "&lt;script&gt;x&lt;/script&gt;"
+    assert_select "tbody script", 0
+  end
+
+  test "style=1 with a non-empty profile still honors legal_groups and owned (G-03)" do
+    own(@abactor, 2)
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck, legal_groups: "1", owned: "1")
+
+    assert_response :success
+    assert_select "th", text: "Afinidade"
+    assert_equal [ "Abactor", "Ezra" ], names
+    assert_select "tbody tr:first-child td", text: /2/ # owned copies of Abactor
+  end
+
+  test "style=1 past the last page offers the last page and no previous link (G-03)" do
+    extra = (1..55).map { library(101_000 + _1, "Extra %02d" % _1) }
+    twda("big", [ @seed, 1 ], *extra.map { [ _1, 1 ] })
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck, page: 9)
+
+    assert_response :success
+    assert_select "th", text: "Afinidade"
+    assert_select "tbody tr", 0
+    assert_select "a", text: "Ir para a última página"
+    assert_select "nav a", text: "Anterior", count: 0
+  end
+
   test "style=0 has no affinity column nor explanation and keeps the F5 order (STY-09)" do
     sign_in_as @one
 

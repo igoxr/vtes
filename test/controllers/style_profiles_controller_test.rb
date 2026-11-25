@@ -75,6 +75,32 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "7 cópias", response.body
   end
 
+  test "forged user_id and id parameters never reveal another user's profile (STY-06, G-01)" do
+    deck(@one, "Segredo de A", [ vampire("Vampiro Secreto", clan: "Gangrel", capacity: 9), 7 ])
+    deck(@two, "Deck de B", [ vampire("Vampiro de B", clan: "Brujah", capacity: 4), 2 ])
+    sign_in_as @two
+
+    get style_profile_path(user_id: @one.id, id: @one.id, owner_id: @one.id)
+
+    assert_response :success
+    assert_select "li", "Brujah: 2 cópias (100,0%)"
+    assert_no_match(/Gangrel|Secreto|Segredo/, response.body)
+    assert_no_match "7 cópias", response.body
+  end
+
+  test "clan, type and discipline names are escaped, never rendered as markup (G-02)" do
+    evil = vampire("Alan Tremere", clan: "<script>c</script>", capacity: 3)
+    action = library_card("Abactor", type: "<b>t</b>", discipline: "<i>d</i>")
+    deck(@one, "Escape", [ evil, 1 ], [ action, 1 ])
+    sign_in_as @one
+
+    get style_profile_path
+
+    assert_response :success
+    %w[&lt;script&gt;c&lt;/script&gt; &lt;b&gt;t&lt;/b&gt; &lt;i&gt;d&lt;/i&gt;].each { assert_includes response.body, _1 }
+    assert_select "li script, li b, li i", 0
+  end
+
   test "a visitor goes to the login (STY-06)" do
     get style_profile_path
 
