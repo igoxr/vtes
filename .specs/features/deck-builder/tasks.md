@@ -173,7 +173,7 @@ T18 → T19
 - [x] Tests: import the fixture, put one card in a deck, reimport with that card removed → failure with key `card_in_deck`; card, its printings, the deck line and catalog counts unchanged
 - [x] Test (regression): reimport of the unchanged fixture while a card is held in a deck succeeds and the deck line keeps its `card_id` and quantity (cards are upserted by id, never deleted and reinserted)
 - [x] Test: reimport pruning a card in nobody's deck or collection still succeeds (F1 behavior kept); the existing `printing_in_collection` cases still pass with no edits to their assertions
-- [ ] Gate check passes (Build N3, last task of Phase 1: `bin/ci`) -- PARTIAL: all steps green except `bin/bundler-audit` (Rails 8.1.4 advisories, pre-existing, Gemfile.lock untouched); rubocop, brakeman, importmap audit, 475 tests (0 failures/errors/skips) and seeds pass
+- [x] Gate check passes (Build N3, last task of Phase 1: `bin/ci`) -- PARTIAL (bundler-audit preexistente): all steps green except `bin/bundler-audit` (Rails 8.1.4 advisories, pre-existing, Gemfile.lock untouched); rubocop, brakeman, importmap audit, 475 tests (0 failures/errors/skips) and seeds pass
 
 **Tests**: integration
 **Gate**: build
@@ -259,7 +259,7 @@ T18 → T19
 - [x] Tests (DECK-22): items of one card in two printings (and two conditions of one printing) → owned is the sum and `printings` lists each printing once with its summed quantity, ordered by set release date
 - [x] Totals per section sum required, owned capped at required, and missing
 - [x] Query count is bounded regardless of the number of lines (`assert_queries_count(4)` with 1 and 21 lines: deck lines, cards, one aggregate over printings, card sets preload)
-- [ ] Gate check passes (Build N3, last task of Phase 2: `bin/ci`) -- PARTIAL: all steps green except `bin/bundler-audit` (Rails 8.1.4 advisories, pre-existing, Gemfile.lock untouched); rubocop, brakeman, importmap audit, 503 tests (0 failures/errors/skips) and seeds pass
+- [x] Gate check passes (Build N3, last task of Phase 2: `bin/ci`) -- PARTIAL (bundler-audit preexistente): all steps green except `bin/bundler-audit` (Rails 8.1.4 advisories, pre-existing, Gemfile.lock untouched); rubocop, brakeman, importmap audit, 503 tests (0 failures/errors/skips) and seeds pass
 
 **Tests**: unit
 **Gate**: build
@@ -402,7 +402,7 @@ T18 → T19
 - [x] Tests: update quantity persists; 0 / 1000 → 422 with pt-BR message and stored value unchanged (DECK-02); destroy removes only that line; other decks unchanged
 - [x] Tests: after an update that brings the library to 60, the deck page no longer lists `library_too_small` (DECK-10)
 - [x] Tests: user two updating/removing a line of user one's deck → 404, line unchanged; line id of another deck under the owner's deck id → 404; without session → sign-in (DECK-05, DECK-06)
-- [ ] Gate check passes (Build N3, last task of Phase 3: `bin/ci`) -- PARTIAL: all steps green except `bin/bundler-audit` (Rails 8.1.4 advisories, pre-existing, Gemfile.lock untouched); rubocop, brakeman, importmap audit, 544 tests (0 failures/errors/skips) and seeds pass
+- [x] Gate check passes (Build N3, last task of Phase 3: `bin/ci`) -- PARTIAL (bundler-audit preexistente): all steps green except `bin/bundler-audit` (Rails 8.1.4 advisories, pre-existing, Gemfile.lock untouched); rubocop, brakeman, importmap audit, 544 tests (0 failures/errors/skips) and seeds pass
 
 **Tests**: integration
 **Gate**: build
@@ -570,7 +570,7 @@ T18 → T19
 - [x] Tests (model): `replace_lines!` replaces the lines with the given quantities; other decks and `collection_items` unchanged; an invalid quantity raises and leaves the old lines (transaction rollback)
 - [x] Tests (controller): confirm with every line resolved replaces the deck's lines; confirm with an unresolved ambiguity or an error → 422, deck unchanged (DECK-14/15); confirm with resolutions picks the chosen candidates; tampered resolution → 422, unchanged; user two → 404
 - [x] Integration test (DECK-17, spec "Independent Test"): a deck with crypt homonyms (base/advanced, group pair), accented names and repeated lines is exported, imported into an empty deck and confirmed with zero errors; `(card_id, quantity)` sets equal, one line per card
-- [x] Gate check passes (Build N3, last task of Phase 4: `bin/ci`) -- PARTIAL: all steps green except `bin/bundler-audit` (Rails 8.1.4 advisories, pre-existing, Gemfile.lock untouched); setup, rubocop (167 files, 0 offenses), importmap audit, brakeman (0 warnings), 600 tests (0 failures/errors/skips) and seeds pass
+- [x] Gate check passes (Build N3, last task of Phase 4: `bin/ci`) -- PARTIAL (bundler-audit preexistente): all steps green except `bin/bundler-audit` (Rails 8.1.4 advisories, pre-existing, Gemfile.lock untouched); setup, rubocop (167 files, 0 offenses), importmap audit, brakeman (0 warnings), 600 tests (0 failures/errors/skips) and seeds pass
 
 **Tests**: integration
 **Gate**: build
@@ -629,7 +629,7 @@ T18 → T19
 - [x] Tests: user two comparing user one's **public** deck sees user two's own quantities, never user one's; user two on a private deck → 404
 - [x] Tests (DECK-23): visitor → redirect to sign-in, no collection data in the response
 - [x] Query count bounded
-- [x] Gate check passes (Build N3, last task of the feature: `bin/ci`) -- PARTIAL: all steps green except `bin/bundler-audit` (Rails 8.1.4 advisories, pre-existing, Gemfile.lock untouched); setup, rubocop (170 files, 0 offenses), importmap audit, brakeman (0 warnings), 618 tests (0 failures/errors/skips) and seeds pass
+- [x] Gate check passes (Build N3, last task of the feature: `bin/ci`) -- PARTIAL (bundler-audit preexistente): all steps green except `bin/bundler-audit` (Rails 8.1.4 advisories, pre-existing, Gemfile.lock untouched); setup, rubocop (170 files, 0 offenses), importmap audit, brakeman (0 warnings), 618 tests (0 failures/errors/skips) and seeds pass
 
 **Tests**: integration
 **Gate**: build

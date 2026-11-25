@@ -134,29 +134,29 @@ Jogadores precisam montar decks VTES e conferir legalidade, composição e dispo
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| DECK-01 | P1: Manter decks pessoais | Specify | Pending |
-| DECK-02 | P1: Manter decks pessoais | Specify | Pending |
-| DECK-03 | P1: Manter decks pessoais | Specify | Pending |
-| DECK-04 | P1: Manter decks pessoais | Specify | Pending |
-| DECK-05 | P1: Manter decks pessoais | Specify | Pending |
-| DECK-06 | P1: Manter decks pessoais | Specify | Pending |
-| DECK-07 | P1: Validar legalidade e consultar estatísticas | Specify | Pending |
-| DECK-08 | P1: Validar legalidade e consultar estatísticas | Specify | Pending |
-| DECK-09 | P1: Validar legalidade e consultar estatísticas | Specify | Pending |
-| DECK-10 | P1: Validar legalidade e consultar estatísticas | Specify | Pending |
-| DECK-11 | P1: Validar legalidade e consultar estatísticas | Specify | Pending |
-| DECK-12 | P1: Validar legalidade e consultar estatísticas | Specify | Pending |
-| DECK-13 | P1: Importar e exportar deck em texto | Specify | Pending |
-| DECK-14 | P1: Importar e exportar deck em texto | Specify | Pending |
-| DECK-15 | P1: Importar e exportar deck em texto | Specify | Pending |
-| DECK-16 | P1: Importar e exportar deck em texto | Specify | Pending |
-| DECK-17 | P1: Importar e exportar deck em texto | Specify | Pending |
-| DECK-18 | P1: Compartilhar decks públicos e conferir coleção | Specify | Pending |
-| DECK-19 | P1: Compartilhar decks públicos e conferir coleção | Specify | Pending |
-| DECK-20 | P1: Compartilhar decks públicos e conferir coleção | Specify | Pending |
-| DECK-21 | P1: Compartilhar decks públicos e conferir coleção | Specify | Pending |
-| DECK-22 | P1: Compartilhar decks públicos e conferir coleção | Specify | Pending |
-| DECK-23 | P1: Compartilhar decks públicos e conferir coleção | Specify | Pending |
+| DECK-01 | P1: Manter decks pessoais | Specify | Validated |
+| DECK-02 | P1: Manter decks pessoais | Specify | Validated |
+| DECK-03 | P1: Manter decks pessoais | Specify | Validated |
+| DECK-04 | P1: Manter decks pessoais | Specify | Validated |
+| DECK-05 | P1: Manter decks pessoais | Specify | Validated |
+| DECK-06 | P1: Manter decks pessoais | Specify | Implemented |
+| DECK-07 | P1: Validar legalidade e consultar estatísticas | Specify | Validated |
+| DECK-08 | P1: Validar legalidade e consultar estatísticas | Specify | Validated |
+| DECK-09 | P1: Validar legalidade e consultar estatísticas | Specify | Validated |
+| DECK-10 | P1: Validar legalidade e consultar estatísticas | Specify | Validated |
+| DECK-11 | P1: Validar legalidade e consultar estatísticas | Specify | Implemented |
+| DECK-12 | P1: Validar legalidade e consultar estatísticas | Specify | Validated |
+| DECK-13 | P1: Importar e exportar deck em texto | Specify | Implemented |
+| DECK-14 | P1: Importar e exportar deck em texto | Specify | Validated |
+| DECK-15 | P1: Importar e exportar deck em texto | Specify | Validated |
+| DECK-16 | P1: Importar e exportar deck em texto | Specify | Validated |
+| DECK-17 | P1: Importar e exportar deck em texto | Specify | Validated |
+| DECK-18 | P1: Compartilhar decks públicos e conferir coleção | Specify | Validated |
+| DECK-19 | P1: Compartilhar decks públicos e conferir coleção | Specify | Validated |
+| DECK-20 | P1: Compartilhar decks públicos e conferir coleção | Specify | Validated |
+| DECK-21 | P1: Compartilhar decks públicos e conferir coleção | Specify | Validated |
+| DECK-22 | P1: Compartilhar decks públicos e conferir coleção | Specify | Validated |
+| DECK-23 | P1: Compartilhar decks públicos e conferir coleção | Specify | Validated |
 
 **ID format:** `DECK-NN`. **Coverage:** 23 requisitos especificados; tarefas e validação pendentes.
 
