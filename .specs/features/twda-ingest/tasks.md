@@ -411,11 +411,11 @@ T16
 
 **Done when**:
 
-- [ ] Tests (TWDA-22): cria `::Deck` (não `Twda::Deck`) do usuário, `public: false`, com uma linha por carta resolvida e as quantidades da fonte; deck TWDA, suas linhas e outros decks do usuário ficam inalterados (comparação antes/depois)
-- [ ] Tests (TWDA-23): linhas não resolvidas ficam fora de `quantities` e aparecem em `omitted_lines` com rótulo, ID externo e quantidade; nenhuma linha resolvida → `copyable?` falso, `create!` devolve `nil` e nenhum deck é criado
-- [ ] Tests (nome): nome vazio (D1) usa `display_name`; nome com 120 caracteres é truncado a 100; resultado passa nas validações de `Deck`
-- [ ] Tests: falha no `replace_lines!` (stub) não deixa deck vazio criado
-- [ ] Gate check passes (Build N3, última tarefa da fase: `bin/ci`)
+- [x] Tests (TWDA-22): cria `::Deck` (não `Twda::Deck`) do usuário, `public: false`, com uma linha por carta resolvida e as quantidades da fonte; deck TWDA, suas linhas e outros decks do usuário ficam inalterados (comparação antes/depois)
+- [x] Tests (TWDA-23): linhas não resolvidas ficam fora de `quantities` e aparecem em `omitted_lines` com rótulo, ID externo e quantidade; nenhuma linha resolvida → `copyable?` falso, `create!` devolve `nil` e nenhum deck é criado
+- [x] Tests (nome): nome vazio (D1) usa `display_name`; nome com 120 caracteres é truncado a 100; resultado passa nas validações de `Deck`
+- [x] Tests: falha no `replace_lines!` (stub) não deixa deck vazio criado
+- [x] Gate check passes (Build N3, última tarefa da fase: `bin/ci`) -- base c3498ad, bin/ci EXIT=0: rubocop, bundler-audit, importmap audit, brakeman, 746 runs 0 failures/errors/skips, seeds
 
 **Tests**: unit
 **Gate**: build
