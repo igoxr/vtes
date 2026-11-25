@@ -530,6 +530,23 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "body > nav a[href=?]", cards_path, text: "Catálogo de cartas"
   end
 
+  test "the card page links to the winning decks that hold it, resolved lines only (TWDA-18)" do
+    event = Twda::Event.create!(identity_key: "e", name: "Evento", date: "2022-05-01")
+    resolved = Twda::Deck.create!(external_id: "res", event:, name: "Com a carta")
+    unresolved = Twda::Deck.create!(external_id: "unres", event:, name: "Sem vínculo")
+    [ [ resolved, 200002 ], [ unresolved, nil ] ].each do |deck, card_id|
+      deck.deck_cards.create!(card_id:, external_card_id: 200002, kind: "crypt", count: 1, position: 0, printed_name: "Céleste Ancien")
+    end
+
+    get card_path(200002)
+
+    assert_response :success
+    assert_select "a[href=?]", twda_decks_path(card_id: 200002), text: "Decks vencedores com esta carta"
+
+    get twda_decks_path(card_id: 200002)
+    assert_equal [ "Com a carta" ], css_select("tbody td:first-child").map { _1.text.strip }
+  end
+
   test "a key missing from pt-BR.yml raises in test instead of rendering a placeholder (CAT-19)" do
     assert_raises(I18n::MissingTranslationData) { ActionController::Base.helpers.t("cards.index.no_such_key") }
   end

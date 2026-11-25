@@ -1,6 +1,6 @@
 <% content_for :title, @card.name %>
 <h1><%= @card.name %></h1>
-<p><%= link_to t(".back"), cards_path(kind: @card.kind) %></p>
+<p><%= link_to t(".back"), cards_path(kind: @card.kind) %> | <%= link_to t(".twda_decks"), twda_decks_path(card_id: @card.id) %></p>
 
 <dl>
   <% card_attribute_rows(@card).each do |key, value| %>

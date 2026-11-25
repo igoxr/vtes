@@ -331,6 +331,7 @@ pt-BR:
       last_page: "Ir para a última página"
     show:
       back: "Voltar ao catálogo"
+      twda_decks: "Decks vencedores com esta carta"
       text: "Texto"
       flavor_text: "Texto de ambientação"
       not_informed: "Não informado"
