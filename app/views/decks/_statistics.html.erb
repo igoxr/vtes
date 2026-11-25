@@ -10,7 +10,7 @@
   <li><%= t(".total", count: crypt.total) %></li>
   <li><%= t(".capacity_min", value: crypt.capacity_min || t(".not_informed")) %></li>
   <li><%= t(".capacity_max", value: crypt.capacity_max || t(".not_informed")) %></li>
-  <li><%= t(".capacity_average", value: crypt.capacity_average || t(".not_informed")) %></li>
+  <li><%= t(".capacity_average", value: (number_with_precision(crypt.capacity_average, precision: 2) if crypt.capacity_average) || t(".not_informed")) %></li>
 </ul>
 <h4><%= t(".clans") %></h4>
 <% if crypt.clans.empty? %>

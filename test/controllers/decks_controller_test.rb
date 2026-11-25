@@ -321,7 +321,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "li", "Total de cartas: 3"
     assert_select "li", "Capacidade mínima: 4"
     assert_select "li", "Capacidade máxima: 10"
-    assert_select "li", "Capacidade média: 6.0"
+    assert_select "li", "Capacidade média: 6,00"
     assert_select "li", "Ventrue: 2"
     assert_select "li", "Brujah: 1"
     assert_select "li", "Grupo 3: 3"
