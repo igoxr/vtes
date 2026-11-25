@@ -332,4 +332,51 @@ class CollectionImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "pending", @one.reload.collection_import.status
     assert_equal before_one, collection_of(@one)
   end
+  # Per-user isolation of confirm/cancel (COL-05; hardening G3)
+
+  Upload = Struct.new(:bytes) do
+    def size = bytes.bytesize
+    def read = bytes.dup
+  end
+
+  def stage_for(user, body = "V5,Abactor,2,,,\n")
+    result = Collection::CsvImport.call(Upload.new("set_abbrev,card_name,quantity,condition,language,card_id\n#{body}".b))
+    CollectionImport.stage!(user, result, filename: "#{user.username}.csv")
+  end
+
+  test "another user without an import cannot confirm or cancel someone else's pending import" do
+    import = stage_for(@one)
+    before = collection_of(@one)
+    sign_in_as @two
+
+    confirm_import
+    assert_redirected_to collection_path
+    assert_equal "Não há importação pendente para confirmar.", flash[:notice]
+
+    delete collection_import_path
+    assert_redirected_to collection_path
+    assert_equal "Não há importação pendente para cancelar.", flash[:notice]
+
+    assert import.reload.pending?
+    assert_equal before, collection_of(@one)
+  end
+
+  test "with two pending imports, confirm and cancel only act on the signed-in user's own" do
+    mine = stage_for(@one, "V5,Abactor,5,,,\n")
+    theirs = stage_for(@two, "V5,Abactor,9,,,\n")
+    sign_in_as @two
+
+    confirm_import
+    assert theirs.reload.applied?
+    assert mine.reload.pending?
+    assert_equal [ [ @abactor_v5.id, "", "", 7 ] ], collection_of(@one)
+    assert_equal [ [ @abactor_v5.id, "", "", 9 ] ], collection_of(@two)
+
+    other = stage_for(@two, "V5,Abactor,1,,,\n")
+    delete collection_import_path
+    assert_not CollectionImport.exists?(other.id)
+    assert mine.reload.pending?
+    assert_equal [ [ @abactor_v5.id, "", "", 7 ] ], collection_of(@one)
+  end
+
 end
