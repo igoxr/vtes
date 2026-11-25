@@ -161,3 +161,16 @@ Nenhum Crítico, Alto ou Médio.
 **Overall**: ✅ Pronto para o merge local ff-only (sujeito à aprovação do usuário).
 **Spec-anchored**: 13/13. **Sensor**: 7/7 mortos. **Gate**: N3 `bin/ci` EXIT=0, 855 runs, 0 falhas/erros/skips.
 **Próximos passos**: decidir se G-01..G-04 viram tarefas de reforço antes ou depois do merge; confirmar Q1–Q4 com o usuário.
+
+## Endurecimento (chore/test-hardening)
+
+Só testes; nenhum código de produção alterado. Commit `583893e`.
+
+| Gap | Teste | Status |
+|---|---|---|
+| G-01 (STY-06 com parâmetro forjado) | `style_profiles_controller_test.rb` "forged user_id and id parameters never reveal another user's profile" | feito (guarda de regressão; seguro por construção) |
+| G-02 (escape) | `style_profiles_controller_test.rb` "clan, type and discipline names are escaped..." e `deck_suggestions_controller_test.rb` "the affinity explanation escapes the profile bucket names"; `raw` em `_buckets.html.erb:8` aplicado e **morto** | feito |
+| G-03 (`style=1` com filtros e página fora do intervalo) | `deck_suggestions_controller_test.rb` "style=1 with a non-empty profile still honors legal_groups and owned", "style=1 past the last page..." | feito |
+| G-04 (fator com 2 casas × ordenação com 4) | não feito: é mudança de exibição na view/modelo | aberto |
+
+Riscos residuais: G-04; F5 G-06/G-07 (ver validação da F5); R4 (custo da ponderação).

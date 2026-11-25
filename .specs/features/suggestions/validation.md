@@ -225,3 +225,19 @@ Observação fora do escopo: há bancos `vtes_test_0`..`vtes_test_13` no Postgre
 - Não houve verificação em navegador do frame lazy (`loading: :lazy`) nem do formulário GET dentro do frame. Cobertura: só testes de integração.
 - O custo por requisição (~0,4–0,5 s medido na T8) é aceitável, mas cresce com o corpus TWDA. Não há cache, por decisão (SUG-16/D6).
 - Uma carta de cripta com `crypt_group` nulo some quando `legal_groups=1` (`IN` não casa com nulo). Hoje o catálogo de desenvolvimento tem 0 casos em 1.822 criptas; não é gap.
+
+## Endurecimento (chore/test-hardening)
+
+Só testes; nenhum código de produção alterado. Mutantes aplicados à mão e revertidos com `git checkout --`. Commit `a6db9c5`.
+
+| Gap | Teste | Status |
+|---|---|---|
+| G-01 (M02, `unaccent` no desempate do par) | `suggestions_test.rb` "pair ties on the unaccented seed name, so only the id splits Álfa from Alfa" | M02 **morto** |
+| G-02 (M06, `cards.id`) | já coberto pelos testes de homônimos existentes | M06 **morto** (2F) sem teste novo |
+| G-03 (M10, M11, `DISTINCT`) | `suggestions_test.rb` "pair counts decks once even with several lines..." | M10 e M11 **mortos** |
+| G-04 (M25, escape) | `deck_suggestions_controller_test.rb` "card and seed names are escaped, never rendered as markup" | `raw` no nome da candidata **morto**; `raw` no nome da semente é equivalente (a interpolação do `t` sem `_html` escapa de qualquer jeito) |
+| G-05 (M28, "Anterior" além da última) | asserção acrescentada ao teste de paginação | M28 **morto** |
+| G-06 (plural "1 de 1 decks") | não feito: pluralizar exige mudar a view (`t(".pair", count:)`), não só o locale | aberto |
+| G-07 (citações em `tasks.md`) | não tratado | aberto (doc) |
+
+Riscos residuais: G-06, G-07; frame lazy e formulário GET sem navegador; custo por requisição cresce com a TWDA.
