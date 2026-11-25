@@ -168,6 +168,28 @@ pt-BR:
       anarch: "Anarch"
       imbued: "Imbued"
   twda:
+    import:
+      usage: "Uso: bin/rails twda:import FILE=/caminho/twda.json (o arquivo é a fonte inteira: decks ausentes dele são removidos; rode após catalog:import)"
+      success: "Importação concluída: %{decks} decks, %{events} eventos, %{countries} países e %{lines} linhas (%{resolved} resolvidas, %{unresolved} não resolvidas); %{removed} decks removidos."
+      failure: "Importação rejeitada; os dados TWDA publicados não foram alterados."
+      error: "Erro: %{message}"
+      warning: "Aviso: %{message}"
+      problems:
+        file_not_found: "arquivo %{value} não encontrado"
+        file_too_large: "arquivo excede o limite de %{value} bytes"
+        invalid_encoding: "arquivo não está em UTF-8 válido"
+        invalid_json: "JSON inválido: %{value}"
+        not_a_deck_object: "o arquivo deve conter um objeto JSON não vazio com um deck por chave"
+        missing_field: "deck %{deck_id}: campo obrigatório %{field} ausente"
+        invalid_field: "deck %{deck_id}: campo %{field} inválido (%{value})"
+        id_mismatch: "deck %{deck_id}: id %{value} diferente da chave"
+        duplicate_card: "deck %{deck_id}: carta %{card_id} repetida"
+        too_many_errors: "mais %{count} erros omitidos"
+        import_in_progress: "importação em andamento; tente novamente mais tarde"
+        card_missing: "carta %{card_id} (%{value}) não existe no catálogo; %{count} linha(s) sem vínculo"
+        kind_mismatch: "carta %{card_id} (%{value}) tem seção diferente no catálogo; %{count} linha(s) sem vínculo"
+        more_unresolved: "e mais %{count} cartas não resolvidas"
+        event_conflict: "deck %{deck_id}: metadados do evento divergem de outro deck do mesmo evento (%{field}); vale o primeiro deck"
     decks:
       untitled: "Deck sem nome de %{player}"
       untitled_anonymous: "Deck sem nome"
