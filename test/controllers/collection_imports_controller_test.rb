@@ -378,5 +378,4 @@ class CollectionImportsControllerTest < ActionDispatch::IntegrationTest
     assert mine.reload.pending?
     assert_equal [ [ @abactor_v5.id, "", "", 7 ] ], collection_of(@one)
   end
-
 end
