@@ -1,0 +1,230 @@
+# Player Style Tasks
+
+## Execution Protocol (MANDATORY -- do not skip)
+
+Implemente estas tarefas com a skill `tlc-spec-driven`: **ative-a pelo nome e siga o fluxo Execute e as Critical Rules.** Não procure os arquivos da skill pelo caminho no sistema de arquivos. A skill é a fonte da verdade do fluxo completo (ciclo por tarefa, delegação a subagentes, revisão de adequação, Verifier, sensor de discriminação).
+
+**Se a skill não puder ser ativada, PARE e avise o usuário - não prossiga sem ela.**
+
+---
+
+**Spec**: `.specs/features/player-style/spec.md`
+**Context**: `.specs/features/player-style/context.md`
+**Design**: `.specs/features/player-style/design.md`
+**Status**: Planejada (T1–T5). Q1–Q4 = A (adotadas). Nenhuma AD nova: fórmula, ponto de cálculo e ponto de entrada estão em "Tech Decisions" do design.
+
+Convenções (AD-007): código, rotas, tabelas, colunas e chaves I18n em inglês; todo texto exibido vem de `config/locales/pt-BR.yml` (`raise_on_missing_translations` ativo em teste). Nenhuma migração nesta feature (STY-05). Gaps G-01..G-07 da F5 estão fora de escopo.
+
+Ambiente (nunca versionado): `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root` exportados no shell; Ruby 4.0.10 via asdf (AD-008). Toda bateria roda sob `flock /tmp/vtes-test-db.lock`, com `RAILS_ENV=test` e `PARALLEL_WORKERS` explícito. Ninguém edita a árvore enquanto uma bateria roda.
+
+Dimensionamento (skill `dimensionar-gate-de-testes`): **N2** em toda tarefa antes do commit (testes da tarefa + fronteira nomeada em `Gate`); **N3** (`bin/ci`) na última tarefa de cada fase de código e antes do merge. Rota, locale ou layout sobem o N2 até a suíte inteira. Gate verde abaixo do nível exigido é PARTIAL.
+
+Dados de teste: cartas com `Card.create!` e clãs, tipos e disciplinas associados no próprio teste (padrão de `test/models/deck/statistics_test.rb` e `test/models/deck/suggestions_test.rb`); decks TWDA com o helper local já existente em `suggestions_test.rb`. Sem fixture nova.
+
+**Testes da F5 e ponderação padrão (R2 do design)**: com `style` ligado por padrão, os testes da F5 que assertam ordem, evidência ou número de consultas passam `"style" => "0"` (no helper `suggestions(deck, params)` e nos parâmetros dos testes de controller). Pela STY-09, `style=0` **é** a ordem e a evidência da F5. Nenhuma asserção é removida ou afrouxada, e a contagem de testes não cai.
+
+---
+
+## Test Coverage Matrix
+
+> Generated from codebase, project guidelines, and spec - confirm before Execute. Guidelines: `config/ci.rb` (rubocop, bundler-audit, importmap audit, brakeman, `bin/rails test`, seeds), `test/test_helper.rb` (Minitest, `parallelize`, `fixtures :all`), `~/.claude/skills/dimensionar-gate-de-testes/SKILL.md`. Amostras: `test/models/deck/statistics_test.rb`, `test/models/deck/suggestions_test.rb` (`assert_queries_count`), `test/controllers/deck_suggestions_controller_test.rb`.
+
+| Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
+| ---------- | ------------------ | -------------------- | ---------------- | ----------- |
+| POROs de domínio (`User::StyleProfile`, `Deck::Suggestions`) | unit | 1:1 com os STY-NN da tarefa; todo edge case da spec que toca a classe; consultas limitadas por `assert_queries_count`; nenhuma escrita | `test/models/user/*_test.rb`, `test/models/deck/*_test.rb` | `bin/rails test test/models` |
+| Controllers + rotas + views | integration | Dono × terceiro × visitante; frame só `@owner`; textos pt-BR; nenhuma escrita | `test/controllers/style_profiles_controller_test.rb`, `test/controllers/deck_suggestions_controller_test.rb`, `test/controllers/decks_controller_test.rb` | `bin/rails test test/controllers` |
+| Locale / config | Coberto pelo teste da tarefa que usa | Chave ausente quebra o teste (`raise_on_missing_translations`); gate N3 | - | `bin/ci` |
+| Documentação e medição (`STATE.md`, rastreabilidade) | doc-checks | `validate_spec.py --strict` e `validate_tasks.py --strict` sem erros | `.specs/**` | `python3 ~/.claude/skills/tlc-spec-driven/scripts/validate_spec.py .specs/features/player-style/spec.md --strict` |
+
+## Gate Check Commands
+
+> Generated from codebase - confirm before Execute. Variáveis de ambiente exportadas no shell, nunca no repositório.
+
+| Gate Level | When to Use | Command |
+| ---------- | ----------- | ------- |
+| Quick (N2) | Tarefa só com testes unitários de PORO | `flock /tmp/vtes-test-db.lock env RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/models` |
+| Full (N2) | Tarefa com controller, rota, view, locale ou efeito visível no controller | `flock /tmp/vtes-test-db.lock env RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test` |
+| Build (N3) | Última tarefa de cada fase de código; antes do merge | `flock /tmp/vtes-test-db.lock env RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci` |
+| Docs | Tarefa só de documentação | `python3 ~/.claude/skills/tlc-spec-driven/scripts/validate_spec.py .specs/features/player-style/spec.md --strict && python3 ~/.claude/skills/tlc-spec-driven/scripts/validate_tasks.py .specs/features/player-style/tasks.md --strict` (sem bateria de testes: mudança só de documentação) |
+
+Relato: `Gate: T<n> | base <sha> | required N2|N3 | executed N2|N3`, mais `runs/failures/errors/skips` e `EXIT=`.
+
+---
+
+## Execution Plan
+
+Fases em sequência; tarefas de uma fase em ordem. As 5 tarefas cabem num lote, mas os papéis mudam por fase, então cada fase é despachada ao seu papel: B1 = [Phase 1] Arquiteto (2 tarefas), B2 = [Phase 2] Desenvolvedor (2 tarefas), B3 = [Phase 3] Arquiteto (1 tarefa).
+
+### Phase 1: Domínio do perfil e da ponderação
+
+**Role**: Arquiteto
+
+```
+T1 → T2
+```
+
+### Phase 2: Perfil e ponderação na interface
+
+**Role**: Desenvolvedor
+
+```
+T3 → T4
+```
+
+### Phase 3: Medição, handoff e rastreabilidade
+
+**Role**: Arquiteto
+
+```
+T5
+```
+
+---
+
+## Task Breakdown
+
+### T1: Perfil de estilo do dono
+
+**What**: `User::StyleProfile` conforme o design. Lê `DeckCard.where(deck_id: user.decks.select(:id))` com os includes de `Deck#lines`, delega a `Deck::Statistics` e expõe `empty?`, `crypt_total`, `library_total`, `capacity_average`, `dimensions` (`"clan"`, `"type"`, `"discipline"`; só dimensões com balde) e `share(dimension, bucket)` como `Rational` sobre o total da seção.
+**Where**: `app/models/user/style_profile.rb`
+**Also**: `test/models/user/style_profile_test.rb`
+**Depends on**: None
+**Reuses**: `Deck::Statistics`, includes de `Deck#lines`
+**Requirement**: STY-01, STY-02, STY-03, STY-04, STY-05, STY-13
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: dois decks do dono com quantidades e atributos conhecidos somam cópias entre decks; um deck de outro usuário com as mesmas cartas não altera nada (STY-01, Q2-A)
+- [ ] Tests: `share` de clã sobre o total da cripta, de tipo e disciplina sobre o total da biblioteca; carta multiclã e multitipo conta em cada balde e a soma passa de 100%; carta de biblioteca sem requisito cai em `:none` (STY-02)
+- [ ] Tests: totais de cripta e biblioteca; média de capacidade ponderada por cópia, 2 casas, ignorando carta sem capacidade; `nil` quando nenhuma qualifica (STY-03)
+- [ ] Tests: dono sem decks, ou só com decks vazios → `empty?` verdadeiro e `dimensions` vazio; deck vazio ao lado de um cheio não muda os denominadores (STY-04, edge case)
+- [ ] Tests: linha alterada entre duas instâncias aparece na segunda (sem cache, STY-05); `assert_no_changes` sobre `DeckCard.pluck(:id, :quantity, :updated_at)` e `Deck.pluck(:updated_at)` (STY-13); número de consultas não cresce com o número de decks (`assert_queries_count` com 1 e 3 decks)
+- [ ] Gate check passes (Quick N2 `test/models`)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(player-style): calcular o perfil de estilo a partir dos decks do dono`
+
+---
+
+### T2: Ponderação das sugestões pelo perfil
+
+**What**: Em `Deck::Suggestions`, adicionar a flag `style` (padrão `"1"`, inválido → padrão), `Row#affinity` (`Affinity(factor, comparable, matches)`, `nil` com `style=0`), `Match(dimension, bucket, share)` e o caminho ponderado: perfil como fragmento `(VALUES …) AS p(dimension, bucket, copies, top)` repetido em cada subconsulta (sem CTE), fator como coluna nomeada `m.affinity_factor` de um `LEFT JOIN LATERAL`, e `ORDER BY support * factor DESC` com a ordem da F5 como desempate, tudo antes do `LIMIT/OFFSET`. `comparable` e `matches` só para as linhas da página. Fórmula exata em "Fórmula do fator" do design. Os testes da F5 que dependem de ordem, evidência ou contagem de consultas passam `style: "0"` (R2).
+**Where**: `app/models/deck/suggestions.rb`
+**Also**: `test/models/deck/suggestions_test.rb`, `test/controllers/deck_suggestions_controller_test.rb` (só `style: "0"` onde a F5 assertar ordem ou consultas)
+**Depends on**: T1
+**Reuses**: `relation`, `criteria`/`normalize`, `Catalog::ResultPage`, `User::StyleProfile#dimensions`
+**Requirement**: STY-04, STY-07, STY-08, STY-09, STY-10, STY-11, STY-13
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: com perfil Tremere, uma candidata Tremere de suporte menor ultrapassa uma Ventrue de suporte maior quando `support × factor` inverte a ordem; com `style=0` a ordem volta a ser a da F5 (STY-07, STY-09)
+- [ ] Tests: escores ponderados iguais caem no desempate F5 (suporte desc, nome sem acento, id) (STY-07)
+- [ ] Tests: fator 0,75 para carta só com baldes ausentes do perfil; 1,25 para carta no balde topo de toda dimensão comparável; 1,125 exato para biblioteca com tipo a metade do topo e disciplina topo (`a = 3/4`, discrimina um fator neutro fixo) (STY-10)
+- [ ] Tests: fator 1 para cripta quando o perfil não tem cripta, e para toda candidata com perfil vazio, sendo a ordem igual à da F5 (STY-04, STY-11)
+- [ ] Tests: ordem ponderada coerente entre a página 1 e a 2 (candidata promovida da página 2 aparece na 1); `total_count` igual ao da F5 (R4)
+- [ ] Tests: suporte, frequência e par de cada linha iguais com `style=1` e `style=0`; `matches` lista os baldes casados com a fatia absoluta do perfil; carta comparável sem balde casado tem `comparable` não vazio e `matches` vazio (0,75), e carta sem dimensão comparável tem `comparable` vazio (1) (STY-08)
+- [ ] Tests: `style=0` não consulta o perfil e mantém a contagem de consultas da F5; `style=1` tem contagem constante entre 2 e muitas candidatas (`assert_queries_count`); `style=x` normaliza para `"1"`
+- [ ] Tests: `assert_no_changes` sobre linhas e decks com `style=1` (STY-13)
+- [ ] Testes da F5 só ganham `style: "0"`; nenhuma asserção removida; contagem de testes da F5 igual
+- [ ] Gate check passes (Build N3 `bin/ci`, última tarefa da fase; inclui o Full N2)
+
+**Tests**: unit
+**Gate**: build
+
+**Commit**: `feat(suggestions): ponderar a ordem das sugestões pelo perfil de estilo`
+
+---
+
+### T3: Página e frame do perfil de estilo
+
+**What**: `StyleProfilesController#show` (`User::StyleProfile.new(Current.user)`), rota `resource :style_profile, only: :show`, view `style_profiles/show` dentro de `turbo_frame_tag "style_profile"` (estado vazio, totais, média, três listas com cópias e `%`, nota de sobreposição), frame lazy só `@owner` em `decks/show` antes do frame de sugestões, link "Meu estilo" em `decks/index` e chaves pt-BR.
+**Where**: `app/controllers/style_profiles_controller.rb`
+**Also**: `config/routes.rb`, `app/views/style_profiles/show.html.erb`, `app/views/decks/show.html.erb`, `app/views/decks/index.html.erb`, `config/locales/pt-BR.yml`, `test/controllers/style_profiles_controller_test.rb`, `test/controllers/decks_controller_test.rb`
+**Depends on**: None (Phase 1 complete)
+**Reuses**: padrão do frame de sugestões em `decks/show`, markup de `decks/_statistics.html.erb`
+**Requirement**: STY-01, STY-02, STY-03, STY-04, STY-06, STY-12, STY-13
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: dono vê totais, média com 2 casas e baldes com `%` dos próprios decks (STY-01..03); dono sem cartas vê o estado vazio pt-BR (STY-04)
+- [ ] Tests: usuário B em `/style_profile` vê só o próprio perfil, sem nomes nem números dos decks de A; visitante é redirecionado ao login; deck público de A visto por B ou por visitante não tem o frame `style_profile` (STY-06)
+- [ ] Tests: `decks#show` do dono tem o frame lazy com `src` de `style_profile_path`; `decks#index` tem o link "Meu estilo"
+- [ ] Tests: textos pt-BR esperados na resposta (STY-12); `assert_no_changes` sobre linhas e decks na requisição (STY-13)
+- [ ] Gate check passes (Full N2 `bin/rails test`)
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(player-style): exibir o perfil de estilo ao dono`
+
+---
+
+### T4: Controle e explicação da ponderação no painel
+
+**What**: Em `deck_suggestions/show`, adicionar a checkbox `style` ("Priorizar meu estilo", marcada por padrão) ao laço de flags; explicação curta da ponderação quando ligada; coluna "Afinidade" com o fator em 2 casas e a explicação dos três casos do design (baldes casados, "nenhum no seu perfil", "sem dimensão comparável"); com `style=0`, sem coluna nem explicação. Chaves pt-BR.
+**Where**: `app/views/deck_suggestions/show.html.erb`
+**Also**: `config/locales/pt-BR.yml`, `test/controllers/deck_suggestions_controller_test.rb`
+**Depends on**: T3
+**Reuses**: formulário de flags e paginação com `criteria` da F5
+**Requirement**: STY-08, STY-09, STY-12
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+
+- [ ] Tests: checkbox `style` marcada sem parâmetro; desmarcada com `style=0`; links de paginação carregam `style` (STY-09)
+- [ ] Tests: com `style=1`, a linha mostra suporte, frequência e par inalterados, o fator formatado e a explicação dos baldes casados em pt-BR; carta comparável sem balde casado mostra "nenhum no seu perfil" e carta sem dimensão comparável mostra "sem dimensão comparável" (STY-08, STY-12)
+- [ ] Tests: com `style=0`, sem coluna de afinidade e mesma ordem da F5 (STY-09); F5 sem candidatas mostra o estado vazio da F5 sem erro do perfil (edge case)
+- [ ] Gate check passes (Build N3 `bin/ci`, última tarefa da fase; inclui o Full N2)
+
+**Tests**: integration
+**Gate**: build
+
+**Commit**: `feat(suggestions): exibir controle e fator de estilo no painel`
+
+---
+
+### T5: Medição da consulta ponderada, handoff e rastreabilidade
+
+**What**: Medir, no banco descartável clonado do desenvolvimento com a TWDA real (mesmo cenário do T8 da F5: deck 12+89, perfil do dono com esse deck e mais um), o tempo e o `EXPLAIN ANALYZE` da página padrão com `style=1` e `style=0`, e o tempo de `/style_profile`. Até 1 s não há índice novo. Acima disso, registrar uma proposta `needs_input` sem implementar. Atualizar o Handoff de `.specs/STATE.md` com a medição e os riscos residuais, e a rastreabilidade de `spec.md` (Status por STY).
+**Where**: `.specs/STATE.md`
+**Also**: `.specs/features/player-style/spec.md` (só a tabela de rastreabilidade), `.specs/features/player-style/tasks.md`
+**Depends on**: None (Phase 2 complete)
+**Reuses**: procedimento de medição do T8 da F5 (Handoff de `STATE.md`)
+**Requirement**: STY-05
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`
+
+**Done when**:
+
+- [ ] Medição registrada no Handoff: tempos `style=1` × `style=0`, consultas e plano dominante; banco descartável removido depois
+- [ ] Rastreabilidade de `spec.md` com os 13 STY mapeados para T1–T4
+- [ ] Gate check passes (Docs: `validate_spec.py --strict` e `validate_tasks.py --strict` EXIT=0; sem bateria de testes, mudança só de documentação)
+
+**Tests**: doc-checks
+**Gate**: docs
+
+**Commit**: `docs(player-style): registrar medição, handoff e rastreabilidade da F6`
