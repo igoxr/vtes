@@ -1,0 +1,4002 @@
+{
+  "0bbf344e-f63e-41bf-9b74-0fc82e91ae61": {
+    "id": "0bbf344e-f63e-41bf-9b74-0fc82e91ae61",
+    "name": "Saulot's Guidance Counselor",
+    "cards": [
+      {
+        "id": 100866,
+        "printed_name": "Guardian Angel",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100243,
+        "printed_name": "Bowl of Convergence",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101780,
+        "printed_name": "Sight Beyond Sight",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101907,
+        "printed_name": "Suppressing Fire",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100117,
+        "printed_name": "Autonomic Mastery",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101142,
+        "printed_name": "Magazine",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100762,
+        "printed_name": "Forced Vigilance",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100001,
+        "printed_name": ".44 Magnum",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102052,
+        "printed_name": "Two Wrongs",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100903,
+        "printed_name": "Heart of Nizchetus",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100519,
+        "printed_name": "Delaying Tactics",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101681,
+        "printed_name": "The Sargon Fragment",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100788,
+        "printed_name": "Freak Drive",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102071,
+        "printed_name": "Unflinching Persistence",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101309,
+        "printed_name": "Obedience",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101949,
+        "printed_name": "Telepathic Misdirection",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201663,
+        "printed_name": "Abaddon",
+        "unicity_suffix": "",
+        "suffix": "G7",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201666,
+        "printed_name": "Aniel",
+        "unicity_suffix": "",
+        "suffix": "G7",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201668,
+        "printed_name": "Castellan",
+        "unicity_suffix": "",
+        "suffix": "G7",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201671,
+        "printed_name": "Dominica",
+        "unicity_suffix": "",
+        "suffix": "G7",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100680,
+        "printed_name": "Eyes of Argus",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201680,
+        "printed_name": "Opikun",
+        "unicity_suffix": "",
+        "suffix": "G7",
+        "count": 2,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100304,
+        "printed_name": "Caseless Rounds",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201685,
+        "printed_name": "Sakhar",
+        "unicity_suffix": "",
+        "suffix": "G7",
+        "count": 2,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201686,
+        "printed_name": "Seraphina",
+        "unicity_suffix": "",
+        "suffix": "G7",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201691,
+        "printed_name": "Yael",
+        "unicity_suffix": "",
+        "suffix": "G7",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100572,
+        "printed_name": "Dominate",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102113,
+        "printed_name": "Vessel",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100705,
+        "printed_name": "Fast Reaction",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100068,
+        "printed_name": "Anima Gathering",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101221,
+        "printed_name": "Minor Irritation",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100327,
+        "printed_name": "Channel 10",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100072,
+        "printed_name": "Anonymous Freight",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102121,
+        "printed_name": "Villein",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102250,
+        "printed_name": "Forced Confessional",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102252,
+        "printed_name": "Meditative Grove",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100845,
+        "printed_name": "Govern the Unaligned",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 8,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100973,
+        "printed_name": "Indomitability",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100079,
+        "printed_name": "Aranthebes, The Immortal",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100847,
+        "printed_name": "Gran Madre di Dio, Italy",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102258,
+        "printed_name": "Saulot's Guiding Wisdom",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101619,
+        "printed_name": "Retribution",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102259,
+        "printed_name": "Saulot's Healing Touch",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102261,
+        "printed_name": "Sword of the Archangel",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101110,
+        "printed_name": "The Line",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102262,
+        "printed_name": "Touch of Valeren",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 6,
+        "kind": "Library",
+        "types": [
+          "Action",
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100984,
+        "printed_name": "Information Highway",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201724,
+        "printed_name": "Mora, the Death Seer",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 2,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      }
+    ],
+    "comment": "",
+    "author": "",
+    "event": {
+      "name": "Basagan ng Bungo 2025",
+      "date": "2025-11-29",
+      "end_date": null,
+      "online": false,
+      "format": "Standard",
+      "players_count": 15,
+      "rounds": 3,
+      "finals": true,
+      "place": "Metro Manila, Philippines",
+      "country": {
+        "name": "Philippines",
+        "code": "PH",
+        "flag": "🇵🇭",
+        "continent": "AS"
+      },
+      "url": "https://archon.vekn.net/tournament/0bbf344e-f63e-41bf-9b74-0fc82e91ae61/display.html"
+    },
+    "player": "Dante Gagelonia",
+    "score": {
+      "round_gw": 1,
+      "round_vp": 3.0,
+      "finals_vp": 1.0,
+      "win": true
+    },
+    "raven": 0
+  },
+  "10012": {
+    "id": "10012",
+    "name": "Malk Madness (SDV 27)",
+    "cards": [
+      {
+        "id": 201089,
+        "printed_name": "Ozmo",
+        "unicity_suffix": "",
+        "suffix": "G1",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101250,
+        "printed_name": "Muddled Vampire Hunter",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Ally"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101249,
+        "printed_name": "Mr. Winthrop",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Retainer"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101259,
+        "printed_name": "My Enemy's Enemy",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 200076,
+        "printed_name": "Anarch Convert",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100108,
+        "printed_name": "Asylum Hunting Ground",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101139,
+        "printed_name": "Madness Network",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100243,
+        "printed_name": "Bowl of Convergence",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101654,
+        "printed_name": "Rötschreck",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101014,
+        "printed_name": "Ivory Bow",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100760,
+        "printed_name": "Forced Awakening",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100001,
+        "printed_name": ".44 Magnum",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 200354,
+        "printed_name": "Dollface",
+        "unicity_suffix": "",
+        "suffix": "G1",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100644,
+        "printed_name": "Enhanced Senses",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201509,
+        "printed_name": "Zöe",
+        "unicity_suffix": "",
+        "suffix": "G2",
+        "count": 2,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100656,
+        "printed_name": "The Erciyes Fragments",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101296,
+        "printed_name": "Nose of the Hound",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100401,
+        "printed_name": "Conditioning",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101942,
+        "printed_name": "Target Vitals",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 7,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101949,
+        "printed_name": "Telepathic Misdirection",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 6,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101439,
+        "printed_name": "Powerbase: Montreal",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100032,
+        "printed_name": "AK-47",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100545,
+        "printed_name": "Direct Intervention",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101697,
+        "printed_name": "Scourge of the Enochians",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Event"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101958,
+        "printed_name": "Tension in the Ranks",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100680,
+        "printed_name": "Eyes of Argus",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 9,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100297,
+        "printed_name": "Carfax Abbey",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100298,
+        "printed_name": "Carlton Van Wyk",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Ally"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101067,
+        "printed_name": "KRCG News Radio",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101321,
+        "printed_name": "On the Qui Vive",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100555,
+        "printed_name": "Disguised Weapon",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 6,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101333,
+        "printed_name": "Ossian",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Ally"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100698,
+        "printed_name": "Fame",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101850,
+        "printed_name": "Spirit's Touch",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102113,
+        "printed_name": "Vessel",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100705,
+        "printed_name": "Fast Reaction",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201443,
+        "printed_name": "Victoria",
+        "unicity_suffix": "",
+        "suffix": "G2",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100964,
+        "printed_name": "Improvised Flamethrower",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101475,
+        "printed_name": "Precognition",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 200045,
+        "printed_name": "Aleph",
+        "unicity_suffix": "",
+        "suffix": "G1",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100079,
+        "printed_name": "Aranthebes, The Immortal",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100598,
+        "printed_name": "Eagle's Sight",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102137,
+        "printed_name": "Wake with Evening's Freshness",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 200314,
+        "printed_name": "Dancin' Dana",
+        "unicity_suffix": "ADV",
+        "suffix": "G1 ADV",
+        "count": 2,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100861,
+        "printed_name": "Groundfighting",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      }
+    ],
+    "comment": "Description: 1.5vp na grande e turbulenta mesa final\n",
+    "author": "Krieg",
+    "event": {
+      "name": "Sede de Vitae Part 27",
+      "date": "2021-12-20",
+      "end_date": "2021-12-21",
+      "online": true,
+      "format": "Standard",
+      "players_count": 14,
+      "rounds": 2,
+      "finals": true,
+      "place": "Online",
+      "country": null,
+      "url": "https://www.vekn.net/event-calendar/event/10012"
+    },
+    "player": "Guilherme Machado",
+    "score": {
+      "round_gw": 1,
+      "round_vp": 3.0,
+      "finals_vp": 1.5,
+      "win": true
+    },
+    "raven": 0
+  },
+  "10109": {
+    "id": "10109",
+    "name": "The Red Scare",
+    "cards": [
+      {
+        "id": 201604,
+        "printed_name": "Kassandra Tassaki",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 2,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101384,
+        "printed_name": "Pentex™ Subversion",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101131,
+        "printed_name": "Lucky Blow",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 6,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101515,
+        "printed_name": "Pulled Fangs",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100753,
+        "printed_name": "Focus the Blood",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100374,
+        "printed_name": "Codex of the Edenic Groundskeepers",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": "never played; may not be worth it"
+      },
+      {
+        "id": 201599,
+        "printed_name": "Khadija Al-Kindi",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100633,
+        "printed_name": "The Embrace",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 9,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101913,
+        "printed_name": "Swallowed by the Night",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 7,
+        "kind": "Library",
+        "types": [
+          "Action Modifier",
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102169,
+        "printed_name": "Weighted Walking Stick",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 6,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100897,
+        "printed_name": "Haven Uncovered",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100903,
+        "printed_name": "Heart of Nizchetus",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101043,
+        "printed_name": "Khabar: Glory",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101942,
+        "printed_name": "Target Vitals",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 11,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101945,
+        "printed_name": "Taste of Vitae",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100794,
+        "printed_name": "Frontal Assault",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100410,
+        "printed_name": "Consanguineous Boon",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 6,
+        "kind": "Library",
+        "types": [
+          "Political Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102208,
+        "printed_name": "Zip Gun",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100037,
+        "printed_name": "Alamut",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": "never played all day; wasn't necessary in final can be critical"
+      },
+      {
+        "id": 102226,
+        "printed_name": "Haqim's Law: Retribution",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 6,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100435,
+        "printed_name": "The Coven",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101333,
+        "printed_name": "Ossian",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Ally"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100693,
+        "printed_name": "Fake Out",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101463,
+        "printed_name": "Praxis Seizure: Istanbul",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Political Action"
+        ],
+        "comment": "like the Justicar votes"
+      },
+      {
+        "id": 100058,
+        "printed_name": "Anarch Troublemaker",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": "key to finals win"
+      },
+      {
+        "id": 100834,
+        "printed_name": "Glancing Blow",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201578,
+        "printed_name": "Asmin Kobane",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201323,
+        "printed_name": "Sukainah",
+        "unicity_suffix": "",
+        "suffix": "G5",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201580,
+        "printed_name": "Bijou",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101610,
+        "printed_name": "Resist Earth's Grasp",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 7,
+        "kind": "Library",
+        "types": [
+          "Action Modifier",
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101487,
+        "printed_name": "Priority Contract",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201589,
+        "printed_name": "Greg Mazouni",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201080,
+        "printed_name": "Omer",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201594,
+        "printed_name": "Warmaksan",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 2,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 200062,
+        "printed_name": "Alu",
+        "unicity_suffix": "",
+        "suffix": "G5",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 200959,
+        "printed_name": "Mateusz Kazimirski, Biker of Blood",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      }
+    ],
+    "comment": "Description: Breed-n-bleed Banu Haqim deck focusing on (mostly) disciplineless combat and Haqim's Law: Retribution.\n\nI misplayed in round one and lost my VP.  I managed a sweep at a four-player table in round two to end up third seed in the final.\n\nFinals seating:\nJohn, Salubri bleed ->\nMark, Legionnaires 2vp ->\nme 3vp ->\nLogan Anarch unnamed ->\nKurt, G1 Gangrel Primogen combat wall\n\nI make my first Embrace and Mark decided to bloc the hunt.  Weighted Walking Stick + Lucky Blow + Target Vitals left me with no Stick and Mark with a seriously injured Erebus.  He was much more selective in blocking after that.\n\nKurt was top seed and assumed that Wynn + Dog Pack would wreck the unnamed and he would be\nin a good position.  No Wynn and he never managed to hurt the unnamed.  The unnamed was\nmaking good progress and Suddened my first Haqim's Law: Retribution.  Leaving me focused\non controlling my predator.  I was up to 4 vampires and three Embraces.  I locked Logan's\ntwo unlocked vampires with Anarch Troublemaker and drop my first Haqim's Law: Retribution.\nI fire off 3 bleed of 2 dropping Logan to two pool.  I pause to call a Con Boon and then\nfinish the oust, gaining 13 total pool.  Mark wipes out most of those gains on his next\nturn.  Kurt was at 3 pool at the start of my next turn.  I drop my second Haqim's Law\nRetribution, get Khabar: Glory, stealthing by Basila.  It takes all seven vampires to get\nthose last three pool.  In the process one of my vampires was burned, two were sent to\ntorpor, and two were left empty.  Again Mark burns through my 10 pool that I gained.  I\nuse the Heart to get a Con Boon and am holding a Priority Contract.  After two hunts, I\nuse the Contract on an Embrace against John's empty vampire.  I gain 3 pool and prevent\nhis hands in the process.  I call the Con Boon managing to stealth by Erebus and gain 6\npool there.  Mark manages to get my pool down to four, but I get one more turn.  John has\nno unlocked vampires and 7 pool.  I am holding 7 combat cards in my hand and only need to\ndraw one more to be able to bleed for 3 with each vampire.  My first action is reduce by 3\nand my second action reduced by 2, leaving my prey at 6 pool.  My last two bleeds reduce\nthat to zero.\n",
+    "author": "",
+    "event": {
+      "name": "Week of Nightmares Event 1",
+      "date": "2022-06-05",
+      "end_date": null,
+      "online": false,
+      "format": "Standard",
+      "players_count": 17,
+      "rounds": 2,
+      "finals": true,
+      "place": "Heath (OH), USA",
+      "country": {
+        "name": "United States",
+        "code": "US",
+        "flag": "🇺🇸",
+        "continent": "NA"
+      },
+      "url": "https://www.vekn.net/event-calendar/event/10109"
+    },
+    "player": "Karl Schaefer",
+    "score": {
+      "round_gw": 1,
+      "round_vp": 4.0,
+      "finals_vp": 3.0,
+      "win": true
+    },
+    "raven": 0
+  },
+  "10008": {
+    "id": "10008",
+    "name": "Tributo a Paulão",
+    "cards": [
+      {
+        "id": 101632,
+        "printed_name": "Rewilding",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201601,
+        "printed_name": "Martina Srnankova",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100609,
+        "printed_name": "Ecoterrorists",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101249,
+        "printed_name": "Mr. Winthrop",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Retainer"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201606,
+        "printed_name": "Nathan Turner",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 2,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201611,
+        "printed_name": "Ruslan Fedorenko",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 200723,
+        "printed_name": "Joseph Fischer",
+        "unicity_suffix": "",
+        "suffix": "G5",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101015,
+        "printed_name": "J. S. Simmons, Esq.",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Retainer"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100126,
+        "printed_name": "Backways",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101536,
+        "printed_name": "The Rack",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100600,
+        "printed_name": "Earth Control",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 6,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100515,
+        "printed_name": "Deep Song",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100771,
+        "printed_name": "Form of Mist",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101550,
+        "printed_name": "Raven Spy",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Retainer"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201521,
+        "printed_name": "Casey Snyder",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101811,
+        "printed_name": "Smiling Jack, The Anarch",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101943,
+        "printed_name": "Tasha Morgan",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Retainer"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101439,
+        "printed_name": "Powerbase: Montreal",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100416,
+        "printed_name": "Constant Revolution",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100297,
+        "printed_name": "Carfax Abbey",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101321,
+        "printed_name": "On the Qui Vive",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102219,
+        "printed_name": "Deep Ecology",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102220,
+        "printed_name": "Double Deuce",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Ally"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102222,
+        "printed_name": "Eyes of the Wild",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 6,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102223,
+        "printed_name": "Form of the Bat",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Action Modifier",
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101073,
+        "printed_name": "Laptop Computer",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100052,
+        "printed_name": "The Anarch Free Press",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101972,
+        "printed_name": "Thing",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 5,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100054,
+        "printed_name": "Anarch Railroad",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102231,
+        "printed_name": "Party Out Of Bounds",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101501,
+        "printed_name": "Protection Racket",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 5,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100576,
+        "printed_name": "Donnybrook",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 6,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102113,
+        "printed_name": "Vessel",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100199,
+        "printed_name": "Blood Doll",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201583,
+        "printed_name": "Dario Ziggler",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201590,
+        "printed_name": "Hanna Nokelainen",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201592,
+        "printed_name": "Indira",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 2,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100601,
+        "printed_name": "Earth Meld",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 15,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201595,
+        "printed_name": "Joaquín de Cádiz",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201597,
+        "printed_name": "Kamile Paukstys",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      }
+    ],
+    "comment": "",
+    "author": "",
+    "event": {
+      "name": "Sede de Vitae Part 26",
+      "date": "2021-12-13",
+      "end_date": "2021-12-15",
+      "online": true,
+      "format": "Standard",
+      "players_count": 16,
+      "rounds": 2,
+      "finals": true,
+      "place": "Online",
+      "country": null,
+      "url": "https://www.vekn.net/event-calendar/event/10008"
+    },
+    "player": "Joab Rogerio Barbosa da Silva",
+    "score": {
+      "round_gw": 1,
+      "round_vp": 3.5,
+      "finals_vp": 3.0,
+      "win": true
+    },
+    "raven": 0
+  },
+  "10122": {
+    "id": "10122",
+    "name": "Royal with Cheese",
+    "cards": [
+      {
+        "id": 100994,
+        "printed_name": "Instantaneous Transformation",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 6,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100356,
+        "printed_name": "Claws of the Dead",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101384,
+        "printed_name": "Pentex™ Subversion",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": "wasn't needed during this tournament"
+      },
+      {
+        "id": 200848,
+        "printed_name": "Lodin (Olaf Holte)",
+        "unicity_suffix": "",
+        "suffix": "G5",
+        "count": 3,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100600,
+        "printed_name": "Earth Control",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100131,
+        "printed_name": "Banishment",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 6,
+        "kind": "Library",
+        "types": [
+          "Political Action"
+        ],
+        "comment": "very strong to set the tempo of the game, slowing down players when needed"
+      },
+      {
+        "id": 102180,
+        "printed_name": "Wider View",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": "should be doubled"
+      },
+      {
+        "id": 100645,
+        "printed_name": "Enkil Cog",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101542,
+        "printed_name": "Rapid Change",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Action Modifier",
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100903,
+        "printed_name": "Heart of Nizchetus",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": "very helpful during the 3rd game to draw Villeins"
+      },
+      {
+        "id": 100518,
+        "printed_name": "Deflection",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101417,
+        "printed_name": "Political Stranglehold",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Political Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100771,
+        "printed_name": "Form of Mist",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 6,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100652,
+        "printed_name": "Entrancement",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": "I tried to steal a Shambling Horde during the final, but it didn't work. Still useful I guess."
+      },
+      {
+        "id": 100781,
+        "printed_name": "The Fourth Cycle",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Event"
+        ],
+        "comment": "I was expecting more events, wasn't useful during the tournament"
+      },
+      {
+        "id": 101686,
+        "printed_name": "Scalpel Tongue",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Action Modifier",
+          "Reaction"
+        ],
+        "comment": "6 were too many, 3 is a bit too short, slots are scarce"
+      },
+      {
+        "id": 100414,
+        "printed_name": "Conservative Agitation",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Political Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102207,
+        "printed_name": "Zillah's Valley",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 5,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 200900,
+        "printed_name": "Malabranca",
+        "unicity_suffix": "",
+        "suffix": "G4",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100932,
+        "printed_name": "Homunculus",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Retainer"
+        ],
+        "comment": "I added those in place of wakes. Was useful, but should probably go first on the vampires with Dominate."
+      },
+      {
+        "id": 100936,
+        "printed_name": "Horrific Countenance",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": "the game changing card! there were 4 in the previous iteration which was a bit too many"
+      },
+      {
+        "id": 101321,
+        "printed_name": "On the Qui Vive",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 200011,
+        "printed_name": "Adana de Sforza",
+        "unicity_suffix": "",
+        "suffix": "G4",
+        "count": 5,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102221,
+        "printed_name": "Enchanting Gaze",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": "useful for the vampires that don't have superior Protean"
+      },
+      {
+        "id": 102223,
+        "printed_name": "Form of the Bat",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Action Modifier",
+          "Reaction"
+        ],
+        "comment": "works great with the other stealth sources, and can give a little surprise intercept"
+      },
+      {
+        "id": 200568,
+        "printed_name": "Hardestadt",
+        "unicity_suffix": "",
+        "suffix": "G4",
+        "count": 3,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101591,
+        "printed_name": "Reins of Power",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Political Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102233,
+        "printed_name": "Revelation of the Serpent",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": "useful for the vampires that don't have superior Protean"
+      },
+      {
+        "id": 100570,
+        "printed_name": "Domain Challenge",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Political Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100059,
+        "printed_name": "Anarchist Uprising",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Political Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100064,
+        "printed_name": "Ancient Influence",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Political Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100065,
+        "printed_name": "Ancilla Empowerment",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Political Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102121,
+        "printed_name": "Villein",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 8,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": "necessary, but would work better with a more diverse crypt"
+      },
+      {
+        "id": 102131,
+        "printed_name": "Voter Captivation",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 6,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101238,
+        "printed_name": "Monastery of Shadows",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100984,
+        "printed_name": "Information Highway",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100601,
+        "printed_name": "Earth Meld",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 8,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101498,
+        "printed_name": "Protean",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      }
+    ],
+    "comment": "GW4 (4th seed) + 1.5 in final\n\nThe first game was great (I managed to save my little prey by banishing on a regular pace the Giovanni of my prey who was playing Shambling Horde but drew none) and I scored the GW. I screwed up in the second game and got 0 where a GW was easy to gain (I drew the Protean skill card after a Villein and played it on Hardestadt, but forgot to update my plan with that information, leading to a sub-optimal play that brought Hardestadt to torpor instead of killing my prey and Banishing my new prey).\nIn the third game (4 players table), my prey and ally contested Antonio D'Erlette, leaving me with an aggressive Gangrel deck with no predator as a predator, I died).\n\nFinal round: Axel (Aggressive Gangrel anarch) > JC (Anson/Rake/PRE) > Marius (AAA) > Christophe (Shambling Horde)\n\nThings started looking ugly as JC and Marius began contesting each other. Christophe had a very good start and soon got 2 Shambling Hordes then 4 Shambling Hordes. There were a lot of deal breaking (starting with the 8th minute when JC offered a Giant's Blood on Rudolfo in exchange of a rush on Marius -- the Shambling was recruited with the promise not to rush). Marius had a lot of pressure of JC (Misdirection on his other vampire, bleed for 6 by Victoria Ash) and was soon at 2 pool.\nMeanwhile, Axel had already 4 vampires including 1 baron and 4 locations (Anarch Free Press, Anarch Railroad, Channel 10, then Club Illusion). My hand was jammed badly (plenty of Voter Captivation, and my only vote was Anarchist Uprising who would help everyone but me as it would give Axel more VPs, and I'll never draw any Banishment) and Adana being rushed 4 times by Shambling Horde depleted my hand from combat ends, including Form of Mist, which would have been great to go forward without risk, as Axel's deck had plenty of wakes and intercept, and some Donnybrooks and Form of the Bear.\nJC eventually dies and Marius is left with 2 pool, and I convince Christophe to start rushing Axel even though Axel has a 3-turns-no-bleed deal with Marius. This leaves me some time to bring out Hardestadt who has stronger arguments against Shambling Hordes, should they come, but still have a crappy hand. I manage at some point to get a bleed for 3 through with Adana and play Enkil Cog, but Hardestadt stays up, ready to deflect. Christophe still bleeds me for 1 though with 3 of his 4 vampires and I'm soon at 3 pool. Marius and I try to set to some plan in motion since we're both the underdogs. The idea is that he calls Ancilla to remove 8 out of 10 pool of Christophe, then kill him and he would let me kill Axel. But Christophe says he has a delaying tactics, which I believe, but it would only delay the thing for one turn.\nHowever, Marius starts with a Neonate Breach, choosing only his prey as Axel says he would block if he were chosen. I vote down the Neonate Breach as it wasn't what we had agreed (btw, Marius had also a deal involving rescuing Axel's prince, which would have perhaps helped passing the vote). Order is important because\na) if Christophe delays the Neonate, he takes 8 pool from the Anarchist, doesn't die, which leaves two easy VPs to Axel\nb) if Christophe doesn't delay the Neonate, and delays the Anarchist, it only weakens Christophe and doesn't help me killing my prey. And Christophe would probably have to go backwards, helping Axel to get his second VP and maybe more\nc) if Marius had played the Anarchist first, Christophe would have delayed it and we would have kept the status quo until the next turn to try again, preventing Axel from getting easy VPs\nAnyway, Marius gets crazy and does nothing else more. I try bleeding Axel with Enkil Cog but it doesn't work the first time, while Christophe tries to regain some blood to get more Shambling Hordes, as he misplayed and played one without having any minion to remove in his ash heap. I have drawn a Reins of Power, but Axel is at 10 pool so I'm trying to bleed him to get put him at reach. I finally manage to bleed Axel for 4 on the following turn but it's complicated as it has plenty of permacept and costs me a lot of resources. Finally, there's 5 minutes left and Axel is down to 5 pool. My plan is to call Reins of Power and, if the Reins is blocked, to call Anarchist as a second chance. Adana plays the Reins of Power as the first action (so that Channel 10 is not effective) but gets blocked despite the Monastery of Shadows I played earlier and a Form of Mist. But I draw a Horrific Countenance as the replacement which makes me laugh. Hopefully, Adana who has 1 blood gets only punched for 1 which leaves me with my 8 votes. I then call Anarchist (Axel is now at 5 pool), Axel tries to block, I add 1 stealth, he adds intercept, and I play Horrific Countenance to make the action unblockable (hopefully Hardestadt had still 6 blood). I play Scalpel Tongue to shut down Anneke's votes, and Christophe chooses not to delay the vote (either way, it changes nothing for Christophe). The game ends 1 or 2 minutes later.\n\nDescription: A new iteration of my Royal with Cheese deck (see http://www.vekn.fr/decks/twd.htm#2018kotmpf)  The deck relies on very versatile cards and is able to adapt to many situations.\nI changed the crypt to include Lodin in order to play some Deflection, but will probably diversify the crypt in the future to include back smaller vampires (André the Manipulator should make his comeback).\n\nI should probably add a few smaller vampires and add another Wider View\n",
+    "author": "",
+    "event": {
+      "name": "Coupe de Paris 2022",
+      "date": "2022-03-19",
+      "end_date": null,
+      "online": false,
+      "format": "Standard",
+      "players_count": 18,
+      "rounds": 3,
+      "finals": true,
+      "place": "Paris, France",
+      "country": {
+        "name": "France",
+        "code": "FR",
+        "flag": "🇫🇷",
+        "continent": "EU"
+      },
+      "url": "https://www.vekn.net/event-calendar/event/10122"
+    },
+    "player": "Vincent Ripoll",
+    "score": null,
+    "raven": 0
+  },
+  "10073": {
+    "id": "10073",
+    "name": "Ministério da Safadeza [#0]",
+    "cards": [
+      {
+        "id": 201600,
+        "printed_name": "Marcel",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 2,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201605,
+        "printed_name": "Milton Fox",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 2,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100485,
+        "printed_name": "Dabbler",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101125,
+        "printed_name": "Lost in Crowds",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201608,
+        "printed_name": "Nonu Dis",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 2,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101644,
+        "printed_name": "Robert Carter",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Retainer"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101015,
+        "printed_name": "J. S. Simmons, Esq.",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Retainer"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100600,
+        "printed_name": "Earth Control",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101665,
+        "printed_name": "Saatet-ta",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Ally"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100771,
+        "printed_name": "Form of Mist",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 5,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102180,
+        "printed_name": "Wider View",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100904,
+        "printed_name": "Heart of the City",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100908,
+        "printed_name": "Heidelberg Castle, Germany",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100652,
+        "printed_name": "Entrancement",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101943,
+        "printed_name": "Tasha Morgan",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Retainer"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100298,
+        "printed_name": "Carlton Van Wyk",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Ally"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102221,
+        "printed_name": "Enchanting Gaze",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101326,
+        "printed_name": "Opium Den",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101199,
+        "printed_name": "Memory Rift",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101073,
+        "printed_name": "Laptop Computer",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100054,
+        "printed_name": "Anarch Railroad",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102232,
+        "printed_name": "The Platinum Protocol",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 11,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102233,
+        "printed_name": "Revelation of the Serpent",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 14,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100446,
+        "printed_name": "CrimethInc.",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100576,
+        "printed_name": "Donnybrook",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201577,
+        "printed_name": "Aluc Romas de Leon",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102121,
+        "printed_name": "Villein",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101355,
+        "printed_name": "The Parthenon",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100588,
+        "printed_name": "Dreams of the Sphinx",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201582,
+        "printed_name": "Crystal Lynn",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201584,
+        "printed_name": "Doctor Morocco",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201586,
+        "printed_name": "Elisha Tucker",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100085,
+        "printed_name": "Archon Investigation",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100984,
+        "printed_name": "Information Highway",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201593,
+        "printed_name": "Jenny Silver",
+        "unicity_suffix": "",
+        "suffix": "G6",
+        "count": 2,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      }
+    ],
+    "comment": "Description: S&B all the way\n",
+    "author": "",
+    "event": {
+      "name": "Sede de Vitae Part 29",
+      "date": "2022-02-07",
+      "end_date": "2022-02-10",
+      "online": true,
+      "format": "Standard",
+      "players_count": 14,
+      "rounds": 2,
+      "finals": true,
+      "place": "Online",
+      "country": null,
+      "url": "https://www.vekn.net/event-calendar/event/10073"
+    },
+    "player": "Delmar Sittoni",
+    "score": {
+      "round_gw": 1,
+      "round_vp": 3.0,
+      "finals_vp": 5.0,
+      "win": true
+    },
+    "raven": 0
+  },
+  "10009": {
+    "id": "10009",
+    "name": "4 Tupdog",
+    "cards": [
+      {
+        "id": 201222,
+        "printed_name": "Saiz",
+        "unicity_suffix": "",
+        "suffix": "G3",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100102,
+        "printed_name": "As the Crow",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 5,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100616,
+        "printed_name": "Effective Management",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101646,
+        "printed_name": "Rockheart",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100252,
+        "printed_name": "Brick by Brick",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 8,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101794,
+        "printed_name": "Skin of the Chameleon",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101538,
+        "printed_name": "Raking Talons",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 10,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100518,
+        "printed_name": "Deflection",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100519,
+        "printed_name": "Delaying Tactics",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102057,
+        "printed_name": "The Uncoiling",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Event"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201393,
+        "printed_name": "Tupdog",
+        "unicity_suffix": "",
+        "suffix": "G3",
+        "count": 24,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100401,
+        "printed_name": "Conditioning",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201013,
+        "printed_name": "Mosfair",
+        "unicity_suffix": "",
+        "suffix": "G4",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102199,
+        "printed_name": "Yawp Court",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102077,
+        "printed_name": "Unleash the Hounds",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 200767,
+        "printed_name": "Keith Moody",
+        "unicity_suffix": "",
+        "suffix": "G4",
+        "count": 2,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102215,
+        "printed_name": "Roundhouse",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101711,
+        "printed_name": "Secure Haven",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100561,
+        "printed_name": "Dive Bomb",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101077,
+        "printed_name": "Lead Fist",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100698,
+        "printed_name": "Fame",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100959,
+        "printed_name": "Immortal Grapple",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 10,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 200674,
+        "printed_name": "Janine",
+        "unicity_suffix": "",
+        "suffix": "G4",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 200418,
+        "printed_name": "Ember Wright",
+        "unicity_suffix": "",
+        "suffix": "G3",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101993,
+        "printed_name": "Torn Signpost",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 7,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100588,
+        "printed_name": "Dreams of the Sphinx",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100845,
+        "printed_name": "Govern the Unaligned",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102130,
+        "printed_name": "Voices of the Castle",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100852,
+        "printed_name": "Graverobbing",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Action"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101876,
+        "printed_name": "Stonestrength",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 7,
+        "kind": "Library",
+        "types": [
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100984,
+        "printed_name": "Information Highway",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      }
+    ],
+    "comment": "",
+    "author": "",
+    "event": {
+      "name": "La Marató 2021",
+      "date": "2021-12-19",
+      "end_date": null,
+      "online": false,
+      "format": "Standard",
+      "players_count": 35,
+      "rounds": 2,
+      "finals": true,
+      "place": "Barcelona, Spain",
+      "country": {
+        "name": "Spain",
+        "code": "ES",
+        "flag": "🇪🇸",
+        "continent": "EU"
+      },
+      "url": "https://www.vekn.net/event-calendar/event/10009"
+    },
+    "player": "Arnau Diez Sans",
+    "score": {
+      "round_gw": 1,
+      "round_vp": 5.5,
+      "finals_vp": 4.0,
+      "win": true
+    },
+    "raven": 0
+  },
+  "10044": {
+    "id": "10044",
+    "name": "Dumpster Fire of Pure Hate",
+    "cards": [
+      {
+        "id": 101384,
+        "printed_name": "Pentex™ Subversion",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101014,
+        "printed_name": "Ivory Bow",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100249,
+        "printed_name": "Breath of Thanatos",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 5,
+        "kind": "Library",
+        "types": [
+          "Action Modifier",
+          "Combat"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100634,
+        "printed_name": "Emerald Legionnaire",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 10,
+        "kind": "Library",
+        "types": [
+          "Ally"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 200479,
+        "printed_name": "François \"Warden\" Loehr",
+        "unicity_suffix": "",
+        "suffix": "G4",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Imbued"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 200992,
+        "printed_name": "Mina Grotius",
+        "unicity_suffix": "",
+        "suffix": "G3",
+        "count": 4,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102180,
+        "printed_name": "Wider View",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101285,
+        "printed_name": "Nightmares upon Nightmares",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Event"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100135,
+        "printed_name": "The Barrens",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100775,
+        "printed_name": "Fortschritt Library",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100903,
+        "printed_name": "Heart of Nizchetus",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100785,
+        "printed_name": "Fragment of the Book of Nod",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101557,
+        "printed_name": "React with Conviction",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Conviction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100534,
+        "printed_name": "Determine",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100279,
+        "printed_name": "Call of the Hungry Dead",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102074,
+        "printed_name": "Unity",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101566,
+        "printed_name": "Recalled to the Founder",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Event"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102079,
+        "printed_name": "The Unmasking",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Event"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102087,
+        "printed_name": "Vagabond Mystic",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Ally"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100551,
+        "printed_name": "Discern",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Power"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101705,
+        "printed_name": "Second Sight",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 7,
+        "kind": "Library",
+        "types": [
+          "Conviction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100298,
+        "printed_name": "Carlton Van Wyk",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Ally"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101321,
+        "printed_name": "On the Qui Vive",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102095,
+        "printed_name": "Veil of Darkness",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Event"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 200656,
+        "printed_name": "Jack \"Hannibal137\" Harmon",
+        "unicity_suffix": "",
+        "suffix": "G4",
+        "count": 2,
+        "kind": "Crypt",
+        "types": [
+          "Imbued"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101842,
+        "printed_name": "Specialization",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101843,
+        "printed_name": "Spectral Divination",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Action Modifier",
+          "Reaction"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 201057,
+        "printed_name": "Nicomedes",
+        "unicity_suffix": "",
+        "suffix": "G4",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Vampire"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100322,
+        "printed_name": "Champion",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Power"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100323,
+        "printed_name": "Change of Target",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Action Modifier"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 200934,
+        "printed_name": "Marion \"Teacher193\" Perks",
+        "unicity_suffix": "",
+        "suffix": "G4",
+        "count": 1,
+        "kind": "Crypt",
+        "types": [
+          "Imbued"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 102120,
+        "printed_name": "Vigilance",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Power"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101355,
+        "printed_name": "The Parthenon",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 4,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100588,
+        "printed_name": "Dreams of the Sphinx",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 200689,
+        "printed_name": "Jennie \"Cassie247\" Orne",
+        "unicity_suffix": "",
+        "suffix": "G4",
+        "count": 4,
+        "kind": "Crypt",
+        "types": [
+          "Imbued"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101112,
+        "printed_name": "Liquidation",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 9,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100474,
+        "printed_name": "The Crusader Sword",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 2,
+        "kind": "Library",
+        "types": [
+          "Equipment"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 100348,
+        "printed_name": "The Church of Vindicated Faith",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 1,
+        "kind": "Library",
+        "types": [
+          "Master"
+        ],
+        "comment": ""
+      },
+      {
+        "id": 101886,
+        "printed_name": "Strike with Conviction",
+        "unicity_suffix": "",
+        "suffix": "",
+        "count": 3,
+        "kind": "Library",
+        "types": [
+          "Conviction"
+        ],
+        "comment": ""
+      }
+    ],
+    "comment": "I have virtually constructed an Emerald Legionnaire (EL) deck for every clan, plus Imbued; this is the Imbued deck.\nI made a few last-minute tweaks before entering the AC, one of which was Nightmares upon Nightmares -\nthat was a real brain-fart and it does not belong in this deck.\n\nThe general idea here is to stay alive with Liquidations and defend with Imbued\nuntil you can amass an army of ELs to bleed with.\nIf I am concerned about my Harbinger getting rushed before recruiting a Legionnaire,\nI will bring out Imbued first (or simultaneously if multirush is imminent) to block for her.\nThen I have to keep the EL alive and unstolen until his special can pull more out from my ash heap;\nafter that, the deck can start to move.\n\nAs a hater of the Imbued, I see this deck as representing many of the worst aspects of the game,\nhence the title. Other unlikeable facets include Veil of Darkness (hardest card-text in the game to abide by),\nLiquidation, Unmasking, and of course, Emerald Legionnaire.\nIf the mechanics of Ashur Tablet weren't antithetical to the workings of this deck,\nI would have searched for a way to include them as well. Lupine Assault was in my pre-tweaked version,\njust for the extra table hate.\nIf you try playing this, you might switch out Nightmares upon Nightmares for Lupine, or maybe for a third Veil.\n",
+    "author": "",
+    "event": {
+      "name": "Atlantic Cup",
+      "date": "2022-05-21",
+      "end_date": null,
+      "online": true,
+      "format": "Standard",
+      "players_count": 54,
+      "rounds": 3,
+      "finals": true,
+      "place": "Online",
+      "country": null,
+      "url": "https://www.vekn.net/event-calendar/event/10044"
+    },
+    "player": "Bill Troxel",
+    "score": {
+      "round_gw": 2,
+      "round_vp": 8.5,
+      "finals_vp": 5.0,
+      "win": true
+    },
+    "raven": 0
+  }
+}
