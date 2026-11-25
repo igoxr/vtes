@@ -623,6 +623,26 @@ pt-BR:
       owned_copies:
         one: "Possui 1 cópia"
         other: "Possui %{count} cópias"
+  style_profiles:
+    show:
+      title: "Meu estilo"
+      empty: "Você ainda não tem cartas em decks. Adicione cartas aos seus decks para ver o seu estilo."
+      scope: "Calculado com as cartas de todos os seus decks."
+      crypt: "Cripta"
+      library: "Biblioteca"
+      total: "Total de cartas: %{count}"
+      capacity_average: "Capacidade média: %{value}"
+      not_informed: "Não informada"
+      clans: "Cartas por clã"
+      types: "Cartas por tipo"
+      disciplines: "Cartas por disciplina"
+      overlap_note: "Uma carta com mais de um clã, tipo ou disciplina conta em cada um; a soma pode passar de 100%."
+    buckets:
+      none: "Nenhuma"
+      no_discipline: "Sem disciplina"
+      copies:
+        one: "1 cópia"
+        other: "%{count} cópias"
   deck_cards:
     create:
       added: "Carta adicionada ao deck."
@@ -645,6 +665,7 @@ pt-BR:
       private: "Privado"
       legal: "Legal"
       illegal: "Ilegal"
+      style_profile: "Meu estilo"
     new:
       title: "Novo deck"
       back: "Voltar aos decks"
@@ -662,6 +683,8 @@ pt-BR:
       confirm_delete: "Remover este deck e todas as suas cartas?"
       suggestions: "Sugestões da TWDA"
       suggestions_loading: "Carregando sugestões..."
+      style_profile: "Meu estilo"
+      style_profile_loading: "Carregando seu estilo..."
     edit:
       title: "Editar deck"
       back: "Voltar ao deck"

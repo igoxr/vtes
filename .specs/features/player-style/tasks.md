@@ -167,16 +167,18 @@ T5
 
 **Done when**:
 
-- [ ] Tests: dono vê totais, média com 2 casas e baldes com `%` dos próprios decks (STY-01..03); dono sem cartas vê o estado vazio pt-BR (STY-04)
-- [ ] Tests: usuário B em `/style_profile` vê só o próprio perfil, sem nomes nem números dos decks de A; visitante é redirecionado ao login; deck público de A visto por B ou por visitante não tem o frame `style_profile` (STY-06)
-- [ ] Tests: `decks#show` do dono tem o frame lazy com `src` de `style_profile_path`; `decks#index` tem o link "Meu estilo"
-- [ ] Tests: textos pt-BR esperados na resposta (STY-12); `assert_no_changes` sobre linhas e decks na requisição (STY-13)
-- [ ] Gate check passes (Full N2 `bin/rails test`)
+- [x] Tests: dono vê totais, média com 2 casas e baldes com `%` dos próprios decks (STY-01..03); dono sem cartas vê o estado vazio pt-BR (STY-04)
+- [x] Tests: usuário B em `/style_profile` vê só o próprio perfil, sem nomes nem números dos decks de A; visitante é redirecionado ao login; deck público de A visto por B ou por visitante não tem o frame `style_profile` (STY-06)
+- [x] Tests: `decks#show` do dono tem o frame lazy com `src` de `style_profile_path`; `decks#index` tem o link "Meu estilo"
+- [x] Tests: textos pt-BR esperados na resposta (STY-12); `assert_no_changes` sobre linhas e decks na requisição (STY-13)
+- [x] Gate check passes (Full N2 `bin/rails test`)
 
 **Tests**: integration
 **Gate**: full
 
 **Commit**: `feat(player-style): exibir o perfil de estilo ao dono`
+
+**Evidence**: controller `app/controllers/style_profiles_controller.rb:5`; rota `config/routes.rb:6`; view `app/views/style_profiles/show.html.erb:2` (frame, estado vazio `:6`, totais e média `:12`–`:13`, `:20`, listas via `_buckets.html.erb:8`, nota `:27`); frame lazy só `@owner` `app/views/decks/show.html.erb:33`; link `app/views/decks/index.html.erb:2`; chaves `config/locales/pt-BR.yml` `style_profiles.*`, `decks.index.style_profile`, `decks.show.style_profile*`. Testes: STY-01..03 `test/controllers/style_profiles_controller_test.rb:29`–`:51`; STY-04 `:54`; STY-06 terceiro `:65` e visitante `:78`; STY-13 `:84`; frame lazy do dono `test/controllers/decks_controller_test.rb:262`, ausente para visitante e terceiro `:276`, link em `decks#index` `:287`; textos pt-BR (STY-12) nas mesmas asserções. Gate N2 Full (base `3b0fbfd`): `bin/rails test`, 850 runs, 4935 assertions, 0 falhas, 0 erros, 0 skips, EXIT=0; rubocop e brakeman sem ofensas.
 
 ---
 

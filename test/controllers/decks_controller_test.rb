@@ -259,6 +259,39 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_empty queries.grep(/twda_deck_cards/)
   end
 
+  test "the owner sees the lazy style profile frame with pt-BR loading text (STY-06, STY-12)" do
+    deck = Deck.create!(user: @one, name: "My Deck")
+    deck.deck_cards.create!(card: @action, quantity: 4)
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_response :success
+    assert_select "turbo-frame#style_profile[src=?][loading=lazy]", style_profile_path do
+      assert_select "h2", "Meu estilo"
+      assert_select "p", "Carregando seu estilo..."
+    end
+  end
+
+  test "a visitor and another user on a public deck do not get the style profile frame (STY-06)" do
+    deck = public_deck
+
+    get deck_path(deck)
+    assert_select "turbo-frame#style_profile", 0
+
+    sign_in_as @two
+    get deck_path(deck)
+    assert_select "turbo-frame#style_profile", 0
+  end
+
+  test "the deck list links to the style profile (STY-01)" do
+    sign_in_as @one
+
+    get decks_path
+
+    assert_select "a[href=?]", style_profile_path, "Meu estilo"
+  end
+
   test "a visitor and another user on a public deck do not get the suggestions frame (SUG-11)" do
     deck = public_deck
 

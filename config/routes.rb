@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   resource :registration, only: %i[ new create ]
   resources :confirmations, only: %i[ new create show ], param: :token
   resource :account, only: :show
+  resource :style_profile, only: :show
   resources :passwords, param: :token
   resources :cards, only: %i[ index show ]
   resources :twda_decks, path: "twda", only: %i[ index show ] do

@@ -1,0 +1,11 @@
+<%# locals: (profile:, dimension:) %>
+<% buckets = profile.dimensions.fetch(dimension, {}) %>
+<% if buckets.empty? %>
+  <p><%= t(".none") %></p>
+<% else %>
+  <ul>
+    <% buckets.each do |bucket, copies| %>
+      <li><%= bucket == :none ? t(".no_discipline") : bucket %>: <%= t(".copies", count: copies) %> (<%= number_to_percentage(profile.share(dimension, bucket).to_f * 100, precision: 1) %>)</li>
+    <% end %>
+  </ul>
+<% end %>

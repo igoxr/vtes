@@ -1,0 +1,93 @@
+require "test_helper"
+
+class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @one = users(:one)
+    @two = users(:two)
+    @next_id = 500_000
+  end
+
+  def vampire(name, clan:, capacity:)
+    card = Card.create!(id: @next_id += 1, kind: :crypt, name:, card_type: "Vampire", capacity:, crypt_group: "4")
+    card.card_clans.create!(clan: Clan.find_or_create_by!(name: clan))
+    card
+  end
+
+  def library_card(name, type:, discipline: nil)
+    card = Card.create!(id: @next_id += 1, kind: :library, name:, card_type: type)
+    card.card_card_types.create!(card_type: CardType.find_or_create_by!(name: type))
+    card.card_discipline_requirements.create!(discipline: Discipline.find_or_create_by!(abbrev: "dom", name: discipline), group: 0) if discipline
+    card
+  end
+
+  def deck(user, name, *lines)
+    deck = Deck.create!(user:, name:)
+    lines.each { |card, quantity| deck.deck_cards.create!(card:, quantity:) }
+    deck
+  end
+
+  test "the owner sees totals, the 2-decimal average and the buckets with copies and percentage (STY-01, STY-02, STY-03)" do
+    tremere = vampire("Alan Tremere", clan: "Tremere", capacity: 3)
+    ventrue = vampire("Beto Ventrue", clan: "Ventrue", capacity: 10)
+    action = library_card("Abactor", type: "Action", discipline: "Dominate")
+    master = library_card("Blood Doll", type: "Master")
+    deck(@one, "Primeiro", [ tremere, 2 ], [ action, 1 ])
+    deck(@one, "Segundo", [ tremere, 1 ], [ ventrue, 1 ], [ master, 2 ])
+    sign_in_as @one
+
+    get style_profile_path
+
+    assert_response :success
+    assert_select "turbo-frame#style_profile h2", "Meu estilo"
+    assert_select "li", "Total de cartas: 4"
+    assert_select "li", "Total de cartas: 3"
+    assert_select "li", "Capacidade média: 4,75"
+    assert_select "li", "Tremere: 3 cópias (75,0%)"
+    assert_select "li", "Ventrue: 1 cópia (25,0%)"
+    assert_select "li", "Action: 1 cópia (33,3%)"
+    assert_select "li", "Master: 2 cópias (66,7%)"
+    assert_select "li", "Dominate: 1 cópia (33,3%)"
+    assert_select "li", "Sem disciplina: 2 cópias (66,7%)"
+    assert_select "small", /conta em cada um/
+  end
+
+  test "an owner without cards sees the pt-BR empty state (STY-04)" do
+    deck(@one, "Vazio")
+    sign_in_as @one
+
+    get style_profile_path
+
+    assert_response :success
+    assert_select "turbo-frame#style_profile p", /Você ainda não tem cartas em decks/
+    assert_select "ul", 0
+  end
+
+  test "another user sees only their own profile, with no name or number of someone else's decks (STY-06)" do
+    deck(@one, "Segredo de A", [ vampire("Vampiro Secreto", clan: "Gangrel", capacity: 9), 7 ])
+    deck(@two, "Deck de B", [ vampire("Vampiro de B", clan: "Brujah", capacity: 4), 2 ])
+    sign_in_as @two
+
+    get style_profile_path
+
+    assert_response :success
+    assert_select "li", "Brujah: 2 cópias (100,0%)"
+    assert_no_match(/Gangrel|Secreto|Segredo/, response.body)
+    assert_no_match "7 cópias", response.body
+  end
+
+  test "a visitor goes to the login (STY-06)" do
+    get style_profile_path
+
+    assert_redirected_to new_session_path
+  end
+
+  test "the profile request writes nothing (STY-13)" do
+    deck(@one, "Leitura", [ vampire("Alan Tremere", clan: "Tremere", capacity: 3), 2 ])
+    sign_in_as @one
+
+    assert_no_changes -> { [ DeckCard.order(:id).pluck(:id, :quantity, :updated_at), Deck.order(:id).pluck(:id, :updated_at) ] } do
+      get style_profile_path
+    end
+    assert_response :success
+  end
+end

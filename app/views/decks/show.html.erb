@@ -30,6 +30,10 @@
 <%= render "decks/statistics", statistics: @statistics %>
 
 <% if @owner %>
+  <%= turbo_frame_tag "style_profile", src: style_profile_path, loading: :lazy do %>
+    <h2><%= t(".style_profile") %></h2>
+    <p><%= t(".style_profile_loading") %></p>
+  <% end %>
   <%= turbo_frame_tag "deck_suggestions", src: deck_suggestions_path(@deck), loading: :lazy do %>
     <h2><%= t(".suggestions") %></h2>
     <p><%= t(".suggestions_loading") %></p>
