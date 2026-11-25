@@ -128,6 +128,16 @@ class DeckCardTest < ActiveSupport::TestCase
     assert_equal [ @library.id ], @deck.deck_cards.pluck(:card_id)
   end
 
+  test "add locks the deck row inside a transaction" do
+    baseline = DeckCard.connection.open_transactions
+    depths = []
+    @deck.define_singleton_method(:lock!) { |*args| depths << DeckCard.connection.open_transactions; super(*args) }
+
+    DeckCard.add(deck: @deck, card: @library, quantity: 1)
+
+    assert_equal [ baseline + 1 ], depths
+  end
+
   test "add increments an existing line" do
     DeckCard.add(deck: @deck, card: @library, quantity: 3)
     line = DeckCard.add(deck: @deck, card: @library, quantity: "2")

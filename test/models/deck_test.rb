@@ -137,4 +137,15 @@ class DeckTest < ActiveSupport::TestCase
 
     assert_equal [ [ doll.id, 7 ] ], deck.deck_cards.reload.pluck(:card_id, :quantity)
   end
+
+  test "replace_lines! locks the deck row inside its own transaction (DECK-17)" do
+    deck = Deck.create!(user: @user, name: "Target")
+    baseline = Deck.connection.open_transactions
+    depths = []
+    deck.define_singleton_method(:lock!) { |*args| depths << Deck.connection.open_transactions; super(*args) }
+
+    deck.replace_lines!({})
+
+    assert_equal [ baseline + 1 ], depths
+  end
 end
