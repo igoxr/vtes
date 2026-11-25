@@ -552,7 +552,26 @@ pt-BR:
   activerecord:
     models:
       deck: "Deck"
+      twda/country: "País"
+      twda/event: "Evento"
     attributes:
+      twda/country:
+        code: "Código"
+        name: "Nome"
+        continent: "Continente"
+        flag: "Bandeira"
+      twda/event:
+        name: "Nome"
+        date: "Data"
+        end_date: "Data final"
+        place: "Local"
+        format: "Formato"
+        url: "Endereço"
+        online: "Online"
+        finals: "Final"
+        players_count: "Jogadores"
+        rounds: "Rodadas"
+        country: "País"
       deck:
         name: "Nome"
         public: "Público"

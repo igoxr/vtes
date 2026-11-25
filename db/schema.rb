@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_121000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_24_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -235,6 +235,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_121000) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "twda_countries", force: :cascade do |t|
+    t.string "code", null: false
+    t.string "name", null: false
+    t.string "continent"
+    t.string "flag"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_twda_countries_on_code", unique: true
+  end
+
+  create_table "twda_events", force: :cascade do |t|
+    t.text "identity_key", null: false
+    t.string "name", null: false
+    t.date "date", null: false
+    t.date "end_date"
+    t.string "place"
+    t.string "format"
+    t.string "url"
+    t.boolean "online"
+    t.boolean "finals"
+    t.integer "players_count"
+    t.integer "rounds"
+    t.bigint "country_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["country_id"], name: "index_twda_events_on_country_id"
+    t.index ["date"], name: "index_twda_events_on_date"
+    t.index ["identity_key"], name: "index_twda_events_on_identity_key", unique: true
+    t.check_constraint "players_count >= 0", name: "twda_events_players_count"
+    t.check_constraint "rounds >= 0", name: "twda_events_rounds"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email_address", null: false
     t.string "password_digest", null: false
@@ -269,4 +301,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_121000) do
   add_foreign_key "printings", "card_sets"
   add_foreign_key "printings", "cards", on_delete: :cascade
   add_foreign_key "sessions", "users"
+  add_foreign_key "twda_events", "twda_countries", column: "country_id", on_delete: :restrict
 end
