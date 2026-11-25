@@ -273,6 +273,7 @@ class Twda::ImporterTest < ActiveSupport::TestCase
     sixteen = count_queries.call(doubled)
 
     assert_equal 16, Twda::Deck.count
+    assert_operator eight, :>, 0
     assert_equal eight, sixteen
   end
 end

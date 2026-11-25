@@ -378,15 +378,15 @@ T16
 
 **Done when**:
 
-- [ ] Tests (TWDA-11): ordem padrão por data desc e, na mesma data, `external_id` asc; 51 decks → 2 páginas de 50/1; página além da última → vazia sem consulta de registros
-- [ ] Tests (TWDA-12): `q` casa trecho sem caixa/acento no nome do deck, no evento e no jogador; `%`/`_` no termo são literais; `q` + filtro combinam por AND
-- [ ] Tests (TWDA-13): cada filtro isolado e todos combinados; `year=abc`/`year=1800` ignorados; dois decks com mesmo jogador/evento textual em eventos distintos aparecem ambos
-- [ ] Tests (TWDA-14): cada `sort` com desempate estável; `sort=x` → padrão; nenhum valor de `sort` chega ao SQL fora da lista branca
-- [ ] Tests (TWDA-18): `card_id` retorna decks com linha resolvida da carta e nunca decks onde a mesma ID externa está não resolvida; `card` por nome sem acento resolve homônimos; nome inexistente → `card_not_found` e página vazia
-- [ ] Tests (TWDA-21): `clan=Ventrue`, `clan=none`, `discipline=dom`, `archetype=<label>`
-- [ ] Tests (TWDA-15): `criteria` normalizado contém só os critérios válidos informados
-- [ ] Número de consultas de `results` + `options` constante para 1 e 60 decks
-- [ ] Gate check passes (Quick N2 + `test/models`)
+- [x] Tests (TWDA-11): ordem padrão por data desc e, na mesma data, `external_id` asc; 51 decks → 2 páginas de 50/1; página além da última → vazia sem consulta de registros
+- [x] Tests (TWDA-12): `q` casa trecho sem caixa/acento no nome do deck, no evento e no jogador; `%`/`_` no termo são literais; `q` + filtro combinam por AND
+- [x] Tests (TWDA-13): cada filtro isolado e todos combinados; `year=abc`/`year=1800` ignorados; dois decks com mesmo jogador/evento textual em eventos distintos aparecem ambos
+- [x] Tests (TWDA-14): cada `sort` com desempate estável; `sort=x` → padrão; nenhum valor de `sort` chega ao SQL fora da lista branca
+- [x] Tests (TWDA-18): `card_id` retorna decks com linha resolvida da carta e nunca decks onde a mesma ID externa está não resolvida; `card` por nome sem acento resolve homônimos; nome inexistente → `card_not_found` e página vazia
+- [x] Tests (TWDA-21): `clan=Ventrue`, `clan=none`, `discipline=dom`, `archetype=<label>`
+- [x] Tests (TWDA-15): `criteria` normalizado contém só os critérios válidos informados
+- [x] Número de consultas de `results` + `options` constante para 1 e 60 decks
+- [x] Gate check passes (Quick N2 + `test/models`) -- base 66d5b88, test/models: 512 runs, 0 failures/errors/skips, EXIT=0; base real (4709 decks): consulta mais cara 19,6 ms (clã+disciplina), options 16,9 ms
 
 **Tests**: unit
 **Gate**: quick
