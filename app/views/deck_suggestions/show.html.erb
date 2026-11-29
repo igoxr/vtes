@@ -67,7 +67,7 @@
               <% if criteria["style"] == "1" %>
                 <% affinity = row.affinity %>
                 <td>
-                  <%= number_with_precision(affinity.factor, precision: 4, strip_insignificant_zeros: true) %>
+                  <%= format_affinity_factor(affinity.factor) %>
                   <small>
                     <% if affinity.comparable.empty? %>
                       <%= t(".affinity.not_comparable") %>

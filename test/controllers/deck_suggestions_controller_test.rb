@@ -222,7 +222,7 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "th", text: "Afinidade"
     assert_match "Sugestões ordenadas por suporte multiplicado pela afinidade", response.body
     assert_equal [ "Abactor", "Biblioteca", "2", "66,7%", "Seed One: 2 de 3 decks", "1,25 disciplina sem disciplina: 100,0% da sua biblioteca" ], rows.first
-    assert_equal [ "Ezra", "Cripta", "1", "33,3%", "Seed One: 1 de 3 decks", "1 sem dimensão comparável" ], rows.last
+    assert_equal [ "Ezra", "Cripta", "1", "33,3%", "Seed One: 1 de 3 decks", "1,00 sem dimensão comparável" ], rows.last
     assert_no_match(/\bnone\b/, response.body)
   end
 
