@@ -174,3 +174,61 @@ Só testes; nenhum código de produção alterado. Commit `583893e`.
 | G-04 (fator com 2 casas × ordenação com 4) | view exibe `precision: 4, strip_insignificant_zeros: true` (1,125 → "1,125", 1,25 → "1,25", 1 → "1"); teste "the factor shows the four ordering decimals…" em `deck_suggestions_controller_test.rb`, mutante com `precision: 2` morto | feito |
 
 Riscos residuais: F5 G-07 (ver validação da F5); R4 (custo da ponderação).
+
+## Validação independente de `2ae94a0` (fix/residual-gaps)
+
+Validador: rsg-Validador (não implementou). Base `7580009`, HEAD `2ae94a0`. Escopo: F5 G-06 (plural do par) e F6 G-04 (fator com até 4 casas).
+
+**Veredito: PASS.** Nível exigido N2 (tarefa) + N3 (antes do merge); executado N2 + N3 completo (`bin/ci`). Todos os 7 mutantes morreram. Nenhum gap Crítico, Alto ou Médio.
+
+### Gate
+
+O projeto não tem `bin/testes-afetados` nem skill de testes; a seleção do N2 foi manual. Ambiente nas duas baterias: `flock /tmp/vtes-test-db.lock`, `RAILS_ENV=test`, `PARALLEL_WORKERS=2`, `PGHOST=/var/run/postgresql`. Sem modo dual. Logs: `tmp/rsg-gate.log` e `tmp/rsg-bin-ci.log` (EXIT=0 nos dois).
+
+| Bateria | Escopo | Resultado |
+|---|---|---|
+| N2 | `deck_suggestions_controller_test.rb`, `decks_controller_test.rb` (frame lazy), `deck/suggestions_test.rb`, `style_profiles_controller_test.rb` | 105 runs, 587 assertions, 0 failures, 0 errors, 0 skips |
+| N3 | `bin/ci`: setup, rubocop (209 arquivos, 0 ofensas), bundler-audit, importmap audit, brakeman (0 warnings), `bin/rails test`, seeds | 867 runs, 5025 assertions, 0 failures, 0 errors, 0 skips; EXIT=0 |
+
+A árvore ficou parada no sha `2ae94a0`, com `git status --short` vazio antes, no meio e no fim. Navegador: não exercitado.
+
+### Evidência
+
+| Item | Código | Teste |
+|---|---|---|
+| G-06: plural do par | `app/views/deck_suggestions/show.html.erb:64` (`count: row.pair.seed_total`); `config/locales/pt-BR.yml:632-634` (`one`/`other`) | `test/controllers/deck_suggestions_controller_test.rb:229` ("1 de 1 deck"); plural em `:225` e nos testes de `:75` |
+| G-04: fator com 4 casas | `show.html.erb:70` (`precision: 4, strip_insignificant_zeros: true`), alinhado a `ROUND(…, 4)` (`design.md:102,114`) | `deck_suggestions_controller_test.rb:241` (1,125); `:225` ("1 sem dimensão comparável") |
+| Chamadores da chave `pair` | só `show.html.erb:64`, que passa `count:`. `en.yml` não tem as chaves de sugestões. `raise_on_missing_translations` está ligado (`config/environments/test.rb:46`) | grep sem outros chamadores; N3 verde |
+
+### Mutantes
+
+Cada mutante foi aplicado um por vez, depois do N3, e rodado contra o controller test com 1 worker. Depois de cada um, os arquivos foram restaurados com `git checkout` e o status conferido vazio.
+
+| Mutante | Resultado |
+|---|---|
+| A: plural revertido (`total:` na view + chave string) | **morto**, 1 falha (`:229`) |
+| B: `precision: 2` (original) | **morto**, 2 falhas (`:241`, `:225`) |
+| C: `precision: 2, strip_insignificant_zeros: true` | **morto**, 1 falha (`:241`) |
+| D: sem `strip_insignificant_zeros` | **morto**, 4 falhas |
+| E: `one` com "decks" | **morto**, 1 falha (`:229`) |
+| F: `other` com "deck" | **morto**, 4 falhas |
+| G: `count: row.pair.together` | **morto**, 4 falhas. É equivalente no teste singular (together = total = 1); morre por "1 de 3 decks" (`:225`) |
+
+### Escopo frente aos critérios de aceite
+
+- **4 casas:** no escopo. STY-08 (`.specs/features/player-style/spec.md:69`) pede só para "show its affinity factor", sem precisão. O design fixa `ROUND(…, 4)` como o valor que ordena (`design.md:102`). Exibir 4 casas alinha a tela com a ordenação.
+- **Plural:** no escopo. É correção de texto pt-BR de SUG-04 e SUG-10 (`.specs/features/suggestions/spec.md:56`).
+- **`strip_insignificant_zeros`:** mudança de UX não pedida. Nem o spec, nem o design, nem o G-04 pediram. Ver V-01.
+- A asserção existente `"1,00 …"` virou `"1 …"` (`deck_suggestions_controller_test.rb:225`). É consequência direta da mudança de exibição, não um enfraquecimento: o novo valor está fixado, e o mutante D morre nela.
+
+### Gaps desta validação
+
+| ID | Severidade | Descrição | Evidência |
+|---|---|---|---|
+| V-01 | Baixo (UX) | `strip_insignificant_zeros` não foi pedido. O fator perde o formato uniforme: "1", "1,1", "1,25", "1,125" na mesma coluna. Neutro mostra "1", não "1,00" nem "1,0". Não contraria nenhum critério de aceite (STY-08 e STY-11 não fixam formato). Decisão de texto do Designer, se for o caso. | `show.html.erb:70` |
+| V-02 | Baixo (doc) | `.specs/STATE.md:69`, item (5) dos riscos, ainda lista G-06 como aberto e diz que G-07 "foi corrigido em `fd8da76`". A linha `:70`, editada neste commit, diz o contrário: G-06 fechado, G-07 aberto. Fora do ownership deste Validador; não editado. | `.specs/STATE.md:69-70` |
+| V-03 | Baixo (doc) = G-07 | G-07 foi corrigido em `fd8da76`, mas ficou defasado de novo depois da F6. `tasks.md:147,178,210` citam `suggestions.rb:69,73,79,83,88,112,121,130`; na HEAD essas linhas são `:86,90,96,100,105,138,244`. A afirmação "G-07 aberto" do commit procede. | `.specs/features/suggestions/tasks.md:147,178,210`; `app/models/deck/suggestions.rb:86-244` |
+
+Afirmação do commit sobre a F2 conferida: G4–G6 foram tratados em `28f62b3` (ancestral de `7580009`). `collection/spec.md:11-13` e o Success Criteria estão marcados; a linha `:107` diz "13 mapped"; a rastreabilidade em `:93-105` usa T1–T12. O registro em `collection/validation.md:206` está correto, sem alteração.
+
+Lacunas residuais: navegador não exercitado; V-01..V-03 (Baixos, sem bloqueio do merge).
