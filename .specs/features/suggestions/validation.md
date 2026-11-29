@@ -299,3 +299,60 @@ Cada mutante foi aplicado um por vez, depois do N3, e rodado contra o controller
 Afirmação do commit sobre a F2 conferida: G4–G6 foram tratados em `28f62b3` (ancestral de `7580009`). `collection/spec.md:11-13` e o Success Criteria estão marcados; a linha `:107` diz "13 mapped"; a rastreabilidade em `:93-105` usa T1–T12. O registro em `collection/validation.md:206` está correto, sem alteração.
 
 Lacunas residuais: navegador não exercitado; V-01..V-03 (Baixos, sem bloqueio do merge).
+
+## Validação independente de `36e327a` (fix/pending-adjustments)
+
+Validador: pnd-Validador-2 (não implementou). Base `ae22a64` (= `main`), HEAD `36e327a` (`955966c` código + teste, `7e56e2a` e `36e327a` só docs). Escopo: V-01 (fator com no mínimo 2 e no máximo 4 casas, sem regredir F6 G-04), F5 G-07 = V-03 (citações de linha de T2–T4) e o Handoff/AD-014 do `STATE.md`.
+
+**Veredito: PASS.** Nível exigido N2 (tarefa) + N3 (antes do merge); executado N2 + N3 completo (`bin/ci`). Sensor: 7/7 mutantes mortos. Nenhum gap Crítico, Alto ou Médio.
+
+### Gate
+
+O projeto não tem `bin/testes-afetados`, skill de testes em `.claude/skills`, nem `CLAUDE.md`/`AGENTS.md`; a seleção do N2 foi manual (helper novo, consumidor `show.html.erb`, frame em `decks#show`, PORO e perfil de estilo). Ambiente nas três execuções: `flock /tmp/vtes-test-db.lock`, `RAILS_ENV=test`, `PARALLEL_WORKERS=2`, `PGHOST=/var/run/postgresql`. Sem modo dual. Logs: `tmp/pnd2-mutants.log`, `tmp/pnd2-n2.log`, `tmp/pnd2-bin-ci.log` (EXIT=0 nos três).
+
+| Bateria | Escopo | Resultado |
+|---|---|---|
+| N2 | `helpers/deck_suggestions_helper_test.rb`, `deck_suggestions_controller_test.rb`, `decks_controller_test.rb`, `deck/suggestions_test.rb`, `style_profiles_controller_test.rb` | 107 runs, 595 assertions, 0 failures, 0 errors, 0 skips; EXIT=0 |
+| N3 | `bin/ci`: setup, rubocop (211 arquivos, 0 ofensas), bundler-audit, importmap audit, brakeman (0 warnings), `bin/rails test`, seeds | 869 runs, 5033 assertions, 0 failures, 0 errors, 0 skips; EXIT=0 |
+
+O sensor rodou antes das baterias finais. A árvore ficou no sha `36e327a`, com `git status --short` vazio antes, entre as baterias e no fim. Navegador: não exercitado (AD-014).
+
+### Evidência
+
+| Item | Código / documento | Teste |
+|---|---|---|
+| V-01: mínimo 2 casas | `app/helpers/deck_suggestions_helper.rb:3-6` (casas significativas após `round(4)`, `clamp(2, 4)`); `app/views/deck_suggestions/show.html.erb:70` chama o helper | `test/helpers/deck_suggestions_helper_test.rb:4` (1 → "1,00", inteiro e `BigDecimal`; 1,50; 1,10; 0,75); `test/controllers/deck_suggestions_controller_test.rb:225` ("1,00 sem dimensão comparável") |
+| G-04 da F6 sem regressão: máximo 4 casas | mesmo helper; `ROUND(…, 4)` em `app/models/deck/suggestions.rb:230` | `deck_suggestions_helper_test.rb:12` (1,125; 1,2345; 1,23456 → 1,2346); `deck_suggestions_controller_test.rb:241` (1,125 de ponta a ponta) |
+| Asserção alterada `:225` | "1 …" → "1,00 …": volta ao formato anterior a `2ae94a0`, exigido pelo V-01; não é enfraquecimento (mutantes A, B e G morrem nela) | — |
+| G-07: citações de T2–T4 | `tasks.md:147,178,210` conferidas uma a uma contra a HEAD: `suggestions.rb` `:12` `F5_ORDER`, `:63` aplicação, `:86` `candidates`, `:90` `COUNT(DISTINCT`, `:96` `pairs_for`, `:100` `<>`, `:105` `DISTINCT ON`, `:125` `relation`, `:129` `legal_groups`, `:138` `allowed_groups`, `:244` `normalize`; `suggestions_test.rb` `:62,68,78,83,87,95,103,111,118,130,140,148,159,208,220,232,241,253,269,296,304,310,318,327,333` são todos o `test` com o requisito citado | 25/25 testes e 11/11 linhas de código conferem |
+| AD-014 | `.specs/STATE.md:61-63` (sem testes de sistema em navegador, risco aceito pelo usuário em 2026-11-29); risco (3) em `:73` aponta para a AD-014 | `test/system` e `application_system_test_case.rb` não existem; `git diff --name-only ae22a64 HEAD` sem arquivo de sistema; `config/ci.rb:15` mantém o passo de sistema comentado |
+| Handoff contra o git | `.specs/STATE.md:67-69,74`: `4733022`, `7580009`, `ae22a64`, `fd8da76`, `a68c495`, `2ae94a0`, `7000291` são ancestrais de `main`; `git reflog main` mostra ff-only de `feature/player-style` (`4733022`), `chore/test-hardening` (`7580009`) e `fix/residual-gaps` (`ae22a64`); `main` = `ae22a64`; `git rev-list --count origin/main..main` = 168; nenhum commit de merge | — |
+
+### Mutantes
+
+Aplicados um por vez em `app/helpers/deck_suggestions_helper.rb` (A–F) ou na view (G), contra o helper test e o controller test; restaurados com `git checkout` após cada um (script em `trap EXIT`); status final vazio.
+
+| Mutante | Resultado |
+|---|---|
+| A: `clamp(0, 4)` (o "1" do V-01) | **morto**, 2 falhas (helper `:4`, controller `:217`) |
+| B: `clamp(1, 4)` | **morto**, 2 falhas (helper `:4`, controller `:217`) |
+| C: `clamp(2, 3)` | **morto**, 1 falha (helper `:12`, 1,2345) |
+| D: `clamp(2, 2)` (regressão do G-04) | **morto**, 2 falhas (helper `:12`, controller `:241`) |
+| E: `precision: 4` fixo | **morto**, 6 falhas |
+| F: `round(2)` | **morto**, 2 falhas (helper `:12`, controller `:241`) |
+| G: view de volta a `precision: 4, strip_insignificant_zeros: true` | **morto**, 1 falha (controller `:217`, "1,00") |
+
+### Status dos gaps anteriores
+
+- **V-01:** fechado em `955966c`.
+- **V-03 = G-07:** fechado em `7e56e2a` para T2–T4. As citações voltam a defasar a cada mudança em `suggestions.rb` ou `suggestions_test.rb`.
+- **V-02:** já fechado antes (o item (5) dos riscos, `.specs/STATE.md:73`, está coerente).
+
+### Gaps desta validação
+
+| ID | Severidade | Descrição | Evidência |
+|---|---|---|---|
+| P-01 | Baixo (doc) | Evidence de T5 e T6 em `tasks.md` também defasadas, fora do escopo: T5 cita `owned_by_card` em `suggestions.rb:101` e `Row` em `:57` (na HEAD, `:118` e `:14`) e testes `:321,331,338,348` (na HEAD, `:318` e `:327` são testes de SUG-07); T6 cita a tabela em `show.html.erb:36` (na HEAD, `:39`). | `.specs/features/suggestions/tasks.md:240,272` |
+| P-02 | Baixo (doc) | O Handoff fica parcialmente desatualizado com esta validação: `.specs/STATE.md:68` diz que o N3 "não foi rodado nesta branch" e `:74` que os `validation.md` "ainda registram o estado anterior". Agora há N3 verde e registro aqui. Fora do ownership deste Validador; não editado. | `.specs/STATE.md:68,74` |
+
+Lacunas residuais: navegador não exercitado (risco aceito, AD-014); P-01 e P-02 (Baixos, sem bloqueio do merge).
