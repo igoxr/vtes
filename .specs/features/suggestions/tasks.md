@@ -144,7 +144,7 @@ T8
 
 **Commit**: `feat(suggestions): calcular coocorrência na TWDA condicionada ao deck`
 
-**Evidence**: `app/models/deck/suggestions.rb` (candidatas `:69`, `COUNT(DISTINCT ...)` `:73`, ordem `:48`, filtros `:108`, normalização `:130`); testes em `test/models/deck/suggestions_test.rb`: SUG-01 `:60`, SUG-02 `:66`, SUG-03 `:76`/`:81`/`:85`, SUG-05 `:101`, SUG-06 `:109`, SUG-09 `:116`/`:128`, SUG-12 `:138`, SUG-13 `:205`, SUG-14 `:93`/`:214` (53 candidatas: 50 + 3 + vazia), SUG-15 `:226`, SUG-16 `:242`; `git diff --stat db/` vazio. Desvio do design: o nome normalizado da ordem é `lower(unaccent(cards.name))` (padrão de `Twda::DeckSearch`), não `name_search`, que só o importador preenche. Mutantes no recorte: sem `unaccent` e `COUNT(*)` morrem; `where.not(card_id: nil)` é equivalente (o `JOIN cards` já descarta linha nula). Gate N2 Quick (base `cffdf7f`) `test/models`: 536 runs, 2754 assertions, 0 falhas, 0 erros, 0 skips, EXIT=0; rubocop sem ofensas.
+**Evidence**: `app/models/deck/suggestions.rb` (candidatas `:86`, `COUNT(DISTINCT ...)` `:90`, ordem `F5_ORDER` `:12`, aplicada em `:63`, filtros `:125`, normalização `:244`); testes em `test/models/deck/suggestions_test.rb`: SUG-01 `:62`, SUG-02 `:68`, SUG-03 `:78`/`:83`/`:87`, SUG-05 `:103`, SUG-06 `:111`, SUG-09 `:118`/`:130`, SUG-12 `:140`, SUG-13 `:232`, SUG-14 `:95`/`:241` (53 candidatas: 50 + 3 + vazia), SUG-15 `:253`, SUG-16 `:269`; `git diff --stat db/` vazio. Desvio do design: o nome normalizado da ordem é `lower(unaccent(cards.name))` (padrão de `Twda::DeckSearch`), não `name_search`, que só o importador preenche. Mutantes no recorte: sem `unaccent` e `COUNT(*)` morrem; `where.not(card_id: nil)` é equivalente (o `JOIN cards` já descarta linha nula). Gate N2 Quick (base `cffdf7f`) `test/models`: 536 runs, 2754 assertions, 0 falhas, 0 erros, 0 skips, EXIT=0; rubocop sem ofensas.
 
 ---
 
@@ -175,7 +175,7 @@ T8
 
 **Commit**: `feat(suggestions): mostrar o par semente-candidata de maior suporte`
 
-**Evidence**: `Deck::Suggestions#pairs_for` em `app/models/deck/suggestions.rb:79` (`s.card_id <> c.card_id` `:83`, `DISTINCT ON` `:88`); testes em `test/models/deck/suggestions_test.rb`: SUG-04 `:146` (A, 3, `seed_total` 5) e `:181` (semente única sem par; segunda semente vira par), SUG-14 `:157` (nome "Álfa" vence id menor de "Zeta"; homônimos por id), SUG-12 `:193` (2 × 50 candidatas, mesmas consultas). Mutantes mortos: sem `<>`, `together` ascendente, sem desempate por nome; sobrevive `unaccent` no nome da semente, que **não** é equivalente (`en_US.UTF-8` não iguala `Álfa` e `Alfa`; ver G-01 em `validation.md`). Nome normalizado como na T2 (`lower(unaccent(name))`). Gate N2 Quick (base `373b1f2`) `test/models`: 540 runs, 2767 assertions, 0 falhas, 0 erros, 0 skips, EXIT=0; rubocop sem ofensas.
+**Evidence**: `Deck::Suggestions#pairs_for` em `app/models/deck/suggestions.rb:96` (`s.card_id <> c.card_id` `:100`, `DISTINCT ON` `:105`); testes em `test/models/deck/suggestions_test.rb`: SUG-04 `:148` (A, 3, `seed_total` 5) e `:208` (semente única sem par; segunda semente vira par), SUG-14 `:159` (nome "Álfa" vence id menor de "Zeta"; homônimos por id), SUG-12 `:220` (2 × 50 candidatas, mesmas consultas). Mutantes mortos: sem `<>`, `together` ascendente, sem desempate por nome; sobrevive `unaccent` no nome da semente, que **não** é equivalente (`en_US.UTF-8` não iguala `Álfa` e `Alfa`; ver G-01 em `validation.md`). Nome normalizado como na T2 (`lower(unaccent(name))`). Gate N2 Quick (base `373b1f2`) `test/models`: 540 runs, 2767 assertions, 0 falhas, 0 erros, 0 skips, EXIT=0; rubocop sem ofensas.
 
 ---
 
@@ -207,7 +207,7 @@ T8
 
 **Commit**: `feat(suggestions): filtrar cripta por grupos compatíveis com o deck`
 
-**Evidence**: filtro em `app/models/deck/suggestions.rb:112`, `allowed_groups` em `:121` (regra via `Deck::Legality.groups_legal?`, `IN` com as strings originais); testes em `test/models/deck/suggestions_test.rb`: grupo 4 `:269` (inclui `total_count` 5), grupos 4+5 `:277`, sem grupo concreto (`ANY` e sem cripta) `:283`, comparação numérica 9/8/10 e 1/10 `:291`, deck já ilegal `:300`, padrão e valor inválido `:306`. Gate N2 Quick (base `e01dc31`) `test/models`: 546 runs, 2781 assertions, 0 falhas, 0 erros, 0 skips, EXIT=0; rubocop sem ofensas.
+**Evidence**: filtro em `app/models/deck/suggestions.rb:129`, `allowed_groups` em `:138` (regra via `Deck::Legality.groups_legal?`, `IN` com as strings originais); testes em `test/models/deck/suggestions_test.rb`: grupo 4 `:296` (inclui `total_count` 5), grupos 4+5 `:304`, sem grupo concreto (`ANY` e sem cripta) `:310`, comparação numérica 9/8/10 e 1/10 `:318`, deck já ilegal `:327`, padrão e valor inválido `:333`. Gate N2 Quick (base `e01dc31`) `test/models`: 546 runs, 2781 assertions, 0 falhas, 0 erros, 0 skips, EXIT=0; rubocop sem ofensas.
 
 ---
 
