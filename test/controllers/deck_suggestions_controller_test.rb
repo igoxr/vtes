@@ -157,6 +157,28 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "", css_select("tbody tr").find { _1.at_css("td a").text == "Ezra" }.css("td").last.text.strip
   end
 
+  test "the owned filter starts unchecked and independent from the highlight, and shows the Coleção column (USA-11, USA-53, SUG-08)" do
+    own(@abactor, 3)
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck)
+    assert_select "input[type=checkbox][name=only_owned]:not([checked])"
+    assert_select "input[type=hidden][name=only_owned][value='0']"
+    assert_select "label[for=only_owned]", "Somente cartas que tenho"
+    assert_select "label[for=owned]", "Destacar cartas da minha coleção"
+
+    get deck_suggestions_path(@deck, owned: "1")
+    assert_equal [ "Abactor", "Ezra" ], names
+    assert_select "input[type=checkbox][name=only_owned]:not([checked])"
+
+    get deck_suggestions_path(@deck, only_owned: "1", owned: "0")
+    assert_equal [ "Abactor" ], names
+    assert_select "input[type=checkbox][name=only_owned][checked]"
+    assert_select "input[type=checkbox][name=owned]:not([checked])"
+    assert_select "th", text: "Coleção"
+    assert_equal "Possui 3 cópias", css_select("tbody tr td").last.text.strip
+  end
+
   test "a deck without cards shows the pt-BR empty state asking for cards (SUG-09)" do
     empty = Deck.create!(user: @one, name: "Empty")
     sign_in_as @one
@@ -196,7 +218,7 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
 
     get deck_suggestions_path(@deck, section: "library", owned: "1")
     assert_select "tbody tr", 50
-    assert_select "nav a[href=?]", deck_suggestions_path(@deck, section: "library", exclude_present: "1", legal_groups: "1", owned: "1", page: 2), text: "Próxima"
+    assert_select "nav a[href=?]", deck_suggestions_path(@deck, section: "library", exclude_present: "1", legal_groups: "1", owned: "1", only_owned: "0", page: 2), text: "Próxima"
     assert_select "nav a", text: "Anterior", count: 0
 
     @one.update!(prioritize_style: true)
@@ -233,7 +255,7 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     extra = (1..55).map { library(101_000 + _1, "Extra %02d" % _1) }
     twda("big", [ @seed, 1 ], *extra.map { [ _1, 1 ] })
     sign_in_as @one
-    filters = { section: "all", exclude_present: "1", legal_groups: "1", owned: "0" }
+    filters = { section: "all", exclude_present: "1", legal_groups: "1", owned: "0", only_owned: "0" }
 
     [ true, false ].each do |preference|
       @one.update!(prioritize_style: preference)
@@ -285,7 +307,7 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
 
     patch deck_suggestions_path(@deck), params: fields.except("_method")
 
-    target = deck_suggestions_path(@deck, section: "library", exclude_present: "1", legal_groups: "0", owned: "1", page: 2)
+    target = deck_suggestions_path(@deck, section: "library", exclude_present: "1", legal_groups: "0", owned: "1", only_owned: "0", page: 2)
     assert_response :see_other
     assert_redirected_to target
     assert_not_includes response.location, "style="

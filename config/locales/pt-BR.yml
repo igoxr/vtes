@@ -598,6 +598,7 @@ pt-BR:
       exclude_present: "Excluir cartas já presentes no deck"
       legal_groups: "Somente grupos de cripta compatíveis com o deck"
       owned: "Destacar cartas da minha coleção"
+      only_owned: "Somente cartas que tenho"
       style: "Priorizar meu estilo"
       save_style: "Salvar estilo"
       style_explanation: "Sugestões ordenadas por suporte multiplicado pela afinidade com o seu estilo (fator de 0,75 a 1,25). O estilo vem das cartas de todos os seus decks."

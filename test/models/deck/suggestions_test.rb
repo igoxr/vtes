@@ -413,6 +413,40 @@ class Deck::SuggestionsTest < ActiveSupport::TestCase
     assert_no_queries_match(/collection_items/) { suggestions({ "owned" => "0" }, deck).results.records }
   end
 
+  test "the owned filter is off by default and for invalid values (USA-08, USA-49)" do
+    own(@abactor, 1)
+
+    assert_equal "0", suggestions.criteria["only_owned"]
+    assert_equal "0", suggestions("only_owned" => "sim").criteria["only_owned"]
+    assert_equal [ @abactor, @ecrin, @ezra ], cards
+    assert_equal cards("only_owned" => "0"), cards
+    assert_equal cards("only_owned" => "0"), cards("only_owned" => "sim")
+  end
+
+  test "only_owned keeps the candidates the user owns in any printing, condition or language (USA-09)" do
+    own(@abactor, 2, set_id: 1)
+    own(@abactor, 1, set_id: 2)
+    own(@ecrin, 1, set_id: 3, condition: "damaged", language: "pt")
+    own(@ezra, 4, user: users(:two))
+
+    assert_equal [ @abactor, @ecrin ], cards("only_owned" => "1")
+    assert_equal 2, suggestions("only_owned" => "1").results.total_count
+    assert_equal [ 3, 1 ], suggestions("only_owned" => "1").results.records.map(&:owned) # shown without the highlight (USA-11)
+  end
+
+  test "only_owned changes the count and the pages, never the base, support or frequency (USA-10)" do
+    own(@ecrin, 1)
+    filtered = suggestions("only_owned" => "1")
+
+    assert_equal suggestions.base_total, filtered.base_total
+    assert_equal [ row(@ecrin).support, row(@ecrin).frequency ],
+      [ row(@ecrin, "only_owned" => "1").support, row(@ecrin, "only_owned" => "1").frequency ]
+    assert_equal [ 1, Rational(1, 3) ], [ row(@ecrin, "only_owned" => "1").support, row(@ecrin, "only_owned" => "1").frequency ]
+    assert_equal 3, suggestions.results.total_count
+    assert_equal 1, filtered.results.total_count
+    assert_empty filtered.results(page: 2).records
+  end
+
   # --- Style weighting (F6) ---
 
   def clanned(id, name, clans:)

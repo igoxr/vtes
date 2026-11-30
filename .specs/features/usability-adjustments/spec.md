@@ -205,10 +205,10 @@ O objetivo é ajustar fluxo e interface sem reabrir as decisões ratificadas, in
 | USA-05 | P1: Painel com padrões úteis | Specify | Implemented |
 | USA-06 | P1: Painel com padrões úteis | Specify | Implemented |
 | USA-07 | P1: Painel com padrões úteis | Specify | Implemented |
-| USA-08 | P1: Painel com padrões úteis | Specify | Pending |
-| USA-09 | P1: Painel com padrões úteis | Specify | Pending |
-| USA-10 | P1: Painel com padrões úteis | Specify | Pending |
-| USA-11 | P1: Painel com padrões úteis | Specify | Pending |
+| USA-08 | P1: Painel com padrões úteis | Specify | Implemented |
+| USA-09 | P1: Painel com padrões úteis | Specify | Implemented |
+| USA-10 | P1: Painel com padrões úteis | Specify | Implemented |
+| USA-11 | P1: Painel com padrões úteis | Specify | Implemented |
 | USA-12 | P1: Cópia TWDA com origem | Specify | Pending |
 | USA-13 | P1: Cópia TWDA com origem | Specify | Pending |
 | USA-14 | P1: Cópia TWDA com origem | Specify | Pending |
@@ -234,7 +234,7 @@ O objetivo é ajustar fluxo e interface sem reabrir as decisões ratificadas, in
 | USA-50 | P1: Painel com padrões úteis | Specify | Implemented |
 | USA-51 | P1: Painel com padrões úteis | Specify | Implemented |
 | USA-52 | P1: Painel com padrões úteis | Specify | Implemented |
-| USA-53 | P1: Painel com padrões úteis | Specify | Pending |
+| USA-53 | P1: Painel com padrões úteis | Specify | Implemented |
 | USA-54 | P2: Pares navegáveis | Specify | Pending |
 | USA-55 | P3: Comentário inline | Specify | Pending |
 | USA-56 | P1: Cópia TWDA com origem | Specify | Pending |

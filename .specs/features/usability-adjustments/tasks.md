@@ -257,12 +257,18 @@ T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Tests (modelo): sem o parâmetro, `criteria["only_owned"] == "0"` e a lista é a mesma de `only_owned=0`; um valor inválido volta a `"0"` (USA-08, USA-49)
-- [ ] Tests (modelo): com `only_owned=1`, só ficam as candidatas com ≥ 1 cópia do dono. Valem impressões diferentes da mesma carta e condição ou idioma não padrão; a coleção de outro usuário não conta (USA-09)
-- [ ] Tests (modelo): com `only_owned=1`, `base_total` e o `support`/`frequency` de uma carta possuída são iguais aos de sem o filtro; só `total_count` e as páginas mudam (USA-10)
-- [ ] Tests (controller): com `only_owned=1` e `owned=0`, a coluna "Coleção" aparece com "Possui N cópias" (USA-11); o checkbox "Somente cartas que tenho" vem desmarcado por padrão e é independente de "Destacar cartas da minha coleção", que continua sem alterar resultados (USA-53, SUG-08)
-- [ ] Os hrefs de paginação esperados incluem `only_owned`. Mesmas asserções, mesmo número de testes
-- [ ] Gate check passes (Full N2)
+- [x] Tests (modelo): sem o parâmetro, `criteria["only_owned"] == "0"` e a lista é a mesma de `only_owned=0`; um valor inválido volta a `"0"` (USA-08, USA-49)
+  - Evidence: `test/models/deck/suggestions_test.rb:416`
+- [x] Tests (modelo): com `only_owned=1`, só ficam as candidatas com ≥ 1 cópia do dono. Valem impressões diferentes da mesma carta e condição ou idioma não padrão; a coleção de outro usuário não conta (USA-09)
+  - Evidence: `test/models/deck/suggestions_test.rb:426`
+- [x] Tests (modelo): com `only_owned=1`, `base_total` e o `support`/`frequency` de uma carta possuída são iguais aos de sem o filtro; só `total_count` e as páginas mudam (USA-10)
+  - Evidence: `test/models/deck/suggestions_test.rb:437`
+- [x] Tests (controller): com `only_owned=1` e `owned=0`, a coluna "Coleção" aparece com "Possui N cópias" (USA-11); o checkbox "Somente cartas que tenho" vem desmarcado por padrão e é independente de "Destacar cartas da minha coleção", que continua sem alterar resultados (USA-53, SUG-08)
+  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:160` (e o teste SUG-08 do destaque, `test/controllers/deck_suggestions_controller_test.rb:146`)
+- [x] Os hrefs de paginação esperados incluem `only_owned`. Mesmas asserções, mesmo número de testes
+  - Evidence: hrefs com `only_owned` em `test/controllers/deck_suggestions_controller_test.rb:213`, `test/controllers/deck_suggestions_controller_test.rb:254` e `test/controllers/deck_suggestions_controller_test.rb:301`
+- [x] Gate check passes (Full N2)
+  - Evidence: `Gate: T5 | base 321438f | required N2 | executed N2` (Full): 890 runs, 0 failures, 0 errors, 0 skips, EXIT=0
 
 **Tests**: unit + integration
 **Gate**: Full (N2)

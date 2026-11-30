@@ -7,8 +7,8 @@ class Deck
   class Suggestions
     PER_PAGE = 50
     SECTIONS = %w[all crypt library].freeze
-    FLAGS = %w[exclude_present legal_groups owned].freeze
-    DEFAULTS = { "section" => "all", "exclude_present" => "1", "legal_groups" => "1", "owned" => "0" }.freeze
+    FLAGS = %w[exclude_present legal_groups owned only_owned].freeze
+    DEFAULTS = { "section" => "all", "exclude_present" => "1", "legal_groups" => "1", "owned" => "0", "only_owned" => "0" }.freeze
     F5_ORDER = "candidates.support DESC, lower(unaccent(cards.name)), cards.id".freeze
 
     Row = Data.define(:card, :support, :frequency, :pair, :owned, :affinity)
@@ -73,7 +73,7 @@ class Deck
         []
       end
       pairs = pairs_for(cards.map(&:id))
-      owned = owned_by_card(cards.map(&:id)) if criteria["owned"] == "1"
+      owned = owned_by_card(cards.map(&:id)) if show_owned?
       affinities = affinities_for(cards) if criteria["style"] == "1"
       records = cards.map do |card|
         Row.new(card:, support: card.support, frequency: Rational(card.support, base_total), pair: pairs[card.id],
@@ -87,6 +87,12 @@ class Deck
     def illegal_crypt_notice?
       criteria["legal_groups"] == "1" && criteria["section"] != "library" &&
         !Deck::Legality.groups_legal?(current_crypt_groups)
+    end
+
+    # The owned copies are shown when highlighted (SUG-08) or when they are
+    # what filters the list (USA-11).
+    def show_owned?
+      criteria["owned"] == "1" || criteria["only_owned"] == "1"
     end
 
     private
@@ -139,11 +145,18 @@ class Deck
       scope = Card.joins("JOIN (#{candidates.to_sql}) candidates ON candidates.card_id = cards.id")
       scope = scope.where(kind: criteria["section"]) unless criteria["section"] == "all"
       scope = scope.where.not(id: seed_ids) if criteria["exclude_present"] == "1"
+      scope = scope.where(id: owned_card_ids) if criteria["only_owned"] == "1"
       if criteria["legal_groups"] == "1"
         scope = scope.where("cards.kind = 'library' OR cards.crypt_group = :any OR cards.crypt_group IN (:allowed)",
           any: Deck::Legality::ANY_GROUP, allowed: allowed_groups)
       end
       scope
+    end
+
+    # Cards the user owns in any printing, condition and language (USA-09).
+    # A collection item always holds at least one copy.
+    def owned_card_ids
+      CollectionItem.joins(:printing).where(user_id: @user.id).select("printings.card_id")
     end
 
     # Concrete catalog groups that keep the deck's crypt groups legal once

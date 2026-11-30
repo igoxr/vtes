@@ -12,7 +12,7 @@
         <%= label_tag :section, t(".section") %>
         <%= select_tag :section, options_for_select(Deck::Suggestions::SECTIONS.map { [ t(".sections.#{_1}"), _1 ] }, criteria["section"]) %>
       </p>
-      <% { "exclude_present" => ".exclude_present", "legal_groups" => ".legal_groups", "owned" => ".owned" }.each do |flag, key| %>
+      <% { "exclude_present" => ".exclude_present", "legal_groups" => ".legal_groups", "owned" => ".owned", "only_owned" => ".only_owned" }.each do |flag, key| %>
         <p>
           <%= hidden_field_tag flag, "0", id: nil %>
           <%= check_box_tag flag, "1", criteria[flag] == "1" %>
@@ -61,7 +61,7 @@
             <% if criteria["style"] == "1" %>
               <th><%= t(".columns.affinity") %></th>
             <% end %>
-            <% if criteria["owned"] == "1" %>
+            <% if @suggestions.show_owned? %>
               <th><%= t(".columns.owned") %></th>
             <% end %>
           </tr>
@@ -96,7 +96,7 @@
                   </small>
                 </td>
               <% end %>
-              <% if criteria["owned"] == "1" %>
+              <% if @suggestions.show_owned? %>
                 <td><%= t(".owned_copies", count: row.owned) if row.owned.to_i.positive? %></td>
               <% end %>
             </tr>
