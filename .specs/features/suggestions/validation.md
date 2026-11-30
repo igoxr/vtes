@@ -361,7 +361,19 @@ Lacunas residuais: navegador não exercitado (risco aceito, AD-014); P-01 e P-02
 
 Mudança só de documentação; nenhuma bateria de testes foi rodada. Não é uma validação independente: o registro é de quem fez a correção.
 
-- **P-01:** corrigido em `a0a864e`. As citações de linha das Evidence de T2–T7 em `tasks.md` foram conferidas contra o código de `ed50ef4`. Os números citados no próprio achado P-01 também tinham defasado, e T2–T4 haviam voltado a defasar depois de `usability-adjustments`. Onde o construto mudou ou deixou de existir, a Evidence traz uma anotação "no HEAD `ed50ef4`". T1 e T8 foram reconferidas e não mudaram.
+- **P-01:** corrigido para T5–T7 em `a0a864e`, com o escopo ajustado em `c486b87`. As citações de linha das Evidence de T5–T7 em `tasks.md` foram conferidas contra o código de `ed50ef4`. Os números citados no próprio achado P-01 também tinham defasado. Onde o construto ou o comportamento mudou, a Evidence traz uma anotação "no HEAD `ed50ef4`". T1 e T8 foram reconferidas e não mudaram. `a0a864e` também havia editado T2–T4; por redução de escopo decidida pelo usuário, `c486b87` restaurou o texto original delas (ver P-03).
 - **P-02:** já resolvido no HEAD antes desta branch, sem edição para isso. `.specs/STATE.md` não contém mais "não foi rodado" nem "ainda registram o estado anterior"; `.specs/STATE.md:76` registra a validação de `36e327a` com N3 `bin/ci` (869 runs) e `.specs/STATE.md:86` registra o fechamento nos `validation.md` (commit `504520d`).
 
-As citações de linha podem defasar de novo a cada mudança nos arquivos citados, inclusive as de `.specs/STATE.md` acima.
+### Gap novo, aberto
+
+| ID | Severidade | Descrição | Evidência |
+|---|---|---|---|
+| P-03 | Baixo (doc) | As Evidence de T2–T4 em `tasks.md` voltaram a ficar defasadas depois de `usability-adjustments`. Não corrigidas, por decisão do usuário sobre o escopo. | `.specs/features/suggestions/tasks.md:147,178,210` |
+
+Exemplos (citação atual na Evidence → linha no código de `ed50ef4`), em `app/models/deck/suggestions.rb` salvo indicação:
+
+- T2: `candidates` `:86` → `:106`; `COUNT(DISTINCT ...)` `:90` → `:110`; aplicação de `F5_ORDER` `:63` → `:69` (com a preferência de estilo ligada e perfil, só desempata suporte × fator, `:67`); filtros `:125` → `:147`; `normalize` `:244` → `:274`; teste de SUG-01 `suggestions_test.rb:62` → `:67`.
+- T3: `pairs_for` `:96` → `:116`; `s.card_id <> c.card_id` `:100` → `:120`; o `DISTINCT ON` (`:105`) foi removido: `pairs_for` devolve todos os pares (agrupados em `:124`, ordenados em `:126`), e o primeiro vira `pair` e os demais `other_pairs` (`:79`).
+- T4: filtro `:129` → `:152`; `allowed_groups` `:138` → `:167`; `legal_groups` passou a ter padrão `"1"` (`:11`). O teste citado em `suggestions_test.rb:333` está em `:389` e afirma o filtro ligado por padrão e com valor inválido; o desligado é `legal_groups=0` (`:399`).
+
+A lista de exemplos não é exaustiva. As citações de linha podem defasar de novo a cada mudança nos arquivos citados, inclusive as de `.specs/STATE.md` acima.
