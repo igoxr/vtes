@@ -137,6 +137,33 @@ class Twda::ImporterTest < ActiveSupport::TestCase
     assert_equal 7, Twda::Deck.count
   end
 
+  # --- USA-19 ----------------------------------------------------------------
+
+  test "pruning the source deck of a copy keeps the origin snapshot and nulls only the reference (USA-19)" do
+    assert_success import
+    origins = %w[10122 10009].map do |external_id|
+      source = deck(external_id)
+      ::Deck::TwdaOrigin.create!(deck: users(:one).decks.create!(name: "Copy #{external_id}"), twda_deck: source,
+                                 twda_external_id: external_id, twda_name: source.display_name,
+                                 unrecognized_cards: 2, unrecognized_copies: 3)
+    end
+    pruned, kept = origins
+    snapshot_fields = %w[deck_id twda_external_id twda_name unrecognized_cards unrecognized_copies]
+    before = pruned.reload.attributes.values_at(*snapshot_fields)
+    kept_source_id = kept.twda_deck_id
+    data = sample
+    data.delete("10122")
+
+    result = import(data)
+
+    assert_success result
+    assert_equal 1, result.counts[:removed]
+    assert_nil pruned.reload.twda_deck_id
+    assert_equal before, pruned.attributes.values_at(*snapshot_fields)
+    assert_equal kept_source_id, kept.reload.twda_deck_id
+    assert_not_nil kept_source_id
+  end
+
   # --- TWDA-06 / TWDA-07 -------------------------------------------------------
 
   test "a line links to the card only when the VEKN ID exists with the same kind (TWDA-06, TWDA-07)" do

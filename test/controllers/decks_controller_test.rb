@@ -490,6 +490,23 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal 3, @one.collection_items.sole.quantity
   end
 
+  test "destroy also removes the origin of that deck only (USA-47)" do
+    deck, sibling = %w[Copy Sibling].map { Deck.create!(user: @one, name: _1) }
+    origin, other = [ deck, sibling ].map do |owner|
+      Deck::TwdaOrigin.create!(deck: owner, twda_external_id: "10009", twda_name: "4 Tupdog",
+                               unrecognized_cards: 1, unrecognized_copies: 1)
+    end
+    sign_in_as @one
+
+    assert_difference -> { Deck::TwdaOrigin.count } => -1 do
+      delete deck_path(deck)
+    end
+
+    assert_redirected_to decks_path
+    assert_not Deck::TwdaOrigin.exists?(origin.id)
+    assert Deck::TwdaOrigin.exists?(other.id)
+  end
+
   test "another user cannot edit, update or destroy a deck, private or public (DECK-06)" do
     [ false, true ].each do |visibility|
       deck = Deck.create!(user: @one, name: "Theirs #{visibility}", public: visibility)

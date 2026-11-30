@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_121000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -188,6 +188,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.check_constraint "quantity >= 1 AND quantity <= 999", name: "deck_cards_quantity"
   end
 
+  create_table "deck_twda_origins", force: :cascade do |t|
+    t.bigint "deck_id", null: false
+    t.bigint "twda_deck_id"
+    t.string "twda_external_id", null: false
+    t.string "twda_name", null: false
+    t.integer "unrecognized_cards", null: false
+    t.integer "unrecognized_copies", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deck_id"], name: "index_deck_twda_origins_on_deck_id", unique: true
+    t.index ["twda_deck_id"], name: "index_deck_twda_origins_on_twda_deck_id"
+    t.check_constraint "unrecognized_cards >= 0 AND unrecognized_copies >= unrecognized_cards", name: "deck_twda_origins_counts"
+  end
+
   create_table "decks", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "name", null: false
@@ -349,6 +363,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
   add_foreign_key "collection_items", "users", on_delete: :cascade
   add_foreign_key "deck_cards", "cards", on_delete: :restrict
   add_foreign_key "deck_cards", "decks", on_delete: :cascade
+  add_foreign_key "deck_twda_origins", "decks", on_delete: :cascade
+  add_foreign_key "deck_twda_origins", "twda_decks", on_delete: :nullify
   add_foreign_key "decks", "users", on_delete: :cascade
   add_foreign_key "printing_segments", "printings", on_delete: :cascade
   add_foreign_key "printings", "card_sets"

@@ -335,12 +335,18 @@ T7 → T8 → T9
 
 **Done when**:
 
-- [ ] Tests (modelo): `update!` de `unrecognized_cards`, `unrecognized_copies`, `twda_name` ou `twda_external_id` numa origem persistida levanta `ActiveRecord::ReadonlyAttributeError`, e o valor no banco não muda (USA-15)
-- [ ] Tests (modelo): a CHECK rejeita `unrecognized_cards = -1` e `unrecognized_copies < unrecognized_cards` com `ActiveRecord::StatementInvalid`; um segundo registro para o mesmo deck viola o índice único; `badge?` é falso com 0 e verdadeiro com ≥ 1
-- [ ] Tests (USA-19, importador real): origem ligada a um deck TWDA da amostra; um novo `import` sem esse deck (o padrão de poda de `importer_test.rb:122`) termina com sucesso, a origem continua com `twda_external_id`, `twda_name` e contagens iguais e com `twda_deck_id` `nil`. A origem de um deck que continua na fonte mantém o `twda_deck_id`
-- [ ] Tests (USA-47): `DELETE /decks/:id` do dono apaga a origem (`Deck::TwdaOrigin.count` cai 1); a origem de outro deck fica
-- [ ] `schema.rb` com as duas FKs (`on_delete: :cascade`, `on_delete: :nullify`), o índice único e a CHECK
-- [ ] Gate check passes (Migration N2)
+- [x] Tests (modelo): `update!` de `unrecognized_cards`, `unrecognized_copies`, `twda_name` ou `twda_external_id` numa origem persistida levanta `ActiveRecord::ReadonlyAttributeError`, e o valor no banco não muda (USA-15)
+  - Evidence: `test/models/deck/twda_origin_test.rb:26` (um teste por campo, valor no banco conferido). A USA-15 passa a `Implemented` na T8, com a contagem apurada na cópia
+- [x] Tests (modelo): a CHECK rejeita `unrecognized_cards = -1` e `unrecognized_copies < unrecognized_cards` com `ActiveRecord::StatementInvalid`; um segundo registro para o mesmo deck viola o índice único; `badge?` é falso com 0 e verdadeiro com ≥ 1
+  - Evidence: CHECK em `test/models/deck/twda_origin_test.rb:34`, índice único em `:42`, `badge?` em `:49`
+- [x] Tests (USA-19, importador real): origem ligada a um deck TWDA da amostra; um novo `import` sem esse deck (o padrão de poda de `importer_test.rb:122`) termina com sucesso, a origem continua com `twda_external_id`, `twda_name` e contagens iguais e com `twda_deck_id` `nil`. A origem de um deck que continua na fonte mantém o `twda_deck_id`
+  - Evidence: `test/models/twda/importer_test.rb:142`
+- [x] Tests (USA-47): `DELETE /decks/:id` do dono apaga a origem (`Deck::TwdaOrigin.count` cai 1); a origem de outro deck fica
+  - Evidence: `test/controllers/decks_controller_test.rb:493`
+- [x] `schema.rb` com as duas FKs (`on_delete: :cascade`, `on_delete: :nullify`), o índice único e a CHECK
+  - Evidence: `db/schema.rb:202` (CHECK), `:200` (índice único), `:366` e `:367` (FKs). Em `RAILS_ENV=test`, rollback + migrate reproduzem o mesmo dump (`cmp`), e `db:schema:load` do arquivo versionado seguido de dump é igual ao dump da migração. O ruído dos 4 CHECKs antigos ficou fora, como na T1
+- [x] Gate check passes (Migration N2)
+  - Evidence: `Gate: T7 | base d6bb41d | required N2 | executed N2` (Migration, com `db:seed:replant`): 905 runs, 0 failures, 0 errors, 0 skips, EXIT=0; base 895 testes
 
 **Tests**: unit + integration
 **Gate**: Migration (N2)

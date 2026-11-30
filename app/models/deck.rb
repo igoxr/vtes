@@ -4,6 +4,7 @@ class Deck < ApplicationRecord
 
   belongs_to :user
   has_many :deck_cards, dependent: :delete_all
+  has_one :twda_origin, class_name: "Deck::TwdaOrigin", dependent: :delete, inverse_of: :deck
 
   validates :name, presence: true
   validates :name, length: { in: NAME_LENGTH }, format: { with: /\A[^\r\n]+\z/ }, allow_blank: true

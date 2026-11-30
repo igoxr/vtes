@@ -216,7 +216,7 @@ O objetivo é ajustar fluxo e interface sem reabrir as decisões ratificadas, in
 | USA-16 | P1: Cópia TWDA com origem | Specify | Pending |
 | USA-17 | P1: Cópia TWDA com origem | Specify | Pending |
 | USA-18 | P1: Cópia TWDA com origem | Specify | Pending |
-| USA-19 | P1: Cópia TWDA com origem | Specify | Pending |
+| USA-19 | P1: Cópia TWDA com origem | Specify | Implemented |
 | USA-20 | P1: Cópia TWDA com origem | Specify | Pending |
 | USA-21 | P1: Cópia TWDA com origem | Specify | Pending |
 | USA-38 | P2: Pares navegáveis | Specify | Implemented |
@@ -228,7 +228,7 @@ O objetivo é ajustar fluxo e interface sem reabrir as decisões ratificadas, in
 | USA-44 | P3: Comentário inline | Specify | Pending |
 | USA-45 | P3: Comentário inline | Specify | Pending |
 | USA-46 | Edge cases | Specify | Pending |
-| USA-47 | Edge cases | Specify | Pending |
+| USA-47 | Edge cases | Specify | Implemented |
 | USA-48 | Edge cases | Specify | Implemented |
 | USA-49 | Edge cases | Specify | Implemented |
 | USA-50 | P1: Painel com padrões úteis | Specify | Implemented |
