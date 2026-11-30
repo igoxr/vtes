@@ -177,12 +177,18 @@ T1 → T2 → T3
 
 **Done when**:
 
-- [ ] Tests: o checkbox `prioritize_style` aparece marcado com a preferência `true` e desmarcado com `false`, com o rótulo "Priorizar meu estilo"; o form tem `data-controller="auto-submit"`, o checkbox tem `data-action="change->auto-submit#submit"` e o botão "Salvar estilo" fica dentro de `<noscript>`
-- [ ] Tests: `PATCH` com `prioritize_style=0`, `section=library`, `legal_groups=0`, `owned=1` e `page=2` grava `false`, responde `303` e manda para `deck_suggestions_path(deck, section: "library", exclude_present: "1", legal_groups: "0", owned: "1", page: 2)`, sem `style`. Seguindo o redirect, o checkbox vem desmarcado e os filtros e a página continuam aplicados (USA-04, USA-51)
-- [ ] Tests: depois de gravar `false` no deck A, abrir o painel do deck B mostra o estilo desmarcado e a ordem da F5 (USA-01)
-- [ ] Tests (CSRF, USA-04): com `ActionController::Base.allow_forgery_protection = true`, restaurado em `ensure`, um `PATCH` sem token responde 422 e `prioritize_style` fica igual. Com a proteção ainda ligada, o `GET` do painel renderiza o form com `authenticity_token`, e o `PATCH` com esse token responde 303 e grava
-- [ ] Tests: `PATCH` no deck de outro usuário e num id inexistente responde 404 sem gravar; visitante vai para o login sem gravar
-- [ ] Gate check passes (Full N2) e depois Build (N3, fim da Phase 1)
+- [x] Tests: o checkbox `prioritize_style` aparece marcado com a preferência `true` e desmarcado com `false`, com o rótulo "Priorizar meu estilo"; o form tem `data-controller="auto-submit"`, o checkbox tem `data-action="change->auto-submit#submit"` e o botão "Salvar estilo" fica dentro de `<noscript>`
+  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:235`
+- [x] Tests: `PATCH` com `prioritize_style=0`, `section=library`, `legal_groups=0`, `owned=1` e `page=2` grava `false`, responde `303` e manda para `deck_suggestions_path(deck, section: "library", exclude_present: "1", legal_groups: "0", owned: "1", page: 2)`, sem `style`. Seguindo o redirect, o checkbox vem desmarcado e os filtros e a página continuam aplicados (USA-04, USA-51)
+  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:255` (página inválida em `:282`)
+- [x] Tests: depois de gravar `false` no deck A, abrir o painel do deck B mostra o estilo desmarcado e a ordem da F5 (USA-01)
+  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:293`
+- [x] Tests (CSRF, USA-04): com `ActionController::Base.allow_forgery_protection = true`, restaurado em `ensure`, um `PATCH` sem token responde 422 e `prioritize_style` fica igual. Com a proteção ainda ligada, o `GET` do painel renderiza o form com `authenticity_token`, e o `PATCH` com esse token responde 303 e grava
+  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:312`
+- [x] Tests: `PATCH` no deck de outro usuário e num id inexistente responde 404 sem gravar; visitante vai para o login sem gravar
+  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:334`
+- [x] Gate check passes (Full N2) e depois Build (N3, fim da Phase 1)
+  - Evidence: `Gate: T3 | base eff7900 | required N2+N3 | executed N2+N3`: N2 e `bin/ci` com 883 runs, 0 failures, 0 errors, 0 skips; rubocop, bundler-audit, importmap audit, brakeman e seeds ok; EXIT=0
 
 **Tests**: integration
 **Gate**: Build (N3)

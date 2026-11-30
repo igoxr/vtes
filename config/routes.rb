@@ -13,7 +13,7 @@ Rails.application.routes.draw do
     resources :cards, only: %i[ update destroy ], controller: "deck_cards"
     resource :export, only: :show, controller: "deck_exports"
     resource :comparison, only: :show, controller: "deck_comparisons"
-    resource :suggestions, only: :show, controller: "deck_suggestions"
+    resource :suggestions, only: %i[ show update ], controller: "deck_suggestions"
     resource :import, only: %i[ new create ], controller: "deck_imports" do
       post :confirm
     end

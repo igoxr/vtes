@@ -232,6 +232,124 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "th", text: "Afinidade"
   end
 
+  test "the style checkbox reflects the saved preference and submits its own PATCH form (USA-04)" do
+    sign_in_as @one
+
+    [ true, false ].each do |preference|
+      @one.update!(prioritize_style: preference)
+      get deck_suggestions_path(@deck)
+
+      assert_select "turbo-frame#deck_suggestions form[data-controller=auto-submit][action=?]", deck_suggestions_path(@deck) do
+        assert_select "input[type=hidden][name=_method][value=patch]"
+        assert_select "input[type=hidden][name=prioritize_style][value='0']"
+        assert_select "input[type=checkbox][name=prioritize_style][data-action=?]", "change->auto-submit#submit"
+        assert_select "input[type=checkbox][name=prioritize_style][checked]", preference ? 1 : 0
+        assert_select "label[for=prioritize_style]", "Priorizar meu estilo"
+        assert_select "noscript input[type=submit][value=?]", "Salvar estilo"
+      end
+      assert_select "input[type=submit][value=?]", "Salvar estilo", 1
+      assert_select "[id=section]", 1
+    end
+  end
+
+  test "PATCH saves the preference and redirects 303 keeping section, filters and page (USA-04, USA-51)" do
+    extra = (1..55).map { library(101_000 + _1, "Extra %02d" % _1) }
+    twda("big", [ @seed, 1 ], *extra.map { [ _1, 1 ] })
+    sign_in_as @one
+    get deck_suggestions_path(@deck, section: "library", legal_groups: "0", owned: "1", page: 2)
+    fields = css_select("form[data-controller=auto-submit] input[type=hidden]").map { [ _1["name"], _1["value"] ] }.to_h
+
+    patch deck_suggestions_path(@deck), params: fields.except("_method")
+
+    target = deck_suggestions_path(@deck, section: "library", exclude_present: "1", legal_groups: "0", owned: "1", page: 2)
+    assert_response :see_other
+    assert_redirected_to target
+    assert_not_includes response.location, "style="
+    assert_equal false, @one.reload.prioritize_style
+
+    follow_redirect!
+    assert_select "input[type=checkbox][name=prioritize_style]:not([checked])"
+    assert_select "select[name=section] option[selected][value=library]"
+    assert_select "input[type=checkbox][name=legal_groups]:not([checked])"
+    assert_select "input[type=checkbox][name=owned][checked]"
+    assert_select "turbo-frame p", /Página 2 de 2/
+
+    patch deck_suggestions_path(@deck), params: { prioritize_style: "1" }
+    assert_response :see_other
+    assert_equal true, @one.reload.prioritize_style
+  end
+
+  test "PATCH leaves out a page that is not a positive integer (USA-51)" do
+    sign_in_as @one
+
+    [ "0", "-1", "abc" ].each do |page|
+      patch deck_suggestions_path(@deck), params: { prioritize_style: "0", page: }
+
+      assert_response :see_other
+      assert_not_includes response.location, "page="
+    end
+  end
+
+  test "the preference saved on one deck holds on the others (USA-01)" do
+    other = Deck.create!(user: @one, name: "Deck B")
+    other.deck_cards.create!(card: @seed, quantity: 1)
+    other.deck_cards.create!(card: crypt(200_090, "Tremere meu"), quantity: 3).card.card_clans.create!(clan: Clan.find_or_create_by!(name: "Tremere"))
+    @ezra.card_clans.create!(clan: Clan.find_by!(name: "Tremere"))
+    twda("e1", [ @seed, 1 ], [ @ezra, 1 ])
+    @abactor.card_discipline_requirements.create!(discipline: Discipline.find_or_create_by!(abbrev: "dom", name: "Dominate"), group: 0)
+    sign_in_as @one
+    get deck_suggestions_path(other)
+    assert_equal [ "Ezra", "Abactor" ], names # weighted: 2 × 1.25 passes 2 × 0.75
+
+    patch deck_suggestions_path(@deck), params: { prioritize_style: "0" }
+    get deck_suggestions_path(other)
+
+    assert_select "input[type=checkbox][name=prioritize_style]:not([checked])"
+    assert_select "th", text: "Afinidade", count: 0
+    assert_equal [ "Abactor", "Ezra" ], names # F5 order: equal support, by name
+  end
+
+  test "PATCH requires the CSRF token (USA-04)" do
+    sign_in_as @one
+    previous = ActionController::Base.allow_forgery_protection
+    begin
+      ActionController::Base.allow_forgery_protection = true
+
+      assert_no_changes -> { @one.reload.prioritize_style } do
+        patch deck_suggestions_path(@deck), params: { prioritize_style: "0" }
+      end
+      assert_response :unprocessable_content
+
+      get deck_suggestions_path(@deck)
+      token = css_select("form[data-controller=auto-submit] input[name=authenticity_token]").first["value"]
+
+      patch deck_suggestions_path(@deck), params: { prioritize_style: "0", authenticity_token: token }
+      assert_response :see_other
+      assert_equal false, @one.reload.prioritize_style
+    ensure
+      ActionController::Base.allow_forgery_protection = previous
+    end
+  end
+
+  test "PATCH on another user's deck or a missing id is 404 and a visitor goes to login, writing nothing (USA-04)" do
+    sign_in_as @two
+
+    with_production_error_pages do
+      [ @deck, 0 ].each do |deck|
+        assert_no_changes -> { [ @one.reload.attributes, @two.reload.attributes ] } do
+          patch deck_suggestions_path(deck), params: { prioritize_style: "0" }
+        end
+        assert_response :not_found
+      end
+    end
+
+    delete session_path
+    assert_no_changes -> { [ @one.reload.attributes, @two.reload.attributes ] } do
+      patch deck_suggestions_path(@deck), params: { prioritize_style: "0" }
+    end
+    assert_redirected_to new_session_path
+  end
+
   test "style=1 keeps support, frequency and pair and shows the factor and the matched buckets in pt-BR (STY-08, STY-12)" do
     sign_in_as @one
 

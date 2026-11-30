@@ -22,6 +22,17 @@
       <p><%= submit_tag t(".submit"), name: nil %></p>
     <% end %>
 
+    <%= form_with url: deck_suggestions_path(params[:deck_id]), method: :patch, data: { controller: "auto-submit" } do %>
+      <% @suggestions.filters.merge("page" => @page.page, "prioritize_style" => "0").each do |name, value| %>
+        <%= hidden_field_tag name, value, id: nil %>
+      <% end %>
+      <p>
+        <%= check_box_tag :prioritize_style, "1", criteria["style"] == "1", data: { action: "change->auto-submit#submit" } %>
+        <%= label_tag :prioritize_style, t(".style") %>
+      </p>
+      <noscript><%= submit_tag t(".save_style"), name: nil %></noscript>
+    <% end %>
+
     <p><%= t(".context", count: @suggestions.base_total) %></p>
     <% if criteria["style"] == "1" %>
       <p><small><%= t(".style_explanation") %></small></p>
