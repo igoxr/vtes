@@ -4,7 +4,7 @@ class DecksController < ApplicationController
   allow_unauthenticated_access only: :show
 
   def index
-    @decks = Current.user.decks.includes(deck_cards: :card).order(updated_at: :desc)
+    @decks = Current.user.decks.includes(:twda_origin, deck_cards: :card).order(updated_at: :desc)
   end
 
   def show

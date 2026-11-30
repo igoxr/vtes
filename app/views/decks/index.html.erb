@@ -18,7 +18,7 @@
       <% @decks.each do |deck| %>
         <% legality = Deck::Legality.new(deck.deck_cards) %>
         <tr>
-          <td><%= link_to deck.name, deck_path(deck) %></td>
+          <td><%= link_to deck.name, deck_path(deck) %><% if (badge = twda_origin_badge(deck.twda_origin)) %> <%= badge %><% end %></td>
           <td><%= deck.public? ? t(".public") : t(".private") %></td>
           <td><%= legality.crypt_total %></td>
           <td><%= legality.library_total %></td>

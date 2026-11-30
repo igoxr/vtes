@@ -213,12 +213,12 @@ O objetivo é ajustar fluxo e interface sem reabrir as decisões ratificadas, in
 | USA-13 | P1: Cópia TWDA com origem | Specify | Implemented |
 | USA-14 | P1: Cópia TWDA com origem | Specify | Implemented |
 | USA-15 | P1: Cópia TWDA com origem | Specify | Implemented |
-| USA-16 | P1: Cópia TWDA com origem | Specify | Pending |
-| USA-17 | P1: Cópia TWDA com origem | Specify | Pending |
-| USA-18 | P1: Cópia TWDA com origem | Specify | Pending |
+| USA-16 | P1: Cópia TWDA com origem | Specify | Implemented |
+| USA-17 | P1: Cópia TWDA com origem | Specify | Implemented |
+| USA-18 | P1: Cópia TWDA com origem | Specify | Implemented |
 | USA-19 | P1: Cópia TWDA com origem | Specify | Implemented |
 | USA-20 | P1: Cópia TWDA com origem | Specify | Implemented |
-| USA-21 | P1: Cópia TWDA com origem | Specify | Pending |
+| USA-21 | P1: Cópia TWDA com origem | Specify | Implemented |
 | USA-38 | P2: Pares navegáveis | Specify | Implemented |
 | USA-39 | P2: Pares navegáveis | Specify | Implemented |
 | USA-40 | P2: Pares navegáveis | Specify | Implemented |
@@ -237,7 +237,7 @@ O objetivo é ajustar fluxo e interface sem reabrir as decisões ratificadas, in
 | USA-53 | P1: Painel com padrões úteis | Specify | Implemented |
 | USA-54 | P2: Pares navegáveis | Specify | Implemented |
 | USA-55 | P3: Comentário inline | Specify | Pending |
-| USA-56 | P1: Cópia TWDA com origem | Specify | Pending |
+| USA-56 | P1: Cópia TWDA com origem | Specify | Implemented |
 
 **Coverage:** 40 total, 0 mapped to tasks, 40 unmapped ⚠️ (spec aprovada; USA-22..37 vagos, movidos para as demandas B e C).
 

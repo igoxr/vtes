@@ -78,6 +78,89 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Other deck", response.body
   end
 
+  # --- badge of TWDA copies (USA-16..18, USA-21, USA-56) -----------------------
+
+  BADGE_TEXT = "3 cópias de 2 cartas não reconhecidas no catálogo".freeze
+
+  # Copies a TWDA deck through the real flow; each count in `missing` is an unresolved line.
+  def copy_twda_deck(external_id, name:, missing:)
+    event = Twda::Event.find_or_create_by!(identity_key: "marato") { _1.assign_attributes(name: "La Marató", date: "2021-12-19") }
+    source = Twda::Deck.create!(external_id:, name:, event:)
+    source.deck_cards.create!(card: @action, external_card_id: @action.id, kind: "library", count: 4, position: 0,
+                              printed_name: @action.name)
+    missing.each_with_index do |count, index|
+      source.deck_cards.create!(card: nil, external_card_id: 999_001 + index, kind: "library", count:,
+                                position: index + 1, printed_name: "Ghost #{index}")
+    end
+    post twda_deck_copy_path(external_id)
+    Deck.order(:id).last
+  end
+
+  def name_cell(deck) = "tbody td:first-child:has(a[href='#{deck_path(deck)}'])"
+
+  test "only a copy with unrecognized cards has the icon badge, linked to its source (USA-16, USA-17, USA-18, USA-56)" do
+    sign_in_as @one
+    missing = copy_twda_deck("10009", name: "With missing", missing: [ 1, 2 ])
+    complete = copy_twda_deck("10010", name: "Complete", missing: [])
+    common = Deck.create!(user: @one, name: "Common")
+
+    get decks_path
+
+    assert_select ".twda-origin-badge", 1
+    assert_select "#{name_cell(missing)} a.twda-origin-badge[href=?][title=?][aria-label=?][tabindex='0']",
+                  twda_deck_path("10009"), BADGE_TEXT, BADGE_TEXT, text: "⚠"
+    [ complete, common ].each { assert_select "#{name_cell(_1)} .twda-origin-badge", 0 }
+  end
+
+  test "after the source deck is gone the badge stays without a link (USA-56)" do
+    sign_in_as @one
+    deck = copy_twda_deck("10009", name: "With missing", missing: [ 1, 2 ])
+    Twda::Deck.where(external_id: "10009").delete_all
+
+    get decks_path
+
+    assert_select "#{name_cell(deck)} span.twda-origin-badge[role=img][title=?][aria-label=?][tabindex='0']",
+                  BADGE_TEXT, BADGE_TEXT, text: "⚠"
+    assert_select "a.twda-origin-badge", 0
+  end
+
+  test "another user sees neither the copy nor its badge in the listing (USA-21)" do
+    sign_in_as @one
+    deck = copy_twda_deck("10009", name: "With missing", missing: [ 1, 2 ])
+    delete session_path
+    sign_in_as @two
+
+    get decks_path
+
+    assert_response :success
+    assert_select "a[href=?]", deck_path(deck), 0
+    assert_select ".twda-origin-badge", 0
+  end
+
+  test "the page of a copy has no source line and no badge (USA-56)" do
+    sign_in_as @one
+    deck = copy_twda_deck("10009", name: "With missing", missing: [ 1, 2 ])
+
+    get deck_path(deck)
+
+    assert_response :success
+    assert_no_match "Copiado de", response.body
+    assert_select ".twda-origin-badge", 0
+    assert_select "a[href=?]", twda_deck_path("10009"), 0
+  end
+
+  test "the listing runs the same number of queries with one or three copies" do
+    sign_in_as @one
+    copy_twda_deck("10009", name: "First", missing: [ 1 ])
+    get decks_path # warm-up: session and schema queries
+    one_copy = query_count { get decks_path }
+    copy_twda_deck("10010", name: "Second", missing: [ 1 ])
+    copy_twda_deck("10011", name: "Third", missing: [ 1 ])
+
+    assert_equal one_copy, query_count { get decks_path }
+    assert_select ".twda-origin-badge", 3
+  end
+
   test "shows the empty state with a link to create a deck" do
     sign_in_as @one
     Deck.create!(user: @two, name: "Other deck")

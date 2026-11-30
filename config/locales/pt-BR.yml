@@ -667,6 +667,14 @@ pt-BR:
     destroy:
       destroyed: "Carta removida do deck."
   decks:
+    twda_origin_badge:
+      text: "%{copies} de %{cards} no catálogo"
+      copies:
+        one: "1 cópia"
+        other: "%{count} cópias"
+      cards:
+        one: "1 carta não reconhecida"
+        other: "%{count} cartas não reconhecidas"
     index:
       title: "Meus decks"
       new: "Novo deck"

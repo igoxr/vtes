@@ -409,11 +409,16 @@ T7 → T8 → T9
 
 **Done when**:
 
-- [ ] Tests (helper): texto exato nos três casos possíveis: (1,1) "1 cópia de 1 carta não reconhecida no catálogo", (3,1) "3 cópias de 1 carta não reconhecida no catálogo" e (3,2) "3 cópias de 2 cartas não reconhecidas no catálogo"; `title` igual a `aria-label`; `tabindex="0"`; o texto visível é só "⚠" (USA-16, USA-18)
-- [ ] Tests (helper): `nil` sem origem e com 0 cartas (USA-17); com `twda_deck_id` é `<a href="/twda/<external_id>">`; com `twda_deck_id` nulo é `<span role="img">` sem `href`, ainda com `tabindex`, `title` e `aria-label` (USA-56)
-- [ ] Tests (controller): depois de copiar pelo fluxo real um deck TWDA com 2 linhas não resolvidas e 3 cópias, `GET /decks` mostra o ícone com `title` e `aria-label` "3 cópias de 2 cartas não reconhecidas no catálogo" e `tabindex="0"`; a cópia sem faltantes e o deck comum não têm selo (USA-16, USA-17)
-- [ ] Tests (controller): outro usuário não vê o deck nem o selo em `GET /decks` (USA-21); `GET /decks/:id` da cópia não tem "Copiado de" nem o selo (USA-56); `query_count { get decks_path }` é igual com 1 e com 3 decks com origem
-- [ ] Gate check passes (Full N2) e depois Build (N3, fim da Phase 3)
+- [x] Tests (helper): texto exato nos três casos possíveis: (1,1) "1 cópia de 1 carta não reconhecida no catálogo", (3,1) "3 cópias de 1 carta não reconhecida no catálogo" e (3,2) "3 cópias de 2 cartas não reconhecidas no catálogo"; `title` igual a `aria-label`; `tabindex="0"`; o texto visível é só "⚠" (USA-16, USA-18)
+  - Evidence: `test/helpers/decks_helper_test.rb:16` (um teste por caso)
+- [x] Tests (helper): `nil` sem origem e com 0 cartas (USA-17); com `twda_deck_id` é `<a href="/twda/<external_id>">`; com `twda_deck_id` nulo é `<span role="img">` sem `href`, ainda com `tabindex`, `title` e `aria-label` (USA-56)
+  - Evidence: `test/helpers/decks_helper_test.rb:24`, `:29` (link) e `:36` (span sem `href`)
+- [x] Tests (controller): depois de copiar pelo fluxo real um deck TWDA com 2 linhas não resolvidas e 3 cópias, `GET /decks` mostra o ícone com `title` e `aria-label` "3 cópias de 2 cartas não reconhecidas no catálogo" e `tabindex="0"`; a cópia sem faltantes e o deck comum não têm selo (USA-16, USA-17)
+  - Evidence: `test/controllers/decks_controller_test.rb:101`; origem removida na listagem em `:115`
+- [x] Tests (controller): outro usuário não vê o deck nem o selo em `GET /decks` (USA-21); `GET /decks/:id` da cópia não tem "Copiado de" nem o selo (USA-56); `query_count { get decks_path }` é igual com 1 e com 3 decks com origem
+  - Evidence: `test/controllers/decks_controller_test.rb:127` (USA-21), `:140` (página do deck) e `:152` (consultas)
+- [x] Gate check passes (Full N2) e depois Build (N3, fim da Phase 3)
+  - Evidence: `Gate: T9 | base 7926943 | required N2+N3 | executed N2+N3`: N2 e `bin/ci` com 921 runs, 0 failures, 0 errors, 0 skips; rubocop, bundler-audit, importmap audit, brakeman e seeds ok; EXIT=0
 
 **Tests**: integration
 **Gate**: Build (N3)
