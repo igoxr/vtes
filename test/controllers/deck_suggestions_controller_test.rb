@@ -73,9 +73,10 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "lists candidates with support, frequency and the best seed pair in the PORO order (SUG-03, SUG-04)" do
+    @one.update!(prioritize_style: false)
     sign_in_as @one
 
-    get deck_suggestions_path(@deck, style: "0")
+    get deck_suggestions_path(@deck)
 
     assert_equal [ "Abactor", "Ezra" ], names
     rows = css_select("tbody tr").map { |tr| tr.css("td").map { _1.text.strip } }
@@ -85,9 +86,10 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a candidate that is itself the only seed has no pair to show (SUG-04)" do
+    @one.update!(prioritize_style: false)
     sign_in_as @one
 
-    get deck_suggestions_path(@deck, exclude_present: "0", style: "0")
+    get deck_suggestions_path(@deck, exclude_present: "0")
 
     row = css_select("tbody tr").find { _1.at_css("td a").text == "Seed One" }
     assert_equal [ "Seed One", "Biblioteca", "3", "100,0%", "" ], row.css("td").map { _1.text.strip }
@@ -107,9 +109,10 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an invalid value falls back to the default (SUG-05)" do
+    @one.update!(prioritize_style: false)
     sign_in_as @one
 
-    get deck_suggestions_path(@deck, section: "bogus", owned: "x", style: "0")
+    get deck_suggestions_path(@deck, section: "bogus", owned: "x")
 
     assert_equal [ "Abactor", "Ezra" ], names
     assert_select "select[name=section] option[selected][value=all]"
@@ -162,15 +165,17 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "paginates keeping the criteria; a page past the end offers the last page" do
+    @one.update!(prioritize_style: false)
     extra = (1..55).map { library(101_000 + _1, "Extra %02d" % _1) }
     twda("big", [ @seed, 1 ], *extra.map { [ _1, 1 ] })
     sign_in_as @one
 
-    get deck_suggestions_path(@deck, section: "library", owned: "1", style: "0")
+    get deck_suggestions_path(@deck, section: "library", owned: "1")
     assert_select "tbody tr", 50
-    assert_select "nav a[href=?]", deck_suggestions_path(@deck, section: "library", exclude_present: "1", legal_groups: "0", owned: "1", style: "0", page: 2), text: "Próxima"
+    assert_select "nav a[href=?]", deck_suggestions_path(@deck, section: "library", exclude_present: "1", legal_groups: "0", owned: "1", page: 2), text: "Próxima"
     assert_select "nav a", text: "Anterior", count: 0
 
+    @one.update!(prioritize_style: true)
     get deck_suggestions_path(@deck, page: 9)
     assert_select "tbody tr", 0
     assert_select "a", text: "Ir para a última página"
@@ -178,6 +183,7 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "card and seed names are escaped, never rendered as markup (G-04)" do
+    @one.update!(prioritize_style: false)
     seed = library(100_900, "<i>seed</i>")
     candidate = library(100_901, "<b>x</b>")
     deck = Deck.create!(user: @one, name: "Escape")
@@ -185,7 +191,7 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     twda("esc", [ seed, 1 ], [ candidate, 1 ])
     sign_in_as @one
 
-    get deck_suggestions_path(deck, style: "0")
+    get deck_suggestions_path(deck)
 
     assert_response :success
     assert_select "tbody tr", 1
@@ -199,19 +205,31 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     css_select("tbody tr").map { |tr| tr.css("td").map { _1.text.squish } }
   end
 
-  test "the style checkbox is checked by default, unchecked with style=0 and pagination carries it (STY-09)" do
+  test "the panel has no style parameter: the saved preference drives it and pagination leaves it out (STY-09, USA-52)" do
     extra = (1..55).map { library(101_000 + _1, "Extra %02d" % _1) }
     twda("big", [ @seed, 1 ], *extra.map { [ _1, 1 ] })
     sign_in_as @one
+    filters = { section: "all", exclude_present: "1", legal_groups: "0", owned: "0" }
 
-    get deck_suggestions_path(@deck)
-    assert_select "input[type=checkbox][name=style][checked]"
-    assert_select "input[type=hidden][name=style][value='0']"
-    assert_select "nav a[href=?]", deck_suggestions_path(@deck, section: "all", exclude_present: "1", legal_groups: "0", owned: "0", style: "1", page: 2), text: "Próxima"
+    [ true, false ].each do |preference|
+      @one.update!(prioritize_style: preference)
+      get deck_suggestions_path(@deck)
 
-    get deck_suggestions_path(@deck, style: "0")
-    assert_select "input[type=checkbox][name=style]:not([checked])"
-    assert_select "nav a[href=?]", deck_suggestions_path(@deck, section: "all", exclude_present: "1", legal_groups: "0", owned: "0", style: "0", page: 2), text: "Próxima"
+      assert_select "input[name=style]", 0
+      assert_select "th", text: "Afinidade", count: preference ? 1 : 0
+      assert_select "nav a[href=?]", deck_suggestions_path(@deck, filters.merge(page: 2)), text: "Próxima"
+      assert_select "nav a[href*=?]", "style=", 0
+    end
+  end
+
+  test "a GET with the style parameter is ignored and writes no preference (USA-50)" do
+    sign_in_as @one
+
+    assert_no_changes -> { @one.reload.attributes } do
+      get deck_suggestions_path(@deck, style: "0")
+    end
+
+    assert_select "th", text: "Afinidade"
   end
 
   test "style=1 keeps support, frequency and pair and shows the factor and the matched buckets in pt-BR (STY-08, STY-12)" do
@@ -227,13 +245,14 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the pair says '1 de 1 deck' in the singular (G-06)" do
+    @one.update!(prioritize_style: false)
     lone = library(100_050, "Lone Seed")
     solo = library(100_051, "Solo Card")
     @deck.deck_cards.create!(card: lone, quantity: 1)
     twda("d4", [ lone, 1 ], [ solo, 1 ])
     sign_in_as @one
 
-    get deck_suggestions_path(@deck, style: "0")
+    get deck_suggestions_path(@deck)
 
     assert_equal "Lone Seed: 1 de 1 deck", rows.find { _1.first == "Solo Card" }.last
   end
@@ -316,9 +335,10 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "style=0 has no affinity column nor explanation and keeps the F5 order (STY-09)" do
+    @one.update!(prioritize_style: false)
     sign_in_as @one
 
-    get deck_suggestions_path(@deck, style: "0")
+    get deck_suggestions_path(@deck)
 
     assert_select "th", text: "Afinidade", count: 0
     assert_no_match "Sugestões ordenadas por suporte", response.body

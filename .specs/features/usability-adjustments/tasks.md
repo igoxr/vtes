@@ -141,12 +141,18 @@ T1 → T2 → T3
 
 **Done when**:
 
-- [ ] Tests (modelo): preferência `true` pondera e `criteria["style"] == "1"`; preferência `false` devolve a ordem e a evidência da F5 e `"0"` (USA-03)
-- [ ] Tests (modelo): `"style" => "0"` com preferência `true` continua ponderado, e `"style" => "1"` com preferência `false` continua na ordem da F5. Substituem as asserções de `suggestions_test.rb:517-518` (USA-50)
-- [ ] Tests (modelo): perfil vazio com preferência `true` fica neutro, com fator 1 e ordem da F5 (USA-48, STY-04)
-- [ ] O helper `suggestions(params, deck)` de `suggestions_test.rb:42-43` deixa de mesclar `"style" => "0"` e passa a gravar `prioritize_style: false` no `@user`; os testes de estilo (`STYLE` em `:391`, `:471`, `:482`, `:497`, `:510`, `:521-527`) usam a preferência. Mesmas asserções, mesmo número de testes
-- [ ] Tests (controller): nenhum `input` com `name=style` no painel; links de paginação iguais a `deck_suggestions_path(deck, filters.merge("page" => n))` e sem `style` (USA-52); `GET` com `style=0` não altera `users.prioritize_style` (nenhuma escrita em GET). Os testes de `deck_suggestions_controller_test.rb:78-321` que passam `style:` usam `@one.update!(prioritize_style: …)`, com as mesmas asserções
-- [ ] Gate check passes (Full N2)
+- [x] Tests (modelo): preferência `true` pondera e `criteria["style"] == "1"`; preferência `false` devolve a ordem e a evidência da F5 e `"0"` (USA-03)
+  - Evidence: `test/models/deck/suggestions_test.rb:432`
+- [x] Tests (modelo): `"style" => "0"` com preferência `true` continua ponderado, e `"style" => "1"` com preferência `false` continua na ordem da F5. Substituem as asserções de `suggestions_test.rb:517-518` (USA-50)
+  - Evidence: `test/models/deck/suggestions_test.rb:449` e `:574` (substitui as antigas asserções do parâmetro inválido)
+- [x] Tests (modelo): perfil vazio com preferência `true` fica neutro, com fator 1 e ordem da F5 (USA-48, STY-04)
+  - Evidence: `test/models/deck/suggestions_test.rb:470`
+- [x] O helper `suggestions(params, deck)` de `suggestions_test.rb:42-43` deixa de mesclar `"style" => "0"` e passa a gravar `prioritize_style: false` no `@user`; os testes de estilo (`STYLE` em `:391`, `:471`, `:482`, `:497`, `:510`, `:521-527`) usam a preferência. Mesmas asserções, mesmo número de testes
+  - Evidence: `test/models/deck/suggestions_test.rb:43` (helper sem `style`); a preferência `false` é gravada uma vez no `setup` (`:8`), e não no helper, para não pôr UPDATE dentro dos blocos que contam consultas; os testes de estilo usam `prioritize!` (`:47`)
+- [x] Tests (controller): nenhum `input` com `name=style` no painel; links de paginação iguais a `deck_suggestions_path(deck, filters.merge("page" => n))` e sem `style` (USA-52); `GET` com `style=0` não altera `users.prioritize_style` (nenhuma escrita em GET). Os testes de `deck_suggestions_controller_test.rb:78-321` que passam `style:` usam `@one.update!(prioritize_style: …)`, com as mesmas asserções
+  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:208` (sem `input[name=style]`, paginação sem `style`) e `:225` (GET sem escrita). As asserções de marcado/desmarcado do antigo teste STY-09 voltam na T3 com `prioritize_style`
+- [x] Gate check passes (Full N2)
+  - Evidence: `Gate: T2 | base 121a336 | required N2 | executed N2` (Full): 877 runs, 0 failures, 0 errors, 0 skips, EXIT=0
 
 **Tests**: unit + integration
 **Gate**: Full (N2)

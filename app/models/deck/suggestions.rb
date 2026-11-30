@@ -7,8 +7,8 @@ class Deck
   class Suggestions
     PER_PAGE = 50
     SECTIONS = %w[all crypt library].freeze
-    FLAGS = %w[exclude_present legal_groups owned style].freeze
-    DEFAULTS = { "section" => "all", "exclude_present" => "1", "legal_groups" => "0", "owned" => "0", "style" => "1" }.freeze
+    FLAGS = %w[exclude_present legal_groups owned].freeze
+    DEFAULTS = { "section" => "all", "exclude_present" => "1", "legal_groups" => "0", "owned" => "0" }.freeze
     F5_ORDER = "candidates.support DESC, lower(unaccent(cards.name)), cards.id".freeze
 
     Row = Data.define(:card, :support, :frequency, :pair, :owned, :affinity)
@@ -30,7 +30,13 @@ class Deck
       @deck = deck
       @user = user
       params = (params.respond_to?(:to_unsafe_h) ? params.to_unsafe_h : params.to_h).stringify_keys
-      @criteria = normalize(params)
+      # The style flag is the user's saved preference, never a parameter (USA-50).
+      @criteria = normalize(params).merge("style" => user.prioritize_style ? "1" : "0")
+    end
+
+    # The criteria the URL carries: pagination links keep these (USA-52).
+    def filters
+      criteria.except("style")
     end
 
     # The deck has at least one card to seed the suggestions (SUG-09).
