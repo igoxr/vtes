@@ -73,11 +73,14 @@ class TwdaDeckCopiesControllerTest < ActionDispatch::IntegrationTest
     sign_in_as @user
     before = snapshot
 
-    assert_difference -> { @user.decks.count }, 1 do
+    assert_difference [ -> { @user.decks.count }, -> { Deck::TwdaOrigin.count } ], 1 do
       post twda_deck_copy_path("10009")
     end
 
     deck = @user.decks.order(:id).last
+    origin = Deck::TwdaOrigin.sole
+    assert_equal [ deck.id, @twda.id, "10009", "4 Tupdog", 1, 3 ],
+                 origin.attributes.values_at(*%w[deck_id twda_deck_id twda_external_id twda_name unrecognized_cards unrecognized_copies])
     assert_redirected_to deck_path(deck)
     assert_equal [ "4 Tupdog", false, @user.id ], [ deck.name, deck.public, deck.user_id ]
     assert_equal [ [ 100_001, 4 ], [ 201_393, 12 ] ], deck.deck_cards.order(:card_id).pluck(:card_id, :quantity)
@@ -94,9 +97,11 @@ class TwdaDeckCopiesControllerTest < ActionDispatch::IntegrationTest
   test "create twice makes two independent decks" do
     sign_in_as @user
 
-    assert_difference -> { @user.decks.count }, 2 do
+    assert_difference [ -> { @user.decks.count }, -> { Deck::TwdaOrigin.count } ], 2 do
       2.times { post twda_deck_copy_path("10009") }
     end
+
+    assert_equal @user.decks.order(:id).ids, Deck::TwdaOrigin.order(:deck_id).pluck(:deck_id)
   end
 
   test "an empty-name deck is copied with the pt-BR fallback name" do
@@ -112,7 +117,7 @@ class TwdaDeckCopiesControllerTest < ActionDispatch::IntegrationTest
     @twda.deck_cards.update_all(card_id: nil)
     sign_in_as @user
 
-    assert_no_difference [ "Deck.count", "DeckCard.count" ] do
+    assert_no_difference [ "Deck.count", "DeckCard.count", "Deck::TwdaOrigin.count" ] do
       post twda_deck_copy_path("10009")
     end
 

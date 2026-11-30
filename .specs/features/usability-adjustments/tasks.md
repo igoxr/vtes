@@ -371,13 +371,20 @@ T7 → T8 → T9
 
 **Done when**:
 
-- [ ] Tests (modelo): deck TWDA com 1 linha resolvida e 2 linhas `card_id: nil` (counts 1 e 2) cria o deck privado só com a linha resolvida (USA-12) e uma origem com `twda_deck`, `twda_external_id`, `twda_name == display_name`, `unrecognized_cards == 2` e `unrecognized_copies == 3` (USA-13, USA-14); deck TWDA sem nome guarda o nome exibido em pt-BR
-- [ ] Tests (modelo): sem faltantes, a origem tem 0/0
-- [ ] Tests (USA-15): depois da cópia, resolver uma das linhas no catálogo (criar a carta e ligar o `card_id`) e apagar uma linha TWDA não muda as contagens da origem
-- [ ] Tests (USA-20): `define_singleton_method(:origin_attributes) { super().merge(unrecognized_copies: -1) }` faz `create!` levantar `ActiveRecord::StatementInvalid` sem mudar `::Deck.count`, `DeckCard.count` e `::Deck::TwdaOrigin.count` (no namespace `Twda`, `Deck` resolve para `Twda::Deck`). O teste de falha nas linhas (`:94`) também afirma que nenhuma origem foi gravada
-- [ ] Tests (USA-46): sem linha resolvida, nenhum deck e nenhuma origem (`deck_copy_test.rb:59` e `twda_deck_copies_controller_test.rb:111` ganham a asserção sobre `::Deck::TwdaOrigin.count`)
-- [ ] Tests (controller): `POST` de cópia cria exatamente uma origem para o deck novo do usuário atual; duas cópias criam duas origens (`:94`)
-- [ ] Gate check passes (Full N2)
+- [x] Tests (modelo): deck TWDA com 1 linha resolvida e 2 linhas `card_id: nil` (counts 1 e 2) cria o deck privado só com a linha resolvida (USA-12) e uma origem com `twda_deck`, `twda_external_id`, `twda_name == display_name`, `unrecognized_cards == 2` e `unrecognized_copies == 3` (USA-13, USA-14); deck TWDA sem nome guarda o nome exibido em pt-BR
+  - Evidence: `test/models/twda/deck_copy_test.rb:78` (linhas, retrato e contagens 2/3); nome pt-BR em `:92`
+- [x] Tests (modelo): sem faltantes, a origem tem 0/0
+  - Evidence: `test/models/twda/deck_copy_test.rb:99`
+- [x] Tests (USA-15): depois da cópia, resolver uma das linhas no catálogo (criar a carta e ligar o `card_id`) e apagar uma linha TWDA não muda as contagens da origem
+  - Evidence: `test/models/twda/deck_copy_test.rb:105`
+- [x] Tests (USA-20): `define_singleton_method(:origin_attributes) { super().merge(unrecognized_copies: -1) }` faz `create!` levantar `ActiveRecord::StatementInvalid` sem mudar `::Deck.count`, `DeckCard.count` e `::Deck::TwdaOrigin.count` (no namespace `Twda`, `Deck` resolve para `Twda::Deck`). O teste de falha nas linhas (`:94`) também afirma que nenhuma origem foi gravada
+  - Evidence: `test/models/twda/deck_copy_test.rb:153`; asserção sobre a origem no teste de falha nas linhas em `:143`
+- [x] Tests (USA-46): sem linha resolvida, nenhum deck e nenhuma origem (`deck_copy_test.rb:59` e `twda_deck_copies_controller_test.rb:111` ganham a asserção sobre `::Deck::TwdaOrigin.count`)
+  - Evidence: `test/models/twda/deck_copy_test.rb:59` e `test/controllers/twda_deck_copies_controller_test.rb:120`
+- [x] Tests (controller): `POST` de cópia cria exatamente uma origem para o deck novo do usuário atual; duas cópias criam duas origens (`:94`)
+  - Evidence: `test/controllers/twda_deck_copies_controller_test.rb:76` (uma origem, com os campos) e `:100` (duas cópias, duas origens)
+- [x] Gate check passes (Full N2)
+  - Evidence: `Gate: T8 | base d453ef5 | required N2 | executed N2` (Full): 910 runs, 0 failures, 0 errors, 0 skips, EXIT=0
 
 **Tests**: unit + integration
 **Gate**: Full (N2)

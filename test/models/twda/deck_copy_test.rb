@@ -62,10 +62,59 @@ class Twda::DeckCopyTest < ActiveSupport::TestCase
     result = copy
 
     assert_not result.copyable?
-    assert_no_difference -> { ::Deck.count } do
+    assert_no_difference [ -> { ::Deck.count }, -> { ::Deck::TwdaOrigin.count } ] do
       assert_nil result.create!(@user)
     end
     assert_equal 1, result.omitted_lines.size
+  end
+
+  # --- origin (USA-12..15) -----------------------------------------------------
+
+  def origin_snapshot(deck)
+    deck.reload.twda_origin.attributes.values_at(
+      *%w[twda_deck_id twda_external_id twda_name unrecognized_cards unrecognized_copies])
+  end
+
+  test "the copy keeps only resolved lines and records its origin with distinct cards and copies (USA-12/13/14)" do
+    add_line(201393, 24)
+    add_line(201222, 1, card_id: nil)
+    add_line(100984, 2, card_id: nil, kind: "library")
+
+    deck = nil
+    assert_difference -> { ::Deck::TwdaOrigin.count }, 1 do
+      deck = copy.create!(@user)
+    end
+
+    assert_equal({ 201393 => 24 }, deck.deck_cards.pluck(:card_id, :quantity).to_h)
+    assert_equal [ @twda.id, "10009", "4 Tupdog", 2, 3 ], origin_snapshot(deck)
+  end
+
+  test "the origin of a source without a name keeps the displayed pt-BR name (USA-13)" do
+    @twda.update!(name: "")
+    add_line(201393, 12)
+
+    assert_equal "Deck sem nome de Arnau Diez Sans", copy.create!(@user).twda_origin.twda_name
+  end
+
+  test "a source with no missing line records zero cards and zero copies (USA-14)" do
+    add_line(201393, 24)
+
+    assert_equal [ @twda.id, "10009", "4 Tupdog", 0, 0 ], origin_snapshot(copy.create!(@user))
+  end
+
+  test "the counts stay as copied after the catalog and the TWDA lines change (USA-15)" do
+    add_line(201393, 24)
+    late = add_line(201222, 1, card_id: nil)
+    gone = add_line(100984, 2, card_id: nil, kind: "library")
+    deck = copy.create!(@user)
+    before = origin_snapshot(deck)
+
+    Card.create!(id: 201222, kind: "crypt", name: "Saiz", card_type: "Vampire")
+    late.update!(card_id: 201222)
+    gone.destroy!
+
+    assert_equal before, origin_snapshot(deck)
+    assert_equal [ 2, 3 ], before.last(2)
   end
 
   # --- name ------------------------------------------------------------------
@@ -96,8 +145,19 @@ class Twda::DeckCopyTest < ActiveSupport::TestCase
     result = copy
     result.define_singleton_method(:quantities) { { 999_999 => 1 } } # a card that no longer exists
 
-    assert_no_difference -> { ::Deck.count } do
+    assert_no_difference [ -> { ::Deck.count }, -> { ::Deck::TwdaOrigin.count } ] do
       assert_raises(ActiveRecord::InvalidForeignKey) { result.create!(@user) }
+    end
+  end
+
+  test "a failure while writing the origin undoes the deck and its lines (USA-20)" do
+    add_line(201393, 24)
+    result = copy
+    result.define_singleton_method(:origin_attributes) { super().merge(unrecognized_copies: -1) }
+
+    assert_no_difference [ -> { ::Deck.count }, -> { DeckCard.count }, -> { ::Deck::TwdaOrigin.count } ] do
+      error = assert_raises(ActiveRecord::StatementInvalid) { result.create!(@user) }
+      assert_match "deck_twda_origins_counts", error.message
     end
   end
 end
