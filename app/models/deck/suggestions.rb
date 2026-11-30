@@ -11,9 +11,9 @@ class Deck
     DEFAULTS = { "section" => "all", "exclude_present" => "1", "legal_groups" => "1", "owned" => "0", "only_owned" => "0" }.freeze
     F5_ORDER = "candidates.support DESC, lower(unaccent(cards.name)), cards.id".freeze
 
-    Row = Data.define(:card, :support, :frequency, :pair, :owned, :affinity)
-    # The seed seen most often with a candidate: decks holding both, and
-    # decks holding the seed (SUG-04).
+    Row = Data.define(:card, :support, :frequency, :pair, :other_pairs, :owned, :affinity)
+    # A seed seen with a candidate: decks holding both, and decks holding the
+    # seed. A row's `pair` is the one seen most often (SUG-04).
     Pair = Data.define(:seed, :together, :seed_total)
     # The factor that weighted the candidate's order (STY-07, STY-10), the
     # profile dimensions it could be compared on (none: factor 1, STY-11) and
@@ -76,7 +76,8 @@ class Deck
       owned = owned_by_card(cards.map(&:id)) if show_owned?
       affinities = affinities_for(cards) if criteria["style"] == "1"
       records = cards.map do |card|
-        Row.new(card:, support: card.support, frequency: Rational(card.support, base_total), pair: pairs[card.id],
+        pair, *other_pairs = pairs[card.id]
+        Row.new(card:, support: card.support, frequency: Rational(card.support, base_total), pair:, other_pairs:,
           owned: owned&.fetch(card.id, 0), affinity: affinities&.fetch(card.id))
       end
       Catalog::ResultPage.new(records:, page:, per_page: PER_PAGE, total_count:)
@@ -109,27 +110,29 @@ class Deck
         .select("twda_deck_cards.card_id, COUNT(DISTINCT twda_deck_cards.twda_deck_id) AS support")
     end
 
-    # { candidate_id => Pair } in three queries whatever the page size. A
-    # candidate that is itself a seed never pairs with itself. Ties go to the
-    # seed's normalized name, then its id (SUG-14).
+    # { candidate_id => [ Pair ] } in three queries whatever the page size. A
+    # candidate that is itself a seed never pairs with itself. Pairs go by decks
+    # in common, then the seed's normalized name, then its id (SUG-14, USA-41).
     def pairs_for(card_ids)
       return {} if card_ids.empty?
 
-      best = Twda::DeckCard.from("twda_deck_cards c")
+      found = Twda::DeckCard.from("twda_deck_cards c")
         .joins("JOIN twda_deck_cards s ON s.twda_deck_id = c.twda_deck_id AND s.card_id <> c.card_id")
         .joins("JOIN cards seed_card ON seed_card.id = s.card_id")
         .where(c: { card_id: card_ids })
         .where("s.card_id IN (#{seed_ids.to_sql})")
         .group("c.card_id", "s.card_id", "seed_card.name")
-        .select("DISTINCT ON (c.card_id) c.card_id AS candidate_id, s.card_id AS seed_id, COUNT(DISTINCT c.twda_deck_id) AS together")
+        .select("c.card_id AS candidate_id, s.card_id AS seed_id, COUNT(DISTINCT c.twda_deck_id) AS together")
         .order(Arel.sql("c.card_id, together DESC, lower(unaccent(seed_card.name)), s.card_id"))
         .map { [ _1.candidate_id, _1.seed_id, _1.together ] }
-      return {} if best.empty?
+      return {} if found.empty?
 
-      seed_ids_shown = best.map(&:second).uniq
+      seed_ids_shown = found.map(&:second).uniq
       seeds = Card.where(id: seed_ids_shown).index_by(&:id)
       seed_totals = Twda::DeckCard.where(card_id: seed_ids_shown).group(:card_id).distinct.count(:twda_deck_id)
-      best.to_h { |candidate_id, seed_id, together| [ candidate_id, Pair.new(seed: seeds[seed_id], together:, seed_total: seed_totals[seed_id]) ] }
+      found.group_by(&:first).transform_values do |lines|
+        lines.map { |_, seed_id, together| Pair.new(seed: seeds[seed_id], together:, seed_total: seed_totals[seed_id]) }
+      end
     end
 
     # { card_id => copies the user owns over every printing, condition and

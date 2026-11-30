@@ -293,11 +293,16 @@ T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Tests (modelo): `pair` continua o de maior suporte, com o desempate SUG-14 (USA-38). Para uma candidata com 3 sementes, `other_pairs` tem as outras 2 por decks em comum decrescente, depois o nome normalizado e depois o id, com `together` e `seed_total` corretos (USA-41)
-- [ ] Tests (modelo): `assert_queries_count` é igual para uma página com 1 candidata e para uma com ≥ 3 candidatas de vários pares cada (USA-42)
-- [ ] Tests (controller): a semente principal está em `<strong>` com `a[href=card_path(seed)][data-turbo-frame=_top]` (USA-39); há `<details>` sem `open` com `<summary>` "Ver outros pares (2)" e as duas `<li>` na ordem da USA-41 (USA-40); candidata com um só par não tem `<details>` (USA-54)
-- [ ] O teste de escape (`deck_suggestions_controller_test.rb:180`) e o de "1 de 1 deck" (`:229`) continuam passando sem mudar a asserção
-- [ ] Gate check passes (Full N2) e depois Build (N3, fim da Phase 2)
+- [x] Tests (modelo): `pair` continua o de maior suporte, com o desempate SUG-14 (USA-38). Para uma candidata com 3 sementes, `other_pairs` tem as outras 2 por decks em comum decrescente, depois o nome normalizado e depois o id, com `together` e `seed_total` corretos (USA-41)
+  - Evidence: `test/models/deck/suggestions_test.rb:153` e desempate em `test/models/deck/suggestions_test.rb:164`; USA-41 em `test/models/deck/suggestions_test.rb:237` e `test/models/deck/suggestions_test.rb:252`
+- [x] Tests (modelo): `assert_queries_count` é igual para uma página com 1 candidata e para uma com ≥ 3 candidatas de vários pares cada (USA-42)
+  - Evidence: `test/models/deck/suggestions_test.rb:272` (com `legal_groups=0`, para o query cache não mascarar a contagem)
+- [x] Tests (controller): a semente principal está em `<strong>` com `a[href=card_path(seed)][data-turbo-frame=_top]` (USA-39); há `<details>` sem `open` com `<summary>` "Ver outros pares (2)" e as duas `<li>` na ordem da USA-41 (USA-40); candidata com um só par não tem `<details>` (USA-54)
+  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:424`; um só par também em `test/models/deck/suggestions_test.rb:268`
+- [x] O teste de escape (`deck_suggestions_controller_test.rb:180`) e o de "1 de 1 deck" (`:229`) continuam passando sem mudar a asserção
+  - Evidence: sem mudança de asserção: `test/controllers/deck_suggestions_controller_test.rb:231` e `test/controllers/deck_suggestions_controller_test.rb:411`
+- [x] Gate check passes (Full N2) e depois Build (N3, fim da Phase 2)
+  - Evidence: `Gate: T6 | base 12dee5b | required N2+N3 | executed N2+N3`: N2 e `bin/ci` com 895 runs, 0 failures, 0 errors, 0 skips; rubocop, bundler-audit, importmap audit, brakeman e seeds ok; EXIT=0
 
 **Tests**: unit + integration
 **Gate**: Build (N3)

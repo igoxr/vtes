@@ -234,6 +234,57 @@ class Deck::SuggestionsTest < ActiveSupport::TestCase
     assert_equal two, fifty
   end
 
+  test "other_pairs lists the remaining seeds by decks in common, each with its totals (USA-38, USA-41)" do
+    candidate = library(100_074, "Três sementes")
+    main, second, third = [ [ 100_095, "Zeta" ], [ 100_096, "Alfa" ], [ 100_097, "Beta" ] ].map { library(*_1) }
+    deck = Deck.create!(user: @user, name: "Três")
+    [ third, second, main ].each { deck.deck_cards.create!(card: _1, quantity: 1) }
+    { main => 3, second => 1, third => 2 }.each do |seed, together|
+      together.times { twda("o#{seed.id}-#{_1}", [ seed, 1 ], [ candidate, 1 ]) }
+    end
+    twda("o-solo", [ second, 1 ])
+
+    found = suggestions({}, deck).results.records.find { _1.card == candidate }
+    assert_equal [ main, 3, 3 ], found.pair.deconstruct
+    assert_equal [ [ third, 2, 2 ], [ second, 1, 2 ] ], found.other_pairs.map(&:deconstruct)
+  end
+
+  test "tied other pairs go by the seed's normalized name, then its id (USA-41, SUG-14)" do
+    candidate = library(100_075, "Empates")
+    main = library(100_098, "Principal")
+    beta = library(100_099, "Beta")
+    accented = library(100_100, "Álfa")
+    plain = library(100_101, "Alfa")
+    deck = Deck.create!(user: @user, name: "Empates")
+    [ main, beta, plain, accented ].each { deck.deck_cards.create!(card: _1, quantity: 1) }
+    2.times { twda("em#{_1}", [ main, 1 ], [ candidate, 1 ]) }
+    [ beta, plain, accented ].each { twda("e#{_1.id}", [ _1, 1 ], [ candidate, 1 ]) }
+
+    found = suggestions({}, deck).results.records.find { _1.card == candidate }
+    assert_equal main, found.pair.seed
+    assert_equal [ accented, plain, beta ], found.other_pairs.map(&:seed)
+  end
+
+  test "a candidate with a single seed has no other pairs (USA-54)" do
+    assert_empty row(@ecrin).other_pairs
+  end
+
+  test "all the pairs of a page cost the same queries as one candidate with one pair (USA-42)" do
+    deck = Deck.create!(user: @user, name: "Muitos pares")
+    seeds = [ [ 100_110, "Par A" ], [ 100_111, "Par B" ], [ 100_112, "Par C" ] ].map { library(*_1) }
+    seeds.each { deck.deck_cards.create!(card: _1, quantity: 1) }
+    twda("mp0", [ seeds.first, 1 ], [ library(107_000, "Mp 0"), 1 ])
+    # Without the group filter, whose crypt reads may hit the query cache.
+    params = { "legal_groups" => "0" }
+    small = query_count { assert_equal 1, suggestions(params, deck).results.records.size }
+    3.times { |i| twda("mp#{i + 1}", *seeds.map { [ _1, 1 ] }, [ library(107_001 + i, "Mp #{i + 1}"), 1 ]) }
+
+    assert_queries_count(small) do
+      records = suggestions(params, deck).results.records
+      assert_equal 3, records.count { _1.other_pairs.size == 2 }
+    end
+  end
+
   test "another user's private deck is not evidence (SUG-13)" do
     other = Deck.create!(user: users(:two), name: "Privado")
     other.deck_cards.create!(card: @seed_library, quantity: 1)

@@ -632,9 +632,10 @@ pt-BR:
         no_discipline: "sem disciplina"
         no_match: "nenhum no seu perfil"
         not_comparable: "sem dimensão comparável"
-      pair:
+      pair_html:
         one: "%{seed}: %{together} de %{count} deck"
         other: "%{seed}: %{together} de %{count} decks"
+      other_pairs: "Ver outros pares (%{number})"
       owned_copies:
         one: "Possui 1 cópia"
         other: "Possui %{count} cópias"

@@ -1,5 +1,9 @@
 <% criteria = @suggestions.criteria %>
 <% page_link = ->(number) { deck_suggestions_path(params[:deck_id], @suggestions.filters.merge("page" => number)) } %>
+<% pair_text = lambda do |pair, main|
+  seed = link_to(pair.seed.name, card_path(pair.seed), data: { turbo_frame: "_top" })
+  t(".pair_html", seed: main ? tag.strong(seed) : seed, together: pair.together, count: pair.seed_total)
+end %>
 
 <%= turbo_frame_tag "deck_suggestions" do %>
   <h2><%= t(".title") %></h2>
@@ -75,7 +79,17 @@
               <td><%= number_to_percentage(row.frequency.to_f * 100, precision: 1) %></td>
               <td>
                 <% if row.pair %>
-                  <%= t(".pair", seed: row.pair.seed.name, together: row.pair.together, count: row.pair.seed_total) %>
+                  <%= pair_text.(row.pair, true) %>
+                  <% if row.other_pairs.any? %>
+                    <details>
+                      <summary><%= t(".other_pairs", number: row.other_pairs.size) %></summary>
+                      <ul>
+                        <% row.other_pairs.each do |pair| %>
+                          <li><%= pair_text.(pair, false) %></li>
+                        <% end %>
+                      </ul>
+                    </details>
+                  <% end %>
                 <% end %>
               </td>
               <% if criteria["style"] == "1" %>

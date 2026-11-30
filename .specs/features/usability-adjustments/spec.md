@@ -219,11 +219,11 @@ O objetivo é ajustar fluxo e interface sem reabrir as decisões ratificadas, in
 | USA-19 | P1: Cópia TWDA com origem | Specify | Pending |
 | USA-20 | P1: Cópia TWDA com origem | Specify | Pending |
 | USA-21 | P1: Cópia TWDA com origem | Specify | Pending |
-| USA-38 | P2: Pares navegáveis | Specify | Pending |
-| USA-39 | P2: Pares navegáveis | Specify | Pending |
-| USA-40 | P2: Pares navegáveis | Specify | Pending |
-| USA-41 | P2: Pares navegáveis | Specify | Pending |
-| USA-42 | P2: Pares navegáveis | Specify | Pending |
+| USA-38 | P2: Pares navegáveis | Specify | Implemented |
+| USA-39 | P2: Pares navegáveis | Specify | Implemented |
+| USA-40 | P2: Pares navegáveis | Specify | Implemented |
+| USA-41 | P2: Pares navegáveis | Specify | Implemented |
+| USA-42 | P2: Pares navegáveis | Specify | Implemented |
 | USA-43 | P3: Comentário inline | Specify | Pending |
 | USA-44 | P3: Comentário inline | Specify | Pending |
 | USA-45 | P3: Comentário inline | Specify | Pending |
@@ -235,7 +235,7 @@ O objetivo é ajustar fluxo e interface sem reabrir as decisões ratificadas, in
 | USA-51 | P1: Painel com padrões úteis | Specify | Implemented |
 | USA-52 | P1: Painel com padrões úteis | Specify | Implemented |
 | USA-53 | P1: Painel com padrões úteis | Specify | Implemented |
-| USA-54 | P2: Pares navegáveis | Specify | Pending |
+| USA-54 | P2: Pares navegáveis | Specify | Implemented |
 | USA-55 | P3: Comentário inline | Specify | Pending |
 | USA-56 | P1: Cópia TWDA com origem | Specify | Pending |
 

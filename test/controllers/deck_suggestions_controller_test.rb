@@ -421,6 +421,29 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Lone Seed: 1 de 1 deck", rows.find { _1.first == "Solo Card" }.last
   end
 
+  test "the main seed is a bold link out of the frame and the other pairs sit in a closed section (USA-39, USA-40, USA-54)" do
+    beta = library(100_070, "Seed Beta")
+    alfa = library(100_071, "Seed Alfa")
+    [ beta, alfa ].each { @deck.deck_cards.create!(card: _1, quantity: 1) }
+    twda("p1", [ beta, 1 ], [ @abactor, 1 ])
+    twda("p2", [ alfa, 1 ], [ @abactor, 1 ])
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck)
+
+    abactor = css_select("tbody tr").find { _1.at_css("td a").text == "Abactor" }
+    assert_select abactor, "td > strong > a[href=?][data-turbo-frame=_top]", card_path(@seed), text: "Seed One"
+    assert_select abactor, "strong", 1
+    assert_select abactor, "details:not([open])", 1
+    assert_select abactor, "details > summary", "Ver outros pares (2)"
+    assert_equal [ "Seed Alfa: 1 de 1 deck", "Seed Beta: 1 de 1 deck" ], abactor.css("details li").map { _1.text.squish }
+    assert_equal [ card_path(alfa), card_path(beta) ], abactor.css("details li a[data-turbo-frame=_top]").map { _1["href"] }
+
+    ezra = css_select("tbody tr").find { _1.at_css("td a").text == "Ezra" }
+    assert_select ezra, "strong a", "Seed One"
+    assert_select ezra, "details", 0
+  end
+
   test "the factor shows the four ordering decimals, so 1.125 is not rounded to 1,13 (G-04)" do
     [ [ @seed, "Action" ], [ @abactor, "Reaction" ] ].each do |card, type|
       card.card_card_types.create!(card_type: CardType.find_or_create_by!(name: type))
