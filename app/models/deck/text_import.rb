@@ -10,7 +10,9 @@ class Deck
   # `<quantity>x <name>` (the `x` is mandatory), crypt names stop at a tab or two
   # spaces (TWDA columns), and library sub-headers like `Master (19; 2 trifle)`
   # are skipped, as are separator lines made only of hyphens (`-----`, two or
-  # more, spaces allowed between runs). Anything else in a section is a line error.
+  # more, spaces allowed between runs). On a card line, whitespace followed by
+  # `--` starts a comment, which is dropped (USA-43). Anything else in a section
+  # is a line error.
   class TextImport
     MAX_BYTES = 64.kilobytes
     MAX_LINES = 2_000
@@ -22,6 +24,7 @@ class Deck
     SUB_HEADER = /\A\D.*\(\d[^)]*\)\z/
     SEPARATOR = /\A-{2,}(?:\s+-{2,})*\z/
     CRYPT_COLUMNS = /\t| {2,}/
+    INLINE_COMMENT = /\s+--.*\z/
     LINE_BREAK = /\r\n|\r|\n/
     BOM = "﻿".freeze
 
@@ -131,7 +134,8 @@ class Deck
       return draft.merge(errors: [ :line_unparseable ]) unless match
 
       quantity = match[1].to_i
-      name = section == "crypt" ? match[2].split(CRYPT_COLUMNS, 2).first : match[2]
+      body = match[2].sub(INLINE_COMMENT, "")
+      name = section == "crypt" ? body.split(CRYPT_COLUMNS, 2).first : body
       draft[:errors] << :quantity_invalid unless DeckCard::QUANTITY_RANGE.cover?(quantity)
       draft.merge(quantity:, reference: Catalog::CardReference.parse(section, name))
     end

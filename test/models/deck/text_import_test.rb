@@ -93,6 +93,57 @@ class Deck::TextImportTest < ActiveSupport::TestCase
     end
   end
 
+  # --- inline comments (USA-43/44) --------------------------------------------
+
+  def named_card(card)
+    Card.where(id: card.id).update_all("name_search = unaccent(name)")
+    card
+  end
+
+  test "a comment after whitespace and -- is dropped from a library line, kept in the line text (USA-43)" do
+    alamut = named_card(library(100_004, "Alamut", "Master"))
+    govern = named_card(library(100_005, "Govern the Unaligned", "Action"))
+    rows = [ "1x Alamut          -- never played all day", "1x Govern the Unaligned  -- great",
+             "1x Govern the Unaligned -- single space" ]
+
+    result = import(deck_text(library: rows.join("\n")))
+
+    assert result.applicable?
+    assert_equal({ alamut.id => 1, govern.id => 2 }, result.quantities)
+    assert_equal rows, result.lines.map(&:text)
+  end
+
+  test "a comment is dropped from a crypt line after one or two spaces or after the columns (USA-43)" do
+    [ "2x Gustaphe Brunnelle -- single space", "2x Gustaphe Brunnelle  -- double space",
+      "2x Gustaphe Brunnelle   5  OBF ani -- after the columns" ].each do |row|
+      result = import(deck_text(crypt: row))
+
+      assert result.applicable?, row
+      assert_equal({ @gustaphe.id => 2 }, result.quantities, row)
+    end
+  end
+
+  test "names with parentheses and the crypt group qualifier still resolve with and without a comment (USA-44)" do
+    diary = named_card(library(100_006, "Khazar's Diary (Endless Night)", "Equipment"))
+    theo_adv = named_card(crypt(200_007, "Theo Bell", group: "2", advanced: true))
+
+    [ "", " -- note" ].each do |comment|
+      result = import(deck_text(crypt: "1x Theo Bell (G2 ADV)#{comment}", library: "1x Khazar's Diary (Endless Night)#{comment}"))
+
+      assert result.applicable?, comment.inspect
+      assert_equal({ theo_adv.id => 1, diary.id => 1 }, result.quantities, comment.inspect)
+    end
+  end
+
+  test "other comment styles stay errors and a name starting with -- is never emptied (USA-43, USA-44)" do
+    named_card(library(100_005, "Govern the Unaligned", "Action"))
+
+    result = import(deck_text(library: "1x Govern the Unaligned // great\n1x -- x"))
+
+    assert_equal [ [ :card_not_found ], [ :card_not_found ] ], [ line(result, 4).errors, line(result, 5).errors ]
+    assert_equal "-- x", line(result, 5).reference.name
+  end
+
   test "an unknown card is a line error with section, line number and text (DECK-14)" do
     result = import(deck_text(crypt: "1x Gustaphe Brunnelle", library: "3x No Such Card"))
 

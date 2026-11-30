@@ -224,8 +224,8 @@ O objetivo é ajustar fluxo e interface sem reabrir as decisões ratificadas, in
 | USA-40 | P2: Pares navegáveis | Specify | Implemented |
 | USA-41 | P2: Pares navegáveis | Specify | Implemented |
 | USA-42 | P2: Pares navegáveis | Specify | Implemented |
-| USA-43 | P3: Comentário inline | Specify | Pending |
-| USA-44 | P3: Comentário inline | Specify | Pending |
+| USA-43 | P3: Comentário inline | Specify | Implemented |
+| USA-44 | P3: Comentário inline | Specify | Implemented |
 | USA-45 | P3: Comentário inline | Specify | Pending |
 | USA-46 | Edge cases | Specify | Implemented |
 | USA-47 | Edge cases | Specify | Implemented |

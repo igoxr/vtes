@@ -451,10 +451,14 @@ T10 → T11
 
 **Done when**:
 
-- [ ] Tests: as três linhas da reprodução de `context.md` (`1x Alamut          -- never played all day`, `1x Govern the Unaligned  -- great`, `1x Govern the Unaligned -- single space`) resolvem a carta na biblioteca; uma linha de cripta com ` -- comentário`, com espaço simples e com espaços duplos, resolve o vampiro (USA-43)
-- [ ] Tests: `Khazar's Diary (Endless Night)` e `Theo Bell (G2 ADV)`, com e sem comentário ` --` depois, resolvem (USA-44); `1x Govern the Unaligned // great` continua `card_not_found`; `1x -- x` continua erro, sem nome vazio
-- [ ] `test/integration/deck_text_round_trip_test.rb` continua passando sem mudança
-- [ ] Gate check passes (Quick N2)
+- [x] Tests: as três linhas da reprodução de `context.md` (`1x Alamut          -- never played all day`, `1x Govern the Unaligned  -- great`, `1x Govern the Unaligned -- single space`) resolvem a carta na biblioteca; uma linha de cripta com ` -- comentário`, com espaço simples e com espaços duplos, resolve o vampiro (USA-43)
+  - Evidence: biblioteca em `test/models/deck/text_import_test.rb:103` e cripta em `:116`
+- [x] Tests: `Khazar's Diary (Endless Night)` e `Theo Bell (G2 ADV)`, com e sem comentário ` --` depois, resolvem (USA-44); `1x Govern the Unaligned // great` continua `card_not_found`; `1x -- x` continua erro, sem nome vazio
+  - Evidence: parênteses e `(G2 ADV)` em `test/models/deck/text_import_test.rb:126`; `//` e `-- x` em `:138`
+- [x] `test/integration/deck_text_round_trip_test.rb` continua passando sem mudança
+  - Evidence: `git diff` sem mudança em `test/integration/deck_text_round_trip_test.rb`, que roda no gate da tarefa (`test/integration/deck_text_round_trip_test.rb:1`)
+- [x] Gate check passes (Quick N2)
+  - Evidence: `Gate: T10 | base ddd46b7 | required N2 | executed N2` (Quick): 606 runs, 0 failures, 0 errors, 0 skips, EXIT=0
 
 **Tests**: unit
 **Gate**: Quick (N2)
