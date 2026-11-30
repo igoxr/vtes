@@ -108,6 +108,30 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[type=hidden][name=exclude_present][value='0']"
   end
 
+  test "the legal groups filter starts checked and the illegal crypt notice shows only when it hides the crypt (USA-05, USA-07)" do
+    notice = "A cripta do deck já combina grupos ilegais; nenhuma carta de cripta com grupo passa neste filtro. Desmarque-o para ver todas."
+    deck = Deck.create!(user: @one, name: "Illegal")
+    deck.deck_cards.create!(card: @seed, quantity: 1)
+    sign_in_as @one
+
+    get deck_suggestions_path(deck)
+    assert_select "input[type=checkbox][name=legal_groups][checked]"
+    assert_select "turbo-frame p", text: notice, count: 0
+
+    [ "1", "3" ].each_with_index do |group, i|
+      card = Card.create!(id: 200_050 + i, kind: :crypt, name: "Cripta G#{group}", card_type: "Vampire", crypt_group: group)
+      deck.deck_cards.create!(card:, quantity: 1)
+    end
+    [ {}, { section: "all" }, { section: "crypt" } ].each do |params|
+      get deck_suggestions_path(deck, params)
+      assert_select "turbo-frame p", text: notice, count: 1
+    end
+    [ { section: "library" }, { legal_groups: "0" } ].each do |params|
+      get deck_suggestions_path(deck, params)
+      assert_select "turbo-frame p", text: notice, count: 0
+    end
+  end
+
   test "an invalid value falls back to the default (SUG-05)" do
     @one.update!(prioritize_style: false)
     sign_in_as @one
@@ -172,7 +196,7 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
 
     get deck_suggestions_path(@deck, section: "library", owned: "1")
     assert_select "tbody tr", 50
-    assert_select "nav a[href=?]", deck_suggestions_path(@deck, section: "library", exclude_present: "1", legal_groups: "0", owned: "1", page: 2), text: "Próxima"
+    assert_select "nav a[href=?]", deck_suggestions_path(@deck, section: "library", exclude_present: "1", legal_groups: "1", owned: "1", page: 2), text: "Próxima"
     assert_select "nav a", text: "Anterior", count: 0
 
     @one.update!(prioritize_style: true)
@@ -209,7 +233,7 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     extra = (1..55).map { library(101_000 + _1, "Extra %02d" % _1) }
     twda("big", [ @seed, 1 ], *extra.map { [ _1, 1 ] })
     sign_in_as @one
-    filters = { section: "all", exclude_present: "1", legal_groups: "0", owned: "0" }
+    filters = { section: "all", exclude_present: "1", legal_groups: "1", owned: "0" }
 
     [ true, false ].each do |preference|
       @one.update!(prioritize_style: preference)

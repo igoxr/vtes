@@ -102,7 +102,7 @@ class Deck::SuggestionsTest < ActiveSupport::TestCase
     twin_a = crypt(200_010, "Twin", group: "4")
     twda("d5", [ @seed_crypt, 1 ], [ twin_b, 1 ], [ twin_a, 1 ])
 
-    assert_equal [ @ezra, twin_a, twin_b ], cards("section" => "crypt")
+    assert_equal [ @ezra, twin_a, twin_b ], cards("section" => "crypt", "legal_groups" => "0") # groups 4 and 5 do not both fit
   end
 
   test "the section filter keeps crypt, library or both; invalid means both (SUG-05)" do
@@ -335,13 +335,35 @@ class Deck::SuggestionsTest < ActiveSupport::TestCase
     assert_equal [ by_group["ANY"], other ].sort_by(&:id), legal_cards(deck).sort_by(&:id)
   end
 
-  test "the legal groups filter is off by default and for invalid values (SUG-07)" do
+  test "the legal groups filter is on by default and for invalid values (SUG-07, USA-05, USA-49)" do
+    deck, by_group, other = group_case(%w[4], %w[2 6 ANY])
+    kept = [ by_group["ANY"], other ].sort_by(&:id)
+
+    assert_equal "1", suggestions({}, deck).criteria["legal_groups"]
+    assert_equal kept, legal_cards(deck, {}).sort_by(&:id)
+    assert_equal kept, legal_cards(deck, { "legal_groups" => "sim" }).sort_by(&:id)
+    assert_equal "1", suggestions({ "legal_groups" => "sim" }, deck).criteria["legal_groups"]
+  end
+
+  test "legal_groups=0 lists the crypt candidates without the group filter (USA-06)" do
     deck, by_group, other = group_case(%w[4], %w[2 6])
     everything = [ *by_group.values, other ].sort_by(&:id)
 
-    assert_equal everything, legal_cards(deck, {}).sort_by(&:id)
-    assert_equal everything, legal_cards(deck, { "legal_groups" => "sim" }).sort_by(&:id)
-    assert_equal "0", suggestions({ "legal_groups" => "sim" }, deck).criteria["legal_groups"]
+    assert_equal everything, legal_cards(deck, { "legal_groups" => "0" }).sort_by(&:id)
+    assert_equal "0", suggestions({ "legal_groups" => "0" }, deck).criteria["legal_groups"]
+  end
+
+  test "the illegal crypt notice needs the filter on, an illegal crypt and a section with crypt (USA-07)" do
+    illegal, = group_case(%w[1 3], %w[2])
+    legal, = group_case(%w[4 5], %w[2], n: 1)
+    notice = ->(deck, params = {}) { suggestions(params, deck).illegal_crypt_notice? }
+
+    assert notice.call(illegal)
+    assert notice.call(illegal, { "section" => "all" })
+    assert notice.call(illegal, { "section" => "crypt" })
+    assert_not notice.call(illegal, { "section" => "library" })
+    assert_not notice.call(illegal, { "legal_groups" => "0" })
+    assert_not notice.call(legal)
   end
 
   def own(card, quantity, user: @user, set_id: 1, condition: "", language: "")
@@ -576,7 +598,7 @@ class Deck::SuggestionsTest < ActiveSupport::TestCase
     assert_nil row(@abactor).affinity
     assert_no_queries_match(/FROM "decks"|card_clans|card_card_types|card_discipline_requirements/) do
       # seeds?, base_total, count, page, best pair, pair seeds, seed totals
-      assert_equal 7, query_count { suggestions.results.records }
+      assert_equal 7, query_count { suggestions("legal_groups" => "0").results.records }
     end
     assert_equal "0", suggestions("style" => "1").criteria["style"]
     prioritize!
@@ -587,10 +609,10 @@ class Deck::SuggestionsTest < ActiveSupport::TestCase
     prioritize!
     build_profile
     support(typed(110_040, "Com tipo", types: [ "Combat" ], disciplines: [ "Potence" ]), 1)
-    small = query_count { suggestions.results.records }
+    small = query_count { suggestions("legal_groups" => "0").results.records }
     20.times { |i| support(typed(112_000 + i, "Extra %02d" % i, types: [ "Combat" ], disciplines: [ "Potence" ]), 1) }
 
-    assert_queries_count(small) { assert_operator suggestions.results.records.size, :>, 20 }
+    assert_queries_count(small) { assert_operator suggestions("legal_groups" => "0").results.records.size, :>, 20 }
   end
 
   test "weighted suggestions change no deck line nor deck (STY-13)" do

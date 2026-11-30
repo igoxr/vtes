@@ -202,9 +202,9 @@ O objetivo é ajustar fluxo e interface sem reabrir as decisões ratificadas, in
 | USA-02 | P1: Painel com padrões úteis | Specify | Implemented |
 | USA-03 | P1: Painel com padrões úteis | Specify | Implemented |
 | USA-04 | P1: Painel com padrões úteis | Specify | Implemented |
-| USA-05 | P1: Painel com padrões úteis | Specify | Pending |
-| USA-06 | P1: Painel com padrões úteis | Specify | Pending |
-| USA-07 | P1: Painel com padrões úteis | Specify | Pending |
+| USA-05 | P1: Painel com padrões úteis | Specify | Implemented |
+| USA-06 | P1: Painel com padrões úteis | Specify | Implemented |
+| USA-07 | P1: Painel com padrões úteis | Specify | Implemented |
 | USA-08 | P1: Painel com padrões úteis | Specify | Pending |
 | USA-09 | P1: Painel com padrões úteis | Specify | Pending |
 | USA-10 | P1: Painel com padrões úteis | Specify | Pending |
@@ -230,7 +230,7 @@ O objetivo é ajustar fluxo e interface sem reabrir as decisões ratificadas, in
 | USA-46 | Edge cases | Specify | Pending |
 | USA-47 | Edge cases | Specify | Pending |
 | USA-48 | Edge cases | Specify | Implemented |
-| USA-49 | Edge cases | Specify | Pending |
+| USA-49 | Edge cases | Specify | Implemented |
 | USA-50 | P1: Painel com padrões úteis | Specify | Implemented |
 | USA-51 | P1: Painel com padrões úteis | Specify | Implemented |
 | USA-52 | P1: Painel com padrões úteis | Specify | Implemented |

@@ -606,6 +606,7 @@ pt-BR:
         zero: "Nenhum deck da TWDA tem cartas deste deck."
         one: "Baseado em 1 deck da TWDA que tem cartas deste deck."
         other: "Baseado em %{count} decks da TWDA que têm cartas deste deck."
+      illegal_crypt_notice: "A cripta do deck já combina grupos ilegais; nenhuma carta de cripta com grupo passa neste filtro. Desmarque-o para ver todas."
       empty: "Nenhuma sugestão para os critérios informados. Altere os filtros."
       total:
         one: "1 sugestão"

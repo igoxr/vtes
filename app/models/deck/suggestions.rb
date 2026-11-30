@@ -8,7 +8,7 @@ class Deck
     PER_PAGE = 50
     SECTIONS = %w[all crypt library].freeze
     FLAGS = %w[exclude_present legal_groups owned].freeze
-    DEFAULTS = { "section" => "all", "exclude_present" => "1", "legal_groups" => "0", "owned" => "0" }.freeze
+    DEFAULTS = { "section" => "all", "exclude_present" => "1", "legal_groups" => "1", "owned" => "0" }.freeze
     F5_ORDER = "candidates.support DESC, lower(unaccent(cards.name)), cards.id".freeze
 
     Row = Data.define(:card, :support, :frequency, :pair, :owned, :affinity)
@@ -82,6 +82,13 @@ class Deck
       Catalog::ResultPage.new(records:, page:, per_page: PER_PAGE, total_count:)
     end
 
+    # The legal groups filter is hiding every grouped crypt card because the
+    # deck's crypt is already illegal (USA-07).
+    def illegal_crypt_notice?
+      criteria["legal_groups"] == "1" && criteria["section"] != "library" &&
+        !Deck::Legality.groups_legal?(current_crypt_groups)
+    end
+
     private
 
     def seed_ids
@@ -142,11 +149,12 @@ class Deck
     # Concrete catalog groups that keep the deck's crypt groups legal once
     # added, per Deck::Legality (SUG-07). An already illegal deck allows none.
     def allowed_groups
-      @allowed_groups ||= begin
-        current = Deck::Legality.new(@deck.deck_cards.includes(:card)).crypt_groups
-        Card.crypt.where.not(crypt_group: [ nil, Deck::Legality::ANY_GROUP ]).distinct.pluck(:crypt_group)
-          .select { Deck::Legality.groups_legal?(current + [ _1.to_i ]) }
-      end
+      @allowed_groups ||= Card.crypt.where.not(crypt_group: [ nil, Deck::Legality::ANY_GROUP ]).distinct.pluck(:crypt_group)
+        .select { Deck::Legality.groups_legal?(current_crypt_groups + [ _1.to_i ]) }
+    end
+
+    def current_crypt_groups
+      @current_crypt_groups ||= Deck::Legality.new(@deck.deck_cards.includes(:card)).crypt_groups
     end
 
     def profile

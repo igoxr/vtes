@@ -34,6 +34,9 @@
     <% end %>
 
     <p><%= t(".context", count: @suggestions.base_total) %></p>
+    <% if @suggestions.illegal_crypt_notice? %>
+      <p><%= t(".illegal_crypt_notice") %></p>
+    <% end %>
     <% if criteria["style"] == "1" %>
       <p><small><%= t(".style_explanation") %></small></p>
     <% end %>

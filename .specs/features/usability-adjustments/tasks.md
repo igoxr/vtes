@@ -221,12 +221,18 @@ T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Tests (modelo): sem o parâmetro, `criteria["legal_groups"] == "1"` e uma cripta de grupo incompatível fica fora; `ANY` continua passando (USA-05, SUG-07); `legal_groups=0` lista as duas (USA-06)
-- [ ] Tests (modelo): `legal_groups` inválido (`"sim"`) volta a `"1"` e devolve o conjunto filtrado. `suggestions_test.rb:338-339` é reescrito para esse resultado, e um teste separado com `"0"` cobre a lista completa. `section`, `exclude_present` e `owned` inválidos continuam voltando ao padrão (USA-49)
-- [ ] Tests (modelo): `illegal_crypt_notice?` é verdadeiro com filtro ligado, cripta já ilegal e seção `all` ou `crypt`; falso em `library`, com `legal_groups=0` e com cripta legal (USA-07)
-- [ ] Tests (controller): o aviso "A cripta do deck já combina grupos ilegais; nenhuma carta de cripta com grupo passa neste filtro. Desmarque-o para ver todas." aparece exatamente nesses casos; ao abrir sem parâmetros, o checkbox `legal_groups` vem marcado
-- [ ] Os testes que dependem da lista completa passam `legal_groups=0` explícito; os hrefs de paginação esperados trocam `legal_groups: "0"` por `"1"` quando o teste usa o padrão. Mesmas asserções, mesmo número de testes
-- [ ] Gate check passes (Full N2)
+- [x] Tests (modelo): sem o parâmetro, `criteria["legal_groups"] == "1"` e uma cripta de grupo incompatível fica fora; `ANY` continua passando (USA-05, SUG-07); `legal_groups=0` lista as duas (USA-06)
+  - Evidence: `test/models/deck/suggestions_test.rb:338` (padrão `"1"`, grupo incompatível fora, `ANY` passa) e `:348` (`legal_groups=0`)
+- [x] Tests (modelo): `legal_groups` inválido (`"sim"`) volta a `"1"` e devolve o conjunto filtrado. `suggestions_test.rb:338-339` é reescrito para esse resultado, e um teste separado com `"0"` cobre a lista completa. `section`, `exclude_present` e `owned` inválidos continuam voltando ao padrão (USA-49)
+  - Evidence: `test/models/deck/suggestions_test.rb:338` (`"sim"`) e `:348`; demais inválidos em `:108`, `:116` e no teste de destaque desligado ou inválido (SUG-08)
+- [x] Tests (modelo): `illegal_crypt_notice?` é verdadeiro com filtro ligado, cripta já ilegal e seção `all` ou `crypt`; falso em `library`, com `legal_groups=0` e com cripta legal (USA-07)
+  - Evidence: `test/models/deck/suggestions_test.rb:356`
+- [x] Tests (controller): o aviso "A cripta do deck já combina grupos ilegais; nenhuma carta de cripta com grupo passa neste filtro. Desmarque-o para ver todas." aparece exatamente nesses casos; ao abrir sem parâmetros, o checkbox `legal_groups` vem marcado
+  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:111`
+- [x] Os testes que dependem da lista completa passam `legal_groups=0` explícito; os hrefs de paginação esperados trocam `legal_groups: "0"` por `"1"` quando o teste usa o padrão. Mesmas asserções, mesmo número de testes
+  - Evidence: `legal_groups=0` explícito em `test/models/deck/suggestions_test.rb` no teste de homônimas de cripta (SUG-14) e nos dois testes que contam as consultas da F5/estilo (STY-09 e SUG-12 com estilo: o `assert_queries_count` ignora acertos de query cache e a contagem manual não); hrefs em `test/controllers/deck_suggestions_controller_test.rb:199` e `:236`
+- [x] Gate check passes (Full N2)
+  - Evidence: `Gate: T4 | base 37e4095 | required N2 | executed N2` (Full): 886 runs, 0 failures, 0 errors, 0 skips, EXIT=0
 
 **Tests**: unit + integration
 **Gate**: Full (N2)
