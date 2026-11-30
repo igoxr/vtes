@@ -226,7 +226,7 @@ O objetivo é ajustar fluxo e interface sem reabrir as decisões ratificadas, in
 | USA-42 | P2: Pares navegáveis | Specify | Implemented |
 | USA-43 | P3: Comentário inline | Specify | Implemented |
 | USA-44 | P3: Comentário inline | Specify | Implemented |
-| USA-45 | P3: Comentário inline | Specify | Pending |
+| USA-45 | P3: Comentário inline | Specify | Implemented |
 | USA-46 | Edge cases | Specify | Implemented |
 | USA-47 | Edge cases | Specify | Implemented |
 | USA-48 | Edge cases | Specify | Implemented |
@@ -236,7 +236,7 @@ O objetivo é ajustar fluxo e interface sem reabrir as decisões ratificadas, in
 | USA-52 | P1: Painel com padrões úteis | Specify | Implemented |
 | USA-53 | P1: Painel com padrões úteis | Specify | Implemented |
 | USA-54 | P2: Pares navegáveis | Specify | Implemented |
-| USA-55 | P3: Comentário inline | Specify | Pending |
+| USA-55 | P3: Comentário inline | Specify | Implemented |
 | USA-56 | P1: Cópia TWDA com origem | Specify | Implemented |
 
 **Coverage:** 40 total, 0 mapped to tasks, 40 unmapped ⚠️ (spec aprovada; USA-22..37 vagos, movidos para as demandas B e C).

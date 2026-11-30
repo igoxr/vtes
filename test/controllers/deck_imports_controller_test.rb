@@ -35,6 +35,12 @@ class DeckImportsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Importar texto em My Deck"
     assert_select "textarea[name=text]"
     assert_select "li", /Limites: 64 KiB e 2000 linhas/
+    items = cells("li")
+    assert_includes items, 'Subtítulos de tipo da biblioteca, como "Master (19)", são ignorados.'
+    assert_includes items,
+                    'Na linha da carta, o texto a partir de " --" é um comentário e é ignorado, como em "3x Govern the Unaligned -- ótima".'
+    assert_includes items,
+                    'Outros comentários na linha, como "//" ou texto entre parênteses, e qualquer outro texto dentro das seções continuam sendo apontados como erro.'
     assert_select "strong", "A importação substitui todo o conteúdo do deck depois da confirmação."
   end
 

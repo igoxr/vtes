@@ -483,9 +483,12 @@ T10 → T11
 
 **Done when**:
 
-- [ ] Tests: `GET` do form mostra exatamente "Na linha da carta, o texto a partir de \" --\" é um comentário e é ignorado, como em \"3x Govern the Unaligned -- ótima\"." (USA-45) e "Outros comentários na linha, como \"//\" ou texto entre parênteses, e qualquer outro texto dentro das seções continuam sendo apontados como erro." (USA-55)
-- [ ] Tests: `format_extras` aparece exatamente como "Subtítulos de tipo da biblioteca, como \"Master (19)\", são ignorados." (hoje sem asserção, `app/views/deck_imports/new.html.erb:16`)
-- [ ] Gate check passes (Full N2) e depois Build (N3, fim da Phase 4)
+- [x] Tests: `GET` do form mostra exatamente "Na linha da carta, o texto a partir de \" --\" é um comentário e é ignorado, como em \"3x Govern the Unaligned -- ótima\"." (USA-45) e "Outros comentários na linha, como \"//\" ou texto entre parênteses, e qualquer outro texto dentro das seções continuam sendo apontados como erro." (USA-55)
+  - Evidence: `test/controllers/deck_imports_controller_test.rb:40` (USA-45) e `:42` (USA-55), com texto exato do `<li>`
+- [x] Tests: `format_extras` aparece exatamente como "Subtítulos de tipo da biblioteca, como \"Master (19)\", são ignorados." (hoje sem asserção, `app/views/deck_imports/new.html.erb:16`)
+  - Evidence: `test/controllers/deck_imports_controller_test.rb:39`
+- [x] Gate check passes (Full N2) e depois Build (N3, fim da Phase 4)
+  - Evidence: `Gate: T11 | base 7a67c49 | required N2+N3 | executed N2+N3`: N2 e `bin/ci` com 925 runs, 0 failures, 0 errors, 0 skips; rubocop, bundler-audit, importmap audit, brakeman e seeds ok; EXIT=0
 
 **Tests**: integration
 **Gate**: Build (N3)
