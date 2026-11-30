@@ -107,11 +107,16 @@ T1 → T2 → T3
 
 **Done when**:
 
-- [ ] Tests: usuário criado pelo modelo nasce com `prioritize_style == true`; usuário inserido por `raw_insert`, sem a coluna, lido do banco também tem `true` (USA-02)
-- [ ] Tests: o valor `false` gravado num usuário não muda o de outro (USA-01, valor por usuário)
-- [ ] Tests (integração): depois de `POST /registration` válido, o usuário criado tem `prioritize_style == true` (USA-02, "quando uma conta é criada"; no teste de `registrations_controller_test.rb:15`)
-- [ ] `schema.rb` tem `t.boolean "prioritize_style", default: true, null: false` em `users` e a versão nova; `bin/rails db:rollback` e `db:migrate` em `RAILS_ENV=test` não deixam diff em `schema.rb`
-- [ ] Gate check passes (Migration N2); contagem de testes ≥ a da base
+- [x] Tests: usuário criado pelo modelo nasce com `prioritize_style == true`; usuário inserido por `raw_insert`, sem a coluna, lido do banco também tem `true` (USA-02)
+  - Evidence: `test/models/user_test.rb:15` (modelo) e `:21` (`raw_insert`)
+- [x] Tests: o valor `false` gravado num usuário não muda o de outro (USA-01, valor por usuário)
+  - Evidence: `test/models/user_test.rb:26`
+- [x] Tests (integração): depois de `POST /registration` válido, o usuário criado tem `prioritize_style == true` (USA-02, "quando uma conta é criada"; no teste de `registrations_controller_test.rb:15`)
+  - Evidence: `test/controllers/registrations_controller_test.rb:26`
+- [x] `schema.rb` tem `t.boolean "prioritize_style", default: true, null: false` em `users` e a versão nova; `bin/rails db:rollback` e `db:migrate` em `RAILS_ENV=test` não deixam diff em `schema.rb`
+  - Evidence: `db/schema.rb:329` e versão em `db/schema.rb:13`; rollback + migrate em `RAILS_ENV=test` reproduzem o mesmo dump byte a byte (`cmp`). O dump do PostgreSQL local reescreve 4 CHECKs pré-existentes (`::character varying::text`); esse ruído ficou fora do `schema.rb` versionado
+- [x] Gate check passes (Migration N2); contagem de testes ≥ a da base
+  - Evidence: `Gate: T1 | base 558ee1a | required N2 | executed N2` (Migration): 872 runs, 0 failures, 0 errors, 0 skips, EXIT=0; base 869 testes
 
 **Tests**: unit + integration
 **Gate**: Migration (N2)

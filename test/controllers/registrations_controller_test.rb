@@ -23,6 +23,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
 
     user = User.find_by!(email_address: "novo@example.com")
     assert_nil user.confirmed_at
+    assert_equal true, user.prioritize_style
     assert_enqueued_email_with UserMailer, :confirmation, args: [ user ]
     assert_redirected_to new_session_path
     assert_nil cookies[:session_id]

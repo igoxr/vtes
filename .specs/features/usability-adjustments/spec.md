@@ -198,8 +198,8 @@ O objetivo é ajustar fluxo e interface sem reabrir as decisões ratificadas, in
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| USA-01 | P1: Painel com padrões úteis | Specify | Pending |
-| USA-02 | P1: Painel com padrões úteis | Specify | Pending |
+| USA-01 | P1: Painel com padrões úteis | Specify | Implemented |
+| USA-02 | P1: Painel com padrões úteis | Specify | Implemented |
 | USA-03 | P1: Painel com padrões úteis | Specify | Pending |
 | USA-04 | P1: Painel com padrões úteis | Specify | Pending |
 | USA-05 | P1: Painel com padrões úteis | Specify | Pending |

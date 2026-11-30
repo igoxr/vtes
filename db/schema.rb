@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_132000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -326,6 +326,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_132000) do
     t.datetime "updated_at", null: false
     t.string "username", null: false
     t.datetime "confirmed_at"
+    t.boolean "prioritize_style", default: true, null: false
     t.index "lower((email_address)::text)", name: "index_users_on_lower_email_address", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end

@@ -12,6 +12,24 @@ class UserTest < ActiveSupport::TestCase
     SQL
   end
 
+  test "a user created by the model prioritizes their style (USA-02)" do
+    user = build_user
+    user.save!
+    assert_equal true, user.reload.prioritize_style
+  end
+
+  test "a row inserted without the column is read as prioritizing style (USA-02)" do
+    raw_insert(email_address: "raw@example.com", username: "raw_user")
+    assert_equal true, User.find_by!(username: "raw_user").prioritize_style
+  end
+
+  test "the style preference is a value per user (USA-01)" do
+    users(:one).update!(prioritize_style: false)
+
+    assert_equal false, users(:one).reload.prioritize_style
+    assert_equal true, users(:two).reload.prioritize_style
+  end
+
   test "downcases and strips email_address" do
     user = User.new(email_address: " DOWNCASED@EXAMPLE.COM ")
     assert_equal("downcased@example.com", user.email_address)
