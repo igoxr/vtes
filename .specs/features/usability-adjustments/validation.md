@@ -308,3 +308,75 @@ I left `spec.md` unchanged: the deliverable is only this file. The proposed upda
 **Issues found:** 4 Low findings (L1–L4) and no blockers.
 
 **Next steps:** at closure, decide on L2 and L3 and optionally update the `tasks.md` lines (L1). Closure and merge depend on the user.
+
+---
+
+## Retest of the L1 and L3 fixes (2026-11-30)
+
+**Verifier:** usa-Validador-2.
+**Commits under test:** `ed50ef4` (test) and `090e305` (docs), on top of `e244604`. Final HEAD is `090e305`.
+**Result**: PASS. L1 and L3 are closed; L2 and L4 stay open, unchanged.
+
+**Scope:** `git diff --stat b885dc4..090e305` lists only 4 files, none of them app code, migrations or schema:
+
+- `test/models/deck/suggestions_test.rb` (+55)
+- `.specs/STATE.md`
+- `.specs/features/usability-adjustments/tasks.md`
+- `.specs/features/usability-adjustments/validation.md` (committed in `e244604`)
+
+### Gate
+
+```text
+Gate: retest antes do merge | HEAD 090e305 | nível exigido N3 | executado N3 (sem modo dual)
+bin/ci: 926 runs, 5327 assertions, 0 failures, 0 errors, 0 skips — EXIT=0
+rubocop 217 files no offenses | bundler-audit ok | importmap audit ok | brakeman No warnings | seeds ok
+```
+
+- **Level:** the change is only tests and docs, so N2 would be enough for this delivery on its own. It precedes the merge, so `dimensionar-gate-de-testes` requires N3 on the final HEAD.
+- **Count:** 926 runs = 925 + 1, the new test.
+- **Safe execution:**
+  - Every run was under `flock /tmp/vtes-test-db.lock`, with `RAILS_ENV=test` and `PARALLEL_WORKERS=2`.
+  - The SHA and `git status --porcelain` were identical before and after.
+  - I made no edits in the tree under test.
+  - `vtes_development` was not touched.
+
+### L3: query bound on the default path
+
+The new test is at `test/models/deck/suggestions_test.rb:727`. It turns the query cache off with `ActiveRecord::Base.uncached` and uses the default filters, with `legal_groups` asserted to be `"1"`.
+
+It checks that the number of round trips stays the same between two scenarios, with the style preference both off and on:
+
+- small: 2 candidates, no other pairs;
+- large: 50 records per page, each with 3 other pairs, and an illegal-group crypt card filtered out.
+
+With the preference off, the profile is never read.
+
+**Discrimination check:** I applied the mutants in a temporary worktree outside this tree (`git worktree add --detach` in the scratchpad), not in this tree. I restored each one with `git checkout -- .` and removed the worktree with `remove --force` and `prune`. `git worktree list` is back to 2 entries, and I did not use `git stash`.
+
+The baseline was 55 runs, 0 failures.
+
+| # | Mutant | Killed by | Result |
+| - | ------ | --------- | ------ |
+| R1 | `current_crypt_groups` without memoization: one deck read per catalog crypt group, on the default path only | **only** `suggestions_test.rb:727` (assertion `:767`) | ✅ 1 failure |
+| R2 | N+1 on the pair seeds (`Card.find(seed_id)` per pair) | `:727` plus the existing tests `:145`, `:225`, `:272`, `:681` | ✅ 6 failures |
+
+R1 escapes every earlier test. This shows that the new test closes exactly the L3 gap. **L3 closed.**
+
+### L1: references in `tasks.md`
+
+I spot-checked these updated references at HEAD `090e305`. Each one points to the right test or line:
+
+- `db/schema.rb:343` and `:13`
+- `suggestions_test.rb`: `:108`, `:116`, `:539`, `:556`, `:577`, `:681`, `:727`
+- `deck_suggestions_controller_test.rb`: `:221`, `:254`, `:258`, `:271`, `:281`, `:301`, `:328`, `:339`, `:358`, `:380`
+
+The earlier citations (`:389/:399/:407/:467/:477/:488/:272`) did not move, because the new test was added at the end of the file. **L1 closed.**
+
+### Status after the retest
+
+- **Findings:** 0 Critical, 0 High, 0 Medium.
+- **Low:** L1 and L3 are closed. L2 (spec precision, badge after re-import) and L4 (process) remain, unchanged and non-blocking.
+- **Residual gaps (AD-014):** the same as above.
+- **Terminals closed:**
+  - `term_8586bc88-d8f3-44dd-9215-f510adb9fa94` (sensor)
+  - `term_20ad8f77-bcd9-45de-960b-0f0cd5d09b02` (`bin/ci`)
