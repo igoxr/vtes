@@ -717,4 +717,59 @@ class Deck::SuggestionsTest < ActiveSupport::TestCase
     assert_empty rows[@ezra].affinity.comparable
     assert_equal BigDecimal("1.25"), rows[@abactor].affinity.factor # discipline :none, the profile's top bucket
   end
+
+  # Real round trips: with the query cache off, two equal reads count twice, so
+  # the default filters can be bounded without `legal_groups=0`.
+  def uncached_query_count(&block)
+    ActiveRecord::Base.uncached { query_count(&block) }
+  end
+
+  test "with the default filters the queries do not grow with the candidates or their pairs (USA-42, STY-09, SUG-12)" do
+    build_profile
+    deck = Deck.create!(user: @user, name: "Padrão")
+    seeds = [ crypt(220_000, "Semente cripta", group: "3"),
+      *[ [ 120_000, "Semente A" ], [ 120_001, "Semente B" ], [ 120_002, "Semente C" ] ].map { library(*_1) } ]
+    seeds.each { deck.deck_cards.create!(card: _1, quantity: 1) }
+    # One candidate of each shape the affinity reads, each with a single pair.
+    twda("def0", [ seeds.second, 1 ], [ clanned(220_001, "Candidata clã", clans: [ "Tremere" ]), 1 ],
+      [ typed(120_010, "Candidata tipo", types: [ "Action" ], disciplines: [ "Dominate" ]), 1 ])
+    measure = lambda do |preference|
+      prioritize!(preference)
+      records = nil
+      count = uncached_query_count do
+        subject = suggestions({}, deck)
+        records = subject.results.records
+        subject.illegal_crypt_notice?
+      end
+      [ count, records ]
+    end
+    small = [ false, true ].to_h do |preference|
+      count, records = measure.call(preference)
+      assert_equal [ 2, 0 ], [ records.size, records.sum { _1.other_pairs.size } ]
+      [ preference, count ]
+    end
+
+    # 60 candidates, over a page: crypt of the groups that fit, and library.
+    extra = 30.times.flat_map do |i|
+      [ clanned(221_000 + i, "Extra cripta %02d" % i, clans: [ "Tremere" ]),
+        typed(121_000 + i, "Extra biblioteca %02d" % i, types: [ "Action" ], disciplines: [ "Dominate" ]) ]
+    end
+    extra.select(&:crypt?).each_with_index { |card, i| card.update!(crypt_group: %w[2 3 4][i % 3]) }
+    illegal = crypt(222_000, "Fora do grupo", group: "6")
+    3.times { |i| twda("def#{i + 1}", *seeds.map { [ _1, 1 ] }, *[ *extra, illegal ].map { [ _1, 1 ] }) }
+
+    assert_equal "1", suggestions({}, deck).criteria["legal_groups"]
+    [ false, true ].each do |preference|
+      count, records = measure.call(preference)
+      assert_equal 50, records.size
+      assert(records.all? { _1.other_pairs.size == 3 })
+      assert_not_includes records.map(&:card), illegal
+      assert_equal small.fetch(preference), count, "preference #{preference}"
+    end
+
+    prioritize!(false)
+    assert_no_queries_match(/FROM "decks"|card_clans|card_card_types|card_discipline_requirements/) do
+      uncached_query_count { suggestions({}, deck).results.records }
+    end
+  end
 end
