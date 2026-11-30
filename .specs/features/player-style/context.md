@@ -82,3 +82,10 @@ These are recommended defaults adopted in the spec so implementation can proceed
 - Richer signals such as sect, title, traits, discipline levels, group preference, cost curves, and per-deck profiles.
 - Affinity tuning based on telemetry or learned behavior.
 - Fixing F5 gaps G-01..G-07.
+
+## Ratificação na revisão (2026-11-29)
+
+Resposta do usuário em questionário no Orquestrador principal. Demanda das mudanças: `.specs/features/usability-adjustments/`.
+
+- Ratificadas sem mudança: as demais decisões (Q1–Q3 e o restante da Q4).
+- Mudança em Q4: "priorizar meu estilo" passa a ser preferência salva por usuário, válida para todos os decks, começando ligada.

@@ -56,11 +56,15 @@
 ### AD-013 — Identidade do evento TWDA por chave composta normalizada
 - **Decisão:** o evento é identificado pela combinação normalizada de URL (vazia = ausente), nome, data, local e código do país, guardada em `twda_events.identity_key` (text NOT NULL UNIQUE) e calculada em Ruby por `Twda::Event.identity_key_for` (textos com `I18n.transliterate.downcase.squish`, separador `\u001F`). A URL nunca identifica o evento sozinha. Substitui a leitura "por URL quando presente" da Q1-A/TWDA-03.
 - **Motivo:** no arquivo real, 9 URLs são compartilhadas por eventos distintos (ex.: `almadrava.net/damnans`, posts `groups.google.com` de "NAC 2001 Day 1/Day 2/Thursday"); fundi-las perderia nome, data e local (TWDA-01). 2.175 decks não têm URL, e o PostgreSQL 14 não tem `NULLS NOT DISTINCT`, então uma UNIQUE sobre colunas anuláveis não deduplicaria; a coluna calculada serve de `unique_by` do `upsert_all`. Decks do mesmo evento com metadados divergentes geram o aviso `event_conflict` (vale o primeiro `external_id`). Custo de reverter: refundir eventos e recalcular a chave; as tabelas e os `external_id` dos decks não mudam.
-- **Status:** aplicada nas T1, T6 e T8; a D2 do design aguarda confirmação do usuário (a D1, nome de deck vazio válido e exibido como "Deck sem nome de <jogador>", também).
+- **Status:** aplicada nas T1, T6 e T8; D2 (esta AD) e D1 (nome de deck vazio válido e exibido como "Deck sem nome de <jogador>") ratificadas pelo usuário em 2026-11-29, junto com a AD-012.
 
 ### AD-014 — Sem testes de sistema em navegador
 - **Decisão:** não criar testes de sistema em navegador. O frame lazy do perfil e do painel de sugestões, os filtros dentro do frame e os links `_top` (F5 e F6) seguem cobertos só por testes de integração.
 - **Motivo:** escolha do usuário em 2026-11-29; risco aceito de uma regressão no comportamento em navegador não ser detectada pela suíte.
+
+### AD-015 — Origem da cópia TWDA é um retrato que sobrevive à origem
+- **Decisão:** a cópia de um deck TWDA grava, na mesma transação, um registro de origem com nome e ID do deck TWDA e as quantidades de cartas distintas e de cópias não reconhecidas. As contagens não são recalculadas, e o registro permanece quando uma reimportação remove o deck de origem (só o link deixa de existir).
+- **Motivo:** escolha do usuário em 2026-11-29. O dado só existe no momento da cópia: cópias sem registro não podem ser reconstruídas depois, e a origem pode sumir da TWDA.
 
 ## Handoff
 

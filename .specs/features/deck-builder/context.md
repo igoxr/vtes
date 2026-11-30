@@ -119,3 +119,10 @@ Cada pergunta registra a opção recomendada primeiro. Como não há resposta do
 ## Decisões adotadas (modo autônomo)
 
 Usuário ausente; sem resposta em ~5 min (2026-11-24). Adotadas as opções recomendadas: DKB-01 A, DKB-02 A, DKB-03 A, DKB-04 A, DKB-05 A, DKB-06 A. Spec considerada aprovada por antecipação (validate_spec --strict sem erros).
+
+## Ratificação na revisão (2026-11-29)
+
+Resposta do usuário em questionário no Orquestrador principal. Demanda das mudanças: `.specs/features/usability-adjustments/`.
+
+- Ratificadas sem mudança: as demais decisões, inclusive DKB-01..06 que estavam adotadas em modo autônomo.
+- Mudança (G-04): na importação em texto, o trecho a partir de espaço seguido de `--` passa a ser descartado nas linhas de cripta e biblioteca (Q19-A, 2026-11-29).

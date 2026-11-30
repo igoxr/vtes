@@ -134,3 +134,13 @@ O Design define limites práticos de tamanho/lote e paginação, índices, estra
 ## Decisões do Arquiteto (2026-11-24, modo autônomo)
 - **D1 — A (adotada):** nome de deck vazio é válido (670 decks reais); só chave ausente ou valor não textual rejeita a carga (ajusta a leitura da TWDA-02). A tela mostra "Deck sem nome de %{player}".
 - **D2 — A (adotada, AD-013 na T16):** o evento é identificado pela combinação normalizada de URL, nome, data, local e país, nunca só pela URL (9 URLs reais compartilhadas por eventos distintos).
+
+## Ratificação na revisão (2026-11-29)
+
+Resposta do usuário em questionário no Orquestrador principal. Demanda das mudanças: `.specs/features/usability-adjustments/`.
+
+- Ratificadas sem mudança: as demais decisões, inclusive D1, D2, AD-012 e AD-013.
+- Mudança: a cópia de deck TWDA registra a origem e as cartas faltantes, com selo em "Meus decks" (demanda `usability-adjustments`).
+- Mudança adiada para demanda futura: tela de administração para importar a TWDA (exige papel admin e upload seguro).
+- Mudança adiada para demanda futura: categoria de estratégia somada ao arquétipo (regras exigem spec e aprovação).
+- O G-04 da F3, antes fora desta fase, é tratado em `usability-adjustments`.

@@ -85,3 +85,12 @@ As referências de implementação observadas estão listadas em Research Findin
 ## Aprovação (modo autônomo)
 
 Usuário ausente. Spec considerada aprovada por antecipação (`validate_spec --strict` sem erros, sem gaps abertos). D1..D6 adotam a opção recomendada (primeira de cada decisão) após o prazo de ~5 min sem resposta; nenhuma é irreversível de forma difícil.
+
+## Ratificação na revisão (2026-11-29)
+
+Resposta do usuário em questionário no Orquestrador principal. Demanda das mudanças: `.specs/features/usability-adjustments/`.
+
+- Ratificadas sem mudança: as demais decisões adotadas em modo autônomo.
+- Mudança em D2: a semente principal continua visível e os demais pares podem ser abertos.
+- Mudança em D3: o filtro de grupos legais da cripta passa a vir ligado.
+- Mudança em D4: novo filtro opcional "só as que tenho", desligado por padrão; a marcação de posse permanece.
