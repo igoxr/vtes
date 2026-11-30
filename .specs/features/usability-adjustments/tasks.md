@@ -114,7 +114,7 @@ T1 → T2 → T3
 - [x] Tests (integração): depois de `POST /registration` válido, o usuário criado tem `prioritize_style == true` (USA-02, "quando uma conta é criada"; no teste de `registrations_controller_test.rb:15`)
   - Evidence: `test/controllers/registrations_controller_test.rb:26`
 - [x] `schema.rb` tem `t.boolean "prioritize_style", default: true, null: false` em `users` e a versão nova; `bin/rails db:rollback` e `db:migrate` em `RAILS_ENV=test` não deixam diff em `schema.rb`
-  - Evidence: `db/schema.rb:329` e versão em `db/schema.rb:13`; rollback + migrate em `RAILS_ENV=test` reproduzem o mesmo dump byte a byte (`cmp`). O dump do PostgreSQL local reescreve 4 CHECKs pré-existentes (`::character varying::text`); esse ruído ficou fora do `schema.rb` versionado
+  - Evidence: `db/schema.rb:343` e versão em `db/schema.rb:13`; rollback + migrate em `RAILS_ENV=test` reproduzem o mesmo dump byte a byte (`cmp`). O dump do PostgreSQL local reescreve 4 CHECKs pré-existentes (`::character varying::text`); esse ruído ficou fora do `schema.rb` versionado
 - [x] Gate check passes (Migration N2); contagem de testes ≥ a da base
   - Evidence: `Gate: T1 | base 558ee1a | required N2 | executed N2` (Migration): 872 runs, 0 failures, 0 errors, 0 skips, EXIT=0; base 869 testes
 
@@ -142,15 +142,15 @@ T1 → T2 → T3
 **Done when**:
 
 - [x] Tests (modelo): preferência `true` pondera e `criteria["style"] == "1"`; preferência `false` devolve a ordem e a evidência da F5 e `"0"` (USA-03)
-  - Evidence: `test/models/deck/suggestions_test.rb:432`
+  - Evidence: `test/models/deck/suggestions_test.rb:539`
 - [x] Tests (modelo): `"style" => "0"` com preferência `true` continua ponderado, e `"style" => "1"` com preferência `false` continua na ordem da F5. Substituem as asserções de `suggestions_test.rb:517-518` (USA-50)
-  - Evidence: `test/models/deck/suggestions_test.rb:449` e `:574` (substitui as antigas asserções do parâmetro inválido)
+  - Evidence: `test/models/deck/suggestions_test.rb:556` e `:681` (substitui as antigas asserções do parâmetro inválido)
 - [x] Tests (modelo): perfil vazio com preferência `true` fica neutro, com fator 1 e ordem da F5 (USA-48, STY-04)
-  - Evidence: `test/models/deck/suggestions_test.rb:470`
+  - Evidence: `test/models/deck/suggestions_test.rb:577`
 - [x] O helper `suggestions(params, deck)` de `suggestions_test.rb:42-43` deixa de mesclar `"style" => "0"` e passa a gravar `prioritize_style: false` no `@user`; os testes de estilo (`STYLE` em `:391`, `:471`, `:482`, `:497`, `:510`, `:521-527`) usam a preferência. Mesmas asserções, mesmo número de testes
   - Evidence: `test/models/deck/suggestions_test.rb:43` (helper sem `style`); a preferência `false` é gravada uma vez no `setup` (`:8`), e não no helper, para não pôr UPDATE dentro dos blocos que contam consultas; os testes de estilo usam `prioritize!` (`:47`)
 - [x] Tests (controller): nenhum `input` com `name=style` no painel; links de paginação iguais a `deck_suggestions_path(deck, filters.merge("page" => n))` e sem `style` (USA-52); `GET` com `style=0` não altera `users.prioritize_style` (nenhuma escrita em GET). Os testes de `deck_suggestions_controller_test.rb:78-321` que passam `style:` usam `@one.update!(prioritize_style: …)`, com as mesmas asserções
-  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:208` (sem `input[name=style]`, paginação sem `style`) e `:225` (GET sem escrita). As asserções de marcado/desmarcado do antigo teste STY-09 voltam na T3 com `prioritize_style`
+  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:254` (sem `input[name=style]`, paginação sem `style`) e `:271` (GET sem escrita). As asserções de marcado/desmarcado do antigo teste STY-09 voltam na T3 com `prioritize_style`
 - [x] Gate check passes (Full N2)
   - Evidence: `Gate: T2 | base 121a336 | required N2 | executed N2` (Full): 877 runs, 0 failures, 0 errors, 0 skips, EXIT=0
 
@@ -178,15 +178,15 @@ T1 → T2 → T3
 **Done when**:
 
 - [x] Tests: o checkbox `prioritize_style` aparece marcado com a preferência `true` e desmarcado com `false`, com o rótulo "Priorizar meu estilo"; o form tem `data-controller="auto-submit"`, o checkbox tem `data-action="change->auto-submit#submit"` e o botão "Salvar estilo" fica dentro de `<noscript>`
-  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:235`
+  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:281`
 - [x] Tests: `PATCH` com `prioritize_style=0`, `section=library`, `legal_groups=0`, `owned=1` e `page=2` grava `false`, responde `303` e manda para `deck_suggestions_path(deck, section: "library", exclude_present: "1", legal_groups: "0", owned: "1", page: 2)`, sem `style`. Seguindo o redirect, o checkbox vem desmarcado e os filtros e a página continuam aplicados (USA-04, USA-51)
-  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:255` (página inválida em `:282`)
+  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:301` (página inválida em `:328`)
 - [x] Tests: depois de gravar `false` no deck A, abrir o painel do deck B mostra o estilo desmarcado e a ordem da F5 (USA-01)
-  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:293`
+  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:339`
 - [x] Tests (CSRF, USA-04): com `ActionController::Base.allow_forgery_protection = true`, restaurado em `ensure`, um `PATCH` sem token responde 422 e `prioritize_style` fica igual. Com a proteção ainda ligada, o `GET` do painel renderiza o form com `authenticity_token`, e o `PATCH` com esse token responde 303 e grava
-  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:312`
+  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:358`
 - [x] Tests: `PATCH` no deck de outro usuário e num id inexistente responde 404 sem gravar; visitante vai para o login sem gravar
-  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:334`
+  - Evidence: `test/controllers/deck_suggestions_controller_test.rb:380`
 - [x] Gate check passes (Full N2) e depois Build (N3, fim da Phase 1)
   - Evidence: `Gate: T3 | base eff7900 | required N2+N3 | executed N2+N3`: N2 e `bin/ci` com 883 runs, 0 failures, 0 errors, 0 skips; rubocop, bundler-audit, importmap audit, brakeman e seeds ok; EXIT=0
 
@@ -222,15 +222,15 @@ T4 → T5 → T6
 **Done when**:
 
 - [x] Tests (modelo): sem o parâmetro, `criteria["legal_groups"] == "1"` e uma cripta de grupo incompatível fica fora; `ANY` continua passando (USA-05, SUG-07); `legal_groups=0` lista as duas (USA-06)
-  - Evidence: `test/models/deck/suggestions_test.rb:338` (padrão `"1"`, grupo incompatível fora, `ANY` passa) e `:348` (`legal_groups=0`)
+  - Evidence: `test/models/deck/suggestions_test.rb:389` (padrão `"1"`, grupo incompatível fora, `ANY` passa) e `:399` (`legal_groups=0`)
 - [x] Tests (modelo): `legal_groups` inválido (`"sim"`) volta a `"1"` e devolve o conjunto filtrado. `suggestions_test.rb:338-339` é reescrito para esse resultado, e um teste separado com `"0"` cobre a lista completa. `section`, `exclude_present` e `owned` inválidos continuam voltando ao padrão (USA-49)
-  - Evidence: `test/models/deck/suggestions_test.rb:338` (`"sim"`) e `:348`; demais inválidos em `:108`, `:116` e no teste de destaque desligado ou inválido (SUG-08)
+  - Evidence: `test/models/deck/suggestions_test.rb:389` (`"sim"`) e `:399`; demais inválidos em `:108`, `:116` e no teste de destaque desligado ou inválido (SUG-08)
 - [x] Tests (modelo): `illegal_crypt_notice?` é verdadeiro com filtro ligado, cripta já ilegal e seção `all` ou `crypt`; falso em `library`, com `legal_groups=0` e com cripta legal (USA-07)
-  - Evidence: `test/models/deck/suggestions_test.rb:356`
+  - Evidence: `test/models/deck/suggestions_test.rb:407`
 - [x] Tests (controller): o aviso "A cripta do deck já combina grupos ilegais; nenhuma carta de cripta com grupo passa neste filtro. Desmarque-o para ver todas." aparece exatamente nesses casos; ao abrir sem parâmetros, o checkbox `legal_groups` vem marcado
   - Evidence: `test/controllers/deck_suggestions_controller_test.rb:111`
 - [x] Os testes que dependem da lista completa passam `legal_groups=0` explícito; os hrefs de paginação esperados trocam `legal_groups: "0"` por `"1"` quando o teste usa o padrão. Mesmas asserções, mesmo número de testes
-  - Evidence: `legal_groups=0` explícito em `test/models/deck/suggestions_test.rb` no teste de homônimas de cripta (SUG-14) e nos dois testes que contam as consultas da F5/estilo (STY-09 e SUG-12 com estilo: o `assert_queries_count` ignora acertos de query cache e a contagem manual não); hrefs em `test/controllers/deck_suggestions_controller_test.rb:199` e `:236`
+  - Evidence: `legal_groups=0` explícito em `test/models/deck/suggestions_test.rb` no teste de homônimas de cripta (SUG-14) e nos dois testes que contam as consultas da F5/estilo (STY-09 e SUG-12 com estilo: o `assert_queries_count` ignora acertos de query cache e a contagem manual não); hrefs em `test/controllers/deck_suggestions_controller_test.rb:221` e `:258`
 - [x] Gate check passes (Full N2)
   - Evidence: `Gate: T4 | base 37e4095 | required N2 | executed N2` (Full): 886 runs, 0 failures, 0 errors, 0 skips, EXIT=0
 
@@ -258,11 +258,11 @@ T4 → T5 → T6
 **Done when**:
 
 - [x] Tests (modelo): sem o parâmetro, `criteria["only_owned"] == "0"` e a lista é a mesma de `only_owned=0`; um valor inválido volta a `"0"` (USA-08, USA-49)
-  - Evidence: `test/models/deck/suggestions_test.rb:416`
+  - Evidence: `test/models/deck/suggestions_test.rb:467`
 - [x] Tests (modelo): com `only_owned=1`, só ficam as candidatas com ≥ 1 cópia do dono. Valem impressões diferentes da mesma carta e condição ou idioma não padrão; a coleção de outro usuário não conta (USA-09)
-  - Evidence: `test/models/deck/suggestions_test.rb:426`
+  - Evidence: `test/models/deck/suggestions_test.rb:477`
 - [x] Tests (modelo): com `only_owned=1`, `base_total` e o `support`/`frequency` de uma carta possuída são iguais aos de sem o filtro; só `total_count` e as páginas mudam (USA-10)
-  - Evidence: `test/models/deck/suggestions_test.rb:437`
+  - Evidence: `test/models/deck/suggestions_test.rb:488`
 - [x] Tests (controller): com `only_owned=1` e `owned=0`, a coluna "Coleção" aparece com "Possui N cópias" (USA-11); o checkbox "Somente cartas que tenho" vem desmarcado por padrão e é independente de "Destacar cartas da minha coleção", que continua sem alterar resultados (USA-53, SUG-08)
   - Evidence: `test/controllers/deck_suggestions_controller_test.rb:160` (e o teste SUG-08 do destaque, `test/controllers/deck_suggestions_controller_test.rb:146`)
 - [x] Os hrefs de paginação esperados incluem `only_owned`. Mesmas asserções, mesmo número de testes
@@ -296,7 +296,7 @@ T4 → T5 → T6
 - [x] Tests (modelo): `pair` continua o de maior suporte, com o desempate SUG-14 (USA-38). Para uma candidata com 3 sementes, `other_pairs` tem as outras 2 por decks em comum decrescente, depois o nome normalizado e depois o id, com `together` e `seed_total` corretos (USA-41)
   - Evidence: `test/models/deck/suggestions_test.rb:153` e desempate em `test/models/deck/suggestions_test.rb:164`; USA-41 em `test/models/deck/suggestions_test.rb:237` e `test/models/deck/suggestions_test.rb:252`
 - [x] Tests (modelo): `assert_queries_count` é igual para uma página com 1 candidata e para uma com ≥ 3 candidatas de vários pares cada (USA-42)
-  - Evidence: `test/models/deck/suggestions_test.rb:272` (com `legal_groups=0`, para o query cache não mascarar a contagem)
+  - Evidence: `test/models/deck/suggestions_test.rb:272` (com `legal_groups=0`, para o query cache não mascarar a contagem); no caminho padrão, com o query cache desligado, `test/models/deck/suggestions_test.rb:727` (também STY-09 e SUG-12)
 - [x] Tests (controller): a semente principal está em `<strong>` com `a[href=card_path(seed)][data-turbo-frame=_top]` (USA-39); há `<details>` sem `open` com `<summary>` "Ver outros pares (2)" e as duas `<li>` na ordem da USA-41 (USA-40); candidata com um só par não tem `<details>` (USA-54)
   - Evidence: `test/controllers/deck_suggestions_controller_test.rb:424`; um só par também em `test/models/deck/suggestions_test.rb:268`
 - [x] O teste de escape (`deck_suggestions_controller_test.rb:180`) e o de "1 de 1 deck" (`:229`) continuam passando sem mudar a asserção
