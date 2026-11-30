@@ -356,3 +356,12 @@ Aplicados um por vez em `app/helpers/deck_suggestions_helper.rb` (A–F) ou na v
 | P-02 | Baixo (doc) | O Handoff fica parcialmente desatualizado com esta validação: `.specs/STATE.md:68` diz que o N3 "não foi rodado nesta branch" e `:74` que os `validation.md` "ainda registram o estado anterior". Agora há N3 verde e registro aqui. Fora do ownership deste Validador; não editado. | `.specs/STATE.md:68,74` |
 
 Lacunas residuais: navegador não exercitado (risco aceito, AD-014); P-01 e P-02 (Baixos, sem bloqueio do merge).
+
+## Fechamento de P-01 e P-02 (branch `chore/p01-evidence-lines`)
+
+Mudança só de documentação; nenhuma bateria de testes foi rodada. Não é uma validação independente: o registro é de quem fez a correção.
+
+- **P-01:** corrigido em `a0a864e`. As citações de linha das Evidence de T2–T7 em `tasks.md` foram conferidas contra o código de `ed50ef4`. Os números citados no próprio achado P-01 também tinham defasado, e T2–T4 haviam voltado a defasar depois de `usability-adjustments`. Onde o construto mudou ou deixou de existir, a Evidence traz uma anotação "no HEAD `ed50ef4`". T1 e T8 foram reconferidas e não mudaram.
+- **P-02:** já resolvido no HEAD antes desta branch, sem edição para isso. `.specs/STATE.md` não contém mais "não foi rodado" nem "ainda registram o estado anterior"; `.specs/STATE.md:76` registra a validação de `36e327a` com N3 `bin/ci` (869 runs) e `.specs/STATE.md:86` registra o fechamento nos `validation.md` (commit `504520d`).
+
+As citações de linha podem defasar de novo a cada mudança nos arquivos citados, inclusive as de `.specs/STATE.md` acima.
