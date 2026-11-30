@@ -365,3 +365,19 @@ Mudança só de documentação; nenhuma bateria de testes foi rodada. Não é um
 - **P-02:** já resolvido no HEAD antes desta branch, sem edição para isso. `.specs/STATE.md` não contém mais "não foi rodado" nem "ainda registram o estado anterior"; `.specs/STATE.md:76` registra a validação de `36e327a` com N3 `bin/ci` (869 runs) e `.specs/STATE.md:86` registra o fechamento nos `validation.md` (commit `504520d`).
 
 As citações de linha podem defasar de novo a cada mudança nos arquivos citados, inclusive as de `.specs/STATE.md` acima.
+
+## Validação independente do fechamento de P-01 e P-02 (`bbf84b6`)
+
+Verificador independente (não implementou). Entrega só de documentação: nível exigido nenhum, executado nenhum. Base `main` `4531983`; código do HEAD idêntico ao de `ed50ef4` (`git diff ed50ef4 HEAD -- . ':!.specs'` vazio).
+
+- **P-01:** 83 citações arquivo:linha das Evidence de T1–T8 em `tasks.md` conferidas uma a uma contra o HEAD; todas corretas. As anotações "no HEAD `ed50ef4`" são verdadeiras, e nenhuma afirmação sem anotação deixou de valer. Só mudaram as linhas de Evidence de T2–T7; What, Done when e os números de gate estão intactos.
+- **P-02:** resolvido antes desta branch (`154209b`, em `main`); `.specs/STATE.md:76` e `:86` registram a validação de `36e327a` e o commit `504520d`.
+- **Escopo e commits:** o diff toca só `.specs/`; `validation.md` só recebe acréscimos; árvore limpa; os 6 commits de `main..HEAD` passam em `check_commit.py`.
+
+| ID | Severidade | Descrição | Evidência |
+|---|---|---|---|
+| V-01 | Baixo (doc) | O item (7) do Handoff mantém "não corrigidas" ao lado de "P-01 corrigido". | `.specs/STATE.md:85` |
+
+**Veredito: PASS.** Lacunas residuais: V-01; as citações podem defasar a cada mudança nos arquivos citados.
+
+V-01 corrigido em `7dce91c`.
