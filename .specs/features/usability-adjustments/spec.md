@@ -239,7 +239,7 @@ O objetivo é ajustar fluxo e interface sem reabrir as decisões ratificadas, in
 | USA-55 | P3: Comentário inline | Specify | Implemented |
 | USA-56 | P1: Cópia TWDA com origem | Specify | Implemented |
 
-**Coverage:** 40 total, 0 mapped to tasks, 40 unmapped ⚠️ (spec aprovada; USA-22..37 vagos, movidos para as demandas B e C).
+**Coverage:** 40 total, 40 mapped to tasks (T1–T11), 40 Implemented, 0 unmapped (USA-22..37 vagos, movidos para as demandas B e C). Validação independente pendente.
 
 ---
 

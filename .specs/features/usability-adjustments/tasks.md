@@ -12,7 +12,7 @@ Implemente estas tarefas com a skill `tlc-spec-driven`: **ative-a pelo nome e si
 **Context**: `.specs/features/usability-adjustments/context.md`
 **Design**: `.specs/features/usability-adjustments/design.md`
 **Coverage**: `.specs/features/usability-adjustments/coverage-matrix.md`
-**Status**: Draft (aguarda aprovação)
+**Status**: Implementada (T1–T12), aguardando validação independente. Sem push.
 
 **Convenções (AD-007):**
 - Código, rotas, tabelas, colunas e chaves I18n em inglês.
@@ -342,7 +342,7 @@ T7 → T8 → T9
 - [x] Tests (USA-19, importador real): origem ligada a um deck TWDA da amostra; um novo `import` sem esse deck (o padrão de poda de `importer_test.rb:122`) termina com sucesso, a origem continua com `twda_external_id`, `twda_name` e contagens iguais e com `twda_deck_id` `nil`. A origem de um deck que continua na fonte mantém o `twda_deck_id`
   - Evidence: `test/models/twda/importer_test.rb:142`
 - [x] Tests (USA-47): `DELETE /decks/:id` do dono apaga a origem (`Deck::TwdaOrigin.count` cai 1); a origem de outro deck fica
-  - Evidence: `test/controllers/decks_controller_test.rb:493`
+  - Evidence: `test/controllers/decks_controller_test.rb:576`
 - [x] `schema.rb` com as duas FKs (`on_delete: :cascade`, `on_delete: :nullify`), o índice único e a CHECK
   - Evidence: `db/schema.rb:202` (CHECK), `:200` (índice único), `:366` e `:367` (FKs). Em `RAILS_ENV=test`, rollback + migrate reproduzem o mesmo dump (`cmp`), e `db:schema:load` do arquivo versionado seguido de dump é igual ao dump da migração. O ruído dos 4 CHECKs antigos ficou fora, como na T1
 - [x] Gate check passes (Migration N2)
@@ -521,17 +521,29 @@ T12
 
 **Done when**:
 
-- [ ] Pré-condição: T1 e T7 commitadas, e o working tree limpo
-- [ ] Clone criado com `createdb -T vtes_development vtes_usa_measure`. Todo comando de escrita roda com `DATABASE_URL=postgresql:///vtes_usa_measure` e aborta se `ActiveRecord::Base.connection.current_database != "vtes_usa_measure"`. `vtes_development` nunca é escrito
-- [ ] Antes de qualquer escrita, registrar em `vtes_development`, só com SELECT: `SELECT max(version) FROM schema_migrations`, `SELECT to_regclass('deck_twda_origins')`, a existência de `users.prioritize_style` (`information_schema.columns`) e as contagens de `users`, `decks` e `twda_deck_cards`
-- [ ] Logo antes do `db:migrate`, rodar o guard `bin/rails runner 'abort unless ActiveRecord::Base.connection.current_database == "vtes_usa_measure"'` com o mesmo `DATABASE_URL` exportado
-- [ ] `bin/rails db:migrate` só no clone; depois, `git diff --exit-code db/schema.rb` não mostra diferença. Se houver diferença, PARE sem commitar
-- [ ] Conferir no clone a quantidade de `twda_deck_cards`. Se for 0, importar a TWDA só no clone (`bin/rails twda:import FILE=/tmp/claude-1831212669/twda/twda.json`). Se o arquivo não existir, PARE e relate, sem baixar nada
-- [ ] No clone, criar usuário, deck e coleção no mesmo cenário da F6: cópia de `2k6munduko`, mais coleção com parte das candidatas. Medir 5 execuções de `Deck::Suggestions#results` e do `GET /decks/:id/suggestions`, pelas páginas 1 e 2 do padrão e de `only_owned=1`: tempo, consultas, bytes do HTML e número de pares exibidos. Script de medição só no scratchpad, nunca versionado
-- [ ] `dropdb vtes_usa_measure`; `vtes_development` conferido intacto: `max(version)`, `to_regclass('deck_twda_origins')`, coluna `users.prioritize_style` e contagens iguais às do início. Qualquer diferença é incidente: PARE e relate
-- [ ] Resultado no Handoff do `STATE.md`. Se o pior caso passar de 1 s ou o HTML passar de 1 MB, registrar como risco e levar a decisão ao usuário, sem implementar otimização
-- [ ] AD-016 (texto em `design.md`, "AD proposta") registrada em `STATE.md` `## Decisions` só se o usuário a aprovou; caso contrário, registrar no Handoff que segue pendente
-- [ ] Rastreabilidade do `spec.md` com os 40 IDs `Implemented` e `Coverage` 40/40; gate Docs sem erros
+- [x] Pré-condição: T1 e T7 commitadas, e o working tree limpo
+- [x] Clone criado com `createdb -T vtes_development vtes_usa_measure`. Todo comando de escrita roda com `DATABASE_URL=postgresql:///vtes_usa_measure` e aborta se `ActiveRecord::Base.connection.current_database != "vtes_usa_measure"`. `vtes_development` nunca é escrito
+- [x] Antes de qualquer escrita, registrar em `vtes_development`, só com SELECT: `SELECT max(version) FROM schema_migrations`, `SELECT to_regclass('deck_twda_origins')`, a existência de `users.prioritize_style` (`information_schema.columns`) e as contagens de `users`, `decks` e `twda_deck_cards`
+- [x] Logo antes do `db:migrate`, rodar o guard `bin/rails runner 'abort unless ActiveRecord::Base.connection.current_database == "vtes_usa_measure"'` com o mesmo `DATABASE_URL` exportado
+- [x] `bin/rails db:migrate` só no clone; depois, `git diff --exit-code db/schema.rb` não mostra diferença. Se houver diferença, PARE sem commitar
+- [x] Conferir no clone a quantidade de `twda_deck_cards`. Se for 0, importar a TWDA só no clone (`bin/rails twda:import FILE=/tmp/claude-1831212669/twda/twda.json`). Se o arquivo não existir, PARE e relate, sem baixar nada
+- [x] No clone, criar usuário, deck e coleção no mesmo cenário da F6: cópia de `2k6munduko`, mais coleção com parte das candidatas. Medir 5 execuções de `Deck::Suggestions#results` e do `GET /decks/:id/suggestions`, pelas páginas 1 e 2 do padrão e de `only_owned=1`: tempo, consultas, bytes do HTML e número de pares exibidos. Script de medição só no scratchpad, nunca versionado
+- [x] `dropdb vtes_usa_measure`; `vtes_development` conferido intacto: `max(version)`, `to_regclass('deck_twda_origins')`, coluna `users.prioritize_style` e contagens iguais às do início. Qualquer diferença é incidente: PARE e relate
+- [x] Resultado no Handoff do `STATE.md`. Se o pior caso passar de 1 s ou o HTML passar de 1 MB, registrar como risco e levar a decisão ao usuário, sem implementar otimização
+- [x] AD-016 (texto em `design.md`, "AD proposta") registrada em `STATE.md` `## Decisions` só se o usuário a aprovou; caso contrário, registrar no Handoff que segue pendente
+- [x] Rastreabilidade do `spec.md` com os 40 IDs `Implemented` e `Coverage` 40/40; gate Docs sem erros
+
+
+**Evidence** (2026-11-30, base `8930d30`; clone `vtes_usa_measure` de `vtes_development`, removido com `dropdb`):
+- Antes e depois, em `vtes_development`, só SELECT: `max(version)` 20261124132000, `deck_twda_origins` ausente, sem `users.prioritize_style`, 0 usuários, 0 decks, 4.709 decks TWDA, 174.112 linhas (0 não resolvidas), 0 itens de coleção. Iguais nas duas leituras.
+- Guard `current_database == "vtes_usa_measure"` passou antes do `db:migrate` (20261130120000 e 20261130121000 só no clone) e no início de cada script; `git status` limpo depois da migração (`db/schema.rb` sem diff).
+- A TWDA já estava no clone; nada importado.
+- Cenário: dono com a cópia de `2k6munduko` (78 linhas) e a de `0bbf344e-f63e-41bf-9b74-0fc82e91ae61`; 1.888 itens de coleção (metade das cartas da TWDA mais 25 candidatas). 2.473 candidatas no padrão (3.660 com `legal_groups=0`), 1.270 com `only_owned=1`.
+- Modelo (`Deck::Suggestions#results`, 5 execuções, sem cache de consulta): com estilo ligado, p1 445–493 ms e 23 consultas, p2 372–376 ms e 24; `only_owned=1` p1 440–477 ms e 25, p2 375–398 ms e 25. Estilo desligado: p1 263–267 ms e 10, p2 186–202 ms e 10; `only_owned=1` 188–271 ms e 11.
+- Pares por página: 3.065–3.514, com até 77 pares em `<details>` numa candidata.
+- HTTP (`GET /decks/:id/suggestions`, dono logado, 5 execuções): estilo ligado 501–778 ms e 23–28 consultas; desligado 300–581 ms e 10–14 consultas. O maior HTML tem 519.425 B (`only_owned=1`, p1, estilo ligado). `GET /decks` 10–17 ms e 7 consultas.
+- Pior caso 778 ms (< 1 s) e 0,52 MB (< 1 MB): dentro dos limites, sem otimização.
+- AD-016 registrada (aprovada pelo usuário em 2026-11-30); demandas B e C registradas como adiadas; Handoff atualizado.
 
 **Tests**: doc-checks
 **Gate**: Docs
