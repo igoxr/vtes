@@ -1,6 +1,6 @@
 # Design System Specification
 
-**Status:** Especificação com decisões do usuário confirmadas em 2026-11-30 ("tudo A": Q0–Q9 nas opções recomendadas). Aguarda aprovação para seguir a Design/Tasks. Nada foi implementado.
+**Status:** Especificação com decisões do usuário confirmadas em 2026-11-30 ("tudo A": Q0–Q9 nas opções recomendadas). Aprovada pelo usuário em 2026-11-30 (Q3 = A), incluindo os defaults não perguntados. Nada foi implementado.
 **Fonte do pedido:** `/home/igo.rodrigues/Downloads/especifica_o_de_design_system.md` (o "documento") e a imagem de referência `Screenshot from 2026-11-30 21-03-59.png` (a "referência"), lidos como material de design. A referência serve como direção de atmosfera. Dela não se copia conteúdo, marca, logotipo nem arte.
 **Produto:** `PRODUCT.md` na raiz.
 
