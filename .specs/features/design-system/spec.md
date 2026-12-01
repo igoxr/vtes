@@ -191,7 +191,7 @@ Pares registrados, fora do teste: preenchimento elevated × surface 1,08 e surfa
 
 **Acceptance Criteria**:
 
-1. WHEN uma fase de execução que altera CSS ou layout termina THEN the Verifier SHALL capturar screenshots manuais (Orca ou navegador local) das telas de catálogo, carta, coleção, deck, sugestões, TWDA, login e uma página de erro, em 1440px e 390px, nos estados normal e foco por teclado, e anexá-las ao `validation.md` (DSY-60).
+1. WHEN uma fase de execução que altera CSS ou layout termina THEN the Verifier SHALL capturar screenshots manuais (Orca ou navegador local) das telas de catálogo, carta, coleção, deck, sugestões, TWDA, login e uma página de erro, em 1440px e 390px, nos estados normal e foco por teclado. Por decisão do usuário (Q4 da verificação = A, 2026-11-30), o Verifier SHALL capturar também: as mesmas 8 telas em 320px no estado normal; hover em 1440px de um botão primário, um botão secundário, um link de tabela e um campo (telas de login, catálogo e deck); e `forced-colors: active` em 1440px nas telas de login e catálogo, no estado normal e com foco num campo. Todas as capturas vão anexadas ao `validation.md` (DSY-60).
 2. The Verifier SHALL fazer as capturas só sobre o banco descartável `vtes_design_review`, populado com o ZIP da VEKN e o `twda.json` fornecidos pelo usuário, e nunca sobre `vtes_development` (DSY-61).
 3. IF os caminhos do ZIP da VEKN ou do `twda.json` não foram informados quando DSY-60 começar THEN the Verifier SHALL pedi-los ao usuário e marcar DSY-60 como pendente, sem bloquear as tarefas de implementação (DSY-62).
 

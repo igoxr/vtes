@@ -1,0 +1,667 @@
+# Design System Tasks
+
+## Execution Protocol (MANDATORY -- do not skip)
+
+Implemente estas tarefas com a skill `tlc-spec-driven`: **ative-a pelo nome e siga o fluxo Execute e as Critical Rules.** Não procure os arquivos da skill pelo caminho no sistema de arquivos. A skill é a fonte da verdade do fluxo completo: ciclo por tarefa, delegação a subagentes, revisão de adequação, Verifier e sensor de discriminação.
+
+**Se a skill não puder ser ativada, PARE e avise o usuário - não prossiga sem ela.**
+
+As tarefas de UI e CSS também seguem a skill `impeccable`. Antes de qualquer edição de UI, leia `reference/craft-floor.md`. O `impeccable context` já rodou na sessão de planejamento: rode-o uma vez por sessão de execução, sem repetir.
+
+---
+
+**Spec**: `.specs/features/design-system/spec.md`
+**Context**: `.specs/features/design-system/context.md`
+**Design**: `.specs/features/design-system/design.md`
+**Coverage**: `.specs/features/design-system/coverage-matrix.md`
+**Status**: Draft (aguarda aprovação do usuário)
+
+**Convenções:**
+- AD-007: chaves I18n em inglês; texto novo só em `config/locales/pt-BR.yml`.
+- AD-014: sem teste de sistema em navegador.
+- Escopo A: classes novas só `.button--primary`, `.flash`, `.flash--alert`, `.flash--notice` e `.error`.
+- Test Contract da spec (linhas 231–240) intocado: nenhuma asserção removida, pulada ou afrouxada. Um teste alterado leva o motivo no commit.
+- Nada de npm, Sass, Tailwind, gem, fonte web, ícone, push, MR, merge ou deploy.
+
+**Ambiente (nunca versionado):**
+- `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root` em todo comando. TCP em `localhost:5432` trava no sandbox.
+- Ruby 4.0.10 via asdf (AD-008). Conferir `ruby -v` no pré-voo.
+- Toda bateria roda sob `flock /tmp/vtes-test-db.lock`, com `RAILS_ENV=test` e `PARALLEL_WORKERS=2` explícitos.
+- Registrar o sha e o `git status --short` antes e depois. Ninguém edita a árvore durante a bateria.
+- **`bin/ci` SEMPRE com `RAILS_ENV=test`.** Sem a variável, `bin/setup` roda `db:prepare` e migra `vtes_development`. Nunca tocar `vtes_development`.
+
+**Dimensionamento (skill `dimensionar-gate-de-testes`):**
+- **N2** em toda tarefa antes do commit:
+  - Quick só para tarefa que mexe apenas em CSS de `app/assets/stylesheets/` e no teste de tokens.
+  - Layout, view, helper, locale ou `public/` exigem a suíte inteira (Full).
+- **N3** (`bin/ci`) na última tarefa de cada fase de código (T5, T9, T10, T11) e antes do merge.
+- Gate verde abaixo do nível exigido é PARTIAL.
+- Tarefas só de documentação não rodam bateria (Docs).
+
+---
+
+## Test Coverage Matrix
+
+> Generated from codebase, project guidelines, and spec - confirm before Execute. Guidelines found: `config/ci.rb`, `bin/ci`, `bin/setup`, `test/test_helper.rb` (Minitest, `parallelize`, `fixtures :all`), `test/test_helpers/*.rb`, `~/.claude/skills/dimensionar-gate-de-testes/SKILL.md`, `.specs/features/design-system/coverage-matrix.md` (insumo do Validador, refletido aqui). Sem `AGENTS.md`, sem `bin/testes-afetados`: seleção manual e defaults fortes.
+
+| Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
+| ---------- | ------------------ | -------------------- | ---------------- | ----------- |
+| Tokens CSS e `<style>` de `public/*.html` | unit (sem requisição) | Todos os pares obrigatórios da spec, com tolerância de 0,01; discriminação na suíte (`#71717a`, `#ffffff`); composição de alfa; escalas de DSY-02; piso de 0,6875rem; paridade das 5 cópias com `tokens.css`; declaração `@layer` no manifesto | `test/integration/design_tokens_contrast_test.rb` | Quick (N2) |
+| Base, controles e componentes CSS | script (grep) + unit (DSY-05 segue verde) | Presença de cada regra de comportamento (foco, `forced-colors`, movimento, reflow, alvo 24×24); laranja só nos seletores permitidos; zero `outline: none`/`0` sem substituto | `app/assets/stylesheets/*.css` | Quick (N2) + Scripts |
+| Layout, views, helpers e locale | integration (controller) | Markup de acessibilidade em toda página GET da lista mínima da `coverage-matrix.md`; Test Contract intacto; textos pt-BR exatos | `test/integration/design_system_markup_test.rb`, `test/controllers/*_controller_test.rb`, `test/helpers/decks_helper_test.rb` | Full (N2) |
+| Aparência | manual (DSY-60) | Capturas por tela × largura × estado sobre `vtes_design_review` | anexos do `validation.md` | - |
+| Documentação (`.specs/**`, `STATE.md`, `DESIGN.md`, surface brief) | doc-checks | `validate_spec.py`/`validate_tasks.py --strict` sem erros; seções exigidas presentes | `.specs/features/design-system/`, raiz | Docs |
+
+## Gate Check Commands
+
+> Generated from codebase - confirm before Execute. Copiados da `coverage-matrix.md`.
+
+| Gate Level | When to Use | Command |
+| ---------- | ----------- | ------- |
+| Quick (N2) | Tarefa só de CSS de `app/assets/stylesheets/` e do teste de tokens | `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/integration/design_tokens_contrast_test.rb test/controllers/cards_controller_test.rb` |
+| Full (N2) | Tarefa com layout, view, helper, locale ou `public/*.html` | `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test` |
+| Scripts (N2, junto com o teste) | Toda tarefa que mexe em CSS ou views | `grep -rnE 'style[=:]' app/views app/helpers` → 0 linhas (a partir da T8); `grep -rnE 'outline:\s*[n0]' app/assets public/*.html` → 0; `grep -rnE 'font-size:[^;]*px' app/assets public/*.html` → 0; `git diff main --stat -- Gemfile Gemfile.lock package.json` → vazio |
+| Build (N3) | Última tarefa de cada fase de código; antes do merge | `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci` |
+| Docs | Só documentação (sem bateria) | `python3 ~/.claude/skills/tlc-spec-driven/scripts/validate_spec.py .specs/features/design-system/spec.md --strict && python3 ~/.claude/skills/tlc-spec-driven/scripts/validate_tasks.py .specs/features/design-system/tasks.md --strict` |
+
+Relato: `Gate: T<n> | base <sha> | required N2|N3 | executed N2|N3`, mais `runs/failures/errors/skips` e `EXIT=`. Na última tarefa de cada fase de código, rodar o N2 da tarefa e depois o N3. Falha de `bundler-audit` ou `importmap audit` por falta de rede é ambiente: entra no relato, não como PASS.
+
+---
+
+## Execution Plan
+
+São 15 tarefas em 7 fases, executadas em sequência. Lotes de fases inteiras, com cerca de 7 tarefas por lote:
+
+| Lote | Fases | Tarefas | Papel |
+| ---- | ----- | ------- | ----- |
+| B1 | Phase 1 | T1–T5 (5) | Designer |
+| B2 | Phase 2 + Phase 3 + Phase 4 | T6–T11 (6) | Designer |
+| B3 | Phase 5 | T12 (1) | Validador |
+| B4 | Phase 6 | T13–T14 (2) | Designer |
+| B5 | Phase 7 | T15 (1) | Orquestrador |
+
+Cada tarefa de código marca, no próprio commit, os seus itens em `tasks.md` e o Status dos seus DSY na rastreabilidade de `spec.md`, de `Pending` para `Implemented`. A única edição permitida na `spec.md` durante a execução é essa coluna.
+
+---
+
+## Task Breakdown
+
+### Phase 1: Direção e camada CSS
+
+**Role**: Designer
+
+```
+T1 → T2 → T3 → T4 → T5
+```
+
+#### T1: Gravar o direction contract no surface brief
+
+**What**: Gravar os seis blocos do "Direction contract" de `design.md`, com `seed: none (pinned)`, as palavras citadas e a linha FINISH literal, por `impeccable surface-brief write`, e reler o brief para conferir os seis blocos.
+**Where**: `app/views/layouts/application.html.erb`
+**Also**: nenhum arquivo do app muda. O alvo primário do brief é o layout; o arquivo que o comando gravar (em `.impeccable/`) é o artefato.
+**Depends on**: None
+**Reuses**: seção "Direction contract" de `design.md`
+**Requirement**: impeccable new-work §5 (pré-condição de código; sem DSY próprio)
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable`, `tlc-spec-driven`
+
+**Done when**:
+- [ ] `impeccable surface-brief read app/views/layouts/application.html.erb` mostra THESIS, OWN-WORLD, STORY, FIRST VIEWPORT, FORM (`seed: none (pinned)` mais as citações) e FINISH literal
+- [ ] Nenhum trecho do contrato aparece em `app/` nem em `public/` (`grep -rn 'THESIS\|seed: none' app public` → 0)
+- [ ] Gate Docs verde
+- [ ] Se o comando exigir download, instalação ou hook: parar e registrar a pergunta, sem executar
+
+**Tests**: doc-checks
+**Gate**: Docs
+
+**Commit**: `docs(design-system): registrar o contrato de direção visual`. Se o diretório `.impeccable/` não for versionado (pergunta P5), não há commit: o resultado vai para o Evidence.
+
+---
+
+#### T2: Tokens e teste de contraste
+
+**What**: Criar `tokens.css` com o `:root` da tabela "Tokens" de `design.md` e o teste de contraste, com função pura, todos os pares obrigatórios, a discriminação e a composição de alfa. O teste lê só `tokens.css`; as páginas `public/` entram na T10.
+**Where**: `app/assets/stylesheets/tokens.css`
+**Also**: `test/integration/design_tokens_contrast_test.rb` (novo)
+**Depends on**: T1
+**Reuses**: método da Contrast Matrix (spec, linhas 86–128)
+**Requirement**: DSY-01, DSY-02, DSY-03, DSY-04, DSY-05
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] Tests: cada nome do documento §2, com o valor da Contrast Matrix, mais `--border-control`, `--danger`, `--success` e `--warning`; um nome ausente falha (DSY-01)
+- [ ] Tests: espaço 4/8/12/16/24/32px, raio 6/8/10/12/16/9999px, `150ms` e as duas pilhas de Q4 (DSY-02)
+- [ ] Tests: tamanhos em `rem`, corpo `0.875rem`, nenhum abaixo de `0.6875rem` (DSY-04)
+- [ ] Tests: todos os pares de "Pares obrigatórios" acima do mínimo; os valores batem com a Contrast Matrix com tolerância de 0,01 (DSY-05)
+- [ ] Tests (discriminação): `#71717a` reprova nos 4 fundos (4,02/3,81/3,52/3,20); `#ffffff` sobre `#ff5a1f` reprova (3,12); `--accent-subtle` sobre elevated dá 1,20 (composição de alfa)
+- [ ] Scripts verdes; nenhuma dependência nova (DSY-03)
+- [ ] Gate Quick (N2) verde; contagem de testes ≥ a da base (registrar a base)
+
+**Tests**: unit
+**Gate**: Quick (N2)
+
+**Commit**: `feat(design-system): declarar os tokens e testar o contraste AA`
+
+---
+
+#### T3: Base por elemento e ordem de camadas
+
+**What**: Criar `base.css` (`@layer base`) com as regras da tabela "Base por elemento" de `design.md` e acrescentar ao manifesto a linha `@layer base, controls, components;`. O teste de tokens passa a afirmar essa declaração.
+**Where**: `app/assets/stylesheets/base.css`
+**Also**: `app/assets/stylesheets/application.css` (uma linha mais o comentário), `test/integration/design_tokens_contrast_test.rb`
+**Depends on**: T2
+**Reuses**: tokens da T2
+**Requirement**: DSY-04, DSY-11, DSY-12, DSY-13, DSY-17, DSY-18, DSY-19, DSY-21, DSY-25, DSY-26, DSY-27
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable` (craft-floor), `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] `:root` com `color-scheme: dark`; `body` com `--bg-canvas`, `--text-primary` e `--font-sans` (DSY-11)
+- [ ] Seletores `h1`–`h3`, `p`, `a`, `code` (mono), `dl/dt/dd`, `ul/li`, `fieldset/legend` e `details/summary` presentes (DSY-12)
+- [ ] `th` com `--text-muted`, `td` com `--border-subtle`, `font-variant-numeric: tabular-nums`; `table` sem `display` alterado (DSY-13)
+- [ ] `:focus-visible` com `outline: 2px solid var(--accent-primary)` e `outline-offset: 2px`; bloco `@media (forced-colors: active)` (DSY-17); `grep` de `outline:\s*[n0]` = 0 (DSY-18)
+- [ ] `body > nav` com `min-height: 56px`, `flex-wrap`, sem `position: fixed/sticky` (DSY-19); atalho `body > a[href="#conteudo"]` visível em `:focus-visible` (DSY-21)
+- [ ] Links da nav e `summary` com área ≥ 24px (DSY-25); bloco `prefers-reduced-motion` zera `transition` (DSY-26)
+- [ ] `main` com `overflow-x: auto` e padding horizontal ≥ 16px; nenhuma largura fixa > 320px (DSY-27); nenhum `font-size` em px (DSY-04)
+- [ ] `::selection`, `caret-color`, `scrollbar-color` e `text-underline-offset` tematizados (craft floor)
+- [ ] Tests: o teste de tokens afirma `@layer base, controls, components;` em `application.css`
+- [ ] Scripts e Gate Quick (N2) verdes; contagem ≥ base
+
+**Tests**: unit + script (grep)
+**Gate**: Quick (N2)
+
+**Commit**: `feat(design-system): estilizar a base por elemento no tema escuro`
+
+---
+
+#### T4: Controles de formulário e botões
+
+**What**: Criar `controls.css` (`@layer controls`) com campos, `select`, `textarea`, checkbox nativo, botão secundário, `.button--primary` e o botão destrutivo por `:has()`, conforme a tabela "Controles" de `design.md`.
+**Where**: `app/assets/stylesheets/controls.css`
+**Depends on**: T3
+**Reuses**: tokens da T2; foco da T3
+**Requirement**: DSY-14, DSY-15, DSY-16, DSY-25
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable` (craft-floor), `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] Os 6 tipos de `input`, `select` e `textarea` com `--bg-surface-elevated`, `min-height: var(--control-height)` (2,5rem) e borda `1px` `--border-control`; hover e foco definidos (DSY-14)
+- [ ] `input[type=checkbox]` com `accent-color: var(--accent-primary)` e alvo de 20px + margem (DSY-15, DSY-25)
+- [ ] `button, input[type=submit]` secundários; `.button--primary` com `--accent-primary`, `--text-on-accent` e borda transparente de 1px; destrutivo com `--danger` (DSY-16)
+- [ ] `grep -n 'accent-primary' app/assets/stylesheets/controls.css` só aponta `.button--primary`, foco dos campos e `accent-color` (prova S de DSY-16)
+- [ ] Scripts e Gate Quick (N2) verdes; contagem ≥ base
+
+**Tests**: unit + script (grep)
+**Gate**: Quick (N2)
+
+**Commit**: `feat(design-system): estilizar campos, checkbox e botões`
+
+---
+
+#### T5: Componentes com classe
+
+**What**: Criar `components.css` (`@layer components`) com `.flash`, `.flash--alert`, `.flash--notice`, `.error`, `.twda-origin-badge` e o destaque de `[aria-current="page"]` (signature move), conforme a tabela "Componentes" de `design.md`.
+**Where**: `app/assets/stylesheets/components.css`
+**Depends on**: T4
+**Reuses**: `.twda-origin-badge` de `app/helpers/decks_helper.rb:11`
+**Requirement**: DSY-20, DSY-22, DSY-23, DSY-24
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable` (craft-floor), `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] `.flash--alert` com `--danger`, `.flash--notice` com `--success`, borda de 1px (sem `border-left` mais grossa) (DSY-22)
+- [ ] `.error` com `--danger` (DSY-23); `.twda-origin-badge` com `--warning` e área ≥ 24px (DSY-24)
+- [ ] `[aria-current="page"]` com `border-bottom: 2px solid var(--accent-primary)` e peso 600, ou seja, destaque que não depende só de cor (DSY-20)
+- [ ] Scripts e Gate Quick (N2) verdes; **Build (N3) verde** (fim da fase)
+
+**Tests**: unit + script (grep)
+**Gate**: Quick (N2) + Build (N3)
+
+**Commit**: `feat(design-system): estilizar flash, erro, selo e item atual`
+
+---
+
+### Phase 2: Markup de acessibilidade
+
+**Role**: Designer
+
+```
+T6 → T7 → T8 → T9
+```
+
+#### T6: Layout com idioma, atalho, `main`, navegação e flash
+
+**What**: Aplicar ao layout o markup da seção "Layout" de `design.md`: `lang="pt-BR"`, atalho, `nav` rotulado com "VTES" primeiro, `main_nav_link` com `aria-current`, `main#conteudo` e flash com classes. Inclui as chaves `skip_link`/`nav_label` e o teste de markup novo.
+**Where**: `app/views/layouts/application.html.erb`
+**Also**: `app/helpers/application_helper.rb` (`main_nav_link`), `config/locales/pt-BR.yml`, `test/integration/design_system_markup_test.rb` (novo)
+**Depends on**: T5
+**Reuses**: `sign_in_as`, `t("app.name")`, `current_page?`
+**Requirement**: DSY-03, DSY-10, DSY-19, DSY-20, DSY-21, DSY-22, DSY-28, DSY-29
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable` (craft-floor), `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] Tests: `html[lang=pt-BR]` num GET anônimo e num autenticado (DSY-10)
+- [ ] Tests: `body > nav` existe; o primeiro `body > nav a` tem o texto "VTES" e `href=root_path`; os links atuais vêm na mesma ordem (DSY-19)
+- [ ] Tests: para cada link da nav principal (VTES, Catálogo, Decks vencedores, Minha coleção, Meus decks), o GET na rota dá exatamente 1 `body > nav a[aria-current=page]` com o `href` certo; em `/decks/:id`, nenhum (DSY-20)
+- [ ] Tests: `main#conteudo` aparece uma vez; o primeiro `a`/`button`/campo do `body` é `a[href="#conteudo"]` com o texto do locale (DSY-21)
+- [ ] Tests: `div.flash.flash--alert` e `div.flash.flash--notice` com o texto exato e sem `[style]`; as 12 asserções `assert_select "div", …` passam sem mudança (DSY-22)
+- [ ] Tests: `body > nav[aria-label]` igual ao locale (DSY-29); `link[rel=stylesheet]` presente (DSY-03)
+- [ ] Test Contract intacto: `git diff main -- test/controllers test/helpers` vazio (DSY-28)
+- [ ] Scripts e Gate Full (N2) verdes; contagem ≥ base
+
+**Tests**: integration
+**Gate**: Full (N2)
+
+**Commit**: `feat(design-system): marcar idioma, atalho, main e navegação atual no layout`
+
+---
+
+#### T7: Rótulos dos `nav` das views e aba atual
+
+**What**: Dar `aria-label` vindo do locale aos 7 `nav` das views (tabela "Navegações com `aria-label`" de `design.md`; `collection_imports/show` tem dois) e `aria-current="page"` ao `<strong>` da aba Cripta/Biblioteca atual.
+**Where**: `app/views/cards/index.html.erb`
+**Also**: `app/views/cards/_results.html.erb`, `app/views/collections/show.html.erb`, `app/views/collection_imports/show.html.erb`, `app/views/deck_suggestions/show.html.erb`, `app/views/twda_decks/index.html.erb`, `config/locales/pt-BR.yml`, `test/integration/design_system_markup_test.rb`
+**Depends on**: T6
+**Reuses**: lista mínima de páginas da `coverage-matrix.md`
+**Requirement**: DSY-20, DSY-28, DSY-29
+
+**Tools**:
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] Tests: nas 7 views com `nav` (com paginação visível onde ela existe), todo `nav` tem `aria-label` não vazio, igual ao locale, e os rótulos da mesma página são distintos (DSY-29)
+- [ ] Tests: as chaves de rótulo em `pt-BR.yml` têm valores distintos (DSY-29)
+- [ ] Tests: em `cards#index`, `nav strong[aria-current=page]` só na aba do parâmetro atual (Cripta e Biblioteca), e nenhum `a[aria-current]` nas abas (DSY-20)
+- [ ] `cards_controller_test.rb:109-110`, `deck_suggestions_controller_test.rb:221-228` e `twda_decks_controller_test.rb:146` passam sem mudança (DSY-28)
+- [ ] Scripts e Gate Full (N2) verdes; contagem ≥ base
+
+**Tests**: integration
+**Gate**: Full (N2)
+
+**Commit**: `feat(design-system): nomear as navegações e marcar a aba atual`
+
+---
+
+#### T8: Estilos inline de erro viram `.error`
+
+**What**: Trocar os 13 `style="color:red"` / `style: "color:red"` das views por `class="error"` / `class: "error"`, sem mudar elemento, papel nem texto (lista em `design.md`, "Classe de erro").
+**Where**: `app/views/cards/_search_form.html.erb`
+**Also**: `registrations/new`, `twda_deck_copies/new`, `twda_decks/index`, `decks/_form`, `decks/show`, `cards/_deck_form`, `cards/_printings`, `collection_items/edit`, `collection_imports/new`, `collection_imports/show`, `deck_imports/new`, `deck_imports/preview` (todos em `app/views/`), `test/integration/design_system_markup_test.rb`
+**Depends on**: T7
+**Reuses**: `.error` da T5
+**Requirement**: DSY-23, DSY-28
+
+**Tools**:
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] `grep -rnE 'style[=:]' app/views app/helpers` → 0 linhas (DSY-23)
+- [ ] Tests: `assert_select "[style]", 0` em cada GET da lista mínima; pelo menos um erro renderizado (busca inválida de `cards#index`) traz `p.error[role=alert]` (DSY-23)
+- [ ] Asserções `[role=alert]` de `cards`, `twda_decks` e `twda_deck_copies` passam sem mudança (DSY-28)
+- [ ] Scripts e Gate Full (N2) verdes; contagem ≥ base
+
+**Tests**: integration + script (grep)
+**Gate**: Full (N2)
+
+**Commit**: `refactor(design-system): trocar o vermelho inline pela classe de erro`
+
+---
+
+#### T9: Botão primário no envio principal
+
+**What**: Aplicar `class: "button--primary"` aos envios marcados como "primário" na tabela "Botão primário" de `design.md`, e a nenhum outro.
+**Where**: `app/views/sessions/new.html.erb`
+**Also**: `registrations/new`, `passwords/new`, `passwords/edit`, `confirmations/new`, `cards/_search_form`, `cards/_deck_form`, `collection_items/edit`, `collection_imports/new`, `collection_imports/show`, `decks/_form`, `deck_imports/new`, `deck_imports/preview`, `twda_decks/index`, `twda_deck_copies/new` (todos em `app/views/`), `test/integration/design_system_markup_test.rb`
+**Depends on**: T8
+**Reuses**: `.button--primary` da T4
+**Requirement**: DSY-16, DSY-28
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable` (craft-floor), `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] Tests: `assert_select ".button--primary", maximum: 1` em cada GET da lista mínima; `count: 1` nas páginas marcadas "primário" (DSY-16). Em `cards#show`, o formulário de `_deck_form` só aparece com usuário autenticado **e com pelo menos um deck** (`cards/_deck_form.html.erb:4-6`). O teste cria esse deck para afirmar `count: 1`, e afirma `count: 0` para o visitante e para quem não tem deck
+- [ ] Tests: `count: 0` em `decks#show`, `collections#show` e `deck_suggestions#show` (painel do frame); em `deck_imports#preview`, o primário é o de confirmar (DSY-16, edge case)
+- [ ] Test Contract intacto (DSY-28)
+- [ ] Scripts e Gate Full (N2) verdes; **Build (N3) verde** (fim da fase)
+
+**Tests**: integration
+**Gate**: Full (N2) + Build (N3)
+
+**Commit**: `feat(design-system): destacar o envio principal de cada página`
+
+---
+
+### Phase 3: Páginas estáticas
+
+**Role**: Designer
+
+```
+T10
+```
+
+#### T10: Tokens e base nas páginas `public/*.html`
+
+**What**: Substituir o conteúdo do `<style>` das 5 páginas pela cópia dos tokens e da base escura, conforme "Páginas estáticas" de `design.md`. Estender o teste de contraste às 5 cópias, com a guarda de paridade, e o teste de markup a um 404 real.
+**Where**: `public/404.html`
+**Also**: `public/400.html`, `public/406-unsupported-browser.html`, `public/422.html`, `public/500.html`, `test/integration/design_tokens_contrast_test.rb`, `test/integration/design_system_markup_test.rb`
+**Depends on**: T3
+**Reuses**: `with_production_error_pages`; `tokens.css` e `base.css`
+**Requirement**: DSY-05, DSY-30
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable` (craft-floor), `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] Tests: os pares obrigatórios passam no `<style>` de cada uma das 5 páginas (DSY-05)
+- [ ] Tests: o `:root` de cada página tem os mesmos pares nome→valor de cor que `tokens.css` (guarda de deriva, AD-021)
+- [ ] Tests: com `with_production_error_pages`, um GET 404 traz o `<style>` com `--bg-canvas` (DSY-30)
+- [ ] `git diff main -- public/` sem nenhuma linha alterada fora de `<style>…</style>`; texto e `lang="en"` intactos (DSY-30)
+- [ ] Scripts e Gate Full (N2) verdes; **Build (N3) verde** (fim da fase)
+
+**Tests**: unit + integration
+**Gate**: Full (N2) + Build (N3)
+
+**Commit**: `feat(design-system): aplicar o tema escuro às páginas de erro estáticas`
+
+---
+
+### Phase 4: Detector
+
+**Role**: Designer
+
+```
+T11
+```
+
+#### T11: Rodar `impeccable detect` e corrigir o mecânico
+
+**What**: Rodar `impeccable detect --json` uma vez sobre a UI alterada, corrigir os achados mecânicos e registrar os restantes para a revisão de acabamento (T13).
+**Where**: `app/assets/stylesheets/base.css`
+**Also**: alvos do detector: `app/assets/stylesheets/`, `app/views/layouts/application.html.erb`, as views das T7–T9 e `public/*.html`. Arquivos corrigidos conforme os achados.
+**Depends on**: T10
+**Reuses**: craft-floor
+**Requirement**: DSY-12, DSY-17, DSY-18
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] Saída JSON do detector salva fora do repositório (scratchpad), com o comando e o sha no Evidence
+- [ ] Cada achado classificado: corrigido (arquivo:linha), aceito com motivo (por exemplo, "⚠" fixado pelo Test Contract) ou passado à T13
+- [ ] Se o detector pedir download, instalação ou hook: parar e registrar a pergunta, sem executar
+- [ ] Com correção: Scripts, Gate Full (N2) e **Build (N3)** verdes. Sem correção: só o registro, sem commit
+
+**Tests**: script (detector) + integration
+**Gate**: Full (N2) + Build (N3)
+
+**Commit**: `fix(design-system): corrigir os achados do detector de design`. Só existe se houver correção.
+
+---
+
+### Phase 5: Verificação visual
+
+**Role**: Validador
+
+```
+T12
+```
+
+#### T12: Capturas de DSY-60 sobre `vtes_design_review`
+
+**What**: Criar o banco descartável `vtes_design_review`, populá-lo, subir o servidor apontado para ele, fazer as capturas da tabela abaixo, anexá-las ao `validation.md` e apagar o banco.
+**Where**: `.specs/features/design-system/validation.md`
+**Also**: capturas em `.impeccable/review/` (versionamento: pergunta P4); `desktop.png` e `mobile.png` são cópias de `catalogo-1440-normal` e `catalogo-390-normal`, para a T13
+**Depends on**: T11
+**Reuses**: padrão de banco descartável da medição T12 de `usability-adjustments` (STATE.md); `bin/rails catalog:import`, `bin/rails twda:import FILE=…`
+**Requirement**: DSY-27, DSY-28, DSY-60, DSY-61, DSY-62
+
+**Pré-requisito (DSY-62):** os caminhos do ZIP da VEKN e do `twda.json` (pergunta P1). Sem eles, registrar o pedido no `validation.md`, marcar DSY-60 como pendente e encerrar a tarefa sem bloquear as outras.
+
+**Roteiro (DSY-61):**
+1. `createdb vtes_design_review` e conferir `psql -d vtes_design_review -c 'select current_database()'`.
+2. **Todo** comando Rails leva as variáveis na própria linha, sem depender de `export` anterior: `env DATABASE_URL=postgres:///vtes_design_review PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root bin/rails …`.
+3. **Guarda antes de qualquer escrita.** O primeiro comando Rails é `… bin/rails runner 'db = ActiveRecord::Base.connection.current_database; abort("wrong db: #{db}") unless db == "vtes_design_review"; puts db'`. Ele precisa imprimir `vtes_design_review`, e a saída vai para o Evidence. Sem essa saída, nada de `db:schema:load`: um `schema:load` sem `DATABASE_URL` apagaria `vtes_development`.
+4. Schema e dados, um comando por vez, todos na forma do passo 2: `db:schema:load`, `catalog:import`, `twda:import FILE=…`, mais um usuário confirmado, uma coleção com itens e um deck com cartas criados por `runner`.
+5. Servidor com o mesmo `env DATABASE_URL=…` inline, numa porta livre. Antes da primeira captura, repetir a guarda do passo 3.
+6. Ao final, parar o servidor e rodar `dropdb vtes_design_review`; registrar a remoção.
+
+**Lista de capturas.** É a única parte que uma decisão futura muda: cada linha é uma captura, e mudar a decisão só acrescenta ou tira linhas.
+
+| Tela (rota) | Largura | Estado | Origem |
+| ----------- | ------- | ------ | ------ |
+| catálogo (`/cards`, com resultados) | 1440, 390 | normal, foco | DSY-60 |
+| carta (`/cards/:id`) | 1440, 390 | normal, foco | DSY-60 |
+| coleção (`/collection`, com itens) | 1440, 390 | normal, foco | DSY-60 |
+| deck (`/decks/:id`, frame de sugestões carregado) | 1440, 390 | normal, foco | DSY-60 |
+| sugestões (`/decks/:id/suggestions`) | 1440, 390 | normal, foco | DSY-60 |
+| TWDA (`/twda`) | 1440, 390 | normal, foco | DSY-60 |
+| login (`/session/new`) | 1440, 390 | normal, foco | DSY-60 |
+| erro (`/404.html`) | 1440, 390 | normal, foco | DSY-60 |
+| as 8 telas acima | 320 | normal | Q4 da verificação = A |
+| login: botão primário | 1440 | hover | Q4 da verificação = A |
+| deck: botão secundário "Alterar" | 1440 | hover | Q4 da verificação = A |
+| catálogo: link de carta na tabela | 1440 | hover | Q4 da verificação = A |
+| login: campo de e-mail | 1440 | hover | Q4 da verificação = A |
+| login, catálogo | 1440 | `forced-colors: active` normal e com foco num campo | Q4 da verificação = A |
+
+O total é 48 capturas: 32 de base, 8 em 320px, 4 de hover e 4 de forced-colors. Nome de arquivo: `<tela>-<largura>-<estado>.png`. O estado "foco" é obtido por teclado (Tab), nunca por clique. Toda captura é aberta e conferida antes de ser listada (new-work §7: sem região preta, sem estado meio carregado).
+
+**Tools**:
+- MCP: NONE
+- Skill: `orca-cli` (navegador do Orca) ou navegador local, `tlc-spec-driven`
+
+**Done when**:
+- [ ] `validation.md` lista cada captura por tela × largura × estado, com o banco usado (DSY-60)
+- [ ] Evidência de `psql … current_database()` e da guarda `runner` (passo 3, antes do `schema:load` e antes das capturas) imprimindo `vtes_design_review`, do `DATABASE_URL` inline do servidor e de `dropdb`; nenhuma conexão a `vtes_development` (DSY-61)
+- [ ] Sem os caminhos: pedido registrado e DSY-60 marcado pendente (DSY-62)
+- [ ] Nas capturas de 320px, só tabela rola na horizontal, e só dentro de `main` (DSY-27); nome longo quebra na célula (DSY-28, edge case)
+- [ ] Gate Docs verde
+
+**Tests**: manual (DSY-60)
+**Gate**: Docs
+
+**Commit**: `docs(design-system): registrar as capturas da verificação visual`
+
+---
+
+### Phase 6: Acabamento e documentação do sistema
+
+**Role**: Designer
+
+```
+T13 → T14
+```
+
+#### T13: Revisão de acabamento impeccable
+
+**What**: Acionar o finish reviewer (`impeccable-finish-reviewer`, contexto novo, sem histórico) com o pedido original, as respostas Q0–Q9 e Q4 da verificação, o direction contract, os achados restantes da T11, `desktop.png`/`mobile.png` e as capturas da T12, e o caminho do craft-floor. Agir pela disposição: `ship`, `fix`, `rebuild` ou `recapture`.
+**Where**: `.specs/features/design-system/validation.md`
+**Also**: com `fix`: um lote de correções nos arquivos CSS e views apontados, mais a recaptura das linhas afetadas da tabela da T12 pelo Validador
+**Depends on**: T12 (fase anterior)
+**Reuses**: new-work §7
+**Requirement**: DSY-60
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] A disposição do revisor e os achados ficam registrados no `validation.md`, sem suavização
+- [ ] Com `fix`: lote único, Gate Full (N2) e Build (N3) verdes, recaptura das linhas afetadas e veredito do mesmo revisor por achado (resolvido, parcial ou não resolvido). O orçamento é de duas rodadas; depois disso, a decisão é do usuário
+- [ ] Revisor substituído por passe local (sem subagente): declarado numa linha
+- [ ] Gate Docs verde (sem correção) ou Full + Build (com correção)
+
+**Tests**: manual (DSY-60) + integration (só com `fix`)
+**Gate**: Docs; Full (N2) + Build (N3) se houver `fix`
+
+**Commit**: `docs(design-system): registrar a revisão de acabamento`. Com `fix`, antes vem `fix(design-system): aplicar as correções da revisão de acabamento`.
+
+---
+
+#### T14: Escrever `DESIGN.md` a partir do sistema construído
+
+**What**: Gerar `DESIGN.md` na raiz, no modo scan de `reference/document.md`: frontmatter com tokens reais, as oito seções na ordem canônica e o sidecar `.impeccable/design.json` (foco, movimento e `forced-colors`, que não cabem nas 8 props). Usar as respostas qualitativas do usuário (pergunta P3).
+**Where**: `DESIGN.md`
+**Also**: `.impeccable/design.json`
+**Depends on**: T13
+**Reuses**: `tokens.css`, `base.css`, `controls.css`, `components.css`; `PRODUCT.md` (Brand Commitments)
+**Requirement**: impeccable new-work §5/§7 (fora dos DSY; a spec adia o `DESIGN.md` para o fim)
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable` (`document`), `tlc-spec-driven`
+
+**Done when**:
+- [ ] Frontmatter só com tokens usados: cores com hex de `tokens.css`, tipografia por papel, raio, espaço e `button-primary`/`button-primary-hover`/`button-secondary`
+- [ ] Corpo com Overview, Colors, Typography, Layout, Elevation & Depth ("plano, camadas por borda"), Shapes, Components e Do's and Don'ts, em pt-BR
+- [ ] `.impeccable/design.json` presente; nenhum valor diverge de `tokens.css`
+- [ ] Sem resposta da P3: a tarefa para e registra a pendência (o documenter não inventa a voz)
+- [ ] Gate Docs verde
+
+**Tests**: doc-checks
+**Gate**: Docs
+
+**Commit**: `docs(design-system): documentar o design system em DESIGN.md`
+
+---
+
+### Phase 7: Decisões de arquitetura
+
+**Role**: Orquestrador (a spec atribui o registro das AD em `STATE.md` ao Orquestrador)
+
+```
+T15
+```
+
+#### T15: Registrar AD-017..AD-021 e o Handoff em `STATE.md`
+
+**What**: Acrescentar a `## Decisions` as cinco AD de "Candidatas a AD" de `design.md`, com decisão, motivo e custo de reverter, e atualizar `## Handoff` com fase, commits, gates e riscos residuais (24×24 e movimento sem captura, aceitos pelo usuário).
+**Where**: `.specs/STATE.md`
+**Depends on**: T14
+**Reuses**: formato das AD-001..AD-016
+**Requirement**: AD-cand-1..4 da spec e AD-021 do design (sem DSY)
+
+**Tools**:
+- MCP: NONE
+- Skill: `tlc-spec-driven`
+
+**Done when**:
+- [ ] AD-017..AD-021 em `STATE.md`, numeradas em sequência, sem alterar AD anteriores
+- [ ] Handoff atualizado; nenhum push, MR ou merge registrado como feito
+- [ ] `python3 ~/.claude/skills/tlc-spec-driven/scripts/validate_state.py design-system` sem erros (se aplicável) e Gate Docs verde
+
+**Tests**: doc-checks
+**Gate**: Docs
+
+**Commit**: `docs(state): registrar as decisões do design system`
+
+---
+
+## Phase Execution Map
+
+```
+Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phase 6 → Phase 7
+
+Phase 1:  T1 → T2 → T3 → T4 → T5
+Phase 2:  T6 → T7 → T8 → T9
+Phase 3:  T10
+Phase 4:  T11
+Phase 5:  T12
+Phase 6:  T13 → T14
+Phase 7:  T15
+```
+
+Dependências entre fases (sem seta): T6 ← T5, T10 ← T3, T11 ← T10, T12 ← T11, T13 ← T12, T15 ← T14.
+
+## Task Granularity Check
+
+| Task | Scope | Status |
+| ---- | ----- | ------ |
+| T1 | 1 brief | ✅ |
+| T2 | 1 arquivo de tokens + seu teste | ✅ |
+| T3 | 1 arquivo de base (+1 linha no manifesto) | ✅ coeso |
+| T4 | 1 arquivo de controles | ✅ |
+| T5 | 1 arquivo de componentes | ✅ |
+| T6 | layout + helper de 1 método + 2 chaves | ⚠️ coeso: o helper só existe para o layout |
+| T7 | 1 atributo repetido em 7 `nav` | ⚠️ mudança mecânica única em vários arquivos |
+| T8 | 1 troca mecânica em 13 views | ⚠️ mudança mecânica única |
+| T9 | 1 classe em 15 envios | ⚠️ mudança mecânica única |
+| T10 | 1 bloco `<style>` repetido em 5 páginas | ⚠️ mesma cópia, guardada por um teste |
+| T11 | 1 rodada do detector | ✅ |
+| T12 | 1 rodada de capturas | ✅ |
+| T13 | 1 revisão | ✅ |
+| T14 | 1 documento (+ sidecar) | ✅ |
+| T15 | 1 arquivo | ✅ |
+
+## Diagram-Definition Cross-Check
+
+| Task | Depends On (task body) | Diagram Shows | Status |
+| ---- | ---------------------- | ------------- | ------ |
+| T1 | None | início da Phase 1 | ✅ |
+| T2 | T1 | T1 → T2 | ✅ |
+| T3 | T2 | T2 → T3 | ✅ |
+| T4 | T3 | T3 → T4 | ✅ |
+| T5 | T4 | T4 → T5 | ✅ |
+| T6 | T5 (fase anterior) | início da Phase 2 | ✅ |
+| T7 | T6 | T6 → T7 | ✅ |
+| T8 | T7 | T7 → T8 | ✅ |
+| T9 | T8 | T8 → T9 | ✅ |
+| T10 | T3 (fase anterior) | Phase 3 | ✅ |
+| T11 | T10 (fase anterior) | Phase 4 | ✅ |
+| T12 | T11 (fase anterior) | Phase 5 | ✅ |
+| T13 | T12 (fase anterior) | início da Phase 6 | ✅ |
+| T14 | T13 | T13 → T14 | ✅ |
+| T15 | T14 (fase anterior) | Phase 7 | ✅ |
+
+## Test Co-location Validation
+
+| Task | Code Layer Created/Modified | Matrix Requires | Task Says | Status |
+| ---- | --------------------------- | --------------- | --------- | ------ |
+| T1 | surface brief (doc) | doc-checks | doc-checks | ✅ OK |
+| T2 | tokens CSS | unit | unit | ✅ OK |
+| T3 | base CSS + manifesto | script + unit | unit + script | ✅ OK |
+| T4 | controles CSS | script + unit | unit + script | ✅ OK |
+| T5 | componentes CSS | script + unit | unit + script | ✅ OK |
+| T6 | layout, helper, locale | integration | integration | ✅ OK |
+| T7 | views, locale | integration | integration | ✅ OK |
+| T8 | views | integration | integration + script | ✅ OK |
+| T9 | views | integration | integration | ✅ OK |
+| T10 | `public/*.html` + teste de tokens | unit + integration | unit + integration | ✅ OK |
+| T11 | CSS/views (se corrigir) | integration + script | script + integration | ✅ OK |
+| T12 | aparência | manual | manual | ✅ OK |
+| T13 | aparência (+ CSS/views em `fix`) | manual (+ integration) | manual + integration em `fix` | ✅ OK |
+| T14 | doc | doc-checks | doc-checks | ✅ OK |
+| T15 | doc | doc-checks | doc-checks | ✅ OK |
+
+## Requirement Coverage
+
+São 29 de 29 DSY mapeados: DSY-01 (T2), 02 (T2), 03 (T2, T6), 04 (T2, T3), 05 (T2, T10), 10 (T6), 11 (T3), 12 (T3, T11), 13 (T3), 14 (T4), 15 (T4), 16 (T4, T9), 17 (T3, T11), 18 (T3, T11), 19 (T3, T6), 20 (T5, T6, T7), 21 (T3, T6), 22 (T5, T6), 23 (T5, T8), 24 (T5), 25 (T3, T4), 26 (T3), 27 (T3, T12), 28 (T6, T7, T8, T9, T12), 29 (T6, T7), 30 (T10), 60 (T12, T13), 61 (T12), 62 (T12).
+
+## Perguntas ao usuário (nenhuma bloqueia Design, Tasks nem T1–T11)
+
+- **P1 (bloqueia só T12):** caminhos do ZIP da VEKN e do `twda.json`. Alternativa: clonar `vtes_development` com `createdb -T`, como na medição T12 de `usability-adjustments`. Isso dispensa os arquivos e também o `db:schema:load`, a etapa mais arriscada do roteiro, porque o clone já vem com schema, catálogo e TWDA. Em troca, muda o texto de DSY-61 ("populado com o ZIP e o `twda.json`") e exige a decisão do usuário.
+- **P2:** ratificar `seed: none (pinned)`, isto é, a direção fixada pelo documento sem rodada de `concept-seed`. O `context.md` já registra e a spec aprovada a aceita.
+- **P3 (bloqueia só T14):** linguagem qualitativa do `DESIGN.md` (document.md, passo 3): nome-guia do sistema, nomes descritivos das cores, filosofia de elevação e de componentes.
+- **P4:** versionar ou não as capturas (`.impeccable/review/*.png`) e o `.impeccable/design.json`.
+- **P5:** versionar ou não o surface brief que `impeccable surface-brief write` grava em `.impeccable/`.
+- **P6 (execução):** autorizar o subagente `impeccable-finish-reviewer` (T13) e o documenter (T14). Se `impeccable detect` exigir download, autorizar ou dispensar a T11.
