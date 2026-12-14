@@ -286,14 +286,22 @@ T6 → T7 → T8 → T9
 - Skill: `impeccable` (craft-floor), `tlc-spec-driven`, `dimensionar-gate-de-testes`
 
 **Done when**:
-- [ ] Tests: `html[lang=pt-BR]` num GET anônimo e num autenticado (DSY-10)
-- [ ] Tests: `body > nav` existe; o primeiro `body > nav a` tem o texto "VTES" e `href=root_path`; os links atuais vêm na mesma ordem (DSY-19)
-- [ ] Tests: para cada link da nav principal (VTES, Catálogo, Decks vencedores, Minha coleção, Meus decks), o GET na rota dá exatamente 1 `body > nav a[aria-current=page]` com o `href` certo; em `/decks/:id`, nenhum (DSY-20)
-- [ ] Tests: `main#conteudo` aparece uma vez; o primeiro `a`/`button`/campo do `body` é `a[href="#conteudo"]` com o texto do locale (DSY-21)
-- [ ] Tests: `div.flash.flash--alert` e `div.flash.flash--notice` com o texto exato e sem `[style]`; as 12 asserções `assert_select "div", …` passam sem mudança (DSY-22)
-- [ ] Tests: `body > nav[aria-label]` igual ao locale (DSY-29); `link[rel=stylesheet]` presente (DSY-03)
-- [ ] Test Contract intacto: `git diff main -- test/controllers test/helpers` vazio (DSY-28)
-- [ ] Scripts e Gate Full (N2) verdes; contagem ≥ base
+- [x] Tests: `html[lang=pt-BR]` num GET anônimo e num autenticado (DSY-10)
+  - Evidence: `test/integration/design_system_markup_test.rb:27` (anônimo, `/`) e `:31` (autenticado, `/decks`); `app/views/layouts/application.html.erb:2`
+- [x] Tests: `body > nav` existe; o primeiro `body > nav a` tem o texto "VTES" e `href=root_path`; os links atuais vêm na mesma ordem (DSY-19)
+  - Evidence: `test/integration/design_system_markup_test.rb:37` (`body > nav`, 1) e `:39`/`:44` (lista exata `[texto, href]` anônima e autenticada, com `t("app.name")`→`root_path` primeiro); `app/views/layouts/application.html.erb:28-34`
+- [x] Tests: para cada link da nav principal (VTES, Catálogo, Decks vencedores, Minha coleção, Meus decks), o GET na rota dá exatamente 1 `body > nav a[aria-current=page]` com o `href` certo; em `/decks/:id`, nenhum (DSY-20)
+  - Evidence: `test/integration/design_system_markup_test.rb:53-54` (1 `a[aria-current]` e ele é o do `href`/texto da rota, nos 5 links) e `:64` (`/decks/:id` → 0); helper `app/helpers/application_helper.rb:3-5` (`current_page?`)
+- [x] Tests: `main#conteudo` aparece uma vez; o primeiro `a`/`button`/campo do `body` é `a[href="#conteudo"]` com o texto do locale (DSY-21)
+  - Evidence: `test/integration/design_system_markup_test.rb:71-75` (primeiro focável de `body *` é `a`, `#conteudo`, texto `layouts.application.skip_link`; `main#conteudo` 1×, com o `h1` da página dentro)
+- [x] Tests: `div.flash.flash--alert` e `div.flash.flash--notice` com o texto exato e sem `[style]`; as 12 asserções `assert_select "div", …` passam sem mudança (DSY-22)
+  - Evidence: `test/integration/design_system_markup_test.rb:82-84` (alerta de login inválido, texto exato, `[style]` 0) e `:91-93` (aviso de `passwords#create`); flash dentro de `main` em `app/views/layouts/application.html.erb:36-37`. As 12 asserções seguem verdes na suíte Full
+- [x] Tests: `body > nav[aria-label]` igual ao locale (DSY-29); `link[rel=stylesheet]` presente (DSY-03)
+  - Evidence: `test/integration/design_system_markup_test.rb:38` (`layouts.application.nav_label`) e `:99` (`head link[rel=stylesheet]`); chaves em `config/locales/pt-BR.yml:13-14`
+- [x] Test Contract intacto: `git diff main -- test/controllers test/helpers` vazio (DSY-28)
+  - Evidence: `git diff main --stat -- test/controllers test/helpers | wc -l` → 0
+- [x] Scripts e Gate Full (N2) verdes; contagem ≥ base
+  - Evidence: `Gate: T6 | base 44fabd3 | required N2 | executed N2` (Full): 941 runs, 5549 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; base 933 runs (N3 da T5). Scripts: `style[=:]` 13 (os 13 das views, alvo da T8; os 2 do layout saíram), `outline` 0, `font-size` px 5 preexistentes em `public/*.html:24` (T10), dependências: diff contra `44fabd3` vazio (o diff contra `main` é só o `chore(deps)` 44fabd3, autorizado pelo usuário, sem gem nova); `bin/rubocop` sem ofensas
 
 **Tests**: integration
 **Gate**: Full (N2)

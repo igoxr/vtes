@@ -249,10 +249,10 @@ As asserções com contagem (`count: 0`, `, 2`) sobre `a`, `p`, `li`, `strong` e
 | -------------- | ----- | ----- | ------ |
 | DSY-01 | P1: Fundação de tokens | - | Implemented |
 | DSY-02 | P1: Fundação de tokens | - | Implemented |
-| DSY-03 | P1: Fundação de tokens | - | Pending |
+| DSY-03 | P1: Fundação de tokens | - | Implemented |
 | DSY-04 | P1: Fundação de tokens | - | Implemented |
 | DSY-05 | P1: Fundação de tokens | - | Pending |
-| DSY-10 | P1: Base global | - | Pending |
+| DSY-10 | P1: Base global | - | Implemented |
 | DSY-11 | P1: Base global | - | Implemented |
 | DSY-12 | P1: Base global | - | Implemented |
 | DSY-13 | P1: Base global | - | Implemented |
@@ -261,10 +261,10 @@ As asserções com contagem (`count: 0`, `, 2`) sobre `a`, `p`, `li`, `strong` e
 | DSY-16 | P1: Base global | - | Pending |
 | DSY-17 | P1: Base global | - | Pending |
 | DSY-18 | P1: Base global | - | Pending |
-| DSY-19 | P1: Base global | - | Pending |
+| DSY-19 | P1: Base global | - | Implemented |
 | DSY-20 | P1: Base global | - | Pending |
-| DSY-21 | P1: Base global | - | Pending |
-| DSY-22 | P1: Base global | - | Pending |
+| DSY-21 | P1: Base global | - | Implemented |
+| DSY-22 | P1: Base global | - | Implemented |
 | DSY-23 | P1: Base global | - | Pending |
 | DSY-24 | P1: Base global | - | Implemented |
 | DSY-25 | P1: Base global | - | Implemented |

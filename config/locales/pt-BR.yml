@@ -10,6 +10,8 @@ pt-BR:
       twda: "Decks vencedores"
       collection: "Minha coleção"
       decks: "Meus decks"
+      skip_link: "Pular para o conteúdo"
+      nav_label: "Navegação principal"
   authentication:
     rate_limited: "Muitas tentativas. Tente novamente mais tarde."
   sessions:

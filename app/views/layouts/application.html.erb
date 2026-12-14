@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
   <head>
     <title><%= content_for(:title) || "Vtes" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -24,14 +24,18 @@
   </head>
 
   <body>
-    <nav>
-      <%= link_to t(".catalog"), cards_path %>
-      <%= link_to t(".twda"), twda_decks_path %>
-      <%= link_to t(".collection"), collection_path if authenticated? %>
-      <%= link_to t(".decks"), decks_path if authenticated? %>
+    <a href="#conteudo"><%= t(".skip_link") %></a>
+    <nav aria-label="<%= t(".nav_label") %>">
+      <%= main_nav_link t("app.name"), root_path %>
+      <%= main_nav_link t(".catalog"), cards_path %>
+      <%= main_nav_link t(".twda"), twda_decks_path %>
+      <%= main_nav_link t(".collection"), collection_path if authenticated? %>
+      <%= main_nav_link t(".decks"), decks_path if authenticated? %>
     </nav>
-    <%= tag.div(flash[:alert], style: "color:red") if flash[:alert] %>
-    <%= tag.div(flash[:notice], style: "color:green") if flash[:notice] %>
-    <%= yield %>
+    <main id="conteudo">
+      <%= tag.div(flash[:alert], class: "flash flash--alert") if flash[:alert] %>
+      <%= tag.div(flash[:notice], class: "flash flash--notice") if flash[:notice] %>
+      <%= yield %>
+    </main>
   </body>
 </html>
