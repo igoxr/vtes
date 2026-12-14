@@ -12,6 +12,7 @@ pt-BR:
       decks: "Meus decks"
       skip_link: "Pular para o conteúdo"
       nav_label: "Navegação principal"
+      icons_notice: "Ícones de disciplinas e clãs: fontes do KRCG (static.krcg.org). Partes do material são direitos autorais e marcas da Paradox Interactive AB, usadas com permissão, sob o acordo Dark Pack (worldofdarkness.com). Todos os direitos reservados."
   authentication:
     rate_limited: "Muitas tentativas. Tente novamente mais tarde."
   sessions:

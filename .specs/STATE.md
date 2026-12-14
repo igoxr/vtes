@@ -90,6 +90,10 @@
 - **Decisão:** as 5 páginas estáticas substituem o `<style>` por uma cópia dos tokens; o teste de paridade com `tokens.css` falha se divergirem. Mudar um token exige atualizar as 5 cópias.
 - **Motivo:** páginas de erro não passam pelo pipeline de assets. Registro: o 404 segue em inglês (DSY-30 exige texto e `lang` intactos).
 
+### AD-022 — Ícones de disciplinas e clãs por fonte do KRCG servida localmente
+- **Decisão:** `ankha2.otf` e `vtes-clans.otf` (static.krcg.org, acordo Dark Pack) ficam em `app/assets/fonts/` e são carregadas por `icons.css`; os glifos vêm de `CardsHelper::DISCIPLINE_ICONS` e `CLAN_ICONS` (mapa do `krcg-blogger.js`), decorativos (`aria-hidden`), com o texto como nome acessível. O rodapé exibe o aviso de direitos exigido. Oblivion e Hecata não têm glifo: só texto. Abre exceção em AD-019 (sem fonte web) apenas para esses dois arquivos locais.
+- **Motivo:** pedido e escolha do usuário em 2026-12-14 (referências VDB e KRCG); sem requisição de terceiros em tempo de execução.
+
 ## Handoff
 
 - **Design system (feature/design-system):** T1–T15 implementadas e commitadas localmente; aguarda Verifier independente e UAT do usuário (inclui revisão da linguagem do `DESIGN.md`, P3). Sem push; merge `--ff-only` em `main` só com aprovação nomeada. Ver `.specs/features/design-system/` e AD-017 a AD-021.

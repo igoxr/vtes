@@ -49,4 +49,148 @@
       border-bottom-color: Highlight;
     }
   }
+
+  /* Search filters: a bar for text fields, chips for option groups. No script. */
+  .filter-bar,
+  .filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-2) var(--space-4);
+    margin-block: var(--space-3);
+  }
+
+  .filter-bar > label:has(> input[type="search"]) {
+    flex: 1 1 16rem;
+  }
+
+  .filter-bar > label:has(> input[type="search"]) > input {
+    inline-size: 100%;
+  }
+
+  /* Label above its field, as in a stacked form. */
+  .filter-bar > label,
+  .filter-actions > label {
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 0;
+  }
+
+  .filter-bar > label:has(> input[type="checkbox"]) {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .filters {
+    margin-block: var(--space-4);
+  }
+
+  .filter-group {
+    margin-block: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-color: var(--border-subtle);
+  }
+
+  /* Groups inside the Atributos fieldset need no second frame. */
+  .filters > .filter-group {
+    padding: 0;
+    border: 0;
+  }
+
+  .filter-group > legend {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* The checkbox stays focusable and in the accessibility tree; the label is the target. */
+  .chips > label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 2rem;
+    margin: 0;
+    padding: 0 var(--space-3);
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-pill);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .chips > label > input[type="checkbox"] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .chips > label:hover {
+    background: var(--bg-surface-hover);
+    border-color: var(--text-secondary);
+  }
+
+  /* Checked adds a mark and an accent border: never color alone. */
+  .chips > label:has(> input:checked) {
+    background: var(--accent-subtle);
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+  }
+
+  .chips > label:has(> input:checked)::before {
+    content: "\2713";
+    font-weight: 700;
+  }
+
+  .chips > label:has(> input:focus-visible) {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .chips > label:has(> input:checked) {
+      border-color: Highlight;
+      border-width: 2px;
+    }
+
+    .chips > label:has(> input:focus-visible) {
+      outline-color: Highlight;
+    }
+  }
+
+  /* Decorative glyphs from the icon fonts; the chip text stays the accessible name. */
+  .icon {
+    font-size: 1.125em;
+    line-height: 1;
+  }
+
+  .icon--discipline {
+    font-family: "Ankha VTES", var(--font-sans);
+  }
+
+  .icon--clan {
+    font-family: "VTES Clans", var(--font-sans);
+  }
+
+  body > footer {
+    max-inline-size: 60rem;
+    margin: var(--space-8) auto var(--space-6);
+    padding-inline: var(--space-4);
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+  }
 }

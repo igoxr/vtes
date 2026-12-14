@@ -377,4 +377,20 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_labeled_field "password", t("passwords.edit.password")
     assert_labeled_field "password_confirmation", t("passwords.edit.password_confirmation")
   end
+
+  test "catalog filters are labelled chip groups and the icons are decorative" do
+    clan = Clan.create!(name: "Brujah")
+    discipline = Discipline.create!(abbrev: "ani", name: "Animalism")
+    vampire = Card.create!(id: 100_090, kind: :crypt, name: "Vampiro", card_type: "Vampire")
+    CardClan.create!(card: vampire, clan:)
+    CardDiscipline.create!(card: vampire, discipline:, level: CardDiscipline::LEVELS.first)
+    get cards_path(kind: "crypt")
+
+    assert_select "fieldset.filters > legend", text: t("cards.search_form.attributes")
+    assert_select "fieldset.filter-group > legend", text: t("cards.search_form.clans")
+    assert_select "fieldset.filter-group .chips label input[type=checkbox][name='clans[]'][value=?]", clan.name
+    assert_select ".chips label span.icon.icon--clan[aria-hidden=true]"
+    assert_select ".chips label span.icon--discipline[aria-hidden=true]"
+    assert_select "body > footer", text: /Dark Pack/
+  end
 end

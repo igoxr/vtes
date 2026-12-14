@@ -1,0 +1,12 @@
+/* Icon fonts from the KRCG static files (Dark Pack agreement); see the notice in the layout footer. */
+@font-face {
+  font-family: "Ankha VTES";
+  src: url("ankha2.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "VTES Clans";
+  src: url("vtes-clans.otf") format("opentype");
+  font-display: swap;
+}
