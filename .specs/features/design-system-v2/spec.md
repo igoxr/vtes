@@ -132,12 +132,12 @@ Herda a tabela da v1. Pontos novos: `body > nav` é filho direto de `body` em `c
 | DSV-07 | P1: Menu lateral e landing | - | Pending |
 | DSV-08 | P1: Aplicação nas telas atuais | - | Pending |
 | DSV-09 | P1: Aplicação nas telas atuais | - | Pending |
-| DSV-10 | P2: Logo, favicon e acabamento | - | Pending |
+| DSV-10 | P2: Logo, favicon e acabamento | 1 | Implemented |
 | DSV-11 | P2: Logo, favicon e acabamento | - | Pending |
 | DSV-12 | P2: Logo, favicon e acabamento | - | Pending |
-| DSV-13 | P2: Ativos de terceiros | - | Pending |
+| DSV-13 | P2: Ativos de terceiros | 1 | Implemented |
 | DSV-14 | P2: Rodapé e fundo | - | Pending |
-| DSV-15 | P2: Rodapé e fundo | - | Pending |
+| DSV-15 | P2: Rodapé e fundo | 1 | Implemented |
 | DSV-16 | P2: Rodapé e fundo | - | Pending |
 
 **ID format:** `DSV-NN`. **Coverage:** 16 total, 0 mapeados a tarefas, 16 sem mapeamento (a fase Tasks ainda não começou).
