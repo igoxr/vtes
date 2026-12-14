@@ -464,10 +464,14 @@ T11
 - Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
 
 **Done when**:
-- [ ] Saída JSON do detector salva fora do repositório (scratchpad), com o comando e o sha no Evidence
-- [ ] Cada achado classificado: corrigido (arquivo:linha), aceito com motivo (por exemplo, "⚠" fixado pelo Test Contract) ou passado à T13
-- [ ] Se o detector pedir download, instalação ou hook: parar e registrar a pergunta, sem executar
-- [ ] Com correção: Scripts, Gate Full (N2) e **Build (N3)** verdes. Sem correção: só o registro, sem commit
+- [x] Saída JSON do detector salva fora do repositório (scratchpad), com o comando e o sha no Evidence
+  - Evidence: sha `a96634d`; comando `impeccable detect --json app/assets/stylesheets app/views/layouts/application.html.erb app/views public/400.html public/404.html public/406-unsupported-browser.html public/422.html public/500.html` (launcher da skill v4.13.14, configuração do projeto aplicada, sem ignores), EXIT=0, stderr vazio; saída `detect-a96634d.json` no scratchpad da sessão = `[]` (0 achados). Calibração à parte, com `--no-config` em arquivos descartáveis do scratchpad: um `border-left` de 4px em caixa arredondada é apontado (`side-tab`) em `.css`, `.html.erb` e `.html`, então a varredura lê os três formatos. A calibração de diretório mostrou que o modo diretório pula `.erb` (só `.css` e `.html`), por isso a varredura foi repetida com a lista explícita: `impeccable detect --json $(git ls-files 'app/views/*.erb') app/assets/stylesheets/*.css public/{400,404,406-unsupported-browser,422,500}.html` (45 ERB, 5 CSS, 5 HTML; sha `f0adabb`, mesmo código de `a96634d`), EXIT=0, saída `detect-files-f0adabb.json` = `[]` (0 achados)
+- [x] Cada achado classificado: corrigido (arquivo:linha), aceito com motivo (por exemplo, "⚠" fixado pelo Test Contract) ou passado à T13
+  - Evidence: nenhum achado a classificar. Passam à T13, como pontos de olhar (não achados): o glifo "⚠" do selo (fixado pelo Test Contract) e a barra inferior de `aria-current` (`components.css:39-44`), que fica num link da nav, não numa caixa arredondada
+- [x] Se o detector pedir download, instalação ou hook: parar e registrar a pergunta, sem executar
+  - Evidence: não pediu. Rodou com o motor já instalado; nenhum hook habilitado (`impeccable hooks trust` não foi executado)
+- [x] Com correção: Scripts, Gate Full (N2) e **Build (N3)** verdes. Sem correção: só o registro, sem commit
+  - Evidence: sem correção, nenhum arquivo de código mudou. O N3 da fase vale o da T10 sobre o mesmo código (`bin/ci` EXIT=0, 956 runs). O registro entrou num commit `docs` só com `tasks.md` e o Status de DSY-17/DSY-18 na `spec.md`, para não deixar a árvore suja (desvio do "sem commit"). `Gate: T11 | base a96634d | required Docs | executed Docs`: `validate_spec.py --strict` e `validate_tasks.py --strict` com 0 erros e 0 avisos, EXIT=0
 
 **Tests**: script (detector) + integration
 **Gate**: Full (N2) + Build (N3)

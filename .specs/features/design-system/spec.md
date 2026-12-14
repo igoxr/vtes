@@ -259,8 +259,8 @@ As asserções com contagem (`count: 0`, `, 2`) sobre `a`, `p`, `li`, `strong` e
 | DSY-14 | P1: Base global | - | Implemented |
 | DSY-15 | P1: Base global | - | Implemented |
 | DSY-16 | P1: Base global | - | Implemented |
-| DSY-17 | P1: Base global | - | Pending |
-| DSY-18 | P1: Base global | - | Pending |
+| DSY-17 | P1: Base global | - | Implemented |
+| DSY-18 | P1: Base global | - | Implemented |
 | DSY-19 | P1: Base global | - | Implemented |
 | DSY-20 | P1: Base global | - | Implemented |
 | DSY-21 | P1: Base global | - | Implemented |
