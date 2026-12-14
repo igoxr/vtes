@@ -227,4 +227,30 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  /* Filters (40%) beside the listing (60%); stacked below 60rem. */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .split__results {
+    min-inline-size: 0;
+    padding: var(--space-1);
+    overflow-x: auto;
+  }
+
+  @media (max-width: 60rem) {
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .split__results table:has(> tbody > tr > td:last-child form) :is(th, td):last-child {
+      right: 0;
+    }
+  }
 }

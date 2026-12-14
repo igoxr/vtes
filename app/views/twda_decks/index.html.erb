@@ -9,98 +9,104 @@
   <%= tag.p t(".errors.#{@search.card_error}", card: criteria["card"]), role: "alert", class: "error" %>
 <% end %>
 
-<%= form_with url: twda_decks_path, method: :get do %>
-  <%= hidden_field_tag :card_id, criteria["card_id"], id: nil if criteria["card_id"] %>
-  <div class="filter-bar filter-box">
-    <%= label_tag :q do %>
-      <%= t(".term") %>
-      <%= search_field_tag :q, criteria["q"] %>
-    <% end %>
-    <%= label_tag :event do %>
-      <%= t(".event") %>
-      <%= search_field_tag :event, criteria["event"] %>
-    <% end %>
-    <%= label_tag :player do %>
-      <%= t(".player") %>
-      <%= search_field_tag :player, criteria["player"] %>
-    <% end %>
-  </div>
-  <div class="filter-bar filter-box">
-    <%= label_tag :year do %>
-      <%= t(".year") %>
-      <%= select_tag :year, options_for_select(@options[:years], criteria["year"]), include_blank: t(".any") %>
-    <% end %>
-    <%= label_tag :clan do %>
-      <%= t(".clan") %>
-      <%= select_tag :clan, options_for_select([ [ t("twda.archetype.none"), Twda::DeckSearch::NO_CLAN ] ] + @options[:clans], criteria["clan"]), include_blank: t(".any") %>
-    <% end %>
-    <%= label_tag :discipline do %>
-      <%= t(".discipline") %>
-      <%= select_tag :discipline, options_for_select(@options[:disciplines], criteria["discipline"]), include_blank: t(".any") %>
-    <% end %>
-    <%= label_tag :card do %>
-      <%= t(".card") %>
-      <%= search_field_tag :card, criteria["card"] %>
-    <% end %>
-  </div>
-  <% if criteria["archetype"] %>
-    <%= hidden_field_tag :archetype, criteria["archetype"], id: nil %>
-    <p><%= t(".archetype") %>: <strong><%= criteria["archetype"] %></strong></p>
-  <% end %>
-  <div class="filter-actions">
-    <%= label_tag :sort do %>
-      <%= t(".sort") %>
-      <%= select_tag :sort, options_for_select(Twda::DeckSearch::SORTS.keys.map { [ t(".sorts.#{_1}"), _1 ] }, @search.sort) %>
-    <% end %>
-    <%= submit_tag t(".submit"), name: nil, class: "button--primary" %>
-    <%= link_to t(".clear"), twda_decks_path %>
-  </div>
-<% end %>
-
-<% if @search.card_error %>
-  <%# The message above explains it; nothing is listed. %>
-<% elsif @page.total_count.zero? %>
-  <p><%= t(".empty") %> <%= link_to t(".clear"), twda_decks_path %></p>
-<% else %>
-  <p><%= t(".total", count: @page.total_count) %> (<%= t(".page", page: @page.page, total: @page.total_pages) %>)</p>
-
-  <% if @page.records.empty? %>
-    <p><%= t(".out_of_range") %> <%= link_to t(".last_page"), page_link.(@page.total_pages) %></p>
-  <% end %>
-
-  <table>
-    <thead>
-      <tr>
-        <th><%= sort_link.("name", t(".columns.name")) %></th>
-        <th><%= sort_link.("event", t(".columns.event")) %></th>
-        <th><%= sort_link.("date", t(".columns.date")) %></th>
-        <th><%= sort_link.("player", t(".columns.player")) %></th>
-        <th><%= t(".columns.archetype") %></th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @page.records.each do |deck| %>
-        <tr>
-          <td><%= link_to deck.display_name, twda_deck_path(deck) %></td>
-          <td><%= deck.event.name %></td>
-          <td><%= l(deck.event.date) %></td>
-          <td><%= deck.player %></td>
-          <td>
-            <% if deck.archetype_label %>
-              <%= link_to deck.archetype_label, twda_decks_path(archetype: deck.archetype_label) %>
-            <% else %>
-              <%= t("twda.archetype.none") %>
-            <% end %>
-          </td>
-        </tr>
+<div class="split">
+  <div class="split__filters">
+    <%= form_with url: twda_decks_path, method: :get do %>
+      <%= hidden_field_tag :card_id, criteria["card_id"], id: nil if criteria["card_id"] %>
+      <div class="filter-bar filter-box">
+        <%= label_tag :q do %>
+          <%= t(".term") %>
+          <%= search_field_tag :q, criteria["q"] %>
+        <% end %>
+        <%= label_tag :event do %>
+          <%= t(".event") %>
+          <%= search_field_tag :event, criteria["event"] %>
+        <% end %>
+        <%= label_tag :player do %>
+          <%= t(".player") %>
+          <%= search_field_tag :player, criteria["player"] %>
+        <% end %>
+      </div>
+      <div class="filter-bar filter-box">
+        <%= label_tag :year do %>
+          <%= t(".year") %>
+          <%= select_tag :year, options_for_select(@options[:years], criteria["year"]), include_blank: t(".any") %>
+        <% end %>
+        <%= label_tag :clan do %>
+          <%= t(".clan") %>
+          <%= select_tag :clan, options_for_select([ [ t("twda.archetype.none"), Twda::DeckSearch::NO_CLAN ] ] + @options[:clans], criteria["clan"]), include_blank: t(".any") %>
+        <% end %>
+        <%= label_tag :discipline do %>
+          <%= t(".discipline") %>
+          <%= select_tag :discipline, options_for_select(@options[:disciplines], criteria["discipline"]), include_blank: t(".any") %>
+        <% end %>
+        <%= label_tag :card do %>
+          <%= t(".card") %>
+          <%= search_field_tag :card, criteria["card"] %>
+        <% end %>
+      </div>
+      <% if criteria["archetype"] %>
+        <%= hidden_field_tag :archetype, criteria["archetype"], id: nil %>
+        <p><%= t(".archetype") %>: <strong><%= criteria["archetype"] %></strong></p>
       <% end %>
-    </tbody>
-  </table>
+      <div class="filter-actions">
+        <%= label_tag :sort do %>
+          <%= t(".sort") %>
+          <%= select_tag :sort, options_for_select(Twda::DeckSearch::SORTS.keys.map { [ t(".sorts.#{_1}"), _1 ] }, @search.sort) %>
+        <% end %>
+        <%= submit_tag t(".submit"), name: nil, class: "button--primary" %>
+        <%= link_to t(".clear"), twda_decks_path %>
+      </div>
+    <% end %>
+  </div>
 
-  <% if @page.total_pages > 1 %>
-    <nav aria-label="<%= t(".pagination_label") %>">
-      <%= link_to t(".previous"), page_link.(@page.page - 1) if @page.page > 1 && @page.page <= @page.total_pages %>
-      <%= link_to t(".next"), page_link.(@page.page + 1) if @page.page < @page.total_pages %>
-    </nav>
-  <% end %>
-<% end %>
+  <div class="split__results">
+    <% if @search.card_error %>
+      <%# The message above explains it; nothing is listed. %>
+    <% elsif @page.total_count.zero? %>
+      <p><%= t(".empty") %> <%= link_to t(".clear"), twda_decks_path %></p>
+    <% else %>
+      <p><%= t(".total", count: @page.total_count) %> (<%= t(".page", page: @page.page, total: @page.total_pages) %>)</p>
+
+      <% if @page.records.empty? %>
+        <p><%= t(".out_of_range") %> <%= link_to t(".last_page"), page_link.(@page.total_pages) %></p>
+      <% end %>
+
+      <table>
+        <thead>
+          <tr>
+            <th><%= sort_link.("name", t(".columns.name")) %></th>
+            <th><%= sort_link.("event", t(".columns.event")) %></th>
+            <th><%= sort_link.("date", t(".columns.date")) %></th>
+            <th><%= sort_link.("player", t(".columns.player")) %></th>
+            <th><%= t(".columns.archetype") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @page.records.each do |deck| %>
+            <tr>
+              <td><%= link_to deck.display_name, twda_deck_path(deck) %></td>
+              <td><%= deck.event.name %></td>
+              <td><%= l(deck.event.date) %></td>
+              <td><%= deck.player %></td>
+              <td>
+                <% if deck.archetype_label %>
+                  <%= link_to deck.archetype_label, twda_decks_path(archetype: deck.archetype_label) %>
+                <% else %>
+                  <%= t("twda.archetype.none") %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+
+      <% if @page.total_pages > 1 %>
+        <nav aria-label="<%= t(".pagination_label") %>">
+          <%= link_to t(".previous"), page_link.(@page.page - 1) if @page.page > 1 && @page.page <= @page.total_pages %>
+          <%= link_to t(".next"), page_link.(@page.page + 1) if @page.page < @page.total_pages %>
+        </nav>
+      <% end %>
+    <% end %>
+  </div>
+</div>

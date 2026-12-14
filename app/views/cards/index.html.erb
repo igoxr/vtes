@@ -1,6 +1,12 @@
 <% content_for :title, t(".title") %>
 <h1 class="visually-hidden"><%= t(".title") %></h1>
 
-<%= render "search_form", search: @search, options: @options %>
+<div class="split">
+  <div class="split__filters">
+    <%= render "search_form", search: @search, options: @options %>
+  </div>
 
-<%= render "results", search: @search, page: @page %>
+  <div class="split__results">
+    <%= render "results", search: @search, page: @page %>
+  </div>
+</div>
