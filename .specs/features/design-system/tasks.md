@@ -588,6 +588,11 @@ T13 → T14
 
 **Commit**: `docs(design-system): registrar a revisão de acabamento`. Com `fix`, antes vem `fix(design-system): aplicar as correções da revisão de acabamento`.
 
+**Adendo T13b (autorizado pelo usuário, fora do plano original, sem requisito novo):** duas correções extras depois da T13, atribuídas ao Designer.
+- N1: subpáginas marcam a seção na navegação principal. `main_nav_link` mantém `aria-current="page"` na página exata e passa a dar `aria-current="true"` ao link cujo caminho é prefixo de `request.path` seguido de `/`. A raiz fica de fora (`app/helpers/application_helper.rb:4-9`). O destaque de 2px vale para os dois valores (`components.css:39,47`). Por isso `/cards/:id` marca Catálogo, e `/decks/:id` e `/decks/:id/suggestions` marcam Decks. O mesmo prefixo agora marca de propósito `/twda/:id`, `/decks/new` e `/collection/import`. Isso supera a nota de "falso positivo de prefixo" do `design.md:204,348`. O teste "subpágina não marca nada" foi substituído, com autorização do usuário, porque afirmava o comportamento contrário. Ver `test/integration/design_system_markup_test.rb:60-84`. Commit `7e6953d`.
+- Rótulos visíveis em `passwords/new` e `passwords/edit` no padrão do login (M1). Usam as strings pt-BR existentes e mantêm for/id e placeholders (`app/views/passwords/new.html.erb:4`, `edit.html.erb:4,6`). Teste em `design_system_markup_test.rb:366-379`. Commit `17f9c41`.
+- Gates: ver `validation.md`, seção "Adendo T13b".
+
 ---
 
 #### T14: Escrever `DESIGN.md` a partir do sistema construído

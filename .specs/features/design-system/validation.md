@@ -282,3 +282,20 @@ Nenhum comando Rails rodou contra o clone sem `DATABASE_URL=postgres:///vtes_des
 - Nenhum teste foi alterado.
 
 **Não coberto:** Firefox e Safari, tema real de alto contraste do Windows, zoom de 400%, alvo 24×24 (risco aceito na matriz) e a captura do frame de sugestões a 320.
+
+## Adendo T13b: correções extras autorizadas pelo usuário
+
+Ficam fora do plano original e não criam requisito novo. O veredito da T13, incluindo a linha N1, fica como registrado acima.
+
+| Item | Correção e evidência |
+| --- | --- |
+| N1 | `main_nav_link` (`app/helpers/application_helper.rb:4-9`) dá `aria-current="page"` na página exata e `aria-current="true"` à seção quando `request.path` começa com `<link>/`. A raiz fica excluída. O destaque de 2px e o `forced-colors` cobrem os dois valores (`app/assets/stylesheets/components.css:39,47`). Teste: `/cards/:id` marca Catálogo, `/decks/:id` e `/decks/:id/suggestions` marcam Decks, cada uma com exatamente 1 item marcado. `/account` não marca nada (`test/integration/design_system_markup_test.rb:60-84`). O teste anterior "subpágina não marca nada" foi substituído porque afirmava o oposto da correção autorizada. Commit `7e6953d` |
+| Senhas | `passwords/new` e `passwords/edit` ganham `form.label` com as strings pt-BR existentes, no padrão do login (M1). for/id e placeholders foram mantidos (`app/views/passwords/new.html.erb:4`, `app/views/passwords/edit.html.erb:4,6`). Teste: `test/integration/design_system_markup_test.rb:366-379`. Commit `17f9c41` |
+
+### Gates (T13b)
+
+- Recortes por commit, com seleção manual. São subconjuntos, não um N2 Full por commit. Em `7e6953d` rodaram `test/controllers` + `test/integration`: 349 runs, 3385 assertions, 0 failures, 0 errors, 0 skips, EXIT=0. Em `17f9c41` rodaram `passwords_controller_test`, `passwords_mailer_test` e `design_system_markup_test`: 34 runs, 0 failures, EXIT=0. `7e6953d` nunca rodou a suíte inteira isolado.
+- `Gate: T13b | base 68ad373 | required N2 (Full) | executed N2 (Full)` na árvore final `17f9c41`, pela etapa `Tests: Rails` do `bin/ci` abaixo.
+- `Gate: T13b | base 68ad373 | required N3 | executed N3`. `bin/ci` rodou em `17f9c41` com `RAILS_ENV=test PARALLEL_WORKERS=2` sob `flock /tmp/vtes-test-db.lock`: as 7 etapas ficaram verdes, com 958 runs, 6411 assertions, 0 failures, 0 errors, 0 skips, EXIT=0. A árvore ficou igual antes e depois.
+
+**Não coberto:** não houve conferência no navegador do destaque `aria-current="true"` nem dos novos rótulos. A cobertura é só de markup e CSS por inspeção.
