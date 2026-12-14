@@ -44,7 +44,7 @@
                 <%= form.label :language, t(".add_language"), for: "language_#{printing.id}" %>
                 <%= form.select :language, CollectionItem::LANGUAGES.map { [ t("collection_items.languages.#{_1}"), _1 ] },
                                 { include_blank: t(".not_informed"), selected: submitted[:language].to_s }, id: "language_#{printing.id}" %>
-                <%= form.submit t(".add") %>
+                <%= form.submit t(".add"), **ui_button_attributes(variant: :outline, size: :sm) %>
               <% end %>
             <% else %>
               <%= link_to t(".sign_in_to_add"), new_session_path %>

@@ -305,6 +305,32 @@ T6 → T7 → T8
 
 ---
 
+#### T9b: Correção de M1 e M2 da T9 (adendo)
+
+**What**: Fechar os achados M2 (envios fora do kit) e M1 (gradiente ligando os dois atalhos da home) da T9, sem alterar o veredito do Validador em `validation.md`.
+**Where**: `app/views/`
+**Also**: `deck_imports/`, `deck_suggestions/`, `cards/` e `home/` em `app/views/`, `app/assets/stylesheets/components.css`, `test/integration/design_system_markup_test.rb`, `test/controllers/home_controller_test.rb`
+**Origem**: achados M1 e M2 da T9 (adendo, sem ID numérico próprio)
+**Requirement**: DSV-07, DSV-08
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [x] M2: os envios de `deck_imports`, `deck_suggestions` e `cards#show` passam por `ui_button_attributes`, com teste
+  - Evidence: `app/views/deck_imports/new.html.erb:26` (primário), `app/views/deck_imports/preview.html.erb:65` (Atualizar, outline; também era envio nu, fora da lista da T9) e `:66` (Confirmar, primário, `formaction` mantido), `app/views/deck_suggestions/show.html.erb:26,37` (outline e `name: nil`; a página segue sem primário, `WITHOUT_PRIMARY`), `app/views/cards/_deck_form.html.erb:24` (primário), `app/views/cards/_printings.html.erb:47` (outline sm, ação de linha como em `decks/_section`). `type=submit` nativo, textos e nomes de parâmetro intactos. Teste novo `test/integration/design_system_markup_test.rb:487-506` (`input.ui-button[data-slot=button][data-variant=…][type=submit][value=…]` nas quatro telas, inclusive o botão dentro de `noscript`), vermelho antes da migração (`found 0` em "Pré-visualizar") e verde depois. Restam envios nus só em autenticação (`sessions`, `registrations`, `passwords`, `confirmations`), fora do escopo do DSV-08 (B1 da T9). Capturas no clone `vtes_t9b_shot` (porta 3466): carta (Adicionar sm alinhado na linha pelo `td > form:has(.ui-button)`), importação e sugestões (Filtrar outline)
+- [ ] M1: gradiente diagonal da marca ligando os dois atalhos da home, com teste
+- [x] Gate Full (N2) verde na M2
+  - Evidence: `Gate: T9b-M2 | base 33e5674 | exigido N2 | executado Full 990 runs, 6779 assertions, 0 failures, 0 errors, 0 skips, EXIT=0` (989 + 1 novo); rubocop sem ofensas no teste
+
+**Tests**: integration, controller
+**Gate**: Full (N2); Build (N3) ao final
+
+**Commit**: `fix(design-system): passar os envios restantes do escopo pelo kit` e `fix(design-system): ligar os atalhos da home pelo gradiente da marca`
+
+---
+
 ### Phase 5: Decisões
 
 #### T10: ADs e fechamento

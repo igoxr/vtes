@@ -484,6 +484,26 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?] button.ui-button.button--primary", confirm_collection_import_path, 1
   end
 
+  test "the deck import, the deck suggestions and the card page send their forms through kit buttons (DSV-08)" do
+    pages = authenticated_pages
+    kit_submit = "input.ui-button[data-slot=button][data-variant=%s][type=submit][value=?]"
+
+    pages["deck_imports#new"].call
+    assert_select format(kit_submit, "default"), t("deck_imports.new.submit")
+
+    pages["deck_imports#preview"].call
+    assert_select format(kit_submit, "outline"), t("deck_imports.preview.refresh")
+    assert_select "#{format(kit_submit, 'default')}[formaction]", t("deck_imports.preview.confirm")
+
+    pages["deck_suggestions#show"].call
+    assert_select "#{format(kit_submit, 'outline')}:not([name])", t("deck_suggestions.show.submit")
+    assert_select "noscript #{format(kit_submit, 'outline')}:not([name])", t("deck_suggestions.show.save_style")
+
+    pages["cards#show"].call
+    assert_select "form[action=?] #{format(kit_submit, 'default')}", deck_cards_path, t("cards.deck_form.add")
+    assert_select "tbody tr form #{format(kit_submit, 'outline')}[data-size=sm]", t("cards.printings.add")
+  end
+
   test "the footer carries the Dark Pack seal, the fan notice, the KRCG credit and the English rights notice (DSV-14)" do
     get root_path
 
