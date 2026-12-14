@@ -604,11 +604,16 @@ T13 → T14
 - Skill: `impeccable` (`document`), `tlc-spec-driven`
 
 **Done when**:
-- [ ] Frontmatter só com tokens usados: cores com hex de `tokens.css`, tipografia por papel, raio, espaço e `button-primary`/`button-primary-hover`/`button-secondary`
-- [ ] Corpo com Overview, Colors, Typography, Layout, Elevation & Depth ("plano, camadas por borda"), Shapes, Components e Do's and Don'ts, em pt-BR
-- [ ] `.impeccable/design.json` presente; nenhum valor diverge de `tokens.css`
+- [x] Frontmatter só com tokens usados: cores com hex de `tokens.css`, tipografia por papel, raio, espaço e `button-primary`/`button-primary-hover`/`button-secondary`
+  - Evidence: `DESIGN.md:1-106`. As 16 cores conferidas por script contra `tokens.css`, com 0 divergências. Os raios saíram sem `md`, `xl` e `pill`, e `--border-focus` ficou de fora, porque nenhum CSS os usa. Além dos três pedidos, os componentes incluem `button-secondary-hover`, `input`, `flash` e `nav-bar`, todos em uso
+- [x] Corpo com Overview, Colors, Typography, Layout, Elevation & Depth ("plano, camadas por borda"), Shapes, Components e Do's and Don'ts, em pt-BR
+  - Evidence: `DESIGN.md:111,128,159,177,186,193,197,225`, nas 8 seções e na ordem canônica. Elevation abre com "Plano, camadas por borda" (`DESIGN.md:188`)
+- [x] `.impeccable/design.json` presente; nenhum valor diverge de `tokens.css`
+  - Evidence: `.impeccable/design.json` com `colorMeta` das 16 cores (canônico + token + rampa de 8 passos), foco, movimento, `forced-colors`, breakpoint e 8 componentes `ds-`. Script: todo hex fora das rampas pertence a `tokens.css`, e o único `rgba` é `--accent-subtle`. A narrativa foi extraída de `DESIGN.md` por script, sem reescrita
 - [ ] Sem resposta da P3: a tarefa para e registra a pendência (o documenter não inventa a voz)
-- [ ] Gate Docs verde
+  - Evidence: o Orquestrador da demanda trocou a parada por uma proposta. O Designer propôs a linguagem qualitativa: nome-guia "A Bancada de Montagem", nomes das cores (Grafite Noturno… Âmbar de Aviso) e a filosofia "plano, camadas por borda". O usuário revisa no UAT. A pendência está marcada no próprio `DESIGN.md:109` e continua aberta até essa revisão. Os tokens não dependem dela
+- [x] Gate Docs verde
+  - Evidence: `validate_spec.py`/`validate_tasks.py --strict` com 0 erros; YAML do frontmatter carregado sem erro
 
 **Tests**: doc-checks
 **Gate**: Docs

@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T02:03:10+00:00",
+  "title": "Design System: VTES",
+  "extensions": {
+    "colorMeta": {
+      "graphite-canvas": {
+        "role": "neutral",
+        "displayName": "Grafite Noturno",
+        "canonical": "#0d0d0e",
+        "token": "--bg-canvas",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424243",
+          "#616162",
+          "#828283",
+          "#a5a5a6",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
+      },
+      "graphite-surface": {
+        "role": "neutral",
+        "displayName": "Grafite de Bancada",
+        "canonical": "#141416",
+        "token": "--bg-surface",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#424243",
+          "#616163",
+          "#828284",
+          "#a5a5a7",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
+      },
+      "graphite-raised": {
+        "role": "neutral",
+        "displayName": "Grafite Elevado",
+        "canonical": "#1c1c1f",
+        "token": "--bg-surface-elevated",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#424244",
+          "#616164",
+          "#828285",
+          "#a5a5a7",
+          "#c9c9cb",
+          "#eeeeef"
+        ]
+      },
+      "graphite-lit": {
+        "role": "neutral",
+        "displayName": "Grafite Aceso",
+        "canonical": "#242428",
+        "token": "--bg-surface-hover",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252527",
+          "#424245",
+          "#616165",
+          "#828286",
+          "#a4a5a8",
+          "#c9c9cb",
+          "#eeeef0"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Fio Discreto",
+        "canonical": "#26262a",
+        "token": "--border-subtle",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252527",
+          "#424245",
+          "#616165",
+          "#828286",
+          "#a4a5a8",
+          "#c9c9cb",
+          "#eeeef0"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Fio Firme",
+        "canonical": "#38383e",
+        "token": "--border-strong",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252527",
+          "#414146",
+          "#606166",
+          "#828288",
+          "#a4a4a9",
+          "#c9c9cc",
+          "#eeeef0"
+        ]
+      },
+      "control-edge": {
+        "role": "neutral",
+        "displayName": "Contorno de Controle",
+        "canonical": "#6d6d71",
+        "token": "--border-control",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#424244",
+          "#616164",
+          "#828286",
+          "#a5a5a8",
+          "#c9c9cb",
+          "#eeeeef"
+        ]
+      },
+      "tangerine": {
+        "role": "primary",
+        "displayName": "Mandarina",
+        "canonical": "#ff5a1f",
+        "token": "--accent-primary",
+        "tonalRamp": [
+          "#1e0100",
+          "#4a0700",
+          "#7d1300",
+          "#b32000",
+          "#db4b17",
+          "#f1815f",
+          "#ffb29a",
+          "#ffe2d3"
+        ]
+      },
+      "tangerine-lit": {
+        "role": "primary",
+        "displayName": "Mandarina Acesa",
+        "canonical": "#ff6e38",
+        "token": "--accent-primary-hover",
+        "tonalRamp": [
+          "#1c0300",
+          "#470e00",
+          "#771e00",
+          "#ab2f00",
+          "#d35525",
+          "#e98765",
+          "#fdb59d",
+          "#ffe4d5"
+        ]
+      },
+      "chalk": {
+        "role": "neutral",
+        "displayName": "Giz",
+        "canonical": "#f4f4f6",
+        "token": "--text-primary",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252526",
+          "#424243",
+          "#616162",
+          "#828284",
+          "#a5a5a6",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
+      },
+      "pencil": {
+        "role": "neutral",
+        "displayName": "Lápis",
+        "canonical": "#a1a1aa",
+        "token": "--text-secondary",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#252528",
+          "#414147",
+          "#606068",
+          "#818189",
+          "#a4a4aa",
+          "#c8c9cd",
+          "#eeeef1"
+        ]
+      },
+      "slate-label": {
+        "role": "neutral",
+        "displayName": "Ardósia de Rótulo",
+        "canonical": "#8a8a93",
+        "token": "--text-muted",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#252528",
+          "#414147",
+          "#606068",
+          "#818189",
+          "#a4a4ab",
+          "#c8c9cd",
+          "#eeeef1"
+        ]
+      },
+      "ink-on-tangerine": {
+        "role": "primary",
+        "displayName": "Tinta sobre Mandarina",
+        "canonical": "#0d0d0e",
+        "token": "--text-on-accent",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424243",
+          "#616162",
+          "#828283",
+          "#a5a5a6",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
+      },
+      "coral-alert": {
+        "role": "state",
+        "displayName": "Coral de Alerta",
+        "canonical": "#f87171",
+        "token": "--danger",
+        "tonalRamp": [
+          "#1a0304",
+          "#441012",
+          "#732124",
+          "#a53338",
+          "#cc5858",
+          "#e48784",
+          "#f9b5b2",
+          "#ffe3e1"
+        ]
+      },
+      "mint-confirm": {
+        "role": "state",
+        "displayName": "Menta de Confirmação",
+        "canonical": "#4ade80",
+        "token": "--success",
+        "tonalRamp": [
+          "#001102",
+          "#00300c",
+          "#00531b",
+          "#00792b",
+          "#009d4d",
+          "#63bb7d",
+          "#9fdaad",
+          "#d7f9de"
+        ]
+      },
+      "amber-notice": {
+        "role": "state",
+        "displayName": "Âmbar de Aviso",
+        "canonical": "#fbbf24",
+        "token": "--warning",
+        "tonalRamp": [
+          "#140900",
+          "#372000",
+          "#5d3a00",
+          "#875600",
+          "#ab7800",
+          "#c69f4a",
+          "#e1c68e",
+          "#fdedcd"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Título da página",
+        "purpose": "h1 de cada página."
+      },
+      "title": {
+        "displayName": "Título de seção",
+        "purpose": "h2: Cripta, Biblioteca, Impressões."
+      },
+      "subtitle": {
+        "displayName": "Subtítulo",
+        "purpose": "h3."
+      },
+      "body": {
+        "displayName": "Corpo",
+        "purpose": "Texto da aplicação e das 5 páginas estáticas; parágrafos e listas até 72ch."
+      },
+      "small": {
+        "displayName": "Nota",
+        "purpose": "small em Lápis: explicações e detalhes de afinidade."
+      },
+      "label": {
+        "displayName": "Micro-rótulo",
+        "purpose": "th, dt e legend em caixa alta +0,06em; piso de 11px do sistema."
+      },
+      "code": {
+        "displayName": "Código",
+        "purpose": "Só em code."
+      }
+    },
+    "shadows": [
+      {
+        "name": "field-focus-ring",
+        "value": "0 0 0 3px rgba(255, 90, 31, 0.14)",
+        "purpose": "Anel decorativo do campo em foco; o indicador real é o outline de 2px."
+      },
+      {
+        "name": "pinned-column-edge",
+        "value": "inset 1px 0 0 #38383e",
+        "purpose": "Fio da coluna de formulário fixada à direita em telas até 40rem."
+      }
+    ],
+    "motion": [
+      {
+        "name": "duration-fast",
+        "value": "150ms",
+        "purpose": "Única duração: cor de link, borda de campo, fundo de botão."
+      },
+      {
+        "name": "ease-standard",
+        "value": "ease",
+        "purpose": "Curva das transições."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "@media (prefers-reduced-motion: reduce) { transition-duration: 0s }",
+        "purpose": "Zera toda transição."
+      }
+    ],
+    "focus": [
+      {
+        "name": "focus-outline",
+        "value": "outline: 2px solid #ff5a1f; outline-offset: 2px",
+        "purpose": "Única regra de foco (:focus-visible); nunca removida."
+      },
+      {
+        "name": "forced-colors",
+        "value": "@media (forced-colors: active) { :focus-visible { outline-color: Highlight } [aria-current=page] { border-bottom-color: Highlight } }",
+        "purpose": "Foco e item atual em cor de sistema; botão primário mantém borda transparente que reaparece."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "40rem",
+        "purpose": "max-width: main com 16px de recuo, nav compacta, células com 8px, coluna de formulário fixada e sombra de rolagem."
+      }
+    ],
+    "layout": {
+      "navHeight": "56px",
+      "controlHeight": "2.5rem",
+      "mainPadding": "24px 32px (16px até 40rem)",
+      "measure": "72ch"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Envio principal da página; no máximo um por página.",
+      "html": "<button class=\"ds-btn-primary\">Buscar</button>",
+      "css": ".ds-btn-primary { min-height: 2.5rem; padding: 0 16px; background: #ff5a1f; color: #0d0d0e; border: 1px solid transparent; border-radius: 8px; font: 600 0.875rem/1.5 system-ui, sans-serif; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-primary:hover { background: #ff6e38; } .ds-btn-primary:focus-visible { outline: 2px solid #ff5a1f; outline-offset: 2px; } .ds-btn-primary:active { background: #ff5a1f; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Todo button e input[type=submit] sem classe.",
+      "html": "<button class=\"ds-btn-secondary\">Alterar</button>",
+      "css": ".ds-btn-secondary { min-height: 2.5rem; padding: 0 16px; background: #1c1c1f; color: #f4f4f6; border: 1px solid #6d6d71; border-radius: 8px; font: 500 0.875rem/1.5 system-ui, sans-serif; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; } .ds-btn-secondary:hover { background: #242428; border-color: #a1a1aa; } .ds-btn-secondary:focus-visible { outline: 2px solid #ff5a1f; outline-offset: 2px; } .ds-btn-secondary:active { background: #1c1c1f; } .ds-btn-secondary:disabled { color: #8a8a93; cursor: not-allowed; }"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "button_to com method: :delete: o secundário com texto coral.",
+      "html": "<button class=\"ds-btn-danger\">Remover</button>",
+      "css": ".ds-btn-danger { min-height: 2.5rem; padding: 0 16px; background: #1c1c1f; color: #f87171; border: 1px solid #6d6d71; border-radius: 8px; font: 500 0.875rem/1.5 system-ui, sans-serif; cursor: pointer; } .ds-btn-danger:hover { background: #242428; border-color: #a1a1aa; } .ds-btn-danger:focus-visible { outline: 2px solid #ff5a1f; outline-offset: 2px; } .ds-btn-danger:active { background: #1c1c1f; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo com rótulo que o envolve e nunca se separa dele.",
+      "html": "<label class=\"ds-field\">Evento <input class=\"ds-input\" type=\"search\"></label>",
+      "css": ".ds-field { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #f4f4f6; font: 400 0.875rem/1.5 system-ui, sans-serif; } .ds-input { box-sizing: border-box; min-height: 2.5rem; padding: 0 12px; background: #1c1c1f; border: 1px solid #6d6d71; border-radius: 8px; color: #f4f4f6; font: inherit; transition: border-color 150ms ease; } .ds-input:hover { border-color: #a1a1aa; } .ds-input:focus-visible { border-color: #ff5a1f; box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.14); outline: 2px solid #ff5a1f; outline-offset: 2px; } .ds-input:active { border-color: #ff5a1f; }"
+    },
+    {
+      "name": "Navigation Bar",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Barra de 56px que rola com a página; o item atual leva o traço mandarina.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Navegação principal\"><a href=\"#\">VTES</a><a href=\"#\" aria-current=\"page\">Catálogo de cartas</a><a href=\"#\">Meus decks</a></nav>",
+      "css": ".ds-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 56px; padding: 0 24px; background: #141416; border-bottom: 1px solid #26262a; font: 400 0.875rem/1.5 system-ui, sans-serif; } .ds-nav a { display: inline-flex; align-items: center; min-height: 2.5rem; color: #a1a1aa; text-decoration: none; } .ds-nav a:first-child { font-weight: 700; letter-spacing: 0.04em; color: #f4f4f6; } .ds-nav a:hover { color: #f4f4f6; } .ds-nav a:focus-visible { outline: 2px solid #ff5a1f; outline-offset: 2px; } .ds-nav a:active { color: #f4f4f6; } .ds-nav a[aria-current=page] { color: #f4f4f6; font-weight: 600; border-bottom: 2px solid #ff5a1f; }"
+    },
+    {
+      "name": "Data Table",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Tabela densa: micro-rótulo no cabeçalho, fios de 1px, algarismos tabulares.",
+      "html": "<table class=\"ds-table\"><thead><tr><th>Quantidade</th><th>Carta</th><th>Grupo</th></tr></thead><tbody><tr><td>1</td><td><a href=\"#\">Alexandra</a></td><td>2</td></tr></tbody></table>",
+      "css": ".ds-table { border-collapse: collapse; font: 400 0.875rem/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #f4f4f6; } .ds-table th { padding: 8px 12px; font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #8a8a93; text-align: start; border-bottom: 1px solid #38383e; } .ds-table td { padding: 8px 12px; vertical-align: top; border-bottom: 1px solid #26262a; } .ds-table a { color: #f4f4f6; text-underline-offset: 0.2em; } .ds-table a:hover { color: #ff5a1f; } .ds-table a:focus-visible { outline: 2px solid #ff5a1f; outline-offset: 2px; } .ds-table a:active { color: #ff5a1f; }"
+    },
+    {
+      "name": "Flash",
+      "kind": "custom",
+      "refersTo": "flash",
+      "description": "Aviso de alerta ou confirmação, borda completa na cor do estado.",
+      "html": "<div class=\"ds-flash ds-flash--alert\">E-mail ou senha inválidos.</div>",
+      "css": ".ds-flash { max-width: 72ch; padding: 12px 16px; background: #141416; border: 1px solid; border-radius: 8px; font: 400 0.875rem/1.5 system-ui, sans-serif; } .ds-flash--alert { color: #f87171; border-color: #f87171; } .ds-flash--notice { color: #4ade80; border-color: #4ade80; }"
+    },
+    {
+      "name": "Origin Badge",
+      "kind": "chip",
+      "refersTo": "",
+      "description": "Selo ⚠ de origem TWDA, em âmbar, com 24×24px.",
+      "html": "<a class=\"ds-badge\" href=\"#\" aria-label=\"Origem TWDA (exemplo)\">⚠</a>",
+      "css": ".ds-badge { display: inline-flex; justify-content: center; align-items: center; min-inline-size: 1.5rem; min-block-size: 1.5rem; color: #fbbf24; text-decoration: none; } .ds-badge:hover { color: #fbbf24; } .ds-badge:focus-visible { outline: 2px solid #ff5a1f; outline-offset: 2px; } .ds-badge:active { color: #fbbf24; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Bancada de Montagem",
+    "overview": "O VTES é uma bancada de trabalho para quem monta decks à noite, em sessões longas: a carta, a coleção e o deck ficam lado a lado, em tabelas densas sobre grafite. Nada disputa a atenção com o conteúdo. A superfície é chapada, as camadas se separam por fios de 1px e o texto claro carrega a leitura.\n\nA cor tem uma só tarefa: marcar decisão. O laranja mandarina aparece na ação principal da página (no máximo uma), no contorno de foco e no traço que marca onde você está. As cores de estado (coral, menta, âmbar) só aparecem onde carregam significado. Tudo o mais é grafite e giz.\n\nO sistema recusa o dashboard de cards genérico e o \"neon sobre preto\" de bordas brilhantes. É CSS puro aplicado por elemento sobre o markup semântico, com tema só escuro e a pilha de fontes do sistema.",
+    "keyCharacteristics": [
+      "Grafite chapado em quatro degraus, separado por fios de 1px, sem sombra.",
+      "Laranja só na ação principal, no foco e no lugar atual.",
+      "Micro-rótulos em caixa alta e algarismos tabulares nos cabeçalhos de tabela.",
+      "Contraste WCAG 2.2 AA verificado por teste em todos os pares obrigatórios.",
+      "Densidade alta, sem onboarding: o público é pessoal ou um grupo fechado."
+    ],
+    "rules": [
+      {
+        "name": "The Decision Rule",
+        "body": "O mandarina marca só decisão: a única ação principal da página, o foco e o lugar atual. Se um elemento laranja não for nenhum dos três, ele está errado.",
+        "section": "colors"
+      },
+      {
+        "name": "The Separate States Rule",
+        "body": "Estado nunca usa o acento: erro é coral, sucesso é menta, aviso é âmbar.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rem Floor Rule",
+        "body": "Todo tamanho de fonte é em `rem`, e nenhum fica abaixo de 0.6875rem.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "Uma camada se separa da outra por um fio de 1px ou por um degrau de grafite, nunca por sombra.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** usar Mandarina (#ff5a1f) só na ação principal (`.button--primary`, no máximo uma por página), no contorno de foco de 2px com afastamento de 2px e no traço de 2px do `aria-current`.",
+      "**Do** escrever texto sobre o acento em Tinta sobre Mandarina (#0d0d0e).",
+      "**Do** separar camadas com fios de 1px (#26262a, #38383e) e degraus de grafite.",
+      "**Do** manter todo tamanho de fonte em `rem`, com corpo de 0.875rem e piso de 0.6875rem.",
+      "**Do** manter cada par de contraste coberto por `test/integration/design_tokens_contrast_test.rb`. Ao mudar um token, atualizar também as 5 cópias em `public/*.html`.",
+      "**Do** estilizar por elemento sobre o markup semântico; classes novas só quando o elemento não basta (`.button--primary`, `.flash`, `.error`)."
+    ],
+    "donts": [
+      "**Don't** usar sombra de elevação, brilho ou borda neon.",
+      "**Don't** usar o acento para estado (erro, sucesso, aviso) nem em texto corrido.",
+      "**Don't** remover o `outline` de foco sem um substituto que cumpra 2px em Mandarina (`Highlight` em `forced-colors`).",
+      "**Don't** envolver tabela em wrapper nem trocar o `display` dela; a rolagem fica no `main`.",
+      "**Don't** adicionar fonte web, ícone, npm, Sass ou Tailwind.",
+      "**Don't** usar barra lateral grossa em caixa arredondada; use borda completa."
+    ]
+  }
+}
