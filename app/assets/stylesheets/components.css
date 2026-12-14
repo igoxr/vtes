@@ -827,12 +827,21 @@
     margin: 0;
   }
 
+  /* One frame for both shortcuts: the brand diagonal (library light at the top left, crypt dark
+     at the bottom right) runs as its border over a faint opaque tint of the same two sides, so
+     it stays one continuous diagonal side by side and stacked. */
   .landing-shortcuts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-6);
+    gap: var(--space-3);
     max-inline-size: 64rem;
     margin: var(--space-8) auto;
+    padding: var(--space-3);
+    border: 1px solid transparent;
+    border-radius: calc(var(--radius-lg) + var(--space-3));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--library-dark) 30%, var(--bg-surface)),
+        color-mix(in srgb, var(--crypt-dark) 30%, var(--bg-surface))) padding-box,
+      var(--gradient-brand) border-box;
   }
 
   @media (max-width: 40rem) {
@@ -841,26 +850,26 @@
     }
   }
 
-  /* The whole card is the link's target (stretched ::after); the border carries the side's
-     diagonal, light to dark, over the opaque tint, so the text never sits on the gradient. */
+  /* The whole card is the link's target (stretched ::after). Each card keeps its side's opaque
+     tint and mid-tone border (.ui-card[data-tone]), so the text never sits on the gradient;
+     hover lifts the border to the side's light tone. */
   .landing-shortcut {
     position: relative;
     flex-direction: row;
     align-items: center;
-    border-color: transparent;
     transition: border-color var(--duration-fast) var(--ease-standard);
   }
 
   .landing-shortcut[data-tone="crypt"] {
-    background: linear-gradient(color-mix(in srgb, var(--crypt-dark) 40%, var(--bg-surface)) 0 0) padding-box,
-      linear-gradient(135deg, var(--crypt-light), var(--crypt-dark)) border-box;
     --shortcut-ink: var(--crypt-light);
   }
 
   .landing-shortcut[data-tone="library"] {
-    background: linear-gradient(color-mix(in srgb, var(--library-dark) 40%, var(--bg-surface)) 0 0) padding-box,
-      linear-gradient(135deg, var(--library-light), var(--library-dark)) border-box;
     --shortcut-ink: var(--library-light);
+  }
+
+  .landing-shortcut:hover {
+    border-color: var(--shortcut-ink);
   }
 
   .landing-shortcut > .ui-card-header {
@@ -921,6 +930,11 @@
   }
 
   @media (forced-colors: active) {
+    .landing-shortcuts {
+      background: Canvas;
+      border-color: CanvasText;
+    }
+
     .landing-shortcut {
       border-color: CanvasText;
     }

@@ -37,6 +37,19 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_landing
   end
 
+  test "one frame joins the two shortcuts, library first, with the brand diagonal as its border (DSV-07)" do
+    get root_path
+
+    assert_select "main#conteudo section.landing-shortcuts a.landing-shortcut__link", 2
+    tones = css_select("main#conteudo section.landing-shortcuts > .ui-card").map { _1["data-tone"] }
+    assert_equal %w[library crypt], tones
+
+    css = Rails.root.join("app/assets/stylesheets/components.css").read.gsub(%r{/\*.*?\*/}m, "")
+    frame = css[/\.landing-shortcuts \{([^}]*)\}/, 1]
+    assert_match(/var\(--gradient-brand\) border-box/, frame)
+    assert_match(/border: 1px solid transparent/, frame)
+  end
+
   test "the landing search lands on the catalog with the term and the chosen side (DSV-06)" do
     get cards_path(q: "Céleste", kind: "library")
 

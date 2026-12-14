@@ -1,4 +1,5 @@
-<%# Landing (DSV-06, DSV-07): hero with the logo and a card search, then one shortcut per side of the game. %>
+<%# Landing (DSV-06, DSV-07): hero with the logo and a card search, then one shortcut per side of the game,
+    library first so each card sits on its own end of the brand diagonal (library light → crypt dark). %>
 <section class="landing-hero" aria-labelledby="landing-title">
   <%= image_tag "/branding/logo.svg", alt: "", class: "landing-hero__logo", width: 96, height: 96 %>
   <h1 id="landing-title"><%= t("app.name") %></h1>
@@ -14,7 +15,7 @@
 </section>
 
 <section class="landing-shortcuts" aria-label="<%= t(".shortcuts_label") %>">
-  <% %w[crypt library].each do |kind| %>
+  <% %w[library crypt].each do |kind| %>
     <%= ui_card tone: kind, class: "landing-shortcut" do %>
       <%= ui_card_header do %>
         <%= ui_card_title link_to(t("layouts.application.#{kind}"), cards_path(kind:), class: "landing-shortcut__link"), as: :h2 %>
