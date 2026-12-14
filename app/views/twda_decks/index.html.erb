@@ -36,7 +36,7 @@
   <p>
     <%= label_tag :sort, t(".sort") %>
     <%= select_tag :sort, options_for_select(Twda::DeckSearch::SORTS.keys.map { [ t(".sorts.#{_1}"), _1 ] }, @search.sort) %>
-    <%= submit_tag t(".submit"), name: nil %>
+    <%= submit_tag t(".submit"), name: nil, class: "button--primary" %>
     <%= link_to t(".clear"), twda_decks_path %>
   </p>
 <% end %>

@@ -61,6 +61,6 @@
     <p><%= t(".artists") %> <%= filter_select("artists", options.artists, selected.("artists")) %></p>
   </fieldset>
 
-  <%= submit_tag t(".submit"), name: nil %>
+  <%= submit_tag t(".submit"), name: nil, class: "button--primary" %>
   <%= link_to t(".clear"), cards_path(kind: search.kind) %>
 <% end %>

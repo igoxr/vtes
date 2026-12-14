@@ -21,6 +21,6 @@
 <%= form_with url: collection_import_path, multipart: true do |form| %>
   <%= form.label :file, t(".file") %>
   <%= form.file_field :file, accept: ".csv,text/csv" %>
-  <%= form.submit t(".submit") %>
+  <%= form.submit t(".submit"), class: "button--primary" %>
   <%= link_to t(".back"), collection_path %>
 <% end %>

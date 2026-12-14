@@ -3,5 +3,5 @@
 <%= form_with url: confirmations_path do |form| %>
   <%= form.label :email_address, User.human_attribute_name(:email_address) %><br>
   <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address] %><br>
-  <%= form.submit t(".submit") %>
+  <%= form.submit t(".submit"), class: "button--primary" %>
 <% end %>

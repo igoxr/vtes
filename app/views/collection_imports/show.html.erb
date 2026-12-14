@@ -24,7 +24,7 @@
     <p class="error"><%= t(".empties_collection") %></p>
   <% end %>
 
-  <%= button_to t(".confirm"), confirm_collection_import_path %>
+  <%= button_to t(".confirm"), confirm_collection_import_path, class: "button--primary" %>
   <%= button_to t(".cancel"), collection_import_path, method: :delete %>
 
   <nav aria-label="<%= t(".filter_label") %>">

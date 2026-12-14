@@ -63,5 +63,5 @@
     <p><strong><%= t(".blocked") %></strong></p>
   <% end %>
   <%= form.submit t(".refresh") %>
-  <%= form.submit t(".confirm"), formaction: confirm_deck_import_path(@deck) %>
+  <%= form.submit t(".confirm"), formaction: confirm_deck_import_path(@deck), class: "button--primary" %>
 <% end %>

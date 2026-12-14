@@ -282,4 +282,51 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
     assert_select "p.error[role=alert]", 1
   end
+
+  # --- DSY-16: at most one primary button per page ---------------------------
+
+  # Pages with no main form: filters, row actions and destructive buttons stay secondary.
+  WITHOUT_PRIMARY = [
+    "home#show", "accounts#show", "collections#show", "decks#index", "decks#show",
+    "deck_suggestions#show", "deck_comparisons#show", "style_profiles#show", "twda_decks#show"
+  ].freeze
+
+  test "each page of the tour has one primary button on its main form, or none (DSY-16)" do
+    visited = []
+    tour do |name|
+      expected = WITHOUT_PRIMARY.include?(name) ? 0 : 1
+      assert_select ".button--primary", { minimum: 0, maximum: 1 }, name
+      assert_select ".button--primary", { count: expected }, name
+      visited << name
+    end
+
+    assert_equal 26, visited.size
+    assert_empty WITHOUT_PRIMARY - visited
+  end
+
+  test "the deck import preview makes the confirmation the primary button (DSY-16)" do
+    deck = Deck.create!(user: @one, name: "Deck A")
+    sign_in_as @one
+
+    post deck_import_path(deck), params: { text: "Crypt\nLibrary\n" }
+
+    assert_select ".button--primary", 1
+    assert_select "input.button--primary[type=submit][formaction=?]", confirm_deck_import_path(deck)
+  end
+
+  test "the card page offers the primary add-to-deck button only to a user with a deck (DSY-16)" do
+    import_catalog_fixture
+    card = Card.find(100_001)
+
+    get card_path(card)
+    assert_select ".button--primary", 0
+
+    sign_in_as @one
+    get card_path(card)
+    assert_select ".button--primary", 0
+
+    Deck.create!(user: @one, name: "Deck A")
+    get card_path(card)
+    assert_select "form[action=?] .button--primary", deck_cards_path, 1
+  end
 end

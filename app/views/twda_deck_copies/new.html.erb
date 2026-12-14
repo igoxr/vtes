@@ -33,5 +33,5 @@
 <% end %>
 
 <% if @copy.copyable? %>
-  <%= button_to t(".confirm"), twda_deck_copy_path(@twda_deck), method: :post, data: { turbo: false } %>
+  <%= button_to t(".confirm"), twda_deck_copy_path(@twda_deck), method: :post, data: { turbo: false }, class: "button--primary" %>
 <% end %>

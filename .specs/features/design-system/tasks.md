@@ -386,10 +386,14 @@ T6 → T7 → T8 → T9
 - Skill: `impeccable` (craft-floor), `tlc-spec-driven`, `dimensionar-gate-de-testes`
 
 **Done when**:
-- [ ] Tests: `assert_select ".button--primary", maximum: 1` em cada GET da lista mínima; `count: 1` nas páginas marcadas "primário" (DSY-16). Em `cards#show`, o formulário de `_deck_form` só aparece com usuário autenticado **e com pelo menos um deck** (`cards/_deck_form.html.erb:4-6`). O teste cria esse deck para afirmar `count: 1`, e afirma `count: 0` para o visitante e para quem não tem deck
-- [ ] Tests: `count: 0` em `decks#show`, `collections#show` e `deck_suggestions#show` (painel do frame); em `deck_imports#preview`, o primário é o de confirmar (DSY-16, edge case)
-- [ ] Test Contract intacto (DSY-28)
-- [ ] Scripts e Gate Full (N2) verdes; **Build (N3) verde** (fim da fase)
+- [x] Tests: `assert_select ".button--primary", maximum: 1` em cada GET da lista mínima; `count: 1` nas páginas marcadas "primário" (DSY-16). Em `cards#show`, o formulário de `_deck_form` só aparece com usuário autenticado **e com pelo menos um deck** (`cards/_deck_form.html.erb:4-6`). O teste cria esse deck para afirmar `count: 1`, e afirma `count: 0` para o visitante e para quem não tem deck
+  - Evidence: `test/integration/design_system_markup_test.rb:298` (`minimum: 0, maximum: 1` em cada uma das 26 páginas do `tour`) e `:299` (`count: 1` nas páginas com formulário principal, `count: 0` nas de `WITHOUT_PRIMARY`, `:289`); `cards#show` com deck dentro do `tour` (1), e `:317-330` (visitante 0, usuário sem deck 0, com deck 1 no `form[action=/deck_cards]`). Markup: 15 envios em `app/views` (tabela "Botão primário" de `design.md`)
+- [x] Tests: `count: 0` em `decks#show`, `collections#show` e `deck_suggestions#show` (painel do frame); em `deck_imports#preview`, o primário é o de confirmar (DSY-16, edge case)
+  - Evidence: `test/integration/design_system_markup_test.rb:289-291` (as três em `WITHOUT_PRIMARY`, afirmadas `count: 0` em `:299`; `:304` garante que todas foram visitadas) e `:314` (`input.button--primary[type=submit][formaction=confirm_deck_import_path]`); `app/views/deck_imports/preview.html.erb:66`
+- [x] Test Contract intacto (DSY-28)
+  - Evidence: `git diff main --stat -- test/controllers test/helpers | wc -l` → 0
+- [x] Scripts e Gate Full (N2) verdes; **Build (N3) verde** (fim da fase)
+  - Evidence: `Gate: T9 | base 2177e5c | required N2 | executed N2` (Full): 953 runs, 5793 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; base 950. `Gate: T9 | base 2177e5c + T9 | required N3 | executed N3`: `bin/ci` EXIT=0 (setup, rubocop, bundler-audit, importmap audit, brakeman, 953 runs/5793 assertions sem falha, seeds), árvore igual antes e depois. Scripts: `style[=:]` 0, `outline` 0, dependências (contra `44fabd3`) 0; `bin/rubocop` sem ofensas
 
 **Tests**: integration
 **Gate**: Full (N2) + Build (N3)

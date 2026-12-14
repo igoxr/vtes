@@ -23,6 +23,6 @@
 <%= form_with url: deck_import_path(@deck), data: { turbo: false } do |form| %>
   <%= form.label :text, t(".text") %>
   <%= form.text_area :text, value: @text, rows: 20, cols: 80 %>
-  <%= form.submit t(".submit") %>
+  <%= form.submit t(".submit"), class: "button--primary" %>
   <%= link_to t(".back"), deck_path(@deck) %>
 <% end %>
