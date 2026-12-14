@@ -26,16 +26,25 @@
 
   /* Forms inside table cells sit side by side (quantity, change, remove) instead of stacking. */
   td > form {
+    display: inline-block;
+    margin: 0;
+    vertical-align: top;
+  }
+
+  td input[type="number"] {
+    inline-size: 5rem;
+  }
+
+  /* Row forms with kit buttons (decks, collection): one centered line, the number field
+     as tall as the small buttons beside it. Other row forms keep the layout above. */
+  td > form:has(.ui-button) {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    margin: 0;
     vertical-align: middle;
   }
 
-  /* Same height as the small row buttons beside it. */
-  td input[type="number"] {
-    inline-size: 5rem;
+  td > form:has(.ui-button) input[type="number"] {
     min-height: 2rem;
   }
 
