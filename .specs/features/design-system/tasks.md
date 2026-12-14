@@ -254,8 +254,9 @@ T1 → T2 → T3 → T4 → T5
   - Evidence: `app/assets/stylesheets/components.css:39-44`; o `Highlight` de `forced-colors` fica em `:46-51`, na mesma camada, para não ser vencido pela regra principal
 - [x] Scripts e Gate Quick (N2) verdes
   - Evidence: `Gate: T5 | base 8277462 | required N2 | executed N2` (Quick): 49 runs, 500 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; base 49. Scripts: `outline` 0, `font-size` px em `app/assets` 0, dependências 0
-- [ ] **Build (N3) verde** (fim da fase)
-  - Evidence: `Gate: T5 | base 8277462 + components.css | required N3 | executed N3`: `bin/ci` EXIT=1 (PARTIAL). Setup, rubocop, importmap audit, brakeman (0 warnings), `bin/rails test` (933 runs, 5508 assertions, 0 failures, 0 errors, 0 skips) e seeds passaram. Falhou só `bin/bundler-audit`: avisos novos da base de vulnerabilidades sobre `image_processing 1.14.0` (GHSA-jm85-wxjw-3vv5, GHSA-v99p-m5vm-fqqc) e `websocket-driver 0.8.2` (CVE-2026-140015, GHSA-pf93-24xc-xgxc). O `Gemfile.lock` é idêntico ao de `main`: a falha é preexistente e atualizar gem está fora do escopo. Decisão do usuário pendente
+- [x] **Build (N3) verde** (fim da fase)
+  - Evidence (2026-12-13, T13): a falha abaixo foi resolvida por `44fabd3` (`chore(deps)`, atualiza `image_processing` e `websocket-driver`). `bin/ci` passa desde então: `Gate: T10 | base f15f9ae + T10 | required N3 | executed N3` EXIT=0 (956 runs) e `Gate: T13 | base 8c009b6 + lote T13 | required N3 | executed N3` EXIT=0 (956 runs, 6387 assertions, 0 failures, 0 errors, 0 skips; `bin/bundler-audit` verde). O código da Phase 1 está contido nessas árvores
+  - Evidence original: `Gate: T5 | base 8277462 + components.css | required N3 | executed N3`: `bin/ci` EXIT=1 (PARTIAL). Setup, rubocop, importmap audit, brakeman (0 warnings), `bin/rails test` (933 runs, 5508 assertions, 0 failures, 0 errors, 0 skips) e seeds passaram. Falhou só `bin/bundler-audit`: avisos novos da base de vulnerabilidades sobre `image_processing 1.14.0` (GHSA-jm85-wxjw-3vv5, GHSA-v99p-m5vm-fqqc) e `websocket-driver 0.8.2` (CVE-2026-140015, GHSA-pf93-24xc-xgxc). O `Gemfile.lock` é idêntico ao de `main`: a falha é preexistente e atualizar gem está fora do escopo. Decisão do usuário pendente
 
 **Tests**: unit + script (grep)
 **Gate**: Quick (N2) + Build (N3)
@@ -573,10 +574,14 @@ T13 → T14
 - Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
 
 **Done when**:
-- [ ] A disposição do revisor e os achados ficam registrados no `validation.md`, sem suavização
-- [ ] Com `fix`: lote único, Gate Full (N2) e Build (N3) verdes, recaptura das linhas afetadas e veredito do mesmo revisor por achado (resolvido, parcial ou não resolvido). O orçamento é de duas rodadas; depois disso, a decisão é do usuário
-- [ ] Revisor substituído por passe local (sem subagente): declarado numa linha
-- [ ] Gate Docs verde (sem correção) ou Full + Build (com correção)
+- [x] A disposição do revisor e os achados ficam registrados no `validation.md`, sem suavização
+  - Evidence: `.specs/features/design-system/validation.md:181-189` (fix → fix → ship) e `:191-210` (veredito por achado, incluindo os não resolvidos B4, B5 e N1)
+- [x] Com `fix`: lote único, Gate Full (N2) e Build (N3) verdes, recaptura das linhas afetadas e veredito do mesmo revisor por achado (resolvido, parcial ou não resolvido). O orçamento é de duas rodadas; depois disso, a decisão é do usuário
+  - Evidence: lote único no commit `0f02290`. As duas rodadas de correção ficaram dentro do orçamento e terminaram com ship do mesmo revisor (`validation.md:181-189`). As 8 telas foram recapturadas em `.impeccable/review/t13/` (`validation.md:229-235`), com a prova do A1 em 390 e 320 em `validation.md:212-227`
+- [x] Revisor substituído por passe local (sem subagente): declarado numa linha
+  - Evidence: não se aplica. O revisor rodou como subagente novo, sem histórico (`validation.md:177`)
+- [x] Gate Docs verde (sem correção) ou Full + Build (com correção)
+  - Evidence: `Gate: T13 | base 8c009b6 | required N2+N3 | executed N2+N3`. Full: 956 runs, 0 failures, EXIT=0. `bin/ci`: EXIT=0 (`validation.md:276-282`). Docs: `validate_spec`/`validate_tasks --strict` com 0 erros
 
 **Tests**: manual (DSY-60) + integration (só com `fix`)
 **Gate**: Docs; Full (N2) + Build (N3) se houver `fix`

@@ -168,3 +168,117 @@ Pontos verificados sem achado:
 - **Deck em 390 e 320.** As páginas inteiras ficam cortadas em 16.000 px. O frame de sugestões tem captura própria só em 1440 e 390; em 320 ele não foi capturado.
 - **Sem cobertura.** DSY-25 (alvo 24×24) e zoom de 400% seguem sem captura, por risco aceito na matriz.
 - **Script de captura.** Fica no scratchpad da sessão e não é versionado.
+
+---
+
+## T13: revisão de acabamento (impeccable-finish-reviewer)
+
+**Data:** 2026-12-13
+**Quem:** Designer (claude-opus-5-5) aplicou as correções. O `impeccable-finish-reviewer` rodou como subagente novo, sem histórico, só leitura, e deu os dois veredictos. Não houve passe local no lugar do revisor.
+**Pacote do revisor:** pedido, Q0–Q9 (`context.md`), direction contract (`.impeccable/surfaces/app-views-layouts-application-html-erb.md`), T11 (detector sem achados), capturas da T12, os 11 achados do Validador, `craft-floor.md` e as duas pendências conhecidas (corpo das estáticas, contraste do 404).
+**Commit do lote:** `0f02290` `fix(design-system): aplicar as correções da revisão de acabamento`, sobre `8c009b6`.
+
+### Disposições
+
+| Rodada | Disposição | Resumo do revisor |
+| --- | --- | --- |
+| 1 (capturas da T12) | **fix** | Confirmou como materiais A1, M1–M5, a tipografia das estáticas e B1 (leve). B2, B4 e B5 são menores. B3 não é defeito. Achado novo N1 |
+| 2 (recapturas, 1ª versão do lote) | **fix** | A1 parcial: faltava sinal de rolagem nas tabelas de dados. Regressão R1: deck a 390/320 com o `main` deslocado 16px. B1 com recuo na linha quebrada |
+| 3 (recapturas finais) | **ship** | A1, R1 e B1 resolvidos. O ship cobre os achados pontuados, não a superfície inteira |
+
+As rodadas 2 e 3 são a correção dentro do orçamento de duas rodadas da T13.
+
+### Veredito por achado (revisor, rodada final)
+
+| ID | Veredito | Correção e evidência |
+| --- | --- | --- |
+| A1 | resolvido | Até 40rem, a última coluna de tabela com formulário fica `position: sticky` na borda direita, com fio `--border-strong` (`app/assets/stylesheets/base.css:224-231`). O `main` ganha sombra de rolagem (`base.css:203-212`). Células apertam o recuo (`base.css:219-222`). Formulários em célula ficam lado a lado e a quantidade tem 5rem (`controls.css:27-36`). A tabela segue sem wrapper e sem mudar `display` (DSY-13). Prova em 390 e 320: `.impeccable/review/t13/deck-390-normal.png`, `deck-320-normal.png`, `carta-390-normal.png`, `carta-320-normal.png`, `colecao-390-normal.png`, `colecao-320-normal.png` (ver medição abaixo) |
+| M1 | resolvido | Rótulos visíveis com as strings pt-BR existentes (`app/views/sessions/new.html.erb:4,6`; placeholders mantidos). E-mail e senha com 20rem (`controls.css:22-25`). Respiro antes de rótulo e envio (`controls.css:57-61`). `t13/login-1440-normal.png` |
+| M2 | resolvido | `label:has(> :is(input, select))` em `inline-flex` (`controls.css:43-55`). `t13/catalogo-1440-normal.png` |
+| M3 | resolvido | Campos da TWDA e do catálogo (termo, escopo, edição, status) aninhados no próprio `label`, com `for`/`id` mantidos (`app/views/twda_decks/index.html.erb:15-54`, `app/views/cards/_search_form.html.erb:14-21,59-66`). `t13/twda-1440-normal.png`, `t13/twda-390-foco.png` |
+| M4 | resolvido | Halo escuro no `#error-description`: `paint-order: stroke`, traço `--bg-canvas` de 6px (`public/404.html:130-137` e o mesmo bloco nas outras 4 páginas). O texto branco fica cercado de `#0d0d0e`. O fora do `<style>` está igual ao de `main` nas 5 (`diff` com `<style>…</style>` removido: 5/5 idênticos). `t13/erro-1440-normal.png` |
+| Tipografia das estáticas | resolvido | Corpo em `--text-base` nas 5 páginas (`public/404.html:97`, idem nas outras 4), igual ao app (DSY-30) |
+| M5 | resolvido | O hover do botão secundário ganha a borda `--text-secondary` (`controls.css:113-117`). O hover dos campos troca `--text-muted` por `--text-secondary` (`controls.css:63-67`). Computado: `rgb(109,109,113)` → `rgb(161,161,170)`. `t13/deck-1440-hover-botao-alterar.png` |
+| B1 | resolvido | `main p > a:has(+ a) { margin-inline-end: var(--space-3) }` (`base.css:66-69`). `t13/deck-390-foco.png` |
+| B2 | resolvido | `select[multiple] { vertical-align: top }` (`controls.css:38-41`). `t13/catalogo-1440-normal.png` |
+| B3 | não se aplica | O revisor não o considera defeito: `small` em `#a1a1aa` dá cerca de 7,6:1, e a densidade combina com a bancada. Sem mudança |
+| B4 | não resolvido (menor, aceito) | Mudar o alinhamento de toda `td` afetaria todas as tabelas, e `design.md:119` fixa `vertical-align: top` |
+| B5 | parcial (menor, aceito) | A nav aperta recuo e espaço até 40rem (`base.css:214-217`), mas segue com 3 linhas em 320px: o texto dos 5 links não cabe em 2 linhas de 288px |
+| N1 (novo) | não resolvido (decisão do usuário) | Em `/cards/:id`, `/decks/:id` e `/decks/:id/suggestions` nenhum item da nav fica marcado, porque `current_page?` só casa a rota exata (`app/helpers/application_helper.rb:4`). A correção é em Ruby, fora do escopo CSS/markup da T13. Possível caminho: `aria-current="true"` para a seção |
+| R1 (regressão da rodada 2) | resolvido | Medido: numa carga limpa de `/decks/1` a 390, com rolagem natural que carrega os dois frames lazy, o `main.scrollLeft` dá 0. O deslocamento de 16px vinha do `scrollIntoView()` do script de captura, não do CSS. O script foi corrigido e as recapturas registram `mainScrollLeft` 0 em toda entrada de 390/320 |
+
+Residual menor que o revisor apontou: as linhas de sugestões seguem altas (cerca de 250–269px), por causa do texto longo da Afinidade.
+
+### Prova do A1 em 390 e 320 (recaptura final, `Runtime.evaluate`)
+
+| Captura | `main.scrollLeft` | `documentElement.scrollWidth` | Última coluna (esq.–dir.) | Visível | Altura da linha |
+| --- | --- | --- | --- | --- | --- |
+| `deck-390-normal.png` (Cripta) | 0 | 390 | Ações 280–390 | sim (sticky) | 137 |
+| `deck-320-normal.png` (Cripta) | 0 | 320 | Ações 210–320 | sim (sticky) | 137 |
+| `carta-390-normal.png` | 0 | 390 | Coleção 174–390 | sim (sticky) | 198 |
+| `carta-320-normal.png` | 0 | 320 | Coleção 104–320 | sim (sticky) | 198 |
+| `colecao-390-normal.png` | 0 | 390 | Ações 280–390 | sim (sticky) | 78 |
+| `colecao-320-normal.png` | 0 | 320 | Ações 210–320 | sim (sticky) | 78 |
+| `sugestoes-390/320-normal.png` | 0 | 390 / 320 | Afinidade 484–566 | não (dado; sombra de rolagem) | 269 |
+| `twda-390/320-normal.png` | 0 | 390 / 320 | Arquétipo 442–527 | não (dado; sombra de rolagem) | 80 |
+
+- **DSY-27 se mantém:** `nonTableOverflowInMain` vazio nas 8 telas a 320, `pageScrollsX` falso e `docScrollWidth` igual à janela.
+- **Foco não encoberto (WCAG 2.4.11):** Tab real a 390 e 320 até o link da carta (deck: 119–185; coleção: 24–90) e até a quantidade (deck: 288–368 a 390, 218–298 a 320). Nada fica sob a coluna fixada (esq. 280 a 390, 210 a 320).
+- **Em 1440:** as linhas do deck caem de 97 para 57px, com Alterar e Remover na mesma linha.
+
+### Recapturas
+
+Todas as 48 capturas da tabela da T12, mais as 2 de hover, ficam em `.impeccable/review/t13/`, com os mesmos nomes (fora do git). As capturas da T12 em `.impeccable/review/*.png` não foram sobrescritas.
+
+As recapturas valem para a árvore de `0f02290`. Foram feitas com o mesmo método da T12: Chrome headless local por CDP, sem download, `deviceScaleFactor: 1`, foco por Tab real, hover com `blur()` antes.
+
+Única mudança no script: os frames lazy do deck são carregados por `window.scrollTo`, e o `main.scrollLeft` é zerado. O motivo é o R1.
+
+### Pendências registradas (sem mudança de código)
+
+- **404 em inglês (`lang="en"`, "Not Found", parágrafo).** Fica fora do escopo. A T10 e DSY-30 exigem texto e `lang` intactos, e "Not Found" é um `<path>` do SVG padrão do Rails, não texto: traduzi-lo exige desenhar outra geometria. A página também não tem link de volta (sem elemento focável). Pede decisão do usuário numa demanda própria.
+- **"Cancelar" da importação da coleção em vermelho.** É decisão de design mantida. O seletor destrutivo pinta de `--danger` todo `button_to` com `method: :delete`, e cancelar descarta o rascunho (`design.md:151`, `design.md:329`). Não muda.
+- **`passwords/new` e `passwords/edit`** seguem só com placeholder, o mesmo padrão do M1. Não foram capturados nem apontados como achado, então ficam fora deste lote.
+- **Formulários da TWDA em 1440** quebram em coluna estreita, porque `p { max-width: 72ch }` da base vale também para os `p` de formulário. É o comportamento anterior, agora sem rótulo separado do campo.
+
+### Banco descartável e servidor (DSY-61)
+
+```text
+$ date -Is
+2026-12-13T22:37:40-03:00
+$ psql -d postgres -Atc "select … from pg_stat_activity where datname like 'vtes%'"
+(0 linhas)
+$ createdb -T vtes_development vtes_design_review
+EXIT=0
+$ psql -d vtes_design_review -Atc 'select current_database()'
+vtes_design_review
+$ env DATABASE_URL=postgres:///vtes_design_review … bin/rails runner <scratchpad>/seed.rb   # começa com abort unless current_database == "vtes_design_review"
+vtes_design_review
+user=1 deck=1 deck_cards=79 collection_items=16 twda=2k6munduko
+$ env DATABASE_URL=postgres:///vtes_design_review … bin/rails server -p 3457 -b 127.0.0.1 -P <scratchpad>/server-t13.pid
+# guarda antes das recapturas
+vtes_design_review
+```
+
+```text
+# ao fim (23:01:26): servidor 143481 (puma tcp://127.0.0.1:3457) parado com SIGTERM
+$ psql -d postgres -Atc "select … from pg_stat_activity where datname like 'vtes%'"
+(0 linhas)
+# remoção (23:01:29): 0 conexões em vtes_design_review; nome conferido
+$ dropdb vtes_design_review
+EXIT=0
+$ psql … "select datname from pg_database where datname like 'vtes%' and datname not like 'vtes_test%'"
+vtes_development
+```
+
+Nenhum comando Rails rodou contra o clone sem `DATABASE_URL=postgres:///vtes_design_review` inline. Nenhuma conexão foi aberta em `vtes_development`, fora o `createdb -T` que o usa como modelo. O servidor do outro terminal (`term_63547270`, pid 120848, porta 3000) não foi tocado.
+
+### Gates
+
+- `Gate: T13 | base 8c009b6 | required N2 | executed N2` (Full), na árvore final do lote: 956 runs, 6387 assertions, 0 failures, 0 errors, 0 skips, EXIT=0. A 1ª versão do lote também deu 956/0/0/0, EXIT=0.
+- `Gate: T13 | base 8c009b6 | required N3 | executed N3` (`bin/ci` com `RAILS_ENV=test`), na árvore final: todas as 8 etapas verdes, incluindo `bin/bundler-audit` e `importmap audit`. 956 runs, 0 failures, EXIT=0. A árvore (`git status --short`) ficou igual antes e depois. A 1ª versão do lote também deu EXIT=0.
+- Scripts: `style[=:]` 0, `outline` 0, `font-size` px 0. Dependências contra `44fabd3`: 0.
+- Seleção manual (sem `bin/testes-afetados`): views e `public/` levam à suíte inteira.
+- Nenhum teste foi alterado.
+
+**Não coberto:** Firefox e Safari, tema real de alto contraste do Windows, zoom de 400%, alvo 24×24 (risco aceito na matriz) e a captura do frame de sugestões a 320.
