@@ -136,7 +136,10 @@ module CardsHelper
 
   # A group of checkboxes named `key[]`, with the submitted values checked.
   # `icons` maps a value to a glyph of the icon font `icon_kind` (:discipline or :clan); decorative.
-  def filter_checkboxes(key, options, selected, icons: {}, icon_kind: nil)
+  # `default` is checked when nothing was submitted (the "any" option of a list).
+  def filter_checkboxes(key, options, selected, icons: {}, icon_kind: nil, default: nil)
+    selected = Array(default) if selected.empty?
+    selected = selected.map(&:to_s)
     safe_join(filter_options(options).map do |label, value|
       glyph = icons[value]
       icon = glyph ? tag.span(glyph, class: "icon icon--#{icon_kind}", aria: { hidden: true }) : "".html_safe
@@ -144,15 +147,18 @@ module CardsHelper
     end, " ")
   end
 
-  # A labelled group of filter chips: a fieldset whose legend names the filter.
-  def filter_group(label, content)
-    tag.fieldset(tag.legend(label) + tag.div(content, class: "chips"), class: "filter-group")
+  # One radio chip per option; the first one is checked when `selected` matches none.
+  def filter_radios(name, options, selected)
+    options = filter_options(options)
+    checked = options.map(&:last).include?(selected.to_s) ? selected.to_s : options.first.last
+    safe_join(options.map do |label, value|
+      tag.label(radio_button_tag(name, value, value == checked, id: nil) + " #{label}")
+    end, " ")
   end
 
-  # A multiple select named `key[]`; `default` is selected when nothing was submitted.
-  def filter_select(key, options, selected, default: nil)
-    selected = Array(default) if selected.empty?
-    select_tag "#{key}[]", options_for_select(filter_options(options), selected), multiple: true, id: nil
+  # A labelled group of filter chips: a fieldset whose legend names the filter.
+  def filter_group(label, content, scroll: false)
+    tag.fieldset(tag.legend(label) + tag.div(content, class: [ "chips", ("chips--scroll" if scroll) ]), class: "filter-group")
   end
 
   # Official text kept literal: escaped, with each source line break shown.

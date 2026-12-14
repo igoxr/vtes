@@ -31,9 +31,7 @@
     <% disciplines = crypt ? options.disciplines.flat_map { |name, abbrev| [ [ name, abbrev ], [ "#{name} (#{t(".superior")})", abbrev.upcase ] ] } : options.disciplines %>
     <%= filter_group(t(".disciplines"), filter_checkboxes("disciplines", disciplines, selected.("disciplines"), icons: CardsHelper::DISCIPLINE_ICONS, icon_kind: :discipline)) %>
 
-    <div class="filter-bar">
-      <label><%= t(".sects") %> <%= filter_select("sects", options.sects.map { [ t("catalog.sects.#{_1}"), _1 ] }, selected.("sects"), default: "any") %></label>
-    </div>
+    <%= filter_group(t(".sects"), filter_checkboxes("sects", options.sects.map { [ t("catalog.sects.#{_1}"), _1 ] }, selected.("sects"), default: "any")) %>
     <%= filter_group(t(".titles"), filter_checkboxes("titles", options.titles, selected.("titles"))) %>
 
     <% if crypt %>
@@ -50,21 +48,11 @@
   <fieldset class="filters">
     <legend><%= t(".printings") %></legend>
 
-    <div class="filter-bar">
-      <label><%= t(".expansions") %> <%= filter_select("expansions", options.expansions.map { [ t("catalog.expansions.#{_1}"), _1 ] }, selected.("expansions"), default: "ANY") %></label>
-    </div>
-    <div class="filter-bar">
-      <%= label_tag :set_mode do %>
-        <%= t(".set_mode") %>
-        <%= select_tag :set_mode, options_for_select(Catalog::Search::PrintingFilters::SET_MODES.map { [ t(".set_modes.#{_1}"), _1 ] }, criteria["set_mode"]) %>
-      <% end %>
-      <%= label_tag :print_status do %>
-        <%= t(".print_status") %>
-        <%= select_tag :print_status, options_for_select([ [ t(".print_statuses.any"), "" ], *Catalog::Search::PrintingFilters::PRINT_STATUSES.map { [ t(".print_statuses.#{_1}"), _1 ] } ], criteria["print_status"]) %>
-      <% end %>
-    </div>
-    <div class="filter-bar"><label><%= t(".precons") %> <%= filter_select("precons", options.precons, selected.("precons")) %></label></div>
-    <div class="filter-bar"><label><%= t(".artists") %> <%= filter_select("artists", options.artists, selected.("artists")) %></label></div>
+    <%= filter_group(t(".expansions"), filter_checkboxes("expansions", options.expansions.map { [ t("catalog.expansions.#{_1}"), _1 ] }, selected.("expansions"), default: "ANY")) %>
+    <%= filter_group(t(".set_mode"), filter_radios("set_mode", Catalog::Search::PrintingFilters::SET_MODES.map { [ t(".set_modes.#{_1}"), _1 ] }, criteria["set_mode"])) %>
+    <%= filter_group(t(".print_status"), filter_radios("print_status", [ [ t(".print_statuses.any"), "" ], *Catalog::Search::PrintingFilters::PRINT_STATUSES.map { [ t(".print_statuses.#{_1}"), _1 ] } ], criteria["print_status"])) %>
+    <%= filter_group(t(".precons"), filter_checkboxes("precons", options.precons, selected.("precons")), scroll: true) %>
+    <%= filter_group(t(".artists"), filter_checkboxes("artists", options.artists, selected.("artists")), scroll: true) %>
   </fieldset>
 
   <div class="filter-actions">

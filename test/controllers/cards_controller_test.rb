@@ -123,11 +123,11 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def options_of(name)
-    css_select("form select[name='#{name}'] option").map { [ _1.text.strip, _1["value"] ] }
+    css_select("form label:has(input[name='#{name}'])").map { [ _1.text.strip, _1.at_css("input")["value"] ] }
   end
 
   def selected_values(name)
-    css_select("form select[name='#{name}'] option[selected]").map { _1["value"] }
+    css_select("form input[name='#{name}'][checked]").map { _1["value"] }
   end
 
   test "the crypt form offers clan, discipline, capacity, group, sect, title, traits and printing fields (CAT-10, CAT-25)" do
@@ -359,7 +359,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Animalism, Auspex (superior), Celerity, Presence (superior)", attribute("Disciplinas")
     assert_equal "Camarilla", attribute("Seita")
     assert_equal "prince", attribute("Título")
-    assert_equal "advanced", attribute("Traits")
+    assert_equal "advanced", attribute("Características")
     assert_equal "Advanced, Camarilla prince: +1 bleed.", attribute("Texto")
 
     get card_path(200003)
