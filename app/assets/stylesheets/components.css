@@ -144,17 +144,16 @@
     border-color: var(--text-secondary);
   }
 
-  /* Checked: solid accent fill with dark text (6.2:1), clearly apart from the dark idle chips. */
+  /* Checked: dark wine fill, crimson border and accent text; the change of color and fill is the cue. */
   .chips > label:has(> input:checked) {
-    background: var(--accent-primary);
-    border-color: var(--accent-primary);
-    color: var(--text-on-accent);
+    background: var(--selected-bg);
+    border-color: var(--selected-border);
+    color: var(--accent-primary);
     font-weight: 600;
   }
 
   .chips > label:has(> input:checked):hover {
-    background: var(--accent-primary-hover);
-    border-color: var(--accent-primary-hover);
+    border-color: var(--accent-primary);
   }
 
   .chips > label:has(> input:focus-visible) {

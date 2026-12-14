@@ -23,6 +23,8 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
     "text-muted" => "#9a8a79",
     "text-on-accent" => "#0a0708",
     "text-on-action" => "#ffffff",
+    "selected-bg" => "#3a0b12",
+    "selected-border" => "#8d051a",
     "action-primary" => "#d60f35",
     "action-primary-hover" => "#c40025",
     "danger" => "#ff9a7a",
@@ -120,6 +122,12 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
       assert_operator value, :>=, 4.5, "--text-on-accent on --#{background}"
       assert_in_delta matrix, value, TOLERANCE, "--text-on-accent on --#{background}"
     end
+  end
+
+  test "the accent text meets AA on the selected chip fill" do
+    value = ratio(@tokens.fetch("accent-primary"), @tokens.fetch("selected-bg"))
+    assert_operator value, :>=, 4.5
+    assert_in_delta 5.73, value, TOLERANCE
   end
 
   test "the primary button text meets AA on both action fills" do
