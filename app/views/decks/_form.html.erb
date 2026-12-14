@@ -1,7 +1,7 @@
 <%# locals: (deck:) %>
 <%= form_with model: deck do |form| %>
   <% if deck.errors.any? %>
-    <ul style="color:red">
+    <ul class="error">
       <% deck.errors.full_messages.each do |message| %>
         <li><%= message %></li>
       <% end %>

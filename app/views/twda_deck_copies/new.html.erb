@@ -6,7 +6,7 @@
   <p><%= t(".new_deck_name") %>: <strong><%= @copy.name %></strong> (<%= t(".private") %>)</p>
   <p><%= t(".summary", lines: @copy.resolved_lines.size, copies: @copy.resolved_lines.sum(&:count)) %></p>
 <% else %>
-  <%= tag.p t(".nothing_to_copy"), role: "alert", style: "color:red" %>
+  <%= tag.p t(".nothing_to_copy"), role: "alert", class: "error" %>
 <% end %>
 
 <% if @copy.omitted_lines.any? %>

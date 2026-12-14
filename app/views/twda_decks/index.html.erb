@@ -6,7 +6,7 @@
 <% page_link = ->(number) { twda_decks_path(criteria.merge("page" => number)) } %>
 
 <% if @search.card_error %>
-  <%= tag.p t(".errors.#{@search.card_error}", card: criteria["card"]), role: "alert", style: "color:red" %>
+  <%= tag.p t(".errors.#{@search.card_error}", card: criteria["card"]), role: "alert", class: "error" %>
 <% end %>
 
 <%= form_with url: twda_decks_path, method: :get do %>

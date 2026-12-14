@@ -356,10 +356,14 @@ T6 → T7 → T8 → T9
 - Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
 
 **Done when**:
-- [ ] `grep -rnE 'style[=:]' app/views app/helpers` → 0 linhas (DSY-23)
-- [ ] Tests: `assert_select "[style]", 0` em cada GET da lista mínima; pelo menos um erro renderizado (busca inválida de `cards#index`) traz `p.error[role=alert]` (DSY-23)
-- [ ] Asserções `[role=alert]` de `cards`, `twda_decks` e `twda_deck_copies` passam sem mudança (DSY-28)
-- [ ] Scripts e Gate Full (N2) verdes; contagem ≥ base
+- [x] `grep -rnE 'style[=:]' app/views app/helpers` → 0 linhas (DSY-23)
+  - Evidence: `grep -rnE 'style[=:]' app/views app/helpers | wc -l` → 0; os 13 viraram `class="error"`/`class: "error"` sem mudar elemento, papel nem texto (`git diff b6664e1 --stat -- app/views` → 13 arquivos, 13+/13−)
+- [x] Tests: `assert_select "[style]", 0` em cada GET da lista mínima; pelo menos um erro renderizado (busca inválida de `cards#index`) traz `p.error[role=alert]` (DSY-23)
+  - Evidence: `test/integration/design_system_markup_test.rb:273` (`[style]` 0 em cada página do `tour`, `:260`) e `:277` (26 páginas: a lista mínima da `coverage-matrix.md`, mais `confirmations#new`, `passwords#edit`, `decks#edit`, `twda_deck_copies#new`, `home` e `accounts`, cada uma com `assert_response :success`); `:283` (regex inválida → 1 `p.error[role=alert]`)
+- [x] Asserções `[role=alert]` de `cards`, `twda_decks` e `twda_deck_copies` passam sem mudança (DSY-28)
+  - Evidence: `git diff main --stat -- test/controllers test/helpers | wc -l` → 0; verdes na suíte Full abaixo
+- [x] Scripts e Gate Full (N2) verdes; contagem ≥ base
+  - Evidence: `Gate: T8 | base b6664e1 | required N2 | executed N2` (Full): 950 runs, 5628 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; base 948. Scripts: `style[=:]` 0, `outline` 0, dependências (contra `44fabd3`) 0; `bin/rubocop` sem ofensas
 
 **Tests**: integration + script (grep)
 **Gate**: Full (N2)

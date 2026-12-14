@@ -1,7 +1,7 @@
 <h1><%= t(".title") %></h1>
 
 <% if @errors.present? %>
-  <ul style="color:red">
+  <ul class="error">
     <% @errors.each do |message| %>
       <li><%= message %></li>
     <% end %>

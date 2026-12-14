@@ -21,7 +21,7 @@
   <p><%= t(".current", count: @current_count) %></p>
   <p><strong><%= t(".replace_warning") %></strong></p>
   <% if @valid_count.zero? %>
-    <p style="color:red"><%= t(".empties_collection") %></p>
+    <p class="error"><%= t(".empties_collection") %></p>
   <% end %>
 
   <%= button_to t(".confirm"), confirm_collection_import_path %>

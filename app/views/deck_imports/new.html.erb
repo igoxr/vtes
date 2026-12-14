@@ -2,7 +2,7 @@
 <h1><%= t(".title", name: @deck.name) %></h1>
 
 <% if @result&.errors.present? %>
-  <ul style="color:red">
+  <ul class="error">
     <% @result.error_messages.each do |message| %>
       <li><%= message %></li>
     <% end %>

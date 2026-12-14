@@ -28,7 +28,7 @@
               <% failed = collection_item&.printing_id == printing.id && collection_item.errors.any? %>
               <% submitted = failed ? params.fetch(:collection_item, {}) : {} %>
               <% if failed %>
-                <ul style="color:red">
+                <ul class="error">
                   <% collection_item.errors.full_messages.each do |message| %>
                     <li><%= message %></li>
                   <% end %>

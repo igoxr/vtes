@@ -9,7 +9,7 @@
     <% failed = deck_card&.errors&.any? %>
     <% submitted = failed ? params.fetch(:deck_card, {}) : {} %>
     <% if failed %>
-      <ul style="color:red">
+      <ul class="error">
         <% deck_card.errors.full_messages.each do |message| %>
           <li><%= message %></li>
         <% end %>

@@ -3,7 +3,7 @@
 <p><%= link_to card.name, card_path(card) %> (<%= t(".set") %>: <%= @collection_item.printing.card_set.abbrev %>)</p>
 
 <% if @collection_item.errors.any? %>
-  <ul style="color:red">
+  <ul class="error">
     <% @collection_item.errors.full_messages.each do |message| %>
       <li><%= message %></li>
     <% end %>

@@ -4,7 +4,7 @@
 <% selected = ->(key) { Array(criteria[key]) } %>
 
 <% if search.error %>
-  <%= tag.p t(".errors.#{search.error}"), role: "alert", style: "color:red" %>
+  <%= tag.p t(".errors.#{search.error}"), role: "alert", class: "error" %>
 <% end %>
 
 <%= form_with url: cards_path, method: :get do %>

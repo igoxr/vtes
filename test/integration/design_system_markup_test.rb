@@ -204,4 +204,82 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
       assert_select "#{tabs} a[aria-current]", t("cards.index.tabs_label"), 0
     end
   end
+
+  # --- Tour of the minimum page list (coverage-matrix.md) --------------------
+
+  # Pages a visitor sees, keyed by name.
+  def anonymous_pages
+    {
+      "sessions#new" => -> { get new_session_path },
+      "registrations#new" => -> { get new_registration_path },
+      "passwords#new" => -> { get new_password_path },
+      "passwords#edit" => -> { get edit_password_path(@one.password_reset_token) },
+      "confirmations#new" => -> { get new_confirmation_path }
+    }
+  end
+
+  # Pages of the signed-in user, over a catalog, a deck, a TWDA deck, a
+  # collection item and a pending collection import.
+  def authenticated_pages
+    import_catalog_fixture
+    card = Card.find(100_001)
+    deck = Deck.create!(user: @one, name: "Deck A")
+    deck.deck_cards.create!(card:, quantity: 1)
+    twda_deck("d1", card, Card.find(200_002))
+    item = CollectionItem.create!(user: @one, printing: card.printings.first, quantity: 1)
+    @one.update!(prioritize_style: false)
+    sign_in_as @one
+    post collection_import_path, params: { file: fixture_file_upload("collection_import/mixed.csv", "text/csv") }
+
+    {
+      "home#show" => -> { get root_path },
+      "accounts#show" => -> { get account_path },
+      "cards#index crypt" => -> { get cards_path },
+      "cards#index library" => -> { get cards_path(kind: "library") },
+      "cards#show" => -> { get card_path(card) },
+      "collections#show" => -> { get collection_path },
+      "collection_items#edit" => -> { get edit_collection_item_path(item) },
+      "collection_imports#new" => -> { get new_collection_import_path },
+      "collection_imports#show" => -> { get collection_import_path },
+      "decks#index" => -> { get decks_path },
+      "decks#new" => -> { get new_deck_path },
+      "decks#show" => -> { get deck_path(deck) },
+      "decks#edit" => -> { get edit_deck_path(deck) },
+      "deck_imports#new" => -> { get new_deck_import_path(deck) },
+      "deck_imports#preview" => -> { post deck_import_path(deck), params: { text: "Crypt\n1x Céleste Ancien\nLibrary\n1x .44 Magnum\n" } },
+      "deck_suggestions#show" => -> { stub_const(Deck::Suggestions, :PER_PAGE, 1) { get deck_suggestions_path(deck) } },
+      "deck_comparisons#show" => -> { get deck_comparison_path(deck) },
+      "style_profiles#show" => -> { get style_profile_path },
+      "twda_decks#index" => -> { get twda_decks_path },
+      "twda_decks#show" => -> { get twda_deck_path("d1") },
+      "twda_deck_copies#new" => -> { get new_twda_deck_copy_path("d1") }
+    }
+  end
+
+  # Renders every page of the tour and yields its name.
+  def tour
+    [ :anonymous_pages, :authenticated_pages ].each do |pages|
+      send(pages).each do |name, request|
+        request.call
+        assert_response :success, name
+        yield name
+      end
+    end
+  end
+
+  test "no page of the tour carries an inline style (DSY-23)" do
+    visited = []
+    tour do |name|
+      assert_select "[style]", { count: 0 }, name
+      visited << name
+    end
+
+    assert_equal 26, visited.size
+  end
+
+  test "a rendered search error is a p.error with role alert (DSY-23)" do
+    get cards_path(regex: "1", q: "(abc", scope: "name")
+
+    assert_select "p.error[role=alert]", 1
+  end
 end

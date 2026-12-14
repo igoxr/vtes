@@ -17,7 +17,7 @@
 </p>
 
 <% if @line_errors.present? %>
-  <ul style="color:red">
+  <ul class="error">
     <% @line_errors.each do |message| %>
       <li><%= message %></li>
     <% end %>

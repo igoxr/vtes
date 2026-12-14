@@ -46,7 +46,7 @@
                 <% if line.resolved? %>
                   <span><%= Catalog::CardReference.label(line.card) %></span>
                 <% else %>
-                  <span style="color:red"><%= line.error_messages.join("; ") %></span>
+                  <span class="error"><%= line.error_messages.join("; ") %></span>
                 <% end %>
               </td>
             </tr>
