@@ -1,6 +1,6 @@
 # Design System Validation
 
-Este arquivo ainda não traz o veredito final da feature. A seção abaixo registra a T12 (Phase 5, verificação visual). Quem a escreveu é o Validador independente, que não implementou nada do design system. O Verifier final acrescenta o veredito, o gate N3 e a cobertura depois da T13/T14.
+O veredito final da feature está na última seção, "Veredito final (Verifier independente)": **PASS** em `af29d3b`, com gaps baixos de registro. As seções da T12, da T13 e do adendo T13b ficam como foram escritas.
 
 ---
 
@@ -299,3 +299,140 @@ Ficam fora do plano original e não criam requisito novo. O veredito da T13, inc
 - `Gate: T13b | base 68ad373 | required N3 | executed N3`. `bin/ci` rodou em `17f9c41` com `RAILS_ENV=test PARALLEL_WORKERS=2` sob `flock /tmp/vtes-test-db.lock`: as 7 etapas ficaram verdes, com 958 runs, 6411 assertions, 0 failures, 0 errors, 0 skips, EXIT=0. A árvore ficou igual antes e depois.
 
 **Não coberto:** não houve conferência no navegador do destaque `aria-current="true"` nem dos novos rótulos. A cobertura é só de markup e CSS por inspeção.
+
+---
+
+## Validation: design-system — PASS (Veredito final, Verifier independente)
+
+**Result**: PASS. O gate N3 rodou no nível exigido. Todo DSY tem evidência `file:line`. O sensor matou 3/3 mutantes. Ficam gaps baixos de registro (G1–G2) e riscos aceitos (abaixo).
+
+- **Data:** 2026-12-14
+- **Verifier:** claude-opus-5-5, subagente novo. Não implementou nada do design system (author ≠ verifier). O uso deste modelo foi um desvio autorizado só nesta demanda.
+- **Diff range:** `main...HEAD` = `4e6b00f...af29d3b` (24 commits, 50 arquivos, +4626/−364). A merge-base é igual a `main`: o ff-only é possível.
+- **Árvore:** `af29d3b960bf70b86d246f9f03efd503e2aa62d5`, `git status --short` vazio antes e depois do gate e do sensor.
+
+### Gate N3 (dimensionar-gate-de-testes)
+
+```text
+Gate: merge design-system | base main 4e6b00f | nível exigido N3 | executado N3 (sem modo dual)
+cmd: flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci
+02:42:28 → 02:43:01 (-03:00). Ruby 4.0.10 (.ruby-version), Node v24.22.3
+Setup ✅ | Style: Ruby ✅ | Gem audit ✅ | Importmap audit ✅ | Brakeman ✅ | Tests: Rails ✅ | Tests: Seeds ✅
+958 runs, 6411 assertions, 0 failures, 0 errors, 0 skips
+Continuous Integration passed in 28.52s — EXIT=0
+```
+
+- **Seleção:** manual (o projeto não tem `bin/testes-afetados`). Views, layout, helper, CSS e `public/` levam à suíte inteira, e o merge exige N3.
+- **Contagem de testes:** 926 em `main`, inferido como 958 − 32. Os 32 são as runs dos dois arquivos novos, que é a baseline do sensor. Nenhum outro arquivo de teste difere de `main`. O delta é de +32 runs, e nenhum teste foi removido.
+- **Não coberto pelo gate:** nada em navegador (AD-014). A aparência depende da verificação manual (DSY-60).
+
+### Integridade (Test Contract, dependências, bancos, git)
+
+| Checagem | Evidência | Resultado |
+| --- | --- | --- |
+| `git diff main -- test/controllers test/helpers` | saída vazia; `git diff --numstat main...HEAD -- test/` = `380 0 design_system_markup_test.rb`, `176 0 design_tokens_contrast_test.rb` (0 deleções) | ✅ Test Contract intacto (`spec.md:227-242`) |
+| Teste substituído dentro do branch | só `7e6953d` tem deleções em `test/` (2 linhas). O teste "a subpage of a nav link marks no main nav link as current" virou `test/integration/design_system_markup_test.rb:60` (seção com `aria-current=true`) e `:78` (`/account` sem marca, com a mesma asserção `count 0`). Bate com o adendo T13b (`tasks.md:592`) | ✅ sem enfraquecimento |
+| Dependências | `git log main..HEAD -- Gemfile Gemfile.lock` → só `44fabd3`. Nenhum `package*`, `importmap`, `vendor` ou `db/` no diff | ✅ (DSY-03: nenhuma gem nova; `image_processing` 1.2→2.0, sem uso de variants em `app/` ou `config/`) |
+| PNG fora do git | o diff não tem nenhum `*.png`. `.gitignore` ignora `/.impeccable/**/*.png`. O único PNG versionado é `public/icon.png`, que já existia em `main` | ✅ |
+| `vtes_development` intocado | `schema_migrations` `max=20261130121000, count=18` igual antes (02:42:28) e depois. A única conexão vista foi o pid 211956, com `SELECT printing_segments`, ainda ativa depois do fim do CI. O `ss -xp` liga o socket peer 1994771 ao `ruby` pid 120848, o puma `tcp://localhost:3000` do terminal `term_63547270`, que não foi tocado. Nenhum comando deste Verifier usou `vtes_development` | ✅ |
+| ADs 017–021 | `.specs/STATE.md:73,77,81,85,89`, em sequência. O `git diff --numstat main...HEAD -- .specs/STATE.md` dá `21 0`: nenhuma AD anterior mudou (AD-014 segue em `STATE.md:61`). Handoff em `STATE.md:95`, sem push, MR ou merge registrado | ✅ |
+| Validadores | `validate_spec.py --strict`: 0 erros, 0 avisos. `validate_tasks.py --strict`: 0 erros, 0 avisos | ✅ |
+
+### Discrimination sensor
+
+Rodou num scratch `git worktree add --detach <scratchpad>/sensor HEAD`. Cada mutante usou os dois arquivos de teste da feature sob o mesmo `flock`, `RAILS_ENV=test` e `PARALLEL_WORKERS=2`, e foi revertido com `git checkout -- .` (porcelain 0) antes do próximo. Depois veio o `git worktree remove --force`. O `git worktree list` voltou a mostrar só `main` e este branch, e o porcelain da árvore real ficou igual à baseline (0).
+
+| # | Mutação | Arquivo:linha | Testes que falharam | Morto? |
+| --- | --- | --- | --- | --- |
+| 0 | baseline | — | 32 runs, 0 failures, EXIT=0 | — |
+| 1 | `--text-muted: #8a8a93` → `#71717a` (o Independent Test do spec) | `app/assets/stylesheets/tokens.css:27` | 3 failures: `design_tokens_contrast_test.rb:76` (DSY-01), `:106` (DSY-05), `:163` (paridade DSY-30) | ✅ |
+| 2 | `main_nav_link` sem o ramo `"true"` da seção | `app/helpers/application_helper.rb:6` | 1 failure: `design_system_markup_test.rb:60` (T13b/N1) | ✅ |
+| 3 | `<html lang="pt-BR">` → `lang="en"` | `app/views/layouts/application.html.erb:2` | 1 failure: `design_system_markup_test.rb:27` (DSY-10) | ✅ |
+
+**Sensor depth**: lightweight (não é caminho P0). **Resultado do sensor:** 3/3 mortos.
+
+### Cobertura por requisito (evidence-or-zero)
+
+"Teste" é asserção Minitest. "Regra" é presença no CSS. A cascata renderizada só aparece na verificação manual (T12/T13), porque os testes de integração não aplicam CSS (AD-014).
+
+| DSY | Saída definida pelo spec | Evidência `file:line` | Resultado |
+| --- | --- | --- | --- |
+| DSY-01 | tokens com os valores da Contrast Matrix | teste `test/integration/design_tokens_contrast_test.rb:76`; `app/assets/stylesheets/tokens.css:17,27-33` | ✅ (mutante 1 morto) |
+| DSY-02 | escalas de espaço, raio, duração e fontes | teste `design_tokens_contrast_test.rb:82` | ✅ |
+| DSY-03 | `stylesheet_link_tag :app`, sem gem nova | teste `design_system_markup_test.rb:115`; `app/assets/stylesheets/application.css:14`; dependências só em `44fabd3` | ✅ |
+| DSY-04 | fontes em rem, corpo 0,875rem e piso 0,6875rem | teste `design_tokens_contrast_test.rb:95` | ✅ |
+| DSY-05 | pares obrigatórios ≥ mínimo, em `tokens.css` e em cada `public/*.html` | teste `design_tokens_contrast_test.rb:106,149` (e `:122` rejeita os valores do documento) | ✅ (mutante 1 morto) |
+| DSY-10 | `html lang="pt-BR"` | teste `design_system_markup_test.rb:27`; `app/views/layouts/application.html.erb:2` | ✅ (mutante 3 morto) |
+| DSY-11 | `color-scheme: dark`, fundo, texto e pilha sans | regra `app/assets/stylesheets/base.css:4,9-14`; capturas T12 | ✅ regra + manual (sem teste: AD-014) |
+| DSY-12 | hierarquia de h1–h3, p, a, code (mono), dl, ul, fieldset e details | regra `base.css:22-32,71,81,108,112` | ✅ regra + manual (AD-014) |
+| DSY-13 | th micro-label `--text-muted`, divisores e tabular-nums, sem wrapper | regra `base.css:123-147`. Sem wrapper: testes de controller intactos e verdes (`spec.md:235`) | ✅ |
+| DSY-14 | campos com `--bg-surface-elevated`, ≥40px e borda `--border-control` | regra `app/assets/stylesheets/controls.css:3-15` | ✅ regra + manual (AD-014) |
+| DSY-15 | checkbox nativo com `accent-color` | regra `controls.css:88`. Os testes `input[type=checkbox]` do Test Contract estão verdes | ✅ |
+| DSY-16 | no máximo um `.button--primary` por página; nenhum sem formulário principal | teste `design_system_markup_test.rb:313,326,336`; regra `controls.css:125` | ✅ |
+| DSY-17 | `:focus-visible` 2px `--accent-primary`, offset 2px, e `forced-colors` | regra `base.css:235-243`; foco por Tab real nas capturas T12 (`validation.md:152`) | ✅ regra + manual |
+| DSY-18 | sem `outline: none` | `grep -rnE 'outline:\s*(none\|0)' app/ public/` → 0 ocorrências | ✅ |
+| DSY-19 | `nav` filho de `body`, 56px, VTES primeiro | teste `design_system_markup_test.rb:36`; regra `base.css:166-175` | ✅ |
+| DSY-20 | `aria-current` na página atual e na aba (mais a seção do T13b); destaque que não depende só de cor | teste `design_system_markup_test.rb:49,60,78,216`; `app/helpers/application_helper.rb:4-9`; regra `components.css:39-48` | ✅ (mutante 2 morto) |
+| DSY-21 | `main#conteudo` e atalho como primeiro focável | teste `design_system_markup_test.rb:86`; `application.html.erb:27,35`; regra `base.css:150-161` | ✅ |
+| DSY-22 | flash `div.flash--alert`/`--notice` com o texto exato e sem `style` | teste `design_system_markup_test.rb:97,106`; `application.html.erb:36-37` | ✅ |
+| DSY-23 | nenhum `color:red` inline; classe `.error` | teste `design_system_markup_test.rb:289,299`; regra `components.css:24`; `grep style= app/views` → 0 | ✅ |
+| DSY-24 | selo "⚠" inalterado, `--warning`, foco DSY-17 | regra `components.css:28-33`. O teste `test/helpers/decks_helper_test.rb` está intacto (diff vazio) e verde | ✅ |
+| DSY-25 | alvos ≥ 24×24 | regra `components.css:32-33`, `base.css:114` | ⚠️ só regra. Sem captura: risco aceito (`coverage-matrix.md:84`) |
+| DSY-26 | `prefers-reduced-motion` zera as transições | regra `base.css:246-253`; medida emulada 68→0 (`validation.md:130`) | ⚠️ regra + medida. Sem teste: risco aceito (`coverage-matrix.md:84`) |
+| DSY-27 | em 320px só a tabela rola, dentro de `main` | regra `base.css:146,196-200`; medida T13 (`validation.md:225`) | ✅ manual. Zoom de 400% só por equivalência |
+| DSY-28 | textos, rotas e ordem preservados; texto novo só de `pt-BR.yml` | testes de controller e helper sem diff contra `main`, todos verdes (958/0); chaves novas em `config/locales/pt-BR.yml:13-14` e nos `*_label` | ✅ (ver G2: a rastreabilidade diz Pending) |
+| DSY-29 | 7 `nav` com `aria-label` distinto vindo do locale | teste `design_system_markup_test.rb:36,157,164,172,182,192,205` | ✅ |
+| DSY-30 | 5 `public/*.html` com tokens e base, texto intacto | teste `design_system_markup_test.rb:354`, `design_tokens_contrast_test.rb:149,163` | ✅ |
+| DSY-60 | capturas por tela × largura × estado | `validation.md:69-130` (T12) e `:229-235` (T13) | ✅ (só Chrome headless) |
+| DSY-61 | só sobre `vtes_design_review` | `validation.md:22-67,244-274` | ✅ |
+| DSY-62 | caminhos de dados ou pendência | `validation.md:18` (P1: clone, caminhos dispensados) | ✅ |
+
+**Status**: 29/29 com evidência. 27 ficam ✅. DSY-25 e DSY-26 ficam ⚠️ por risco aceito pelo usuário, sem gap de precisão do spec. Os edge cases do spec têm evidência: nome longo (DSY-28, `base.css:146`, T12 `validation.md:161`), tabela larga (DSY-27), `forced-colors` (`base.css:240-243`, `components.css:46-48`, captura T12) e página sem formulário principal (`design_system_markup_test.rb:313`).
+
+### Tarefas
+
+| Tarefa | Commit(s) | Status |
+| --- | --- | --- |
+| T1 | `56359d0` | ✅ |
+| T2–T5 | `47d89a8`, `f714d1a`, `8277462`, `34df4d7` (+ deps `44fabd3`) | ✅ |
+| T6–T9 | `f5513ad`, `b6664e1`, `2177e5c`, `f15f9ae` | ✅ |
+| T10 | `a96634d` | ✅ |
+| T11 | `76d9f8f` | ✅ |
+| T12 | `6be086c` (+ status `8c009b6`) | ✅ |
+| T13 | `0f02290`, `ca202c3` | ✅ |
+| T13b | `7e6953d`, `17f9c41`, `f7564d8` | ✅ |
+| T14 | `68ad373` | ✅. O item P3 fica aberto de propósito (`tasks.md:618-619`, `DESIGN.md:109`) |
+| T15 | `af29d3b` | ✅ no conteúdo (`STATE.md:73-91,95`). As caixas de "Done when" seguem desmarcadas (G1) |
+
+### Qualidade do código
+
+| Princípio | Status |
+| --- | --- |
+| Mínimo e cirúrgico: só CSS, views, um helper, locale, `public/` e docs; sem migration nem rota | ✅ |
+| Sem scope creep: T13b autorizado e registrado (`tasks.md:591-594`) | ✅ |
+| Segue os padrões: `@layer`, tokens únicos, textos do locale (AD-007) | ✅ |
+| Spec-anchored: as asserções verificam a saída do spec (valor de token, contagem de `aria-current`, `lang`) | ✅ |
+| Todo teste novo tem um DSY ou o T13b no nome | ✅ |
+| Diretrizes: `CLAUDE.md` global, `dimensionar-gate-de-testes` e AD-007/AD-014 | ✅ |
+
+### Gaps (ranqueados; nenhum bloqueia)
+
+1. **G1 (baixo, registro):** as três caixas de "Done when" da T15 (`tasks.md:651-653`) seguem `[ ]`, mas o conteúdo está entregue (`STATE.md:73-91,95`) e os validadores passam. Ação para o Orquestrador: marcar e citar a evidência. O Verifier não edita artefatos do implementador.
+2. **G2 (baixo, registro):** `spec.md:273` ainda dá DSY-28 como Pending, e `spec.md:282` ainda diz "0 mapeados". A evidência acima sustenta DSY-28. Ação: atualizar a rastreabilidade na integração.
+
+### Lacunas residuais e riscos aceitos
+
+- **AD-014:** não há prova renderizada automatizada. Cor, tamanho, layout, foco e cascata só foram conferidos em capturas manuais (T12/T13). Os destaques `aria-current="true"` e os rótulos de senha do T13b não foram conferidos no navegador (`validation.md:301`).
+- **Só Chrome headless:** Firefox, Safari e o alto contraste real do Windows não foram verificados. O `forced-colors` foi emulado.
+- **404 em inglês:** `public/*.html` seguem com `lang="en"` e "Not Found" no SVG do Rails (`validation.md:239`). Isso pede uma demanda própria.
+- **B3–B5 aceitos:** B3 não é defeito, B4 fica menor por `design.md:119` e B5 parcial (nav com 3 linhas em 320px) (`validation.md:204-206`).
+- **P3 pendente do usuário:** a linguagem qualitativa do `DESIGN.md` (`DESIGN.md:109`) espera revisão no UAT.
+- **DSY-25 e DSY-26:** sem captura, por risco aceito. Zoom de 400% fica coberto só por equivalência com 320px. O frame de sugestões não foi capturado em 320.
+- **`image_processing` 2.x (`44fabd3`):** mudança de versão maior feita para o `bundler-audit`. O app não usa variants hoje, então o risco é baixo, mas a mudança fica fora do escopo visual.
+- **Lessons:** nenhuma foi registrada. Os únicos sinais são de registro (G1–G2): não houve mutante sobrevivente, AC sem evidência nem gap de precisão do spec.
+
+### Rastreabilidade
+
+DSY-01..DSY-30 e DSY-60..62 passam de Implemented a **Verified**. DSY-28 sai de Pending, que estava desatualizado (G2). DSY-25 e DSY-26 ficam Verified com o risco aceito. O `spec.md` não foi editado nesta validação.
+
+**Próximo passo:** fechar G1 e G2 (só docs), fazer o UAT do usuário (P3) e pedir a aprovação nomeada para o merge local `--ff-only` em `main`. Nada de push.
