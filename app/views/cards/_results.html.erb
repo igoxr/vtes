@@ -22,9 +22,9 @@
   <%= render "shared/table", headers:, rows: %>
 
   <% if page.total_pages > 1 %>
-    <nav aria-label="<%= t(".pagination_label") %>">
-      <%= link_to t(".previous"), link.(page.page - 1) if page.page > 1 && page.page <= page.total_pages %>
-      <%= link_to t(".next"), link.(page.page + 1) if page.page < page.total_pages %>
+    <nav aria-label="<%= t(".pagination_label") %>" class="ui-pagination" data-slot="pagination">
+      <%= ui_button t(".previous"), href: link.(page.page - 1), variant: :outline, size: :sm if page.page > 1 && page.page <= page.total_pages %>
+      <%= ui_button t(".next"), href: link.(page.page + 1), variant: :outline, size: :sm if page.page < page.total_pages %>
     </nav>
   <% end %>
 <% end %>

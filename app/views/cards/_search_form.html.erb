@@ -11,14 +11,11 @@
   <%= hidden_field_tag :kind, search.kind, id: nil %>
 
   <div class="filter-bar">
-    <%= label_tag :q do %>
-      <%= t(".term") %>
-      <%= search_field_tag :q, criteria["q"] %>
-    <% end %>
-    <%= label_tag :scope do %>
-      <%= t(".scope") %>
+    <%= ui_input "q", criteria["q"], label: t(".term"), type: :search %>
+    <div class="ui-field" data-slot="field">
+      <%= label_tag :scope, t(".scope"), class: "ui-label", data: { slot: "label" } %>
       <%= select_tag :scope, options_for_select(Catalog::CardSearch::SCOPES.map { [ t(".scopes.#{_1}"), _1 ] }, criteria["scope"]) %>
-    <% end %>
+    </div>
     <label><%= check_box_tag :regex, "1", criteria["regex"] == "1", id: nil %> <%= t(".regex") %></label>
   </div>
 
@@ -56,7 +53,7 @@
   </fieldset>
 
   <div class="filter-actions">
-    <%= submit_tag t(".submit"), name: nil, class: "button--primary" %>
-    <%= link_to t(".clear"), cards_path(kind: search.kind) %>
+    <%= submit_tag t(".submit"), name: nil, **ui_button_attributes %>
+    <%= ui_button t(".clear"), href: cards_path(kind: search.kind), variant: :ghost %>
   </div>
 <% end %>

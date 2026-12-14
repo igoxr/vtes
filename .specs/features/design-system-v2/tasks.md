@@ -242,8 +242,10 @@ T6 → T7 → T8
 - Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
 
 **Done when**:
-- [ ] Suíte do catálogo verde sem asserção removida
-- [ ] Gate Full (N2) verde
+- [x] Suíte do catálogo verde sem asserção removida
+  - Evidence: nenhum teste existente alterado nesta tarefa; os seletores congelados seguem verdes: `test/integration/design_system_markup_test.rb:437-441` (`fieldset.filters > legend`, `fieldset.filter-group > legend`, `.chips label input[name='clans[]']`, ícones `aria-hidden`), `test/controllers/cards_controller_test.rb:180` (`input[type=submit][value=Buscar]`), `test/integration/design_system_markup_test.rb:214-220` (paginação nomeada) e `:347-351` (`p.error[role=alert]`). Teste novo `test/integration/design_system_markup_test.rb:445-460`: grupo como `fieldset.filter-group.ui-card[data-slot=card]` com a `legend`; itens `label.ui-toggle-group-item` com `data-state` on/off sobre `input` nativo checkbox e radio; `label.ui-label[for=q] + input.ui-input#q[type=search]` e `label[for=scope] + select#scope`; `input.ui-button.button--primary[type=submit]` "Buscar"; "Limpar critérios" como `a.ui-button[data-variant=ghost]`; `nav.ui-pagination` com `a.ui-button[data-variant=outline]`. Implementação: `app/helpers/cards_helper.rb:140-170` (`filter_checkboxes`/`filter_radios` emitem os itens do toggle group por `filter_chip`; `filter_group` dá ao `fieldset` as classes `filter-group ui-card` e ao `div` `chips ui-toggle-group`; os nomes de parâmetro, o padrão "any"/"ANY" e o primeiro rádio marcado não mudam), `app/views/cards/_search_form.html.erb:13-18,55-58`, `app/views/cards/_results.html.erb:25-28`. CSS `app/assets/stylesheets/components.css`: `.filter-group.ui-card` (`:227`) mantém a `legend` na borda na cor da legenda (decisão de `8418053`), as regras `.chips > label` saíram porque `.ui-toggle-group-item` as cobre, `.chips--scroll` (`:248`) fica, `.ui-pagination` (`:741`). A tabela continua `shared/_table` sem wrapper. Capturas no clone (porta 3464): cripta e biblioteca em 1440 (filtros e listagem 40/60, nome em negrito sem sublinhado) e 390 (empilhado), paginação com Anterior/Próxima em botões outline de 32px
+- [x] Gate Full (N2) verde
+  - Evidence: `Gate: T7 | base 181fb1b | exigido N2 | executado Full 988 runs, 6741 assertions, 0 failures, 0 errors, 0 skips, EXIT=0` (987 + 1 novo); rubocop sem ofensas
 
 **Tests**: controller, integration
 **Gate**: Full (N2)

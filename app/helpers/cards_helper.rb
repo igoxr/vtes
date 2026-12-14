@@ -143,7 +143,7 @@ module CardsHelper
     safe_join(filter_options(options).map do |label, value|
       glyph = icons[value]
       icon = glyph ? tag.span(glyph, class: "icon icon--#{icon_kind}", aria: { hidden: true }) : "".html_safe
-      tag.label(check_box_tag("#{key}[]", value, selected.include?(value), id: nil) + icon + " #{label}")
+      filter_chip(check_box_tag("#{key}[]", value, selected.include?(value), id: nil) + icon + " #{label}", selected.include?(value))
     end, " ")
   end
 
@@ -152,13 +152,20 @@ module CardsHelper
     options = filter_options(options)
     checked = options.map(&:last).include?(selected.to_s) ? selected.to_s : options.first.last
     safe_join(options.map do |label, value|
-      tag.label(radio_button_tag(name, value, value == checked, id: nil) + " #{label}")
+      filter_chip(radio_button_tag(name, value, value == checked, id: nil) + " #{label}", value == checked)
     end, " ")
   end
 
-  # A labelled group of filter chips: a fieldset whose legend names the filter.
+  # A labelled group of filter chips: a fieldset card whose legend names the filter, holding
+  # a toggle group (shadcn) over the native inputs.
   def filter_group(label, content, scroll: false)
-    tag.fieldset(tag.legend(label) + tag.div(content, class: [ "chips", ("chips--scroll" if scroll) ]), class: "filter-group")
+    chips = tag.div(content, class: [ "chips", "ui-toggle-group", ("chips--scroll" if scroll) ], data: { slot: "toggle-group" })
+    tag.fieldset(tag.legend(label) + chips, class: "filter-group ui-card", data: { slot: "card" })
+  end
+
+  # A toggle group item; data-state is the state rendered by the server, the CSS follows :checked.
+  def filter_chip(content, on)
+    tag.label(content, class: "ui-toggle-group-item", data: { slot: "toggle-group-item", state: on ? "on" : "off" })
   end
 
   # Official text kept literal: escaped, with each source line break shown.

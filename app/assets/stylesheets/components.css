@@ -183,8 +183,13 @@
     margin-block: var(--space-3);
   }
 
-  .filter-bar > label:has(> input[type="search"]) {
+  .filter-bar > label:has(> input[type="search"]),
+  .filter-bar > .ui-field:has(> input[type="search"]) {
     flex: 1 1 16rem;
+  }
+
+  .filter-bar > .ui-field {
+    margin: 0;
   }
 
   .filter-bar > label:has(> input[type="search"]) > input {
@@ -218,8 +223,10 @@
     font-weight: 600;
   }
 
-  .filter-group,
+  /* The group is a fieldset card (ui-card) whose legend stays on the border. */
+  .filter-group.ui-card,
   .filter-box {
+    display: block;
     box-sizing: border-box;
     margin-block: var(--space-3);
     padding: var(--space-2) var(--space-4) var(--space-3);
@@ -237,78 +244,11 @@
     text-transform: uppercase;
   }
 
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  /* The checkbox stays focusable and in the accessibility tree; the label is the target. */
   /* Long lists (precons, artists) scroll inside their box. */
   .chips--scroll {
     max-block-size: 12rem;
     overflow-y: auto;
     padding: var(--space-1);
-  }
-
-  .chips > label {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    min-height: 2rem;
-    margin: 0;
-    padding: 0 var(--space-3);
-    background: var(--bg-surface-elevated);
-    border: 1px solid var(--border-control);
-    border-radius: var(--radius-pill);
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition: background-color var(--duration-fast) var(--ease-standard),
-      border-color var(--duration-fast) var(--ease-standard);
-  }
-
-  .chips > label > input:is([type="checkbox"], [type="radio"]) {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-
-  .chips > label:hover {
-    background: var(--bg-surface-hover);
-    border-color: var(--text-secondary);
-  }
-
-  /* Checked: dark wine fill, crimson border and accent text; the change of color and fill is the cue. */
-  .chips > label:has(> input:checked) {
-    background: var(--selected-bg);
-    border-color: var(--selected-border);
-    color: var(--accent-primary);
-    font-weight: 600;
-  }
-
-  .chips > label:has(> input:checked):hover {
-    border-color: var(--accent-primary);
-  }
-
-  .chips > label:has(> input:focus-visible) {
-    outline: 2px solid var(--border-focus);
-    outline-offset: 2px;
-  }
-
-  @media (forced-colors: active) {
-    .chips > label:has(> input:checked) {
-      border-color: Highlight;
-      border-width: 2px;
-    }
-
-    .chips > label:has(> input:focus-visible) {
-      outline-color: Highlight;
-    }
   }
 
   /* Decorative glyphs from the icon fonts; the chip text stays the accessible name. */
@@ -795,6 +735,14 @@
     border-color: var(--selected-border);
     color: var(--text-primary);
     font-weight: 600;
+  }
+
+  /* Pagination: a labelled nav of outline link buttons (previous, next). */
+  .ui-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block: var(--space-4);
   }
 
   /* Separator: a 1px hairline. */

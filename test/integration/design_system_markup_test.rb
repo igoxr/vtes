@@ -442,6 +442,22 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "body > footer", text: /Dark Pack/
   end
 
+  test "the catalog uses the kit: fieldset cards, toggle items over native inputs, labelled fields, kit buttons and pagination (DSV-08)" do
+    import_catalog_fixture
+
+    stub_const(Catalog::CardSearch, :PER_PAGE, 1) { get cards_path(kind: "crypt") }
+
+    assert_select "fieldset.filter-group.ui-card[data-slot=card] > legend", text: t("cards.search_form.sects")
+    assert_select ".ui-toggle-group[data-slot=toggle-group] > label.ui-toggle-group-item[data-state=on] > input[type=checkbox][name='sects[]'][value=any][checked]", 1
+    assert_select ".ui-toggle-group > label.ui-toggle-group-item[data-state=off] > input[type=checkbox][name='sects[]']:not([checked])"
+    assert_select ".ui-toggle-group > label.ui-toggle-group-item[data-state=on] > input[type=radio][name=set_mode][checked]", 1
+    assert_select "label.ui-label[for=q] + input.ui-input#q[type=search][name=q]"
+    assert_select "label.ui-label[for=scope] + select#scope[name=scope]"
+    assert_select "input.ui-button.button--primary[type=submit][value=?]", t("cards.search_form.submit")
+    assert_select "a.ui-button[data-variant=ghost][href=?]", cards_path(kind: "crypt"), text: t("cards.search_form.clear")
+    assert_select "nav.ui-pagination[aria-label=?] a.ui-button[data-variant=outline]", t("cards.results.pagination_label"), text: t("cards.results.next")
+  end
+
   test "the footer carries the Dark Pack seal, the fan notice, the KRCG credit and the English rights notice (DSV-14)" do
     get root_path
 
