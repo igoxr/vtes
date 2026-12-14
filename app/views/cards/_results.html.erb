@@ -25,7 +25,7 @@
   </ul>
 
   <% if page.total_pages > 1 %>
-    <nav>
+    <nav aria-label="<%= t(".pagination_label") %>">
       <%= link_to t(".previous"), link.(page.page - 1) if page.page > 1 && page.page <= page.total_pages %>
       <%= link_to t(".next"), link.(page.page + 1) if page.page < page.total_pages %>
     </nav>

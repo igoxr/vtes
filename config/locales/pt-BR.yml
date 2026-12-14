@@ -252,6 +252,7 @@ pt-BR:
       message: "Não existe um deck vencedor com esse identificador."
       back: "Voltar aos decks vencedores"
     index:
+      pagination_label: "Paginação dos decks vencedores"
       title: "Decks vencedores (TWDA)"
       term: "Texto"
       event: "Evento"
@@ -289,6 +290,7 @@ pt-BR:
         card_not_found: "Nenhuma carta do catálogo se chama \"%{card}\"."
   cards:
     index:
+      tabs_label: "Tipo de carta"
       title: "Catálogo de cartas"
       tabs:
         crypt: "Cripta"
@@ -337,6 +339,7 @@ pt-BR:
         invalid_regex: "O padrão da expressão regular é inválido. Corrija o termo; os demais filtros foram mantidos."
         regex_timeout: "A busca por expressão regular demorou demais e foi interrompida. Simplifique o padrão."
     results:
+      pagination_label: "Paginação do catálogo"
       total:
         one: "1 carta encontrada"
         other: "%{count} cartas encontradas"
@@ -405,6 +408,7 @@ pt-BR:
       back: "Voltar ao catálogo"
   collections:
     show:
+      pagination_label: "Paginação da coleção"
       title: "Minha coleção"
       total:
         one: "1 item na coleção"
@@ -478,6 +482,8 @@ pt-BR:
       submit: "Enviar e ver prévia"
       back: "Voltar à coleção"
     show:
+      filter_label: "Filtrar linhas por situação"
+      pagination_label: "Paginação da prévia"
       none: "Não há importação em andamento."
       title: "Prévia da importação"
       file: "Arquivo: %{name}"
@@ -592,6 +598,7 @@ pt-BR:
       totals: "Total da seção"
   deck_suggestions:
     show:
+      pagination_label: "Paginação das sugestões"
       title: "Sugestões da TWDA"
       no_seeds: "Adicione cartas ao deck para ver sugestões baseadas nos decks vencedores."
       section: "Seção"

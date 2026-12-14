@@ -324,11 +324,16 @@ T6 → T7 → T8 → T9
 - Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
 
 **Done when**:
-- [ ] Tests: nas 7 views com `nav` (com paginação visível onde ela existe), todo `nav` tem `aria-label` não vazio, igual ao locale, e os rótulos da mesma página são distintos (DSY-29)
-- [ ] Tests: as chaves de rótulo em `pt-BR.yml` têm valores distintos (DSY-29)
-- [ ] Tests: em `cards#index`, `nav strong[aria-current=page]` só na aba do parâmetro atual (Cripta e Biblioteca), e nenhum `a[aria-current]` nas abas (DSY-20)
-- [ ] `cards_controller_test.rb:109-110`, `deck_suggestions_controller_test.rb:221-228` e `twda_decks_controller_test.rb:146` passam sem mudança (DSY-28)
-- [ ] Scripts e Gate Full (N2) verdes; contagem ≥ base
+- [x] Tests: nas 7 views com `nav` (com paginação visível onde ela existe), todo `nav` tem `aria-label` não vazio, igual ao locale, e os rótulos da mesma página são distintos (DSY-29)
+  - Evidence: são **8 `nav` no total** (o do layout, da T6, mais 7 em 6 views: `collection_imports/show` tem dois), divergência da spec ("7") corrigida a pedido do Orquestrador. `test/integration/design_system_markup_test.rb:116-120` (`assert_nav_labels`: a lista de `aria-label` de todos os `nav` da página, em ordem, é igual à do locale, sem vazio nem repetido), usada em `:145` (catálogo: principal, abas, paginação), `:153` (coleção), `:163` (prévia: filtro e paginação), `:173` (sugestões), `:186` (TWDA); paginação forçada por `stub_const(…, :PER_PAGE, 1)`. Views: `cards/index.html.erb:4`, `cards/_results.html.erb:28`, `collections/show.html.erb:48`, `collection_imports/show.html.erb:30,40`, `deck_suggestions/show.html.erb:122`, `twda_decks/index.html.erb:85`
+- [x] Tests: as chaves de rótulo em `pt-BR.yml` têm valores distintos (DSY-29)
+  - Evidence: `test/integration/design_system_markup_test.rb:138-142` (as 8 chaves de `NAV_LABEL_KEYS`, presentes e distintas); `config/locales/pt-BR.yml:14,255,293,342,411,485-486,601`
+- [x] Tests: em `cards#index`, `nav strong[aria-current=page]` só na aba do parâmetro atual (Cripta e Biblioteca), e nenhum `a[aria-current]` nas abas (DSY-20)
+  - Evidence: `test/integration/design_system_markup_test.rb:202-204` (sem parâmetro → Cripta; `kind=library` → Biblioteca; 1 `strong[aria-current=page]` com o texto da aba, 0 `a[aria-current]`); `app/views/cards/index.html.erb:7` (`tag.strong(…, aria: { current: "page" })`)
+- [x] `cards_controller_test.rb:109-110`, `deck_suggestions_controller_test.rb:221-228` e `twda_decks_controller_test.rb:146` passam sem mudança (DSY-28)
+  - Evidence: `git diff main --stat -- test/controllers test/helpers | wc -l` → 0; verdes na suíte Full abaixo
+- [x] Scripts e Gate Full (N2) verdes; contagem ≥ base
+  - Evidence: `Gate: T7 | base f5513ad | required N2 | executed N2` (Full): 948 runs, 5574 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; base 941. Scripts: `style[=:]` 13 (T8), `outline` 0, dependências (contra `44fabd3`) 0; `bin/rubocop` sem ofensas
 
 **Tests**: integration
 **Gate**: Full (N2)

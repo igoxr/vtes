@@ -98,4 +98,110 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
     assert_select "head link[rel=stylesheet]"
   end
+
+  # --- DSY-29: every nav is named from the locale ---------------------------
+
+  NAV_LABEL_KEYS = %w[
+    layouts.application.nav_label
+    cards.index.tabs_label
+    cards.results.pagination_label
+    collections.show.pagination_label
+    collection_imports.show.filter_label
+    collection_imports.show.pagination_label
+    deck_suggestions.show.pagination_label
+    twda_decks.index.pagination_label
+  ].freeze
+
+  # Every nav of the page, in document order, carries exactly these labels.
+  def assert_nav_labels(*keys)
+    labels = css_select("nav").map { _1["aria-label"] }
+    assert_equal keys.map { t(_1) }, labels
+    assert labels.all?(&:present?)
+    assert_equal labels.uniq, labels
+  end
+
+  def twda_deck(external_id, *cards)
+    @event ||= Twda::Event.create!(identity_key: "e", name: "Evento", date: "2022-05-01")
+    deck = Twda::Deck.create!(external_id:, event: @event, name: "TWDA #{external_id}")
+    cards.each_with_index do |card, position|
+      deck.deck_cards.create!(card:, external_card_id: card.id, kind: card.kind, count: 1, position:, printed_name: card.name)
+    end
+  end
+
+  def library_card(id, name) = Card.create!(id:, kind: :library, name:, card_type: "Master")
+
+  def printing_of(card)
+    set = CardSet.find_or_create_by!(abbrev: "V5", vekn_id: 1, release_date: Date.new(2020, 11, 30))
+    Printing.find_or_create_by!(card:, card_set: set)
+  end
+
+  test "the nav label keys have distinct values (DSY-29)" do
+    values = NAV_LABEL_KEYS.map { t(_1) }
+
+    assert values.all?(&:present?)
+    assert_equal values.uniq, values
+  end
+
+  test "the catalog names its tabs and its pagination (DSY-29)" do
+    import_catalog_fixture
+
+    stub_const(Catalog::CardSearch, :PER_PAGE, 1) { get cards_path }
+
+    assert_nav_labels "layouts.application.nav_label", "cards.index.tabs_label", "cards.results.pagination_label"
+  end
+
+  test "the collection names its pagination (DSY-29)" do
+    CollectionItem.create!(user: @one, printing: printing_of(library_card(100_001, "Abactor")), quantity: 1)
+    CollectionItem.create!(user: @one, printing: printing_of(library_card(100_002, "Blood Doll")), quantity: 1)
+    sign_in_as @one
+
+    stub_const(CollectionsController, :PER_PAGE, 1) { get collection_path }
+
+    assert_nav_labels "layouts.application.nav_label", "collections.show.pagination_label"
+  end
+
+  test "the collection import preview names its status filter and its pagination (DSY-29)" do
+    printing_of(library_card(100_001, "Abactor"))
+    sign_in_as @one
+    post collection_import_path, params: { file: fixture_file_upload("collection_import/mixed.csv", "text/csv") }
+
+    stub_const(CollectionImportsController, :PER_PAGE, 1) { get collection_import_path }
+
+    assert_nav_labels "layouts.application.nav_label", "collection_imports.show.filter_label", "collection_imports.show.pagination_label"
+  end
+
+  test "the deck suggestions name their pagination (DSY-29)" do
+    seed = library_card(100_001, "Seed")
+    deck = Deck.create!(user: @one, name: "Deck A")
+    deck.deck_cards.create!(card: seed, quantity: 1)
+    twda_deck("d1", seed, library_card(100_002, "Abactor"), library_card(100_003, "Blood Doll"))
+    @one.update!(prioritize_style: false)
+    sign_in_as @one
+
+    stub_const(Deck::Suggestions, :PER_PAGE, 1) { get deck_suggestions_path(deck) }
+
+    assert_nav_labels "layouts.application.nav_label", "deck_suggestions.show.pagination_label"
+  end
+
+  test "the winning decks list names its pagination (DSY-29)" do
+    twda_deck("d1")
+    twda_deck("d2")
+
+    stub_const(Twda::DeckSearch, :PER_PAGE, 1) { get twda_decks_path }
+
+    assert_nav_labels "layouts.application.nav_label", "twda_decks.index.pagination_label"
+  end
+
+  # --- DSY-20: the selected Cripta/Biblioteca tab ----------------------------
+
+  test "only the selected catalog tab is marked as the current page (DSY-20)" do
+    { nil => "crypt", "library" => "library" }.each do |param, kind|
+      get cards_path(kind: param)
+
+      tabs = "nav[aria-label=?]"
+      assert_select "#{tabs} strong[aria-current=page]", t("cards.index.tabs_label"), 1
+      assert_select "#{tabs} strong[aria-current=page]", t("cards.index.tabs_label"), text: t("cards.index.tabs.#{kind}")
+      assert_select "#{tabs} a[aria-current]", t("cards.index.tabs_label"), 0
+    end
+  end
 end

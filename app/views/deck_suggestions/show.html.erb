@@ -119,7 +119,7 @@ end %>
       </table>
 
       <% if @page.total_pages > 1 %>
-        <nav>
+        <nav aria-label="<%= t(".pagination_label") %>">
           <%= link_to t(".previous"), page_link.(@page.page - 1) if @page.page > 1 && @page.page <= @page.total_pages %>
           <%= link_to t(".next"), page_link.(@page.page + 1) if @page.page < @page.total_pages %>
         </nav>
