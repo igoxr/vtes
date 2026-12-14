@@ -1,5 +1,7 @@
 # Bootstrap Design System Specification
 
+**Approved**: 2026-12-14 - user: "SPEC APROVADA (BSD-01..30)."
+
 **Status:** Spec aprovada; decisões-base e Q1 (incluir mailers HTML) confirmadas pelo usuário.
 **Fonte:** pedido original e decisões de Bootstrap registradas nesta feature; estado atual da `main` em `c1166e2`.
 **Produto:** `PRODUCT.md` na raiz.
@@ -27,29 +29,59 @@ A versão atual do design system trouxe um kit de componentes ERB inspirado na a
 | Alterar regras de negócio, rotas, conteúdo funcional, formatos de formulário ou ordem de dados | A feature migra apresentação e composição de UI; deve preservar contratos atuais. |
 | Push, MR, merge ou deploy | Exigem autorização separada. |
 
+## Must never
+
+**Lista proposta pelo Engenheiro-de-produto; confirmação dos itens será feita no UAT.**
+
+| # | Must never | Criterion |
+| --- | --- | --- |
+| N1 | Nunca perder o estado atual de navegação, os rótulos de senha, o skip link ou foco visível por teclado. | BSD-19, BSD-20, BSD-23 |
+| N2 | Nunca enviar mailer com link quebrado nem omitir a parte em texto. | BSD-30, BSD-34, BSD-36 |
+| N3 | Nunca remover o kit antigo antes de instalar e cobrir seus substitutos. | BSD-14, BSD-15 |
+| N4 | Nunca fazer os mailers dependerem de variáveis CSS, `data-bs-theme`, JavaScript ou stylesheet externo. | BSD-31, BSD-32 |
+| N5 | Nunca adicionar/instalar gem além de `bootstrap`, `dartsass-rails` e `view_component` com suas dependências, nem instalá-las globalmente. | BSD-16 |
+| N6 | Nunca regredir contraste AA no tema escuro ou nos mailers HTML. | BSD-23, BSD-35 |
+| N7 | Nunca alterar rotas, conteúdo funcional, parâmetros ou dados durante a migração visual. | BSD-24 |
+| N8 | Nunca quebrar recolhimento, abertura estreita, foco e fechamento da sidebar. | BSD-21, BSD-22 |
+
+## External behavior
+
+| Behavior relied on | Verified by | Evidence |
+| --- | --- | --- |
+| Bootstrap 5.3 disponibiliza personalização Sass, variáveis CSS de tema e componentes JavaScript no bundle; o gem `bootstrap-rubygem` empacota Bootstrap para Rails. | doc | [bootstrap-rubygem](https://github.com/twbs/bootstrap-rubygem) e [Bootstrap 5.3 Sass](https://getbootstrap.com/docs/5.3/customize/sass/). Conferir os caminhos do artefato instalado na S1. |
+| `dartsass-rails` compila Sass para assets servidos pelo pipeline Rails e define o caminho de compilação/inclusão Sass. | doc | [dartsass-rails README](https://github.com/rails/dartsass-rails). Confirmar load path e saída `app/assets/builds` na S1 após instalação. |
+| ViewComponent define descoberta de previews, resolução de templates sidecar e configuração de paths. | doc | [ViewComponent previews](https://viewcomponent.org/guide/previews.html), [templates](https://viewcomponent.org/guide/templates.html) e [configuration](https://viewcomponent.org/guide/configuration.html). Confirmar o path `app/shared` e Zeitwerk na S1. |
+| Clientes de e-mail variam suporte a CSS; HTML inline e tabelas evitam depender de JavaScript ou variáveis CSS. | doc | [Can I Email](https://www.caniemail.com/) e [Gmail CSS support](https://developers.google.com/gmail/design/css). A compatibilidade específica será conferida no Design/S1. |
+
 ---
 
 ## Assumptions & Open Questions
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | ------------- | --------- | ---------- |
-| Integração Bootstrap | Gem `bootstrap` `~> 5.3`, Sass via `dartsass-rails`, CSS em `app/assets/builds` servido por Propshaft, JS `bootstrap.bundle` via importmap | Decisão explícita do usuário. | y |
-| Componentes reutilizáveis | ViewComponent em `app/shared` e partials ERB compartilhados onde couber; Design determina autoload/eager-load, preview path e resolução de sidecar | Decisão explícita do usuário; ajuste Zeitwerk deve ser mínimo. | y |
-| Gems | Somente `bootstrap`, `dartsass-rails`, `view_component` e dependências transitivas; instalar na worktree somente após aprovação da spec e do design | Limite explícito do usuário. | y |
-| Tema | Somente tema escuro, via `data-bs-theme="dark"`; não criar tema claro nem alternância nesta feature | O tema escuro foi aprovado na fundação anterior e reconfirmado para a migração. | y |
-| Paleta verde/marrom | Preservar acentos de biblioteca e cripta da v2, mapeados a variáveis Sass e `--bs-*`; preservar vinho/carmesim, estados e contraste atuais | Comportamento visual entregue pela v2 que deve sobreviver à troca do kit. | y |
-| shadcn | Há agora uma implementação real inspirada em shadcn em ERB: partials, helpers, classes CSS e documentação. Não há dependência npm/React a desinstalar | Inspeção da `main` em `c1166e2` supera o inventário da base `c523be8`. | y |
-| Migração | Todas as telas de layout, home, cards, TWDA, decks, coleção, imports/items, comparação, sugestões, contas, sessões, senhas, registros, confirmações, perfis de estilo e mailers HTML (`app/views/layouts/mailer.html.erb`, `app/views/*_mailer/*.html.erb`) | O usuário confirmou Q1 = incluir os mailers HTML; preservar também suas partes de texto. | y |
-| Q1: mailers | Incluir `layouts/mailer.html.erb` e `*_mailer/*.html.erb` na migração, com CSS compatível com clientes de e-mail | Decisão explícita do usuário nesta revisão; abordagem de compilação/inline fica para Design. | y |
-| Testes do kit antigo | Substituir asserções específicas de `UiHelper`/classes `ui-*` por verificações equivalentes de ViewComponent/Bootstrap e preservar contratos de comportamento e acessibilidade | Remover testes que deixem a cobertura funcional sem substituto esconderia regressões. | y |
-| Atualização de documentação | Atualizar `DESIGN.md`, `.impeccable/design.json`, brief de superfície, specs de design system/v2 e `STATE.md`; referências shadcn/Tailwind passam a descrever Bootstrap | Pedido explícito do usuário. | y |
-| Gate | `bin/ci` | Decisão explícita do usuário. | y |
+| Tema dark-only | Manter tema escuro como padrão e não introduzir tema claro nem seletor de tema. | Default coerente com o layout e tokens da v2; decisão delegada ao padrão existente. | y - delegated |
+| Paleta verde/marrom | Preservar cores de biblioteca/cripta e mapeá-las às variáveis Bootstrap sem trocar a identidade da v2. | Default dos tokens e superfícies atuais; decisão delegada ao sistema visual existente. | y - delegated |
+| Estratégia de CSS para e-mail | Design escolhe CSS inline direto ou Sass compilado e inlinado; não depende de runtime do browser. | O pedido delega explicitamente a escolha técnica ao Design, preservando as restrições dos mailers. | y - delegated |
+| Testes do kit substituído | Migrar asserções para os substitutos e conservar cobertura dos comportamentos existentes. | Default de manutenção do contrato de testes; não remover cobertura funcional ao trocar componentes. | y - delegated |
+| Gate local | Usar `bin/ci` como gate final. | Gate indicado no brief da demanda. | y - delegated |
 
-**Open questions:** none - as decisões de escopo estão confirmadas; a implementação do CSS de e-mail fica para Design.
+**Open questions:** none - decisões do usuário foram respondidas ou delegadas; os comportamentos documentados da integração serão confirmados na S1.
 
 **Pending decisions:** none.
 
----
+## Answers
+
+- Pedido original - user, relayed: "Desinstale o shadcn/ui e instale o Bootstrap components ( https://github.com/twbs/bootstrap-rubygem ) atualize o design system atualizando as referências para o Bootstrap. crie um diretório app/shared para manter os components/partials a serem reutilizados na aplicação (use a skill impeccable no processo de atualização do design e da aplicação)" - criteria BSD-01..BSD-30.
+- Q1/Q2 integração - user, relayed: "Q1/Q2 integracao = gem bootstrap 5.3 + dartsass-rails (Propshaft, JS via importmap)." - criteria BSD-16.
+- Q4/Q5 escopo - user, relayed: "Q4/Q5 escopo = tokens atuais mapeados em --bs-* e TODAS as telas, preservando tema escuro, AA, aria-current e rotulos de senha." - criteria BSD-17..BSD-24, BSD-30..BSD-35.
+- Q6 app/shared - user, relayed: "Q6 app/shared = ADICIONAR ViewComponent (gem view_component aprovada pelo usuario; componentes em app/shared, partials onde couber; defina na spec o autoload/preview path minimo)." - criteria BSD-01, BSD-02.
+- Q7 instalação - user, relayed: "Q7 rede = autorizado bundle install SOMENTE das gems da demanda: bootstrap, dartsass-rails e view_component (com dependencias), na worktree, quando spec e design estiverem aprovados; nada global." - criteria BSD-16; Out of scope.
+- Correção de inventário shadcn - user, relayed: "Shadcn: sem rastros reais (so 'Tailwind' como anti-referencia): ajuste essas citacoes para Bootstrap no design system." (a v2 em `main` trouxe um kit shadcn-ERB real, coberto pela spec) - criteria BSD-15, BSD-25..BSD-28.
+- Delegação de padrões - user, relayed: "Demais pontos (versao 5.3, JS via importmap, acessibilidade AA): padrao recomendado por voce, sem objecao." - Assumptions: Tema dark-only, Paleta verde/marrom, Testes do kit substituído.
+- Q1 mailers - user, relayed: "Q1 = INCLUIR os mailers HTML (layouts/mailer.html.erb e *_mailer/*.html.erb) na migracao: ajuste a spec (requisitos, escopo, testes de mailer) antes de seguir; atente as limitacoes de CSS em e-mail (inline/compilado, sem JS) e registre como decisao." - criteria BSD-30..BSD-36; Assumptions: Estratégia de CSS para e-mail.
+- Escopo pausado - user, relayed: "Fora de escopo: demandas C (categorias de estrategia) e B (admin TWDA), pausadas." - Out of scope.
+- Gate - user, relayed: "gate final bin/ci" - criteria BSD-29; Assumptions: Gate local.
+- Aprovação - user, relayed: "SPEC APROVADA (BSD-01..30)." - criteria BSD-01..BSD-30; BSD-31..BSD-36 decorrem da resposta Q1 mailers acima.
 
 ## User Stories
 
