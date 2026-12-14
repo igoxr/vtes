@@ -122,9 +122,12 @@ T1 → T2 → T3
 - Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
 
 **Done when**:
-- [ ] Teste: rodapé tem o selo com `rel=noopener`, o aviso de fã, o crédito KRCG e `p[translate=no]`
-- [ ] Captura em 1440 e 390 mostra o texto legível sobre a parte mais clara do fundo (registrar)
-- [ ] Gate Full (N2) e depois Build (N3) verdes
+- [x] Teste: rodapé tem o selo com `rel=noopener`, o aviso de fã, o crédito KRCG e `p[translate=no]`
+  - Evidence: `test/integration/design_system_markup_test.rb:395-410` (`:399` link do selo com `target=_blank`, `rel~=noopener` e `aria-label`, `:403-406` aviso de fã e créditos KRCG, `:407` `p[translate=no][lang=en]`, `:409` `public/img/dark-pack.png`); partial `app/views/shared/_legal.html.erb`, renderizada em `app/views/layouts/application.html.erb:42`; textos em `config/locales/pt-BR.yml` (`shared.legal`). O crédito das fontes de ícones ficou num parágrafo próprio que cita o acordo Dark Pack, então `:392` (`body > footer`, `text: /Dark Pack/`) segue intocado
+- [x] Captura em 1440 e 390 mostra o texto legível sobre a parte mais clara do fundo (registrar)
+  - Evidence: capturas Chrome headless em 1440×900, 390×844 e 320×700 de `/` e `/cards?kind=crypt` (servidor próprio na porta 3462, anônimo, encerrado; fora do git): rodapé e título legíveis; a parte mais clara (canto superior esquerdo) fica sob a navegação opaca e sob o título da home. Camada em `app/assets/stylesheets/base.css:27-31`, marca-d'água `:35-43` (`app/assets/images/watermark.svg`, máscara de 50vmin no canto inferior direito), sem efeito em `forced-colors` e `prefers-contrast: more` (`:45-50`); selo sem distorção por `object-fit: contain` (`app/assets/stylesheets/components.css:227`). Resíduo: em ≤ 40rem as capas opacas da dica de rolagem do `main` (`base.css`, bloco `max-width: 40rem`) aparecem como faixas escuras nas bordas
+- [x] Gate Full (N2) e depois Build (N3) verdes
+  - Evidence: `Gate: T3 | base ca73aa3 | exigido N3 | executado Full 966 runs, 6555 assertions, 0 failures, 0 errors, 0 skips, EXIT=0 e bin/ci (Setup, rubocop, bundler-audit, importmap audit, Brakeman, 966 runs 0 failures, seeds) EXIT=0`
 
 **Tests**: integration, visual manual
 **Gate**: Build (N3)

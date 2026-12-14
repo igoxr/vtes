@@ -13,7 +13,11 @@ pt-BR:
       decks: "Meus decks"
       skip_link: "Pular para o conteúdo"
       nav_label: "Navegação principal"
-      icons_notice: "Ícones de disciplinas e clãs: fontes do KRCG (static.krcg.org). Partes do material são direitos autorais e marcas da Paradox Interactive AB, usadas com permissão, sob o acordo Dark Pack (worldofdarkness.com). Todos os direitos reservados."
+  shared:
+    legal:
+      fan_notice: "Fan made, gratuito e sem fins comerciais. O VTES não é material oficial e não tem vínculo com a Paradox Interactive nem com a Black Chantry Productions. Imagens das cartas e ícones de clã: KRCG."
+      icons_notice: "Ícones de disciplinas e clãs: fontes do KRCG (static.krcg.org), usadas sob o acordo Dark Pack."
+      copyright: "Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission. All rights reserved. For more information please visit worldofdarkness.com."
   authentication:
     rate_limited: "Muitas tentativas. Tente novamente mais tarde."
   sessions:

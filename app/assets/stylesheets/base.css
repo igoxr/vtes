@@ -13,6 +13,42 @@
     font: 400 var(--text-base)/1.5 var(--font-sans);
   }
 
+  /* Page wash: the brand gradient over the canvas, fixed and translucent; the canvas
+     still comes from body (html keeps no background). Contrast over every composed
+     stop is guarded by test/integration/design_tokens_contrast_test.rb. */
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  body::before {
+    inset: 0;
+    background: var(--gradient-brand);
+    opacity: var(--wash-alpha);
+  }
+
+  /* Logo watermark: a box of at most 50vmin in the bottom-right corner, so it only
+     lies over the crypt half of the wash (positions from 0.5 on). */
+  body::after {
+    right: -4vmin;
+    bottom: -4vmin;
+    inline-size: 50vmin;
+    block-size: 50vmin;
+    background: var(--accent-primary);
+    mask: url("watermark.svg") center / contain no-repeat;
+    opacity: var(--watermark-alpha);
+  }
+
+  @media (forced-colors: active), (prefers-contrast: more) {
+    body::before,
+    body::after {
+      display: none;
+    }
+  }
+
   ::selection {
     background: var(--accent-primary);
     color: var(--text-on-accent);

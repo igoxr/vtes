@@ -391,4 +391,21 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select ".chips label span.icon--discipline[aria-hidden=true]"
     assert_select "body > footer", text: /Dark Pack/
   end
+
+  test "the footer carries the Dark Pack seal, the fan notice, the KRCG credit and the English rights notice (DSV-14)" do
+    get root_path
+
+    assert_select "body > footer .rd-legal" do
+      assert_select "a[href=?][target=_blank][rel~=noopener][aria-label='Dark Pack']",
+        "https://www.paradoxinteractive.com/games/world-of-darkness/community/dark-pack-agreement" do
+        assert_select "img[src='/img/dark-pack.png'][alt='Dark Pack']"
+      end
+      assert_select "p", text: t("shared.legal.fan_notice")
+      assert_select "p", text: /\AFan made, gratuito e sem fins comerciais\. O VTES não é material oficial/
+      assert_select "p", text: /não tem vínculo com a Paradox Interactive nem com a Black Chantry Productions\. Imagens das cartas e ícones de clã: KRCG\./
+      assert_select "p", text: /Ícones de disciplinas e clãs: fontes do KRCG/
+      assert_select "p[translate=no][lang=en]", text: /\APortions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission\. All rights reserved\./
+    end
+    assert_predicate Rails.root.join("public/img/dark-pack.png"), :file?
+  end
 end

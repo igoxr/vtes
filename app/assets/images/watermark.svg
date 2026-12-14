@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>VTES</title>
+  <desc>Logo outline used as the page watermark mask; only its alpha counts.</desc>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="#000" stroke-width="14" d="M81.1 392.7 A222 222 0 0 1 392.7 81.1"/>
+  <path stroke="#000" stroke-width="14" d="M430.9 119.3 A222 222 0 0 1 119.3 430.9"/>
+  <path stroke="#000" stroke-width="6" d="M102.3 367.7 A190 190 0 0 1 367.7 102.3"/>
+  <path stroke="#000" stroke-width="6" d="M409.7 144.3 A190 190 0 0 1 144.3 409.7"/>
+  <g stroke="#000" stroke-width="32">
+    <path id="arm" transform="translate(256 256)" d="M-8 -40 C 52 -88 132 -60 128 12 C 126 60 84 92 44 70"/>
+    <use href="#arm" transform="rotate(120 256 256)"/>
+    <use href="#arm" transform="rotate(240 256 256)"/>
+  </g>
+  </g>
+</svg>

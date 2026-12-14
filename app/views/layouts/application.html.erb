@@ -39,6 +39,6 @@
       <%= tag.div(flash[:notice], class: "flash flash--notice") if flash[:notice] %>
       <%= yield %>
     </main>
-    <footer><%= t(".icons_notice") %></footer>
+    <footer><%= render "shared/legal" %></footer>
   </body>
 </html>

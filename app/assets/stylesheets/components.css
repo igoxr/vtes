@@ -209,6 +209,29 @@
     font-size: var(--text-xs);
   }
 
+  /* Fan content notice: Dark Pack seal beside the text. */
+  .rd-legal {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .rd-legal a {
+    flex: none;
+    display: block;
+    border-radius: var(--radius-xs);
+  }
+
+  .rd-legal img {
+    display: block;
+    object-fit: contain;
+  }
+
+  .rd-legal p {
+    margin: 0 0 var(--space-1);
+    color: inherit;
+  }
+
   /* Coin mark before the app name in the main navigation. */
   .brand-mark {
     inline-size: 1.5rem;
