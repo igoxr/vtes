@@ -19,3 +19,5 @@ sed -i 's|"theme_color": "#150a0d"|"theme_color": "#360511"|; s|"background_colo
 ```
 
 Os fontes do logo v2 (`public/branding/logo.svg` e `public/branding/logo-maskable.svg`) podem ficar: nada os referencia além dos PNG gerados a partir deles.
+
+A marca-d'água do fundo (`app/assets/images/watermark.svg`) é o contorno do logo v2. Para voltar ao fundo sem os anéis v2, apague esse arquivo e o bloco `body::after` da marca-d'água em `app/assets/stylesheets/base.css` (a lista de seletores `body::before, body::after` passa a ter só `body::before`), ou gere o arquivo de novo a partir de `public/branding/v1/icon.svg` sem o círculo da moeda.
