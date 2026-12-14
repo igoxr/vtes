@@ -12,30 +12,46 @@
 <%= form_with url: twda_decks_path, method: :get do %>
   <%= hidden_field_tag :card_id, criteria["card_id"], id: nil if criteria["card_id"] %>
   <p>
-    <%= label_tag :q, t(".term") %>
-    <%= search_field_tag :q, criteria["q"] %>
-    <%= label_tag :event, t(".event") %>
-    <%= search_field_tag :event, criteria["event"] %>
-    <%= label_tag :player, t(".player") %>
-    <%= search_field_tag :player, criteria["player"] %>
+    <%= label_tag :q do %>
+      <%= t(".term") %>
+      <%= search_field_tag :q, criteria["q"] %>
+    <% end %>
+    <%= label_tag :event do %>
+      <%= t(".event") %>
+      <%= search_field_tag :event, criteria["event"] %>
+    <% end %>
+    <%= label_tag :player do %>
+      <%= t(".player") %>
+      <%= search_field_tag :player, criteria["player"] %>
+    <% end %>
   </p>
   <p>
-    <%= label_tag :year, t(".year") %>
-    <%= select_tag :year, options_for_select(@options[:years], criteria["year"]), include_blank: t(".any") %>
-    <%= label_tag :clan, t(".clan") %>
-    <%= select_tag :clan, options_for_select([ [ t("twda.archetype.none"), Twda::DeckSearch::NO_CLAN ] ] + @options[:clans], criteria["clan"]), include_blank: t(".any") %>
-    <%= label_tag :discipline, t(".discipline") %>
-    <%= select_tag :discipline, options_for_select(@options[:disciplines], criteria["discipline"]), include_blank: t(".any") %>
-    <%= label_tag :card, t(".card") %>
-    <%= search_field_tag :card, criteria["card"] %>
+    <%= label_tag :year do %>
+      <%= t(".year") %>
+      <%= select_tag :year, options_for_select(@options[:years], criteria["year"]), include_blank: t(".any") %>
+    <% end %>
+    <%= label_tag :clan do %>
+      <%= t(".clan") %>
+      <%= select_tag :clan, options_for_select([ [ t("twda.archetype.none"), Twda::DeckSearch::NO_CLAN ] ] + @options[:clans], criteria["clan"]), include_blank: t(".any") %>
+    <% end %>
+    <%= label_tag :discipline do %>
+      <%= t(".discipline") %>
+      <%= select_tag :discipline, options_for_select(@options[:disciplines], criteria["discipline"]), include_blank: t(".any") %>
+    <% end %>
+    <%= label_tag :card do %>
+      <%= t(".card") %>
+      <%= search_field_tag :card, criteria["card"] %>
+    <% end %>
   </p>
   <% if criteria["archetype"] %>
     <%= hidden_field_tag :archetype, criteria["archetype"], id: nil %>
     <p><%= t(".archetype") %>: <strong><%= criteria["archetype"] %></strong></p>
   <% end %>
   <p>
-    <%= label_tag :sort, t(".sort") %>
-    <%= select_tag :sort, options_for_select(Twda::DeckSearch::SORTS.keys.map { [ t(".sorts.#{_1}"), _1 ] }, @search.sort) %>
+    <%= label_tag :sort do %>
+      <%= t(".sort") %>
+      <%= select_tag :sort, options_for_select(Twda::DeckSearch::SORTS.keys.map { [ t(".sorts.#{_1}"), _1 ] }, @search.sort) %>
+    <% end %>
     <%= submit_tag t(".submit"), name: nil, class: "button--primary" %>
     <%= link_to t(".clear"), twda_decks_path %>
   </p>

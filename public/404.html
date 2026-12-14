@@ -94,7 +94,7 @@
         background: var(--bg-canvas);
         color: var(--text-primary);
         display: grid;
-        font: 400 var(--text-md)/1.5 var(--font-sans);
+        font: 400 var(--text-base)/1.5 var(--font-sans);
         min-height: 100dvh;
         place-items: center;
         -webkit-text-size-adjust: 100%;
@@ -127,8 +127,13 @@
         fill: var(--accent-primary);
       }
 
+      /* Dark halo keeps the label readable over the digits and the canvas alike. */
       #error-description {
         fill: var(--text-primary);
+        paint-order: stroke;
+        stroke: var(--bg-canvas);
+        stroke-linejoin: round;
+        stroke-width: 6px;
       }
 
       main article {

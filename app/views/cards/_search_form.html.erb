@@ -11,10 +11,14 @@
   <%= hidden_field_tag :kind, search.kind, id: nil %>
 
   <p>
-    <%= label_tag :q, t(".term") %>
-    <%= search_field_tag :q, criteria["q"] %>
-    <%= label_tag :scope, t(".scope") %>
-    <%= select_tag :scope, options_for_select(Catalog::CardSearch::SCOPES.map { [ t(".scopes.#{_1}"), _1 ] }, criteria["scope"]) %>
+    <%= label_tag :q do %>
+      <%= t(".term") %>
+      <%= search_field_tag :q, criteria["q"] %>
+    <% end %>
+    <%= label_tag :scope do %>
+      <%= t(".scope") %>
+      <%= select_tag :scope, options_for_select(Catalog::CardSearch::SCOPES.map { [ t(".scopes.#{_1}"), _1 ] }, criteria["scope"]) %>
+    <% end %>
     <label><%= check_box_tag :regex, "1", criteria["regex"] == "1", id: nil %> <%= t(".regex") %></label>
   </p>
 
@@ -52,10 +56,14 @@
       <%= filter_select("expansions", options.expansions.map { [ t("catalog.expansions.#{_1}"), _1 ] }, selected.("expansions"), default: "ANY") %>
     </p>
     <p>
-      <%= label_tag :set_mode, t(".set_mode") %>
-      <%= select_tag :set_mode, options_for_select(Catalog::Search::PrintingFilters::SET_MODES.map { [ t(".set_modes.#{_1}"), _1 ] }, criteria["set_mode"]) %>
-      <%= label_tag :print_status, t(".print_status") %>
-      <%= select_tag :print_status, options_for_select([ [ t(".print_statuses.any"), "" ], *Catalog::Search::PrintingFilters::PRINT_STATUSES.map { [ t(".print_statuses.#{_1}"), _1 ] } ], criteria["print_status"]) %>
+      <%= label_tag :set_mode do %>
+        <%= t(".set_mode") %>
+        <%= select_tag :set_mode, options_for_select(Catalog::Search::PrintingFilters::SET_MODES.map { [ t(".set_modes.#{_1}"), _1 ] }, criteria["set_mode"]) %>
+      <% end %>
+      <%= label_tag :print_status do %>
+        <%= t(".print_status") %>
+        <%= select_tag :print_status, options_for_select([ [ t(".print_statuses.any"), "" ], *Catalog::Search::PrintingFilters::PRINT_STATUSES.map { [ t(".print_statuses.#{_1}"), _1 ] } ], criteria["print_status"]) %>
+      <% end %>
     </p>
     <p><%= t(".precons") %> <%= filter_select("precons", options.precons, selected.("precons")) %></p>
     <p><%= t(".artists") %> <%= filter_select("artists", options.artists, selected.("artists")) %></p>

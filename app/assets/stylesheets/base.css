@@ -63,6 +63,11 @@
     color: var(--accent-primary);
   }
 
+  /* Neighbouring action links get room, so each reads (and focuses) on its own. */
+  main p > a:has(+ a) {
+    margin-inline-end: var(--space-3);
+  }
+
   code {
     font-family: var(--font-mono);
     font-size: 0.8125rem;
@@ -195,8 +200,34 @@
   }
 
   @media (max-width: 40rem) {
+    /* Scroll cue: a graphite shade shows at an edge only while more of a wide table lies beyond it
+       (the canvas-coloured covers scroll with the content and hide the shade at each end). */
     main {
       padding: var(--space-4);
+      background:
+        linear-gradient(to right, var(--bg-canvas) 40%, transparent) left / var(--space-8) 100% no-repeat local,
+        linear-gradient(to left, var(--bg-canvas) 40%, transparent) right / var(--space-8) 100% no-repeat local,
+        linear-gradient(to right, var(--border-strong), transparent) left / var(--space-3) 100% no-repeat scroll,
+        linear-gradient(to left, var(--border-strong), transparent) right / var(--space-3) 100% no-repeat scroll;
+    }
+
+    body > nav {
+      padding-inline: var(--space-4);
+      column-gap: var(--space-3);
+    }
+
+    th,
+    td {
+      padding-inline: var(--space-2);
+    }
+
+    /* A wide table still scrolls inside main, but its form column (deck actions,
+       add to collection) stays pinned at the right edge, its border hinting at more. */
+    table:has(> tbody > tr > td:last-child form) :is(th, td):last-child {
+      position: sticky;
+      right: calc(-1 * var(--space-4));
+      background: var(--bg-canvas);
+      box-shadow: inset 1px 0 0 var(--border-strong);
     }
   }
 

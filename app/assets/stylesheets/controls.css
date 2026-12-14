@@ -19,10 +19,51 @@
     padding: var(--space-2) var(--space-3);
   }
 
+  /* Same width for e-mail and password; maxlength would otherwise widen the password field. */
+  input:is([type="email"], [type="password"]) {
+    inline-size: 20rem;
+  }
+
+  /* Forms inside table cells sit side by side (quantity, change, remove) instead of stacking. */
+  td > form {
+    display: inline-block;
+    margin: 0;
+    vertical-align: top;
+  }
+
+  td input[type="number"] {
+    inline-size: 5rem;
+  }
+
+  /* Multiple selects are tall; their text label aligns with the top. */
+  select[multiple] {
+    vertical-align: top;
+  }
+
+  /* A label wrapping its control never splits from it at a line break. */
+  label:has(> :is(input, select)) {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    margin-block: var(--space-1);
+    margin-inline-end: var(--space-3);
+  }
+
+  label:has(> input[type="checkbox"]) {
+    gap: var(--space-1);
+  }
+
+  /* Stacked forms (label, <br>, field, <br>): air above each label and the submit. */
+  form > br + :is(label, input[type="submit"]) {
+    display: inline-block;
+    margin-block-start: var(--space-3);
+  }
+
   input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="number"], [type="file"], :not([type])):hover,
   select:hover,
   textarea:hover {
-    border-color: var(--text-muted);
+    border-color: var(--text-secondary);
   }
 
   /* Decorative ring; the base focus outline stays the indicator. */
@@ -72,6 +113,7 @@
   :where(button, input[type="submit"]):hover,
   input[type="file"]::file-selector-button:hover {
     background: var(--bg-surface-hover);
+    border-color: var(--text-secondary);
   }
 
   :where(button, input[type="submit"]):disabled {
