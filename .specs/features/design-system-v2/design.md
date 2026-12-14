@@ -37,7 +37,7 @@ Partials em `app/views/components/`, chamadas por helpers (`ui_button`, `ui_card
 | toggle group | itens checkbox/radio com o estado `data-state=on` (os chips de hoje) | `.chips` |
 | tabs | `role=tablist` links com `aria-current` | `nav` de abas |
 | separator | `hr` com `role=separator` | `hr`/bordas |
-| sidebar + sheet | seções, recolher, drawer em telas estreitas | barra superior |
+| sidebar + sheet | seções, recolher, drawer em telas estreitas | nada: soma-se à barra superior, que continua (revisão de 2026-12-14) |
 
 Os chips mantêm o `input` nativo (Test Contract): o toggle group é CSS e markup, não um widget novo.
 
