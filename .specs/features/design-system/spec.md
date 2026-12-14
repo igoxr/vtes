@@ -269,13 +269,13 @@ As asserções com contagem (`count: 0`, `, 2`) sobre `a`, `p`, `li`, `strong` e
 | DSY-24 | P1: Base global | - | Implemented |
 | DSY-25 | P1: Base global | - | Implemented |
 | DSY-26 | P1: Base global | - | Implemented |
-| DSY-27 | P1: Base global | - | Pending |
+| DSY-27 | P1: Base global | - | Implemented |
 | DSY-28 | P1: Base global | - | Pending |
 | DSY-29 | P1: Base global | - | Implemented |
 | DSY-30 | P1: Base global | - | Implemented |
-| DSY-60 | P1: Verificação visual | - | Pending |
-| DSY-61 | P1: Verificação visual | - | Pending |
-| DSY-62 | P1: Verificação visual | - | Pending |
+| DSY-60 | P1: Verificação visual | - | Implemented |
+| DSY-61 | P1: Verificação visual | - | Implemented |
+| DSY-62 | P1: Verificação visual | - | Implemented |
 
 **ID format:** `DSY-NN`. Faixas: 01–09 tokens, 10–39 base global, 60–69 verificação.
 
