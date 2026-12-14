@@ -213,10 +213,8 @@
     box-sizing: border-box;
     margin-block: var(--space-3);
     padding: var(--space-2) var(--space-4) var(--space-3);
-    background: var(--bg-surface);
-    /* Same color as the legend that sits on the border. */
+    /* Same color as the legend that sits on the border; background and radius from .ui-card. */
     border: 1px solid var(--text-secondary);
-    border-radius: var(--radius-lg);
   }
 
   .ui-card.filter-group {
@@ -411,7 +409,7 @@
   /* ---------------------------------------------------------------------------
    * Component kit: shadcn anatomy in ERB (app/views/components, UiHelper).
    * Same data-slot names as shadcn; variant, size and tone are data attributes.
-   * Opaque surfaces: text never depends on the page wash behind them.
+   * Text lies on opaque surfaces or on the content panel, never on the page gradient.
    * ------------------------------------------------------------------------ */
 
   /* Button. Transparent borders keep an outline under forced-colors. */
@@ -506,16 +504,39 @@
   }
 
   /* Card: opaque wine surface, 1px hairline, 12px radius. */
+  /* Neutral card (user decision of 2026-12-14): the user's box, translucent black over the
+     panel, so it only darkens what already passes AA. No blur of its own: the panel under it
+     is already blurred, and a backdrop layer per filter group would cost every scroll frame. */
   .ui-card {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
     padding: var(--space-6) 0;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-lg);
+    background: var(--box-bg);
+    border: 1px solid var(--box-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--box-shadow);
     color: var(--text-primary);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .ui-card {
+      background: var(--bg-surface);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .ui-card {
+      background: var(--bg-surface);
+    }
+  }
+
+  @media (forced-colors: active), (prefers-contrast: more) {
+    .ui-card {
+      background: var(--bg-surface);
+      box-shadow: none;
+    }
   }
 
   .ui-card-header,

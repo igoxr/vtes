@@ -6,33 +6,26 @@
     scrollbar-color: var(--border-control) var(--bg-surface);
   }
 
+  /* Page background (user decision of 2026-12-14): the page gradient, fixed to the
+     viewport (html keeps no background, so body's paints the canvas). No text sits on
+     it: bars, sidebar and footer are opaque and main lies on the panel (body::before). */
   body {
+    min-height: 100vh;
     margin: 0;
-    background: var(--bg-canvas);
+    background-color: var(--page-base);
+    background-image: var(--page-gradient);
+    background-attachment: fixed;
     color: var(--text-primary);
     font: 400 var(--text-base)/1.5 var(--font-sans);
   }
 
-  /* Page wash: the brand gradient over the canvas, fixed and translucent; the canvas
-     still comes from body (html keeps no background). Contrast over every composed
-     stop is guarded by test/integration/design_tokens_contrast_test.rb. */
-  body::before,
+  /* Logo watermark: a box of at most 50vmin in the bottom-right corner, so it only
+     lies over the dark half of the page, lifted above the footer. */
   body::after {
     content: "";
     position: fixed;
     z-index: -1;
     pointer-events: none;
-  }
-
-  body::before {
-    inset: 0;
-    background: var(--gradient-brand);
-    opacity: var(--wash-alpha);
-  }
-
-  /* Logo watermark: a box of at most 50vmin in the bottom-right corner, so it only
-     lies over the crypt half of the wash (positions from 0.5 on), lifted above the footer. */
-  body::after {
     right: -4vmin;
     bottom: calc(var(--footer-height) - 4vmin);
     inline-size: 50vmin;
@@ -43,7 +36,10 @@
   }
 
   @media (forced-colors: active), (prefers-contrast: more) {
-    body::before,
+    body {
+      background: var(--bg-canvas);
+    }
+
     body::after {
       display: none;
     }
@@ -202,11 +198,12 @@
      sticks to the top, the sidebar (aside) sticks below it on the left from 48rem, and the
      compact footer sticks to the bottom. Sticky, not fixed: each keeps its place in the
      flow, so main is never hidden under them, whatever their height at 390 or 320px.
-     Opaque surfaces keep text legible over the wash. */
+     Opaque surfaces keep text legible over the page gradient. */
   :root {
     --bar-height: 3.5rem;
     --footer-height: 3.8125rem; /* 44px seal + 2 × 8px + 1px hairline */
     --sidebar-width: 15rem;
+    --panel-margin: var(--space-6);
     scroll-padding-block: calc(var(--bar-height) + var(--space-2)) calc(var(--footer-height) + var(--space-2));
   }
 
@@ -228,6 +225,68 @@
   body > aside { grid-area: aside; }
   body > main { grid-area: main; }
   body > footer { grid-area: footer; }
+
+  /* Content panel (user decision of 2026-12-14): a grid item of its own in main's area,
+     with the same margin, so the page gradient shows around it. Kept apart from main so
+     main's scroll and edge fade never touch the panel's border, and its backdrop-filter
+     is no containing block for anything. main stacks above it. Contrast of text on the
+     panel over the lightest point of the page: design_tokens_contrast_test.rb. */
+  body::before {
+    content: "";
+    grid-area: main;
+    margin: var(--panel-margin);
+    background: var(--panel-tint), var(--panel-floor);
+    -webkit-backdrop-filter: blur(var(--box-blur));
+    backdrop-filter: blur(var(--box-blur));
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--box-shadow);
+    pointer-events: none;
+  }
+
+  body > main {
+    position: relative;
+    z-index: 1;
+    margin: var(--panel-margin);
+  }
+
+  /* Below 48rem the panel fills the screen over a smooth gradient, where the blur barely
+     shows but doubled the scroll frame time at 390 (measured on the deck and the catalog). */
+  @media (width < 48rem) {
+    body::before {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    body::before {
+      background: var(--bg-surface);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    body::before {
+      background: var(--bg-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  @media (forced-colors: active), (prefers-contrast: more) {
+    body::before {
+      background: var(--bg-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    body::before {
+      border-color: CanvasText;
+    }
+  }
 
   body > nav {
     position: sticky;
@@ -309,6 +368,10 @@
   }
 
   @media (max-width: 40rem) {
+    :root {
+      --panel-margin: var(--space-2);
+    }
+
     main {
       padding: var(--space-4);
     }
@@ -327,7 +390,7 @@
       white-space: nowrap;
     }
 
-    /* Scroll cue: the content fades into the page wash at an edge only while more of a
+    /* Scroll cue: the content fades into the panel at an edge only while more of a
        wide table lies beyond it. A mask on the scroller itself, so it shows over opaque
        tables too and covers nothing; the inline scroll timeline drives the fade, and a box
        that does not scroll has an inactive timeline (no fade). Without scroll timelines
@@ -348,7 +411,7 @@
     /* A wide table still scrolls inside main, but its form column (deck actions,
        add to collection) stays pinned at the right edge, its border hinting at more.
        Such a table is an opaque wine surface, so the pinned cells (opaque, as text
-       scrolls under them) read as part of it instead of a dark band over the wash. */
+       scrolls under them) read as part of it instead of a dark band over the panel. */
     table:has(> tbody > tr > td:last-child form) {
       background: var(--bg-surface);
     }

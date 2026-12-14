@@ -62,10 +62,29 @@
         /* Diagonal from the library (light, top left) to the crypt (dark, bottom right) */
         --gradient-brand: linear-gradient(135deg, var(--library-light) 0%, var(--library-mid) 32%, var(--crypt-mid) 68%, var(--crypt-dark) 100%);
 
-        /* Page wash opacity: the ceiling that keeps muted text at 4.5:1 over every stop */
-        --wash-alpha: 0.18;
+        /* Page background (user decision of 2026-12-14): a teal glow at the top left over a
+           diagonal from deep teal to brown. Its lightest point (#1d7b70) fails AA for every
+           text, so no text sits on it: content lies on the panel below. */
+        --page-base: #161914;
+        --page-glow: rgba(31, 138, 126, 0.45);
+        --page-teal: #1b6e64;
+        --page-teal-deep: #114740;
+        --page-brown: #22170f;
+        --page-brown-deep: #2b1b11;
+        --page-gradient: radial-gradient(circle at 0% 0%, var(--page-glow) 0%, transparent 45%), linear-gradient(135deg, var(--page-teal) 0%, var(--page-teal-deep) 28%, var(--page-base) 55%, var(--page-brown) 80%, var(--page-brown-deep) 100%);
         /* Logo watermark opacity, in the crypt half of the page */
         --watermark-alpha: 0.06;
+
+        /* Content panel: the user's tint over a black floor of 0.78, which keeps muted text at
+           4.57:1 over the lightest point of the page under the watermark (0.76 fails: 4.47:1) */
+        --panel-floor: rgba(0, 0, 0, 0.78);
+        --panel-tint: linear-gradient(145deg, rgba(17, 71, 64, 0.35) 0%, rgba(0, 0, 0, 0.52) 100%);
+        --panel-border: rgba(45, 212, 191, 0.18);
+        /* Boxes inside the panel (cards, filter groups) */
+        --box-bg: rgba(0, 0, 0, 0.45);
+        --box-border: rgba(255, 255, 255, 0.15);
+        --box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+        --box-blur: 24px;
 
         /* Spacing */
         --space-1: 4px;

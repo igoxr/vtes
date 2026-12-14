@@ -281,6 +281,10 @@ T6 → T7 → T8
 
 ### Phase 4: Verificação visual
 
+```
+T9 → T11
+```
+
 #### T9: Capturas e veredito (Validador)
 
 **What**: Capturar home, catálogo (cripta e biblioteca), TWDA, deck, coleção e login em 1440, 390 e 320, com foco, hover, `forced-colors` e `prefers-reduced-motion`; registrar achados em `validation.md`. Base populada por clone de `vtes_development`, sem gravar nela.
@@ -331,6 +335,37 @@ T6 → T7 → T8
 **Gate**: Full (N2); Build (N3) ao final
 
 **Commit**: `fix(design-system): passar os envios restantes do escopo pelo kit` e `fix(design-system): ligar os atalhos da home pelo gradiente da marca`
+
+---
+
+#### T11: Fundo em gradiente do usuário e painel de conteúdo (adendo)
+
+**What**: Por decisão do usuário de 2026-12-14, trocar a lavagem `body::before` com `--wash-alpha` pelo gradiente proposto por ele no `body`, pôr todo o conteúdo de `main` num painel translúcido (`studio-box-tinted`) e os cards e filtros no `studio-box`, com o contraste medido no pior caso real.
+**Where**: `app/assets/stylesheets/base.css`
+**Also**: `app/assets/stylesheets/tokens.css`, `app/assets/stylesheets/components.css`, `public/*.html` (cópia dos tokens), `test/integration/design_tokens_contrast_test.rb`, `DESIGN.md`, `.specs/features/design-system-v2/design.md`
+**Depends on**: T9
+**Requirement**: DSV-16, DSV-02
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [x] (A) Fundo do usuário no `body`, com tokens, sem texto direto no gradiente
+  - Evidence: `app/assets/stylesheets/tokens.css:55-66` (`--page-base` `#161914`, `--page-glow`, as quatro paradas e `--page-gradient` com os valores exatos da proposta; `--wash-alpha` removido); `app/assets/stylesheets/base.css:12-21` (`body` com `background-color`, `background-image: var(--page-gradient)`, `background-attachment: fixed`, `min-height: 100vh`; sem animação); `:38-46` (em `forced-colors` e `prefers-contrast: more` o `body` volta a `--bg-canvas` chapado e a marca-d'água `body::after` some, como antes). Barra, sidebar e rodapé já eram opacos (`--bg-surface`). As 5 páginas `public/*.html` receberam a mesma cópia dos tokens (paridade DSY-30) e mantêm o `body` chapado, porque o texto delas não tem painel
+- [x] (B) Painel de conteúdo e cards com a proposta do usuário, com fallbacks
+  - Evidence: `app/assets/stylesheets/base.css:229-290`: o painel é `body::before`, item de grid na área `main` com a mesma margem do `main` (`--panel-margin`: 24px; 8px até 40rem, `:372`), com `var(--panel-tint), var(--panel-floor)`, borda `--panel-border`, raio 16px, `--box-shadow` e `backdrop-filter: blur(24px)`; o `main` fica acima (`z-index: 1`). Separado do `main` para a rolagem horizontal e o esmaecimento de borda do `main` não apagarem a borda do painel (captura `deck-horizontal-390-rolado`), e para o `backdrop-filter` não virar bloco de contenção. Fallbacks: sem `backdrop-filter` (`@supports not`) e com `prefers-reduced-transparency: reduce` o painel fica em `--bg-surface` opaco; `forced-colors`/`prefers-contrast: more` tiram blur e sombra (borda `CanvasText` em `forced-colors`). `app/assets/stylesheets/components.css:507-540`: `.ui-card` (e por herança `.filter-group`/`.filter-box`, `:212`) com `--box-bg`, `--box-border`, raio 16px e `--box-shadow`, sem blur próprio, com os mesmos fallbacks opacos; os cards de tom seguem opacos. Valores finais e motivo: tinta do usuário mantida (0,35 → 0,52) sobre um piso preto de 0,78 (`tokens.css:68-77`), porque a parada clara da tinta, `#114740`, reprova o mudo mesmo opaca (3,14) e o preto 0,45 sozinho dá 3,28; com 0,78 o pior caso dá mudo 4,57 (0,76 reprova com 4,47). Texto em `--text-primary`, não `rgba(255, 255, 255, 0.9)`: a paleta de texto é pergaminho, e o branco frio destoaria do secundário e do mudo. Blur só a partir de 48rem (`base.css:255-260`): a 390 com CPU ×4, a rolagem do deck e da cripta tinha p50 de 29 ms com blur e 16,7 ms sem; depois do ajuste, p50 de 16,6 a 16,7 ms e p95 de 17,9 a 21,4 ms (deck vertical, deck horizontal, cripta)
+- [x] Teste de contraste reescrito para o pior caso real, que discrimina
+  - Evidence: `test/integration/design_tokens_contrast_test.rb:196-199` (valores do usuário e ausência de `--wash-alpha`); `:211-217` (cantos da página: cada parada × brilho 0 ou 0,45 × marca-d'água 0 ou 0,06; pela convexidade da luminância, o ponto mais claro, nu ou sob o painel, é um desses cantos, e o blur só faz média); `:233-249` (painel composto sobre o canto mais claro, `#0c2a27`: primário 12,57, secundário 8,24, mudo 4,57, todos ≥ 4,5, e acento 5,15 ≥ 3; card por cima `#071715`: 15,15, 9,92, 5,50 e 6,20); `:251-261` (a página nua `#1d7b70` dá mudo 1,53, o preto 0,45 sem piso 3,28, a tinta sem piso 1,95 e o piso de 0,76 4,47: todos < 4,5); `:263-270` (a regra do painel pinta `var(--panel-tint), var(--panel-floor)` com o blur, e `.ui-card` pinta `--box-bg`). Mutação: com `--panel-floor` em 0,45 o teste falha (`:239`). Os três testes da lavagem (`--wash-alpha` sobre as paradas, marca-d'água sobre a lavagem e rejeição do alfa 0,25) saíram junto com a lavagem, por decisão do usuário; todo mínimo de 4,5 (texto) e de 3 (acento) reaparece sobre o fundo real
+- [x] Capturas em 1440, 390 e 320 (home, cripta, biblioteca, TWDA, deck), com sidebar recolhido a 1440 e foco
+  - Evidence: clone descartável `vtes_t9b_shot` (`pg_dump` de `vtes_development`, sem gravar nela), porta 3466, Chrome local headless (Playwright do cache, sem download). Pixel real a 20px do canto superior esquerdo do painel, em todas as telas e larguras: de `#082623` a `#092924`, mudo de 4,64 a 4,79, primário de 12,78 a 13,19, acima do pior caso do modelo (4,57). Barra, sidebar e rodapé não cobrem o foco (deck a 390, 320 e 1440, "Voltar aos decks" com o contorno inteiro)
+- [x] Gate Full (N2) verde
+  - Evidence: `Gate: T11 | base 6e28b42 | exigido N2 | executado Full 992 runs, 6772 assertions, 0 failures, 0 errors, 0 skips, EXIT=0` (991 − 3 testes da lavagem + 4 novos); rubocop sem ofensas no teste
+
+**Tests**: unit (contraste e paridade), visual manual
+**Gate**: Full (N2); Build (N3) ao final
+
+**Commit**: `feat(design-system): aplicar o fundo e o painel de conteúdo do usuário`
 
 ---
 

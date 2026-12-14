@@ -166,28 +166,15 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
 
   TEXTS = %w[text-primary text-secondary text-muted].freeze
 
-  # Each gradient stop composed at --wash-alpha over --bg-canvas: [color, [primary, secondary, muted]].
-  WASH_MATRIX = {
-    "library-light" => [ "#19271f", [ 12.81, 8.39, 4.65 ] ],
-    "library-mid" => [ "#16221d", [ 13.51, 8.85, 4.91 ] ],
-    "crypt-mid" => [ "#21170f", [ 14.49, 9.49, 5.26 ] ],
-    "crypt-dark" => [ "#130e0d", [ 15.78, 10.34, 5.73 ] ]
-  }.freeze
-
   # C = alpha * color + (1 - alpha) * background, for an opaque color and an opacity.
   def blend(hex, alpha, background)
     "#" + rgb(hex).zip(rgb(background)).map { |c, bg| format("%02x", (alpha * c + (1 - alpha) * bg).round) }.join
   end
 
-  # The --gradient-brand stops as [token name, position from 0 to 1].
-  def gradient_stops
-    @tokens.fetch("gradient-brand").scan(/var\(--([\w-]+)\)\s+(\d+)%/).map { |name, at| [ name, at.to_i / 100.0 ] }
-  end
-
-  # The gradient color at a position, interpolated per sRGB channel between its two stops.
-  def gradient_at(position)
-    (from, start), (to, finish) = gradient_stops.each_cons(2).find { |(_, a), (_, b)| position.between?(a, b) }
-    blend(@tokens.fetch(to), (position - start) / (finish - start), @tokens.fetch(from))
+  # [color, alpha] of an rgba() value.
+  def rgba(value)
+    *color, alpha = value[/rgba\(([^)]+)\)/, 1].split(",").map(&:strip)
+    [ "#" + color.map { format("%02x", _1.to_i) }.join, alpha.to_f ]
   end
 
   test "declares the crypt and library tokens and the diagonal brand gradient (DSV-01)" do
@@ -196,54 +183,90 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
       @tokens["gradient-brand"]
   end
 
-  # Channels change linearly between stops and luminance is convex in each channel,
-  # so the lightest point of the wash is a stop: measuring the stops covers the whole gradient.
-  test "text keeps AA over every composed stop of the page wash (DSV-04, DSV-16)" do
-    alpha = @tokens.fetch("wash-alpha").to_f
-    canvas = @tokens.fetch("bg-canvas")
-    assert_operator alpha, :<=, 0.18
-    assert_equal WASH_MATRIX.keys, gradient_stops.map(&:first)
+  # Page background and content panel: the user's values of 2026-12-14 (DSV-16).
+  PAGE = {
+    "page-base" => "#161914", "page-glow" => "rgba(31, 138, 126, 0.45)",
+    "page-teal" => "#1b6e64", "page-teal-deep" => "#114740", "page-brown" => "#22170f", "page-brown-deep" => "#2b1b11",
+    "page-gradient" => "radial-gradient(circle at 0% 0%, var(--page-glow) 0%, transparent 45%), " \
+                       "linear-gradient(135deg, var(--page-teal) 0%, var(--page-teal-deep) 28%, var(--page-base) 55%, var(--page-brown) 80%, var(--page-brown-deep) 100%)",
+    "panel-tint" => "linear-gradient(145deg, rgba(17, 71, 64, 0.35) 0%, rgba(0, 0, 0, 0.52) 100%)",
+    "box-bg" => "rgba(0, 0, 0, 0.45)"
+  }.freeze
 
-    gradient_stops.each do |name, _|
-      composed = blend(@tokens.fetch(name), alpha, canvas)
-      color, matrix = WASH_MATRIX.fetch(name)
-      assert_equal color, composed, "--#{name} at #{alpha}"
-      TEXTS.zip(matrix).each do |text, expected|
-        value = ratio(@tokens.fetch(text), composed)
-        assert_operator value, :>=, 4.5, "--#{text} on --#{name} at #{alpha}"
-        assert_in_delta expected, value, TOLERANCE, "--#{text} on --#{name} at #{alpha}"
-      end
-    end
+  test "declares the page gradient, the panel and the box with the user's values (DSV-16)" do
+    PAGE.each { |name, value| assert_equal value, @tokens[name], "--#{name}" }
+    assert_nil @tokens["wash-alpha"]
   end
 
-  # The watermark box is at most 50vmin in the bottom-right corner, so on a 135deg
-  # gradient it only covers positions from 0.5 on (the crypt half).
-  test "text keeps AA where the crimson logo watermark lies over the wash (DSV-16)" do
-    alpha = @tokens.fetch("wash-alpha").to_f
+  # The opaque linear stops of --page-gradient, in order.
+  def page_stops
+    @tokens.fetch("page-gradient")[/linear-gradient\((.*)\)\z/, 1].scan(/var\(--([\w-]+)\)/).flatten.map { @tokens.fetch(_1) }
+  end
+
+  # Over a stop the glow covers with alpha 0 to its peak and the watermark with 0 or its alpha.
+  # Each channel is linear in the position between stops and in each alpha, and so is the panel
+  # composed over it; luminance is convex in each channel, so the lightest point, bare or under
+  # the panel, is one of these corners. Blur (backdrop-filter) averages neighbouring points, so
+  # it never exceeds that maximum.
+  def page_corners
+    glow, peak = rgba(@tokens.fetch("page-glow"))
+    accent = @tokens.fetch("accent-primary")
     watermark = @tokens.fetch("watermark-alpha").to_f
-    canvas = @tokens.fetch("bg-canvas")
-    crypt_half = [ gradient_at(0.5) ] + gradient_stops.select { |_, at| at >= 0.5 }.map { @tokens.fetch(_1.first) }
-
-    muted = crypt_half.map do |color|
-      composed = blend(@tokens.fetch("accent-primary"), watermark, blend(color, alpha, canvas))
-      TEXTS.each { |text| assert_operator ratio(@tokens.fetch(text), composed), :>=, 4.5, "--#{text} on #{composed}" }
-      ratio(@tokens.fetch("text-muted"), composed)
-    end
-    assert_in_delta 4.72, muted.min, TOLERANCE
+    page_stops.product([ 0.0, peak ], [ 0.0, watermark ]).map { |stop, g, w| blend(accent, w, blend(glow, g, stop)) }
   end
 
-  test "the wash rejects an alpha of 0.25 and the watermark over the library corner (DSV-16)" do
-    canvas = @tokens.fetch("bg-canvas")
+  def lightest(colors) = colors.max_by { luminance(_1) }
+
+  # The panel over a page color: the black floor, then the tint's lighter (top-left) stop.
+  def panel_over(color)
+    floor, floor_alpha = rgba(@tokens.fetch("panel-floor"))
+    tint, tint_alpha = rgba(@tokens.fetch("panel-tint"))
+    blend(tint, tint_alpha, blend(floor, floor_alpha, color))
+  end
+
+  # Worst case: [background, [primary, secondary, muted], accent].
+  PANEL_MATRIX = {
+    "panel over the lightest point" => [ "#0c2a27", [ 12.57, 8.24, 4.57 ], 5.15 ],
+    "box over that panel" => [ "#071715", [ 15.15, 9.92, 5.5 ], 6.2 ]
+  }.freeze
+
+  test "text keeps AA on the panel and on its boxes over the lightest point of the page (DSV-04, DSV-16)" do
+    assert_equal "#1d7b70", lightest(page_corners), "the glow over --page-teal"
+    panel = lightest(page_corners.map { panel_over(_1) })
+    box = blend(*rgba(@tokens.fetch("box-bg")), panel)
+    { "panel over the lightest point" => panel, "box over that panel" => box }.each do |name, background|
+      color, matrix, accent = PANEL_MATRIX.fetch(name)
+      assert_equal color, background, name
+      TEXTS.zip(matrix).each do |text, expected|
+        value = ratio(@tokens.fetch(text), background)
+        assert_operator value, :>=, 4.5, "--#{text} on the #{name}"
+        assert_in_delta expected, value, TOLERANCE, "--#{text} on the #{name}"
+      end
+      value = ratio(@tokens.fetch("accent-primary"), background)
+      assert_operator value, :>=, 3.0, "--accent-primary on the #{name}"
+      assert_in_delta accent, value, TOLERANCE, "--accent-primary on the #{name}"
+    end
+  end
+
+  test "the page itself, the user's box alone and a thinner floor fail AA there (DSV-16)" do
+    lightest = lightest(page_corners)
     muted = @tokens.fetch("text-muted")
+    { "page" => [ lightest, 1.53 ],
+      "black box at 0.45 without the floor" => [ blend("#000000", 0.45, lightest), 3.28 ],
+      "tint without the floor" => [ blend("#114740", 0.35, lightest), 1.95 ],
+      "floor at 0.76" => [ blend("#114740", 0.35, blend("#000000", 0.76, lightest)), 4.47 ] }.each do |name, (background, expected)|
+      assert_operator ratio(muted, background), :<, 4.5, name
+      assert_in_delta expected, ratio(muted, background), TOLERANCE, name
+    end
+  end
 
-    too_strong = blend(@tokens.fetch("library-light"), 0.25, canvas)
-    assert_operator ratio(muted, too_strong), :<, 4.5
-    assert_in_delta 4.02, ratio(muted, too_strong), TOLERANCE
-
-    lightest = blend(@tokens.fetch("library-light"), @tokens.fetch("wash-alpha").to_f, canvas)
-    marked = blend(@tokens.fetch("accent-primary"), @tokens.fetch("watermark-alpha").to_f, lightest)
-    assert_operator ratio(muted, marked), :<, 4.5
-    assert_in_delta 4.36, ratio(muted, marked), TOLERANCE
+  test "the panel paints the floor under the tint and the boxes paint --box-bg (DSV-16)" do
+    strip = ->(path) { Rails.root.join("app/assets/stylesheets/#{path}").read.gsub(%r{/\*.*?\*/}m, "") }
+    panel = strip.("base.css")[/body::before \{([^}]*grid-area: main[^}]*)\}/, 1]
+    assert_match(/background: var\(--panel-tint\), var\(--panel-floor\);/, panel)
+    assert_match(/backdrop-filter: blur\(var\(--box-blur\)\);/, panel)
+    card = strip.("components.css")[/\.ui-card \{([^}]*)\}/, 1]
+    assert_match(/background: var\(--box-bg\);/, card)
   end
 
   # The <style> of each static error page carries its own copy of the tokens (DSY-30).
