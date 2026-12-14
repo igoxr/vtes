@@ -108,10 +108,14 @@ T1 → T2 → T3 → T4 → T5
 - Skill: `impeccable`, `tlc-spec-driven`
 
 **Done when**:
-- [ ] `impeccable surface-brief read app/views/layouts/application.html.erb` mostra THESIS, OWN-WORLD, STORY, FIRST VIEWPORT, FORM (`seed: none (pinned)` mais as citações) e FINISH literal
-- [ ] Nenhum trecho do contrato aparece em `app/` nem em `public/` (`grep -rn 'THESIS\|seed: none' app public` → 0)
-- [ ] Gate Docs verde
-- [ ] Se o comando exigir download, instalação ou hook: parar e registrar a pergunta, sem executar
+- [x] `impeccable surface-brief read app/views/layouts/application.html.erb` mostra THESIS, OWN-WORLD, STORY, FIRST VIEWPORT, FORM (`seed: none (pinned)` mais as citações) e FINISH literal
+  - Evidence: `.impeccable/surfaces/app-views-layouts-application-html-erb.md:17-25`; a releitura pelo `surface-brief read` traz os seis blocos, e a linha FINISH bate com o texto literal (`grep -x`)
+- [x] Nenhum trecho do contrato aparece em `app/` nem em `public/` (`grep -rn 'THESIS\|seed: none' app public` → 0)
+  - Evidence: `grep -rn 'THESIS\|seed: none' app public | wc -l` → 0
+- [x] Gate Docs verde
+  - Evidence: `Gate: T1 | base 9d37d49 | required Docs | executed Docs`: `validate_spec.py --strict` e `validate_tasks.py --strict` com 0 erros e 0 avisos, EXIT=0
+- [x] Se o comando exigir download, instalação ou hook: parar e registrar a pergunta, sem executar
+  - Evidence: não exigiu. O launcher usou o motor 0.1.22 já em cache (`~/.impeccable/bin/0.1.22`, verificado por checksum); nenhum hook instalado. P5 decidida pelo usuário: o brief é versionado; capturas PNG ficam fora do git (`.gitignore`)
 
 **Tests**: doc-checks
 **Gate**: Docs
