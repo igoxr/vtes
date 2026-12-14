@@ -160,7 +160,7 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
 
   # Crypt and library tokens, measured from the card backs (DSV-01).
   BRAND = {
-    "library-dark" => "#0e2925", "library-mid" => "#235d56", "library-light" => "#96aba2",
+    "library-dark" => "#162e22", "library-mid" => "#4f9f7c", "library-light" => "#5fb889",
     "crypt-dark" => "#3d2d22", "crypt-mid" => "#89612e", "crypt-light" => "#c4a984"
   }.freeze
 
@@ -168,8 +168,8 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
 
   # Each gradient stop composed at --wash-alpha over --bg-canvas: [color, [primary, secondary, muted]].
   WASH_MATRIX = {
-    "library-light" => [ "#232524", [ 12.71, 8.32, 4.62 ] ],
-    "library-mid" => [ "#0f1616", [ 15.09, 9.88, 5.48 ] ],
+    "library-light" => [ "#19271f", [ 12.81, 8.39, 4.65 ] ],
+    "library-mid" => [ "#16221d", [ 13.51, 8.85, 4.91 ] ],
     "crypt-mid" => [ "#21170f", [ 14.49, 9.49, 5.26 ] ],
     "crypt-dark" => [ "#130e0d", [ 15.78, 10.34, 5.73 ] ]
   }.freeze
@@ -229,7 +229,7 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
       TEXTS.each { |text| assert_operator ratio(@tokens.fetch(text), composed), :>=, 4.5, "--#{text} on #{composed}" }
       ratio(@tokens.fetch("text-muted"), composed)
     end
-    assert_in_delta 4.90, muted.min, TOLERANCE
+    assert_in_delta 4.72, muted.min, TOLERANCE
   end
 
   test "the wash rejects an alpha of 0.25 and the watermark over the library corner (DSV-16)" do
@@ -238,12 +238,12 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
 
     too_strong = blend(@tokens.fetch("library-light"), 0.25, canvas)
     assert_operator ratio(muted, too_strong), :<, 4.5
-    assert_in_delta 3.99, ratio(muted, too_strong), TOLERANCE
+    assert_in_delta 4.02, ratio(muted, too_strong), TOLERANCE
 
     lightest = blend(@tokens.fetch("library-light"), @tokens.fetch("wash-alpha").to_f, canvas)
     marked = blend(@tokens.fetch("accent-primary"), @tokens.fetch("watermark-alpha").to_f, lightest)
     assert_operator ratio(muted, marked), :<, 4.5
-    assert_in_delta 4.30, ratio(muted, marked), TOLERANCE
+    assert_in_delta 4.36, ratio(muted, marked), TOLERANCE
   end
 
   # The <style> of each static error page carries its own copy of the tokens (DSY-30).

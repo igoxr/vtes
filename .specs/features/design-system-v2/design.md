@@ -13,12 +13,12 @@
 
 | Token | Valor | Origem |
 | ----- | ----- | ------ |
-| `--library-dark / -mid / -light` | `#0e2925` / `#235d56` / `#96aba2` | medido de `card-library.jpg` |
+| `--library-dark / -mid / -light` | `#162e22` / `#4f9f7c` / `#5fb889` | verde do mármore de `card-library.jpg` (o cinza-azulado `#96aba2` medido antes saiu escuro demais na camada; ajuste pedido pelo usuário em 2026-12-14) |
 | `--crypt-dark / -mid / -light` | `#3d2d22` / `#89612e` / `#c4a984` | medido de `card-crypt.png` |
 | `--gradient-brand` | `linear-gradient(135deg, var(--library-light) 0%, var(--library-mid) 32%, var(--crypt-mid) 68%, var(--crypt-dark) 100%)` | decisão 3 |
 | `--wash-alpha` | `0.18` | pior caso medido |
 
-**Contraste do fundo (medido, alfa 0,18 sobre `#0a0708`):** parada mais clara `#232524`: primário 12,71, secundário 8,32, mudo 4,62, acento 5,20. A `crypt-light` compõe `#2b241e` (mudo 4,58). Com alfa 0,25 o mudo cai a 3,88: o teto de 0,18 é um requisito, não gosto.
+**Contraste do fundo (medido, alfa 0,18 sobre `#0a0708`):** parada mais clara `#19271f` (`--library-light` `#5fb889`): primário 12,81, secundário 8,39, mudo 4,65. A `crypt-light` compõe `#2b241e` (mudo 4,58). Com alfa 0,25 o mudo cai a 3,88: o teto de 0,18 é um requisito, não gosto.
 
 ## Fundo da página (DSV-16)
 
