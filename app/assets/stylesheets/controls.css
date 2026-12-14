@@ -95,7 +95,7 @@
     padding: 0 var(--space-4);
     background: var(--bg-surface-elevated);
     border: 1px solid var(--border-control);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     color: var(--text-primary);
     font: inherit;
     font-weight: 500;
@@ -123,14 +123,14 @@
 
   /* Transparent border keeps an outline under forced-colors. */
   .button--primary {
-    background: var(--accent-primary);
+    background: var(--action-primary);
     border-color: transparent;
-    color: var(--text-on-accent);
+    color: var(--text-on-action);
     font-weight: 600;
   }
 
   .button--primary:hover {
-    background: var(--accent-primary-hover);
+    background: var(--action-primary-hover);
   }
 
   /* Destructive: button_to with method: :delete. */

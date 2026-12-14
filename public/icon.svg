@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>VTES</title>
   <circle cx="256" cy="256" r="256" fill="#360511"/>
-  <g fill="none" stroke="#ff5a1f" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="none" stroke="#ff5e6f" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="256" cy="256" r="196" stroke-width="26"/>
     <g id="arm" transform="translate(256 256)" stroke-width="34">
       <path d="M-8 -40 C 52 -88 132 -60 128 12 C 126 60 84 92 44 70"/>

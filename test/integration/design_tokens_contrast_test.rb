@@ -7,22 +7,25 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
 
   # Document section 2 names plus the AA additions, with the Contrast Matrix values.
   COLORS = {
-    "bg-canvas" => "#0d0d0e",
-    "bg-surface" => "#141416",
-    "bg-surface-elevated" => "#1c1c1f",
-    "bg-surface-hover" => "#242428",
-    "border-subtle" => "#26262a",
-    "border-strong" => "#38383e",
-    "border-focus" => "#ff5a1f",
-    "border-control" => "#6d6d71",
-    "accent-primary" => "#ff5a1f",
-    "accent-primary-hover" => "#ff6e38",
-    "accent-subtle" => "rgba(255, 90, 31, 0.14)",
-    "text-primary" => "#f4f4f6",
-    "text-secondary" => "#a1a1aa",
-    "text-muted" => "#8a8a93",
-    "text-on-accent" => "#0d0d0e",
-    "danger" => "#f87171",
+    "bg-canvas" => "#0a0708",
+    "bg-surface" => "#150a0d",
+    "bg-surface-elevated" => "#1e1012",
+    "bg-surface-hover" => "#2a1418",
+    "border-subtle" => "#38080f",
+    "border-strong" => "#5b0714",
+    "border-focus" => "#ff5e6f",
+    "border-control" => "#8a6a71",
+    "accent-primary" => "#ff5e6f",
+    "accent-primary-hover" => "#ff7a88",
+    "accent-subtle" => "rgba(255, 94, 111, 0.14)",
+    "text-primary" => "#f3e8d4",
+    "text-secondary" => "#cdbca5",
+    "text-muted" => "#9a8a79",
+    "text-on-accent" => "#0a0708",
+    "text-on-action" => "#ffffff",
+    "action-primary" => "#d60f35",
+    "action-primary-hover" => "#c40025",
+    "danger" => "#ff9a7a",
     "success" => "#4ade80",
     "warning" => "#fbbf24"
   }.freeze
@@ -31,14 +34,14 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
 
   # "Pares obrigatórios": foreground => [minimum, expected ratio per background].
   REQUIRED_PAIRS = {
-    "text-primary" => [ 4.5, [ 17.68, 16.75, 15.48, 14.08 ] ],
-    "text-secondary" => [ 4.5, [ 7.58, 7.18, 6.63, 6.03 ] ],
-    "text-muted" => [ 4.5, [ 5.68, 5.38, 4.97, 4.52 ] ],
-    "danger" => [ 4.5, [ 7.02, 6.65, 6.15, 5.59 ] ],
-    "success" => [ 4.5, [ 11.15, 10.56, 9.76, 8.87 ] ],
-    "warning" => [ 4.5, [ 11.64, 11.02, 10.18, 9.26 ] ],
-    "border-control" => [ 3.0, [ 3.77, 3.57, 3.30, 3.00 ] ],
-    "accent-primary" => [ 3.0, [ 6.23, 5.90, 5.45, 4.96 ] ]
+    "text-primary" => [ 4.5, [ 16.53, 16.01, 15.21, 14.28 ] ],
+    "text-secondary" => [ 4.5, [ 10.83, 10.48, 9.96, 9.35 ] ],
+    "text-muted" => [ 4.5, [ 6.0, 5.81, 5.52, 5.19 ] ],
+    "danger" => [ 4.5, [ 9.7, 9.39, 8.92, 8.38 ] ],
+    "success" => [ 4.5, [ 11.51, 11.15, 10.59, 9.95 ] ],
+    "warning" => [ 4.5, [ 12.02, 11.64, 11.05, 10.38 ] ],
+    "border-control" => [ 3.0, [ 4.18, 4.05, 3.85, 3.62 ] ],
+    "accent-primary" => [ 3.0, [ 6.77, 6.55, 6.22, 5.85 ] ]
   }.freeze
 
   TOLERANCE = 0.01
@@ -112,15 +115,23 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
       end
     end
 
-    { "accent-primary" => 6.23, "accent-primary-hover" => 6.97 }.each do |background, matrix|
+    { "accent-primary" => 6.77, "accent-primary-hover" => 8.02 }.each do |background, matrix|
       value = ratio(@tokens.fetch("text-on-accent"), @tokens.fetch(background))
       assert_operator value, :>=, 4.5, "--text-on-accent on --#{background}"
       assert_in_delta matrix, value, TOLERANCE, "--text-on-accent on --#{background}"
     end
   end
 
+  test "the primary button text meets AA on both action fills" do
+    { "action-primary" => 5.28, "action-primary-hover" => 6.22 }.each do |background, matrix|
+      value = ratio(@tokens.fetch("text-on-action"), @tokens.fetch(background))
+      assert_operator value, :>=, 4.5, "--text-on-action on --#{background}"
+      assert_in_delta matrix, value, TOLERANCE, "--text-on-action on --#{background}"
+    end
+  end
+
   test "the method rejects the document values that the tokens replace" do
-    BACKGROUNDS.zip([ 4.02, 3.81, 3.52, 3.20 ]).each do |background, matrix|
+    BACKGROUNDS.zip([ 4.15, 4.02, 3.82, 3.59 ]).each do |background, matrix|
       value = ratio("#71717a", @tokens.fetch(background))
       assert_operator value, :<, 4.5, "#71717a on --#{background}"
       assert_in_delta matrix, value, TOLERANCE, "#71717a on --#{background}"
@@ -128,15 +139,15 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
 
     value = ratio("#ffffff", @tokens.fetch("accent-primary"))
     assert_operator value, :<, 4.5
-    assert_in_delta 3.12, value, TOLERANCE
+    assert_in_delta 2.97, value, TOLERANCE
   end
 
   test "composes --accent-subtle over the elevated surface before measuring it" do
     elevated = @tokens.fetch("bg-surface-elevated")
     composed = composite(@tokens.fetch("accent-subtle"), elevated)
 
-    assert_equal "#3c251f", composed
-    assert_in_delta 1.20, ratio(composed, elevated), TOLERANCE
+    assert_equal "#3e1b1f", composed
+    assert_in_delta 1.21, ratio(composed, elevated), TOLERANCE
   end
 
   # The <style> of each static error page carries its own copy of the tokens (DSY-30).

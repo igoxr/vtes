@@ -4,10 +4,10 @@
   "title": "Design System: VTES",
   "extensions": {
     "colorMeta": {
-      "graphite-canvas": {
+      "wine-canvas": {
         "role": "neutral",
-        "displayName": "Grafite Noturno",
-        "canonical": "#0d0d0e",
+        "displayName": "Vinho Noturno",
+        "canonical": "#0a0708",
         "token": "--bg-canvas",
         "tonalRamp": [
           "#0b0b0b",
@@ -20,10 +20,10 @@
           "#eeeeef"
         ]
       },
-      "graphite-surface": {
+      "wine-surface": {
         "role": "neutral",
-        "displayName": "Grafite de Bancada",
-        "canonical": "#141416",
+        "displayName": "Vinho de Bancada",
+        "canonical": "#150a0d",
         "token": "--bg-surface",
         "tonalRamp": [
           "#0b0b0c",
@@ -36,10 +36,10 @@
           "#eeeeef"
         ]
       },
-      "graphite-raised": {
+      "wine-raised": {
         "role": "neutral",
-        "displayName": "Grafite Elevado",
-        "canonical": "#1c1c1f",
+        "displayName": "Vinho Elevado",
+        "canonical": "#1e1012",
         "token": "--bg-surface-elevated",
         "tonalRamp": [
           "#0b0b0c",
@@ -52,10 +52,10 @@
           "#eeeeef"
         ]
       },
-      "graphite-lit": {
+      "wine-lit": {
         "role": "neutral",
-        "displayName": "Grafite Aceso",
-        "canonical": "#242428",
+        "displayName": "Vinho Aceso",
+        "canonical": "#2a1418",
         "token": "--bg-surface-hover",
         "tonalRamp": [
           "#0b0b0c",
@@ -71,7 +71,7 @@
       "hairline": {
         "role": "neutral",
         "displayName": "Fio Discreto",
-        "canonical": "#26262a",
+        "canonical": "#38080f",
         "token": "--border-subtle",
         "tonalRamp": [
           "#0b0b0c",
@@ -87,7 +87,7 @@
       "hairline-strong": {
         "role": "neutral",
         "displayName": "Fio Firme",
-        "canonical": "#38383e",
+        "canonical": "#5b0714",
         "token": "--border-strong",
         "tonalRamp": [
           "#0b0b0c",
@@ -103,7 +103,7 @@
       "control-edge": {
         "role": "neutral",
         "displayName": "Contorno de Controle",
-        "canonical": "#6d6d71",
+        "canonical": "#8a6a71",
         "token": "--border-control",
         "tonalRamp": [
           "#0b0b0c",
@@ -116,10 +116,10 @@
           "#eeeeef"
         ]
       },
-      "tangerine": {
+      "crimson": {
         "role": "primary",
-        "displayName": "Mandarina",
-        "canonical": "#ff5a1f",
+        "displayName": "Carmesim",
+        "canonical": "#ff5e6f",
         "token": "--accent-primary",
         "tonalRamp": [
           "#1e0100",
@@ -132,10 +132,10 @@
           "#ffe2d3"
         ]
       },
-      "tangerine-lit": {
+      "crimson-lit": {
         "role": "primary",
-        "displayName": "Mandarina Acesa",
-        "canonical": "#ff6e38",
+        "displayName": "Carmesim Acesa",
+        "canonical": "#ff7a88",
         "token": "--accent-primary-hover",
         "tonalRamp": [
           "#1c0300",
@@ -148,10 +148,10 @@
           "#ffe4d5"
         ]
       },
-      "chalk": {
+      "parchment": {
         "role": "neutral",
-        "displayName": "Giz",
-        "canonical": "#f4f4f6",
+        "displayName": "Pergaminho",
+        "canonical": "#f3e8d4",
         "token": "--text-primary",
         "tonalRamp": [
           "#0b0b0b",
@@ -167,7 +167,7 @@
       "pencil": {
         "role": "neutral",
         "displayName": "Lápis",
-        "canonical": "#a1a1aa",
+        "canonical": "#cdbca5",
         "token": "--text-secondary",
         "tonalRamp": [
           "#0b0b0d",
@@ -183,7 +183,7 @@
       "slate-label": {
         "role": "neutral",
         "displayName": "Ardósia de Rótulo",
-        "canonical": "#8a8a93",
+        "canonical": "#9a8a79",
         "token": "--text-muted",
         "tonalRamp": [
           "#0b0b0d",
@@ -196,10 +196,10 @@
           "#eeeef1"
         ]
       },
-      "ink-on-tangerine": {
+      "ink-on-crimson": {
         "role": "primary",
-        "displayName": "Tinta sobre Mandarina",
-        "canonical": "#0d0d0e",
+        "displayName": "Tinta sobre Carmesim",
+        "canonical": "#0a0708",
         "token": "--text-on-accent",
         "tonalRamp": [
           "#0b0b0b",
@@ -215,7 +215,7 @@
       "coral-alert": {
         "role": "state",
         "displayName": "Coral de Alerta",
-        "canonical": "#f87171",
+        "canonical": "#ff9a7a",
         "token": "--danger",
         "tonalRamp": [
           "#1a0304",
@@ -294,12 +294,12 @@
     "shadows": [
       {
         "name": "field-focus-ring",
-        "value": "0 0 0 3px rgba(255, 90, 31, 0.14)",
+        "value": "0 0 0 3px rgba(255, 94, 111, 0.14)",
         "purpose": "Anel decorativo do campo em foco; o indicador real é o outline de 2px."
       },
       {
         "name": "pinned-column-edge",
-        "value": "inset 1px 0 0 #38383e",
+        "value": "inset 1px 0 0 #5b0714",
         "purpose": "Fio da coluna de formulário fixada à direita em telas até 40rem."
       }
     ],
@@ -323,7 +323,7 @@
     "focus": [
       {
         "name": "focus-outline",
-        "value": "outline: 2px solid #ff5a1f; outline-offset: 2px",
+        "value": "outline: 2px solid #ff5e6f; outline-offset: 2px",
         "purpose": "Única regra de foco (:focus-visible); nunca removida."
       },
       {
@@ -353,7 +353,7 @@
       "refersTo": "button-primary",
       "description": "Envio principal da página; no máximo um por página.",
       "html": "<button class=\"ds-btn-primary\">Buscar</button>",
-      "css": ".ds-btn-primary { min-height: 2.5rem; padding: 0 16px; background: #ff5a1f; color: #0d0d0e; border: 1px solid transparent; border-radius: 8px; font: 600 0.875rem/1.5 system-ui, sans-serif; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-primary:hover { background: #ff6e38; } .ds-btn-primary:focus-visible { outline: 2px solid #ff5a1f; outline-offset: 2px; } .ds-btn-primary:active { background: #ff5a1f; }"
+      "css": ".ds-btn-primary { min-height: 2.5rem; padding: 0 16px; background: #ff5e6f; color: #0a0708; border: 1px solid transparent; border-radius: 8px; font: 600 0.875rem/1.5 system-ui, sans-serif; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-primary:hover { background: #ff7a88; } .ds-btn-primary:focus-visible { outline: 2px solid #ff5e6f; outline-offset: 2px; } .ds-btn-primary:active { background: #ff5e6f; }"
     },
     {
       "name": "Secondary Button",
@@ -361,7 +361,7 @@
       "refersTo": "button-secondary",
       "description": "Todo button e input[type=submit] sem classe.",
       "html": "<button class=\"ds-btn-secondary\">Alterar</button>",
-      "css": ".ds-btn-secondary { min-height: 2.5rem; padding: 0 16px; background: #1c1c1f; color: #f4f4f6; border: 1px solid #6d6d71; border-radius: 8px; font: 500 0.875rem/1.5 system-ui, sans-serif; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; } .ds-btn-secondary:hover { background: #242428; border-color: #a1a1aa; } .ds-btn-secondary:focus-visible { outline: 2px solid #ff5a1f; outline-offset: 2px; } .ds-btn-secondary:active { background: #1c1c1f; } .ds-btn-secondary:disabled { color: #8a8a93; cursor: not-allowed; }"
+      "css": ".ds-btn-secondary { min-height: 2.5rem; padding: 0 16px; background: #1e1012; color: #f3e8d4; border: 1px solid #8a6a71; border-radius: 8px; font: 500 0.875rem/1.5 system-ui, sans-serif; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; } .ds-btn-secondary:hover { background: #2a1418; border-color: #cdbca5; } .ds-btn-secondary:focus-visible { outline: 2px solid #ff5e6f; outline-offset: 2px; } .ds-btn-secondary:active { background: #1e1012; } .ds-btn-secondary:disabled { color: #9a8a79; cursor: not-allowed; }"
     },
     {
       "name": "Destructive Button",
@@ -369,7 +369,7 @@
       "refersTo": "button-secondary",
       "description": "button_to com method: :delete: o secundário com texto coral.",
       "html": "<button class=\"ds-btn-danger\">Remover</button>",
-      "css": ".ds-btn-danger { min-height: 2.5rem; padding: 0 16px; background: #1c1c1f; color: #f87171; border: 1px solid #6d6d71; border-radius: 8px; font: 500 0.875rem/1.5 system-ui, sans-serif; cursor: pointer; } .ds-btn-danger:hover { background: #242428; border-color: #a1a1aa; } .ds-btn-danger:focus-visible { outline: 2px solid #ff5a1f; outline-offset: 2px; } .ds-btn-danger:active { background: #1c1c1f; }"
+      "css": ".ds-btn-danger { min-height: 2.5rem; padding: 0 16px; background: #1e1012; color: #ff9a7a; border: 1px solid #8a6a71; border-radius: 8px; font: 500 0.875rem/1.5 system-ui, sans-serif; cursor: pointer; } .ds-btn-danger:hover { background: #2a1418; border-color: #cdbca5; } .ds-btn-danger:focus-visible { outline: 2px solid #ff5e6f; outline-offset: 2px; } .ds-btn-danger:active { background: #1e1012; }"
     },
     {
       "name": "Text Field",
@@ -377,15 +377,15 @@
       "refersTo": "input",
       "description": "Campo com rótulo que o envolve e nunca se separa dele.",
       "html": "<label class=\"ds-field\">Evento <input class=\"ds-input\" type=\"search\"></label>",
-      "css": ".ds-field { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #f4f4f6; font: 400 0.875rem/1.5 system-ui, sans-serif; } .ds-input { box-sizing: border-box; min-height: 2.5rem; padding: 0 12px; background: #1c1c1f; border: 1px solid #6d6d71; border-radius: 8px; color: #f4f4f6; font: inherit; transition: border-color 150ms ease; } .ds-input:hover { border-color: #a1a1aa; } .ds-input:focus-visible { border-color: #ff5a1f; box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.14); outline: 2px solid #ff5a1f; outline-offset: 2px; } .ds-input:active { border-color: #ff5a1f; }"
+      "css": ".ds-field { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #f3e8d4; font: 400 0.875rem/1.5 system-ui, sans-serif; } .ds-input { box-sizing: border-box; min-height: 2.5rem; padding: 0 12px; background: #1e1012; border: 1px solid #8a6a71; border-radius: 8px; color: #f3e8d4; font: inherit; transition: border-color 150ms ease; } .ds-input:hover { border-color: #cdbca5; } .ds-input:focus-visible { border-color: #ff5e6f; box-shadow: 0 0 0 3px rgba(255, 94, 111, 0.14); outline: 2px solid #ff5e6f; outline-offset: 2px; } .ds-input:active { border-color: #ff5e6f; }"
     },
     {
       "name": "Navigation Bar",
       "kind": "nav",
       "refersTo": "nav-bar",
-      "description": "Barra de 56px que rola com a página; o item atual leva o traço mandarina.",
+      "description": "Barra de 56px que rola com a página; o item atual leva o traço carmesim.",
       "html": "<nav class=\"ds-nav\" aria-label=\"Navegação principal\"><a href=\"#\">VTES</a><a href=\"#\" aria-current=\"page\">Catálogo de cartas</a><a href=\"#\">Meus decks</a></nav>",
-      "css": ".ds-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 56px; padding: 0 24px; background: #141416; border-bottom: 1px solid #26262a; font: 400 0.875rem/1.5 system-ui, sans-serif; } .ds-nav a { display: inline-flex; align-items: center; min-height: 2.5rem; color: #a1a1aa; text-decoration: none; } .ds-nav a:first-child { font-weight: 700; letter-spacing: 0.04em; color: #f4f4f6; } .ds-nav a:hover { color: #f4f4f6; } .ds-nav a:focus-visible { outline: 2px solid #ff5a1f; outline-offset: 2px; } .ds-nav a:active { color: #f4f4f6; } .ds-nav a[aria-current=page] { color: #f4f4f6; font-weight: 600; border-bottom: 2px solid #ff5a1f; }"
+      "css": ".ds-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 56px; padding: 0 24px; background: #150a0d; border-bottom: 1px solid #38080f; font: 400 0.875rem/1.5 system-ui, sans-serif; } .ds-nav a { display: inline-flex; align-items: center; min-height: 2.5rem; color: #cdbca5; text-decoration: none; } .ds-nav a:first-child { font-weight: 700; letter-spacing: 0.04em; color: #f3e8d4; } .ds-nav a:hover { color: #f3e8d4; } .ds-nav a:focus-visible { outline: 2px solid #ff5e6f; outline-offset: 2px; } .ds-nav a:active { color: #f3e8d4; } .ds-nav a[aria-current=page] { color: #f3e8d4; font-weight: 600; border-bottom: 2px solid #ff5e6f; }"
     },
     {
       "name": "Data Table",
@@ -393,7 +393,7 @@
       "refersTo": "",
       "description": "Tabela densa: micro-rótulo no cabeçalho, fios de 1px, algarismos tabulares.",
       "html": "<table class=\"ds-table\"><thead><tr><th>Quantidade</th><th>Carta</th><th>Grupo</th></tr></thead><tbody><tr><td>1</td><td><a href=\"#\">Alexandra</a></td><td>2</td></tr></tbody></table>",
-      "css": ".ds-table { border-collapse: collapse; font: 400 0.875rem/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #f4f4f6; } .ds-table th { padding: 8px 12px; font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #8a8a93; text-align: start; border-bottom: 1px solid #38383e; } .ds-table td { padding: 8px 12px; vertical-align: top; border-bottom: 1px solid #26262a; } .ds-table a { color: #f4f4f6; text-underline-offset: 0.2em; } .ds-table a:hover { color: #ff5a1f; } .ds-table a:focus-visible { outline: 2px solid #ff5a1f; outline-offset: 2px; } .ds-table a:active { color: #ff5a1f; }"
+      "css": ".ds-table { border-collapse: collapse; font: 400 0.875rem/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #f3e8d4; } .ds-table th { padding: 8px 12px; font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #9a8a79; text-align: start; border-bottom: 1px solid #5b0714; } .ds-table td { padding: 8px 12px; vertical-align: top; border-bottom: 1px solid #38080f; } .ds-table a { color: #f3e8d4; text-underline-offset: 0.2em; } .ds-table a:hover { color: #ff5e6f; } .ds-table a:focus-visible { outline: 2px solid #ff5e6f; outline-offset: 2px; } .ds-table a:active { color: #ff5e6f; }"
     },
     {
       "name": "Flash",
@@ -401,7 +401,7 @@
       "refersTo": "flash",
       "description": "Aviso de alerta ou confirmação, borda completa na cor do estado.",
       "html": "<div class=\"ds-flash ds-flash--alert\">E-mail ou senha inválidos.</div>",
-      "css": ".ds-flash { max-width: 72ch; padding: 12px 16px; background: #141416; border: 1px solid; border-radius: 8px; font: 400 0.875rem/1.5 system-ui, sans-serif; } .ds-flash--alert { color: #f87171; border-color: #f87171; } .ds-flash--notice { color: #4ade80; border-color: #4ade80; }"
+      "css": ".ds-flash { max-width: 72ch; padding: 12px 16px; background: #150a0d; border: 1px solid; border-radius: 8px; font: 400 0.875rem/1.5 system-ui, sans-serif; } .ds-flash--alert { color: #ff9a7a; border-color: #ff9a7a; } .ds-flash--notice { color: #4ade80; border-color: #4ade80; }"
     },
     {
       "name": "Origin Badge",
@@ -409,15 +409,15 @@
       "refersTo": "",
       "description": "Selo ⚠ de origem TWDA, em âmbar, com 24×24px.",
       "html": "<a class=\"ds-badge\" href=\"#\" aria-label=\"Origem TWDA (exemplo)\">⚠</a>",
-      "css": ".ds-badge { display: inline-flex; justify-content: center; align-items: center; min-inline-size: 1.5rem; min-block-size: 1.5rem; color: #fbbf24; text-decoration: none; } .ds-badge:hover { color: #fbbf24; } .ds-badge:focus-visible { outline: 2px solid #ff5a1f; outline-offset: 2px; } .ds-badge:active { color: #fbbf24; }"
+      "css": ".ds-badge { display: inline-flex; justify-content: center; align-items: center; min-inline-size: 1.5rem; min-block-size: 1.5rem; color: #fbbf24; text-decoration: none; } .ds-badge:hover { color: #fbbf24; } .ds-badge:focus-visible { outline: 2px solid #ff5e6f; outline-offset: 2px; } .ds-badge:active { color: #fbbf24; }"
     }
   ],
   "narrative": {
     "northStar": "A Bancada de Montagem",
-    "overview": "O VTES é uma bancada de trabalho para quem monta decks à noite, em sessões longas: a carta, a coleção e o deck ficam lado a lado, em tabelas densas sobre grafite. Nada disputa a atenção com o conteúdo. A superfície é chapada, as camadas se separam por fios de 1px e o texto claro carrega a leitura.\n\nA cor tem uma só tarefa: marcar decisão. O laranja mandarina aparece na ação principal da página (no máximo uma), no contorno de foco e no traço que marca onde você está. As cores de estado (coral, menta, âmbar) só aparecem onde carregam significado. Tudo o mais é grafite e giz.\n\nO sistema recusa o dashboard de cards genérico e o \"neon sobre preto\" de bordas brilhantes. É CSS puro aplicado por elemento sobre o markup semântico, com tema só escuro e a pilha de fontes do sistema.",
+    "overview": "O VTES é uma bancada de trabalho para quem monta decks à noite, em sessões longas: a carta, a coleção e o deck ficam lado a lado, em tabelas densas sobre vinho. Nada disputa a atenção com o conteúdo. A superfície é chapada, as camadas se separam por fios de 1px e o texto claro carrega a leitura.\n\nA cor tem uma só tarefa: marcar decisão. O carmesim carmesim aparece na ação principal da página (no máximo uma), no contorno de foco e no traço que marca onde você está. As cores de estado (coral, menta, âmbar) só aparecem onde carregam significado. Tudo o mais é vinho e pergaminho.\n\nO sistema recusa o dashboard de cards genérico e o \"neon sobre preto\" de bordas brilhantes. É CSS puro aplicado por elemento sobre o markup semântico, com tema só escuro e a pilha de fontes do sistema.",
     "keyCharacteristics": [
-      "Grafite chapado em quatro degraus, separado por fios de 1px, sem sombra.",
-      "Laranja só na ação principal, no foco e no lugar atual.",
+      "Vinho chapado em quatro degraus, separado por fios de 1px, sem sombra.",
+      "Carmesim só na ação principal, no foco e no lugar atual.",
       "Micro-rótulos em caixa alta e algarismos tabulares nos cabeçalhos de tabela.",
       "Contraste WCAG 2.2 AA verificado por teste em todos os pares obrigatórios.",
       "Densidade alta, sem onboarding: o público é pessoal ou um grupo fechado."
@@ -425,7 +425,7 @@
     "rules": [
       {
         "name": "The Decision Rule",
-        "body": "O mandarina marca só decisão: a única ação principal da página, o foco e o lugar atual. Se um elemento laranja não for nenhum dos três, ele está errado.",
+        "body": "O carmesim marca só decisão: a única ação principal da página, o foco e o lugar atual. Se um elemento carmesim não for nenhum dos três, ele está errado.",
         "section": "colors"
       },
       {
@@ -440,14 +440,14 @@
       },
       {
         "name": "The Hairline Rule",
-        "body": "Uma camada se separa da outra por um fio de 1px ou por um degrau de grafite, nunca por sombra.",
+        "body": "Uma camada se separa da outra por um fio de 1px ou por um degrau de vinho, nunca por sombra.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** usar Mandarina (#ff5a1f) só na ação principal (`.button--primary`, no máximo uma por página), no contorno de foco de 2px com afastamento de 2px e no traço de 2px do `aria-current`.",
-      "**Do** escrever texto sobre o acento em Tinta sobre Mandarina (#0d0d0e).",
-      "**Do** separar camadas com fios de 1px (#26262a, #38383e) e degraus de grafite.",
+      "**Do** usar Carmesim (#ff5e6f) só na ação principal (`.button--primary`, no máximo uma por página), no contorno de foco de 2px com afastamento de 2px e no traço de 2px do `aria-current`.",
+      "**Do** escrever texto sobre o acento em Tinta sobre Carmesim (#0a0708).",
+      "**Do** separar camadas com fios de 1px (#38080f, #5b0714) e degraus de vinho.",
       "**Do** manter todo tamanho de fonte em `rem`, com corpo de 0.875rem e piso de 0.6875rem.",
       "**Do** manter cada par de contraste coberto por `test/integration/design_tokens_contrast_test.rb`. Ao mudar um token, atualizar também as 5 cópias em `public/*.html`.",
       "**Do** estilizar por elemento sobre o markup semântico; classes novas só quando o elemento não basta (`.button--primary`, `.flash`, `.error`)."
@@ -455,7 +455,7 @@
     "donts": [
       "**Don't** usar sombra de elevação, brilho ou borda neon.",
       "**Don't** usar o acento para estado (erro, sucesso, aviso) nem em texto corrido.",
-      "**Don't** remover o `outline` de foco sem um substituto que cumpra 2px em Mandarina (`Highlight` em `forced-colors`).",
+      "**Don't** remover o `outline` de foco sem um substituto que cumpra 2px em Carmesim (`Highlight` em `forced-colors`).",
       "**Don't** envolver tabela em wrapper nem trocar o `display` dela; a rolagem fica no `main`.",
       "**Don't** adicionar fonte web, ícone, npm, Sass ou Tailwind.",
       "**Don't** usar barra lateral grossa em caixa arredondada; use borda completa."

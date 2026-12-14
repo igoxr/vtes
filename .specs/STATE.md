@@ -94,6 +94,10 @@
 - **Decisão:** `ankha2.otf` e `vtes-clans.otf` (static.krcg.org, acordo Dark Pack) ficam em `app/assets/fonts/` e são carregadas por `icons.css`; os glifos vêm de `CardsHelper::DISCIPLINE_ICONS` e `CLAN_ICONS` (mapa do `krcg-blogger.js`), decorativos (`aria-hidden`), com o texto como nome acessível. O rodapé exibe o aviso de direitos exigido. Oblivion e Hecata não têm glifo: só texto. Abre exceção em AD-019 (sem fonte web) apenas para esses dois arquivos locais.
 - **Motivo:** pedido e escolha do usuário em 2026-12-14 (referências VDB e KRCG); sem requisição de terceiros em tempo de execução.
 
+### AD-023 — Paleta vinho e carmesim substitui grafite e mandarina
+- **Decisão:** a base passa a vinho escuro (`--bg-*` `#0a0708`→`#2a1418`), texto em pergaminho (`#f3e8d4`), acento carmesim claro `#ff5e6f` (foco, sublinhado, chips) e preenchimento do botão primário em `--action-primary` `#d60f35` com `--text-on-action` branco (5,28:1). Medida de uma referência do usuário (2026-12-14); `--danger` virou `#ff9a7a` para não colidir com o acento. Raios: botão 10px, fieldset 16px. Revisa os valores de AD-018; o teste de contraste e as 5 páginas estáticas acompanham.
+- **Motivo:** pedido do usuário. O `.impeccable/design.json` teve só os tokens-base trocados; as rampas derivadas ainda são as antigas.
+
 ## Handoff
 
 - **Design system (feature/design-system):** T1–T15 implementadas e commitadas localmente; aguarda Verifier independente e UAT do usuário (inclui revisão da linguagem do `DESIGN.md`, P3). Sem push; merge `--ff-only` em `main` só com aprovação nomeada. Ver `.specs/features/design-system/` e AD-017 a AD-021.

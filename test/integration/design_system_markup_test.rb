@@ -359,7 +359,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_select "html[lang=en]"
     assert_select "svg #error-id"
-    assert_match(/--bg-canvas: #0d0d0e;/, css_select("head style").sole.text)
+    assert_match(/--bg-canvas: #0a0708;/, css_select("head style").sole.text)
     assert_select "article p", /The page you were looking for doesn't exist/
   end
 
