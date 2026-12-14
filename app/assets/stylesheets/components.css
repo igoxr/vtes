@@ -1,0 +1,52 @@
+/* The few classed components: flash, error, TWDA badge and the current item. */
+@layer components {
+  /* 1px border all around in the state color; no thick side stripe. */
+  .flash {
+    max-width: 72ch;
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-surface);
+    border: 1px solid;
+    border-radius: var(--radius-sm);
+  }
+
+  .flash--alert {
+    color: var(--danger);
+    border-color: var(--danger);
+  }
+
+  .flash--notice {
+    color: var(--success);
+    border-color: var(--success);
+  }
+
+  /* ul.error keeps the base list spacing. */
+  .error {
+    color: var(--danger);
+  }
+
+  .twda-origin-badge {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    color: var(--warning);
+    text-decoration: none;
+  }
+
+  /* Signature move: the 2px tangerine bar marks where you are, by shape and weight, not color alone. */
+  body > nav [aria-current="page"],
+  nav strong[aria-current="page"] {
+    color: var(--text-primary);
+    font-weight: 600;
+    border-bottom: 2px solid var(--accent-primary);
+  }
+
+  @media (forced-colors: active) {
+    body > nav [aria-current="page"],
+    nav strong[aria-current="page"] {
+      border-bottom-color: Highlight;
+    }
+  }
+}

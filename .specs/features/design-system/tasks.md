@@ -246,10 +246,16 @@ T1 → T2 → T3 → T4 → T5
 - Skill: `impeccable` (craft-floor), `tlc-spec-driven`, `dimensionar-gate-de-testes`
 
 **Done when**:
-- [ ] `.flash--alert` com `--danger`, `.flash--notice` com `--success`, borda de 1px (sem `border-left` mais grossa) (DSY-22)
-- [ ] `.error` com `--danger` (DSY-23); `.twda-origin-badge` com `--warning` e área ≥ 24px (DSY-24)
-- [ ] `[aria-current="page"]` com `border-bottom: 2px solid var(--accent-primary)` e peso 600, ou seja, destaque que não depende só de cor (DSY-20)
-- [ ] Scripts e Gate Quick (N2) verdes; **Build (N3) verde** (fim da fase)
+- [x] `.flash--alert` com `--danger`, `.flash--notice` com `--success`, borda de 1px (sem `border-left` mais grossa) (DSY-22)
+  - Evidence: `app/assets/stylesheets/components.css:4-21` (`border: 1px solid` em volta toda); `grep border-left` nos CSS → 0
+- [x] `.error` com `--danger` (DSY-23); `.twda-origin-badge` com `--warning` e área ≥ 24px (DSY-24)
+  - Evidence: `app/assets/stylesheets/components.css:24-26` (`ul.error` herda o recuo de lista da base); `:28-36` (1,5rem × 1,5rem)
+- [x] `[aria-current="page"]` com `border-bottom: 2px solid var(--accent-primary)` e peso 600, ou seja, destaque que não depende só de cor (DSY-20)
+  - Evidence: `app/assets/stylesheets/components.css:39-44`; o `Highlight` de `forced-colors` fica em `:46-51`, na mesma camada, para não ser vencido pela regra principal
+- [x] Scripts e Gate Quick (N2) verdes
+  - Evidence: `Gate: T5 | base 8277462 | required N2 | executed N2` (Quick): 49 runs, 500 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; base 49. Scripts: `outline` 0, `font-size` px em `app/assets` 0, dependências 0
+- [ ] **Build (N3) verde** (fim da fase)
+  - Evidence: `Gate: T5 | base 8277462 + components.css | required N3 | executed N3`: `bin/ci` EXIT=1 (PARTIAL). Setup, rubocop, importmap audit, brakeman (0 warnings), `bin/rails test` (933 runs, 5508 assertions, 0 failures, 0 errors, 0 skips) e seeds passaram. Falhou só `bin/bundler-audit`: avisos novos da base de vulnerabilidades sobre `image_processing 1.14.0` (GHSA-jm85-wxjw-3vv5, GHSA-v99p-m5vm-fqqc) e `websocket-driver 0.8.2` (CVE-2026-140015, GHSA-pf93-24xc-xgxc). O `Gemfile.lock` é idêntico ao de `main`: a falha é preexistente e atualizar gem está fora do escopo. Decisão do usuário pendente
 
 **Tests**: unit + script (grep)
 **Gate**: Quick (N2) + Build (N3)
