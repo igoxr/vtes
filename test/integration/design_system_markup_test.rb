@@ -362,4 +362,19 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_match(/--bg-canvas: #0d0d0e;/, css_select("head style").sole.text)
     assert_select "article p", /The page you were looking for doesn't exist/
   end
+
+  # Visible label tied to its field by for/id, placeholder kept (T13b, same pattern as M1).
+  def assert_labeled_field(id, text)
+    assert_select "label[for=?]", id, text: text
+    assert_select "input##{id}[placeholder=?]", text
+  end
+
+  test "the password reset forms have visible labels tied to their fields (T13b)" do
+    get new_password_path
+    assert_labeled_field "email_address", t("passwords.new.email_address")
+
+    get edit_password_path(@one.password_reset_token)
+    assert_labeled_field "password", t("passwords.edit.password")
+    assert_labeled_field "password_confirmation", t("passwords.edit.password_confirmation")
+  end
 end
