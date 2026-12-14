@@ -648,9 +648,9 @@ T15
 - Skill: `tlc-spec-driven`
 
 **Done when**:
-- [ ] AD-017..AD-021 em `STATE.md`, numeradas em sequência, sem alterar AD anteriores
-- [ ] Handoff atualizado; nenhum push, MR ou merge registrado como feito
-- [ ] `python3 ~/.claude/skills/tlc-spec-driven/scripts/validate_state.py design-system` sem erros (se aplicável) e Gate Docs verde
+- [x] AD-017..AD-021 em `STATE.md`, numeradas em sequência, sem alterar AD anteriores (`.specs/STATE.md:73-91`)
+- [x] Handoff atualizado; nenhum push, MR ou merge registrado como feito (`.specs/STATE.md`, bloco Design system)
+- [x] `python3 ~/.claude/skills/tlc-spec-driven/scripts/validate_state.py design-system` sem erros (EXIT=0, Verifier) (se aplicável) e Gate Docs verde
 
 **Tests**: doc-checks
 **Gate**: Docs

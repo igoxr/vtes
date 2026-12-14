@@ -270,7 +270,7 @@ As asserções com contagem (`count: 0`, `, 2`) sobre `a`, `p`, `li`, `strong` e
 | DSY-25 | P1: Base global | - | Implemented |
 | DSY-26 | P1: Base global | - | Implemented |
 | DSY-27 | P1: Base global | - | Implemented |
-| DSY-28 | P1: Base global | - | Pending |
+| DSY-28 | P1: Base global | T6–T9, T12 | Implemented |
 | DSY-29 | P1: Base global | - | Implemented |
 | DSY-30 | P1: Base global | - | Implemented |
 | DSY-60 | P1: Verificação visual | - | Implemented |
@@ -279,7 +279,7 @@ As asserções com contagem (`count: 0`, `, 2`) sobre `a`, `p`, `li`, `strong` e
 
 **ID format:** `DSY-NN`. Faixas: 01–09 tokens, 10–39 base global, 60–69 verificação.
 
-**Coverage:** 29 total, 0 mapeados a tarefas, 29 sem mapeamento (a fase Tasks ainda não começou).
+**Coverage:** 29 total, 29 mapeados a tarefas (ver `design.md`, Rastreabilidade), 0 sem mapeamento.
 
 ---
 
