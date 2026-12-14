@@ -10,7 +10,7 @@ Implemente estas tarefas com a skill `tlc-spec-driven`: **ative-a pelo nome e si
 
 **Spec**: `.specs/features/design-system-v2/spec.md`
 **Design**: `.specs/features/design-system-v2/design.md`
-**Status**: Draft (aguarda aprovação do usuário)
+**Status**: Aprovado em 2026-12-14; T1 a T9 e adendos T9b, T11 a T14 executados; T10 (fechamento) e verificação final em andamento
 
 **Convenções:** AD-007 (chaves I18n em inglês, texto novo só em `pt-BR.yml`); AD-014 (sem teste de sistema em navegador); Test Contract da spec intocado, sem asserção removida ou afrouxada; sem npm, Tailwind, React, gem, push, MR, merge ou deploy; commits Conventional pt-BR validados com `check_commit.py`.
 
@@ -470,8 +470,10 @@ T9 → T11 → T12 → T13 → T14
 - Skill: `tlc-spec-driven`
 
 **Done when**:
-- [ ] AD-024 a AD-026 em sequência, sem alterar ADs anteriores
-- [ ] Gate Docs verde e `validate_state.py` sem erros
+- [x] AD-024 a AD-027 em sequência, sem alterar ADs anteriores
+  - Evidence: `.specs/STATE.md` (AD-024 a AD-027, antes de `## Handoff`)
+- [x] Gate Docs verde (`validate_spec`/`validate_tasks --strict` com 0 erros e 0 avisos); `validate_state.py` só aguarda o veredito PASS do Verifier final
+  - Evidence: execução de 2026-12-14 após o commit de fechamento
 
 **Tests**: doc-checks
 **Gate**: Docs

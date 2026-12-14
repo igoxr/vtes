@@ -98,9 +98,25 @@
 - **Decisão:** a base passa a vinho escuro (`--bg-*` `#0a0708`→`#2a1418`), texto em pergaminho (`#f3e8d4`), acento carmesim claro `#ff5e6f` (foco, sublinhado, chips) e preenchimento do botão primário em `--action-primary` `#d60f35` com `--text-on-action` branco (5,28:1). Medida de uma referência do usuário (2026-12-14); `--danger` virou `#ff9a7a` para não colidir com o acento. Raios: botão 10px, fieldset 16px. Revisa os valores de AD-018; o teste de contraste e as 5 páginas estáticas acompanham.
 - **Motivo:** pedido do usuário. O `.impeccable/design.json` teve só os tokens-base trocados; as rampas derivadas ainda são as antigas.
 
+### AD-024 — Componentes shadcn em ERB, sem Node
+- **Decisão:** a linguagem de componentes do shadcn (button, card, badge, input, toggle group, tabs, separator, sidebar/sheet) é reimplementada em partials ERB, `UiHelper` e classes `ui-*` com os `data-slot` do shadcn; interação por Stimulus via importmap. Sem React, Tailwind, Node nem `components.json`; preserva AD-017.
+- **Motivo:** escolha do usuário em 2026-12-14; o shadcn exige projeto React e o app é Rails/ERB.
+
+### AD-025 — Fundo em gradiente do usuário e texto sobre o gradiente
+- **Decisão:** o `body` usa o gradiente fornecido pelo usuário (radial teal + linear `#1B6E64`→`#2B1B11`, fixo); nenhum painel cobre o `main`. Barra, sidebar e rodapé são opacos. O texto de página usa `--text-on-wash` e `--text-on-wash-secondary`, medidos no ponto mais claro; o texto mudo só aparece dentro de caixas. O vidro (`backdrop-filter`) fica restrito às caixas de filtro da TWDA (a partir de 48rem), por custo de rolagem medido.
+- **Motivo:** pedido do usuário; revisa a lavagem translúcida de alfa 0,18 do plano inicial.
+
+### AD-026 — Menu duplo, rodapé fixo e tema por tipo
+- **Decisão:** barra superior fixa como `body > nav` único; sidebar recolhível em `<aside>`; rodapé fixo compacto com créditos expansíveis; Biblioteca antes de Cripta; grupo Decks (Vencedores, Meus decks); `data-kind="library|crypt"` troca os realces para verde ou marrom, com ação e foco carmesim.
+- **Motivo:** pedidos do usuário em 2026-12-14.
+
+### AD-027 — Logo v2 com backup e foco sobre o gradiente
+- **Decisão:** logo e favicon v2 (moeda `#360511`, anel verde-azulado e âmbar, emblema carmesim); a v1 fica em `public/branding/v1/` com `REVERTER.md`. O foco `#ff5e6f` dá 1,72:1 sobre o gradiente: mantido por decisão do usuário (P5) com halo escuro de 6px (6,77:1).
+- **Motivo:** pedido do usuário; o halo cumpre WCAG 2.4.11/1.4.11 sem trocar a cor.
+
 ## Handoff
 
-- **Design system (feature/design-system):** T1–T15 implementadas e commitadas localmente; aguarda Verifier independente e UAT do usuário (inclui revisão da linguagem do `DESIGN.md`, P3). Sem push; merge `--ff-only` em `main` só com aprovação nomeada. Ver `.specs/features/design-system/` e AD-017 a AD-021.
+- **Design system v2 (feature/design-system):** T1–T14 implementadas e commitadas localmente (spec `design-system-v2`); aguarda Verifier final e UAT. **Design system v1:** T1–T15 implementadas e commitadas localmente; aguarda Verifier independente e UAT do usuário (inclui revisão da linguagem do `DESIGN.md`, P3). Sem push; merge `--ff-only` em `main` só com aprovação nomeada. Ver `.specs/features/design-system/` e AD-017 a AD-021.
 - **Fase atual:** `usability-adjustments` (demanda A: itens 1, 2, 5, 6, 7 e 8) **implementada** (T1–T12; 40 USA `Implemented`), validada **PASS** por Verifier independente em `b885dc4` (`.specs/features/usability-adjustments/validation.md`; N3 `bin/ci` 925 runs, 0 falhas/erros/skips; sensor 13/13 mutantes mortos; 4 gaps Baixos L1–L4; reteste PASS em `090e305`, com L1 e L3 fechados). Branch `feature/usability-adjustments`, worktree `.worktrees/feature/usability-adjustments`. Os lotes B1 (T1–T6) e B2 (T7–T11) terminaram com `bin/ci` verde (925 runs) em `8930d30`; T12 (medição e este registro) é só documentação. Sem push.
 - **Anterior:** F6 `player-style` concluída (T1–T5; 13 STY implementados, rastreabilidade em `.specs/features/player-style/spec.md`), validada **PASS** (`.specs/features/player-style/validation.md`; N3 `bin/ci` EXIT=0 em `a68c495`: 855 runs, 0 falhas; sensor 7/7 mutantes mortos) e integrada em `main` por ff-only local (`4733022`). Depois dela, `main` recebeu por ff-only `chore/test-hardening` (`7580009`) e `fix/residual-gaps` (`ae22a64`). F5 `suggestions` já está em `main` (`fd8da76`), validada PARTIAL. Na branch `fix/pending-adjustments` (base `ae22a64`) foram corrigidos V-01 (`955966c`: fator com no mínimo 2 e no máximo 4 casas; N2 de seleção manual: 100 runs, 0 falhas/erros/skips) e F5 G-07 (`7e56e2a`: citações de linha de T2–T4, só docs). Validação independente de `36e327a`: **PASS** (N2 107 runs e N3 `bin/ci` 869 runs, 0 falhas/erros/skips; sensor 7/7 mutantes mortos), registrada em `.specs/features/suggestions/validation.md` (commit `504520d`).
 - **Próximo passo:** nenhum nesta demanda. Em 2026-11-30 o usuário aprovou o merge local ff-only em `main` e o encerramento (a presença em `main` se confere com `git branch --contains 5320047`). As demandas B e C seguem adiadas e não iniciadas. Nada de push, MR ou deploy sem autorização.

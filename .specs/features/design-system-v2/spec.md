@@ -1,6 +1,6 @@
 # Design System v2 Specification
 
-**Status:** Decisões P1 a P5 respondidas pelo usuário em 2026-12-14; aguardando aprovação da spec, do design e das tarefas. Nada foi implementado.
+**Status:** Aprovada pelo usuário em 2026-12-14 e implementada (T1 a T14, ver `tasks.md`); verificação independente final e UAT pendentes.
 **Fonte do pedido:** "melhoria do design system do site" com base em `/home/igo.rodrigues/Downloads/vtes-assistent` (`card-crypt.png`, `card-library.jpg`, `card-background.jpg`, `landpage.png`, `menu.png` e duas páginas salvas do Veo3), usando a biblioteca de componentes shadcn. As referências são inspiração: nenhuma marca, arte ou imagem de terceiros é copiada sem confirmação (DSV-09).
 **Base:** `.specs/features/design-system/` (v1, aprovada e implementada), AD-017 a AD-023 em `.specs/STATE.md`, `DESIGN.md`.
 
@@ -20,6 +20,9 @@ O design system v1 entrega tokens, acessibilidade e uma identidade escura vinho/
 | 6 | Só as **cores** das costas de carta; nenhuma imagem delas. O **logo** entra como background (marca-d'água). O rodapé mantém as referências da fonte e o aviso de trabalho de fã, no formato do trecho `rd-legal` fornecido pelo usuário. |
 | 7 | O gradiente cobre o **fundo da página inteira**, com transparência medida para não agredir a legibilidade, guiado pela skill impeccable. |
 | 8 | Acento de ação permanece `#ff5e6f` (P5 = manter). |
+| 9 | Pedido posterior: **menu duplo** (barra superior fixa `body > nav` + sidebar recolhível em `<aside>`), rodapé fixo e compacto. |
+| 10 | Pedido posterior: o gradiente do usuário no `body` (valores literais), visível inteiro; o box com vidro (`studio-box`) só como opção para os grupos de filtro; texto sobre o gradiente usa tintas próprias medidas (`--text-on-wash*`). |
+| 11 | Pedido posterior: tema por tipo: Biblioteca em verde e Cripta em marrom (`data-kind`); Biblioteca antes de Cripta no menu; grupo **Decks** (Vencedores, Meus decks). |
 
 ## Goals
 
@@ -105,19 +108,21 @@ Gradiente: `linear-gradient(135deg, <biblioteca clara> 0%, <biblioteca média> 3
 
 ## Test Contract (restrições de markup)
 
-Herda a tabela da v1. Pontos novos: `body > nav` é filho direto de `body` em `cards_controller_test.rb` e `design_system_markup_test.rb`; a sidebar mantém isso (ver P1 pendente); tabelas continuam irmãs, sem wrapper, e a ordem das colunas não muda.
+Herda a tabela da v1. Pontos novos: `body > nav` é filho direto de `body` em `cards_controller_test.rb` e `design_system_markup_test.rb`; a barra superior mantém isso e a sidebar fica em `<aside>`; tabelas continuam irmãs, sem wrapper, e a ordem das colunas não muda.
 
 ## Assumptions & Open Questions
 
+Open questions: none.
+
 ### Assumptions
 
-- A: a sidebar substitui a barra superior em todas as telas, mantendo `body > nav` e a mesma lista de links.
-- B: o fundo da página é `--bg-canvas` mais uma camada fixa de gradiente diagonal com alfa máximo 0,18 (medido: texto mudo `#9a8a79` ≥ 4,58:1 na parada mais clara) e o logo em marca-d'água a baixa opacidade; cards, tabelas e caixas de filtro seguem opacos, então o texto nelas não depende do gradiente (impeccable: preferir cores explícitas a cadeias de transparência quando o contraste dependeria do contexto).
+- A: a barra superior continua o único `body > nav` (fixa); a sidebar fica em `<aside>` com `<nav aria-label="Seções">` (decisão 9). Ordem: Biblioteca antes de Cripta; grupo Decks com Vencedores e Meus decks.
+- B: o fundo da página é o gradiente do usuário no `body` (decisão 10), com o logo em marca-d'água; barra, sidebar e rodapé são opacos, e o texto de página usa `--text-on-wash` (5,10:1) e `--text-on-wash-secondary` (4,66:1) no pior ponto `#1d7b70`; só as caixas de filtro usam vidro, sobre piso preto que garante o texto mudo (4,57:1).
 - C: o app não ganha dependência npm nem gem.
 - D: o texto do rodapé usa o nome do app (VTES) no lugar de "A Meia Lua", que é de outro site; o selo Dark Pack é a imagem `dark-pack.png` da referência, copiada para `public/` por decisão do usuário (6).
 - E: o carmesim `#ff5e6f` e o botão `#d60f35` não mudam; âmbar e verde entram no logo, nos cards de atalho, no gradiente e em realces por tipo de carta.
 
-- Open questions: nenhuma pendente. Revisão do usuário no UAT: a paleta final do logo.
+- Revisão do usuário no UAT: a paleta final do logo e o foco carmesim sobre o gradiente (ver AD-027).
 
 ## Requirement Traceability
 
@@ -133,11 +138,11 @@ Herda a tabela da v1. Pontos novos: `body > nav` é filho direto de `body` em `c
 | DSV-08 | P1: Aplicação nas telas atuais | 3 | Implemented |
 | DSV-09 | P1: Aplicação nas telas atuais | 3 | Implemented |
 | DSV-10 | P2: Logo, favicon e acabamento | 1 | Implemented |
-| DSV-11 | P2: Logo, favicon e acabamento | - | Pending |
-| DSV-12 | P2: Logo, favicon e acabamento | - | Pending |
+| DSV-11 | P2: Logo, favicon e acabamento | 4 | Implemented |
+| DSV-12 | P2: Logo, favicon e acabamento | 4 | Implemented |
 | DSV-13 | P2: Ativos de terceiros | 1 | Implemented |
 | DSV-14 | P2: Rodapé e fundo | 1 | Implemented |
 | DSV-15 | P2: Rodapé e fundo | 1 | Implemented |
 | DSV-16 | P2: Rodapé e fundo | 1 | Implemented |
 
-**ID format:** `DSV-NN`. **Coverage:** 16 total, 0 mapeados a tarefas, 16 sem mapeamento (a fase Tasks ainda não começou).
+**ID format:** `DSV-NN`. **Coverage:** 16 total, 16 mapeados a tarefas (ver `design.md`), 0 sem mapeamento (a fase Tasks ainda não começou).
