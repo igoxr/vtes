@@ -236,15 +236,22 @@
   }
 
   @media (max-width: 40rem) {
-    /* Scroll cue: a graphite shade shows at an edge only while more of a wide table lies beyond it
-       (the canvas-coloured covers scroll with the content and hide the shade at each end). */
     main {
       padding: var(--space-4);
-      background:
-        linear-gradient(to right, var(--bg-canvas) 40%, transparent) left / var(--space-8) 100% no-repeat local,
-        linear-gradient(to left, var(--bg-canvas) 40%, transparent) right / var(--space-8) 100% no-repeat local,
-        linear-gradient(to right, var(--border-strong), transparent) left / var(--space-3) 100% no-repeat scroll,
-        linear-gradient(to left, var(--border-strong), transparent) right / var(--space-3) 100% no-repeat scroll;
+    }
+
+    /* Scroll cue: a translucent wine shade at an edge only while more of a wide table lies
+       beyond it, driven by the inline scroll of the box itself. No opaque cover, so the page
+       wash shows through; a box that does not scroll has an inactive timeline and no shade.
+       Without scroll timelines there is no shade (the pinned form column still hints). */
+    @supports (animation-timeline: scroll()) {
+      main {
+        background:
+          linear-gradient(to right, color-mix(in srgb, var(--border-strong) 80%, transparent), transparent) left / 0 100% no-repeat,
+          linear-gradient(to left, color-mix(in srgb, var(--border-strong) 80%, transparent), transparent) right / 0 100% no-repeat;
+        animation: scroll-cue linear both;
+        animation-timeline: scroll(self inline);
+      }
     }
 
     body > nav {
@@ -258,13 +265,25 @@
     }
 
     /* A wide table still scrolls inside main, but its form column (deck actions,
-       add to collection) stays pinned at the right edge, its border hinting at more. */
+       add to collection) stays pinned at the right edge, its border hinting at more.
+       Such a table is an opaque wine surface, so the pinned cells (opaque, as text
+       scrolls under them) read as part of it instead of a dark band over the wash. */
+    table:has(> tbody > tr > td:last-child form) {
+      background: var(--bg-surface);
+    }
+
     table:has(> tbody > tr > td:last-child form) :is(th, td):last-child {
       position: sticky;
       right: calc(-1 * var(--space-4));
-      background: var(--bg-canvas);
+      background: var(--bg-surface);
       box-shadow: inset 1px 0 0 var(--border-strong);
     }
+  }
+
+  @keyframes scroll-cue {
+    from { background-size: 0 100%, var(--space-3) 100%; }
+    4%, 96% { background-size: var(--space-3) 100%, var(--space-3) 100%; }
+    to { background-size: var(--space-3) 100%, 0 100%; }
   }
 
   /* Focus: the only outline rule; never removed. */
