@@ -354,7 +354,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
   # Pages with no main form: filters, row actions and destructive buttons stay secondary.
   WITHOUT_PRIMARY = [
-    "home#show", "accounts#show", "collections#show", "decks#index", "decks#show",
+    "accounts#show", "collections#show", "decks#index", "decks#show",
     "deck_suggestions#show", "deck_comparisons#show", "style_profiles#show", "twda_decks#show"
   ].freeze
 

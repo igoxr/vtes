@@ -4,6 +4,13 @@ pt-BR:
   home:
     show:
       welcome: "Bem-vindo ao VTES."
+      search_label: "Buscar cartas"
+      search_placeholder: "Nome ou texto da carta"
+      search_submit: "Buscar"
+      kind_label: "Onde buscar"
+      shortcuts_label: "Atalhos do catálogo"
+      crypt_description: "Vampiros e imbued: clã, disciplinas, capacidade e grupo."
+      library_description: "Ações, reações, aliados, equipamentos e as demais cartas do baralho."
   layouts:
     application:
       home: "Início"

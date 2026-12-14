@@ -10,8 +10,15 @@ module UiHelper
 
   # A <button> (type="button" unless given), or a link styled as one when href is given.
   def ui_button(label = nil, href: nil, variant: :default, size: :default, **attributes, &block)
-    attributes = ui_attributes("button", attributes, variant: ui_option(variant, BUTTON_VARIANTS), size: ui_option(size, BUTTON_SIZES))
-    render "components/button", content: block ? capture(&block) : label, href:, attributes:
+    render "components/button", content: block ? capture(&block) : label, href:, attributes: ui_button_attributes(variant:, size:, **attributes)
+  end
+
+  # The button look for controls the tests freeze as native markup (submit_tag, f.submit, button_to).
+  # The default variant is the page's one primary action, so it also carries .button--primary (DSY-16).
+  def ui_button_attributes(variant: :default, size: :default, **attributes)
+    variant = ui_option(variant, BUTTON_VARIANTS)
+    attributes = attributes.merge(class: [ ("button--primary" if variant == :default), attributes[:class] ].compact.presence)
+    ui_attributes("button", attributes.compact, variant:, size: ui_option(size, BUTTON_SIZES))
   end
 
   # Card with an optional library or crypt tone; fill it with the ui_card_* slots.

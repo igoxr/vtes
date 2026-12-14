@@ -31,6 +31,20 @@ class UiHelperTest < ActionView::TestCase
     assert_equal [ "button", "submit" ], [ submit.name, submit["type"] ]
   end
 
+  test "only the default variant is the page's primary button, also on a native submit (DSY-16)" do
+    submit = element(submit_tag("Buscar", name: nil, **ui_button_attributes(class: "extra")))
+    secondary = element(submit_tag("Limpar", name: nil, **ui_button_attributes(variant: :outline, size: :sm)))
+
+    assert_equal [ "input", "submit", "button", "default" ], [ submit.name, submit["type"], submit["data-slot"], submit["data-variant"] ]
+    assert_equal %w[ui-button button--primary extra], submit["class"].split
+    assert_equal %w[ui-button], secondary["class"].split
+    assert_equal [ "outline", "sm" ], [ secondary["data-variant"], secondary["data-size"] ]
+    assert_includes element(ui_button("Salvar"))["class"].split, "button--primary"
+    UiHelper::BUTTON_VARIANTS.excluding(:default).each do |variant|
+      assert_not_includes element(ui_button("x", variant:))["class"].split, "button--primary"
+    end
+  end
+
   test "an unknown variant or size is an error, not a silent default" do
     assert_raises(ArgumentError) { ui_button("x", variant: :primary) }
     assert_raises(ArgumentError) { ui_button("x", size: :xl) }

@@ -128,8 +128,8 @@ Herda a tabela da v1. Pontos novos: `body > nav` é filho direto de `body` em `c
 | DSV-03 | P1: Fundação de tokens e componentes | 2 | Implemented |
 | DSV-04 | P1: Fundação de tokens e componentes | 1 | Implemented |
 | DSV-05 | P1: Menu lateral e landing | 2 | Implemented |
-| DSV-06 | P1: Menu lateral e landing | - | Pending |
-| DSV-07 | P1: Menu lateral e landing | - | Pending |
+| DSV-06 | P1: Menu lateral e landing | 3 | Implemented |
+| DSV-07 | P1: Menu lateral e landing | 3 | Implemented |
 | DSV-08 | P1: Aplicação nas telas atuais | - | Pending |
 | DSV-09 | P1: Aplicação nas telas atuais | - | Pending |
 | DSV-10 | P2: Logo, favicon e acabamento | 1 | Implemented |

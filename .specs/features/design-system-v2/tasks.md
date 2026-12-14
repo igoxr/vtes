@@ -215,9 +215,12 @@ T6 → T7 → T8
 - Skill: `impeccable`, `tlc-spec-driven`
 
 **Done when**:
-- [ ] A busca da home vai a `GET /cards` com `q` (teste)
-- [ ] Os dois cards linkam a `cards_path(kind: crypt|library)` (teste)
-- [ ] Gate Full (N2) verde
+- [x] A busca da home vai a `GET /cards` com `q` (teste)
+  - Evidence: `test/controllers/home_controller_test.rb:17-23` (dentro de `main#conteudo`: `form[action=/cards][method=get]` com `label[for=q]` "Buscar cartas", `input#q[type=search][name=q]`, rádios `kind` com Cripta marcada, `input.button--primary[type=submit][value=Buscar]` sem `name`), `:31-38` (o mesmo para visitante e autenticado), `:40-46` (o catálogo recebe `q` e `kind` da home). A view é `app/views/home/show.html.erb` (`HomeController#show`), não `index.html.erb` como diz o **Where**: o arquivo da tarefa estava com o nome errado. Hero com o logo `public/branding/logo.svg` (`alt=""`, porque o `h1` já diz VTES), `h1` e boas-vindas de antes mantidos (`app/views/home/show.html.erb:3-5`). O rádio Cripta/Biblioteca existe porque `/cards` sem `kind` cai na cripta, e uma carta da biblioteca procurada pela home não seria achada
+- [x] Os dois cards linkam a `cards_path(kind: crypt|library)` (teste)
+  - Evidence: `test/controllers/home_controller_test.rb:25-28` (`main#conteudo .ui-card[data-tone=crypt|library] h2 a[href=/cards?kind=…]` com o texto Cripta/Biblioteca, e seta `svg[aria-hidden=true]`; o escopo em `main` impede que os links da barra e do sidebar satisfaçam o teste). CSS `app/assets/stylesheets/components.css:826-983`: card inteiro clicável por `::after` esticado do link do título, contorno de foco no card, borda em diagonal clara→escura do lado sobre a tinta opaca (texto nunca sobre o gradiente), seta SVG própria que anda 4px no hover (sem movimento em `prefers-reduced-motion`), `forced-colors` com `CanvasText`/`Highlight`. Um botão primário na home: `ui_button_attributes` (`app/helpers/ui_helper.rb:16-22`) dá `.button--primary` à variante `default`, então `ui_button` e os `submit_tag` do kit seguem contados pelo DSY-16 (`test/helpers/ui_helper_test.rb:34-46`); `home#show` saiu de `WITHOUT_PRIMARY` (`test/integration/design_system_markup_test.rb:356-359`), o que aperta a asserção de 0 para exatamente 1. Capturas (clone `vtes_shot_dsv2`, porta 3464): 1440 com os dois cards lado a lado e 390 empilhados, com o botão Buscar na linha do campo
+- [x] Gate Full (N2) verde
+  - Evidence: `Gate: T6 | base d8c1320 | exigido N2 | executado Full 987 runs, 6725 assertions, 0 failures, 0 errors, 0 skips, EXIT=0` (984 + 3 novos); rubocop sem ofensas nos 4 arquivos Ruby
 
 **Tests**: controller
 **Gate**: Full (N2)
