@@ -25,24 +25,25 @@
   <fieldset class="filters">
     <legend><%= t(".attributes") %></legend>
 
-    <% if crypt %>
-      <%= filter_group(t(".clans"), filter_checkboxes("clans", options.clans, selected.("clans"), icons: CardsHelper::CLAN_ICONS, icon_kind: :clan)) %>
-      <%= filter_group(t(".disciplines"), filter_checkboxes("disciplines", options.disciplines.flat_map { |name, abbrev| [ [ name, abbrev ], [ "#{name} (#{t(".superior")})", abbrev.upcase ] ] }, selected.("disciplines"), icons: CardsHelper::DISCIPLINE_ICONS, icon_kind: :discipline)) %>
-      <%= filter_group(t(".capacities"), filter_checkboxes("capacities", options.capacities, selected.("capacities"))) %>
-      <%= filter_group(t(".groups"), filter_checkboxes("groups", options.groups, selected.("groups"))) %>
-    <% else %>
-      <%= filter_group(t(".types"), filter_checkboxes("types", options.types, selected.("types"))) %>
-      <%= filter_group(t(".disciplines"), filter_checkboxes("disciplines", options.disciplines, selected.("disciplines"), icons: CardsHelper::DISCIPLINE_ICONS, icon_kind: :discipline)) %>
-      <%= filter_group(t(".clans"), filter_checkboxes("clans", options.clans, selected.("clans"), icons: CardsHelper::CLAN_ICONS, icon_kind: :clan)) %>
-      <%= filter_group(t(".pool_costs"), filter_checkboxes("pool_costs", options.pool_costs, selected.("pool_costs"))) %>
-      <%= filter_group(t(".blood_costs"), filter_checkboxes("blood_costs", options.blood_costs, selected.("blood_costs"))) %>
-      <%= filter_group(t(".conviction_costs"), filter_checkboxes("conviction_costs", options.conviction_costs, selected.("conviction_costs"))) %>
-    <% end %>
+    <%# Same order for both kinds; the groups only one kind has sit where their counterpart is. %>
+    <%= filter_group(t(".types"), filter_checkboxes("types", options.types, selected.("types"))) unless crypt %>
+    <%= filter_group(t(".clans"), filter_checkboxes("clans", options.clans, selected.("clans"), icons: CardsHelper::CLAN_ICONS, icon_kind: :clan)) %>
+    <% disciplines = crypt ? options.disciplines.flat_map { |name, abbrev| [ [ name, abbrev ], [ "#{name} (#{t(".superior")})", abbrev.upcase ] ] } : options.disciplines %>
+    <%= filter_group(t(".disciplines"), filter_checkboxes("disciplines", disciplines, selected.("disciplines"), icons: CardsHelper::DISCIPLINE_ICONS, icon_kind: :discipline)) %>
 
     <div class="filter-bar">
       <label><%= t(".sects") %> <%= filter_select("sects", options.sects.map { [ t("catalog.sects.#{_1}"), _1 ] }, selected.("sects"), default: "any") %></label>
     </div>
     <%= filter_group(t(".titles"), filter_checkboxes("titles", options.titles, selected.("titles"))) %>
+
+    <% if crypt %>
+      <%= filter_group(t(".capacities"), filter_checkboxes("capacities", options.capacities, selected.("capacities"))) %>
+      <%= filter_group(t(".groups"), filter_checkboxes("groups", options.groups, selected.("groups"))) %>
+    <% else %>
+      <%= filter_group(t(".pool_costs"), filter_checkboxes("pool_costs", options.pool_costs, selected.("pool_costs"))) %>
+      <%= filter_group(t(".blood_costs"), filter_checkboxes("blood_costs", options.blood_costs, selected.("blood_costs"))) %>
+      <%= filter_group(t(".conviction_costs"), filter_checkboxes("conviction_costs", options.conviction_costs, selected.("conviction_costs"))) %>
+    <% end %>
     <%= filter_group(t(".traits"), filter_checkboxes("traits", options.traits, selected.("traits"))) %>
   </fieldset>
 
