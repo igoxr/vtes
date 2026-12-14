@@ -109,3 +109,16 @@
   /* Controls */
   --control-height: 2.5rem;
 }
+
+/* Side of the game of the page (user decision of 2026-12-14): the catalog and the card page
+   set data-kind on body, and the highlights take the green of the library or the brown of
+   the crypt. Light ink on the dark fill and the light border keep AA (contrast test). */
+[data-kind="library"] {
+  --kind-dark: var(--library-dark);
+  --kind-light: var(--library-light);
+}
+
+[data-kind="crypt"] {
+  --kind-dark: var(--crypt-dark);
+  --kind-light: var(--crypt-light);
+}

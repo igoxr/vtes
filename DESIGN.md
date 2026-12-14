@@ -153,7 +153,7 @@ Paleta contida: quatro degraus de vinho, pergaminho para o texto, um acento carm
 - **Âmbar de Aviso** (#fbbf24): o selo ⚠ de origem TWDA (`.twda-origin-badge`).
 
 ### Named Rules
-**The Decision Rule.** O carmesim marca só decisão: a única ação principal da página, o foco e o lugar atual. Se um elemento carmesim não for nenhum dos três, ele está errado.
+**The Decision Rule.** O carmesim marca só decisão: a única ação principal da página, o foco e o lugar atual. Se um elemento carmesim não for nenhum dos três, ele está errado. Exceção do tema por tipo (T13, decisão do usuário de 2026-12-14): no catálogo e na página da carta (`body[data-kind]`), o lugar atual no sidebar, os chips marcados, as bordas e legendas das caixas de filtro e o cabeçalho e o hover da tabela usam o verde da biblioteca ou o marrom da cripta (`--kind-dark`, `--kind-light`); a ação principal e o contorno de foco continuam carmesim.
 
 **The Separate States Rule.** Estado nunca usa o acento: erro é coral, sucesso é menta, aviso é âmbar.
 

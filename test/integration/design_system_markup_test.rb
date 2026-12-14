@@ -381,6 +381,21 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "input.button--primary[type=submit][formaction=?]", confirm_deck_import_path(deck)
   end
 
+  test "the catalog and the card page carry their side of the game on body; other pages carry none (DSV-16)" do
+    import_catalog_fixture
+
+    { cards_path(kind: "library") => "library", cards_path(kind: "crypt") => "crypt", cards_path => "crypt",
+      card_path(Card.find(100_001)) => "library", card_path(Card.find(200_002)) => "crypt" }.each do |path, kind|
+      get path
+      assert_select "body[data-kind=?]", kind, 1, path
+    end
+
+    [ root_path, twda_decks_path ].each do |path|
+      get path
+      assert_select "body[data-kind]", 0, path
+    end
+  end
+
   test "the card page offers the primary add-to-deck button only to a user with a deck (DSY-16)" do
     import_catalog_fixture
     card = Card.find(100_001)

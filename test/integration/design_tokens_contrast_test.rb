@@ -288,6 +288,41 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
     assert_match(/main :focus-visible[^{]*\{\s*box-shadow: 0 0 0 6px var\(--bg-canvas\);/, components)
   end
 
+  # Side of the game (user decision of 2026-12-14): [data-kind] maps --kind-* to the side's tokens.
+  def kind_tokens(kind)
+    block = TOKENS_PATH.read[/\[data-kind="#{kind}"\]\s*\{(.*?)\}/m, 1]
+    block.scan(/--([\w-]+)\s*:\s*var\(--([\w-]+)\);/).to_h { |name, source| [ name, @tokens.fetch(source) ] }
+  end
+
+  # Per side: [kind-light on kind-dark, kind-light in a filter box, kind-light on --bg-surface].
+  KIND_MATRIX = { "library" => [ 6.01, 6.33, 8.05 ], "crypt" => [ 5.86, 6.8, 8.65 ] }.freeze
+
+  test "each side's highlights keep AA on their fills, in a filter box and on the legend chip (DSV-01, DSV-16)" do
+    box = lightest(page_corners.map { filter_box_over(_1) })
+    KIND_MATRIX.each do |kind, (on_dark, in_box, on_surface)|
+      side = kind_tokens(kind)
+      assert_equal @tokens.fetch("#{kind}-dark"), side.fetch("kind-dark"), kind
+      assert_equal @tokens.fetch("#{kind}-light"), side.fetch("kind-light"), kind
+      { side["kind-dark"] => on_dark, box => in_box, @tokens.fetch("bg-surface") => on_surface }.each do |background, expected|
+        value = ratio(side["kind-light"], background)
+        assert_operator value, :>=, 4.5, "--kind-light (#{kind}) on #{background}"
+        assert_in_delta expected, value, TOLERANCE, "--kind-light (#{kind}) on #{background}"
+      end
+      # Text on the themed header and hovered row: on-wash and surface inks, primary and secondary.
+      %w[text-on-wash text-on-wash-secondary text-primary text-secondary].each do |ink|
+        assert_operator ratio(@tokens.fetch(ink), side["kind-dark"]), :>=, 4.5, "--#{ink} on --kind-dark (#{kind})"
+      end
+    end
+  end
+
+  test "the mid tones and the muted ink fail on the dark fills, so the theme uses neither there (DSV-16)" do
+    { %w[crypt-mid crypt-dark] => 2.39, %w[text-muted crypt-dark] => 3.94, %w[text-muted library-dark] => 4.34 }.each do |(ink, fill), expected|
+      assert_operator ratio(@tokens.fetch(ink), @tokens.fetch(fill)), :<, 4.5, "--#{ink} on --#{fill}"
+      assert_in_delta expected, ratio(@tokens.fetch(ink), @tokens.fetch(fill)), TOLERANCE, "--#{ink} on --#{fill}"
+    end
+    assert_operator ratio(@tokens.fetch("library-light"), lightest(page_corners)), :<, 3.0, "kind colors never on the bare gradient"
+  end
+
   # The <style> of each static error page carries its own copy of the tokens (DSY-30).
   PUBLIC_PAGES = %w[400 404 406-unsupported-browser 422 500].map { Rails.root.join("public/#{_1}.html") }.freeze
 

@@ -399,6 +399,35 @@ T9 → T11 → T12 → T13 → T14
 
 ---
 
+#### T13: Tema por tipo no catálogo e na página da carta (adendo)
+
+**What**: Por decisão do usuário de 2026-12-14, aplicar o verde da biblioteca e o marrom da cripta aos destaques do catálogo e da página da carta, com `data-kind` no `body` e tokens `--kind-*`.
+**Where**: `app/assets/stylesheets/components.css`
+**Also**: `app/assets/stylesheets/tokens.css`, `app/views/layouts/application.html.erb`, `app/views/cards/index.html.erb`, `app/views/cards/show.html.erb`, `test/integration/design_tokens_contrast_test.rb`, `test/integration/design_system_markup_test.rb`, `DESIGN.md`, `.specs/features/design-system-v2/design.md`
+**Depends on**: T12
+**Requirement**: DSV-01, DSV-16
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [x] `data-kind` no `body` do catálogo (pelo `kind`, cripta por padrão) e da carta (pelo tipo dela); as demais páginas ficam sem
+  - Evidence: `app/views/layouts/application.html.erb:33` (`tag.attributes(data: { kind: content_for(:kind).presence })`), `app/views/cards/index.html.erb:2` (`@search.kind`), `app/views/cards/show.html.erb:2` (`@card.kind`). Teste `test/integration/design_system_markup_test.rb:384-397`: `body[data-kind=library|crypt]` em `/cards?kind=library`, `?kind=crypt`, `/cards` (cripta) e na carta de cada tipo; nenhum na home e na TWDA
+- [x] Destaques no tom do tipo; ação principal e foco continuam carmesim
+  - Evidence: `app/assets/stylesheets/tokens.css:113-124` (`[data-kind]` liga `--kind-dark`/`--kind-light` aos tokens do lado, sem hex novo); `app/assets/stylesheets/components.css:999-1050`: borda e legenda das caixas de filtro, chips marcados, cabeçalho da tabela (fundo escuro, fio claro e texto secundário), hover de linha, sublinhado do nome em hover, borda do campo em foco e item atual do sidebar (`forced-colors` com `Highlight`). `:267-272`: a legenda ganhou fundo opaco em pílula, porque metade dela fica sobre o gradiente (achado nas capturas). Capturas a 1440, 390 e 320: biblioteca em verde, cripta e carta da cripta em marrom; auditoria de DOM com 0 violações em 24 páginas
+- [x] Pares do tema medidos, com discriminação
+  - Evidence: `test/integration/design_tokens_contrast_test.rb:292-316`: `--kind-light` sobre `--kind-dark` 6,01/5,86, numa caixa de filtro 6,33/6,80 e sobre `--bg-surface` 8,05/8,65, todos ≥ 4,5 (vale também para as bordas, ≥ 3); tintas de gradiente e de superfície ≥ 4,5 sobre `--kind-dark`. `:318-324` (negativos: `--crypt-mid` sobre `--crypt-dark` 2,39, o mudo sobre os fundos escuros 3,94 e 4,34, e a `--library-light` no gradiente nu, abaixo de 3)
+- [x] Gate Full (N2) verde
+  - Evidence: `Gate: T13 | base 7f55d75 | exigido N2 | executado Full 997 runs, 6842 assertions, 0 failures, 0 errors, 0 skips, EXIT=0`; rubocop sem ofensas nos testes
+
+**Tests**: unit (contraste), integration
+**Gate**: Full (N2)
+
+**Commit**: `feat(design-system): aplicar o tema da biblioteca e da cripta`
+
+---
+
 ### Phase 5: Decisões
 
 #### T10: ADs e fechamento

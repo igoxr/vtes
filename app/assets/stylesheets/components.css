@@ -264,7 +264,11 @@
     gap: var(--space-2) var(--space-4);
   }
 
+  /* The legend straddles the border, half over the page gradient: its own opaque chip keeps it legible. */
   .filter-group > legend {
+    padding: 0 var(--space-2);
+    background: var(--bg-surface);
+    border-radius: var(--radius-pill);
     color: var(--text-secondary);
     font-size: var(--text-sm);
     font-weight: 600;
@@ -990,5 +994,58 @@
   main :focus-visible:not(.landing-shortcut__link),
   main .landing-shortcut:has(.landing-shortcut__link:focus-visible) {
     box-shadow: 0 0 0 6px var(--bg-canvas);
+  }
+
+  /* Side of the game (user decision of 2026-12-14): on the catalog and the card page the
+     highlights take the side's colors (tokens.css, [data-kind]); the primary action stays
+     crimson and so does the focus outline (P5). Kind colors only touch opaque or boxed
+     surfaces, never the bare gradient, where they would drop below 3:1. */
+  [data-kind] .ui-card:is(.filter-group, .filter-box) {
+    border-color: var(--kind-light);
+  }
+
+  [data-kind] .filter-group > legend {
+    color: var(--kind-light);
+  }
+
+  [data-kind] .ui-toggle-group-item:has(> input:checked) {
+    background: var(--kind-dark);
+    border-color: var(--kind-light);
+    color: var(--kind-light);
+  }
+
+  [data-kind] .ui-toggle-group-item:has(> input:checked):hover {
+    border-color: var(--kind-light);
+  }
+
+  /* The muted ink drops below AA on the dark fills (3.94:1 on the crypt's): headers take the secondary. */
+  [data-kind] main th {
+    background: var(--kind-dark);
+    border-bottom-color: var(--kind-light);
+    color: var(--text-secondary);
+  }
+
+  [data-kind] main tbody tr:hover > td {
+    background: var(--kind-dark);
+  }
+
+  [data-kind] main td:first-child > a:is(:hover, :focus-visible) {
+    text-decoration-color: var(--kind-light);
+    text-decoration-thickness: 2px;
+  }
+
+  [data-kind] main :is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus-visible {
+    border-color: var(--kind-light);
+  }
+
+  [data-kind] .sidebar-menu a[aria-current] {
+    background: var(--kind-dark);
+    text-decoration-color: var(--kind-light);
+  }
+
+  @media (forced-colors: active) {
+    [data-kind] .sidebar-menu a[aria-current] {
+      text-decoration-color: Highlight;
+    }
   }
 }

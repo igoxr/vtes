@@ -30,7 +30,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body data-controller="sidebar" data-action="keydown.esc->sidebar#close keydown->sidebar#trap click->sidebar#outside">
+  <body data-controller="sidebar" data-action="keydown.esc->sidebar#close keydown->sidebar#trap click->sidebar#outside" <%= tag.attributes(data: { kind: content_for(:kind).presence }) %>>
     <a href="#conteudo"><%= t(".skip_link") %></a>
     <%# Top bar: the main nav, fixed at the top; its menu button collapses the sidebar or opens it as a sheet. %>
     <nav aria-label="<%= t(".nav_label") %>">

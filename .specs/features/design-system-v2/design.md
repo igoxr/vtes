@@ -30,6 +30,27 @@
 
 Desvio do craft floor: vidro e blur, pedidos explicitamente pelo usuário. Ficam restritos às caixas de filtro.
 
+## Tema por tipo (T13, decisão do usuário de 2026-12-14)
+
+O catálogo (`/cards?kind=`, cripta por padrão) e a página da carta (pelo tipo da carta) põem `data-kind="library|crypt"` no `body`. Assim o sidebar também herda o tipo. Em `tokens.css`, `[data-kind]` liga `--kind-dark` e `--kind-light` aos tokens do lado. Ficam no tom do tipo:
+- borda e legenda das caixas de filtro (a legenda ganhou um fundo opaco em pílula, porque metade dela fica sobre o gradiente);
+- chips marcados (fundo escuro, borda e texto claros);
+- cabeçalho da tabela (fundo escuro, fio claro e texto secundário, porque o mudo reprova no fundo escuro: 3,94 na cripta);
+- hover de linha (fundo escuro);
+- sublinhado do nome em hover;
+- borda decorativa do campo em foco;
+- item atual do sidebar.
+
+A ação principal e o contorno de foco continuam carmesim (P5). As cores do tipo nunca tocam o gradiente nu: a `--library-light` dá 2,11 no ponto mais claro. O meio-tom da cripta (`#89612e`) não é usado: dá 2,39 sobre `--crypt-dark`. Pares medidos:
+
+| Par | Biblioteca | Cripta |
+| --- | ---------- | ------ |
+| `--kind-light` sobre `--kind-dark` | 6,01 | 5,86 |
+| `--kind-light` numa caixa de filtro (`#0c2a27`) | 6,33 | 6,80 |
+| `--kind-light` sobre `--bg-surface` | 8,05 | 8,65 |
+
+As tintas de gradiente e de superfície (primária e secundária) ficam todas ≥ 4,5 sobre `--kind-dark`.
+
 ## Componentes (shadcn em ERB, DSV-02/03)
 
 Partials em `app/views/components/`, chamadas por helpers (`ui_button`, `ui_card`, `ui_badge`, `ui_input`, `ui_toggle_group`, `ui_tabs`, `ui_separator`) em `app/helpers/ui_helper.rb`. Classes em `components.css` com prefixo `ui-` e `data-slot` iguais aos do shadcn (`card`, `card-header`, `card-title`, `card-description`, `card-content`, `card-footer`, `button`, `badge`, `input`, `toggle-group`, `toggle-group-item`, `tabs`, `separator`, `sidebar`, `sheet`).
