@@ -72,34 +72,12 @@
         <p><%= t(".out_of_range") %> <%= link_to t(".last_page"), page_link.(@page.total_pages) %></p>
       <% end %>
 
-      <table>
-        <thead>
-          <tr>
-            <th><%= sort_link.("name", t(".columns.name")) %></th>
-            <th><%= sort_link.("event", t(".columns.event")) %></th>
-            <th><%= sort_link.("date", t(".columns.date")) %></th>
-            <th><%= sort_link.("player", t(".columns.player")) %></th>
-            <th><%= t(".columns.archetype") %></th>
-          </tr>
-        </thead>
-        <tbody>
-          <% @page.records.each do |deck| %>
-            <tr>
-              <td><%= link_to deck.display_name, twda_deck_path(deck) %></td>
-              <td><%= deck.event.name %></td>
-              <td><%= l(deck.event.date) %></td>
-              <td><%= deck.player %></td>
-              <td>
-                <% if deck.archetype_label %>
-                  <%= link_to deck.archetype_label, twda_decks_path(archetype: deck.archetype_label) %>
-                <% else %>
-                  <%= t("twda.archetype.none") %>
-                <% end %>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
+      <% headers = [ sort_link.("name", t(".columns.name")), sort_link.("event", t(".columns.event")), sort_link.("date", t(".columns.date")), sort_link.("player", t(".columns.player")), t(".columns.archetype") ] %>
+      <% rows = @page.records.map do |deck|
+           archetype = deck.archetype_label ? link_to(deck.archetype_label, twda_decks_path(archetype: deck.archetype_label)) : t("twda.archetype.none")
+           [ link_to(deck.display_name, twda_deck_path(deck)), deck.event.name, l(deck.event.date), deck.player, archetype ]
+         end %>
+      <%= render "shared/table", headers:, rows: %>
 
       <% if @page.total_pages > 1 %>
         <nav aria-label="<%= t(".pagination_label") %>">

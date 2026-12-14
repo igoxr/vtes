@@ -1,0 +1,20 @@
+<%# locals: (headers:, rows:) %>
+<%# A listing table: `headers` are strings or safe HTML, `rows` are arrays of cells in the same order. %>
+<table>
+  <thead>
+    <tr>
+      <% headers.each do |header| %>
+        <th><%= header %></th>
+      <% end %>
+    </tr>
+  </thead>
+  <tbody>
+    <% rows.each do |cells| %>
+      <tr>
+        <% cells.each do |cell| %>
+          <td><%= cell %></td>
+        <% end %>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

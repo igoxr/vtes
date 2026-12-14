@@ -253,4 +253,15 @@
       right: 0;
     }
   }
+
+  /* The clickable name of a row (first column): bold, not underlined. */
+  td:first-child > a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  td:first-child > a:hover,
+  td:first-child > a:focus-visible {
+    text-decoration: underline;
+  }
 }

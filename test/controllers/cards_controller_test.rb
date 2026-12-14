@@ -73,7 +73,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   setup { assert import_catalog_fixture.success? }
 
   def listed_names
-    css_select("ul li a").map { _1.text.strip }
+    css_select("tbody td:first-child a").map { _1.text.strip }
   end
 
   test "the catalog is public and needs no session (CAT-15)" do
@@ -202,7 +202,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "[role=alert]", text: "O padrão da expressão regular é inválido. Corrija o termo; os demais filtros foram mantidos."
-    assert_select "ul li", count: 0
+    assert_select "tbody tr", count: 0
     assert_select "input[name=q][value=?]", "(abc"
     assert_select "input[type=checkbox][name=regex][checked]"
     assert_select "input[type=checkbox][name=?][value=?][checked]", "clans[]", "Toreador"
@@ -221,7 +221,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "[role=alert]", text: "A busca por expressão regular demorou demais e foi interrompida. Simplifique o padrão."
-    assert_select "ul li", count: 0
+    assert_select "tbody tr", count: 0
     assert_select "input[type=checkbox][name=?][value=?][checked]", "groups[]", "3"
   end
 
@@ -301,7 +301,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     get cards_path(q: "zzzz-no-card")
 
     assert_select "p", text: /Nenhuma carta encontrada para os critérios informados/
-    assert_select "ul li", count: 0
+    assert_select "tbody tr", count: 0
     assert_equal "/cards?kind=crypt", link_href("Limpar critérios")
 
     get cards_path(kind: "library", q: "zzzz-no-card")
@@ -315,7 +315,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     get cards_path(q: "filler", page: 99)
 
     assert_response :success
-    assert_select "ul li", count: 0
+    assert_select "tbody tr", count: 0
     assert_select "p", text: /Esta página está além do último resultado/
     assert_select "p", text: /Nenhuma carta encontrada/, count: 0
     assert_equal "2", query_of(link_href("Ir para a última página"))["page"]
@@ -331,14 +331,14 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     get cards_path(page: "99999999999999999999999")
     assert_response :success
-    assert_select "ul li", count: 0
+    assert_select "tbody tr", count: 0
   end
 
   test "a result shows its name as a link, its type and short attributes" do
     get cards_path(q: "celeste")
 
-    assert_select "li a[href=?]", card_path(Card.find(200002)), text: "Céleste Ancien"
-    assert_select "li", text: "Céleste Ancien (Vampire) Clã: Toreador | Capacidade: 7 | Grupo: 5"
+    assert_select "td:first-child a[href=?]", card_path(Card.find(200002)), text: "Céleste Ancien"
+    assert_equal [ "Céleste Ancien", "Vampire", "Toreador", "7", "5" ], css_select("tbody tr").find { _1.text.include?("Céleste") }.css("td").map { _1.text.strip }
   end
 
   # The text of the <dd> that follows the <dt> with this label on the card page.

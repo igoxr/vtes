@@ -338,6 +338,9 @@ pt-BR:
         regex_timeout: "A busca por expressão regular demorou demais e foi interrompida. Simplifique o padrão."
     results:
       pagination_label: "Paginação do catálogo"
+      columns:
+        name: "Nome"
+        type: "Tipo"
       total:
         one: "1 carta encontrada"
         other: "%{count} cartas encontradas"
