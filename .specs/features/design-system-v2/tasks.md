@@ -1,0 +1,305 @@
+# Design System v2 Tasks
+
+## Execution Protocol (MANDATORY -- do not skip)
+
+Implemente estas tarefas com a skill `tlc-spec-driven`: **ative-a pelo nome e siga o fluxo Execute e as Critical Rules.** Não procure os arquivos da skill pelo caminho no sistema de arquivos. As tarefas de UI e CSS também seguem a skill `impeccable` (leia `reference/craft-floor.md` antes de editar UI).
+
+**Se a skill não puder ser ativada, PARE e avise o usuário - não prossiga sem ela.**
+
+---
+
+**Spec**: `.specs/features/design-system-v2/spec.md`
+**Design**: `.specs/features/design-system-v2/design.md`
+**Status**: Draft (aguarda aprovação do usuário)
+
+**Convenções:** AD-007 (chaves I18n em inglês, texto novo só em `pt-BR.yml`); AD-014 (sem teste de sistema em navegador); Test Contract da spec intocado, sem asserção removida ou afrouxada; sem npm, Tailwind, React, gem, push, MR, merge ou deploy; commits Conventional pt-BR validados com `check_commit.py`.
+
+## Gate Check Commands
+
+| Gate | Quando usar | Comando |
+| ---- | ----------- | ------- |
+| Quick (N2) | Só CSS e teste de tokens | `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/integration/design_tokens_contrast_test.rb` |
+| Full (N2) | View, helper, locale ou `public/` | `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test` |
+| Build (N3) | Última tarefa de cada fase | `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci` |
+| Docs | Só documentação | `python3 ~/.claude/skills/tlc-spec-driven/scripts/validate_spec.py .specs/features/design-system-v2/spec.md --strict && python3 ~/.claude/skills/tlc-spec-driven/scripts/validate_tasks.py .specs/features/design-system-v2/tasks.md --strict` |
+
+---
+
+## Execution Plan
+
+10 tarefas em 5 fases, em sequência. Designer: T1 a T8 e T10; Validador: T9.
+
+---
+
+## Test Coverage Matrix
+
+| Requisito | Tipo de teste | Onde | Tarefa |
+| --------- | ------------- | ---- | ------ |
+| DSV-01, DSV-04, DSV-16 | unit (contraste e paridade) | `test/integration/design_tokens_contrast_test.rb` | T1, T3 |
+| DSV-02, DSV-03 | helper | `test/helpers/ui_helper_test.rb` | T4 |
+| DSV-05 | integration | `test/integration/design_system_markup_test.rb` | T5 |
+| DSV-06, DSV-07 | controller | `test/controllers/home_controller_test.rb` | T6 |
+| DSV-08, DSV-09 | controller, integration | suíte existente | T7, T8 |
+| DSV-10, DSV-15 | visual manual e `cmp` | capturas e backup | T2 |
+| DSV-11, DSV-12 | visual manual | `validation.md` | T9 |
+| DSV-13 | revisão (só cores) | `git diff` sem imagens novas além do selo | T1, T2 |
+| DSV-14 | integration | `design_system_markup_test.rb` | T3 |
+
+---
+
+## Task Breakdown
+
+### Phase 1: Fundação (cores, logo, fundo, rodapé)
+
+```
+T1 → T2 → T3
+```
+
+#### T1: Tokens de cripta e biblioteca, gradiente e teste de contraste
+
+**What**: Declarar `--library-*`, `--crypt-*`, `--gradient-brand` e `--wash-alpha: 0.18` em `tokens.css`, copiar nas 5 páginas de `public/`, e estender o teste de contraste com a composição de cada parada sobre `--bg-canvas` (texto primário, secundário e mudo ≥ 4,5:1).
+**Where**: `app/assets/stylesheets/tokens.css`
+**Also**: `test/integration/design_tokens_contrast_test.rb`, `public/*.html`
+**Depends on**: None
+**Requirement**: DSV-01, DSV-04, DSV-13
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] Tokens declarados e iguais nas 5 páginas estáticas (teste de paridade)
+- [ ] Teste de pior caso falha se `--wash-alpha` subir para 0,25 (discriminação)
+- [ ] Gate Quick (N2) verde
+
+**Tests**: unit
+**Gate**: Quick (N2)
+
+**Commit**: `feat(design-system): declarar os tokens de cripta, biblioteca e gradiente`
+
+---
+
+#### T2: Logo e favicon novos, com backup
+
+**What**: Copiar os arquivos atuais para `public/branding/v1/` com `REVERTER.md`; criar o logo v2 (moeda `#360511`, anel em verde-azulado e âmbar, emblema carmesim), `icon.svg`, PNGs, maskable, apple-touch, favicon simplificado, `theme-color` e manifest.
+**Where**: `public/icon.svg`
+**Also**: `public/icon.png`, `public/icon-maskable.png`, `public/apple-touch-icon.png`, `public/branding/v1/`, `app/views/layouts/application.html.erb`, `app/views/pwa/manifest.json.erb`
+**Depends on**: T1
+**Requirement**: DSV-10, DSV-13, DSV-15
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable`, `tlc-spec-driven`
+
+**Done when**:
+- [ ] `public/branding/v1/` contém os 4 arquivos atuais byte a byte (`cmp`) e `REVERTER.md` com os comandos
+- [ ] Logo v2 legível a 16, 32 e 512px (captura)
+- [ ] Gate Full (N2) verde
+
+**Tests**: unit, visual manual
+**Gate**: Full (N2)
+
+**Commit**: `feat(design-system): renovar logo e favicon com backup da versão anterior`
+
+---
+
+#### T3: Fundo em gradiente, marca-d'água e rodapé legal
+
+**What**: Camada fixa `body::before` com o gradiente e o emblema em marca-d'água, sem efeito em `forced-colors`; partial `shared/_legal.html.erb` com selo Dark Pack, aviso de trabalho de fã, crédito KRCG e aviso em inglês; textos em `pt-BR.yml`; copiar `dark-pack.png` para `public/img/`.
+**Where**: `app/assets/stylesheets/base.css`
+**Also**: `app/views/shared/_legal.html.erb`, `app/views/layouts/application.html.erb`, `config/locales/pt-BR.yml`, `public/img/dark-pack.png`, `test/integration/design_system_markup_test.rb`
+**Depends on**: T2
+**Requirement**: DSV-14, DSV-16
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] Teste: rodapé tem o selo com `rel=noopener`, o aviso de fã, o crédito KRCG e `p[translate=no]`
+- [ ] Captura em 1440 e 390 mostra o texto legível sobre a parte mais clara do fundo (registrar)
+- [ ] Gate Full (N2) e depois Build (N3) verdes
+
+**Tests**: integration, visual manual
+**Gate**: Build (N3)
+
+**Commit**: `feat(design-system): aplicar o gradiente de fundo e o rodapé de fã`
+
+---
+
+### Phase 2: Componentes
+
+```
+T4 → T5
+```
+
+#### T4: Kit de componentes ERB (button, card, badge, input, toggle group, tabs, separator)
+
+**What**: Criar `ui_helper.rb`, os partials em `app/views/components/` e as classes `ui-*` em `components.css` com as variantes e os `data-slot` do shadcn; teste de helper por componente.
+**Where**: `app/helpers/ui_helper.rb`
+**Also**: `app/views/components/`, `app/assets/stylesheets/components.css`, `test/helpers/ui_helper_test.rb`
+**Depends on**: T3
+**Requirement**: DSV-02, DSV-03
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] Cada componente renderiza com as variantes e `data-slot` esperados (teste)
+- [ ] Nenhuma dependência nova (`git diff Gemfile Gemfile.lock` vazio)
+- [ ] Gate Full (N2) verde
+
+**Tests**: helper
+**Gate**: Full (N2)
+
+**Commit**: `feat(design-system): criar o kit de componentes em ERB no padrão shadcn`
+
+---
+
+#### T5: Sidebar e sheet
+
+**What**: Trocar a barra superior por `body > nav` lateral com seções, recolhível (Stimulus por importmap, preferência em `localStorage`), sheet abaixo de 48rem com foco preso e `Esc`; `aria-current` pelo helper atual.
+**Where**: `app/views/layouts/application.html.erb`
+**Also**: `app/javascript/controllers/sidebar_controller.js`, `app/assets/stylesheets/components.css`, `config/importmap.rb`, `test/integration/design_system_markup_test.rb`, `test/controllers/cards_controller_test.rb`
+**Depends on**: T4
+**Requirement**: DSV-05
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] `body > nav` continua filho direto e com `aria-label`; um só item com `aria-current`
+- [ ] Teste de ordem dos links ajustado só para as seções novas, com o motivo no commit
+- [ ] Gate Full (N2) e depois Build (N3) verdes
+
+**Tests**: integration
+**Gate**: Build (N3)
+
+**Commit**: `feat(design-system): trocar a barra superior por sidebar recolhível`
+
+---
+
+### Phase 3: Telas
+
+```
+T6 → T7 → T8
+```
+
+#### T6: Landing na home
+
+**What**: Hero com logo, busca central que envia ao catálogo e dois cards (Cripta âmbar, Biblioteca verde-azulado) com seta, usando os componentes da T4.
+**Where**: `app/views/home/index.html.erb`
+**Also**: `config/locales/pt-BR.yml`, `test/controllers/home_controller_test.rb`
+**Depends on**: T5
+**Requirement**: DSV-06, DSV-07
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable`, `tlc-spec-driven`
+
+**Done when**:
+- [ ] A busca da home vai a `GET /cards` com `q` (teste)
+- [ ] Os dois cards linkam a `cards_path(kind: crypt|library)` (teste)
+- [ ] Gate Full (N2) verde
+
+**Tests**: controller
+**Gate**: Full (N2)
+
+**Commit**: `feat(design-system): criar a landing com busca e atalhos de cripta e biblioteca`
+
+---
+
+#### T7: Catálogo com os componentes
+
+**What**: Migrar filtros (grupos para card, chips para toggle group, botões e campos para os helpers), tabela e paginação do catálogo, sem mudar rotas, textos nem parâmetros.
+**Where**: `app/views/cards/_search_form.html.erb`
+**Also**: `app/views/cards/_results.html.erb`, `app/helpers/cards_helper.rb`, `app/assets/stylesheets/components.css`
+**Depends on**: T6
+**Requirement**: DSV-08, DSV-09
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] Suíte do catálogo verde sem asserção removida
+- [ ] Gate Full (N2) verde
+
+**Tests**: controller, integration
+**Gate**: Full (N2)
+
+**Commit**: `refactor(design-system): migrar o catálogo para os componentes`
+
+---
+
+#### T8: TWDA, decks e coleção com os componentes
+
+**What**: Migrar formulários, botões, abas e tabelas de TWDA, decks, coleção e importação para os componentes.
+**Where**: `app/views/twda_decks/index.html.erb`
+**Also**: `app/views/decks/`, `app/views/collections/`, `app/views/collection_imports/`
+**Depends on**: T7
+**Requirement**: DSV-08, DSV-09
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] Suíte completa verde; tabelas irmãs sem wrapper
+- [ ] Gate Full (N2) e depois Build (N3) verdes
+
+**Tests**: controller, integration
+**Gate**: Build (N3)
+
+**Commit**: `refactor(design-system): migrar TWDA, decks e coleção para os componentes`
+
+---
+
+### Phase 4: Verificação visual
+
+#### T9: Capturas e veredito (Validador)
+
+**What**: Capturar home, catálogo (cripta e biblioteca), TWDA, deck, coleção e login em 1440, 390 e 320, com foco, hover, `forced-colors` e `prefers-reduced-motion`; registrar achados em `validation.md`. Base populada por clone de `vtes_development`, sem gravar nela.
+**Where**: `.specs/features/design-system-v2/validation.md`
+**Depends on**: T8
+**Requirement**: DSV-11, DSV-12
+
+**Tools**:
+- MCP: NONE
+- Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [ ] Capturas das telas listadas, com achados por severidade
+- [ ] Gate Docs verde
+
+**Tests**: doc-checks
+**Gate**: Docs
+
+**Commit**: `docs(design-system): registrar a verificação visual da v2`
+
+---
+
+### Phase 5: Decisões
+
+#### T10: ADs e fechamento
+
+**What**: Registrar AD-024 a AD-026 em `STATE.md`, atualizar `DESIGN.md` e fechar a rastreabilidade.
+**Where**: `.specs/STATE.md`
+**Also**: `DESIGN.md`, `.specs/features/design-system-v2/spec.md`
+**Depends on**: T9
+**Requirement**: DSV-01 a DSV-16 (rastreabilidade)
+
+**Tools**:
+- MCP: NONE
+- Skill: `tlc-spec-driven`
+
+**Done when**:
+- [ ] AD-024 a AD-026 em sequência, sem alterar ADs anteriores
+- [ ] Gate Docs verde e `validate_state.py` sem erros
+
+**Tests**: doc-checks
+**Gate**: Docs
+
+**Commit**: `docs(specs): registrar as ADs da v2 do design system`

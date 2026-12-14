@@ -1,6 +1,6 @@
 # Design System v2 Specification
 
-**Status:** Draft, aguardando aprovação do usuário (Specify). Nada foi implementado.
+**Status:** Decisões P1 a P5 respondidas pelo usuário em 2026-12-14; aguardando aprovação da spec, do design e das tarefas. Nada foi implementado.
 **Fonte do pedido:** "melhoria do design system do site" com base em `/home/igo.rodrigues/Downloads/vtes-assistent` (`card-crypt.png`, `card-library.jpg`, `card-background.jpg`, `landpage.png`, `menu.png` e duas páginas salvas do Veo3), usando a biblioteca de componentes shadcn. As referências são inspiração: nenhuma marca, arte ou imagem de terceiros é copiada sem confirmação (DSV-09).
 **Base:** `.specs/features/design-system/` (v1, aprovada e implementada), AD-017 a AD-023 em `.specs/STATE.md`, `DESIGN.md`.
 
@@ -15,7 +15,11 @@ O design system v1 entrega tokens, acessibilidade e uma identidade escura vinho/
 | 1 | shadcn como **linguagem de componentes em ERB**: anatomia, variantes e acessibilidade do shadcn, reimplementadas em partials ERB e CSS dos nossos tokens. Sem React, Tailwind, Node nem `components.json` (AD-017 e Propshaft preservados). |
 | 2 | Escopo: cards de cripta/biblioteca, menu lateral (Veo3), landing page (ReelMuse) e aplicação nas telas atuais. |
 | 3 | Um **gradiente único da marca**, diagonal: a biblioteca no canto superior esquerdo, em tons claros; a cripta na diagonal inferior direita, em tons escuros. |
-| 4 | Revisar o tema de cores do logo e do favicon. |
+| 4 | Revisar o tema de cores do logo e do favicon: âmbar + verde acompanhando o logo, com criatividade, **mantendo backup** do logo e do favicon atuais para reverter. |
+| 5 | Sidebar continua `body > nav` (P1 = sim). |
+| 6 | Só as **cores** das costas de carta; nenhuma imagem delas. O **logo** entra como background (marca-d'água). O rodapé mantém as referências da fonte e o aviso de trabalho de fã, no formato do trecho `rd-legal` fornecido pelo usuário. |
+| 7 | O gradiente cobre o **fundo da página inteira**, com transparência medida para não agredir a legibilidade, guiado pela skill impeccable. |
+| 8 | Acento de ação permanece `#ff5e6f` (P5 = manter). |
 
 ## Goals
 
@@ -89,6 +93,16 @@ Gradiente: `linear-gradient(135deg, <biblioteca clara> 0%, <biblioteca média> 3
 
 1. The system SHALL usar das referências só medidas de cor e estrutura de layout; imagens, marcas e textos das referências só entram depois de confirmação do usuário (DSV-13).
 
+### P2: Rodapé e fundo
+
+**Acceptance Criteria**
+
+1. The system SHALL manter no rodapé o selo Dark Pack com link, o aviso de trabalho de fã (gratuito, sem fins comerciais, sem vínculo com a Paradox Interactive nem com a Black Chantry Productions), o crédito das imagens e ícones à KRCG e o aviso de direitos em inglês com `translate="no"`, no formato do trecho `rd-legal` fornecido (DSV-14).
+2. The system SHALL manter backup do logo e do favicon atuais em `public/branding/v1/` e documentar como reverter (DSV-15).
+3. The system SHALL aplicar o gradiente diagonal (biblioteca clara no canto superior esquerdo, cripta escura no inferior direito) ao fundo da página inteira por uma camada fixa translúcida com alfa máximo 0,18, com o logo em marca-d'água, e um teste SHALL falhar se o texto primário, secundário ou mudo ficar abaixo de 4,5:1 sobre qualquer parada composta (DSV-16).
+
+---
+
 ## Test Contract (restrições de markup)
 
 Herda a tabela da v1. Pontos novos: `body > nav` é filho direto de `body` em `cards_controller_test.rb` e `design_system_markup_test.rb`; a sidebar mantém isso (ver P1 pendente); tabelas continuam irmãs, sem wrapper, e a ordem das colunas não muda.
@@ -97,19 +111,13 @@ Herda a tabela da v1. Pontos novos: `body > nav` é filho direto de `body` em `c
 
 ### Assumptions
 
-- A: a sidebar substitui a barra superior em todas as telas, com a mesma lista de links e a mesma ordem lógica.
-- B: o gradiente vale no fundo do hero e nos cards de atalho, e é uma borda/realce discreto no botão primário; o fundo do corpo continua `--bg-canvas` para não reduzir a legibilidade.
+- A: a sidebar substitui a barra superior em todas as telas, mantendo `body > nav` e a mesma lista de links.
+- B: o fundo da página é `--bg-canvas` mais uma camada fixa de gradiente diagonal com alfa máximo 0,18 (medido: texto mudo `#9a8a79` ≥ 4,58:1 na parada mais clara) e o logo em marca-d'água a baixa opacidade; cards, tabelas e caixas de filtro seguem opacos, então o texto nelas não depende do gradiente (impeccable: preferir cores explícitas a cadeias de transparência quando o contraste dependeria do contexto).
 - C: o app não ganha dependência npm nem gem.
+- D: o texto do rodapé usa o nome do app (VTES) no lugar de "A Meia Lua", que é de outro site; o selo Dark Pack é a imagem `dark-pack.png` da referência, copiada para `public/` por decisão do usuário (6).
+- E: o carmesim `#ff5e6f` e o botão `#d60f35` não mudam; âmbar e verde entram no logo, nos cards de atalho, no gradiente e em realces por tipo de carta.
 
-### Open Questions (pending decisions, para a aprovação)
-
-| # | Pergunta | Default |
-| - | -------- | ------- |
-| P1 | A sidebar deve continuar `body > nav` (mantém os testes) ou o teste muda para `body > aside nav`? | Manter `body > nav`. |
-| P2 | Usar as imagens das costas de carta como arte dos cards (direitos da Paradox/White Wolf) ou só as cores? | Só as cores. |
-| P3 | O gradiente cobre o fundo da página inteira (como você descreveu) ou só hero e cards? | Hero e cards; fundo do corpo sólido. |
-| P4 | Qual a cor final da moeda do logo: vinho `#360511` atual ou o âmbar/verde das costas de carta? | Moeda vinho e emblema em carmesim, com o gradiente só no hero. |
-| P5 | Manter o carmesim `#ff5e6f` como acento de ação ou trocar para âmbar/teal? | Manter. |
+- Open questions: nenhuma pendente. Revisão do usuário no UAT: a paleta final do logo.
 
 ## Requirement Traceability
 
@@ -128,5 +136,8 @@ Herda a tabela da v1. Pontos novos: `body > nav` é filho direto de `body` em `c
 | DSV-11 | P2: Logo, favicon e acabamento | - | Pending |
 | DSV-12 | P2: Logo, favicon e acabamento | - | Pending |
 | DSV-13 | P2: Ativos de terceiros | - | Pending |
+| DSV-14 | P2: Rodapé e fundo | - | Pending |
+| DSV-15 | P2: Rodapé e fundo | - | Pending |
+| DSV-16 | P2: Rodapé e fundo | - | Pending |
 
-**ID format:** `DSV-NN`. **Coverage:** 13 total, 0 mapeados a tarefas, 13 sem mapeamento (a fase Tasks ainda não começou).
+**ID format:** `DSV-NN`. **Coverage:** 16 total, 0 mapeados a tarefas, 16 sem mapeamento (a fase Tasks ainda não começou).
