@@ -1,0 +1,222 @@
+# Bootstrap Design System Specification
+
+**Status:** Spec aprovada; decisões-base e Q1 (incluir mailers HTML) confirmadas pelo usuário.
+**Fonte:** pedido original e decisões de Bootstrap registradas nesta feature; estado atual da `main` em `c1166e2`.
+**Produto:** `PRODUCT.md` na raiz.
+
+## Problem Statement
+
+A versão atual do design system trouxe um kit de componentes ERB inspirado na anatomia do shadcn, com helpers `UiHelper`, classes `ui-*` e uma sidebar recolhível. A aplicação precisa substituir esse kit por componentes Bootstrap 5.3 e ViewComponents/partials compartilhados, removendo as implementações e referências antigas somente depois que equivalentes funcionais estiverem integrados. A migração deve preservar a landing, navegação, comportamento da sidebar, identidade verde/marrom em tema escuro e acessibilidade.
+
+## Goals
+
+- [ ] Integrar Bootstrap 5.3 via `bootstrap` `~> 5.3`, `dartsass-rails`, Propshaft e `bootstrap.bundle` pelo importmap.
+- [ ] Substituir todos os componentes/helpers/classes do kit ERB inspirado em shadcn por Bootstrap 5.3 e/ou ViewComponents em `app/shared`.
+- [ ] Migrar todas as telas existentes do escopo, preservando a entrega visual e os comportamentos da v2.
+- [ ] Atualizar referências antigas para Bootstrap e remover o kit anterior apenas após equivalentes e testes de substituição estarem prontos.
+- [ ] Passar `bin/ci` como gate final.
+
+## Out of Scope
+
+| Feature | Reason |
+| ------- | ------ |
+| Categorias de estratégia | Explicitamente fora do escopo. |
+| Administração da TWDA | Explicitamente fora do escopo. |
+| Gems além de `bootstrap`, `dartsass-rails` e `view_component` (com dependências transitivas) | Limite explícito do usuário. |
+| Instalação global de gems | A instalação autorizada é somente na worktree, após aprovação de spec e design. |
+| Alterar regras de negócio, rotas, conteúdo funcional, formatos de formulário ou ordem de dados | A feature migra apresentação e composição de UI; deve preservar contratos atuais. |
+| Push, MR, merge ou deploy | Exigem autorização separada. |
+
+---
+
+## Assumptions & Open Questions
+
+| Assumption / decision | Chosen default | Rationale | Confirmed? |
+| --------------------- | ------------- | --------- | ---------- |
+| Integração Bootstrap | Gem `bootstrap` `~> 5.3`, Sass via `dartsass-rails`, CSS em `app/assets/builds` servido por Propshaft, JS `bootstrap.bundle` via importmap | Decisão explícita do usuário. | y |
+| Componentes reutilizáveis | ViewComponent em `app/shared` e partials ERB compartilhados onde couber; Design determina autoload/eager-load, preview path e resolução de sidecar | Decisão explícita do usuário; ajuste Zeitwerk deve ser mínimo. | y |
+| Gems | Somente `bootstrap`, `dartsass-rails`, `view_component` e dependências transitivas; instalar na worktree somente após aprovação da spec e do design | Limite explícito do usuário. | y |
+| Tema | Somente tema escuro, via `data-bs-theme="dark"`; não criar tema claro nem alternância nesta feature | O tema escuro foi aprovado na fundação anterior e reconfirmado para a migração. | y |
+| Paleta verde/marrom | Preservar acentos de biblioteca e cripta da v2, mapeados a variáveis Sass e `--bs-*`; preservar vinho/carmesim, estados e contraste atuais | Comportamento visual entregue pela v2 que deve sobreviver à troca do kit. | y |
+| shadcn | Há agora uma implementação real inspirada em shadcn em ERB: partials, helpers, classes CSS e documentação. Não há dependência npm/React a desinstalar | Inspeção da `main` em `c1166e2` supera o inventário da base `c523be8`. | y |
+| Migração | Todas as telas de layout, home, cards, TWDA, decks, coleção, imports/items, comparação, sugestões, contas, sessões, senhas, registros, confirmações, perfis de estilo e mailers HTML (`app/views/layouts/mailer.html.erb`, `app/views/*_mailer/*.html.erb`) | O usuário confirmou Q1 = incluir os mailers HTML; preservar também suas partes de texto. | y |
+| Q1: mailers | Incluir `layouts/mailer.html.erb` e `*_mailer/*.html.erb` na migração, com CSS compatível com clientes de e-mail | Decisão explícita do usuário nesta revisão; abordagem de compilação/inline fica para Design. | y |
+| Testes do kit antigo | Substituir asserções específicas de `UiHelper`/classes `ui-*` por verificações equivalentes de ViewComponent/Bootstrap e preservar contratos de comportamento e acessibilidade | Remover testes que deixem a cobertura funcional sem substituto esconderia regressões. | y |
+| Atualização de documentação | Atualizar `DESIGN.md`, `.impeccable/design.json`, brief de superfície, specs de design system/v2 e `STATE.md`; referências shadcn/Tailwind passam a descrever Bootstrap | Pedido explícito do usuário. | y |
+| Gate | `bin/ci` | Decisão explícita do usuário. | y |
+
+**Open questions:** none - as decisões de escopo estão confirmadas; a implementação do CSS de e-mail fica para Design.
+
+**Pending decisions:** none.
+
+---
+
+## User Stories
+
+### P1: Substituir kit ERB inspirado em shadcn ⭐ MVP
+
+**User Story**: Como jogador de VTES, quero os mesmos controles e composições usando Bootstrap e componentes compartilhados, para continuar usando a aplicação com apresentação consistente após a migração.
+
+**Why P1**: O kit customizado atual está aplicado em telas reais e precisa de substituto antes de ser removido.
+
+**Acceptance Criteria**:
+
+1. BSD-01: The system SHALL oferecer ViewComponents reutilizáveis em `app/shared` e partials ERB compartilhados onde forem apropriados.
+2. BSD-02: The system SHALL configurar o menor conjunto necessário de autoload/eager-load, `view_component.preview_paths` e resolução de templates ERB sidecar para `app/shared`, sem colisão de namespace no Zeitwerk.
+3. BSD-03: The system SHALL substituir `ui_button` e o partial `_button` por controles e links com semântica Bootstrap `.btn` e variantes equivalentes (`btn-primary`, `btn-secondary`, `btn-outline-*`, `btn-link`/ghost e destructive), preservando href, type, disabled, tamanhos e atributo de ação primária.
+4. BSD-04: The system SHALL substituir `ui_card`, slots `ui_card_header/title/description/content/footer` e `_card` por `.card` e estruturas Bootstrap equivalentes, preservando conteúdos, tons de cripta/biblioteca e layout da landing.
+5. BSD-05: The system SHALL substituir `ui_badge` e `_badge` por `.badge` com variantes visuais e tons de tipo equivalentes.
+6. BSD-06: The system SHALL substituir `ui_input` e `_input` por controles `.form-control` e rótulos/descrições/erros Bootstrap, mantendo IDs, `aria-describedby`, `aria-invalid`, valor, tipo e associação label-control.
+7. BSD-07: The system SHALL substituir `ui_tabs` e `_tabs` por navegação `.nav` com `.nav-tabs` ou `.nav-pills`, mantendo links de navegação, rótulo da navegação e `aria-current="page"` no destino atual.
+8. BSD-08: The system SHALL substituir `ui_toggle_group`, `_toggle_group`, `filter_group` e `filter_chip` por grupos Bootstrap `.btn-group`/`.btn-check` ou `.form-check` conforme o tipo de seleção, preservando inputs nativos, nomes, valores, estados marcados e submissão dos filtros.
+9. BSD-09: The system SHALL substituir `ui_separator` e `_separator` por `.border-*` ou `<hr>` sem perder orientação ou semântica de separador.
+10. BSD-10: The system SHALL substituir `_sidebar` e seus estilos de sidebar por navegação Bootstrap com `.offcanvas` em viewport estreito e `.collapse`/layout recolhível em viewport amplo, preservando alvo, estado anunciado, fechar, Esc, contenção/restauração de foco, inert, clique externo, responsividade e preferência persistida.
+11. BSD-11: The system SHALL substituir `ui_pagination` e `page-actions` quando usados como apresentação de controles Bootstrap e preservar URLs, rótulos e navegação por teclado.
+12. BSD-12: The system SHALL manter `icon_list` como ícone decorativo funcional no controle de menu ou substituí-lo por mecanismo Bootstrap sem adicionar gem de ícones ou dependência externa.
+13. BSD-13: The system SHALL manter a organização de menu em grupos, incluindo o grupo “Decks” com TWDA e Meus decks, e os links atuais e condicionais conforme autenticação.
+14. BSD-14: The system SHALL atualizar `test/helpers/ui_helper_test.rb`, testes de markup e demais asserções vinculadas ao kit para testar substitutos Bootstrap/ViewComponent, sem remover cobertura de comportamento, segurança, acessibilidade ou contratos de tela.
+15. BSD-15: The system SHALL remover os oito partials `app/views/components/_{badge,button,card,input,separator,sidebar,tabs,toggle_group}.html.erb`, os métodos de componente de `UiHelper` e `CardsHelper#filter_group/#filter_chip`, e as regras `.ui-*` de `components.css`/`controls.css` somente depois que os substitutos e testes correspondentes estiverem presentes.
+
+**Independent Test**: Renderizar cada tipo de componente reutilizável e verificar markup/classe Bootstrap, valores de formulário, slots de card, navegação atual, grupos de filtros e estados de sidebar com teste de componente/integração.
+
+### P1: Migrar a identidade visual v2 sem regressão ⭐ MVP
+
+**User Story**: Como usuário, quero manter a identidade e os fluxos da v2 durante a adoção do Bootstrap, para que a mudança de framework não apague o trabalho visual já aprovado.
+
+**Why P1**: O kit está ligado à landing, navegação, filtros e ações de várias telas.
+
+**Acceptance Criteria**:
+
+1. BSD-16: The system SHALL integrar a gem `bootstrap` `~> 5.3`, `dartsass-rails`, Propshaft e `bootstrap.bundle` via importmap, com CSS compilado em `app/assets/builds`.
+2. BSD-17: WHILE a aplicação for renderizada, the system SHALL usar `data-bs-theme="dark"` e mapear tokens da paleta vinho/carmesim e dos tons biblioteca verde/cripta marrom às variáveis Sass e `--bs-*` correspondentes.
+3. BSD-18: The system SHALL preservar a landing da v2, com busca de cartas, seleção de cripta/biblioteca e atalhos de entrada para ambos os lados do jogo.
+4. BSD-19: The system SHALL preservar o estado atual de navegação em links principais, sidebar e abas através de `aria-current` e indicador visual que não dependa apenas de cor.
+5. BSD-20: The system SHALL preservar o rótulo associado em cada campo de senha e o link de salto para o conteúdo principal com destino `#conteudo`.
+6. BSD-21: WHEN a sidebar for recolhida em viewport amplo THEN the system SHALL manter a preferência e sincronizar estado visual e `aria-expanded`.
+7. BSD-22: WHEN a sidebar for aberta como offcanvas em viewport estreito THEN the system SHALL tornar o restante da página inerte, mover o foco para a navegação, conter Tab, fechar em Esc/clique externo/ação de fechar e restaurar foco ao gatilho.
+8. BSD-23: The system SHALL manter contraste WCAG 2.2 AA em tema escuro para texto e controles, foco visível, navegação completa por teclado e `prefers-reduced-motion`.
+9. BSD-24: The system SHALL migrar todas as telas existentes de layout, home, cards, TWDA decks/copies, decks, coleções, collection imports/items, deck imports, comparações, sugestões, accounts, sessions, passwords, registrations, confirmations e style profiles sem alterar rotas ou conteúdo funcional.
+
+**Independent Test**: Testes de markup e acessibilidade cobrem login/senha, navegação, home, filtros de catálogo, decks, coleção e estados amplo/estreito da sidebar; gate final `bin/ci`.
+
+### P1: Remover rastros antigos e atualizar documentação ⭐ MVP
+
+**User Story**: Como mantenedor, quero que a documentação e os testes descrevam Bootstrap como a solução vigente, para não preservar instruções obsoletas do kit removido.
+
+**Why P1**: O estado atual declara a arquitetura shadcn/ERB e proíbe Sass/gems, em conflito com a decisão de migração.
+
+**Acceptance Criteria**:
+
+1. BSD-25: The system SHALL atualizar `DESIGN.md`, `.impeccable/design.json` e `.impeccable/surfaces/app-views-layouts-application-html-erb.md` para documentar Bootstrap, Sass Rails, o tema e tokens atuais, mantendo a direção visual e os comportamentos aprovados.
+2. BSD-26: The system SHALL atualizar specs e tarefas de design system que descrevem shadcn, Tailwind, ausência de Sass/gems ou CSS puro para registrar a implementação Bootstrap vigente sem apagar requisitos históricos necessários à rastreabilidade da demanda.
+3. BSD-27: The system SHALL atualizar `.specs/STATE.md` para substituir as decisões de arquitetura incompatíveis AD-017 e AD-024 e as referências correlatas à implementação ERB shadcn/Tailwind por decisão Bootstrap/ViewComponent, sem apagar decisões da identidade visual v2 que continuam válidas.
+4. BSD-28: The system SHALL deixar de conter referências normativas a shadcn ou Tailwind nos documentos de design ativos, no código ativo e nos testes após a migração; a referência ao framework no próprio histórico do changelog da feature permanece permitida quando necessária à rastreabilidade.
+5. BSD-29: WHEN `bin/ci` for executado THEN the system SHALL concluir com código de saída zero.
+6. BSD-30: The system SHALL migrar `app/views/layouts/mailer.html.erb` e `app/views/*_mailer/*.html.erb` para o estilo Bootstrap compatível com e-mail, preservando conteúdo e links.
+
+**Independent Test**: Revisar resultados de busca de `shadcn` e `Tailwind` nos caminhos ativos acordados, conferir decisões do `STATE.md` e executar `bin/ci`.
+
+### P1: Mailers HTML compatíveis com clientes de e-mail ⭐ MVP
+
+**User Story**: Como destinatário de e-mails do VTES, quero mensagens HTML consistentes com o design system Bootstrap e legíveis no meu cliente de e-mail, para acessar com clareza confirmações e redefinições de senha.
+
+**Why P1**: Q1 foi confirmada como incluída; estilos de web dependentes de JavaScript ou variáveis CSS não são confiáveis em clientes de e-mail.
+
+**Acceptance Criteria**:
+
+1. BSD-31: WHEN um mailer HTML for renderizado THEN the system SHALL aplicar estilos derivados dos tokens/componentes Bootstrap com CSS inline, ou CSS Sass compilado e inlinado no build/render, conforme a decisão de Design.
+2. BSD-32: The system SHALL renderizar mailers sem depender de `data-bs-theme`, variáveis CSS (`--bs-*`), JavaScript ou folhas de estilo externas para apresentar conteúdo e links.
+3. BSD-33: The system SHALL usar estrutura e larguras compatíveis com clientes de e-mail, incluindo layout baseado em tabelas e largura fixa ou limitada onde necessário.
+4. BSD-34: The system SHALL preservar os templates `*.text.erb` e o conteúdo semântico correspondente nas partes HTML e texto dos mailers.
+5. BSD-35: The system SHALL manter contraste WCAG 2.2 AA no texto e nos links dos mailers HTML, com links acessíveis por teclado e identificáveis sem depender apenas da cor.
+6. BSD-36: WHEN os mailers forem testados THEN a suíte SHALL verificar renderização, assunto, URLs/links e presença das partes HTML e texto, sem regressão de conteúdo.
+
+**Independent Test**: Os testes em `test/mailers` renderizam confirmação e redefinição de senha, e afirmam assunto, destinos dos links, texto e parte HTML; inspeção do HTML confirma estilos inline e ausência de dependência runtime de tema/JS.
+
+---
+
+## Component Replacement Map
+
+| Implementação atual | Localização/uso | Substituto Bootstrap 5.3 / `app/shared` |
+| ------------------- | --------------- | --------------------------------------- |
+| Badge | `app/views/components/_badge.html.erb`; `UiHelper#ui_badge`; `.ui-badge` | ViewComponent/partial compartilhado com `.badge`, `.bg-*` e tons biblioteca/cripta via tokens `--bs-*`. |
+| Button | `_button`; `ui_button`, `ui_button_attributes`; `.ui-button` e variantes/tamanhos | ViewComponent Button; `.btn`, `.btn-primary`, `.btn-secondary`, `.btn-outline-*`, `.btn-link`, `.btn-sm`; preservar botões gerados por Rails helpers. |
+| Card e slots | `_card`; `ui_card`, header/title/description/content/footer; `.ui-card*` | ViewComponent Card e slots; `.card`, `.card-header`, `.card-title`, `.card-body`, `.card-footer`; tons por tokens. |
+| Input | `_input`; `ui_input`; `.ui-field`, `.ui-label`, `.ui-input`, description/error | ViewComponent FormField ou partial; `.form-label`, `.form-control`, `.form-text`, `.invalid-feedback`, atributos ARIA existentes. |
+| Separator | `_separator`; `ui_separator`; `.ui-separator` | `<hr class="border-…">` ou elemento `.border-*`, mantendo horizontal/vertical. |
+| Sidebar | `_sidebar`; `.sidebar*`, `.sidebar-menu/group/header`; `sidebar_controller.js`, layout trigger | Partial/VC de navegação usando `.offcanvas` estreito e `.collapse`/layout recolhível amplo; manter controller/comportamento ou substituto Stimulus equivalente. |
+| Tabs | `_tabs`; `ui_tabs`; `.ui-tabs*` | Partial/VC com `.nav`, `.nav-tabs` ou `.nav-pills`; links de página e `aria-current`, sem role tab para navegação entre páginas. |
+| Toggle group | `_toggle_group`; `ui_toggle_group`; `.ui-toggle-group*` | Partial/VC com `.btn-group` + `.btn-check` ou `.form-check`, preservando checkbox/radio e payload de filtros. |
+| Paginação | `ui-pagination` em views; classes `.ui-pagination` | `.pagination`, `.page-item`, `.page-link`, preservando rotas e rótulos. |
+| Grupos/chips de filtro | `CardsHelper#filter_group`, `#filter_chip`; `.filter-group.ui-card`, `.chips.ui-toggle-group`, `.ui-toggle-group-item` | Fieldset/legend com `.card` e checkboxes/radios `.btn-check` ou `.form-check`; manter ícones/glyphs decorativos e serialização atual. |
+| `icon_list` | `UiHelper#icon_list`; gatilho da sidebar | Manter SVG inline decorativo ou equivalente sem nova dependência; não é componente shadcn. |
+| Layout de ações | `.page-actions`, forms inline e variantes Rails | Utilitários Bootstrap `.d-flex`, `.gap-*`, `.btn`; manter composição e semântica de formulário. |
+
+## Edge Cases
+
+- IF uma substituição Bootstrap ainda não estiver implementada THEN o componente shadcn correspondente SHALL permanecer até o componente e seus testes de substituição existirem (BSD-15).
+- IF uma navegação visualmente se parecer com tabs mas levar a outra página THEN o substituto SHALL usar links de `.nav-tabs`/`.nav-pills` e `aria-current`, sem semântica interativa de `role=tab` (BSD-07).
+- IF filtros têm seleções múltiplas ou uma seleção única THEN o substituto SHALL manter respectivamente checkbox ou radio nativo e os mesmos parâmetros submetidos (BSD-08).
+- IF o menu for fechado ou a largura passar entre modos sidebar/offcanvas THEN o estado e o foco SHALL ficar consistentes com o viewport e o gatilho (BSD-21, BSD-22).
+- IF uma tela não escolhe o tema explicitamente THEN a raiz SHALL usar `data-bs-theme="dark"` (BSD-17).
+
+## Implicit-Requirement Dimensions
+
+- Estado/transição da sidebar: requisitos BSD-21 e BSD-22 cobrem recolher/expandir, abrir/fechar, foco, inert, persistência e viewport.
+- Falha de compilação de Sass/asset ou carregamento JS: coberta pelo gate `bin/ci` (BSD-16, BSD-29).
+- Autoload/sidecar/preview: BSD-02 exige descoberta e namespace sem colisão.
+- Dados de formulário, retry, concorrência, expiração, auth e rate limits: N/A; não há mudança de domínio, persistência ou contrato de autorização.
+
+## Requirement Traceability
+
+| Requirement ID | Story | Phase | Status |
+| -------------- | ----- | ----- | ------ |
+| BSD-01 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
+| BSD-02 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
+| BSD-03 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
+| BSD-04 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
+| BSD-05 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
+| BSD-06 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
+| BSD-07 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
+| BSD-08 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
+| BSD-09 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
+| BSD-10 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
+| BSD-11 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
+| BSD-12 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
+| BSD-13 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
+| BSD-14 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
+| BSD-15 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
+| BSD-16 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
+| BSD-17 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
+| BSD-18 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
+| BSD-19 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
+| BSD-20 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
+| BSD-21 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
+| BSD-22 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
+| BSD-23 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
+| BSD-24 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
+| BSD-25 | P1: Remover rastros antigos e atualizar documentação | Tasks | Pending |
+| BSD-26 | P1: Remover rastros antigos e atualizar documentação | Tasks | Pending |
+| BSD-27 | P1: Remover rastros antigos e atualizar documentação | Tasks | Pending |
+| BSD-28 | P1: Remover rastros antigos e atualizar documentação | Tasks | Pending |
+| BSD-29 | P1: Remover rastros antigos e atualizar documentação | Tasks | Pending |
+| BSD-30 | P1: Remover rastros antigos e atualizar documentação | Tasks | Pending |
+| BSD-31 | P1: Mailers HTML compatíveis com clientes de e-mail | Design | Pending |
+| BSD-32 | P1: Mailers HTML compatíveis com clientes de e-mail | Design | Pending |
+| BSD-33 | P1: Mailers HTML compatíveis com clientes de e-mail | Design | Pending |
+| BSD-34 | P1: Mailers HTML compatíveis com clientes de e-mail | Design | Pending |
+| BSD-35 | P1: Mailers HTML compatíveis com clientes de e-mail | Design | Pending |
+| BSD-36 | P1: Mailers HTML compatíveis com clientes de e-mail | Tasks | Pending |
+
+**ID format:** `BSD-NN`; cada critério de aceite tem ID único.
+
+**Coverage:** 36 requisitos; 0 mapeados para tasks; 36 pendentes nesta revisão Specify.
+
+## Success Criteria
+
+- [ ] Cada componente/helper/CSS shadcn ativo tem substituto Bootstrap/ViewComponent identificado e aplicado antes da remoção.
+- [ ] Sidebar recolhível, menu Decks, landing, tons verde/marrom, tema escuro e estado atual continuam funcionais.
+- [ ] Tema, foco e controles atendem AA; labels de senha e skip link permanecem funcionais.
+- [ ] Mailers HTML usam CSS inline compatível, preservam partes texto/HTML, assunto e links, e atendem contraste AA.
+- [ ] Referências normativas ativas descrevem Bootstrap/ViewComponent em vez do kit shadcn/Tailwind.
+- [ ] `bin/ci` termina com sucesso.
