@@ -208,13 +208,51 @@
   }
 
   /* Filter cards: the catalog groups are fieldset cards whose legend stays on the border;
-     the TWDA boxes are cards laid out as a filter bar. */
+     the TWDA boxes are cards laid out as a filter bar. They are the only glass on the page
+     (user decision of 2026-12-14): the user's tinted box over a black floor, so the surface
+     inks keep AA over the lightest point of the gradient (design_tokens_contrast_test.rb).
+     Blur only on the TWDA boxes from 48rem: below it the boxes span the screen over a smooth
+     gradient and the blur doubled the scroll frame time at 390, and one backdrop layer per
+     catalog group halved the catalog's scroll frame rate at 1440 (measured). */
   .ui-card:is(.filter-group, .filter-box) {
     box-sizing: border-box;
     margin-block: var(--space-3);
     padding: var(--space-2) var(--space-4) var(--space-3);
-    /* Same color as the legend that sits on the border; background and radius from .ui-card. */
+    background: var(--panel-tint), var(--panel-floor);
+    /* Same color as the legend that sits on the border. */
     border: 1px solid var(--text-secondary);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--box-shadow);
+  }
+
+  @media (width >= 48rem) {
+    .ui-card.filter-box {
+      -webkit-backdrop-filter: blur(var(--box-blur));
+      backdrop-filter: blur(var(--box-blur));
+    }
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .ui-card:is(.filter-group, .filter-box) {
+      background: var(--bg-surface);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .ui-card:is(.filter-group, .filter-box) {
+      background: var(--bg-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  @media (forced-colors: active), (prefers-contrast: more) {
+    .ui-card:is(.filter-group, .filter-box) {
+      background: var(--bg-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: none;
+    }
   }
 
   .ui-card.filter-group {
@@ -504,39 +542,16 @@
   }
 
   /* Card: opaque wine surface, 1px hairline, 12px radius. */
-  /* Neutral card (user decision of 2026-12-14): the user's box, translucent black over the
-     panel, so it only darkens what already passes AA. No blur of its own: the panel under it
-     is already blurred, and a backdrop layer per filter group would cost every scroll frame. */
   .ui-card {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
     padding: var(--space-6) 0;
-    background: var(--box-bg);
-    border: 1px solid var(--box-border);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--box-shadow);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
     color: var(--text-primary);
-  }
-
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .ui-card {
-      background: var(--bg-surface);
-    }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .ui-card {
-      background: var(--bg-surface);
-    }
-  }
-
-  @media (forced-colors: active), (prefers-contrast: more) {
-    .ui-card {
-      background: var(--bg-surface);
-      box-shadow: none;
-    }
   }
 
   .ui-card-header,
@@ -967,5 +982,13 @@
     .landing-shortcut__arrow {
       stroke: CanvasText;
     }
+  }
+
+  /* Focus over the page gradient: the crimson outline (user decision P5) is 1.72:1 on the
+     gradient's lightest point, so a canvas-dark halo frames it on both sides (6.77:1); it
+     replaces the decorative field ring while focused. */
+  main :focus-visible:not(.landing-shortcut__link),
+  main .landing-shortcut:has(.landing-shortcut__link:focus-visible) {
+    box-shadow: 0 0 0 6px var(--bg-canvas);
   }
 }

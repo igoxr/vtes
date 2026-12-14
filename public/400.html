@@ -63,8 +63,8 @@
         --gradient-brand: linear-gradient(135deg, var(--library-light) 0%, var(--library-mid) 32%, var(--crypt-mid) 68%, var(--crypt-dark) 100%);
 
         /* Page background (user decision of 2026-12-14): a teal glow at the top left over a
-           diagonal from deep teal to brown. Its lightest point (#1d7b70) fails AA for every
-           text, so no text sits on it: content lies on the panel below. */
+           diagonal from deep teal to brown, visible behind the whole page. Its lightest point
+           (#1d7b70) fails AA for the surface inks, so text on it uses the on-wash inks. */
         --page-base: #161914;
         --page-glow: rgba(31, 138, 126, 0.45);
         --page-teal: #1b6e64;
@@ -75,14 +75,14 @@
         /* Logo watermark opacity, in the crypt half of the page */
         --watermark-alpha: 0.06;
 
-        /* Content panel: the user's tint over a black floor of 0.78, which keeps muted text at
-           4.57:1 over the lightest point of the page under the watermark (0.76 fails: 4.47:1) */
+        /* Text on the page gradient: 5.1:1 and 4.66:1 over its lightest point; no muted ink there */
+        --text-on-wash: #ffffff;
+        --text-on-wash-secondary: #fbf4e8;
+
+        /* Filter boxes: the user's tinted glass over a black floor of 0.78, which keeps muted
+           text at 4.57:1 over the lightest point of the page under the watermark (0.76 fails: 4.47:1) */
         --panel-floor: rgba(0, 0, 0, 0.78);
         --panel-tint: linear-gradient(145deg, rgba(17, 71, 64, 0.35) 0%, rgba(0, 0, 0, 0.52) 100%);
-        --panel-border: rgba(45, 212, 191, 0.18);
-        /* Boxes inside the panel (cards, filter groups) */
-        --box-bg: rgba(0, 0, 0, 0.45);
-        --box-border: rgba(255, 255, 255, 0.15);
         --box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
         --box-blur: 24px;
 

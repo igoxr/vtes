@@ -183,17 +183,18 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
       @tokens["gradient-brand"]
   end
 
-  # Page background and content panel: the user's values of 2026-12-14 (DSV-16).
+  # Page background, on-wash inks and filter glass: the user's values of 2026-12-14 (DSV-16).
   PAGE = {
     "page-base" => "#161914", "page-glow" => "rgba(31, 138, 126, 0.45)",
     "page-teal" => "#1b6e64", "page-teal-deep" => "#114740", "page-brown" => "#22170f", "page-brown-deep" => "#2b1b11",
     "page-gradient" => "radial-gradient(circle at 0% 0%, var(--page-glow) 0%, transparent 45%), " \
                        "linear-gradient(135deg, var(--page-teal) 0%, var(--page-teal-deep) 28%, var(--page-base) 55%, var(--page-brown) 80%, var(--page-brown-deep) 100%)",
-    "panel-tint" => "linear-gradient(145deg, rgba(17, 71, 64, 0.35) 0%, rgba(0, 0, 0, 0.52) 100%)",
-    "box-bg" => "rgba(0, 0, 0, 0.45)"
+    "text-on-wash" => "#ffffff", "text-on-wash-secondary" => "#fbf4e8",
+    "panel-floor" => "rgba(0, 0, 0, 0.78)",
+    "panel-tint" => "linear-gradient(145deg, rgba(17, 71, 64, 0.35) 0%, rgba(0, 0, 0, 0.52) 100%)"
   }.freeze
 
-  test "declares the page gradient, the panel and the box with the user's values (DSV-16)" do
+  test "declares the page gradient, the on-wash inks and the filter glass with the user's values (DSV-16)" do
     PAGE.each { |name, value| assert_equal value, @tokens[name], "--#{name}" }
     assert_nil @tokens["wash-alpha"]
   end
@@ -204,10 +205,11 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
   end
 
   # Over a stop the glow covers with alpha 0 to its peak and the watermark with 0 or its alpha.
-  # Each channel is linear in the position between stops and in each alpha, and so is the panel
+  # Each channel is linear in the position between stops and in each alpha, and so is a box
   # composed over it; luminance is convex in each channel, so the lightest point, bare or under
-  # the panel, is one of these corners. Blur (backdrop-filter) averages neighbouring points, so
-  # it never exceeds that maximum.
+  # a box, is one of these corners. Blur (backdrop-filter) averages neighbouring points, so it
+  # never exceeds that maximum. The corner is lighter than any point main can show (it starts
+  # below the bar), so this bounds every viewport.
   def page_corners
     glow, peak = rgba(@tokens.fetch("page-glow"))
     accent = @tokens.fetch("accent-primary")
@@ -217,56 +219,73 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
 
   def lightest(colors) = colors.max_by { luminance(_1) }
 
-  # The panel over a page color: the black floor, then the tint's lighter (top-left) stop.
-  def panel_over(color)
+  # A filter box over a page color: the black floor, then the tint's lighter (top-left) stop.
+  def filter_box_over(color)
     floor, floor_alpha = rgba(@tokens.fetch("panel-floor"))
     tint, tint_alpha = rgba(@tokens.fetch("panel-tint"))
     blend(tint, tint_alpha, blend(floor, floor_alpha, color))
   end
 
-  # Worst case: [background, [primary, secondary, muted], accent].
-  PANEL_MATRIX = {
-    "panel over the lightest point" => [ "#0c2a27", [ 12.57, 8.24, 4.57 ], 5.15 ],
-    "box over that panel" => [ "#071715", [ 15.15, 9.92, 5.5 ], 6.2 ]
-  }.freeze
+  test "text on the page gradient uses the on-wash inks, at AA over its lightest point (DSV-04, DSV-16)" do
+    page = lightest(page_corners)
+    assert_equal "#1d7b70", page, "the glow over --page-teal"
 
-  test "text keeps AA on the panel and on its boxes over the lightest point of the page (DSV-04, DSV-16)" do
-    assert_equal "#1d7b70", lightest(page_corners), "the glow over --page-teal"
-    panel = lightest(page_corners.map { panel_over(_1) })
-    box = blend(*rgba(@tokens.fetch("box-bg")), panel)
-    { "panel over the lightest point" => panel, "box over that panel" => box }.each do |name, background|
-      color, matrix, accent = PANEL_MATRIX.fetch(name)
-      assert_equal color, background, name
-      TEXTS.zip(matrix).each do |text, expected|
-        value = ratio(@tokens.fetch(text), background)
-        assert_operator value, :>=, 4.5, "--#{text} on the #{name}"
-        assert_in_delta expected, value, TOLERANCE, "--#{text} on the #{name}"
-      end
-      value = ratio(@tokens.fetch("accent-primary"), background)
-      assert_operator value, :>=, 3.0, "--accent-primary on the #{name}"
-      assert_in_delta accent, value, TOLERANCE, "--accent-primary on the #{name}"
+    { "text-on-wash" => 5.1, "text-on-wash-secondary" => 4.66 }.each do |ink, expected|
+      value = ratio(@tokens.fetch(ink), page)
+      assert_operator value, :>=, 4.5, "--#{ink}"
+      assert_in_delta expected, value, TOLERANCE, "--#{ink}"
     end
   end
 
-  test "the page itself, the user's box alone and a thinner floor fail AA there (DSV-16)" do
-    lightest = lightest(page_corners)
+  test "the surface inks and the crimson fail on the gradient, so they never sit on it bare (DSV-16)" do
+    page = lightest(page_corners)
+    { "text-primary" => 4.2, "text-secondary" => 2.75, "text-muted" => 1.53 }.each do |ink, expected|
+      assert_operator ratio(@tokens.fetch(ink), page), :<, 4.5, "--#{ink}"
+      assert_in_delta expected, ratio(@tokens.fetch(ink), page), TOLERANCE, "--#{ink}"
+    end
+    assert_operator ratio(@tokens.fetch("accent-primary"), page), :<, 3.0
+    assert_in_delta 1.72, ratio(@tokens.fetch("accent-primary"), page), TOLERANCE
+    # Hence the canvas halo around the focus outline in main (components.css).
+    assert_operator ratio(@tokens.fetch("accent-primary"), @tokens.fetch("bg-canvas")), :>=, 3.0
+  end
+
+  test "text keeps AA inside a filter box over the lightest point of the page (DSV-04, DSV-16)" do
+    box = lightest(page_corners.map { filter_box_over(_1) })
+    assert_equal "#0c2a27", box
+    TEXTS.zip([ 12.57, 8.24, 4.57 ]).each do |text, expected|
+      value = ratio(@tokens.fetch(text), box)
+      assert_operator value, :>=, 4.5, "--#{text} in a filter box"
+      assert_in_delta expected, value, TOLERANCE, "--#{text} in a filter box"
+    end
+    assert_operator ratio(@tokens.fetch("accent-primary"), box), :>=, 3.0
+    assert_in_delta 5.15, ratio(@tokens.fetch("accent-primary"), box), TOLERANCE
+  end
+
+  test "the user's box alone, the tint without the floor and a thinner floor fail AA there (DSV-16)" do
+    page = lightest(page_corners)
     muted = @tokens.fetch("text-muted")
-    { "page" => [ lightest, 1.53 ],
-      "black box at 0.45 without the floor" => [ blend("#000000", 0.45, lightest), 3.28 ],
-      "tint without the floor" => [ blend("#114740", 0.35, lightest), 1.95 ],
-      "floor at 0.76" => [ blend("#114740", 0.35, blend("#000000", 0.76, lightest)), 4.47 ] }.each do |name, (background, expected)|
+    { "black box at 0.45 without the floor" => [ blend("#000000", 0.45, page), 3.28 ],
+      "tint without the floor" => [ blend("#114740", 0.35, page), 1.95 ],
+      "floor at 0.76" => [ blend("#114740", 0.35, blend("#000000", 0.76, page)), 4.47 ] }.each do |name, (background, expected)|
       assert_operator ratio(muted, background), :<, 4.5, name
       assert_in_delta expected, ratio(muted, background), TOLERANCE, name
     end
   end
 
-  test "the panel paints the floor under the tint and the boxes paint --box-bg (DSV-16)" do
+  test "main takes the on-wash inks, boxes restore the surface inks and filter boxes paint the floor (DSV-16)" do
     strip = ->(path) { Rails.root.join("app/assets/stylesheets/#{path}").read.gsub(%r{/\*.*?\*/}m, "") }
-    panel = strip.("base.css")[/body::before \{([^}]*grid-area: main[^}]*)\}/, 1]
-    assert_match(/background: var\(--panel-tint\), var\(--panel-floor\);/, panel)
-    assert_match(/backdrop-filter: blur\(var\(--box-blur\)\);/, panel)
-    card = strip.("components.css")[/\.ui-card \{([^}]*)\}/, 1]
-    assert_match(/background: var\(--box-bg\);/, card)
+    base = strip.("base.css")
+    main = base[/^  main \{([^}]*)\}/, 1]
+    assert_match(/--text-primary: var\(--text-on-wash\);/, main)
+    assert_match(/--text-secondary: var\(--text-on-wash-secondary\);/, main)
+    assert_match(/--text-muted: var\(--text-on-wash-secondary\);/, main)
+    assert_match(/--surface-text-muted: var\(--text-muted\);/, base[/:root \{([^}]*--surface-text[^}]*)\}/, 1])
+    assert_match(/main :is\(\.ui-card, \.landing-search, \.flash\) \{\s*--text-primary: var\(--surface-text-primary\);/, base)
+
+    components = strip.("components.css")
+    filter = components[/\.ui-card:is\(\.filter-group, \.filter-box\) \{([^}]*)\}/, 1]
+    assert_match(/background: var\(--panel-tint\), var\(--panel-floor\);/, filter)
+    assert_match(/main :focus-visible[^{]*\{\s*box-shadow: 0 0 0 6px var\(--bg-canvas\);/, components)
   end
 
   # The <style> of each static error page carries its own copy of the tokens (DSY-30).

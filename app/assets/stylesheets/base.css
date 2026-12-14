@@ -8,7 +8,8 @@
 
   /* Page background (user decision of 2026-12-14): the page gradient, fixed to the
      viewport (html keeps no background, so body's paints the canvas). No text sits on
-     it: bars, sidebar and footer are opaque and main lies on the panel (body::before). */
+     it in the muted ink: bars, sidebar and footer are opaque, and main's text uses the
+     on-wash inks (below). */
   body {
     min-height: 100vh;
     margin: 0;
@@ -93,6 +94,12 @@
 
   a:hover {
     color: var(--accent-primary);
+  }
+
+  /* On the page gradient the crimson would drop to 1.72:1: hover thickens the underline. */
+  main a:hover {
+    color: var(--text-primary);
+    text-decoration-thickness: 2px;
   }
 
   /* Neighbouring action links get room, so each reads (and focuses) on its own. */
@@ -203,7 +210,6 @@
     --bar-height: 3.5rem;
     --footer-height: 3.8125rem; /* 44px seal + 2 × 8px + 1px hairline */
     --sidebar-width: 15rem;
-    --panel-margin: var(--space-6);
     scroll-padding-block: calc(var(--bar-height) + var(--space-2)) calc(var(--footer-height) + var(--space-2));
   }
 
@@ -226,66 +232,28 @@
   body > main { grid-area: main; }
   body > footer { grid-area: footer; }
 
-  /* Content panel (user decision of 2026-12-14): a grid item of its own in main's area,
-     with the same margin, so the page gradient shows around it. Kept apart from main so
-     main's scroll and edge fade never touch the panel's border, and its backdrop-filter
-     is no containing block for anything. main stacks above it. Contrast of text on the
-     panel over the lightest point of the page: design_tokens_contrast_test.rb. */
-  body::before {
-    content: "";
-    grid-area: main;
-    margin: var(--panel-margin);
-    background: var(--panel-tint), var(--panel-floor);
-    -webkit-backdrop-filter: blur(var(--box-blur));
-    backdrop-filter: blur(var(--box-blur));
-    border: 1px solid var(--panel-border);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--box-shadow);
-    pointer-events: none;
+  /* Text on the page gradient (user decision of 2026-12-14): main is transparent, so the
+     whole gradient shows behind the page. Its text uses the on-wash inks (AA over the
+     lightest point of the gradient) and never the muted one; boxes and opaque surfaces
+     inside main restore the surface inks, captured here at the root. Pairs guarded by
+     design_tokens_contrast_test.rb. */
+  :root {
+    --surface-text-primary: var(--text-primary);
+    --surface-text-secondary: var(--text-secondary);
+    --surface-text-muted: var(--text-muted);
   }
 
-  body > main {
-    position: relative;
-    z-index: 1;
-    margin: var(--panel-margin);
+  main {
+    --text-primary: var(--text-on-wash);
+    --text-secondary: var(--text-on-wash-secondary);
+    --text-muted: var(--text-on-wash-secondary);
+    color: var(--text-primary);
   }
 
-  /* Below 48rem the panel fills the screen over a smooth gradient, where the blur barely
-     shows but doubled the scroll frame time at 390 (measured on the deck and the catalog). */
-  @media (width < 48rem) {
-    body::before {
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-  }
-
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    body::before {
-      background: var(--bg-surface);
-    }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    body::before {
-      background: var(--bg-surface);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-  }
-
-  @media (forced-colors: active), (prefers-contrast: more) {
-    body::before {
-      background: var(--bg-surface);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      box-shadow: none;
-    }
-  }
-
-  @media (forced-colors: active) {
-    body::before {
-      border-color: CanvasText;
-    }
+  main :is(.ui-card, .landing-search, .flash) {
+    --text-primary: var(--surface-text-primary);
+    --text-secondary: var(--surface-text-secondary);
+    --text-muted: var(--surface-text-muted);
   }
 
   body > nav {
@@ -368,10 +336,6 @@
   }
 
   @media (max-width: 40rem) {
-    :root {
-      --panel-margin: var(--space-2);
-    }
-
     main {
       padding: var(--space-4);
     }
@@ -390,7 +354,7 @@
       white-space: nowrap;
     }
 
-    /* Scroll cue: the content fades into the panel at an edge only while more of a
+    /* Scroll cue: the content fades into the page gradient at an edge only while more of a
        wide table lies beyond it. A mask on the scroller itself, so it shows over opaque
        tables too and covers nothing; the inline scroll timeline drives the fade, and a box
        that does not scroll has an inactive timeline (no fade). Without scroll timelines
@@ -411,8 +375,12 @@
     /* A wide table still scrolls inside main, but its form column (deck actions,
        add to collection) stays pinned at the right edge, its border hinting at more.
        Such a table is an opaque wine surface, so the pinned cells (opaque, as text
-       scrolls under them) read as part of it instead of a dark band over the panel. */
+       scrolls under them) read as part of it instead of a dark band over the gradient;
+       on that surface the surface inks come back. */
     table:has(> tbody > tr > td:last-child form) {
+      --text-primary: var(--surface-text-primary);
+      --text-secondary: var(--surface-text-secondary);
+      --text-muted: var(--surface-text-muted);
       background: var(--bg-surface);
     }
 

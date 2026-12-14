@@ -136,7 +136,7 @@ Paleta contida: quatro degraus de vinho, pergaminho para o texto, um acento carm
 - **Tinta sobre Carmesim** (#0a0708): o texto sobre o acento (6,77:1); texto branco sobre o acento claro reprova (2,97:1).
 
 ### Neutral
-- **Vinho Noturno** (#0a0708): o fundo chapado da página em `forced-colors` e `prefers-contrast: more`. Fora deles, o `body` pinta o gradiente do usuário (`--page-gradient`, verde-água no canto superior esquerdo até marrom no inferior direito, sobre `#161914`). O conteúdo fica sobre um painel translúcido (`--panel-tint` sobre `--panel-floor` preto 0,78), nunca direto no gradiente (T11, decisão do usuário de 2026-12-14).
+- **Vinho Noturno** (#0a0708): o fundo chapado da página em `forced-colors` e `prefers-contrast: more`. Fora deles, o `body` pinta o gradiente do usuário (`--page-gradient`, verde-água no canto superior esquerdo até marrom no inferior direito, sobre `#161914`). O texto de `main` sobre o gradiente usa `--text-on-wash` (#ffffff) e `--text-on-wash-secondary` (#fbf4e8), nunca o mudo; as caixas de filtro levam o vidro do usuário (`--panel-tint` sobre `--panel-floor` preto 0,78) (T11b, decisão do usuário de 2026-12-14).
 - **Vinho de Bancada** (#150a0d): a barra de navegação e o fundo do flash.
 - **Vinho Elevado** (#1e1012): campos, selects, botões secundários e `code`.
 - **Vinho Aceso** (#2a1418): o hover do botão secundário.
@@ -186,7 +186,7 @@ Tabelas largas não ganham wrapper: quem rola na horizontal é o `main`, e o tex
 
 ## Elevation & Depth
 
-**Plano, camadas por borda, com uma exceção pedida pelo usuário (T11, 2026-12-14):** o painel de conteúdo e os cards neutros levam a sombra `--box-shadow` e um fio translúcido, e o painel leva `backdrop-filter: blur(24px)` a partir de 48rem. Fora deles não há `box-shadow` de elevação. A profundidade vem dos quatro degraus de vinho e dos fios de 1px. As únicas sombras são funcionais: o anel decorativo de foco dos campos (`0 0 0 3px` em carmesim a 14%) e o fio interno da coluna fixada (`inset 1px 0 0` em Fio Firme).
+**Plano, camadas por borda, com uma exceção pedida pelo usuário (T11b, 2026-12-14):** as caixas de filtro levam a sombra `--box-shadow`, e as da TWDA também `backdrop-filter: blur(24px)` a partir de 48rem. O foco em `main` ganha um halo `--bg-canvas` de 6px em volta do contorno carmesim. Fora disso não há `box-shadow` de elevação. A profundidade vem dos quatro degraus de vinho e dos fios de 1px. As únicas sombras são funcionais: o anel decorativo de foco dos campos (`0 0 0 3px` em carmesim a 14%) e o fio interno da coluna fixada (`inset 1px 0 0` em Fio Firme).
 
 ### Named Rules
 **The Hairline Rule.** Uma camada se separa da outra por um fio de 1px ou por um degrau de vinho, nunca por sombra.
@@ -234,7 +234,7 @@ Pergaminho sublinhado, com afastamento de 0,2em; no hover viram Carmesim. Links 
 - **Do** estilizar por elemento sobre o markup semântico; classes novas só quando o elemento não basta (`.button--primary`, `.flash`, `.error`).
 
 ### Don't:
-- **Don't** usar sombra de elevação, brilho ou borda neon fora do painel de conteúdo e dos cards neutros (exceção da T11).
+- **Don't** usar sombra de elevação, brilho ou borda neon fora das caixas de filtro (exceção da T11b).
 - **Don't** usar o acento para estado (erro, sucesso, aviso) nem em texto corrido.
 - **Don't** remover o `outline` de foco sem um substituto que cumpra 2px em Carmesim (`Highlight` em `forced-colors`).
 - **Don't** envolver tabela em wrapper nem trocar o `display` dela; a rolagem fica no `main`.
