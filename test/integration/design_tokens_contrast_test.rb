@@ -138,4 +138,10 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
     assert_equal "#3c251f", composed
     assert_in_delta 1.20, ratio(composed, elevated), TOLERANCE
   end
+
+  test "the manifest declares the cascade order of the layers" do
+    manifest = Rails.root.join("app/assets/stylesheets/application.css").read.gsub(%r{/\*.*?\*/}m, "")
+
+    assert_match(/^@layer base, controls, components;$/, manifest)
+  end
 end

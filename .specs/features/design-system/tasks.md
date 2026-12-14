@@ -174,16 +174,26 @@ T1 → T2 → T3 → T4 → T5
 - Skill: `impeccable` (craft-floor), `tlc-spec-driven`, `dimensionar-gate-de-testes`
 
 **Done when**:
-- [ ] `:root` com `color-scheme: dark`; `body` com `--bg-canvas`, `--text-primary` e `--font-sans` (DSY-11)
-- [ ] Seletores `h1`–`h3`, `p`, `a`, `code` (mono), `dl/dt/dd`, `ul/li`, `fieldset/legend` e `details/summary` presentes (DSY-12)
-- [ ] `th` com `--text-muted`, `td` com `--border-subtle`, `font-variant-numeric: tabular-nums`; `table` sem `display` alterado (DSY-13)
-- [ ] `:focus-visible` com `outline: 2px solid var(--accent-primary)` e `outline-offset: 2px`; bloco `@media (forced-colors: active)` (DSY-17); `grep` de `outline:\s*[n0]` = 0 (DSY-18)
-- [ ] `body > nav` com `min-height: 56px`, `flex-wrap`, sem `position: fixed/sticky` (DSY-19); atalho `body > a[href="#conteudo"]` visível em `:focus-visible` (DSY-21)
-- [ ] Links da nav e `summary` com área ≥ 24px (DSY-25); bloco `prefers-reduced-motion` zera `transition` (DSY-26)
-- [ ] `main` com `overflow-x: auto` e padding horizontal ≥ 16px; nenhuma largura fixa > 320px (DSY-27); nenhum `font-size` em px (DSY-04)
-- [ ] `::selection`, `caret-color`, `scrollbar-color` e `text-underline-offset` tematizados (craft floor)
-- [ ] Tests: o teste de tokens afirma `@layer base, controls, components;` em `application.css`
-- [ ] Scripts e Gate Quick (N2) verdes; contagem ≥ base
+- [x] `:root` com `color-scheme: dark`; `body` com `--bg-canvas`, `--text-primary` e `--font-sans` (DSY-11)
+  - Evidence: `app/assets/stylesheets/base.css:4` e `:9-14`
+- [x] Seletores `h1`–`h3`, `p`, `a`, `code` (mono), `dl/dt/dd`, `ul/li`, `fieldset/legend` e `details/summary` presentes (DSY-12)
+  - Evidence: `app/assets/stylesheets/base.css:22` (`h1`–`h3`), `:36` (`p`), `:55` (`a`), `:66` (`code` com `--font-mono`), `:75-86` (`dt`/`dd`), `:88-94` (`ul`/`li`), `:97-105` (`fieldset`/`legend`), `:107-116` (`summary`/`details[open]`)
+- [x] `th` com `--text-muted`, `td` com `--border-subtle`, `font-variant-numeric: tabular-nums`; `table` sem `display` alterado (DSY-13)
+  - Evidence: `app/assets/stylesheets/base.css:118-143`; nenhuma regra de `display` em `table`
+- [x] `:focus-visible` com `outline: 2px solid var(--accent-primary)` e `outline-offset: 2px`; bloco `@media (forced-colors: active)` (DSY-17); `grep` de `outline:\s*[n0]` = 0 (DSY-18)
+  - Evidence: `app/assets/stylesheets/base.css:204` e `:209-213` (depois da regra principal); grep → 0. O `Highlight` de `[aria-current]` sob `forced-colors` vai para `components.css` (T5), porque a camada `components` venceria a de `base`
+- [x] `body > nav` com `min-height: 56px`, `flex-wrap`, sem `position: fixed/sticky` (DSY-19); atalho `body > a[href="#conteudo"]` visível em `:focus-visible` (DSY-21)
+  - Evidence: `app/assets/stylesheets/base.css:161-170`; `:145-158`; `position:\s*(fixed|sticky)` → 0
+- [x] Links da nav e `summary` com área ≥ 24px (DSY-25); bloco `prefers-reduced-motion` zera `transition` (DSY-26)
+  - Evidence: `app/assets/stylesheets/base.css:175` (2,5rem) e `:109` (1,5rem); `:215-222`
+- [x] `main` com `overflow-x: auto` e padding horizontal ≥ 16px; nenhuma largura fixa > 320px (DSY-27); nenhum `font-size` em px (DSY-04)
+  - Evidence: `app/assets/stylesheets/base.css:191-201` (32px, 16px abaixo de 40rem); grep de largura > 320px → 0; `font-size:[^;]*px` em `app/assets` → 0
+- [x] `::selection`, `caret-color`, `scrollbar-color` e `text-underline-offset` tematizados (craft floor)
+  - Evidence: `app/assets/stylesheets/base.css:16`, `:5`, `:6`, `:58`
+- [x] Tests: o teste de tokens afirma `@layer base, controls, components;` em `application.css`
+  - Evidence: `test/integration/design_tokens_contrast_test.rb:142` (lê o manifesto sem comentários); `app/assets/stylesheets/application.css:14`
+- [x] Scripts e Gate Quick (N2) verdes; contagem ≥ base
+  - Evidence: `Gate: T3 | base 47d89a8 | required N2 | executed N2` (Quick): 49 runs, 500 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; base 48. Scripts: `outline` 0, `font-size` px em `app/assets` 0 (5 preexistentes em `public/*.html:24`, T10), dependências 0; `bin/rubocop` sem ofensas
 
 **Tests**: unit + script (grep)
 **Gate**: Quick (N2)

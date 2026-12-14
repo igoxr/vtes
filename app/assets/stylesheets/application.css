@@ -8,3 +8,7 @@
  *
  * Consider organizing styles into separate files for maintainability.
  */
+
+/* Cascade order of the design system layers; tokens.css stays unlayered. Do not remove:
+ * without it the layers follow file name order (components before controls). */
+@layer base, controls, components;
