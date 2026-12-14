@@ -4,7 +4,7 @@
   <p><%= t(".report_counts", applied: @valid_count, rejected: @rejected_count) %></p>
   <p><%= t(".current", count: @current_count) %></p>
   <p>
-    <%= link_to t(".download_rejected"), collection_import_path(format: :csv) if @rejected_count.positive? %>
+    <%= ui_button t(".download_rejected"), href: collection_import_path(format: :csv), variant: :outline if @rejected_count.positive? %>
     <%= link_to t(".back"), collection_path %>
   </p>
   <h2><%= t(".rejected_rows") %></h2>
@@ -24,21 +24,19 @@
     <p class="error"><%= t(".empties_collection") %></p>
   <% end %>
 
-  <%= button_to t(".confirm"), confirm_collection_import_path, class: "button--primary" %>
-  <%= button_to t(".cancel"), collection_import_path, method: :delete %>
+  <div class="page-actions">
+    <%= button_to t(".confirm"), confirm_collection_import_path, **ui_button_attributes %>
+    <%= button_to t(".cancel"), collection_import_path, method: :delete, **ui_button_attributes(variant: :destructive) %>
+  </div>
 
-  <nav aria-label="<%= t(".filter_label") %>">
-    <% CollectionImportsController::STATUSES.each do |status| %>
-      <%= @status == status ? tag.strong(t(".filter.#{status}")) : link_to(t(".filter.#{status}"), collection_import_path(status:)) %>
-    <% end %>
-  </nav>
+  <%= ui_tabs CollectionImportsController::STATUSES.map { [ t(".filter.#{_1}"), collection_import_path(status: _1), @status == _1 ] }, label: t(".filter_label") %>
 
   <%= render "rows", page: @page %>
 <% end %>
 
 <% if @page.total_pages > 1 %>
-  <nav aria-label="<%= t(".pagination_label") %>">
-    <%= link_to t(".previous"), collection_import_path(status: @status, page: @page.page - 1) if @page.page > 1 && @page.page <= @page.total_pages %>
-    <%= link_to t(".next"), collection_import_path(status: @status, page: @page.page + 1) if @page.page < @page.total_pages %>
+  <nav aria-label="<%= t(".pagination_label") %>" class="ui-pagination" data-slot="pagination">
+    <%= ui_button t(".previous"), href: collection_import_path(status: @status, page: @page.page - 1), variant: :outline, size: :sm if @page.page > 1 && @page.page <= @page.total_pages %>
+    <%= ui_button t(".next"), href: collection_import_path(status: @status, page: @page.page + 1), variant: :outline, size: :sm if @page.page < @page.total_pages %>
   </nav>
 <% end %>

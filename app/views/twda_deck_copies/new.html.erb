@@ -12,26 +12,11 @@
 <% if @copy.omitted_lines.any? %>
   <h2><%= t(".omitted_title", count: @copy.omitted_lines.size) %></h2>
   <p><%= t(".omitted_intro") %></p>
-  <table>
-    <thead>
-      <tr>
-        <th><%= t(".label") %></th>
-        <th><%= t(".external_id") %></th>
-        <th><%= t(".quantity") %></th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @copy.omitted_lines.each do |line| %>
-        <tr>
-          <td><%= [ line.printed_name, line.suffix.presence, line.unicity_suffix.presence ].compact.join(" ") %></td>
-          <td><%= line.external_card_id %></td>
-          <td><%= line.count %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
+  <% headers = [ t(".label"), t(".external_id"), t(".quantity") ] %>
+  <% rows = @copy.omitted_lines.map { |line| [ [ line.printed_name, line.suffix.presence, line.unicity_suffix.presence ].compact.join(" "), line.external_card_id, line.count ] } %>
+  <%= render "shared/table", headers:, rows: %>
 <% end %>
 
 <% if @copy.copyable? %>
-  <%= button_to t(".confirm"), twda_deck_copy_path(@twda_deck), method: :post, data: { turbo: false }, class: "button--primary" %>
+  <%= button_to t(".confirm"), twda_deck_copy_path(@twda_deck), method: :post, **ui_button_attributes(data: { turbo: false }) %>
 <% end %>

@@ -26,13 +26,17 @@
 
   /* Forms inside table cells sit side by side (quantity, change, remove) instead of stacking. */
   td > form {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
     margin: 0;
-    vertical-align: top;
+    vertical-align: middle;
   }
 
+  /* Same height as the small row buttons beside it. */
   td input[type="number"] {
     inline-size: 5rem;
+    min-height: 2rem;
   }
 
   /* Multiple selects are tall; their text label aligns with the top. */

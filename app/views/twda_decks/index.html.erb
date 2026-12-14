@@ -13,49 +13,37 @@
   <div class="split__filters">
     <%= form_with url: twda_decks_path, method: :get do %>
       <%= hidden_field_tag :card_id, criteria["card_id"], id: nil if criteria["card_id"] %>
-      <div class="filter-bar filter-box">
-        <%= label_tag :q do %>
-          <%= t(".term") %>
-          <%= search_field_tag :q, criteria["q"] %>
-        <% end %>
-        <%= label_tag :event do %>
-          <%= t(".event") %>
-          <%= search_field_tag :event, criteria["event"] %>
-        <% end %>
-        <%= label_tag :player do %>
-          <%= t(".player") %>
-          <%= search_field_tag :player, criteria["player"] %>
-        <% end %>
+      <div class="filter-bar filter-box ui-card" data-slot="card">
+        <%= ui_input "q", criteria["q"], label: t(".term"), type: :search %>
+        <%= ui_input "event", criteria["event"], label: t(".event"), type: :search %>
+        <%= ui_input "player", criteria["player"], label: t(".player"), type: :search %>
       </div>
-      <div class="filter-bar filter-box">
-        <%= label_tag :year do %>
-          <%= t(".year") %>
+      <div class="filter-bar filter-box ui-card" data-slot="card">
+        <div class="ui-field" data-slot="field">
+          <%= label_tag :year, t(".year"), class: "ui-label", data: { slot: "label" } %>
           <%= select_tag :year, options_for_select(@options[:years], criteria["year"]), include_blank: t(".any") %>
-        <% end %>
-        <%= label_tag :clan do %>
-          <%= t(".clan") %>
+        </div>
+        <div class="ui-field" data-slot="field">
+          <%= label_tag :clan, t(".clan"), class: "ui-label", data: { slot: "label" } %>
           <%= select_tag :clan, options_for_select([ [ t("twda.archetype.none"), Twda::DeckSearch::NO_CLAN ] ] + @options[:clans], criteria["clan"]), include_blank: t(".any") %>
-        <% end %>
-        <%= label_tag :discipline do %>
-          <%= t(".discipline") %>
+        </div>
+        <div class="ui-field" data-slot="field">
+          <%= label_tag :discipline, t(".discipline"), class: "ui-label", data: { slot: "label" } %>
           <%= select_tag :discipline, options_for_select(@options[:disciplines], criteria["discipline"]), include_blank: t(".any") %>
-        <% end %>
-        <%= label_tag :card do %>
-          <%= t(".card") %>
-          <%= search_field_tag :card, criteria["card"] %>
-        <% end %>
+        </div>
+        <%= ui_input "card", criteria["card"], label: t(".card"), type: :search %>
       </div>
       <% if criteria["archetype"] %>
         <%= hidden_field_tag :archetype, criteria["archetype"], id: nil %>
         <p><%= t(".archetype") %>: <strong><%= criteria["archetype"] %></strong></p>
       <% end %>
       <div class="filter-actions">
-        <%= label_tag :sort do %>
-          <%= t(".sort") %>
+        <div class="ui-field" data-slot="field">
+          <%= label_tag :sort, t(".sort"), class: "ui-label", data: { slot: "label" } %>
           <%= select_tag :sort, options_for_select(Twda::DeckSearch::SORTS.keys.map { [ t(".sorts.#{_1}"), _1 ] }, @search.sort) %>
-        <% end %>
-        <%= submit_tag t(".submit"), name: nil, class: "button--primary" %>
-        <%= link_to t(".clear"), twda_decks_path %>
+        </div>
+        <%= submit_tag t(".submit"), name: nil, **ui_button_attributes %>
+        <%= ui_button t(".clear"), href: twda_decks_path, variant: :ghost %>
       </div>
     <% end %>
   </div>
@@ -80,9 +68,9 @@
       <%= render "shared/table", headers:, rows: %>
 
       <% if @page.total_pages > 1 %>
-        <nav aria-label="<%= t(".pagination_label") %>">
-          <%= link_to t(".previous"), page_link.(@page.page - 1) if @page.page > 1 && @page.page <= @page.total_pages %>
-          <%= link_to t(".next"), page_link.(@page.page + 1) if @page.page < @page.total_pages %>
+        <nav aria-label="<%= t(".pagination_label") %>" class="ui-pagination" data-slot="pagination">
+          <%= ui_button t(".previous"), href: page_link.(@page.page - 1), variant: :outline, size: :sm if @page.page > 1 && @page.page <= @page.total_pages %>
+          <%= ui_button t(".next"), href: page_link.(@page.page + 1), variant: :outline, size: :sm if @page.page < @page.total_pages %>
         </nav>
       <% end %>
     <% end %>

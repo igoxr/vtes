@@ -183,30 +183,14 @@
     margin-block: var(--space-3);
   }
 
-  .filter-bar > label:has(> input[type="search"]),
   .filter-bar > .ui-field:has(> input[type="search"]) {
     flex: 1 1 16rem;
   }
 
-  .filter-bar > .ui-field {
+  /* Fields stack their label above (ui-field); the regex checkbox keeps its label beside it. */
+  .filter-bar > :is(.ui-field, label),
+  .filter-actions > .ui-field {
     margin: 0;
-  }
-
-  .filter-bar > label:has(> input[type="search"]) > input {
-    inline-size: 100%;
-  }
-
-  /* Label above its field, as in a stacked form. */
-  .filter-bar > label,
-  .filter-actions > label {
-    flex-direction: column;
-    align-items: flex-start;
-    margin: 0;
-  }
-
-  .filter-bar > label:has(> input[type="checkbox"]) {
-    flex-direction: row;
-    align-items: center;
   }
 
   /* The Atributos and Impressões fieldsets are only headings; each group carries its own box. */
@@ -223,10 +207,9 @@
     font-weight: 600;
   }
 
-  /* The group is a fieldset card (ui-card) whose legend stays on the border. */
-  .filter-group.ui-card,
-  .filter-box {
-    display: block;
+  /* Filter cards: the catalog groups are fieldset cards whose legend stays on the border;
+     the TWDA boxes are cards laid out as a filter bar. */
+  .ui-card:is(.filter-group, .filter-box) {
     box-sizing: border-box;
     margin-block: var(--space-3);
     padding: var(--space-2) var(--space-4) var(--space-3);
@@ -234,6 +217,15 @@
     /* Same color as the legend that sits on the border. */
     border: 1px solid var(--text-secondary);
     border-radius: var(--radius-lg);
+  }
+
+  .ui-card.filter-group {
+    display: block;
+  }
+
+  .ui-card.filter-box {
+    flex-direction: row;
+    gap: var(--space-2) var(--space-4);
   }
 
   .filter-group > legend {
@@ -735,6 +727,19 @@
     border-color: var(--selected-border);
     color: var(--text-primary);
     font-weight: 600;
+  }
+
+  /* A row of page actions (links styled as buttons and button_to forms). */
+  .page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block: var(--space-3);
+  }
+
+  .page-actions > form {
+    margin: 0;
   }
 
   /* Pagination: a labelled nav of outline link buttons (previous, next). */

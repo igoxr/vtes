@@ -1,5 +1,8 @@
 <h1><%= t(".title") %></h1>
-<p><%= link_to t(".import"), new_collection_import_path %> <%= link_to t(".export"), collection_export_path(format: :csv) %></p>
+<div class="page-actions">
+  <%= ui_button t(".import"), href: new_collection_import_path, variant: :outline %>
+  <%= ui_button t(".export"), href: collection_export_path(format: :csv), variant: :outline %>
+</div>
 
 <% if @page.total_count.zero? %>
   <p><%= t(".empty") %> <%= link_to t(".empty_add"), cards_path %> <%= link_to t(".empty_import"), new_collection_import_path %></p>
@@ -9,45 +12,25 @@
   <% if @page.records.empty? %>
     <p><%= t(".out_of_range") %> <%= link_to t(".last_page"), collection_path(page: @page.total_pages) %></p>
   <% else %>
-    <table>
-      <thead>
-        <tr>
-          <th><%= t(".card") %></th>
-          <th><%= t(".set") %></th>
-          <th><%= t(".quantity") %></th>
-          <th><%= t(".condition") %></th>
-          <th><%= t(".language") %></th>
-          <th><%= t(".actions") %></th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @page.records.each do |item| %>
-          <% card = item.printing.card %>
-          <tr>
-            <td>
-              <%= link_to card.name, card_path(card) %>
-              <% if card.crypt? %>
-                (<%= [ (t(".group", group: card.crypt_group) if card.crypt_group.present?), (t(".advanced") if card.advanced) ].compact.join(", ") %>)
-              <% end %>
-            </td>
-            <td><%= item.printing.card_set.abbrev %></td>
-            <td><%= item.quantity %></td>
-            <td><%= item.condition.present? ? t("collection_items.conditions.#{item.condition}") : t(".not_informed") %></td>
-            <td><%= item.language.present? ? t("collection_items.languages.#{item.language}") : t(".not_informed") %></td>
-            <td>
-              <%= link_to t(".edit"), edit_collection_item_path(item) %>
-              <%= button_to t(".remove"), collection_item_path(item), method: :delete, form: { data: { turbo_confirm: t(".confirm_remove") } } %>
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
+    <% headers = [ t(".card"), t(".set"), t(".quantity"), t(".condition"), t(".language"), t(".actions") ] %>
+    <% rows = @page.records.map do |item|
+         card = item.printing.card
+         details = [ (t(".group", group: card.crypt_group) if card.crypt_group.present?), (t(".advanced") if card.advanced) ].compact.join(", ") if card.crypt?
+         [ safe_join([ link_to(card.name, card_path(card)), ("(#{details})" if card.crypt?) ].compact, " "),
+           item.printing.card_set.abbrev,
+           item.quantity,
+           item.condition.present? ? t("collection_items.conditions.#{item.condition}") : t(".not_informed"),
+           item.language.present? ? t("collection_items.languages.#{item.language}") : t(".not_informed"),
+           safe_join([ ui_button(t(".edit"), href: edit_collection_item_path(item), variant: :outline, size: :sm),
+                       button_to(t(".remove"), collection_item_path(item), method: :delete, form: { data: { turbo_confirm: t(".confirm_remove") } }, **ui_button_attributes(variant: :destructive, size: :sm)) ], " ") ]
+       end %>
+    <%= render "shared/table", headers:, rows: %>
   <% end %>
 
   <% if @page.total_pages > 1 %>
-    <nav aria-label="<%= t(".pagination_label") %>">
-      <%= link_to t(".previous"), collection_path(page: @page.page - 1) if @page.page > 1 && @page.page <= @page.total_pages %>
-      <%= link_to t(".next"), collection_path(page: @page.page + 1) if @page.page < @page.total_pages %>
+    <nav aria-label="<%= t(".pagination_label") %>" class="ui-pagination" data-slot="pagination">
+      <%= ui_button t(".previous"), href: collection_path(page: @page.page - 1), variant: :outline, size: :sm if @page.page > 1 && @page.page <= @page.total_pages %>
+      <%= ui_button t(".next"), href: collection_path(page: @page.page + 1), variant: :outline, size: :sm if @page.page < @page.total_pages %>
     </nav>
   <% end %>
 <% end %>

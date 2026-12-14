@@ -1,30 +1,18 @@
 <h1><%= t(".title") %></h1>
-<p><%= link_to t(".new"), new_deck_path %> · <%= link_to t(".style_profile"), style_profile_path %></p>
+<div class="page-actions">
+  <%= ui_button t(".new"), href: new_deck_path, variant: :outline %>
+  <%= ui_button t(".style_profile"), href: style_profile_path, variant: :ghost %>
+</div>
 
 <% if @decks.empty? %>
   <p><%= t(".empty") %> <%= link_to t(".empty_create"), new_deck_path %></p>
 <% else %>
-  <table>
-    <thead>
-      <tr>
-        <th><%= t(".name") %></th>
-        <th><%= t(".visibility") %></th>
-        <th><%= t(".crypt") %></th>
-        <th><%= t(".library") %></th>
-        <th><%= t(".legality") %></th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @decks.each do |deck| %>
-        <% legality = Deck::Legality.new(deck.deck_cards) %>
-        <tr>
-          <td><%= link_to deck.name, deck_path(deck) %><% if (badge = twda_origin_badge(deck.twda_origin)) %> <%= badge %><% end %></td>
-          <td><%= deck.public? ? t(".public") : t(".private") %></td>
-          <td><%= legality.crypt_total %></td>
-          <td><%= legality.library_total %></td>
-          <td><%= legality.legal? ? t(".legal") : t(".illegal") %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
+  <% headers = [ t(".name"), t(".visibility"), t(".crypt"), t(".library"), t(".legality") ] %>
+  <% rows = @decks.map do |deck|
+       legality = Deck::Legality.new(deck.deck_cards)
+       badge = twda_origin_badge(deck.twda_origin)
+       [ safe_join([ link_to(deck.name, deck_path(deck)), badge ].compact, " "), deck.public? ? t(".public") : t(".private"),
+         legality.crypt_total, legality.library_total, legality.legal? ? t(".legal") : t(".illegal") ]
+     end %>
+  <%= render "shared/table", headers:, rows: %>
 <% end %>

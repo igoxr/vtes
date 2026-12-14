@@ -458,6 +458,32 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "nav.ui-pagination[aria-label=?] a.ui-button[data-variant=outline]", t("cards.results.pagination_label"), text: t("cards.results.next")
   end
 
+  test "TWDA, decks, the collection and its import use the kit: cards, fields, buttons, tabs and pagination (DSV-08)" do
+    pages = authenticated_pages
+
+    pages["twda_decks#index"].call
+    assert_select ".filter-bar.filter-box.ui-card[data-slot=card]", 2
+    assert_select "label.ui-label[for=q] + input.ui-input#q[type=search][name=q]"
+    assert_select "label.ui-label[for=year] + select#year[name=year]"
+    assert_select "input.ui-button.button--primary[type=submit][value=?]", t("twda_decks.index.submit")
+    assert_select "a.ui-button[data-variant=ghost][href=?]", twda_decks_path, text: t("twda_decks.index.clear")
+
+    pages["decks#show"].call
+    assert_select ".page-actions a.ui-button[data-variant=outline]", text: t("decks.show.edit")
+    assert_select ".page-actions form.button_to button.ui-button[data-variant=destructive]", text: t("decks.show.delete")
+    assert_select "tbody tr form input.ui-button[data-variant=outline][type=submit][value=?]", t("decks.section.change")
+    assert_select "tbody tr form.button_to button.ui-button[data-variant=destructive]", text: t("decks.section.remove")
+
+    pages["collections#show"].call
+    assert_select "tbody tr td:last-child a.ui-button[data-variant=outline]", text: t("collections.show.edit")
+    assert_select "tbody tr td:last-child form.button_to button.ui-button[data-variant=destructive]", text: t("collections.show.remove")
+
+    pages["collection_imports#show"].call
+    assert_select "nav.ui-tabs[aria-label=?] a.ui-tabs-trigger", t("collection_imports.show.filter_label"), CollectionImportsController::STATUSES.size
+    assert_select "nav.ui-tabs a[aria-current=page]", 1
+    assert_select "form[action=?] button.ui-button.button--primary", confirm_collection_import_path, 1
+  end
+
   test "the footer carries the Dark Pack seal, the fan notice, the KRCG credit and the English rights notice (DSV-14)" do
     get root_path
 

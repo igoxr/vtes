@@ -130,8 +130,8 @@ Herda a tabela da v1. Pontos novos: `body > nav` é filho direto de `body` em `c
 | DSV-05 | P1: Menu lateral e landing | 2 | Implemented |
 | DSV-06 | P1: Menu lateral e landing | 3 | Implemented |
 | DSV-07 | P1: Menu lateral e landing | 3 | Implemented |
-| DSV-08 | P1: Aplicação nas telas atuais | - | Pending |
-| DSV-09 | P1: Aplicação nas telas atuais | - | Pending |
+| DSV-08 | P1: Aplicação nas telas atuais | 3 | Implemented |
+| DSV-09 | P1: Aplicação nas telas atuais | 3 | Implemented |
 | DSV-10 | P2: Logo, favicon e acabamento | 1 | Implemented |
 | DSV-11 | P2: Logo, favicon e acabamento | - | Pending |
 | DSV-12 | P2: Logo, favicon e acabamento | - | Pending |

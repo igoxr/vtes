@@ -34,9 +34,9 @@
               <%= form_with scope: :deck_card, url: deck_card_path(deck, line), method: :patch do |form| %>
                 <%= form.number_field :quantity, value: line.quantity, min: 1, max: DeckCard::QUANTITY_RANGE.end,
                                       id: "quantity_#{line.id}", "aria-label": t(".quantity") %>
-                <%= form.submit t(".change") %>
+                <%= form.submit t(".change"), **ui_button_attributes(variant: :outline, size: :sm) %>
               <% end %>
-              <%= button_to t(".remove"), deck_card_path(deck, line), method: :delete, form: { data: { turbo_confirm: t(".confirm_remove") } } %>
+              <%= button_to t(".remove"), deck_card_path(deck, line), method: :delete, form: { data: { turbo_confirm: t(".confirm_remove") } }, **ui_button_attributes(variant: :destructive, size: :sm) %>
             </td>
           <% end %>
         </tr>

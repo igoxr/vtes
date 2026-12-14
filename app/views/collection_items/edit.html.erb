@@ -19,6 +19,6 @@
   <%= form.label :language, t(".language") %>
   <%= form.select :language, CollectionItem::LANGUAGES.map { [ t("collection_items.languages.#{_1}"), _1 ] },
                   { include_blank: t(".not_informed") } %>
-  <%= form.submit t(".save"), class: "button--primary" %>
-  <%= link_to t(".cancel"), collection_path %>
+  <%= form.submit t(".save"), **ui_button_attributes %>
+  <%= ui_button t(".cancel"), href: collection_path, variant: :ghost %>
 <% end %>
