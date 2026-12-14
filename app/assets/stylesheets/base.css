@@ -247,16 +247,15 @@
       padding: var(--space-4);
     }
 
-    /* Scroll cue: a translucent wine shade at an edge only while more of a wide table lies
-       beyond it, driven by the inline scroll of the box itself. No opaque cover, so the page
-       wash shows through; a box that does not scroll has an inactive timeline and no shade.
-       Without scroll timelines there is no shade (the pinned form column still hints). */
+    /* Scroll cue: the content fades into the page wash at an edge only while more of a
+       wide table lies beyond it. A mask on the scroller itself, so it shows over opaque
+       tables too and covers nothing; the inline scroll timeline drives the fade, and a box
+       that does not scroll has an inactive timeline (no fade). Without scroll timelines
+       (Firefox) there is no fade; the pinned form column still hints. */
     @supports (animation-timeline: scroll()) {
       main {
-        background:
-          linear-gradient(to right, color-mix(in srgb, var(--border-strong) 80%, transparent), transparent) left / 0 100% no-repeat,
-          linear-gradient(to left, color-mix(in srgb, var(--border-strong) 80%, transparent), transparent) right / 0 100% no-repeat;
-        animation: scroll-cue linear both;
+        mask-image: linear-gradient(to right, transparent, #000 var(--scroll-fade-start), #000 calc(100% - var(--scroll-fade-end)), transparent);
+        animation: scroll-fade linear both;
         animation-timeline: scroll(self inline);
       }
     }
@@ -282,10 +281,10 @@
     }
   }
 
-  @keyframes scroll-cue {
-    from { background-size: 0 100%, var(--space-3) 100%; }
-    4%, 96% { background-size: var(--space-3) 100%, var(--space-3) 100%; }
-    to { background-size: var(--space-3) 100%, 0 100%; }
+  @keyframes scroll-fade {
+    from { --scroll-fade-start: 0px; --scroll-fade-end: 12px; }
+    4%, 96% { --scroll-fade-start: 12px; --scroll-fade-end: 12px; }
+    to { --scroll-fade-start: 12px; --scroll-fade-end: 0px; }
   }
 
   /* Focus: the only outline rule; never removed. */
@@ -308,4 +307,18 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Fade widths of the scroll cue: registered so the scroll timeline can animate them
+   (outside @layer, where @property is always valid). */
+@property --scroll-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
 }

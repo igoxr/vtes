@@ -424,13 +424,11 @@
       right: 0;
     }
 
-    /* The catalog listing scrolls in its own box: same translucent cue as main (base.css). */
+    /* The catalog listing scrolls in its own box: same edge fade as main (base.css). */
     @supports (animation-timeline: scroll()) {
       .split__results {
-        background:
-          linear-gradient(to right, color-mix(in srgb, var(--border-strong) 80%, transparent), transparent) left / 0 100% no-repeat,
-          linear-gradient(to left, color-mix(in srgb, var(--border-strong) 80%, transparent), transparent) right / 0 100% no-repeat;
-        animation: scroll-cue linear both;
+        mask-image: linear-gradient(to right, transparent, #000 var(--scroll-fade-start), #000 calc(100% - var(--scroll-fade-end)), transparent);
+        animation: scroll-fade linear both;
         animation-timeline: scroll(self inline);
       }
     }
