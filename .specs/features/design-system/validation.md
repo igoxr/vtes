@@ -323,7 +323,7 @@ Continuous Integration passed in 28.52s — EXIT=0
 ```
 
 - **Seleção:** manual (o projeto não tem `bin/testes-afetados`). Views, layout, helper, CSS e `public/` levam à suíte inteira, e o merge exige N3.
-- **Contagem de testes:** 926 em `main`, inferido como 958 − 32. Os 32 são as runs dos dois arquivos novos, que é a baseline do sensor. Nenhum outro arquivo de teste difere de `main`. O delta é de +32 runs, e nenhum teste foi removido.
+- **Contagem de testes:** 926 em `main`. A conta parte de `tasks.md:305`: base de 933 runs em `44fabd3`, das quais 7 eram de `design_tokens_contrast_test.rb` (`git show 44fabd3:` → 7 `test`), e 933 − 7 = 926. Ela bate com 958 − 32 (os 32 são as runs dos dois arquivos novos, a baseline do sensor). O delta é de +32 runs, e nenhum teste foi removido.
 - **Não coberto pelo gate:** nada em navegador (AD-014). A aparência depende da verificação manual (DSY-60).
 
 ### Integridade (Test Contract, dependências, bancos, git)
@@ -367,7 +367,7 @@ Rodou num scratch `git worktree add --detach <scratchpad>/sensor HEAD`. Cada mut
 | DSY-12 | hierarquia de h1–h3, p, a, code (mono), dl, ul, fieldset e details | regra `base.css:22-32,71,81,108,112` | ✅ regra + manual (AD-014) |
 | DSY-13 | th micro-label `--text-muted`, divisores e tabular-nums, sem wrapper | regra `base.css:123-147`. Sem wrapper: testes de controller intactos e verdes (`spec.md:235`) | ✅ |
 | DSY-14 | campos com `--bg-surface-elevated`, ≥40px e borda `--border-control` | regra `app/assets/stylesheets/controls.css:3-15` | ✅ regra + manual (AD-014) |
-| DSY-15 | checkbox nativo com `accent-color` | regra `controls.css:88`. Os testes `input[type=checkbox]` do Test Contract estão verdes | ✅ |
+| DSY-15 | checkbox nativo com `accent-color` | regra `controls.css:88`. Checkbox nativo: `test/controllers/deck_suggestions_controller_test.rb:106` e `test/controllers/cards_controller_test.rb:189` (`input[type=checkbox][…][checked]`), sem diff e verdes | ✅ |
 | DSY-16 | no máximo um `.button--primary` por página; nenhum sem formulário principal | teste `design_system_markup_test.rb:313,326,336`; regra `controls.css:125` | ✅ |
 | DSY-17 | `:focus-visible` 2px `--accent-primary`, offset 2px, e `forced-colors` | regra `base.css:235-243`; foco por Tab real nas capturas T12 (`validation.md:152`) | ✅ regra + manual |
 | DSY-18 | sem `outline: none` | `grep -rnE 'outline:\s*(none\|0)' app/ public/` → 0 ocorrências | ✅ |
@@ -376,7 +376,7 @@ Rodou num scratch `git worktree add --detach <scratchpad>/sensor HEAD`. Cada mut
 | DSY-21 | `main#conteudo` e atalho como primeiro focável | teste `design_system_markup_test.rb:86`; `application.html.erb:27,35`; regra `base.css:150-161` | ✅ |
 | DSY-22 | flash `div.flash--alert`/`--notice` com o texto exato e sem `style` | teste `design_system_markup_test.rb:97,106`; `application.html.erb:36-37` | ✅ |
 | DSY-23 | nenhum `color:red` inline; classe `.error` | teste `design_system_markup_test.rb:289,299`; regra `components.css:24`; `grep style= app/views` → 0 | ✅ |
-| DSY-24 | selo "⚠" inalterado, `--warning`, foco DSY-17 | regra `components.css:28-33`. O teste `test/helpers/decks_helper_test.rb` está intacto (diff vazio) e verde | ✅ |
+| DSY-24 | selo "⚠" inalterado, `--warning`, foco DSY-17 | regra `components.css:28-33`. Glifo e atributos: `test/helpers/decks_helper_test.rb:19-20,40` (`assert_equal [ "⚠", text, text, "0" ]`), sem diff e verde | ✅ |
 | DSY-25 | alvos ≥ 24×24 | regra `components.css:32-33`, `base.css:114` | ⚠️ só regra. Sem captura: risco aceito (`coverage-matrix.md:84`) |
 | DSY-26 | `prefers-reduced-motion` zera as transições | regra `base.css:246-253`; medida emulada 68→0 (`validation.md:130`) | ⚠️ regra + medida. Sem teste: risco aceito (`coverage-matrix.md:84`) |
 | DSY-27 | em 320px só a tabela rola, dentro de `main` | regra `base.css:146,196-200`; medida T13 (`validation.md:225`) | ✅ manual. Zoom de 400% só por equivalência |
@@ -391,18 +391,26 @@ Rodou num scratch `git worktree add --detach <scratchpad>/sensor HEAD`. Cada mut
 
 ### Tarefas
 
-| Tarefa | Commit(s) | Status |
-| --- | --- | --- |
-| T1 | `56359d0` | ✅ |
-| T2–T5 | `47d89a8`, `f714d1a`, `8277462`, `34df4d7` (+ deps `44fabd3`) | ✅ |
-| T6–T9 | `f5513ad`, `b6664e1`, `2177e5c`, `f15f9ae` | ✅ |
-| T10 | `a96634d` | ✅ |
-| T11 | `76d9f8f` | ✅ |
-| T12 | `6be086c` (+ status `8c009b6`) | ✅ |
-| T13 | `0f02290`, `ca202c3` | ✅ |
-| T13b | `7e6953d`, `17f9c41`, `f7564d8` | ✅ |
-| T14 | `68ad373` | ✅. O item P3 fica aberto de propósito (`tasks.md:618-619`, `DESIGN.md:109`) |
-| T15 | `af29d3b` | ✅ no conteúdo (`STATE.md:73-91,95`). As caixas de "Done when" seguem desmarcadas (G1) |
+"Herdada" quer dizer que vale a linha de Evidence do implementador. "Rechecada" quer dizer que este Verifier conferiu de novo.
+
+| Tarefa | Commit(s) | Evidência dos "Done when" | Status |
+| --- | --- | --- | --- |
+| T1 | `56359d0` | `tasks.md:112-123` (herdada) | ✅ |
+| T2 | `47d89a8` | `tasks.md:142-154` (herdada); rechecada pelo sensor (mutante 1) | ✅ |
+| T3 | `f714d1a` | `tasks.md:178-196` (herdada) | ✅ |
+| T4 | `8277462` | `tasks.md:219-227` (herdada) | ✅ |
+| T5 | `34df4d7` (+ deps `44fabd3`) | `tasks.md:250-259` (herdada) | ✅ |
+| T6 | `f5513ad` | `tasks.md:291-305` (herdada); rechecada pelo sensor (mutante 3) | ✅ |
+| T7 | `b6664e1` | `tasks.md:329-337` (herdada) | ✅ |
+| T8 | `2177e5c` | `tasks.md:361-367` (herdada); `grep style= app/views` = 0 rechecado | ✅ |
+| T9 | `f15f9ae` | `tasks.md:391-397` (herdada) | ✅ |
+| T10 | `a96634d` | `tasks.md:429-437` (herdada) | ✅ |
+| T11 | `76d9f8f` | `tasks.md:468-475` (herdada) | ✅ |
+| T12 | `6be086c` (+ status `8c009b6`) | `tasks.md:538-546`, `validation.md:156-170` (herdada) | ✅ |
+| T13 | `0f02290`, `ca202c3` | `tasks.md:578-584` (herdada) | ✅ |
+| T13b | `7e6953d`, `17f9c41`, `f7564d8` | `tasks.md:591-594`, `validation.md:286-301`; rechecada (diff de testes, mutante 2, N3) | ✅ |
+| T14 | `68ad373` | `tasks.md:613-621` (rechecada: `DESIGN.md:109` com a P3 aberta, de propósito, em `tasks.md:618-619`) | ✅ |
+| T15 | `af29d3b` | sem linhas de Evidence; rechecada: `.specs/STATE.md:73-91` (AD-017..021), `STATE.md:95` (Handoff), `validate_state.py` EXIT=0. As caixas `tasks.md:651-653` seguem desmarcadas (G1) | ✅ no conteúdo |
 
 ### Qualidade do código
 
