@@ -1,5 +1,5 @@
 <% content_for :title, t(".title") %>
-<h1><%= t(".title") %></h1>
+<h1 class="visually-hidden"><%= t(".title") %></h1>
 
 <% criteria = @search.criteria %>
 <% sort_link = ->(key, label) { @search.sort == key ? tag.strong(label) : link_to(label, twda_decks_path(criteria.except("page").merge("sort" => key))) } %>
