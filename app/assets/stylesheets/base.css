@@ -198,34 +198,41 @@
     transform: translateY(var(--space-2));
   }
 
-  /* Main navigation scrolls with the page (not fixed nor sticky). */
-  body > nav {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-4);
-    min-height: 56px;
-    padding: 0 var(--space-6);
-    background: var(--bg-surface);
-    border-bottom: 1px solid var(--border-subtle);
-  }
+  /* Page frame: the sidebar (body > nav) beside the trigger bar, main and footer.
+     A grid on body itself: main#conteudo and the footer stay direct children. */
+  @media (width >= 48rem) {
+    body {
+      display: grid;
+      grid-template-columns: 15rem minmax(0, 1fr);
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        "nav bar"
+        "nav main"
+        "nav footer";
+      min-block-size: 100vh;
+    }
 
-  body > nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.5rem;
-    color: var(--text-secondary);
-    text-decoration: none;
-  }
+    body > nav {
+      grid-area: nav;
+      position: sticky;
+      top: 0;
+      align-self: start;
+      block-size: 100vh;
+      overflow-y: auto;
+    }
 
-  body > nav a:hover {
-    color: var(--text-primary);
-  }
+    body > .sidebar-trigger { grid-area: bar; }
+    body > main { grid-area: main; }
+    body > footer { grid-area: footer; }
 
-  body > nav a:first-child {
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--text-primary);
+    /* Collapsed (offcanvas): the trigger brings it back; the choice lives on <html>. */
+    html[data-sidebar="collapsed"] body {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "bar"
+        "main"
+        "footer";
+    }
   }
 
   /* Horizontal padding of at least 16px keeps the 2px + 2px focus outline inside the overflow box. */
@@ -252,11 +259,6 @@
         animation: scroll-cue linear both;
         animation-timeline: scroll(self inline);
       }
-    }
-
-    body > nav {
-      padding-inline: var(--space-4);
-      column-gap: var(--space-3);
     }
 
     th,

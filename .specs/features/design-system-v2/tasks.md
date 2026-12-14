@@ -182,9 +182,12 @@ T4 → T5
 - Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
 
 **Done when**:
-- [ ] `body > nav` continua filho direto e com `aria-label`; um só item com `aria-current`
-- [ ] Teste de ordem dos links ajustado só para as seções novas, com o motivo no commit
-- [ ] Gate Full (N2) e depois Build (N3) verdes
+- [x] `body > nav` continua filho direto e com `aria-label`; um só item com `aria-current`
+  - Evidence: `test/integration/design_system_markup_test.rb:41-42` (`body > nav` 1, `aria-label`), `:57-58`, `:75-76` e `:264-265` (um só `a[aria-current]`, intocados), `:82-104` (seções: cabeçalho com logo e VTES sem link; Início; Cartas com Cripta e Biblioteca sob `#sidebar-cards`; Decks vencedores; autenticado, Minha coleção e Meus decks), `:106-115` (gatilho `button` fora do nav com `aria-controls=sidebar` e `aria-expanded`, depois do link de pulo; Esc e botão de fechar), `:117-121` (`controllers/sidebar_controller` no importmap; `config/importmap.rb` não muda porque `app/javascript/controllers/index.js:4` usa `eagerLoadControllersFrom`). Layout em `app/views/layouts/application.html.erb:27-58`; comportamento em `app/javascript/controllers/sidebar_controller.js` (recolher offcanvas com preferência em `localStorage` e no `<html>`, `:17` e `:34`; sheet abaixo de 48rem com o resto do `body` `inert` `:83-87`, Tab circular `:56-65`, Esc, botão Fechar e clique fora `:69-72`, foco volta ao gatilho); CSS em `app/assets/stylesheets/base.css:201-235` (grid do body) e `app/assets/stylesheets/components.css:51-190`. Verificação no Chrome headless (clone descartável `vtes_shot_dsv`, porta 3463): 1440 recolhe e mantém recolhido após visita Turbo e recarga; 390 e 320 abrem o sheet com `main.inert = true`, 9 Tabs ficam no nav, Esc e clique fora fecham com foco no gatilho. Faixas escuras do `main` em ≤ 40rem corrigidas no commit `ee936a3` (capturas 390 e 320 antes e depois)
+- [x] Teste de ordem dos links ajustado só para as seções novas, com o motivo no commit
+  - Evidence: `test/integration/design_system_markup_test.rb:13-16` (o primeiro link passa de VTES para Início, porque a marca virou o cabeçalho do sidebar) e o nome do teste em `:38`; o resto da lista, a ordem e as asserções de `aria-current` não mudam. O sidebar usa `div`, não `ul/li`, para não alterar `twda_decks_controller_test.rb:237` (`li a` da página)
+- [x] Gate Full (N2) e depois Build (N3) verdes
+  - Evidence: `Gate: T5 | base ee936a3 | exigido N3 | executado Full 983 runs, 6650 assertions, 0 failures, 0 errors, 0 skips, EXIT=0 e bin/ci (Setup, rubocop 221 arquivos sem ofensas, bundler-audit, importmap audit, Brakeman sem avisos, 983 runs 0 failures, seeds) EXIT=0`
 
 **Tests**: integration
 **Gate**: Build (N3)

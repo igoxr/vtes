@@ -10,9 +10,10 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
   def t(key) = I18n.t(key)
 
   # Main navigation in order, as [label, path]; the last two need a session.
+  # The sidebar sections (DSV-05) open with Início; the brand (logo + VTES) is its header, not a link.
   def main_links(authenticated:)
     links = [
-      [ t("app.name"), root_path ],
+      [ t("layouts.application.home"), root_path ],
       [ t("layouts.application.crypt"), cards_path(kind: "crypt") ],
       [ t("layouts.application.library"), cards_path(kind: "library") ],
       [ t("layouts.application.twda"), twda_decks_path ]
@@ -34,7 +35,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "html[lang=pt-BR]"
   end
 
-  test "the main nav is a labeled direct child of body, with VTES first and the links in order (DSY-19, DSY-29)" do
+  test "the main nav is a labeled direct child of body, with Início first and the links in order (DSY-19, DSY-29, DSV-05)" do
     get root_path
 
     assert_select "body > nav", 1
@@ -74,6 +75,49 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
       assert_select "body > nav a[aria-current]", 1
       assert_select "body > nav a[aria-current=true][href=?]", section, text: label
     end
+  end
+
+  # --- DSV-05: the sidebar ---------------------------------------------------
+
+  test "the sidebar groups Início, Cartas (Cripta, Biblioteca), Decks vencedores and, signed in, the user's links (DSV-05)" do
+    get root_path
+
+    assert_select "body > nav#sidebar[data-slot=sidebar]" do
+      assert_select "[data-slot=sidebar-header]" do
+        assert_select "img[src='/icon.svg'][alt='']", 1
+        assert_select "span", t("app.name")
+        assert_select "a", 0
+      end
+      menus = css_select("[data-slot=sidebar-menu]").map { |menu| menu.css("a").map(&:text) }
+      assert_equal [ [ t("layouts.application.home") ],
+                     [ t("layouts.application.crypt"), t("layouts.application.library") ],
+                     [ t("layouts.application.twda") ] ], menus
+      assert_select "#sidebar-cards[data-slot=sidebar-group-label]", t("layouts.application.cards")
+      assert_select "[role=group][aria-labelledby=sidebar-cards] a", 2
+    end
+
+    sign_in_as @one
+    get root_path
+
+    assert_equal [ t("layouts.application.collection"), t("layouts.application.decks") ],
+                 css_select("body > nav [data-slot=sidebar-menu]").last.css("a").map(&:text)
+  end
+
+  test "the sidebar trigger is a button outside the nav that controls it, after the skip link (DSV-05)" do
+    get root_path
+
+    trigger = css_select("body > button[data-slot=sidebar-trigger]").sole
+    assert_equal [ t("layouts.application.menu"), "sidebar", "true", "sidebar#toggle" ],
+                 [ trigger.text.strip, trigger["aria-controls"], trigger["aria-expanded"], trigger["data-action"] ]
+    assert_equal "#conteudo", first_focusable["href"]
+    assert_select "body[data-controller=sidebar][data-action~='keydown.esc->sidebar#close']"
+    assert_select "body > nav button[data-action='sidebar#close']", t("layouts.application.close_menu")
+  end
+
+  test "the sidebar controller is served by the importmap, with no build step (DSV-03, DSV-05)" do
+    get root_path
+
+    assert_includes response.body, "controllers/sidebar_controller"
   end
 
   test "a page outside the nav sections marks no main nav link as current (DSY-20)" do

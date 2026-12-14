@@ -35,8 +35,7 @@
     text-decoration: none;
   }
 
-  /* Signature move: the 2px tangerine bar marks where you are, by shape and weight, not color alone. */
-  body > nav [aria-current],
+  /* Signature move: the 2px crimson bar marks where you are, by shape and weight, not color alone. */
   nav strong[aria-current="page"] {
     color: var(--text-primary);
     font-weight: 600;
@@ -44,9 +43,157 @@
   }
 
   @media (forced-colors: active) {
-    body > nav [aria-current],
     nav strong[aria-current="page"] {
       border-bottom-color: Highlight;
+    }
+  }
+
+  /* Sidebar (body > nav): an opaque wine column with a hairline edge. The current item
+     gets a wine fill plus the 2px crimson underline of its label (no bar down one side). */
+  body > nav {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-3) var(--space-6);
+    background: var(--bg-surface);
+    border-inline-end: 1px solid var(--border-subtle);
+  }
+
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-block-size: 2.5rem;
+    padding-inline: var(--space-3);
+    color: var(--text-primary);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .sidebar-group {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .sidebar-group-label {
+    margin: 0;
+    padding-inline: var(--space-3);
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .sidebar-menu {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .sidebar-menu a {
+    display: flex;
+    align-items: center;
+    min-block-size: 2.5rem;
+    padding-inline: var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .sidebar-menu a:hover {
+    background: var(--bg-surface-hover);
+    color: var(--text-primary);
+  }
+
+  .sidebar-menu a[aria-current] {
+    background: var(--selected-bg);
+    color: var(--text-primary);
+    font-weight: 600;
+    text-decoration: underline 2px var(--accent-primary);
+    text-underline-offset: 0.35em;
+  }
+
+  .sidebar-group + .sidebar-menu,
+  body > nav > .ui-separator {
+    margin-block: 0;
+  }
+
+  /* Trigger: top left of the content column. Close: only inside the open sheet.
+     Both need the controller, so neither shows before it connects (no JS: plain nav). */
+  body > .sidebar-trigger {
+    justify-self: start;
+    margin: var(--space-3) var(--space-6) 0;
+  }
+
+  /* The coin mark rides on the trigger only while the sidebar (and its header) is out of view. */
+  .sidebar-trigger .brand-mark {
+    display: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0;
+  }
+
+  html[data-sidebar="collapsed"] .sidebar-trigger .brand-mark {
+    display: inline;
+  }
+
+  body:not([data-sidebar-ready]) > .sidebar-trigger,
+  body > nav .sidebar-close {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    .sidebar-menu a[aria-current] {
+      border-color: Highlight;
+      text-decoration-color: Highlight;
+    }
+  }
+
+  /* Collapsed (offcanvas, from 48rem): the grid in base.css drops the column. */
+  @media (width >= 48rem) {
+    html[data-sidebar="collapsed"] body > nav {
+      display: none;
+    }
+  }
+
+  /* Below 48rem the sidebar is a sheet from the left, over a scrim; the page behind is inert. */
+  @media (width < 48rem) {
+    body > .sidebar-trigger {
+      margin-inline: var(--space-4);
+    }
+
+    .sidebar-trigger .brand-mark {
+      display: inline;
+    }
+
+    body[data-sidebar-ready] > nav {
+      position: fixed;
+      inset-block: 0;
+      inset-inline-start: 0;
+      z-index: 2;
+      inline-size: min(18rem, 85vw);
+      overflow-y: auto;
+      translate: -100% 0;
+      visibility: hidden;
+      transition: translate var(--duration-fast) var(--ease-standard),
+        visibility 0s linear var(--duration-fast);
+    }
+
+    body[data-sidebar-open] > nav {
+      translate: none;
+      visibility: visible;
+      /* The scrim: dims the inert page beside the sheet. */
+      box-shadow: 0 0 0 100vmax rgb(10 7 8 / 0.7);
+      transition: translate var(--duration-fast) var(--ease-standard);
+    }
+
+    body[data-sidebar-open] > nav .sidebar-close {
+      display: inline-flex;
+      margin-inline-start: auto;
     }
   }
 

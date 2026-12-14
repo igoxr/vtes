@@ -6,6 +6,8 @@ pt-BR:
       welcome: "Bem-vindo ao VTES."
   layouts:
     application:
+      home: "Início"
+      cards: "Cartas"
       crypt: "Cripta"
       library: "Biblioteca"
       twda: "Decks vencedores"
@@ -13,6 +15,8 @@ pt-BR:
       decks: "Meus decks"
       skip_link: "Pular para o conteúdo"
       nav_label: "Navegação principal"
+      menu: "Menu"
+      close_menu: "Fechar menu"
   shared:
     legal:
       fan_notice: "Fan made, gratuito e sem fins comerciais. O VTES não é material oficial e não tem vínculo com a Paradox Interactive nem com a Black Chantry Productions. Imagens das cartas e ícones de clã: KRCG."

@@ -124,10 +124,10 @@ Herda a tabela da v1. Pontos novos: `body > nav` é filho direto de `body` em `c
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
 | DSV-01 | P1: Fundação de tokens e componentes | 1 | Implemented |
-| DSV-02 | P1: Fundação de tokens e componentes | - | Pending |
-| DSV-03 | P1: Fundação de tokens e componentes | - | Pending |
+| DSV-02 | P1: Fundação de tokens e componentes | 2 | Implemented |
+| DSV-03 | P1: Fundação de tokens e componentes | 2 | Implemented |
 | DSV-04 | P1: Fundação de tokens e componentes | 1 | Implemented |
-| DSV-05 | P1: Menu lateral e landing | - | Pending |
+| DSV-05 | P1: Menu lateral e landing | 2 | Implemented |
 | DSV-06 | P1: Menu lateral e landing | - | Pending |
 | DSV-07 | P1: Menu lateral e landing | - | Pending |
 | DSV-08 | P1: Aplicação nas telas atuais | - | Pending |
