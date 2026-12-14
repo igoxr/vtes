@@ -1,0 +1,67 @@
+/*
+ * Design tokens. Custom properties only: this file stays outside @layer, so
+ * any other declaration here would override every layer.
+ * Contrast pairs are guarded by test/integration/design_tokens_contrast_test.rb.
+ */
+:root {
+  /* Backgrounds */
+  --bg-canvas: #0d0d0e;
+  --bg-surface: #141416;
+  --bg-surface-elevated: #1c1c1f;
+  --bg-surface-hover: #242428;
+
+  /* Borders */
+  --border-subtle: #26262a;
+  --border-strong: #38383e;
+  --border-focus: #ff5a1f;
+  --border-control: #6d6d71;
+
+  /* Accent */
+  --accent-primary: #ff5a1f;
+  --accent-primary-hover: #ff6e38;
+  --accent-subtle: rgba(255, 90, 31, 0.14);
+
+  /* Text */
+  --text-primary: #f4f4f6;
+  --text-secondary: #a1a1aa;
+  --text-muted: #8a8a93;
+  --text-on-accent: #0d0d0e;
+
+  /* State */
+  --danger: #f87171;
+  --success: #4ade80;
+  --warning: #fbbf24;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Radius */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --ease-standard: ease;
+
+  /* Type */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-xs: 0.6875rem;
+  --text-sm: 0.75rem;
+  --text-base: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+
+  /* Controls */
+  --control-height: 2.5rem;
+}

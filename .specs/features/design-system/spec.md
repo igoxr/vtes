@@ -247,8 +247,8 @@ As asserções com contagem (`count: 0`, `, 2`) sobre `a`, `p`, `li`, `strong` e
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| DSY-01 | P1: Fundação de tokens | - | Pending |
-| DSY-02 | P1: Fundação de tokens | - | Pending |
+| DSY-01 | P1: Fundação de tokens | - | Implemented |
+| DSY-02 | P1: Fundação de tokens | - | Implemented |
 | DSY-03 | P1: Fundação de tokens | - | Pending |
 | DSY-04 | P1: Fundação de tokens | - | Pending |
 | DSY-05 | P1: Fundação de tokens | - | Pending |

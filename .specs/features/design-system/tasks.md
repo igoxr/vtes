@@ -138,13 +138,20 @@ T1 → T2 → T3 → T4 → T5
 - Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
 
 **Done when**:
-- [ ] Tests: cada nome do documento §2, com o valor da Contrast Matrix, mais `--border-control`, `--danger`, `--success` e `--warning`; um nome ausente falha (DSY-01)
-- [ ] Tests: espaço 4/8/12/16/24/32px, raio 6/8/10/12/16/9999px, `150ms` e as duas pilhas de Q4 (DSY-02)
-- [ ] Tests: tamanhos em `rem`, corpo `0.875rem`, nenhum abaixo de `0.6875rem` (DSY-04)
-- [ ] Tests: todos os pares de "Pares obrigatórios" acima do mínimo; os valores batem com a Contrast Matrix com tolerância de 0,01 (DSY-05)
-- [ ] Tests (discriminação): `#71717a` reprova nos 4 fundos (4,02/3,81/3,52/3,20); `#ffffff` sobre `#ff5a1f` reprova (3,12); `--accent-subtle` sobre elevated dá 1,20 (composição de alfa)
-- [ ] Scripts verdes; nenhuma dependência nova (DSY-03)
-- [ ] Gate Quick (N2) verde; contagem de testes ≥ a da base (registrar a base)
+- [x] Tests: cada nome do documento §2, com o valor da Contrast Matrix, mais `--border-control`, `--danger`, `--success` e `--warning`; um nome ausente falha (DSY-01)
+  - Evidence: `test/integration/design_tokens_contrast_test.rb:76` (`assert_equal value, @tokens[name]` para os 18 nomes de `COLORS`, `:9-28`)
+- [x] Tests: espaço 4/8/12/16/24/32px, raio 6/8/10/12/16/9999px, `150ms` e as duas pilhas de Q4 (DSY-02)
+  - Evidence: `test/integration/design_tokens_contrast_test.rb:82`
+- [x] Tests: tamanhos em `rem`, corpo `0.875rem`, nenhum abaixo de `0.6875rem` (DSY-04)
+  - Evidence: `test/integration/design_tokens_contrast_test.rb:95` (`rem`, piso `>= 0.6875`, `:102` corpo `0.875rem`)
+- [x] Tests: todos os pares de "Pares obrigatórios" acima do mínimo; os valores batem com a Contrast Matrix com tolerância de 0,01 (DSY-05)
+  - Evidence: `test/integration/design_tokens_contrast_test.rb:106` (8 frentes × 4 fundos de `REQUIRED_PAIRS`, mais `--text-on-accent` sobre o acento e o hover)
+- [x] Tests (discriminação): `#71717a` reprova nos 4 fundos (4,02/3,81/3,52/3,20); `#ffffff` sobre `#ff5a1f` reprova (3,12); `--accent-subtle` sobre elevated dá 1,20 (composição de alfa)
+  - Evidence: `test/integration/design_tokens_contrast_test.rb:122` (`:131` 3,12) e `:134` (composto `#3c251f`, 1,20)
+- [x] Scripts verdes; nenhuma dependência nova (DSY-03)
+  - Evidence: `outline:\s*[n0]` → 0; `font-size:[^;]*px` → 0 em `app/assets` e 5 linhas preexistentes em `public/*.html:24` (`font-size: 16px`, CSS original, substituído na T10); diff de `Gemfile`, `Gemfile.lock` e `package.json` contra `main` vazio
+- [x] Gate Quick (N2) verde; contagem de testes ≥ a da base (registrar a base)
+  - Evidence: `Gate: T2 | base 56359d0 | required N2 | executed N2` (Quick): 48 runs, 498 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; base 42 runs (só `cards_controller_test.rb`). `bin/rubocop` no teste novo sem ofensas
 
 **Tests**: unit
 **Gate**: Quick (N2)
