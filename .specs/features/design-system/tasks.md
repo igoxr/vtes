@@ -533,11 +533,16 @@ O total é 48 capturas: 32 de base, 8 em 320px, 4 de hover e 4 de forced-colors.
 - Skill: `orca-cli` (navegador do Orca) ou navegador local, `tlc-spec-driven`
 
 **Done when**:
-- [ ] `validation.md` lista cada captura por tela × largura × estado, com o banco usado (DSY-60)
-- [ ] Evidência de `psql … current_database()` e da guarda `runner` (passo 3, antes do `schema:load` e antes das capturas) imprimindo `vtes_design_review`, do `DATABASE_URL` inline do servidor e de `dropdb`; nenhuma conexão a `vtes_development` (DSY-61)
-- [ ] Sem os caminhos: pedido registrado e DSY-60 marcado pendente (DSY-62)
-- [ ] Nas capturas de 320px, só tabela rola na horizontal, e só dentro de `main` (DSY-27); nome longo quebra na célula (DSY-28, edge case)
-- [ ] Gate Docs verde
+- [x] `validation.md` lista cada captura por tela × largura × estado, com o banco usado (DSY-60)
+  - Evidence: `validation.md`, seção "T12", tabelas de capturas: 48 da lista, mais 2 extras do frame de sugestões do deck, sobre `vtes_design_review`, HEAD `76d9f8f`
+- [x] Evidência de `psql … current_database()` e da guarda `runner` (passo 3, antes do `schema:load` e antes das capturas) imprimindo `vtes_design_review`, do `DATABASE_URL` inline do servidor e de `dropdb`; nenhuma conexão a `vtes_development` (DSY-61)
+  - Evidence: `validation.md`, bloco "Evidence (DSY-61)". Pela decisão P1 do usuário, o banco veio de clone (`createdb -T vtes_development`), então não houve `schema:load`. A guarda rodou antes do seed e antes das capturas, e `pg_stat_activity` não mostrou nenhuma conexão em `vtes_development`
+- [x] Sem os caminhos: pedido registrado e DSY-60 marcado pendente (DSY-62)
+  - Evidence: não se aplica. Com o clone (P1), o ZIP e o `twda.json` deixam de ser necessários, e DSY-60 foi executado
+- [x] Nas capturas de 320px, só tabela rola na horizontal, e só dentro de `main` (DSY-27); nome longo quebra na célula (DSY-28, edge case)
+  - Evidence: `validation.md`, "DSY-27 e DSY-28 em 320px": `scrollWidth` = 320 nas 8 telas, o único contêiner que rola é `main`, e não há transbordo fora de `table`. O nome de 44 caracteres quebra na célula em `colecao-320-normal.png`
+- [x] Gate Docs verde
+  - Evidence: `Gate: T12 | base 76d9f8f | required Docs | executed Docs`: `validate_spec.py --strict` e `validate_tasks.py --strict` com 0 erros e 0 avisos, EXIT=0. Achados para o Designer: A1, M1–M5 e B1–B5 em `validation.md`
 
 **Tests**: manual (DSY-60)
 **Gate**: Docs
