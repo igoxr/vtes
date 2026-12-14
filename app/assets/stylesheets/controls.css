@@ -1,0 +1,98 @@
+/* Form controls and buttons. Orange only on the primary button, field focus and the checkbox. */
+@layer controls {
+  input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="number"], [type="file"], :not([type])),
+  select,
+  textarea {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: var(--control-height);
+    padding: 0 var(--space-3);
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font: inherit;
+    transition: border-color var(--duration-fast) var(--ease-standard);
+  }
+
+  textarea {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="number"], [type="file"], :not([type])):hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--text-muted);
+  }
+
+  /* Decorative ring; the base focus outline stays the indicator. */
+  input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="number"], [type="file"], :not([type])):focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--accent-subtle);
+  }
+
+  ::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
+  /* 20px box plus 2px on each side: a 24px target. */
+  input[type="checkbox"] {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0.125rem;
+    vertical-align: middle;
+    accent-color: var(--accent-primary);
+  }
+
+  /* Secondary button; :where keeps it below .button--primary. */
+  :where(button, input[type="submit"]),
+  input[type="file"]::file-selector-button {
+    min-height: var(--control-height);
+    padding: 0 var(--space-4);
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard);
+  }
+
+  input[type="file"]::file-selector-button {
+    min-height: auto;
+    margin: var(--space-1) var(--space-3) var(--space-1) 0;
+    padding: var(--space-1) var(--space-3);
+  }
+
+  :where(button, input[type="submit"]):hover,
+  input[type="file"]::file-selector-button:hover {
+    background: var(--bg-surface-hover);
+  }
+
+  :where(button, input[type="submit"]):disabled {
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+
+  /* Transparent border keeps an outline under forced-colors. */
+  .button--primary {
+    background: var(--accent-primary);
+    border-color: transparent;
+    color: var(--text-on-accent);
+    font-weight: 600;
+  }
+
+  .button--primary:hover {
+    background: var(--accent-primary-hover);
+  }
+
+  /* Destructive: button_to with method: :delete. */
+  form.button_to:has(input[name="_method"][value="delete"]) button {
+    color: var(--danger);
+  }
+}

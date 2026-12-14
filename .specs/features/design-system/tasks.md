@@ -215,11 +215,16 @@ T1 → T2 → T3 → T4 → T5
 - Skill: `impeccable` (craft-floor), `tlc-spec-driven`, `dimensionar-gate-de-testes`
 
 **Done when**:
-- [ ] Os 6 tipos de `input`, `select` e `textarea` com `--bg-surface-elevated`, `min-height: var(--control-height)` (2,5rem) e borda `1px` `--border-control`; hover e foco definidos (DSY-14)
-- [ ] `input[type=checkbox]` com `accent-color: var(--accent-primary)` e alvo de 20px + margem (DSY-15, DSY-25)
-- [ ] `button, input[type=submit]` secundários; `.button--primary` com `--accent-primary`, `--text-on-accent` e borda transparente de 1px; destrutivo com `--danger` (DSY-16)
-- [ ] `grep -n 'accent-primary' app/assets/stylesheets/controls.css` só aponta `.button--primary`, foco dos campos e `accent-color` (prova S de DSY-16)
-- [ ] Scripts e Gate Quick (N2) verdes; contagem ≥ base
+- [x] Os 6 tipos de `input`, `select` e `textarea` com `--bg-surface-elevated`, `min-height: var(--control-height)` (2,5rem) e borda `1px` `--border-control`; hover e foco definidos (DSY-14)
+  - Evidence: `app/assets/stylesheets/controls.css:3-16` (inclui `input:not([type])`), hover `:22-26`, foco `:28-34`, `file-selector-button` `:51-70`
+- [x] `input[type=checkbox]` com `accent-color: var(--accent-primary)` e alvo de 20px + margem (DSY-15, DSY-25)
+  - Evidence: `app/assets/stylesheets/controls.css:42-48` (1,25rem + 0,125rem de cada lado = 24px)
+- [x] `button, input[type=submit]` secundários; `.button--primary` com `--accent-primary`, `--text-on-accent` e borda transparente de 1px; destrutivo com `--danger` (DSY-16)
+  - Evidence: `app/assets/stylesheets/controls.css:50-80` (secundário em `:where`, para `.button--primary` vencer `input[type=submit]`), `:83-92` (primário), `:95-97` (destrutivo por `:has()`)
+- [x] `grep -n 'accent-primary' app/assets/stylesheets/controls.css` só aponta `.button--primary`, foco dos campos e `accent-color` (prova S de DSY-16)
+  - Evidence: 4 linhas: `:32` (foco dos campos), `:47` (`accent-color`), `:84` e `:91` (`.button--primary` e seu hover)
+- [x] Scripts e Gate Quick (N2) verdes; contagem ≥ base
+  - Evidence: `Gate: T4 | base f714d1a | required N2 | executed N2` (Quick): 49 runs, 500 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; base 49. Scripts: `outline` 0, `font-size` px em `app/assets` 0, dependências 0
 
 **Tests**: unit + script (grep)
 **Gate**: Quick (N2)
