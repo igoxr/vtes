@@ -615,7 +615,7 @@ T13 → T14
   - Evidence: `DESIGN.md:111,128,159,177,186,193,197,225`, nas 8 seções e na ordem canônica. Elevation abre com "Plano, camadas por borda" (`DESIGN.md:188`)
 - [x] `.impeccable/design.json` presente; nenhum valor diverge de `tokens.css`
   - Evidence: `.impeccable/design.json` com `colorMeta` das 16 cores (canônico + token + rampa de 8 passos), foco, movimento, `forced-colors`, breakpoint e 8 componentes `ds-`. Script: todo hex fora das rampas pertence a `tokens.css`, e o único `rgba` é `--accent-subtle`. A narrativa foi extraída de `DESIGN.md` por script, sem reescrita
-- [ ] Sem resposta da P3: a tarefa para e registra a pendência (o documenter não inventa a voz)
+- [x] P3 respondida pelo usuário no UAT (2026-12-14): linguagem proposta aceita como está
   - Evidence: o Orquestrador da demanda trocou a parada por uma proposta. O Designer propôs a linguagem qualitativa: nome-guia "A Bancada de Montagem", nomes das cores (Grafite Noturno… Âmbar de Aviso) e a filosofia "plano, camadas por borda". O usuário revisa no UAT. A pendência está marcada no próprio `DESIGN.md:109` e continua aberta até essa revisão. Os tokens não dependem dela
 - [x] Gate Docs verde
   - Evidence: `validate_spec.py`/`validate_tasks.py --strict` com 0 erros; YAML do frontmatter carregado sem erro

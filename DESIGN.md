@@ -106,7 +106,7 @@ components:
 
 # Design System: VTES
 
-<!-- Linguagem qualitativa (nome-guia, nomes das cores, filosofia de elevação e de componentes): proposta do Designer na T14, pendente de revisão do usuário no UAT (pergunta P3). Os valores do frontmatter são os de app/assets/stylesheets/tokens.css e não dependem dessa revisão. -->
+<!-- Linguagem qualitativa (nome-guia, nomes das cores, filosofia de elevação e de componentes): proposta do Designer na T14, aprovada pelo usuário no UAT em 2026-12-14 (pergunta P3). Os valores do frontmatter são os de app/assets/stylesheets/tokens.css e não dependem dessa revisão. -->
 
 ## Overview
 
