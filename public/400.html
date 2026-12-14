@@ -12,6 +12,71 @@
 
     <style>
 
+      /* Design tokens: copy of app/assets/stylesheets/tokens.css, guarded by test/integration/design_tokens_contrast_test.rb. */
+      :root {
+        /* Backgrounds */
+        --bg-canvas: #0d0d0e;
+        --bg-surface: #141416;
+        --bg-surface-elevated: #1c1c1f;
+        --bg-surface-hover: #242428;
+
+        /* Borders */
+        --border-subtle: #26262a;
+        --border-strong: #38383e;
+        --border-focus: #ff5a1f;
+        --border-control: #6d6d71;
+
+        /* Accent */
+        --accent-primary: #ff5a1f;
+        --accent-primary-hover: #ff6e38;
+        --accent-subtle: rgba(255, 90, 31, 0.14);
+
+        /* Text */
+        --text-primary: #f4f4f6;
+        --text-secondary: #a1a1aa;
+        --text-muted: #8a8a93;
+        --text-on-accent: #0d0d0e;
+
+        /* State */
+        --danger: #f87171;
+        --success: #4ade80;
+        --warning: #fbbf24;
+
+        /* Spacing */
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-6: 24px;
+        --space-8: 32px;
+
+        /* Radius */
+        --radius-xs: 6px;
+        --radius-sm: 8px;
+        --radius-md: 10px;
+        --radius-lg: 12px;
+        --radius-xl: 16px;
+        --radius-pill: 9999px;
+
+        /* Motion */
+        --duration-fast: 150ms;
+        --ease-standard: ease;
+
+        /* Type */
+        --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --text-xs: 0.6875rem;
+        --text-sm: 0.75rem;
+        --text-base: 0.875rem;
+        --text-md: 1rem;
+        --text-lg: 1.125rem;
+        --text-xl: 1.375rem;
+
+        /* Controls */
+        --control-height: 2.5rem;
+      }
+
+      /* Page base: same element rules as app/assets/stylesheets/base.css. */
       *, *::before, *::after {
         box-sizing: border-box;
       }
@@ -20,75 +85,36 @@
         margin: 0;
       }
 
-      html {
-        font-size: 16px;
+      :root {
+        color-scheme: dark;
+        caret-color: var(--accent-primary);
       }
 
       body {
-        background: #FFF;
-        color: #261B23;
+        background: var(--bg-canvas);
+        color: var(--text-primary);
         display: grid;
-        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Aptos, Roboto, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-        font-size: clamp(1rem, 2.5vw, 2rem);
-        -webkit-font-smoothing: antialiased;
-        font-style: normal;
-        font-weight: 400;
-        letter-spacing: -0.0025em;
-        line-height: 1.4;
+        font: 400 var(--text-md)/1.5 var(--font-sans);
         min-height: 100dvh;
         place-items: center;
-        text-rendering: optimizeLegibility;
         -webkit-text-size-adjust: 100%;
       }
 
-      #error-description {
-        fill: #d30001;
-      }
-
-      #error-id {
-        fill: #f0eff0;
-      }
-
-      @media (prefers-color-scheme: dark) {
-        body {
-          background: #101010;
-          color: #e0e0e0;
-        }
-
-        #error-description {
-          fill: #FF6161;
-        }
-
-        #error-id {
-          fill: #2c2c2c;
-        }
-      }
-
-      a {
-        color: inherit;
-        font-weight: 700;
-        text-decoration: underline;
-        text-underline-offset: 0.0925em;
-      }
-
-      b, strong {
-        font-weight: 700;
-      }
-
-      i, em {
-        font-style: italic;
+      ::selection {
+        background: var(--accent-primary);
+        color: var(--text-on-accent);
       }
 
       main {
         display: grid;
-        gap: 1em;
-        padding: 2em;
+        gap: var(--space-6);
+        padding: var(--space-8) var(--space-4);
         place-items: center;
         text-align: center;
       }
 
       main header {
-        width: min(100%, 12em);
+        width: min(100%, 12rem);
       }
 
       main header svg {
@@ -97,19 +123,68 @@
         width: 100%;
       }
 
+      #error-id {
+        fill: var(--accent-primary);
+      }
+
+      #error-description {
+        fill: var(--text-primary);
+      }
+
       main article {
-        width: min(100%, 30em);
+        width: min(100%, 30rem);
       }
 
       main article p {
-        font-size: 75%;
+        color: var(--text-secondary);
+        text-wrap: pretty;
+      }
+
+      b, strong {
+        color: var(--text-primary);
+        font-weight: 600;
+      }
+
+      i, em {
+        font-style: italic;
       }
 
       main article br {
         display: none;
+      }
 
-        @media(min-width: 48em) {
+      @media (min-width: 48em) {
+        main article br {
           display: inline;
+        }
+      }
+
+      a {
+        color: var(--text-primary);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+        transition: color var(--duration-fast) var(--ease-standard);
+      }
+
+      a:hover {
+        color: var(--accent-primary);
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent-primary);
+        outline-offset: 2px;
+      }
+
+      @media (forced-colors: active) {
+        :focus-visible {
+          outline-color: Highlight;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          transition-duration: 0s !important;
+          scroll-behavior: auto !important;
         }
       }
 

@@ -251,7 +251,7 @@ As asserções com contagem (`count: 0`, `, 2`) sobre `a`, `p`, `li`, `strong` e
 | DSY-02 | P1: Fundação de tokens | - | Implemented |
 | DSY-03 | P1: Fundação de tokens | - | Implemented |
 | DSY-04 | P1: Fundação de tokens | - | Implemented |
-| DSY-05 | P1: Fundação de tokens | - | Pending |
+| DSY-05 | P1: Fundação de tokens | - | Implemented |
 | DSY-10 | P1: Base global | - | Implemented |
 | DSY-11 | P1: Base global | - | Implemented |
 | DSY-12 | P1: Base global | - | Implemented |
@@ -272,7 +272,7 @@ As asserções com contagem (`count: 0`, `, 2`) sobre `a`, `p`, `li`, `strong` e
 | DSY-27 | P1: Base global | - | Pending |
 | DSY-28 | P1: Base global | - | Pending |
 | DSY-29 | P1: Base global | - | Implemented |
-| DSY-30 | P1: Base global | - | Pending |
+| DSY-30 | P1: Base global | - | Implemented |
 | DSY-60 | P1: Verificação visual | - | Pending |
 | DSY-61 | P1: Verificação visual | - | Pending |
 | DSY-62 | P1: Verificação visual | - | Pending |

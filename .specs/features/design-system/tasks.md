@@ -424,11 +424,16 @@ T10
 - Skill: `impeccable` (craft-floor), `tlc-spec-driven`, `dimensionar-gate-de-testes`
 
 **Done when**:
-- [ ] Tests: os pares obrigatórios passam no `<style>` de cada uma das 5 páginas (DSY-05)
-- [ ] Tests: o `:root` de cada página tem os mesmos pares nome→valor de cor que `tokens.css` (guarda de deriva, AD-021)
-- [ ] Tests: com `with_production_error_pages`, um GET 404 traz o `<style>` com `--bg-canvas` (DSY-30)
-- [ ] `git diff main -- public/` sem nenhuma linha alterada fora de `<style>…</style>`; texto e `lang="en"` intactos (DSY-30)
-- [ ] Scripts e Gate Full (N2) verdes; **Build (N3) verde** (fim da fase)
+- [x] Tests: os pares obrigatórios passam no `<style>` de cada uma das 5 páginas (DSY-05)
+  - Evidence: `test/integration/design_tokens_contrast_test.rb:149-160` (os 8 × 4 pares de `REQUIRED_PAIRS`, com mínimo e tolerância de 0,01, mais `--text-on-accent` sobre o acento, lidos do `<style>` de cada página de `PUBLIC_PAGES`, `:143`). Discriminação conferida: `--text-muted: #71717a` numa cópia de `500.html` derruba este teste e o de paridade (2 falhas), arquivo restaurado byte a byte
+- [x] Tests: o `:root` de cada página tem os mesmos pares nome→valor de cor que `tokens.css` (guarda de deriva, AD-021)
+  - Evidence: `test/integration/design_tokens_contrast_test.rb:166` (cada cor de `COLORS`) e `:167` (o mapa inteiro de tokens igual ao de `tokens.css`)
+- [x] Tests: com `with_production_error_pages`, um GET 404 traz o `<style>` com `--bg-canvas` (DSY-30)
+  - Evidence: `test/integration/design_system_markup_test.rb:337-346` (`/decks/0` → 404 estático: `html[lang=en]`, `svg #error-id`, `--bg-canvas: #0d0d0e;` no `head style`, texto em inglês intacto)
+- [x] `git diff main -- public/` sem nenhuma linha alterada fora de `<style>…</style>`; texto e `lang="en"` intactos (DSY-30)
+  - Evidence: para cada `public/*.html`, `diff` entre `git show main:<f>` e o arquivo, ambos com o miolo de `<style>…</style>` removido por `sed`, sai vazio (5/5 "identical"); `grep -c 'lang="en"'` → 1 em cada. O conteúdo do `<style>` foi substituído por inteiro: tokens (cópia do `:root` de `tokens.css`), `color-scheme: dark`, `body` com `--bg-canvas`/`--text-primary`/`--font-sans`, layout com tokens, `#error-id` em `--accent-primary`, `#error-description` em `--text-primary`, foco, `forced-colors` e `prefers-reduced-motion` (`public/404.html:13-191`)
+- [x] Scripts e Gate Full (N2) verdes; **Build (N3) verde** (fim da fase)
+  - Evidence: `Gate: T10 | base f15f9ae | required N2 | executed N2` (Full): 956 runs, 6387 assertions, 0 failures, 0 errors, 0 skips, EXIT=0; base 953. `Gate: T10 | base f15f9ae + T10 | required N3 | executed N3`: `bin/ci` EXIT=0 (todas as etapas verdes, 956 runs), árvore igual antes e depois. Scripts: `outline` 0, `font-size` px 0 (os 5 de `public/*.html:24` saíram), `style[=:]` 0, dependências (contra `44fabd3`) 0
 
 **Tests**: unit + integration
 **Gate**: Full (N2) + Build (N3)

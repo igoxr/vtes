@@ -3,6 +3,8 @@ require "test_helper"
 # Accessibility markup of the design system on the rendered pages
 # (DSY-03, DSY-10, DSY-19 to DSY-22).
 class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
+  include ProductionErrorPagesHelper
+
   setup { @one = users(:one) }
 
   def t(key) = I18n.t(key)
@@ -328,5 +330,19 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     Deck.create!(user: @one, name: "Deck A")
     get card_path(card)
     assert_select "form[action=?] .button--primary", deck_cards_path, 1
+  end
+
+  # --- DSY-30: static error pages ---------------------------------------------
+
+  test "a real 404 serves the static page with the dark theme tokens (DSY-30)" do
+    sign_in_as @one
+
+    with_production_error_pages { get deck_path(0) }
+
+    assert_response :not_found
+    assert_select "html[lang=en]"
+    assert_select "svg #error-id"
+    assert_match(/--bg-canvas: #0d0d0e;/, css_select("head style").sole.text)
+    assert_select "article p", /The page you were looking for doesn't exist/
   end
 end

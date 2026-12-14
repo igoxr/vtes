@@ -139,6 +139,35 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
     assert_in_delta 1.20, ratio(composed, elevated), TOLERANCE
   end
 
+  # The <style> of each static error page carries its own copy of the tokens (DSY-30).
+  PUBLIC_PAGES = %w[400 404 406-unsupported-browser 422 500].map { Rails.root.join("public/#{_1}.html") }.freeze
+
+  def page_tokens(path)
+    tokens(path.read[%r{<style>(.*?)</style>}m, 1])
+  end
+
+  test "every mandatory pair meets its minimum in the style of each public page (DSY-05)" do
+    PUBLIC_PAGES.each do |path|
+      page = page_tokens(path)
+      REQUIRED_PAIRS.each do |foreground, (minimum, expected)|
+        BACKGROUNDS.zip(expected).each do |background, matrix|
+          value = ratio(page.fetch(foreground), page.fetch(background))
+          assert_operator value, :>=, minimum, "#{path.basename}: --#{foreground} on --#{background}"
+          assert_in_delta matrix, value, TOLERANCE, "#{path.basename}: --#{foreground} on --#{background}"
+        end
+      end
+      assert_operator ratio(page.fetch("text-on-accent"), page.fetch("accent-primary")), :>=, 4.5, path.basename.to_s
+    end
+  end
+
+  test "each public page declares the same tokens as tokens.css (DSY-30)" do
+    PUBLIC_PAGES.each do |path|
+      page = page_tokens(path)
+      COLORS.each_key { |name| assert_equal @tokens.fetch(name), page[name], "#{path.basename}: --#{name}" }
+      assert_equal @tokens, page, path.basename.to_s
+    end
+  end
+
   test "the manifest declares the cascade order of the layers" do
     manifest = Rails.root.join("app/assets/stylesheets/application.css").read.gsub(%r{/\*.*?\*/}m, "")
 
