@@ -11,7 +11,7 @@
 
 <%= form_with url: twda_decks_path, method: :get do %>
   <%= hidden_field_tag :card_id, criteria["card_id"], id: nil if criteria["card_id"] %>
-  <div class="filter-bar">
+  <div class="filter-bar filter-box">
     <%= label_tag :q do %>
       <%= t(".term") %>
       <%= search_field_tag :q, criteria["q"] %>
@@ -25,7 +25,7 @@
       <%= search_field_tag :player, criteria["player"] %>
     <% end %>
   </div>
-  <div class="filter-bar">
+  <div class="filter-bar filter-box">
     <%= label_tag :year do %>
       <%= t(".year") %>
       <%= select_tag :year, options_for_select(@options[:years], criteria["year"]), include_blank: t(".any") %>

@@ -81,28 +81,44 @@
     align-items: center;
   }
 
+  /* The Atributos and Impressões fieldsets are only headings; each group carries its own box. */
   .filters {
-    margin-block: var(--space-4);
-  }
-
-  .filter-group {
-    margin-block: var(--space-3);
-    padding: var(--space-2) var(--space-3);
-    border-color: var(--border-subtle);
-  }
-
-  /* Groups inside the Atributos fieldset need no second frame. */
-  .filters > .filter-group {
+    margin-block: var(--space-6);
     padding: 0;
     border: 0;
   }
 
-  .filter-group > legend {
+  .filters > legend {
+    padding: 0;
+    color: var(--text-primary);
+    font-size: var(--text-md);
+    font-weight: 600;
+  }
+
+  .filter-group,
+  .filters > .filter-bar,
+  .filter-box {
+    box-sizing: border-box;
+    margin-block: var(--space-3);
+    padding: var(--space-2) var(--space-4) var(--space-3);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+  }
+
+  .filter-group > legend,
+  .filters > .filter-bar > label {
     color: var(--text-secondary);
     font-size: var(--text-sm);
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+  }
+
+  .filters > .filter-bar select {
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 400;
   }
 
   .chips {
