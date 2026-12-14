@@ -106,8 +106,8 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "title", text: "Catálogo de cartas"
     assert_select "h1", text: "Catálogo de cartas"
-    assert_select "nav strong", text: "Cripta"
-    assert_select "nav a[href=?]", cards_path(kind: "library"), text: "Biblioteca"
+    assert_select "body > nav a[aria-current=page]", text: "Cripta"
+    assert_select "body > nav a[href=?]", cards_path(kind: "library"), text: "Biblioteca"
     assert_select ".translation_missing", count: 0
   end
 
@@ -523,11 +523,11 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   test "the layout links to the catalog on public pages, in pt-BR (CAT-19)" do
     get root_path
 
-    assert_select "body > nav a[href=?]", cards_path, text: "Catálogo de cartas"
+    assert_select "body > nav a[href=?]", cards_path(kind: "crypt"), text: "Cripta"
 
     get new_session_path
 
-    assert_select "body > nav a[href=?]", cards_path, text: "Catálogo de cartas"
+    assert_select "body > nav a[href=?]", cards_path(kind: "crypt"), text: "Cripta"
   end
 
   test "the card page links to the winning decks that hold it, resolved lines only (TWDA-18)" do

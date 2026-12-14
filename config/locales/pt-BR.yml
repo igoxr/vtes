@@ -6,7 +6,8 @@ pt-BR:
       welcome: "Bem-vindo ao VTES."
   layouts:
     application:
-      catalog: "Catálogo de cartas"
+      crypt: "Cripta"
+      library: "Biblioteca"
       twda: "Decks vencedores"
       collection: "Minha coleção"
       decks: "Meus decks"
@@ -291,11 +292,7 @@ pt-BR:
         card_not_found: "Nenhuma carta do catálogo se chama \"%{card}\"."
   cards:
     index:
-      tabs_label: "Tipo de carta"
       title: "Catálogo de cartas"
-      tabs:
-        crypt: "Cripta"
-        library: "Biblioteca"
     search_form:
       term: "Termo"
       scope: "Buscar em"

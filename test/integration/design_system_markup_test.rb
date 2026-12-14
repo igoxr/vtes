@@ -13,7 +13,8 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
   def main_links(authenticated:)
     links = [
       [ t("app.name"), root_path ],
-      [ t("layouts.application.catalog"), cards_path ],
+      [ t("layouts.application.crypt"), cards_path(kind: "crypt") ],
+      [ t("layouts.application.library"), cards_path(kind: "library") ],
       [ t("layouts.application.twda"), twda_decks_path ]
     ]
     links += [ [ t("layouts.application.collection"), collection_path ], [ t("layouts.application.decks"), decks_path ] ] if authenticated
@@ -63,7 +64,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     sign_in_as @one
 
     {
-      card_path(card) => [ t("layouts.application.catalog"), cards_path ],
+      card_path(card) => [ t("layouts.application.library"), cards_path(kind: "library") ],
       deck_path(deck) => [ t("layouts.application.decks"), decks_path ],
       deck_suggestions_path(deck) => [ t("layouts.application.decks"), decks_path ]
     }.each do |page, (label, section)|
@@ -122,7 +123,6 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
   NAV_LABEL_KEYS = %w[
     layouts.application.nav_label
-    cards.index.tabs_label
     cards.results.pagination_label
     collections.show.pagination_label
     collection_imports.show.filter_label
@@ -161,12 +161,12 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_equal values.uniq, values
   end
 
-  test "the catalog names its tabs and its pagination (DSY-29)" do
+  test "the catalog names its pagination (DSY-29)" do
     import_catalog_fixture
 
     stub_const(Catalog::CardSearch, :PER_PAGE, 1) { get cards_path }
 
-    assert_nav_labels "layouts.application.nav_label", "cards.index.tabs_label", "cards.results.pagination_label"
+    assert_nav_labels "layouts.application.nav_label", "cards.results.pagination_label"
   end
 
   test "the collection names its pagination (DSY-29)" do
@@ -211,16 +211,14 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_nav_labels "layouts.application.nav_label", "twda_decks.index.pagination_label"
   end
 
-  # --- DSY-20: the selected Cripta/Biblioteca tab ----------------------------
+  # --- DSY-20: the selected Cripta/Biblioteca item of the main nav -----------
 
-  test "only the selected catalog tab is marked as the current page (DSY-20)" do
+  test "only the selected catalog kind is marked as the current page in the main nav (DSY-20)" do
     { nil => "crypt", "library" => "library" }.each do |param, kind|
       get cards_path(kind: param)
 
-      tabs = "nav[aria-label=?]"
-      assert_select "#{tabs} strong[aria-current=page]", t("cards.index.tabs_label"), 1
-      assert_select "#{tabs} strong[aria-current=page]", t("cards.index.tabs_label"), text: t("cards.index.tabs.#{kind}")
-      assert_select "#{tabs} a[aria-current]", t("cards.index.tabs_label"), 0
+      assert_select "body > nav a[aria-current]", 1
+      assert_select "body > nav a[aria-current=page][href=?]", cards_path(kind:), text: t("layouts.application.#{kind}")
     end
   end
 

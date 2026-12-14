@@ -217,4 +217,15 @@
     margin-inline-end: var(--space-1);
     vertical-align: middle;
   }
+
+  /* Heading kept for the page outline and screen readers only. */
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }

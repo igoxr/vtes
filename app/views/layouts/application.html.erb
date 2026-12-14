@@ -28,7 +28,8 @@
     <a href="#conteudo"><%= t(".skip_link") %></a>
     <nav aria-label="<%= t(".nav_label") %>">
       <%= main_nav_link safe_join([ image_tag("/icon.svg", alt: "", class: "brand-mark"), t("app.name") ]), root_path %>
-      <%= main_nav_link t(".catalog"), cards_path %>
+      <%= catalog_nav_link t(".crypt"), "crypt" %>
+      <%= catalog_nav_link t(".library"), "library" %>
       <%= main_nav_link t(".twda"), twda_decks_path %>
       <%= main_nav_link t(".collection"), collection_path if authenticated? %>
       <%= main_nav_link t(".decks"), decks_path if authenticated? %>

@@ -1,15 +1,5 @@
 <% content_for :title, t(".title") %>
-<h1><%= t(".title") %></h1>
-
-<nav aria-label="<%= t(".tabs_label") %>">
-  <% Catalog::CardSearch::KINDS.each do |kind| %>
-    <% if kind == @search.kind %>
-      <%= tag.strong(t(".tabs.#{kind}"), aria: { current: "page" }) %>
-    <% else %>
-      <%= link_to t(".tabs.#{kind}"), cards_path(kind: kind) %>
-    <% end %>
-  <% end %>
-</nav>
+<h1 class="visually-hidden"><%= t(".title") %></h1>
 
 <%= render "search_form", search: @search, options: @options %>
 
