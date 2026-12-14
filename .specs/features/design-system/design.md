@@ -195,13 +195,13 @@ A aba atual de `cards/index` é um `<strong>`, e o seletor de foco não se aplic
 ### Helper (`app/helpers/application_helper.rb`)
 
 ```ruby
-# Main navigation link; aria-current marks the exact current page (DSY-20).
+# Main navigation link; aria-current="page" marks the exact page and "true" marks the section by path prefix (DSY-20).
 def main_nav_link(label, path)
   link_to label, path, aria: { current: ("page" if current_page?(path)) }
 end
 ```
 
-`current_page?` compara o caminho e ignora a query string quando o `path` não tem uma. Assim, `/cards?kind=library` marca "Catálogo" e `/` marca "VTES". Subpáginas (`/decks/1`, `/collection/import`) não marcam nada: o critério é a página corresponder ao link (DSY-20). Isso também evita o falso positivo de prefixo (`/collection` × `/collection/import`). A asserção "exatamente 1" vale só para `body > nav`.
+`current_page?` compara o caminho e ignora a query string quando o `path` não tem uma. Assim, `/cards?kind=library` marca "Catálogo" e `/` marca "VTES". Subpáginas (`/decks/1`, `/cards/:id`, `/collection/import`) marcam a seção com `aria-current="true"` quando o caminho começa com `<link>/` (a raiz fica de fora), adendo T13b aprovado pelo usuário. Isso também evita o falso positivo de prefixo (`/collection` × `/collection/import`). A asserção "exatamente 1" vale só para `body > nav`.
 
 ### Navegações com `aria-label` (DSY-29)
 
@@ -345,7 +345,7 @@ Dados do teste de markup: usuário de `test/fixtures/users.yml`, cartas por `imp
 | Arquivos CSS | 4 (`tokens`, `base`, `controls`, `components`) + manifesto | Uma tarefa por arquivo; ordem por `@layer`, não por nome |
 | Classe de erro | `.error` | Curta, sem prefixo de componente; usada em `ul`, `p[role=alert]` e `span` |
 | Atalho sem classe | `body > a[href="#conteudo"]` | O escopo A limita as classes novas a `.button--primary`, `.flash*` e erro |
-| `aria-current` na nav | Correspondência exata por `current_page?` | Fiel a DSY-20 ("a página atual corresponde a um link"); sem falso positivo de prefixo |
+| `aria-current` na nav | `"page"` por `current_page?`; `"true"` por prefixo de caminho (seção) | Adendo T13b: carta, deck e sugestões também marcam o item da seção; a raiz não casa por prefixo |
 | Destrutivo | `:has()` sobre o `_method=delete` de `button_to` | Nenhuma classe nova nas views |
 | Flash | Borda de 1px em volta, cor do estado, sem ícone | Concilia a "borda à esquerda" com o craft floor |
 | `public/*.html` | Substituir o conteúdo do `<style>`, guardado por paridade | O CSS claro original brigaria com a base escura |

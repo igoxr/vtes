@@ -209,7 +209,7 @@ Campos, selects e textarea em Grafite Elevado, borda de 1px em Contorno de Contr
 A barra fica em Grafite de Bancada com fio inferior. "VTES" vem primeiro, em peso 700. Os demais links ficam em Lápis, sem sublinhado, com 2.5rem de altura.
 
 ### Signature Component: o traço do lugar atual
-O item com `aria-current="page"` (na barra e nas abas Cripta/Biblioteca) ganha texto Giz, peso 600 e um traço inferior de 2px em Mandarina. Forma e peso marcam o lugar, não só a cor. Em `forced-colors`, o traço usa `Highlight`.
+O item com `aria-current` (`"page"` na página exata, `"true"` na seção; na barra e nas abas Cripta/Biblioteca) ganha texto Giz, peso 600 e um traço inferior de 2px em Mandarina. Forma e peso marcam o lugar, não só a cor. Em `forced-colors`, o traço usa `Highlight`.
 
 ### Tables
 `border-collapse`, algarismos tabulares, cabeçalho em micro-rótulo sobre o Fio Firme, linhas separadas pelo Fio Discreto, `vertical-align: top` e quebra de palavra longa dentro da célula. Formulários dentro de células ficam lado a lado.
