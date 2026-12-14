@@ -43,7 +43,7 @@ Os chips mantêm o `input` nativo (Test Contract): o toggle group é CSS e marku
 
 ## Sidebar e landing (DSV-05/06/07)
 
-`<body>` ganha `body > nav` como sidebar (filho direto, como exige o teste), `main` ao lado. Seções: Início; Cartas (Cripta, Biblioteca); Decks vencedores; autenticado: Minha coleção, Meus decks. Recolher grava a preferência em `localStorage` via Stimulus (`sidebar_controller.js`, importmap); abaixo de 48rem vira sheet com botão de menu, foco preso e `Esc` fecha. `aria-current` segue o helper atual.
+**Revisado em 2026-12-14 por decisão do usuário (manter os dois menus).** A barra superior continua sendo `body > nav` (a mesma marca e a mesma lista de links da v1, com um botão Menu no início), presa no topo (`position: sticky`, fundo opaco `--bg-surface`). Abaixo dela, à esquerda, o sidebar é um `<aside id="sidebar">` com o próprio `<nav aria-label="Seções">` (Início; Cartas: Cripta, Biblioteca; Decks vencedores; autenticado: Minha coleção, Meus decks), também preso (sticky) entre a barra e o rodapé; assim `body > nav` segue um só, com um só `aria-current`. O botão Menu recolhe o sidebar (offcanvas) e grava a preferência em `localStorage` via Stimulus (`sidebar_controller.js`, importmap; o `<head>` reaplica a preferência antes da primeira pintura); abaixo de 48rem o mesmo `aside` vira sheet aberto pelo Menu, com o resto da página `inert`, Tab circular e `Esc` para fechar. O rodapé fica preso na base, compacto (selo Dark Pack 44px e o aviso de fã em uma linha); "Créditos e direitos" (`<details>`) abre para cima os demais avisos. Sticky em vez de fixed: barra e rodapé mantêm o lugar no fluxo, então o `main` nunca fica coberto, seja qual for a altura deles em 390 ou 320px. Abaixo de 40rem a barra rola de lado numa linha só (56px). Motivo: o usuário quis manter a barra superior que conhece e somar o sidebar proposto.
 
 Home (`/`): hero com o logo, uma caixa de busca (`GET /cards?q=`), e dois cards lado a lado: **Cripta** (âmbar) e **Biblioteca** (verde-azulado), cada um com título, descrição e seta, no padrão do bloco "Video | Image" da referência, sem copiar a arte.
 
@@ -57,7 +57,7 @@ Partial `shared/_legal.html.erb` com o selo Dark Pack (`public/img/dark-pack.png
 
 ## Mudanças de markup e testes
 
-- Sidebar: `body > nav` continua; o teste de ordem dos links e `aria-current` é ajustado só onde a lista ganhar seções, com o motivo no commit.
+- Sidebar: `body > nav` continua a barra superior, com a mesma lista e ordem de links (o teste de ordem não muda); o sidebar é um `aside` com `nav` próprio, então os testes que listam todos os `nav` da página (`assert_nav_labels`) ganham o rótulo "Seções".
 - Chips e tabelas: o markup interno (inputs nativos, `table` irmãs sem wrapper) não muda.
 - Novos testes: contraste das paradas compostas do gradiente (função pura), paridade de tokens com `public/*.html`, presença do rodapé legal, sidebar com `aria-current`, home com busca e dois cards.
 - `bin/ci` N3 em cada fase; capturas manuais em 1440, 390 e 320 (AD-014).

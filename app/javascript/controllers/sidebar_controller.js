@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Main sidebar (DSV-05). From 48rem the trigger collapses the sidebar (offcanvas) and the
-// choice is kept in localStorage, on <html> so Turbo visits keep it. Below 48rem the same
-// sidebar is a sheet: the trigger opens it, the rest of the page goes inert and Tab wraps
-// inside it, and Esc, the close button or a click outside closes it, returning focus.
+// choice is kept in localStorage and on <html> (Turbo visits keep it; the layout head
+// restores it before the first paint). Below 48rem the same sidebar is a sheet: the
+// trigger opens it, the rest of the page goes inert and Tab wraps inside it, and Esc,
+// the close button or a click outside closes it, returning focus.
 const NARROW = "(width < 48rem)"
 const STORAGE_KEY = "sidebar"
 
@@ -14,13 +15,15 @@ export default class extends Controller {
     this.narrow = window.matchMedia(NARROW)
     this.onMediaChange = () => this.close({ restoreFocus: false })
     this.narrow.addEventListener("change", this.onMediaChange)
-    if (localStorage.getItem(STORAGE_KEY) === "collapsed") document.documentElement.dataset.sidebar = "collapsed"
-    this.element.dataset.sidebarReady = ""
+    // Turbo snapshots the page before leaving it: never cache an open sheet and an inert page.
+    this.beforeCache = () => this.close({ restoreFocus: false })
+    document.addEventListener("turbo:before-cache", this.beforeCache)
     this.sync()
   }
 
   disconnect() {
     this.narrow.removeEventListener("change", this.onMediaChange)
+    document.removeEventListener("turbo:before-cache", this.beforeCache)
     this.setInert(false)
   }
 

@@ -36,6 +36,7 @@
   }
 
   /* Signature move: the 2px crimson bar marks where you are, by shape and weight, not color alone. */
+  body > nav [aria-current],
   nav strong[aria-current="page"] {
     color: var(--text-primary);
     font-weight: 600;
@@ -43,14 +44,16 @@
   }
 
   @media (forced-colors: active) {
+    body > nav [aria-current],
     nav strong[aria-current="page"] {
       border-bottom-color: Highlight;
     }
   }
 
-  /* Sidebar (body > nav): an opaque wine column with a hairline edge. The current item
-     gets a wine fill plus the 2px crimson underline of its label (no bar down one side). */
-  body > nav {
+  /* Sidebar (aside below the top bar): an opaque wine column with a hairline edge. The
+     current item gets a wine fill plus the 2px crimson underline of its label (no bar down
+     one side). */
+  .sidebar {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -60,15 +63,15 @@
     border-inline-end: 1px solid var(--border-subtle);
   }
 
-  .sidebar-header {
+  .sidebar > nav {
     display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    min-block-size: 2.5rem;
-    padding-inline: var(--space-3);
-    color: var(--text-primary);
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .sidebar-header {
+    display: none;
+    justify-content: flex-end;
   }
 
   .sidebar-group {
@@ -117,32 +120,13 @@
     text-underline-offset: 0.35em;
   }
 
-  .sidebar-group + .sidebar-menu,
-  body > nav > .ui-separator {
+  .sidebar .ui-separator {
     margin-block: 0;
   }
 
-  /* Trigger: top left of the content column. Close: only inside the open sheet.
-     Both need the controller, so neither shows before it connects (no JS: plain nav). */
-  body > .sidebar-trigger {
-    justify-self: start;
-    margin: var(--space-3) var(--space-6) 0;
-  }
-
-  /* The coin mark rides on the trigger only while the sidebar (and its header) is out of view. */
-  .sidebar-trigger .brand-mark {
-    display: none;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    margin: 0;
-  }
-
-  html[data-sidebar="collapsed"] .sidebar-trigger .brand-mark {
-    display: inline;
-  }
-
-  body:not([data-sidebar-ready]) > .sidebar-trigger,
-  body > nav .sidebar-close {
+  /* The menu button opens the sidebar; it needs JS (html[data-js], set in the layout
+     head), so without it the button hides and the sidebar stays in the flow. */
+  html:not([data-js]) .sidebar-trigger {
     display: none;
   }
 
@@ -155,26 +139,19 @@
 
   /* Collapsed (offcanvas, from 48rem): the grid in base.css drops the column. */
   @media (width >= 48rem) {
-    html[data-sidebar="collapsed"] body > nav {
+    html[data-sidebar="collapsed"] .sidebar {
       display: none;
     }
   }
 
-  /* Below 48rem the sidebar is a sheet from the left, over a scrim; the page behind is inert. */
+  /* Below 48rem the sidebar is a sheet from the left, over a scrim and above the bars;
+     the page behind is inert. */
   @media (width < 48rem) {
-    body > .sidebar-trigger {
-      margin-inline: var(--space-4);
-    }
-
-    .sidebar-trigger .brand-mark {
-      display: inline;
-    }
-
-    body[data-sidebar-ready] > nav {
+    html[data-js] .sidebar {
       position: fixed;
       inset-block: 0;
       inset-inline-start: 0;
-      z-index: 2;
+      z-index: 4;
       inline-size: min(18rem, 85vw);
       overflow-y: auto;
       translate: -100% 0;
@@ -183,7 +160,7 @@
         visibility 0s linear var(--duration-fast);
     }
 
-    body[data-sidebar-open] > nav {
+    html[data-js] body[data-sidebar-open] > .sidebar {
       translate: none;
       visibility: visible;
       /* The scrim: dims the inert page beside the sheet. */
@@ -191,9 +168,8 @@
       transition: translate var(--duration-fast) var(--ease-standard);
     }
 
-    body[data-sidebar-open] > nav .sidebar-close {
-      display: inline-flex;
-      margin-inline-start: auto;
+    html[data-js] body[data-sidebar-open] > .sidebar .sidebar-header {
+      display: flex;
     }
   }
 
@@ -349,19 +325,17 @@
     font-family: "VTES Clans", var(--font-sans);
   }
 
+  /* Compact footer, stuck to the bottom (base.css): the seal and the fan notice on one
+     line; "Créditos e direitos" opens the full notices in a panel above the footer. */
   body > footer {
-    max-inline-size: 60rem;
-    margin: var(--space-8) auto var(--space-6);
-    padding-inline: var(--space-4);
     color: var(--text-muted);
     font-size: var(--text-xs);
   }
 
-  /* Fan content notice: Dark Pack seal beside the text. */
   .rd-legal {
     display: flex;
-    align-items: flex-start;
-    gap: var(--space-4);
+    align-items: center;
+    gap: var(--space-3);
   }
 
   .rd-legal a {
@@ -376,8 +350,65 @@
   }
 
   .rd-legal p {
-    margin: 0 0 var(--space-1);
+    margin: 0;
     color: inherit;
+  }
+
+  /* One line until the credits open; then the notice shows in full. */
+  .rd-legal__notice {
+    flex: 1;
+    min-inline-size: 0;
+    max-inline-size: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .rd-legal:has(> .rd-legal__details[open]) {
+    flex-wrap: wrap;
+  }
+
+  /* Open: seal and summary on the first row, the whole notice on its own row below. */
+  .rd-legal:has(> .rd-legal__details[open]) .rd-legal__notice {
+    order: 1;
+    flex-basis: 100%;
+    white-space: normal;
+  }
+
+  .rd-legal:has(> .rd-legal__details[open]) .rd-legal__details {
+    margin-inline-start: auto;
+  }
+
+  .rd-legal__details {
+    flex: none;
+  }
+
+  .rd-legal__details > summary {
+    padding-block: var(--space-2);
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .rd-legal__details > summary:hover {
+    color: var(--text-primary);
+  }
+
+  /* The panel opens upward over the page, on the footer's own opaque surface. */
+  .rd-legal__panel {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    display: grid;
+    gap: var(--space-2);
+    max-block-size: 50vh;
+    overflow-y: auto;
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .rd-legal__panel p {
+    max-inline-size: 72ch;
   }
 
   /* Coin mark before the app name in the main navigation. */

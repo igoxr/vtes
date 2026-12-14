@@ -31,10 +31,10 @@
   }
 
   /* Logo watermark: a box of at most 50vmin in the bottom-right corner, so it only
-     lies over the crypt half of the wash (positions from 0.5 on). */
+     lies over the crypt half of the wash (positions from 0.5 on), lifted above the footer. */
   body::after {
     right: -4vmin;
-    bottom: -4vmin;
+    bottom: calc(var(--footer-height) - 4vmin);
     inline-size: 50vmin;
     block-size: 50vmin;
     background: var(--accent-primary);
@@ -187,7 +187,7 @@
     position: absolute;
     top: 0;
     left: var(--space-4);
-    z-index: 1;
+    z-index: 5;
     padding: var(--space-2) var(--space-3);
     background: var(--bg-surface-elevated);
     border-radius: var(--radius-sm);
@@ -198,34 +198,93 @@
     transform: translateY(var(--space-2));
   }
 
-  /* Page frame: the sidebar (body > nav) beside the trigger bar, main and footer.
-     A grid on body itself: main#conteudo and the footer stay direct children. */
+  /* Page frame (user decision of 2026-12-14): the top bar (body > nav, the main nav)
+     sticks to the top, the sidebar (aside) sticks below it on the left from 48rem, and the
+     compact footer sticks to the bottom. Sticky, not fixed: each keeps its place in the
+     flow, so main is never hidden under them, whatever their height at 390 or 320px.
+     Opaque surfaces keep text legible over the wash. */
+  :root {
+    --bar-height: 3.5rem;
+    --footer-height: 3.8125rem; /* 44px seal + 2 × 8px + 1px hairline */
+    --sidebar-width: 15rem;
+    scroll-padding-block: calc(var(--bar-height) + var(--space-2)) calc(var(--footer-height) + var(--space-2));
+  }
+
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    min-block-size: 100vh;
+  }
+
+  body > nav {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+    min-block-size: var(--bar-height);
+    padding: 0 var(--space-6);
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  body > nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  body > nav a:hover {
+    color: var(--text-primary);
+  }
+
+  body > nav a:has(> .brand-mark) {
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+  }
+
+  body > footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    box-sizing: border-box;
+    min-block-size: var(--footer-height);
+    padding: var(--space-2) var(--space-6);
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-subtle);
+  }
+
   @media (width >= 48rem) {
     body {
-      display: grid;
-      grid-template-columns: 15rem minmax(0, 1fr);
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
       grid-template-rows: auto 1fr auto;
       grid-template-areas:
-        "nav bar"
-        "nav main"
-        "nav footer";
-      min-block-size: 100vh;
+        "bar bar"
+        "aside main"
+        "footer footer";
     }
 
-    body > nav {
-      grid-area: nav;
-      position: sticky;
-      top: 0;
-      align-self: start;
-      block-size: 100vh;
-      overflow-y: auto;
-    }
-
-    body > .sidebar-trigger { grid-area: bar; }
+    body > nav { grid-area: bar; }
     body > main { grid-area: main; }
     body > footer { grid-area: footer; }
 
-    /* Collapsed (offcanvas): the trigger brings it back; the choice lives on <html>. */
+    body > aside {
+      grid-area: aside;
+      position: sticky;
+      top: var(--bar-height);
+      align-self: start;
+      block-size: calc(100vh - var(--bar-height) - var(--footer-height));
+      overflow-y: auto;
+    }
+
+    /* Collapsed (offcanvas): the menu button brings it back; the choice lives on <html>. */
     html[data-sidebar="collapsed"] body {
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
@@ -245,6 +304,20 @@
   @media (max-width: 40rem) {
     main {
       padding: var(--space-4);
+    }
+
+    body > nav,
+    body > footer {
+      padding-inline: var(--space-4);
+    }
+
+    /* One row that scrolls sideways, so the stuck bar stays 56px tall on a phone;
+       the same links are in the sidebar sheet. */
+    body > nav {
+      flex-wrap: nowrap;
+      column-gap: var(--space-3);
+      overflow-x: auto;
+      white-space: nowrap;
     }
 
     /* Scroll cue: the content fades into the page wash at an edge only while more of a

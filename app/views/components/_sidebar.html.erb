@@ -1,0 +1,32 @@
+<%# Sidebar (shadcn anatomy) below the top bar: an aside with its own "Seções" nav, so
+    body > nav stays the one main nav. Collapsible from 48rem; below it, the same aside is
+    the sheet. SPEC_DEVIATION: DSV-02 lists a sheet component; here the sheet is this
+    sidebar's narrow mode (components.css, sidebar_controller.js). Reason: no other screen
+    needs a sheet yet. %>
+<aside id="sidebar" class="sidebar" data-slot="sidebar" data-sidebar-target="panel">
+  <div class="sidebar-header" data-slot="sidebar-header">
+    <%= ui_button t("layouts.application.close_menu"), variant: :ghost, size: :sm, class: "sidebar-close", data: { action: "sidebar#close" } %>
+  </div>
+  <nav aria-label="<%= t("layouts.application.sections_label") %>">
+    <div class="sidebar-menu" data-slot="sidebar-menu">
+      <%= main_nav_link t("layouts.application.home"), root_path %>
+    </div>
+    <div class="sidebar-group" data-slot="sidebar-group">
+      <p id="sidebar-cards" class="sidebar-group-label" data-slot="sidebar-group-label"><%= t("layouts.application.cards") %></p>
+      <div class="sidebar-menu" data-slot="sidebar-menu" role="group" aria-labelledby="sidebar-cards">
+        <%= catalog_nav_link t("layouts.application.crypt"), "crypt" %>
+        <%= catalog_nav_link t("layouts.application.library"), "library" %>
+      </div>
+    </div>
+    <div class="sidebar-menu" data-slot="sidebar-menu">
+      <%= main_nav_link t("layouts.application.twda"), twda_decks_path %>
+    </div>
+    <% if authenticated? %>
+      <%= ui_separator %>
+      <div class="sidebar-menu" data-slot="sidebar-menu">
+        <%= main_nav_link t("layouts.application.collection"), collection_path %>
+        <%= main_nav_link t("layouts.application.decks"), decks_path %>
+      </div>
+    <% end %>
+  </nav>
+</aside>

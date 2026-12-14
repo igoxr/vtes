@@ -19,6 +19,12 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="theme-color" content="#150a0d">
 
+    <%# Before the first paint: with JS on, the sidebar is a sheet below 48rem and keeps the
+        collapsed choice of sidebar_controller.js, so neither flashes on a full load. %>
+    <%= javascript_tag nonce: true do %>
+      document.documentElement.dataset.js = ""
+      try { if (localStorage.getItem("sidebar") === "collapsed") document.documentElement.dataset.sidebar = "collapsed" } catch {}
+    <% end %>
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
@@ -26,36 +32,19 @@
 
   <body data-controller="sidebar" data-action="keydown.esc->sidebar#close keydown->sidebar#trap click->sidebar#outside">
     <a href="#conteudo"><%= t(".skip_link") %></a>
-    <%= ui_button safe_join([ image_tag("/icon.svg", alt: "", class: "brand-mark"), t(".menu") ]), variant: :outline, size: :sm, class: "sidebar-trigger",
-          aria: { controls: "sidebar", expanded: "true" },
-          data: { slot: "sidebar-trigger", sidebar_target: "trigger", action: "sidebar#toggle" } %>
-    <%# Sidebar (shadcn anatomy): the one main nav, a direct child of body; a sheet below 48rem. %>
-    <nav id="sidebar" aria-label="<%= t(".nav_label") %>" data-slot="sidebar" data-sidebar-target="panel">
-      <div class="sidebar-header" data-slot="sidebar-header">
-        <%= image_tag("/icon.svg", alt: "", class: "brand-mark") %><span><%= t("app.name") %></span>
-        <%= ui_button t(".close_menu"), variant: :ghost, size: :sm, class: "sidebar-close", data: { action: "sidebar#close" } %>
-      </div>
-      <div class="sidebar-menu" data-slot="sidebar-menu">
-        <%= main_nav_link t(".home"), root_path %>
-      </div>
-      <div class="sidebar-group" data-slot="sidebar-group">
-        <p id="sidebar-cards" class="sidebar-group-label" data-slot="sidebar-group-label"><%= t(".cards") %></p>
-        <div class="sidebar-menu" data-slot="sidebar-menu" role="group" aria-labelledby="sidebar-cards">
-          <%= catalog_nav_link t(".crypt"), "crypt" %>
-          <%= catalog_nav_link t(".library"), "library" %>
-        </div>
-      </div>
-      <div class="sidebar-menu" data-slot="sidebar-menu">
-        <%= main_nav_link t(".twda"), twda_decks_path %>
-      </div>
-      <% if authenticated? %>
-        <%= ui_separator %>
-        <div class="sidebar-menu" data-slot="sidebar-menu">
-          <%= main_nav_link t(".collection"), collection_path %>
-          <%= main_nav_link t(".decks"), decks_path %>
-        </div>
-      <% end %>
+    <%# Top bar: the main nav, fixed at the top; its menu button collapses the sidebar or opens it as a sheet. %>
+    <nav aria-label="<%= t(".nav_label") %>">
+      <%= ui_button t(".menu"), variant: :outline, size: :sm, class: "sidebar-trigger",
+            aria: { controls: "sidebar", expanded: "true" },
+            data: { slot: "sidebar-trigger", sidebar_target: "trigger", action: "sidebar#toggle" } %>
+      <%= main_nav_link safe_join([ image_tag("/icon.svg", alt: "", class: "brand-mark"), t("app.name") ]), root_path %>
+      <%= catalog_nav_link t(".crypt"), "crypt" %>
+      <%= catalog_nav_link t(".library"), "library" %>
+      <%= main_nav_link t(".twda"), twda_decks_path %>
+      <%= main_nav_link t(".collection"), collection_path if authenticated? %>
+      <%= main_nav_link t(".decks"), decks_path if authenticated? %>
     </nav>
+    <%= render "components/sidebar" %>
     <main id="conteudo">
       <%= tag.div(flash[:alert], class: "flash flash--alert") if flash[:alert] %>
       <%= tag.div(flash[:notice], class: "flash flash--notice") if flash[:notice] %>

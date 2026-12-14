@@ -17,10 +17,12 @@ pt-BR:
       nav_label: "Navegação principal"
       menu: "Menu"
       close_menu: "Fechar menu"
+      sections_label: "Seções"
   shared:
     legal:
       fan_notice: "Fan made, gratuito e sem fins comerciais. O VTES não é material oficial e não tem vínculo com a Paradox Interactive nem com a Black Chantry Productions. Imagens das cartas e ícones de clã: KRCG."
       icons_notice: "Ícones de disciplinas e clãs: fontes do KRCG (static.krcg.org), usadas sob o acordo Dark Pack."
+      credits: "Créditos e direitos"
       copyright: "Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission. All rights reserved. For more information please visit worldofdarkness.com."
   authentication:
     rate_limited: "Muitas tentativas. Tente novamente mais tarde."
