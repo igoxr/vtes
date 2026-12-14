@@ -57,11 +57,28 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a subpage of a nav link marks no main nav link as current (DSY-20)" do
+  test "a subpage marks only its section in the main nav with aria-current=true (DSY-20, T13b/N1)" do
     deck = Deck.create!(user: @one, name: "Deck A")
+    card = Card.create!(id: 100_001, kind: :library, name: "Seed One", card_type: "Master")
     sign_in_as @one
 
-    get deck_path(deck)
+    {
+      card_path(card) => [ t("layouts.application.catalog"), cards_path ],
+      deck_path(deck) => [ t("layouts.application.decks"), decks_path ],
+      deck_suggestions_path(deck) => [ t("layouts.application.decks"), decks_path ]
+    }.each do |page, (label, section)|
+      get page
+
+      assert_response :success
+      assert_select "body > nav a[aria-current]", 1
+      assert_select "body > nav a[aria-current=true][href=?]", section, text: label
+    end
+  end
+
+  test "a page outside the nav sections marks no main nav link as current (DSY-20)" do
+    sign_in_as @one
+
+    get account_path
 
     assert_select "body > nav a[aria-current]", 0
   end
