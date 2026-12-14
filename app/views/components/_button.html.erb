@@ -1,0 +1,2 @@
+<%# Button (shadcn): a link when href is given, else a <button>. Built by UiHelper#ui_button. %>
+<% if href %><%= link_to content, href, **attributes %><% else %><%= tag.button content, type: "button", **attributes %><% end %>

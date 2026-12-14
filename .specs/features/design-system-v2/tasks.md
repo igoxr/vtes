@@ -155,9 +155,12 @@ T4 → T5
 - Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
 
 **Done when**:
-- [ ] Cada componente renderiza com as variantes e `data-slot` esperados (teste)
-- [ ] Nenhuma dependência nova (`git diff Gemfile Gemfile.lock` vazio)
-- [ ] Gate Full (N2) verde
+- [x] Cada componente renderiza com as variantes e `data-slot` esperados (teste)
+  - Evidence: `test/helpers/ui_helper_test.rb` (14 testes): button `:10-39` (5 variantes × 3 tamanhos, link com `href`, `type=submit`, variante desconhecida levanta `ArgumentError`), card `:42-62` (slots `card-header/title/description/content/footer`, tons `library`/`crypt`), badge `:65-73`, input `:76-94` (`label[for]`, `aria-describedby` com descrição e erro, `aria-invalid`), toggle group `:97-113` (checkbox/radio nativos, `checked` e `data-state` pelo selecionado), tabs `:116-121`, separator `:124-130`, partial + regra `.ui-*` por componente `:134-142`. Helpers em `app/helpers/ui_helper.rb`, partials em `app/views/components/` (7), classes em `app/assets/stylesheets/components.css:292-637` (`@layer components`, depois de `controls`). SPEC_DEVIATION: tabs são `nav` de links com `aria-current="page"`, não `role=tablist` (um tablist exige `role=tab`, `aria-selected` e setas; essas abas trocam de página), anotado em `app/views/components/_tabs.html.erb:1-3`
+- [x] Nenhuma dependência nova (`git diff Gemfile Gemfile.lock` vazio)
+  - Evidence: `git diff 595b6ef -- Gemfile Gemfile.lock package.json` vazio; sem Tailwind/`@apply` (`test/helpers/ui_helper_test.rb:141`)
+- [x] Gate Full (N2) verde
+  - Evidence: `Gate: T4 | base 3b8861d | exigido N2 | executado Full 980 runs, 6629 assertions, 0 failures, 0 errors, 0 skips, EXIT=0` (966 + 14 novos); rubocop sem ofensas nos 2 arquivos Ruby
 
 **Tests**: helper
 **Gate**: Full (N2)
