@@ -293,8 +293,10 @@ T6 → T7 → T8
 - Skill: `tlc-spec-driven`, `dimensionar-gate-de-testes`
 
 **Done when**:
-- [ ] Capturas das telas listadas, com achados por severidade
+- [x] Capturas das telas listadas, com achados por severidade
+  - Evidence: `.specs/features/design-system-v2/validation.md`, seção T9 (148 capturas fora do git em `.impeccable/review/t9/`; medições de foco, sticky, sidebar/sheet, forced-colors, reduced-motion, contrast more e legibilidade). Veredito PARTIAL: M1 (DSV-07, `app/assets/stylesheets/components.css:854-862`) e M2 (DSV-08, `app/views/deck_imports/new.html.erb:26`, `app/views/cards/_deck_form.html.erb:24` e outros) bloqueiam o fechamento desses dois requisitos, não a T9
 - [ ] Gate Docs verde
+  - Evidence (não cumprido): `validate_tasks.py --strict` EXIT=0, mas `validate_spec.py --strict` EXIT=1 (0 erros, 1 aviso preexistente: o validador não reconhece `.specs/features/design-system-v2/spec.md:120` "Open questions: nenhuma pendente" como a linha de perguntas resolvidas). O `spec.md` fica a cargo da T10 e não foi alterado na T9. N3 de fase: `bin/ci` 989 runs, 6765 assertions, 0 failures, 0 errors, 0 skips, EXIT=0 em `9c3b9c5`
 
 **Tests**: doc-checks
 **Gate**: Docs
