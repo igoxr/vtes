@@ -16,7 +16,8 @@
 
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#360511">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
@@ -26,7 +27,7 @@
   <body>
     <a href="#conteudo"><%= t(".skip_link") %></a>
     <nav aria-label="<%= t(".nav_label") %>">
-      <%= main_nav_link t("app.name"), root_path %>
+      <%= main_nav_link safe_join([ image_tag("/icon.svg", alt: "", class: "brand-mark"), t("app.name") ]), root_path %>
       <%= main_nav_link t(".catalog"), cards_path %>
       <%= main_nav_link t(".twda"), twda_decks_path %>
       <%= main_nav_link t(".collection"), collection_path if authenticated? %>

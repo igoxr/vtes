@@ -194,4 +194,12 @@
     color: var(--text-muted);
     font-size: var(--text-xs);
   }
+
+  /* Coin mark before the app name in the main navigation. */
+  .brand-mark {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin-inline-end: var(--space-1);
+    vertical-align: middle;
+  }
 }
