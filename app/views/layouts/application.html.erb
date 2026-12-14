@@ -38,11 +38,14 @@
             aria: { controls: "sidebar", expanded: "true" },
             data: { slot: "sidebar-trigger", sidebar_target: "trigger", action: "sidebar#toggle" } %>
       <%= main_nav_link safe_join([ image_tag("/icon.svg", alt: "", class: "brand-mark"), t("app.name") ]), root_path %>
-      <%= catalog_nav_link t(".crypt"), "crypt" %>
       <%= catalog_nav_link t(".library"), "library" %>
-      <%= main_nav_link t(".twda"), twda_decks_path %>
+      <%= catalog_nav_link t(".crypt"), "crypt" %>
+      <span class="nav-group" role="group" aria-labelledby="nav-decks">
+        <span id="nav-decks" class="nav-group-label"><%= t(".decks_group") %></span>
+        <%= main_nav_link t(".twda"), twda_decks_path %>
+        <%= main_nav_link t(".decks"), decks_path if authenticated? %>
+      </span>
       <%= main_nav_link t(".collection"), collection_path if authenticated? %>
-      <%= main_nav_link t(".decks"), decks_path if authenticated? %>
     </nav>
     <%= render "components/sidebar" %>
     <main id="conteudo">

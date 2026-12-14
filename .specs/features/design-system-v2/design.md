@@ -74,6 +74,12 @@ Os chips mantêm o `input` nativo (Test Contract): o toggle group é CSS e marku
 
 Home (`/`): hero com o logo, uma caixa de busca (`GET /cards?q=`), e dois cards lado a lado: **Cripta** (âmbar) e **Biblioteca** (verde-azulado), cada um com título, descrição e seta, no padrão do bloco "Video | Image" da referência, sem copiar a arte.
 
+**Menu (T14, decisão do usuário de 2026-12-14):** a barra superior e o sidebar seguem a mesma ordem.
+- Barra: VTES, Biblioteca, Cripta, o grupo **Decks** e Minha coleção (autenticado). O grupo é um `span role="group"` com o rótulo "Decks" e os links **Vencedores** (`/twda`) e, autenticado, Meus decks. Os links continuam dentro do único `body > nav`.
+- Sidebar: Início; Cartas (Biblioteca, Cripta); Decks (Vencedores, Meus decks), como seção com título; separador; Minha coleção.
+
+O `aria-current` não muda: Vencedores marca `/twda`, e `/decks/:id` marca Meus decks como seção. O `h1` da TWDA continua "Decks vencedores (TWDA)".
+
 ## Logo e favicon (DSV-10/15)
 
 Backup do atual em `public/branding/v1/` (`icon.svg`, `icon.png`, `icon-maskable.png`, `apple-touch-icon.png` e `REVERTER.md`). Novo logo: a moeda `#360511` ganha um anel duplo, o lado esquerdo/superior do anel em verde-azulado e o direito/inferior em âmbar (o gradiente da marca, em linhas finas), e o emblema em carmesim mantém o acento. O favicon usa a versão simplificada (anel único) para 16 e 32px.

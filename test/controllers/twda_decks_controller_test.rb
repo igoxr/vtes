@@ -63,7 +63,7 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Sem clã", cells("tbody td:last-child").first
     assert_equal [ "Deck", "Evento", "Data", "Jogador", "Arquétipo" ], cells("thead th")
     assert_equal [ "1 deck encontrado (Página 1 de 1)" ], cells("p").grep(/encontrado/)
-    assert_select "nav a", text: "Decks vencedores"
+    assert_select "nav a", text: "Vencedores"
   end
 
   # --- filters ---------------------------------------------------------------

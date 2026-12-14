@@ -9,15 +9,16 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
   def t(key) = I18n.t(key)
 
-  # Main navigation in order, as [label, path]; the last two need a session.
+  # Main navigation in order, as [label, path]; the last two need a session. Library before
+  # crypt and the Decks group (Vencedores, Meus decks) before Minha coleção: user decision of 2026-12-14.
   def main_links(authenticated:)
     links = [
       [ t("app.name"), root_path ],
-      [ t("layouts.application.crypt"), cards_path(kind: "crypt") ],
       [ t("layouts.application.library"), cards_path(kind: "library") ],
+      [ t("layouts.application.crypt"), cards_path(kind: "crypt") ],
       [ t("layouts.application.twda"), twda_decks_path ]
     ]
-    links += [ [ t("layouts.application.collection"), collection_path ], [ t("layouts.application.decks"), decks_path ] ] if authenticated
+    links += [ [ t("layouts.application.decks"), decks_path ], [ t("layouts.application.collection"), collection_path ] ] if authenticated
     links
   end
 
@@ -45,6 +46,21 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_equal main_links(authenticated: true), css_select("body > nav a").map { [ _1.text, _1["href"] ] }
+  end
+
+  test "the top bar groups Vencedores and Meus decks under the Decks label (DSV-05)" do
+    get root_path
+    assert_select "body > nav [role=group][aria-labelledby=nav-decks]", 1
+    assert_select "body > nav #nav-decks", t("layouts.application.decks_group")
+    assert_equal [ [ t("layouts.application.twda"), twda_decks_path ] ],
+                 css_select("body > nav [aria-labelledby=nav-decks] a").map { [ _1.text, _1["href"] ] }
+
+    sign_in_as @one
+    get root_path
+    assert_equal [ [ t("layouts.application.twda"), twda_decks_path ], [ t("layouts.application.decks"), decks_path ] ],
+                 css_select("body > nav [aria-labelledby=nav-decks] a").map { [ _1.text, _1["href"] ] }
+    assert_equal "Decks", t("layouts.application.decks_group")
+    assert_equal "Vencedores", t("layouts.application.twda")
   end
 
   test "each main nav link marks only itself as the current page (DSY-20)" do
@@ -78,23 +94,27 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
   # --- DSV-05: the sidebar, below the top bar --------------------------------
 
-  test "the sidebar is an aside with its own Seções nav: Início, Cartas (Cripta, Biblioteca), Decks vencedores and, signed in, the user's links (DSV-05)" do
+  test "the sidebar is an aside with its own Seções nav: Início, Cartas (Biblioteca, Cripta), Decks (Vencedores and, signed in, Meus decks) and Minha coleção (DSV-05)" do
     get root_path
 
     assert_select "body > aside#sidebar[data-slot=sidebar]", 1 do
       assert_select "nav[aria-label=?]", t("layouts.application.sections_label"), 1
       menus = css_select("[data-slot=sidebar-menu]").map { |menu| menu.css("a").map { [ _1.text, _1["href"] ] } }
       assert_equal [ [ [ t("layouts.application.home"), root_path ] ],
-                     [ [ t("layouts.application.crypt"), cards_path(kind: "crypt") ], [ t("layouts.application.library"), cards_path(kind: "library") ] ],
+                     [ [ t("layouts.application.library"), cards_path(kind: "library") ], [ t("layouts.application.crypt"), cards_path(kind: "crypt") ] ],
                      [ [ t("layouts.application.twda"), twda_decks_path ] ] ], menus
       assert_select "#sidebar-cards[data-slot=sidebar-group-label]", t("layouts.application.cards")
       assert_select "[role=group][aria-labelledby=sidebar-cards] a", 2
+      assert_select "#sidebar-decks[data-slot=sidebar-group-label]", t("layouts.application.decks_group")
+      assert_select "[role=group][aria-labelledby=sidebar-decks] a", 1
     end
 
     sign_in_as @one
     get decks_path
 
-    assert_equal [ [ t("layouts.application.collection"), "false" ], [ t("layouts.application.decks"), "true" ] ],
+    assert_equal [ [ t("layouts.application.twda"), "false" ], [ t("layouts.application.decks"), "true" ] ],
+                 css_select("body > aside [aria-labelledby=sidebar-decks] a").map { [ _1.text, (_1["aria-current"] == "page").to_s ] }
+    assert_equal [ [ t("layouts.application.collection"), "false" ] ],
                  css_select("body > aside [data-slot=sidebar-menu]").last.css("a").map { [ _1.text, (_1["aria-current"] == "page").to_s ] }
     assert_select "body > nav a[aria-current]", 1
   end

@@ -14,18 +14,21 @@
     <div class="sidebar-group" data-slot="sidebar-group">
       <p id="sidebar-cards" class="sidebar-group-label" data-slot="sidebar-group-label"><%= t("layouts.application.cards") %></p>
       <div class="sidebar-menu" data-slot="sidebar-menu" role="group" aria-labelledby="sidebar-cards">
-        <%= catalog_nav_link t("layouts.application.crypt"), "crypt" %>
         <%= catalog_nav_link t("layouts.application.library"), "library" %>
+        <%= catalog_nav_link t("layouts.application.crypt"), "crypt" %>
       </div>
     </div>
-    <div class="sidebar-menu" data-slot="sidebar-menu">
-      <%= main_nav_link t("layouts.application.twda"), twda_decks_path %>
+    <div class="sidebar-group" data-slot="sidebar-group">
+      <p id="sidebar-decks" class="sidebar-group-label" data-slot="sidebar-group-label"><%= t("layouts.application.decks_group") %></p>
+      <div class="sidebar-menu" data-slot="sidebar-menu" role="group" aria-labelledby="sidebar-decks">
+        <%= main_nav_link t("layouts.application.twda"), twda_decks_path %>
+        <%= main_nav_link t("layouts.application.decks"), decks_path if authenticated? %>
+      </div>
     </div>
     <% if authenticated? %>
       <%= ui_separator %>
       <div class="sidebar-menu" data-slot="sidebar-menu">
         <%= main_nav_link t("layouts.application.collection"), collection_path %>
-        <%= main_nav_link t("layouts.application.decks"), decks_path %>
       </div>
     <% end %>
   </nav>

@@ -428,6 +428,33 @@ T9 → T11 → T12 → T13 → T14
 
 ---
 
+#### T14: Menu com Biblioteca antes de Cripta e o grupo Decks (adendo)
+
+**What**: Por decisão do usuário de 2026-12-14, pôr Biblioteca antes de Cripta na barra e no sidebar e agrupar Vencedores (antes "Decks vencedores") e Meus decks sob o rótulo Decks, com Minha coleção fora do grupo.
+**Where**: `app/views/layouts/application.html.erb`
+**Also**: `app/views/components/_sidebar.html.erb`, `config/locales/pt-BR.yml`, `app/assets/stylesheets/components.css`, `test/integration/design_system_markup_test.rb`, `test/controllers/twda_decks_controller_test.rb`, `.specs/features/design-system-v2/design.md`
+**Depends on**: T13
+**Requirement**: DSV-05
+
+**Tools**:
+- MCP: NONE
+- Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
+
+**Done when**:
+- [x] Barra e sidebar na nova ordem, com o grupo Decks; `aria-current` correto
+  - Evidence: `app/views/layouts/application.html.erb:41-48`: Biblioteca, Cripta, o `span.nav-group[role=group][aria-labelledby=nav-decks]` com o rótulo "Decks" e os links Vencedores e Meus decks (autenticado), depois Minha coleção. Os links seguem dentro do único `body > nav`. `app/views/components/_sidebar.html.erb:15-33`: Cartas (Biblioteca, Cripta) e a seção Decks (`#sidebar-decks`, `role=group`) com Vencedores e Meus decks; Minha coleção sozinha depois do separador. `config/locales/pt-BR.yml:20-21` (`decks_group: "Decks"`, `twda: "Vencedores"`). `app/assets/stylesheets/components.css:82-102` (rótulo do grupo como os rótulos do sidebar, numa linha só abaixo de 40rem). Capturas a 1440, 390 e 320 (barra rola de lado abaixo de 40rem, como antes)
+- [x] Testes ajustados só onde a ordem e os rótulos mudaram
+  - Evidence: `test/integration/design_system_markup_test.rb:12-22` (`main_links`: Biblioteca antes de Cripta, Meus decks antes de Minha coleção); `:51-64` (teste novo: o grupo Decks da barra com o rótulo e os links); `:97-120` (sidebar: ordem, a seção Decks e, autenticado em `/decks`, Meus decks com `aria-current=page` no grupo e Minha coleção no último menu); `test/controllers/twda_decks_controller_test.rb:66` ("Decks vencedores" → "Vencedores", o rótulo do menu; o `h1` "Decks vencedores (TWDA)" segue testado em `:37`). Os testes de `aria-current` (`:66-93`) não mudaram e seguem verdes
+- [x] Gate Full (N2) verde
+  - Evidence: `Gate: T14 | base bb0199e | exigido N2 | executado Full 998 runs, 6853 assertions, 0 failures, 0 errors, 0 skips, EXIT=0`; rubocop sem ofensas nos testes
+
+**Tests**: integration, controller
+**Gate**: Full (N2); Build (N3) ao final
+
+**Commit**: `feat(design-system): reorganizar o menu com o grupo Decks`
+
+---
+
 ### Phase 5: Decisões
 
 #### T10: ADs e fechamento
