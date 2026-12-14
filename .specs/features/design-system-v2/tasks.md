@@ -68,9 +68,12 @@ T1 → T2 → T3
 - Skill: `impeccable`, `tlc-spec-driven`, `dimensionar-gate-de-testes`
 
 **Done when**:
-- [ ] Tokens declarados e iguais nas 5 páginas estáticas (teste de paridade)
-- [ ] Teste de pior caso falha se `--wash-alpha` subir para 0,25 (discriminação)
-- [ ] Gate Quick (N2) verde
+- [x] Tokens declarados e iguais nas 5 páginas estáticas (teste de paridade)
+  - Evidence: `app/assets/stylesheets/tokens.css:44-58` (inclui `--watermark-alpha: 0.06`, usado na T3); `test/integration/design_tokens_contrast_test.rb:193-198` (valores e gradiente) e `:274` `assert_equal @tokens, page` nas 5 páginas; os 5 blocos `<style>` têm o mesmo md5
+- [x] Teste de pior caso falha se `--wash-alpha` subir para 0,25 (discriminação)
+  - Evidence: `test/integration/design_tokens_contrast_test.rb:201-218` lê o alfa e as paradas do token (`:204` teto 0,18; mudo 4,62 na parada mais clara), `:221-233` marca-d'água só na metade da cripta (mudo mínimo 4,90) e `:235-247` rejeita 0,25 (mudo 3,99). Mutação real `--wash-alpha: 0.25` → 4 falhas, EXIT=1; restaurado
+- [x] Gate Quick (N2) verde
+  - Evidence: `Gate: T1 | base 3733e29 | exigido N2 (Full, por tocar public/) | executado Quick 15 runs, 880 assertions, 0 failures, EXIT=0 e Full 965 runs, 6537 assertions, 0 failures, 0 errors, 0 skips, EXIT=0`
 
 **Tests**: unit
 **Gate**: Quick (N2)

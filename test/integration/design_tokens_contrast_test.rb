@@ -158,6 +158,94 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
     assert_in_delta 1.21, ratio(composed, elevated), TOLERANCE
   end
 
+  # Crypt and library tokens, measured from the card backs (DSV-01).
+  BRAND = {
+    "library-dark" => "#0e2925", "library-mid" => "#235d56", "library-light" => "#96aba2",
+    "crypt-dark" => "#3d2d22", "crypt-mid" => "#89612e", "crypt-light" => "#c4a984"
+  }.freeze
+
+  TEXTS = %w[text-primary text-secondary text-muted].freeze
+
+  # Each gradient stop composed at --wash-alpha over --bg-canvas: [color, [primary, secondary, muted]].
+  WASH_MATRIX = {
+    "library-light" => [ "#232524", [ 12.71, 8.32, 4.62 ] ],
+    "library-mid" => [ "#0f1616", [ 15.09, 9.88, 5.48 ] ],
+    "crypt-mid" => [ "#21170f", [ 14.49, 9.49, 5.26 ] ],
+    "crypt-dark" => [ "#130e0d", [ 15.78, 10.34, 5.73 ] ]
+  }.freeze
+
+  # C = alpha * color + (1 - alpha) * background, for an opaque color and an opacity.
+  def blend(hex, alpha, background)
+    "#" + rgb(hex).zip(rgb(background)).map { |c, bg| format("%02x", (alpha * c + (1 - alpha) * bg).round) }.join
+  end
+
+  # The --gradient-brand stops as [token name, position from 0 to 1].
+  def gradient_stops
+    @tokens.fetch("gradient-brand").scan(/var\(--([\w-]+)\)\s+(\d+)%/).map { |name, at| [ name, at.to_i / 100.0 ] }
+  end
+
+  # The gradient color at a position, interpolated per sRGB channel between its two stops.
+  def gradient_at(position)
+    (from, start), (to, finish) = gradient_stops.each_cons(2).find { |(_, a), (_, b)| position.between?(a, b) }
+    blend(@tokens.fetch(to), (position - start) / (finish - start), @tokens.fetch(from))
+  end
+
+  test "declares the crypt and library tokens and the diagonal brand gradient (DSV-01)" do
+    BRAND.each { |name, value| assert_equal value, @tokens[name], "--#{name}" }
+    assert_equal "linear-gradient(135deg, var(--library-light) 0%, var(--library-mid) 32%, var(--crypt-mid) 68%, var(--crypt-dark) 100%)",
+      @tokens["gradient-brand"]
+  end
+
+  # Channels change linearly between stops and luminance is convex in each channel,
+  # so the lightest point of the wash is a stop: measuring the stops covers the whole gradient.
+  test "text keeps AA over every composed stop of the page wash (DSV-04, DSV-16)" do
+    alpha = @tokens.fetch("wash-alpha").to_f
+    canvas = @tokens.fetch("bg-canvas")
+    assert_operator alpha, :<=, 0.18
+    assert_equal WASH_MATRIX.keys, gradient_stops.map(&:first)
+
+    gradient_stops.each do |name, _|
+      composed = blend(@tokens.fetch(name), alpha, canvas)
+      color, matrix = WASH_MATRIX.fetch(name)
+      assert_equal color, composed, "--#{name} at #{alpha}"
+      TEXTS.zip(matrix).each do |text, expected|
+        value = ratio(@tokens.fetch(text), composed)
+        assert_operator value, :>=, 4.5, "--#{text} on --#{name} at #{alpha}"
+        assert_in_delta expected, value, TOLERANCE, "--#{text} on --#{name} at #{alpha}"
+      end
+    end
+  end
+
+  # The watermark box is at most 50vmin in the bottom-right corner, so on a 135deg
+  # gradient it only covers positions from 0.5 on (the crypt half).
+  test "text keeps AA where the crimson logo watermark lies over the wash (DSV-16)" do
+    alpha = @tokens.fetch("wash-alpha").to_f
+    watermark = @tokens.fetch("watermark-alpha").to_f
+    canvas = @tokens.fetch("bg-canvas")
+    crypt_half = [ gradient_at(0.5) ] + gradient_stops.select { |_, at| at >= 0.5 }.map { @tokens.fetch(_1.first) }
+
+    muted = crypt_half.map do |color|
+      composed = blend(@tokens.fetch("accent-primary"), watermark, blend(color, alpha, canvas))
+      TEXTS.each { |text| assert_operator ratio(@tokens.fetch(text), composed), :>=, 4.5, "--#{text} on #{composed}" }
+      ratio(@tokens.fetch("text-muted"), composed)
+    end
+    assert_in_delta 4.90, muted.min, TOLERANCE
+  end
+
+  test "the wash rejects an alpha of 0.25 and the watermark over the library corner (DSV-16)" do
+    canvas = @tokens.fetch("bg-canvas")
+    muted = @tokens.fetch("text-muted")
+
+    too_strong = blend(@tokens.fetch("library-light"), 0.25, canvas)
+    assert_operator ratio(muted, too_strong), :<, 4.5
+    assert_in_delta 3.99, ratio(muted, too_strong), TOLERANCE
+
+    lightest = blend(@tokens.fetch("library-light"), @tokens.fetch("wash-alpha").to_f, canvas)
+    marked = blend(@tokens.fetch("accent-primary"), @tokens.fetch("watermark-alpha").to_f, lightest)
+    assert_operator ratio(muted, marked), :<, 4.5
+    assert_in_delta 4.30, ratio(muted, marked), TOLERANCE
+  end
+
   # The <style> of each static error page carries its own copy of the tokens (DSY-30).
   PUBLIC_PAGES = %w[400 404 406-unsupported-browser 422 500].map { Rails.root.join("public/#{_1}.html") }.freeze
 

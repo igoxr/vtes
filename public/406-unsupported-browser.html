@@ -51,6 +51,22 @@
         --success: #4ade80;
         --warning: #fbbf24;
 
+        /* Brand: the two halves of the game, measured from the card backs */
+        --library-dark: #0e2925;
+        --library-mid: #235d56;
+        --library-light: #96aba2;
+        --crypt-dark: #3d2d22;
+        --crypt-mid: #89612e;
+        --crypt-light: #c4a984;
+
+        /* Diagonal from the library (light, top left) to the crypt (dark, bottom right) */
+        --gradient-brand: linear-gradient(135deg, var(--library-light) 0%, var(--library-mid) 32%, var(--crypt-mid) 68%, var(--crypt-dark) 100%);
+
+        /* Page wash opacity: the ceiling that keeps muted text at 4.5:1 over every stop */
+        --wash-alpha: 0.18;
+        /* Logo watermark opacity, in the crypt half of the page */
+        --watermark-alpha: 0.06;
+
         /* Spacing */
         --space-1: 4px;
         --space-2: 8px;
