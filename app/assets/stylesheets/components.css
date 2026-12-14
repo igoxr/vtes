@@ -144,16 +144,17 @@
     border-color: var(--text-secondary);
   }
 
-  /* Checked adds a mark and an accent border: never color alone. */
+  /* Checked: solid accent fill with dark text (6.2:1), clearly apart from the dark idle chips. */
   .chips > label:has(> input:checked) {
-    background: var(--accent-subtle);
+    background: var(--accent-primary);
     border-color: var(--accent-primary);
-    color: var(--text-primary);
+    color: var(--text-on-accent);
+    font-weight: 600;
   }
 
-  .chips > label:has(> input:checked)::before {
-    content: "\2713";
-    font-weight: 700;
+  .chips > label:has(> input:checked):hover {
+    background: var(--accent-primary-hover);
+    border-color: var(--accent-primary-hover);
   }
 
   .chips > label:has(> input:focus-visible) {
