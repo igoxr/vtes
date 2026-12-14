@@ -79,27 +79,16 @@
     gap: var(--space-1);
   }
 
-  /* The Decks group of the top bar: its label, then its links, on the same row (user decision of 2026-12-14). */
-  .nav-group {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-4);
+  /* The menu icon button (bi-list): a square target, no text. */
+  .sidebar-trigger {
+    inline-size: 2.5rem;
+    min-block-size: 2.5rem;
+    padding: 0;
   }
 
-  .nav-group-label {
-    color: var(--text-muted);
-    font-size: var(--text-xs);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  @media (max-width: 40rem) {
-    .nav-group {
-      flex-wrap: nowrap;
-      column-gap: var(--space-3);
-    }
+  .sidebar-trigger .icon-list {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
   }
 
   .sidebar-group-label {

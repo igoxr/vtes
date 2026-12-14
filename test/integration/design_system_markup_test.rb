@@ -16,7 +16,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
       [ t("app.name"), root_path ],
       [ t("layouts.application.library"), cards_path(kind: "library") ],
       [ t("layouts.application.crypt"), cards_path(kind: "crypt") ],
-      [ t("layouts.application.twda"), twda_decks_path ]
+      [ t("layouts.application.top_twda"), twda_decks_path ]
     ]
     links += [ [ t("layouts.application.decks"), decks_path ], [ t("layouts.application.collection"), collection_path ] ] if authenticated
     links
@@ -48,19 +48,17 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_equal main_links(authenticated: true), css_select("body > nav a").map { [ _1.text, _1["href"] ] }
   end
 
-  test "the top bar groups Vencedores and Meus decks under the Decks label (DSV-05)" do
+  test "the top bar has no Decks group label and names the winners link Decks Vencedores (DSV-05)" do
     get root_path
-    assert_select "body > nav [role=group][aria-labelledby=nav-decks]", 1
-    assert_select "body > nav #nav-decks", t("layouts.application.decks_group")
-    assert_equal [ [ t("layouts.application.twda"), twda_decks_path ] ],
-                 css_select("body > nav [aria-labelledby=nav-decks] a").map { [ _1.text, _1["href"] ] }
+    assert_select "body > nav [role=group]", 0
+    assert_select "body > nav #nav-decks", 0
+    assert_equal "Decks Vencedores", t("layouts.application.top_twda")
+    assert_equal "Vencedores", t("layouts.application.twda")
 
     sign_in_as @one
     get root_path
-    assert_equal [ [ t("layouts.application.twda"), twda_decks_path ], [ t("layouts.application.decks"), decks_path ] ],
-                 css_select("body > nav [aria-labelledby=nav-decks] a").map { [ _1.text, _1["href"] ] }
-    assert_equal "Decks", t("layouts.application.decks_group")
-    assert_equal "Vencedores", t("layouts.application.twda")
+    assert_equal [ t("layouts.application.top_twda"), t("layouts.application.decks") ],
+                 css_select("body > nav a").map(&:text).values_at(3, 4)
   end
 
   test "each main nav link marks only itself as the current page (DSY-20)" do
@@ -123,8 +121,10 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     get root_path
 
     trigger = css_select("body > nav > button[data-slot=sidebar-trigger]").sole
-    assert_equal [ t("layouts.application.menu"), "sidebar", "true", "sidebar#toggle" ],
-                 [ trigger.text.strip, trigger["aria-controls"], trigger["aria-expanded"], trigger["data-action"] ]
+    assert_equal [ t("layouts.application.menu"), "", "sidebar", "true", "sidebar#toggle" ],
+                 [ trigger["aria-label"], trigger.text.strip, trigger["aria-controls"], trigger["aria-expanded"], trigger["data-action"] ]
+    assert_select "body > nav > button[data-slot=sidebar-trigger] svg.icon-list[aria-hidden=true]", 1
+    assert_equal [ "VTES", "button" ], [ css_select("body > nav > *").first.text.strip, css_select("body > nav > *")[1].name ]
     assert_equal "#conteudo", first_focusable["href"]
     assert_select "body[data-controller=sidebar][data-action~='keydown.esc->sidebar#close']"
     assert_select "body > aside button[data-action='sidebar#close']", t("layouts.application.close_menu")

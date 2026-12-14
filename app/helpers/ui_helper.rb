@@ -9,6 +9,13 @@ module UiHelper
   TOGGLE_TYPES = %i[multiple single].freeze
 
   # A <button> (type="button" unless given), or a link styled as one when href is given.
+  # Bootstrap Icons "list" (MIT, https://icons.getbootstrap.com/icons/list/), inlined and decorative.
+  def icon_list
+    tag.svg(class: "icon-list", xmlns: "http://www.w3.org/2000/svg", width: 20, height: 20, fill: "currentColor", viewBox: "0 0 16 16", aria: { hidden: true }, focusable: "false") do
+      tag.path("fill-rule": "evenodd", d: "M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5")
+    end
+  end
+
   def ui_button(label = nil, href: nil, variant: :default, size: :default, **attributes, &block)
     render "components/button", content: block ? capture(&block) : label, href:, attributes: ui_button_attributes(variant:, size:, **attributes)
   end

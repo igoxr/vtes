@@ -32,19 +32,18 @@
 
   <body data-controller="sidebar" data-action="keydown.esc->sidebar#close keydown->sidebar#trap click->sidebar#outside" <%= tag.attributes(data: { kind: content_for(:kind).presence }) %>>
     <a href="#conteudo"><%= t(".skip_link") %></a>
-    <%# Top bar: the main nav, fixed at the top; its menu button collapses the sidebar or opens it as a sheet. %>
+    <%# Top bar: the main nav, fixed at the top; the menu icon (after the brand) collapses the sidebar or opens it as a sheet. %>
     <nav aria-label="<%= t(".nav_label") %>">
-      <%= ui_button t(".menu"), variant: :outline, size: :sm, class: "sidebar-trigger",
-            aria: { controls: "sidebar", expanded: "true" },
-            data: { slot: "sidebar-trigger", sidebar_target: "trigger", action: "sidebar#toggle" } %>
       <%= main_nav_link safe_join([ image_tag("/icon.svg", alt: "", class: "brand-mark"), t("app.name") ]), root_path %>
+      <%= ui_button variant: :outline, size: :sm, class: "sidebar-trigger",
+            aria: { label: t(".menu"), controls: "sidebar", expanded: "true" }, title: t(".menu"),
+            data: { slot: "sidebar-trigger", sidebar_target: "trigger", action: "sidebar#toggle" } do %>
+        <%= icon_list %>
+      <% end %>
       <%= catalog_nav_link t(".library"), "library" %>
       <%= catalog_nav_link t(".crypt"), "crypt" %>
-      <span class="nav-group" role="group" aria-labelledby="nav-decks">
-        <span id="nav-decks" class="nav-group-label"><%= t(".decks_group") %></span>
-        <%= main_nav_link t(".twda"), twda_decks_path %>
-        <%= main_nav_link t(".decks"), decks_path if authenticated? %>
-      </span>
+      <%= main_nav_link t(".top_twda"), twda_decks_path %>
+      <%= main_nav_link t(".decks"), decks_path if authenticated? %>
       <%= main_nav_link t(".collection"), collection_path if authenticated? %>
     </nav>
     <%= render "components/sidebar" %>
