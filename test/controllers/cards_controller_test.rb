@@ -198,6 +198,65 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=q][value=?]", "cel"
   end
 
+  # The submitted values of the discipline chip whose inputs carry this code, any case.
+  def discipline_chip_values(code)
+    chip = css_select("span.discipline-chip").find { |span| span.css("input").any? { _1["value"].casecmp?(code) } }
+    chip&.css("input[type=checkbox][name='disciplines[]']")&.map { _1["value"] }
+  end
+
+  test "LRF-04 the crypt filter shows one cycling chip per discipline, not a basic and a superior chip" do
+    get cards_path(kind: "crypt")
+
+    chips = css_select("fieldset.filter-group span.discipline-chip[data-controller=discipline-chip]")
+    assert_equal 11, chips.size
+    assert_equal 1, chips.count { |chip| chip.css("input").any? { _1["value"] == "ani" } }
+    assert_equal [ "ani", "ANI" ], discipline_chip_values("ani").sort_by(&:swapcase)
+    assert_select "fieldset.filter-group label", text: /\(superior\)/, count: 0
+  end
+
+  test "LRF-05 a chip label holds only the discipline name besides its glyph" do
+    get cards_path(kind: "crypt", disciplines: [ "ANI", "cel" ])
+
+    { "ANI" => "I", "cel" => "c" }.each do |code, glyph|
+      label = css_select("input[value=#{code}]:not([hidden]) + label.btn").first.dup
+      assert_equal glyph, label.at_css("span.icon--discipline").text
+      label.css(".visually-hidden").each(&:remove)
+      assert_equal "#{glyph} #{code.casecmp?("ani") ? "Animalism" : "Celerity"}", label.text.squish
+    end
+  end
+
+  test "LRF-06 chip states are accessible text and keep the filter's codes and results" do
+    get cards_path(kind: "crypt", disciplines: [ "ANI" ])
+
+    assert_equal [ "Aaradhya, The Callous Tyrant" ], listed_names
+    assert_select "input[value=ANI][checked]:not([hidden]) + label .visually-hidden", text: "superior"
+
+    get cards_path(kind: "crypt", disciplines: [ "ani" ])
+
+    assert_equal [ "Aaradhya, The Callous Tyrant", "Céleste Ancien", "Mzee" ], listed_names
+    assert_select "input[value=ani][checked]:not([hidden]) + label .visually-hidden", text: "básico"
+    assert_select "input[value=pot]:not([checked]) + label .visually-hidden", text: "não selecionado"
+
+    get cards_path(kind: "crypt", disciplines: [ "ani", "ANI" ])
+
+    assert_equal [ "Aaradhya, The Callous Tyrant", "Céleste Ancien", "Mzee" ], listed_names
+    assert_select "input[value=ani][checked] + label .visually-hidden", text: "básico"
+  end
+
+  test "LRF-07 a chip offers superior only where some card has it, and library chips only one level" do
+    get cards_path(kind: "crypt")
+
+    assert_equal [ "def" ], discipline_chip_values("def")
+    assert_equal [ "cel" ], discipline_chip_values("cel")
+    assert_equal [ "aus", "AUS" ], discipline_chip_values("aus").sort_by(&:swapcase)
+
+    get cards_path(kind: "library")
+
+    assert_equal 4, css_select("span.discipline-chip").size
+    assert_equal [ "ani" ], discipline_chip_values("ani")
+    assert_equal [ "spi" ], discipline_chip_values("spi")
+  end
+
   test "an invalid regex shows the pt-BR message, lists nothing and keeps term and filters (CAT-24)" do
     get cards_path(regex: "1", q: "(abc", clans: [ "Toreador" ], scope: "name")
 

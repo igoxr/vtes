@@ -258,6 +258,7 @@ Os componentes são ViewComponents em `app/shared/components` (namespace `Compon
 | `NavTabsComponent` | `.nav-tabs` ou `.nav-pills` | filtro de status da importação |
 | `PaginationComponent` | `.pagination` | anterior e próxima |
 | `ToggleChipComponent`, `ToggleGroupComponent`, `FilterGroupComponent` | `.btn-check` + `.btn`, `.btn-group`, `fieldset.card` | chips de filtro sobre inputs nativos |
+| `DisciplineChipComponent` | `.btn-check` + `.btn` | um chip por disciplina que alterna não selecionado → básico → superior (`discipline_chip_controller.js`); um checkbox nativo por nível que os dados têm, só o atual visível; o estado vai em texto oculto |
 
 ### Buttons
 Discretos por padrão; só um por página fala alto. Altura de 2.5rem (32px no `sm`), recuo de 16px, canto de 10px, peso 500.

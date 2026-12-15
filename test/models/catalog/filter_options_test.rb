@@ -25,6 +25,11 @@ class Catalog::FilterOptionsTest < ActiveSupport::TestCase
     assert_empty options.pool_costs
   end
 
+  test "LRF-07 superior levels are listed only for disciplines some crypt card has at superior" do
+    assert_equal %w[ani aus dom for pot pre], Catalog::FilterOptions.for("crypt").superior_disciplines
+    assert_empty Catalog::FilterOptions.for("library").superior_disciplines
+  end
+
   test "library lists types, costs and its own clans and disciplines" do
     options = Catalog::FilterOptions.for("library")
 

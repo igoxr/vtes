@@ -25,8 +25,11 @@
     <%# Same order for both kinds; the groups only one kind has sit where their counterpart is. %>
     <%= render(Components::FilterGroupComponent.new(label: t(".types"))) { filter_checkboxes("types", options.types, selected.("types")) } unless crypt %>
     <%= render(Components::FilterGroupComponent.new(label: t(".clans"))) { filter_checkboxes("clans", options.clans, selected.("clans"), icons: CardsHelper::CLAN_ICONS, icon_kind: :clan) } %>
-    <% disciplines = crypt ? options.disciplines.flat_map { |name, abbrev| [ [ name, abbrev ], [ "#{name} (#{t(".superior")})", abbrev.upcase ] ] } : options.disciplines %>
-    <%= render(Components::FilterGroupComponent.new(label: t(".disciplines"))) { filter_checkboxes("disciplines", disciplines, selected.("disciplines"), icons: CardsHelper::DISCIPLINE_ICONS, icon_kind: :discipline) } %>
+    <% disciplines = options.disciplines.map do |name, abbrev|
+         levels = options.superior_disciplines.include?(abbrev) ? %i[basic superior] : %i[basic]
+         render Components::DisciplineChipComponent.new(name:, abbrev:, param: "disciplines", levels:, selected: selected.("disciplines"))
+       end %>
+    <%= render(Components::FilterGroupComponent.new(label: t(".disciplines"))) { safe_join(disciplines, " ") } %>
 
     <%= render(Components::FilterGroupComponent.new(label: t(".sects"))) { filter_checkboxes("sects", options.sects.map { [ t("catalog.sects.#{_1}"), _1 ] }, selected.("sects"), default: "any") } %>
     <%= render(Components::FilterGroupComponent.new(label: t(".titles"))) { filter_checkboxes("titles", options.titles, selected.("titles")) } %>

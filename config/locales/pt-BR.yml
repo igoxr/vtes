@@ -1,6 +1,12 @@
 pt-BR:
   app:
     name: "VTES"
+  components:
+    discipline_chip:
+      states:
+        none: "não selecionado"
+        basic: "básico"
+        superior: "superior"
   home:
     show:
       welcome: "Bem-vindo ao VTES."
@@ -326,7 +332,6 @@ pt-BR:
       printings: "Impressões"
       clans: "Clã"
       disciplines: "Disciplinas"
-      superior: "superior"
       capacities: "Capacidade"
       groups: "Grupo"
       sects: "Seita"

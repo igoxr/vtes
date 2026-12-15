@@ -2,12 +2,14 @@ module Catalog
   # The values each kind offers in the search form (CAT-10, CAT-25..28,
   # CAT-32). Attribute values are the distinct ones published for that kind;
   # categories of the other kind are empty. Expansions and sects are the fixed
-  # ordered lists. Disciplines, precons and artists are [label, value] pairs.
+  # ordered lists. Disciplines, precons and artists are [label, value] pairs;
+  # superior_disciplines lists the codes some card of the kind has at superior
+  # level (only crypt), so a chip offers that level only when it exists (LRF-07).
   module FilterOptions
     SECTS = %w[any not_required camarilla sabbat laibon independent anarch imbued].freeze
 
     Options = Data.define(
-      :clans, :disciplines, :capacities, :groups, :sects, :titles, :traits, :types,
+      :clans, :disciplines, :superior_disciplines, :capacities, :groups, :sects, :titles, :traits, :types,
       :pool_costs, :blood_costs, :conviction_costs, :expansions, :precons, :artists
     )
 
@@ -19,6 +21,7 @@ module Catalog
       Options.new(
         clans: Clan.joins(:cards).merge(cards).distinct.order(:name).pluck(:name),
         disciplines: disciplines(cards, crypt),
+        superior_disciplines: crypt ? superior_disciplines(cards) : [],
         capacities: crypt ? cards.where.not(capacity: nil).distinct.order(:capacity).pluck(:capacity) : [],
         groups: crypt ? cards.where.not(crypt_group: nil).distinct.order(:crypt_group).pluck(:crypt_group) : [],
         sects: SECTS,
@@ -37,6 +40,10 @@ module Catalog
     def self.disciplines(cards, crypt)
       links = crypt ? CardDiscipline : CardDisciplineRequirement
       Discipline.where(id: links.where(card_id: cards.select(:id)).select(:discipline_id)).order(:name).pluck(:name, :abbrev)
+    end
+
+    def self.superior_disciplines(cards)
+      Discipline.where(id: CardDiscipline.where(card_id: cards.select(:id), level: "superior").select(:discipline_id)).order(:abbrev).pluck(:abbrev)
     end
 
     def self.attribute_values(cards, category)
@@ -58,6 +65,6 @@ module Catalog
                      .map { |abbrev, set_id, code| [ "#{abbrev} #{code}", "#{set_id}:#{code}" ] }
                      .sort
     end
-    private_class_method :disciplines, :attribute_values, :costs, :precons
+    private_class_method :disciplines, :superior_disciplines, :attribute_values, :costs, :precons
   end
 end
