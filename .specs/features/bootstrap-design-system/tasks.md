@@ -1,0 +1,417 @@
+# Bootstrap Design System Tasks
+
+## Execution Protocol (MANDATORY -- do not skip)
+
+Implemente estas fatias com a skill `tlc-spec-driven`: **ative-a pelo nome e siga o fluxo Execute e as Critical Rules.** As fatias de UI, CSS, e-mail e documentação de design também seguem a skill `impeccable` em modo refinamento (preserva a identidade v2): rodar `impeccable context` uma vez por sessão e ler `reference/craft-floor.md` antes de editar UI; `audit` na S8, `document` na S11. Quem roda gate carrega `dimensionar-gate-de-testes`.
+
+**Se a skill não puder ser ativada, PARE e avise o usuário - não prossiga sem ela.**
+
+---
+
+**Approved**: [escrito quando o usuário aprovar - YYYY-MM-DD - user: "suas palavras"]
+**Spec**: `.specs/features/bootstrap-design-system/spec.md`
+**Design**: `.specs/features/bootstrap-design-system/design.md`
+**Status**: Draft - aguarda revisão a frio do design (despacho do Orquestrador) e aprovação do usuário
+
+**Convenções:** AD-007 (chaves I18n em inglês, texto novo só em `pt-BR.yml`); AD-014 (sem teste de sistema em navegador: comportamento JS vai para `## Checks`); nenhum teste removido, pulado ou afrouxado sem equivalente na mesma fatia; nome de teste novo termina com o ID, `test "… (BSD-NN)"`; só as gems `bootstrap`, `dartsass-rails`, `view_component` (e transitivas); sem npm, Tailwind, foreman, push, MR, merge ou deploy; commits Conventional pt-BR (cabeçalho até 72 caracteres) validados com `check_commit.py`; o Orquestrador commita.
+
+**Ambiente de teste:** `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root` só nos comandos de teste/CI (TCP em `localhost:5432` trava no sandbox); banco de teste compartilhado entre worktrees, então toda bateria roda sob `flock /tmp/vtes-test-db.lock`.
+
+## Gate Check Commands
+
+| Gate | Quando usar | Comando |
+| ---- | ----------- | ------- |
+| N2 (UI) | Toda fatia, antes do commit. A mudança toca layout/CSS/helpers/componentes compartilhados por todas as telas, então a fronteira é a suíte de UI inteira | `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/components test/helpers test/integration test/controllers test/mailers` |
+| N2 (estrutura) | Fatias que criam/movem `.rb`, initializers, `config/*` ou Gemfile (S1, S2, S5, S9, S10) | `env RAILS_ENV=test bin/rails zeitwerk:check && bin/rubocop` |
+| N3 | Última fatia de cada fase e S12 | `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci` |
+| Docs | Só documentação (S12 parcial) | `python3 ~/.claude/skills/tlc-spec-driven/scripts/validate_spec.py .specs/features/bootstrap-design-system/spec.md --strict && python3 ~/.claude/skills/tlc-spec-driven/scripts/validate_tasks.py .specs/features/bootstrap-design-system/tasks.md --strict` |
+
+Fatia que toca arquivo sem regra acima escala para N3 (falha segura). Relato do gate: `Gate: Sn | base <sha> | exigido N2/N3 | executado <runs>, <assertions>, <failures>, EXIT=<n>`.
+
+**Slice gate**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/components test/helpers test/integration test/controllers test/mailers`
+**Run all**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/components test/helpers test/integration test/controllers test/mailers -v`
+**Run ci**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci`
+**Build**: `env RAILS_ENV=test bin/rails dartsass:build; env RAILS_ENV=test bin/rails zeitwerk:check; flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci`
+
+---
+
+## Execution Plan
+
+12 fatias em 6 fases, em sequência (sem paralelismo): Devops S1; Desenvolvedor S2-S5, S9, S10; Designer S6-S8, S11, S12.
+
+```
+S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S9 → S10 → S11 → S12
+```
+
+---
+
+## Test Coverage Matrix
+
+| Requisito | Tipo de teste | Onde | Fatia |
+| --------- | ------------- | ---- | ----- |
+| BSD-16, BSD-17, BSD-23 | integration (build, importmap, tema, paridade Sass x tokens, compilado) | `test/integration/bootstrap_integration_test.rb`, `design_tokens_contrast_test.rb` | S1 |
+| BSD-01, BSD-02 | integration + component | `test/integration/shared_paths_test.rb`, `test/components/previews_test.rb` | S2 |
+| BSD-03, BSD-05 | component | `test/components/{button,badge}_component_test.rb` | S2 |
+| BSD-04, BSD-06, BSD-07, BSD-11 | component | `test/components/{card,form_field,nav_tabs,pagination}_component_test.rb` | S3 |
+| BSD-08 | component + helper | `test/components/{toggle_chip,toggle_group,filter_group}_component_test.rb`, `test/helpers/cards_helper_test.rb` | S4 |
+| BSD-09, BSD-10, BSD-12, BSD-13, BSD-19, BSD-20 | integration | `test/integration/design_system_markup_test.rb` | S5 |
+| BSD-21, BSD-22 | navegador (Check `walk`) + markup (integration) | `## Checks` C2, C3; `design_system_markup_test.rb` | S5 |
+| BSD-18, BSD-24 | integration, controller | `design_system_markup_test.rb`, `test/controllers/*` | S6, S7, S8 |
+| BSD-23 | unit (contraste), integration, navegador (Check) | `design_tokens_contrast_test.rb`, C4 | S1, S8 |
+| BSD-30..36 | mailer | `test/mailers/*_test.rb`, `test/helpers/email_helper_test.rb` | S9 |
+| BSD-14, BSD-15, BSD-28 | integration (guarda) | `test/integration/legacy_references_test.rb` | S10 |
+| BSD-25..27 | integration (leitura dos documentos) | `test/integration/design_docs_test.rb` | S11, S12 |
+| BSD-29 | `bin/ci` (Check C7, `run ci`) | N3 | S12 |
+
+---
+
+## Slices
+
+### Fase 1: Fundação Bootstrap
+
+**Role**: Devops
+
+```
+S1
+```
+
+#### S1: Instalar as gems e servir o Bootstrap compilado no tema escuro
+
+**Closes**: BSD-16, BSD-17, BSD-23
+**What**: Instalar `bootstrap ~> 5.3`, `dartsass-rails` e `view_component` na worktree; criar o build Sass (`application.scss` + `mailer.scss` vazio de regras por ora), os literais Sass dos tokens, o tema escuro em `<html>`, o `pin` do JS e o `bin/dev` sem foreman; renomear os CSS do kit para parciais sem `@layer`, sem mudar regras.
+**Where**: `Gemfile`, `Gemfile.lock`, `config/initializers/dartsass.rb`, `app/assets/stylesheets/application.scss`
+**Also**: `_bootstrap_variables.scss`, `_bootstrap_theme.scss`, `mailer.scss`, `base.css`→`_base.scss`, `controls.css`→`_controls.scss`, `components.css`→`_components.scss`, `icons.css`→`_icons.scss`, remove `application.css`; `app/assets/builds/.keep`, `.gitignore` (`/app/assets/builds/*`, `!/app/assets/builds/.keep`, `/vendor/bundle`), `app/views/layouts/application.html.erb` (`data-bs-theme="dark"`, `stylesheet_link_tag "application"`), `config/importmap.rb`, `app/javascript/application.js`, `bin/dev`, `config/ci.rb` (passo `Assets: Sass`), `lib/tasks/dartsass.rake` só se `test:prepare` não compilar; testes `test/integration/bootstrap_integration_test.rb` (novo), `test/integration/design_tokens_contrast_test.rb` (caminhos das parciais; teste de `@layer` → ordem de imports)
+**Depends on**: None
+
+**Install (worktree, com rede; Q2 do design):**
+
+```bash
+cd /home/igo.rodrigues/Workspaces/workspace-vtes/vtes/.worktrees/feature/bootstrap-design-system
+bundle config set --local path vendor/bundle   # .bundle/config local, ignorado; nada global
+# Gemfile: gem "bootstrap", "~> 5.3"; gem "dartsass-rails"; gem "view_component"
+bundle install
+bundle exec ruby -e 'puts Dir[File.join(Gem.loaded_specs["bootstrap"].full_gem_path, "assets/javascripts/**/*.js")]'
+bin/rails dartsass:build
+```
+
+Nunca `gem install`, nunca `bin/rails dartsass:install` (reescreve `bin/dev` para foreman). `PGHOST/PGUSER/PGPASSWORD` só nos comandos de teste.
+
+**Done when**:
+- [ ] `Gemfile.lock` só ganha as três gems e transitivas (`popper_js`, `sass-embedded` e dependências), com `sass-embedded` resolvido para as PLATFORMS do lock
+- [ ] "Pontos a confirmar no S1" do design resolvidos e anotados em `## Handoff` (arquivo JS, load path, Railtie, chave de previews, `test:prepare`, `url()`)
+- [ ] `bin/rails dartsass:build` gera `app/assets/builds/application.css` e `mailer.css`; `assets:precompile` (em `tmp`, `SECRET_KEY_BASE_DUMMY=1`) resolve fontes e marca-d'água
+- [ ] Teste `(BSD-16)` (Must never N5): os nomes em `DEPENDENCIES` do `Gemfile.lock` são os da `main` (`c1166e2`, lista congelada no teste) mais exatamente `bootstrap`, `dartsass-rails` e `view_component`
+- [ ] Teste `(BSD-24)` (Must never N7): antes de qualquer outra mudança, gravar `test/fixtures/files/routes_snapshot.txt` (verbo, caminho, `controller#action` de cada rota de `Rails.application.routes`) e comparar as rotas a ele; nenhuma fatia edita `config/routes.rb`, `app/controllers/*` ou `app/models/*`
+- [ ] Testes `(BSD-16)`: o layout liga só `application.css` e serve o importmap com `bootstrap`; `application.scss` importa variáveis → bootstrap → tema → tokens → parciais
+- [ ] Testes `(BSD-17)`: `<html data-bs-theme="dark">` em páginas anônimas e autenticadas; paridade literal Sass x `tokens.css`; o compilado tem `--bs-body-bg:#0a0708`, `--bs-body-color:#f3e8d4`, `--bs-link-color:#ff5e6f` sob o tema escuro
+- [ ] Testes `(BSD-23)` (R2, R3, R4): o compilado tem `prefers-reduced-motion`; `outline:2px solid var(--border-focus)` em `:focus-visible` de `.btn`, `.form-control`, `.form-select`, `.form-check-input`, `.nav-link`, `.page-link` e `.btn-check:focus-visible+.btn`, e o halo de 6px em `main`; `.btn-outline-secondary` com `--bs-btn-color: var(--text-secondary)` e `#8a6a71` só como borda; `main` redefine `--bs-link-color`/`.btn-link` para as tintas on-wash e a barra/sidebar `--bs-nav-link-color` para `--text-secondary`; pares novos (texto do outline/chip nas superfícies, on-wash no ponto mais claro do gradiente, `text-bg-library/crypt`) ≥ 4,5:1
+- [ ] Auditoria da cascata sem `@layer` (R7): lista em `## Handoff` de **toda** regra antiga com especificidade ≥ (0,1,0) ou seletor de atributo que concorra com `.btn`, `.btn-check`, `.form-control`, `.form-select`, `.form-check-input`, `.nav-link`, `.page-link`, `.card`, `.alert`, `.table` (no mínimo `controls.css:23-36`, `:96-101`, `:150` e `form.button_to:has(...) button`), cada uma com a fatia (S5-S8) que a remove ou reescreve; Check C1 feito
+- [ ] `design_tokens_contrast_test.rb:278` ancora em `^  main \{` (recuo de dentro do `@layer base {`): ao tirar o invólucro, manter o recuo ou mover a âncora, sem afrouxar o que o teste afirma
+- [ ] Gate N2 (UI) + N2 (estrutura) + N3 verdes
+
+**Tests**: integration, unit (contraste)
+**Gate**: N2 (UI) + N2 (estrutura); N3 (fim de fase)
+**Commit**: `build(bootstrap): instalar Bootstrap 5.3 com dartsass e ViewComponent`
+
+---
+
+### Fase 2: app/shared e componentes
+
+**Role**: Desenvolvedor
+
+```
+S2 → S3 → S4 → S5
+```
+
+#### S2: Criar app/shared com Button e Badge
+
+**Closes**: BSD-01, BSD-02, BSD-03, BSD-05
+**What**: `app/shared/components/application_component.rb`, `ButtonComponent`, `BadgeComponent` (sidecar ERB) e suas previews; `config/application.rb` com `paths["app/views"] << "app/shared"` e `Rails.autoloaders.main.ignore(root.join("app/shared/partials"))`; mover `app/views/shared/_legal` e `_table` para `app/shared/partials/` e atualizar as 7 chamadas `render "shared/…"`.
+**Where**: `app/shared/components/button_component.rb`
+**Also**: `app/shared/components/{application,badge}_component.rb`, sidecars `.html.erb`, `app/shared/partials/{_legal,_table}.html.erb`, `config/application.rb`, 7 views com `render "shared/…"`, `test/components/{button,badge}_component_test.rb`, `test/components/previews/components/*_preview.rb`, `test/components/previews_test.rb`, `test/integration/shared_paths_test.rb`
+**Depends on**: S1
+
+**Done when**:
+- [ ] `(BSD-01)`: componentes renderizam de `app/shared/components` e `partials/legal`/`partials/table` resolvem de `app/shared/partials`; `app/views/shared` deixa de existir
+- [ ] `(BSD-02)`: `Components::ButtonComponent` carrega pelo Zeitwerk, `Partials` não é constante, `bin/rails zeitwerk:check` verde, cada componente tem preview que renderiza
+- [ ] `(BSD-03)`: `<button type=button class="btn btn-primary">` por padrão; link com `href`; `type=submit` preservado; `disabled`; cada variante (`primary`, `secondary`, `outline`, `ghost`, `destructive`) e tamanho (`sm`, `default`, `lg`) na classe Bootstrap do design; variante/tamanho desconhecido (inclusive `variant: :default` do kit antigo) levanta `ArgumentError`
+- [ ] `(BSD-05)`: `span.badge` com cada variante e tom `library`/`crypt`
+- [ ] Gate N2 (UI) + N2 (estrutura) verdes
+
+**Tests**: component, integration
+**Gate**: N2 (UI) + N2 (estrutura)
+**Commit**: `feat(shared): criar app/shared com os componentes Button e Badge`
+
+---
+
+#### S3: Card, FormField, NavTabs e Pagination
+
+**Closes**: BSD-04, BSD-06, BSD-07, BSD-11
+**What**: Os quatro ViewComponents do design (slots do Card com tom; FormField com IDs e ARIA; NavTabs sem `role=tab`; Pagination só com links existentes) e suas previews. Ainda sem uso nas telas.
+**Where**: `app/shared/components/card_component.rb`
+**Also**: `app/shared/components/{form_field,nav_tabs,pagination}_component.rb` + sidecars, `test/components/{card,form_field,nav_tabs,pagination}_component_test.rb`, previews
+**Depends on**: S2
+
+**Done when**:
+- [ ] `(BSD-04)`: `div.card` com `card-header` > `card-title` (nível de título configurável) + `card-subtitle`, `card-body`, `card-footer`; tom `library`/`crypt` → `border-library`/`border-crypt`
+- [ ] `(BSD-06)`: `label.form-label[for=id]` + `input.form-control#id` com `type`, `value`, `name`; descrição `div.form-text#id-description` e erro `div.invalid-feedback#id-error` ligados por `aria-describedby`; erro põe `is-invalid` e `aria-invalid="true"`; sem descrição/erro não há `aria-describedby` nem `aria-invalid`
+- [ ] `(BSD-07)`: `nav[aria-label] > .nav.nav-tabs|.nav-pills > a.nav-link`; só o atual tem `active` e `aria-current="page"`; nenhum `role=tab`
+- [ ] `(BSD-11)`: `nav[aria-label] > ul.pagination > li.page-item > a.page-link` com as URLs e rótulos dados; anterior/próximo omitidos quando nil
+- [ ] Gate N2 (UI) verde
+
+**Tests**: component
+**Gate**: N2 (UI)
+**Commit**: `feat(shared): adicionar Card, FormField, NavTabs e Pagination`
+
+---
+
+#### S4: Chips de filtro sobre inputs nativos
+
+**Closes**: BSD-08
+**What**: `ToggleChipComponent`, `ToggleGroupComponent` e `FilterGroupComponent` (`.btn-check` + `label.btn[for]`, IDs por índice); `CardsHelper#filter_checkboxes/#filter_radios` passam a renderizar `ToggleChip` (o catálogo ainda usa `filter_group` até a S6).
+**Where**: `app/shared/components/toggle_chip_component.rb`
+**Also**: `app/shared/components/{toggle_group,filter_group}_component.rb` + sidecars, `app/helpers/cards_helper.rb` (`filter_checkboxes`, `filter_radios`), `test/components/{toggle_chip,toggle_group,filter_group}_component_test.rb`, `test/helpers/cards_helper_test.rb` (novo), asserções de chips em `test/integration/design_system_markup_test.rb` (`catalog filters are labelled chip groups…`, `the catalog uses the kit…`)
+**Depends on**: S3
+
+**Done when**:
+- [ ] `(BSD-08)`: múltiplo = um `input.btn-check[type=checkbox][name="x[]"]` por opção, marcado conforme `selected`; único = `radio` com nome puro e o primeiro marcado quando nada casa (regra de `filter_radios`); cada input precede `label.btn[for=id]`; IDs únicos na página do catálogo; ícones `aria-hidden`; `fieldset.card.filter-group > legend`; `div.btn-group[role=group][aria-label]` no ToggleGroup
+- [ ] O payload submetido pelo formulário do catálogo é o mesmo (teste de controller existente verde sem mudança)
+- [ ] Gate N2 (UI) verde
+
+**Tests**: component, helper, integration
+**Gate**: N2 (UI)
+**Commit**: `feat(shared): trocar os chips de filtro por btn-check nativo`
+
+---
+
+#### S5: Sidebar offcanvas, barra superior e layout
+
+**Closes**: BSD-09, BSD-10, BSD-12, BSD-13, BSD-19, BSD-20, BSD-21, BSD-22
+**What**: `app/shared/partials/_sidebar.html.erb` com `.offcanvas-start` e `<hr>` (o `offcanvas-md` é posto pelo `connect()` do controller, R6); barra `body > nav.navbar.sticky-top` sem `.fixed-top` nem `.navbar-expand`, com `flex-wrap: wrap` (R5); scrim `box-shadow: 0 0 0 100vmax` mantido em `_components.scss` para `body[data-sidebar-open] #sidebar`; layout com `nav-link`, gatilho por `ButtonComponent`, `icon_list` movido para `ApplicationHelper`, flash como `.alert`, skip link `visually-hidden-focusable`; `sidebar_controller.js` põe/tira `offcanvas-md` e alterna `show`; `_components.scss` troca as regras `.sidebar*` pelas do novo markup e zera a parte S5 da lista de auditoria. A partir desta fatia o layout não usa nada do kit.
+**Where**: `app/shared/partials/_sidebar.html.erb`
+**Also**: `app/views/layouts/application.html.erb`, `app/helpers/application_helper.rb` (`icon_list`, `class:` em `main_nav_link`/`catalog_nav_link`), `app/javascript/controllers/sidebar_controller.js`, `app/assets/stylesheets/{_components,_base,_bootstrap_theme}.scss`, `test/integration/design_system_markup_test.rb` (sidebar, gatilho, flash, skip link, nav atual), `test/helpers/ui_helper_test.rb` (só o teste de `icon_list`, se houver, passa para `application_helper`)
+**Depends on**: S4
+
+**Done when**:
+- [ ] `(BSD-09)`: separador da sidebar é `<hr>` sem `data-slot`
+- [ ] `(BSD-10)`: `body > aside#sidebar.offcanvas-start` com `offcanvas-header` (botão fechar com `data-action="sidebar#close"`) e `offcanvas-body > nav[aria-label=Seções]`; gatilho com `aria-controls=sidebar`, `aria-expanded`, `data-sidebar-target=trigger`; nenhum `data-bs-toggle` na sidebar; `body > nav` com `sticky-top`, sem `fixed-top`/`navbar-expand`, e o compilado sem `position:fixed` para ela
+- [ ] `(BSD-12)`: `svg.icon-list[aria-hidden=true]` dentro do gatilho
+- [ ] `(BSD-13)`: grupos Início; Cartas (Biblioteca, Cripta); Decks (Vencedores e, logado, Meus decks); Minha coleção logado - mesmos links e ordem dos testes atuais
+- [ ] `(BSD-19)`: só o destino atual tem `aria-current` na barra e na sidebar; `.nav-link[aria-current]` tem indicador não cromático no CSS compilado
+- [ ] `(BSD-20)`: skip link é o primeiro focável com `href="#conteudo"`
+- [ ] `(BSD-21)`/`(BSD-22)`: markup e alvos do controller presentes; o HTML servido não tem `offcanvas-md` (só o controller põe, então sem JS a sidebar fica no fluxo); o compilado tem a regra do scrim; comportamento conferido no navegador com e sem JS (Checks C2, C3)
+- [ ] Gate N2 (UI) + N2 (estrutura) + N3 (fim de fase) verdes
+
+**Tests**: integration; navegador (Checks C2, C3)
+**Gate**: N2 (UI) + N2 (estrutura); N3 (fim de fase)
+**Commit**: `feat(layout): migrar sidebar e barra superior para Bootstrap`
+
+---
+
+### Fase 3: Migração das telas
+
+**Role**: Designer
+
+```
+S6 → S7 → S8
+```
+
+Cada fatia desta fase troca, nas telas que toca, `ui_*`, `filter_group`, `render "components/…"`, `ui_button_attributes`, `.ui-pagination`, `.page-actions`, `data-slot`/`data-state` e `.button--primary` pelos substitutos do design (classes literais `btn`/`form-*`/`table` nos helpers nativos do Rails), remove as regras de CSS do app que só serviam a essas telas e reescreve, na mesma fatia, as asserções de markup delas. O teste do tour (26 páginas, um `.btn-primary` por formulário principal ou nenhum) continua valendo em todas as fatias. Cada fatia também zera a sua parte da lista de auditoria da cascata gravada pela S1 (R7): remove ou reescreve, nas parciais Sass, as regras antigas atribuídas a ela, e anota em `## Handoff`.
+
+#### S6: Landing e catálogo
+
+**Closes**: BSD-18, BSD-24, BSD-03, BSD-04, BSD-06, BSD-08
+**What**: `home/show` com `CardComponent` (tons), `FormFieldComponent`, `ToggleGroupComponent` e botão primário; catálogo (`cards/index`, `_search_form` com `FilterGroupComponent`, `_results` com `PaginationComponent` e `partials/table`, `show`, `_printings`, `_deck_form`, `not_found`).
+**Where**: `app/views/home/show.html.erb`
+**Also**: `app/views/cards/*.html.erb`, `app/assets/stylesheets/{_components,_base}.scss` (landing, filtros, `.split`), `test/controllers/home_controller_test.rb`, `test/controllers/cards_controller_test.rb`, `test/integration/design_system_markup_test.rb`, `test/integration/design_tokens_contrast_test.rb` (seletores de caixa de filtro)
+**Depends on**: S5
+
+**Done when**:
+- [ ] `(BSD-18)`: landing com busca (`input[name=q]` e submit primário), escolha cripta/biblioteca por radio nativo e os dois atalhos em `.card` com `border-library`/`border-crypt`, biblioteca primeiro; a busca chega ao catálogo com termo e lado
+- [ ] `(BSD-24)`: catálogo e página de carta sem classe `ui-*`/`data-slot`; filtros, campos, botões e paginação com o markup Bootstrap do design; `data-kind` no `body` preservado
+- [ ] Tintas e vidro (R8): `main :is(.ui-card, .landing-search, .flash)` vira `main :is(.card, .landing-search, .alert)` e `.ui-card:is(.filter-group, .filter-box)` vira `.card:is(.filter-group, .filter-box)` com `--bs-card-bg: transparent` + `var(--panel-tint), var(--panel-floor)`; `design_tokens_contrast_test.rb:275-288` troca só os seletores das regex, mantendo as declarações exigidas, e os valores de contraste das caixas sobre o gradiente seguem os atuais
+- [ ] Gate N2 (UI) verde
+
+**Tests**: integration, controller
+**Gate**: N2 (UI)
+**Commit**: `feat(design-system): migrar a landing e o catálogo para Bootstrap`
+
+---
+
+#### S7: TWDA, decks, importação, comparação, sugestões e perfil de estilo
+
+**Closes**: BSD-24, BSD-11
+**What**: `twda_decks/{index,show,not_found}`, `twda_deck_copies/new`, `decks/{index,show,new,edit,_form,_section,_legality,_statistics}`, `deck_imports/{new,preview}`, `deck_comparisons/show`, `deck_suggestions/show` (paginação via `PaginationComponent`), `style_profiles/{show,_buckets}`; `.page-actions` → `d-flex flex-wrap gap-2`.
+**Where**: `app/views/decks/show.html.erb`
+**Also**: as views listadas, `_components.scss`/`_base.scss` (regras dessas telas), `test/controllers/{twda_decks,twda_deck_copies,decks,deck_imports,deck_comparisons,deck_suggestions,style_profiles}_controller_test.rb` onde assertam markup, `test/integration/design_system_markup_test.rb`
+**Depends on**: S6
+
+**Done when**:
+- [ ] `(BSD-24)`: essas telas sem `ui-*`/`data-slot`; ações destrutivas `btn-danger` dentro de `form.button_to` com `turbo_confirm` preservado; primário da importação é o "confirmar"
+- [ ] `(BSD-11)`: TWDA e sugestões com `ul.pagination` e rótulo da navegação
+- [ ] Rotas, parâmetros e ordem dos dados inalterados (testes de controller verdes)
+- [ ] Gate N2 (UI) verde
+
+**Tests**: integration, controller
+**Gate**: N2 (UI)
+**Commit**: `feat(design-system): migrar TWDA, decks e sugestões para Bootstrap`
+
+---
+
+#### S8: Coleção, contas e auditoria de acessibilidade
+
+**Closes**: BSD-24, BSD-07, BSD-20, BSD-23
+**What**: `collections/show`, `collection_imports/{new,show,_rows}` (`NavTabsComponent` no filtro de status), `collection_items/edit`, `accounts/show`, `sessions/new`, `passwords/{new,edit}`, `registrations/new`, `confirmations/new`; depois `impeccable audit` nas 26 páginas do tour (contraste, foco visível, teclado, `prefers-reduced-motion`, larguras 360/768/1280).
+**Where**: `app/views/collection_imports/show.html.erb`
+**Also**: as views listadas, `_components.scss`/`_base.scss`, `test/controllers/{collections,collection_imports,collection_items,accounts,sessions,passwords,registrations,confirmations}_controller_test.rb` onde assertam markup, `test/integration/design_system_markup_test.rb`
+**Depends on**: S7
+
+**Done when**:
+- [ ] `(BSD-24)`: nenhuma página do tour contém `ui-`, `data-slot` ou `render "components/"` no HTML servido (teste do tour)
+- [ ] `(BSD-07)`: filtro de status da importação é `nav.nav-tabs` com um `aria-current="page"`
+- [ ] `(BSD-20)`: cada campo de senha (sessão, registro, redefinição, conta) tem `label[for]` visível ligado ao `id`
+- [ ] `(BSD-23)`: achados AA do audit corrigidos ou registrados; Check C4 feito
+- [ ] Gate N2 (UI) + N3 (fim de fase) verdes
+
+**Tests**: integration, controller; navegador (Check C4)
+**Gate**: N2 (UI); N3 (fim de fase)
+**Commit**: `feat(design-system): migrar coleção e contas para Bootstrap`
+
+---
+
+### Fase 4: Mailers HTML
+
+**Role**: Desenvolvedor
+
+```
+S9
+```
+
+#### S9: E-mails com estilos inline do Sass compilado
+
+**Closes**: BSD-30, BSD-31, BSD-32, BSD-33, BSD-34, BSD-35, BSD-36
+**What**: `mailer.scss` com regras planas `.email-*` a partir de `_bootstrap_variables.scss` e das funções do Bootstrap; `EmailHelper#email_style`; `helper :email` no `ApplicationMailer`; `layouts/mailer.html.erb` em tabelas de largura 600; `user_mailer/confirmation.html.erb` e `passwords_mailer/reset.html.erb` com link/botão inline. Os `.text.erb` não mudam.
+**Where**: `app/helpers/email_helper.rb`
+**Also**: `app/assets/stylesheets/mailer.scss`, `app/mailers/application_mailer.rb`, `app/views/layouts/mailer.html.erb`, `app/views/user_mailer/confirmation.html.erb`, `app/views/passwords_mailer/reset.html.erb`, `test/helpers/email_helper_test.rb`, `test/mailers/{user_mailer,passwords_mailer}_test.rb`, `test/integration/design_tokens_contrast_test.rb` (pares do e-mail)
+**Depends on**: S8
+
+**Done when**:
+- [ ] `(BSD-30)`: layout e os dois templates HTML usam a estrutura e os estilos do design; conteúdo e links preservados; as duas partes apontam para a mesma rota e host, sem exigir o mesmo token (R9: `reset.html.erb` e `reset.text.erb` geram cada um o seu)
+- [ ] `(BSD-31)`: cada elemento estilizado tem `style=` com as declarações da classe correspondente de `builds/mailer.css`; classe desconhecida ou arquivo ausente levanta erro
+- [ ] `(BSD-32)`: `mail.html_part` sem `var(`, `data-bs-theme`, `<script` e `<link rel="stylesheet"`; `mailer.css` compilado sem `var(`
+- [ ] `(BSD-33)`: `table[role=presentation]` externa e contêiner com `width="600"` e `max-width:600px`
+- [ ] `(BSD-34)` (R10): `text_part` presente e igual ao atual; o layout HTML não tem cabeçalho nem rodapé com texto (só a célula com `yield`); o texto visível do HTML (sem tags) contém as mesmas frases da parte texto e nada além delas e do rótulo do link
+- [ ] `(BSD-35)`: texto e link ≥ 4,5:1 sobre o fundo do e-mail (teste de contraste lendo os literais); link sublinhado
+- [ ] `(BSD-36)`: assunto, destinatário e as duas partes, para confirmação e redefinição; o token de cada parte resolve o usuário separadamente, como hoje
+- [ ] Gate N2 (UI) + N2 (estrutura) + N3 (fim de fase) verdes; Check C6 feito
+
+**Tests**: mailer, helper, unit (contraste); Check C6
+**Gate**: N2 (UI) + N2 (estrutura); N3 (fim de fase)
+**Commit**: `feat(mailers): aplicar estilos inline do Bootstrap aos e-mails`
+
+---
+
+### Fase 5: Remoção do kit antigo
+
+**Role**: Desenvolvedor
+
+```
+S10
+```
+
+#### S10: Remover o kit ERB, as classes ui-* e as referências shadcn/Tailwind do código
+
+**Closes**: BSD-14, BSD-15, BSD-28
+**What**: Pré-condição: o `grep` da "Estratégia de remoção" do design não acha uso fora do kit. Apagar `app/views/components/_{badge,button,card,input,separator,sidebar,tabs,toggle_group}.html.erb`, `app/helpers/ui_helper.rb`, `CardsHelper#filter_group/#filter_chip`, regras `.ui-*`/`[data-slot]` e órfãs de `_controls.scss`/`_components.scss` (e `_controls.scss` inteiro se ficar vazio); apagar `test/helpers/ui_helper_test.rb` só depois de listar no corpo do commit cada asserção e o teste de componente equivalente; comentários de código que citam shadcn/Tailwind passam a Bootstrap.
+**Where**: `app/helpers/ui_helper.rb`
+**Also**: `app/views/components/`, `app/helpers/cards_helper.rb`, `app/assets/stylesheets/{_controls,_components,application}.scss`, `test/helpers/ui_helper_test.rb`, `test/integration/legacy_references_test.rb` (novo)
+**Depends on**: S9
+
+**Done when**:
+- [ ] `(BSD-15)`: os oito partials, `UiHelper`, `filter_group`/`filter_chip` e as regras `.ui-*` não existem; teste-guarda falha se voltarem
+- [ ] `(BSD-14)`: cada asserção de `ui_helper_test.rb` tem equivalente nomeado em `test/components/*` (tabela no commit); nenhuma cobertura de comportamento, segurança ou acessibilidade some; teste-guarda `(BSD-14)` falha se `test/helpers/ui_helper_test.rb` voltar ou se algum componente do mapa de substituição não tiver `test/components/<nome>_component_test.rb`; a linha de `ui_helper_test.rb:48-49` (variante desconhecida é erro) tem como equivalente `ButtonComponent` com `variant: :default` e `size: :huge` levantando `ArgumentError` (R11; conjunto novo `primary secondary outline ghost destructive`)
+- [ ] `(BSD-28)`: teste-guarda sem `shadcn`, `Tailwind`, `ui-` (classe), `data-slot` e `render "components/` em `app/` e `test/` (exceto o próprio teste-guarda)
+- [ ] Gate N2 (UI) + N2 (estrutura) + N3 (fim de fase) verdes; Checks C1, C2 e C3 repetidos (tour e sidebar sem regressão, Must never N8)
+
+**Tests**: integration (guarda), suíte existente
+**Gate**: N2 (UI) + N2 (estrutura); N3 (fim de fase)
+**Commit**: `refactor(design-system): remover o kit ERB antigo e as classes ui-*`
+
+---
+
+### Fase 6: Documentação e rastreabilidade
+
+**Role**: Designer
+
+```
+S11 → S12
+```
+
+#### S11: DESIGN.md, design.json e brief de superfície
+
+**Closes**: BSD-25
+**What**: `impeccable document` em modo refinamento: `DESIGN.md` (frontmatter de tokens e seções Components/Do's and Don'ts) passa a descrever Bootstrap 5.3, Sass, `data-bs-theme="dark"`, o mapeamento de tokens, `app/shared` e os componentes; `.impeccable/design.json` e `.impeccable/surfaces/app-views-layouts-application-html-erb.md` idem; direção visual e comportamentos aprovados mantidos.
+**Where**: `DESIGN.md`
+**Also**: `.impeccable/design.json`, `.impeccable/surfaces/app-views-layouts-application-html-erb.md`, `test/integration/design_docs_test.rb` (novo)
+**Depends on**: S10
+
+**Done when**:
+- [ ] `(BSD-25)`: teste lê os três arquivos e afirma que citam Bootstrap, Sass, `data-bs-theme="dark"` e os valores atuais dos tokens (comparados a `tokens.css`) e que nenhum contém afirmação normativa de shadcn/Tailwind/CSS puro sem framework
+- [ ] Gate Docs + N2 restrito: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test bin/rails test test/integration/design_docs_test.rb -v`
+
+**Tests**: integration (leitura de documentos)
+**Gate**: Docs + N2 restrito a `design_docs_test.rb`
+**Commit**: `docs(design-system): documentar o Bootstrap no DESIGN.md e design.json`
+
+---
+
+#### S12: Specs antigas, STATE.md, rastreabilidade e gate final
+
+**Closes**: BSD-26, BSD-27, BSD-28, BSD-29
+**What**: Specs/tasks/design de `design-system` e `design-system-v2` ganham nota de vigência apontando para esta feature, trocando as afirmações normativas de shadcn/Tailwind/CSS puro/sem Sass por Bootstrap, sem apagar requisitos históricos; `.specs/STATE.md` registra AD-028 a AD-032 do design, marca AD-017 e AD-024 como `superseded by AD-028` e atualiza o Handoff; a tabela de rastreabilidade da spec passa a `Tasks`/`Implemented` com as fatias; `bin/ci` final.
+**Where**: `.specs/STATE.md`
+**Also**: `.specs/features/design-system/{spec,design,tasks,coverage-matrix}.md`, `.specs/features/design-system-v2/{spec,design,tasks}.md`, `.specs/features/bootstrap-design-system/spec.md` (só a tabela `## Requirement Traceability` e Status), `tasks.md` (`## Handoff`), `test/integration/design_docs_test.rb`
+**Depends on**: S11
+
+**Done when**:
+- [ ] `(BSD-26)`: teste afirma que cada documento citado tem a nota de vigência apontando para `bootstrap-design-system`
+- [ ] `(BSD-27)`: teste afirma AD-017 e AD-024 com `superseded by AD-028`, AD-028 a AD-032 presentes e AD-018 a AD-023 e AD-025 a AD-027 sem `superseded`
+- [ ] `(BSD-28)`: teste afirma que `shadcn`/`Tailwind` nos documentos ativos só aparece em nota histórica/changelog
+- [ ] `(BSD-29)`: Check C7 (`run ci`) verde
+- [ ] Gate Docs + N2 restrito a `design_docs_test.rb` + N3 verdes
+
+**Tests**: integration (leitura de documentos); N3 (`bin/ci`, Check C7)
+**Gate**: Docs + N2 restrito + N3
+**Commit**: `docs(specs): registrar a migração para Bootstrap e superar AD-017/AD-024`
+
+---
+
+## Checks
+
+**C1** - O tour de 26 páginas mantém a identidade v2 depois da troca de cascata e da remoção do kit (BSD-17, BSD-18, BSD-24)
+Proof: walk - `impeccable shot` (ou navegador do Orca) das 26 páginas a 360, 768 e 1280px, antes do S1 e depois de S1 e S10, comparadas lado a lado; diferenças anotadas em `**Walked:**`
+
+**C2** - Sidebar larga: o gatilho recolhe e expande, `aria-expanded` acompanha, a escolha sobrevive a recarga e a visita Turbo sem piscar (BSD-21)
+Proof: walk - roteiro a 1280px: recolher, recarregar, navegar, expandir; ler `aria-expanded` e `localStorage.sidebar` no console
+
+**C3** - Sidebar estreita: abre como offcanvas, foca o link atual, Tab fica preso, o resto fica `inert`, fecha por Esc, clique fora e botão, e devolve o foco ao gatilho; mudar a largura com ela aberta a fecha (BSD-22)
+Proof: walk - roteiro a 360px com teclado e mouse; conferir `inert` nos irmãos do `aside` e `document.activeElement` após cada fechamento
+
+**C4** - Foco visível com halo sobre o gradiente, navegação completa por teclado e animações desligadas com `prefers-reduced-motion` (BSD-23)
+Proof: walk - `impeccable audit` nas páginas do tour com emulação de `prefers-reduced-motion: reduce`
+
+**C6** - E-mails legíveis em cliente real (BSD-33, BSD-35)
+Proof: walk - `letter_opener` em desenvolvimento para confirmação e redefinição, a 360px e 600px, com e sem modo escuro do sistema
+
+**C7** - `bin/ci` termina com sucesso (BSD-29)
+Proof: run ci | Continuous Integration passed in
+
+Os Checks `walk` (C1-C4, C6) só passam no `check_proofs.py` com o roteiro registrado em `**Walked:**` do `## Handoff`: o que a tela mostrou e como se chega a cada estado. A linha de sucesso de C7 vem de `ActiveSupport::ContinuousIntegration#report` (Rails 8.1.4: `✅ Continuous Integration passed in <tempo>`).
+
+## Handoff
+
+The feature's live state, written as it happens - a compaction gives no warning.
+
+**Settled mid-build:** none
+**Dispatched:** none
+**Walked:** none
