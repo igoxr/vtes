@@ -150,7 +150,8 @@
     background: var(--action-primary-hover);
   }
 
-  /* Destructive: button_to with method: :delete. */
-  form.button_to:has(input[name="_method"][value="delete"]) button {
+  /* Destructive: button_to with method: :delete. .btn-danger carries its own color
+     (_bootstrap_theme.scss); this rule only reaches the collection rows until S8. */
+  form.button_to:has(input[name="_method"][value="delete"]) button:where(:not(.btn)) {
     color: var(--danger);
   }

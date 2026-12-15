@@ -1,7 +1,7 @@
 <h1><%= t(".title") %></h1>
-<div class="page-actions">
-  <%= ui_button t(".new"), href: new_deck_path, variant: :outline %>
-  <%= ui_button t(".style_profile"), href: style_profile_path, variant: :ghost %>
+<div class="d-flex flex-wrap align-items-center gap-2 my-3">
+  <%= render Components::ButtonComponent.new(t(".new"), href: new_deck_path, variant: :outline) %>
+  <%= render Components::ButtonComponent.new(t(".style_profile"), href: style_profile_path, variant: :ghost) %>
 </div>
 
 <% if @decks.empty? %>

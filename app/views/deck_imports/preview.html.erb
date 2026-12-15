@@ -21,7 +21,7 @@
     <% if lines.empty? %>
       <p><%= t(".empty") %></p>
     <% else %>
-      <table id="import-<%= section %>">
+      <table id="import-<%= section %>" class="table table-hover">
         <thead>
           <tr>
             <th><%= t(".line") %></th>
@@ -41,7 +41,7 @@
                   <%= select_tag "resolutions[#{line.number}]",
                                  options_for_select(line.candidates.map { [ Catalog::CardReference.label(_1), _1.id ] }, line.card&.id),
                                  include_blank: t(".choose"), id: "resolution_#{line.number}",
-                                 "aria-label": t(".choice", line: line.number) %>
+                                 "aria-label": t(".choice", line: line.number), class: "form-select form-select-sm d-inline-block w-auto" %>
                 <% end %>
                 <% if line.resolved? %>
                   <span><%= Catalog::CardReference.label(line.card) %></span>
@@ -62,6 +62,6 @@
   <% unless @result.applicable? %>
     <p><strong><%= t(".blocked") %></strong></p>
   <% end %>
-  <%= form.submit t(".refresh"), **ui_button_attributes(variant: :outline) %>
-  <%= form.submit t(".confirm"), **ui_button_attributes(formaction: confirm_deck_import_path(@deck)) %>
+  <%= form.submit t(".refresh"), class: "btn btn-outline-secondary" %>
+  <%= form.submit t(".confirm"), class: "btn btn-primary", formaction: confirm_deck_import_path(@deck) %>
 <% end %>

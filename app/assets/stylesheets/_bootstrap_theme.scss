@@ -18,14 +18,6 @@
   font-weight: 500;
 }
 
-// A 20px checkbox and 2px around it: the v2 24px target.
-.form-check-input[type="checkbox"] {
-  width: 1.25rem;
-  height: 1.25rem;
-  margin: 0.125rem;
-  vertical-align: middle;
-}
-
 .form-control::placeholder {
   color: var(--text-muted);
 }
@@ -54,6 +46,38 @@
   --bs-btn-active-color: var(--text-primary);
   --bs-btn-active-bg: var(--bg-surface-hover);
   --bs-btn-active-border-color: var(--border-control);
+}
+
+// Destructive (coral is the error state, never the accent): coral ink and border on the
+// wine surface, as the v2 kit, instead of a coral fill.
+.btn-danger {
+  --bs-btn-color: var(--danger);
+  --bs-btn-bg: var(--bg-surface);
+  --bs-btn-border-color: var(--danger);
+  --bs-btn-hover-color: var(--danger);
+  --bs-btn-hover-bg: var(--bg-surface-hover);
+  --bs-btn-hover-border-color: var(--danger);
+  --bs-btn-active-color: var(--danger);
+  --bs-btn-active-bg: var(--bg-surface-hover);
+  --bs-btn-active-border-color: var(--danger);
+}
+
+// Pagination: the v2 outline look (secondary ink, control border, no fill over the gradient).
+.pagination {
+  --bs-pagination-color: var(--text-secondary);
+  --bs-pagination-bg: transparent;
+  --bs-pagination-border-color: var(--border-control);
+  --bs-pagination-hover-color: var(--text-primary);
+  --bs-pagination-hover-bg: var(--bg-surface-hover);
+  --bs-pagination-hover-border-color: var(--border-control);
+  --bs-pagination-focus-color: var(--text-primary);
+  --bs-pagination-focus-bg: var(--bg-surface-hover);
+  margin-block: var(--space-4);
+}
+
+// The base list rhythm (li + li) must not step the page items.
+.page-item + .page-item {
+  margin-top: 0;
 }
 
 // Selected chip.

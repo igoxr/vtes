@@ -454,14 +454,14 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_empty WITHOUT_PRIMARY - visited
   end
 
-  test "the deck import preview makes the confirmation the primary button (DSY-16)" do
+  test "the deck import preview makes the confirmation the primary button (DSY-16, BSD-24)" do
     deck = Deck.create!(user: @one, name: "Deck A")
     sign_in_as @one
 
     post deck_import_path(deck), params: { text: "Crypt\nLibrary\n" }
 
-    assert_select ".button--primary", 1
-    assert_select "input.button--primary[type=submit][formaction=?]", confirm_deck_import_path(deck)
+    assert_select ".btn-primary", 1
+    assert_select "input.btn.btn-primary[type=submit][formaction=?]", confirm_deck_import_path(deck)
   end
 
   test "the catalog and the card page carry their side of the game on body; other pages carry none (DSV-16)" do
@@ -560,17 +560,17 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     pages = authenticated_pages
 
     pages["twda_decks#index"].call
-    assert_select ".filter-bar.filter-box.ui-card[data-slot=card]", 2
-    assert_select "label.ui-label[for=q] + input.ui-input#q[type=search][name=q]"
-    assert_select "label.ui-label[for=year] + select#year[name=year]"
-    assert_select "input.ui-button.button--primary[type=submit][value=?]", t("twda_decks.index.submit")
-    assert_select "a.ui-button[data-variant=ghost][href=?]", twda_decks_path, text: t("twda_decks.index.clear")
+    assert_select "div.card.filter-bar.filter-box", 2
+    assert_select "label.form-label[for=q] + input.form-control#q[type=search][name=q]"
+    assert_select "label.form-label[for=year] + select.form-select#year[name=year]"
+    assert_select "input.btn.btn-primary[type=submit][value=?]", t("twda_decks.index.submit")
+    assert_select "a.btn.btn-link[href=?]", twda_decks_path, text: t("twda_decks.index.clear")
 
     pages["decks#show"].call
-    assert_select ".page-actions a.ui-button[data-variant=outline]", text: t("decks.show.edit")
-    assert_select ".page-actions form.button_to button.ui-button[data-variant=destructive]", text: t("decks.show.delete")
-    assert_select "tbody tr form input.ui-button[data-variant=outline][type=submit][value=?]", t("decks.section.change")
-    assert_select "tbody tr form.button_to button.ui-button[data-variant=destructive]", text: t("decks.section.remove")
+    assert_select "div.d-flex.flex-wrap.gap-2 a.btn.btn-outline-secondary.btn-sm", text: t("decks.show.edit")
+    assert_select "div.d-flex.flex-wrap.gap-2 form.button_to[data-turbo-confirm=?] button.btn.btn-danger", t("decks.show.confirm_delete"), text: t("decks.show.delete")
+    assert_select "tbody tr form input.btn.btn-outline-secondary.btn-sm[type=submit][value=?]", t("decks.section.change")
+    assert_select "tbody tr form.button_to[data-turbo-confirm=?] button.btn.btn-danger", t("decks.section.confirm_remove"), text: t("decks.section.remove")
 
     pages["collections#show"].call
     assert_select "tbody tr td:last-child a.ui-button[data-variant=outline]", text: t("collections.show.edit")
@@ -582,20 +582,20 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?] button.ui-button.button--primary", confirm_collection_import_path, 1
   end
 
-  test "the deck import, the deck suggestions and the card page send their forms through kit buttons (DSV-08)" do
+  test "the deck import, the deck suggestions and the card page send their forms through Bootstrap buttons (DSV-08, BSD-24)" do
     pages = authenticated_pages
-    kit_submit = "input.ui-button[data-slot=button][data-variant=%s][type=submit][value=?]"
+    submit = "input.btn.btn-%s[type=submit][value=?]"
 
     pages["deck_imports#new"].call
-    assert_select format(kit_submit, "default"), t("deck_imports.new.submit")
+    assert_select format(submit, "primary"), t("deck_imports.new.submit")
 
     pages["deck_imports#preview"].call
-    assert_select format(kit_submit, "outline"), t("deck_imports.preview.refresh")
-    assert_select "#{format(kit_submit, 'default')}[formaction]", t("deck_imports.preview.confirm")
+    assert_select format(submit, "outline-secondary"), t("deck_imports.preview.refresh")
+    assert_select "#{format(submit, 'primary')}[formaction]", t("deck_imports.preview.confirm")
 
     pages["deck_suggestions#show"].call
-    assert_select "#{format(kit_submit, 'outline')}:not([name])", t("deck_suggestions.show.submit")
-    assert_select "noscript #{format(kit_submit, 'outline')}:not([name])", t("deck_suggestions.show.save_style")
+    assert_select "#{format(submit, 'outline-secondary')}:not([name])", t("deck_suggestions.show.submit")
+    assert_select "noscript #{format(submit, 'outline-secondary')}:not([name])", t("deck_suggestions.show.save_style")
 
     pages["cards#show"].call
     assert_select "form[action=?] input.btn.btn-primary[type=submit][value=?]", deck_cards_path, t("cards.deck_form.add")
@@ -620,6 +620,45 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
       ids = css_select("[id]").map { _1["id"] }
       assert_equal ids.uniq, ids, path
     end
+  end
+
+  S7_PAGES = %w[twda_decks#index twda_decks#show twda_deck_copies#new decks#index decks#new decks#edit decks#show
+                deck_imports#new deck_imports#preview deck_comparisons#show deck_suggestions#show style_profiles#show].freeze
+
+  test "the TWDA, deck, import, comparison, suggestion and style pages carry no kit markup and list in a .table (BSD-24)" do
+    pages = authenticated_pages
+
+    S7_PAGES.each do |name|
+      pages.fetch(name).call
+      assert_response :success, name
+      assert_select OLD_KIT, { count: 0 }, name
+    end
+
+    { "decks#index" => 1, "decks#show" => 1, "deck_imports#preview" => 2, "deck_comparisons#show" => 1, "deck_suggestions#show" => 1 }.each do |name, tables|
+      pages.fetch(name).call
+      assert_select "main table", tables, name
+      assert_select "main table.table.table-hover", tables, name
+    end
+  end
+
+  test "the winning decks and the deck suggestions paginate with a labelled ul.pagination (BSD-11)" do
+    twda_deck("d1")
+    twda_deck("d2")
+    stub_const(Twda::DeckSearch, :PER_PAGE, 1) { get twda_decks_path }
+    assert_select "nav[aria-label=?] > ul.pagination > li.page-item > a.page-link[href=?]",
+      t("twda_decks.index.pagination_label"), twda_decks_path(page: 2), text: t("twda_decks.index.next")
+    assert_select "ul.pagination a.page-link", 1
+
+    seed = library_card(100_001, "Seed")
+    deck = Deck.create!(user: @one, name: "Deck A")
+    deck.deck_cards.create!(card: seed, quantity: 1)
+    twda_deck("d3", seed, library_card(100_002, "Abactor"), library_card(100_003, "Blood Doll"), library_card(100_004, "Conditioning"))
+    @one.update!(prioritize_style: false)
+    sign_in_as @one
+    stub_const(Deck::Suggestions, :PER_PAGE, 1) { get deck_suggestions_path(deck, page: 2) }
+    assert_select "nav[aria-label=?] > ul.pagination > li.page-item > a.page-link", t("deck_suggestions.show.pagination_label"), 2
+    assert_select "ul.pagination a.page-link", text: t("deck_suggestions.show.previous")
+    assert_select "ul.pagination a.page-link", text: t("deck_suggestions.show.next")
   end
 
   test "the footer carries the Dark Pack seal, the fan notice, the KRCG credit and the English rights notice (DSV-14)" do

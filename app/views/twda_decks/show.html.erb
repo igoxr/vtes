@@ -2,7 +2,7 @@
 <% event = @deck.event %>
 <h1><%= @deck.display_name %></h1>
 <p><%= link_to t(".back"), twda_decks_path %></p>
-<p><%= ui_button t(".copy"), href: new_twda_deck_copy_path(@deck), variant: :outline %></p>
+<p><%= render Components::ButtonComponent.new(t(".copy"), href: new_twda_deck_copy_path(@deck), variant: :outline) %></p>
 
 <%# Only what the source informed: nil and empty values leave no label and no placeholder. %>
 <% yes_no = ->(value) { t(value ? ".yes" : ".no") } %>

@@ -18,5 +18,5 @@
 <% end %>
 
 <% if @copy.copyable? %>
-  <%= button_to t(".confirm"), twda_deck_copy_path(@twda_deck), method: :post, **ui_button_attributes(data: { turbo: false }) %>
+  <%= button_to t(".confirm"), twda_deck_copy_path(@twda_deck), method: :post, class: "btn btn-primary", data: { turbo: false } %>
 <% end %>

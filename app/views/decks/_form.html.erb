@@ -7,11 +7,15 @@
       <% end %>
     </ul>
   <% end %>
-  <%= form.label :name %>
-  <%= form.text_field :name, maxlength: Deck::NAME_LENGTH.end %>
+  <div class="mb-3">
+    <%= form.label :name, class: "form-label" %>
+    <%= form.text_field :name, maxlength: Deck::NAME_LENGTH.end, class: "form-control w-auto" %>
+  </div>
   <% if deck.persisted? %>
-    <%= form.check_box :public %>
-    <%= form.label :public %>
+    <div class="form-check mb-3">
+      <%= form.check_box :public, class: "form-check-input" %>
+      <%= form.label :public, class: "form-check-label" %>
+    </div>
   <% end %>
-  <%= form.submit t("decks.form.submit"), **ui_button_attributes %>
+  <%= form.submit t("decks.form.submit"), class: "btn btn-primary" %>
 <% end %>

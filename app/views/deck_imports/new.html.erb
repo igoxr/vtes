@@ -21,8 +21,10 @@
 <p><strong><%= t(".replace_warning") %></strong></p>
 
 <%= form_with url: deck_import_path(@deck), data: { turbo: false } do |form| %>
-  <%= form.label :text, t(".text") %>
-  <%= form.text_area :text, value: @text, rows: 20, cols: 80 %>
-  <%= form.submit t(".submit"), **ui_button_attributes %>
+  <div class="mb-3">
+    <%= form.label :text, t(".text"), class: "form-label" %>
+    <%= form.text_area :text, value: @text, rows: 20, cols: 80, class: "form-control w-auto mw-100" %>
+  </div>
+  <%= form.submit t(".submit"), class: "btn btn-primary" %>
   <%= link_to t(".back"), deck_path(@deck) %>
 <% end %>

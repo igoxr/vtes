@@ -65,6 +65,14 @@
   h2 { font-size: var(--text-lg); }
   h3 { font-size: var(--text-md); }
 
+  /* h4-h6 (deck statistics, style profile) keep the browser's type, not Reboot's. */
+  :is(h4, h5, h6):where(:not([class])) {
+    margin-block: revert;
+    font-size: revert;
+    font-weight: revert;
+    line-height: revert;
+  }
+
   p,
   li,
   dd {
@@ -249,8 +257,6 @@
     color: var(--text-primary);
   }
 
-  /* .ui-card: the TWDA filter boxes until S7 migrates them. */
-  main .ui-card,
   main :is(.card, .landing-search, .alert) {
     --text-primary: var(--surface-text-primary);
     --text-secondary: var(--surface-text-secondary);

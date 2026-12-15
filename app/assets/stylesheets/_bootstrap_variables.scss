@@ -48,6 +48,8 @@ $btn-padding-x: 1rem;
 $btn-font-weight: 500;
 $table-cell-padding-y: 0.5rem;
 $table-cell-padding-x: 0.75rem;
+// 20px checks at the 14px body (the v2 24px target with the label); em, as Bootstrap adds .5em to it.
+$form-check-input-width: 1.4286em;
 
 // Text computed over theme colors
 $color-contrast-light: #ffffff; // --text-on-action

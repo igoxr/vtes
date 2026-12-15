@@ -14,27 +14,27 @@ end %>
     <%= form_with url: deck_suggestions_path(params[:deck_id]), method: :get do %>
       <p>
         <%= label_tag :section, t(".section") %>
-        <%= select_tag :section, options_for_select(Deck::Suggestions::SECTIONS.map { [ t(".sections.#{_1}"), _1 ] }, criteria["section"]) %>
+        <%= select_tag :section, options_for_select(Deck::Suggestions::SECTIONS.map { [ t(".sections.#{_1}"), _1 ] }, criteria["section"]), class: "form-select d-inline-block w-auto" %>
       </p>
       <% { "exclude_present" => ".exclude_present", "legal_groups" => ".legal_groups", "owned" => ".owned", "only_owned" => ".only_owned" }.each do |flag, key| %>
-        <p>
+        <p class="form-check my-3">
           <%= hidden_field_tag flag, "0", id: nil %>
-          <%= check_box_tag flag, "1", criteria[flag] == "1" %>
-          <%= label_tag flag, t(key) %>
+          <%= check_box_tag flag, "1", criteria[flag] == "1", class: "form-check-input" %>
+          <%= label_tag flag, t(key), class: "form-check-label" %>
         </p>
       <% end %>
-      <p><%= submit_tag t(".submit"), name: nil, **ui_button_attributes(variant: :outline) %></p>
+      <p><%= submit_tag t(".submit"), name: nil, class: "btn btn-outline-secondary" %></p>
     <% end %>
 
     <%= form_with url: deck_suggestions_path(params[:deck_id]), method: :patch, data: { controller: "auto-submit" } do %>
       <% @suggestions.filters.merge("page" => @page.page, "prioritize_style" => "0").each do |name, value| %>
         <%= hidden_field_tag name, value, id: nil %>
       <% end %>
-      <p>
-        <%= check_box_tag :prioritize_style, "1", criteria["style"] == "1", data: { action: "change->auto-submit#submit" } %>
-        <%= label_tag :prioritize_style, t(".style") %>
+      <p class="form-check my-3">
+        <%= check_box_tag :prioritize_style, "1", criteria["style"] == "1", class: "form-check-input", data: { action: "change->auto-submit#submit" } %>
+        <%= label_tag :prioritize_style, t(".style"), class: "form-check-label" %>
       </p>
-      <noscript><%= submit_tag t(".save_style"), name: nil, **ui_button_attributes(variant: :outline) %></noscript>
+      <noscript><%= submit_tag t(".save_style"), name: nil, class: "btn btn-outline-secondary" %></noscript>
     <% end %>
 
     <p><%= t(".context", count: @suggestions.base_total) %></p>
@@ -54,7 +54,7 @@ end %>
         <p><%= t(".out_of_range") %> <%= link_to t(".last_page"), page_link.(@page.total_pages) %></p>
       <% end %>
 
-      <table>
+      <table class="table table-hover">
         <thead>
           <tr>
             <th><%= t(".columns.card") %></th>
@@ -119,10 +119,9 @@ end %>
       </table>
 
       <% if @page.total_pages > 1 %>
-        <nav aria-label="<%= t(".pagination_label") %>">
-          <%= link_to t(".previous"), page_link.(@page.page - 1) if @page.page > 1 && @page.page <= @page.total_pages %>
-          <%= link_to t(".next"), page_link.(@page.page + 1) if @page.page < @page.total_pages %>
-        </nav>
+        <%= render Components::PaginationComponent.new(label: t(".pagination_label"), previous_label: t(".previous"), next_label: t(".next"),
+                                                       previous_url: (page_link.(@page.page - 1) if @page.page > 1 && @page.page <= @page.total_pages),
+                                                       next_url: (page_link.(@page.page + 1) if @page.page < @page.total_pages)) %>
       <% end %>
     <% end %>
   <% end %>

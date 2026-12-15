@@ -198,14 +198,12 @@
     margin-block: var(--space-3);
   }
 
-  /* .ui-field: the TWDA filter bars until S7 migrates them. */
-  .filter-bar > :is(.ui-field, div):has(> input[type="search"]) {
+  .filter-bar > div:has(> input[type="search"]) {
     flex: 1 1 16rem;
   }
 
   /* Fields stack their label above; the regex checkbox keeps its label beside it. */
-  .filter-bar > :is(.ui-field, label),
-  .filter-actions > .ui-field {
+  .filter-bar > label {
     margin: 0;
   }
 
@@ -238,9 +236,7 @@
      Blur only on the TWDA boxes from 48rem: below it the boxes span the screen over a smooth
      gradient and the blur doubled the scroll frame time at 390, and one backdrop layer per
      catalog group halved the catalog's scroll frame rate at 1440 (measured). */
-  /* .ui-card.filter-box: the TWDA boxes until S7 migrates them. --bs-card-bg stays transparent
-     so .card never paints over the glass (AD-025). */
-  .ui-card.filter-box,
+  /* --bs-card-bg stays transparent so .card never paints over the glass (AD-025). */
   .card:is(.filter-group, .filter-box) {
     --bs-card-bg: transparent;
     box-sizing: border-box;
@@ -254,21 +250,19 @@
   }
 
   @media (width >= 48rem) {
-    .ui-card.filter-box {
+    .card.filter-box {
       -webkit-backdrop-filter: blur(var(--box-blur));
       backdrop-filter: blur(var(--box-blur));
     }
   }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .ui-card.filter-box,
     .card:is(.filter-group, .filter-box) {
       background: var(--bg-surface);
     }
   }
 
   @media (prefers-reduced-transparency: reduce) {
-    .ui-card.filter-box,
     .card:is(.filter-group, .filter-box) {
       background: var(--bg-surface);
       -webkit-backdrop-filter: none;
@@ -277,7 +271,6 @@
   }
 
   @media (forced-colors: active), (prefers-contrast: more) {
-    .ui-card.filter-box,
     .card:is(.filter-group, .filter-box) {
       background: var(--bg-surface);
       -webkit-backdrop-filter: none;
@@ -292,7 +285,7 @@
     margin-inline: 2px;
   }
 
-  .ui-card.filter-box {
+  .card.filter-box {
     flex-direction: row;
     gap: var(--space-2) var(--space-4);
   }

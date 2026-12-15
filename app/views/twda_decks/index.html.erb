@@ -13,37 +13,37 @@
   <div class="split__filters">
     <%= form_with url: twda_decks_path, method: :get do %>
       <%= hidden_field_tag :card_id, criteria["card_id"], id: nil if criteria["card_id"] %>
-      <div class="filter-bar filter-box ui-card" data-slot="card">
-        <%= ui_input "q", criteria["q"], label: t(".term"), type: :search %>
-        <%= ui_input "event", criteria["event"], label: t(".event"), type: :search %>
-        <%= ui_input "player", criteria["player"], label: t(".player"), type: :search %>
+      <div class="card filter-bar filter-box">
+        <%= render Components::FormFieldComponent.new("q", criteria["q"], label: t(".term"), type: :search) %>
+        <%= render Components::FormFieldComponent.new("event", criteria["event"], label: t(".event"), type: :search) %>
+        <%= render Components::FormFieldComponent.new("player", criteria["player"], label: t(".player"), type: :search) %>
       </div>
-      <div class="filter-bar filter-box ui-card" data-slot="card">
-        <div class="ui-field" data-slot="field">
-          <%= label_tag :year, t(".year"), class: "ui-label", data: { slot: "label" } %>
-          <%= select_tag :year, options_for_select(@options[:years], criteria["year"]), include_blank: t(".any") %>
+      <div class="card filter-bar filter-box">
+        <div>
+          <%= label_tag :year, t(".year"), class: "form-label" %>
+          <%= select_tag :year, options_for_select(@options[:years], criteria["year"]), include_blank: t(".any"), class: "form-select" %>
         </div>
-        <div class="ui-field" data-slot="field">
-          <%= label_tag :clan, t(".clan"), class: "ui-label", data: { slot: "label" } %>
-          <%= select_tag :clan, options_for_select([ [ t("twda.archetype.none"), Twda::DeckSearch::NO_CLAN ] ] + @options[:clans], criteria["clan"]), include_blank: t(".any") %>
+        <div>
+          <%= label_tag :clan, t(".clan"), class: "form-label" %>
+          <%= select_tag :clan, options_for_select([ [ t("twda.archetype.none"), Twda::DeckSearch::NO_CLAN ] ] + @options[:clans], criteria["clan"]), include_blank: t(".any"), class: "form-select" %>
         </div>
-        <div class="ui-field" data-slot="field">
-          <%= label_tag :discipline, t(".discipline"), class: "ui-label", data: { slot: "label" } %>
-          <%= select_tag :discipline, options_for_select(@options[:disciplines], criteria["discipline"]), include_blank: t(".any") %>
+        <div>
+          <%= label_tag :discipline, t(".discipline"), class: "form-label" %>
+          <%= select_tag :discipline, options_for_select(@options[:disciplines], criteria["discipline"]), include_blank: t(".any"), class: "form-select" %>
         </div>
-        <%= ui_input "card", criteria["card"], label: t(".card"), type: :search %>
+        <%= render Components::FormFieldComponent.new("card", criteria["card"], label: t(".card"), type: :search) %>
       </div>
       <% if criteria["archetype"] %>
         <%= hidden_field_tag :archetype, criteria["archetype"], id: nil %>
         <p><%= t(".archetype") %>: <strong><%= criteria["archetype"] %></strong></p>
       <% end %>
       <div class="filter-actions">
-        <div class="ui-field" data-slot="field">
-          <%= label_tag :sort, t(".sort"), class: "ui-label", data: { slot: "label" } %>
-          <%= select_tag :sort, options_for_select(Twda::DeckSearch::SORTS.keys.map { [ t(".sorts.#{_1}"), _1 ] }, @search.sort) %>
+        <div>
+          <%= label_tag :sort, t(".sort"), class: "form-label" %>
+          <%= select_tag :sort, options_for_select(Twda::DeckSearch::SORTS.keys.map { [ t(".sorts.#{_1}"), _1 ] }, @search.sort), class: "form-select" %>
         </div>
-        <%= submit_tag t(".submit"), name: nil, **ui_button_attributes %>
-        <%= ui_button t(".clear"), href: twda_decks_path, variant: :ghost %>
+        <%= submit_tag t(".submit"), name: nil, class: "btn btn-primary" %>
+        <%= render Components::ButtonComponent.new(t(".clear"), href: twda_decks_path, variant: :ghost) %>
       </div>
     <% end %>
   </div>
@@ -68,10 +68,9 @@
       <%= render "partials/table", headers:, rows: %>
 
       <% if @page.total_pages > 1 %>
-        <nav aria-label="<%= t(".pagination_label") %>" class="ui-pagination" data-slot="pagination">
-          <%= ui_button t(".previous"), href: page_link.(@page.page - 1), variant: :outline, size: :sm if @page.page > 1 && @page.page <= @page.total_pages %>
-          <%= ui_button t(".next"), href: page_link.(@page.page + 1), variant: :outline, size: :sm if @page.page < @page.total_pages %>
-        </nav>
+        <%= render Components::PaginationComponent.new(label: t(".pagination_label"), previous_label: t(".previous"), next_label: t(".next"),
+                                                       previous_url: (page_link.(@page.page - 1) if @page.page > 1 && @page.page <= @page.total_pages),
+                                                       next_url: (page_link.(@page.page + 1) if @page.page < @page.total_pages)) %>
       <% end %>
     <% end %>
   </div>

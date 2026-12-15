@@ -6,13 +6,13 @@
   <% end %>
   <%= @deck.public? ? t(".public") : t(".private") %>
 </p>
-<div class="page-actions">
-  <%= ui_button t(".export"), href: deck_export_path(@deck, format: :txt), variant: :outline, size: :sm, data: { turbo: false } %>
-  <%= ui_button t(".compare"), href: deck_comparison_path(@deck), variant: :outline, size: :sm if authenticated? %>
+<div class="d-flex flex-wrap align-items-center gap-2 my-3">
+  <%= render Components::ButtonComponent.new(t(".export"), href: deck_export_path(@deck, format: :txt), variant: :outline, size: :sm, data: { turbo: false }) %>
+  <%= render Components::ButtonComponent.new(t(".compare"), href: deck_comparison_path(@deck), variant: :outline, size: :sm) if authenticated? %>
   <% if @owner %>
-    <%= ui_button t(".edit"), href: edit_deck_path(@deck), variant: :outline, size: :sm %>
-    <%= ui_button t(".import"), href: new_deck_import_path(@deck), variant: :outline, size: :sm %>
-    <%= button_to t(".delete"), deck_path(@deck), method: :delete, form: { data: { turbo_confirm: t(".confirm_delete") } }, **ui_button_attributes(variant: :destructive, size: :sm) %>
+    <%= render Components::ButtonComponent.new(t(".edit"), href: edit_deck_path(@deck), variant: :outline, size: :sm) %>
+    <%= render Components::ButtonComponent.new(t(".import"), href: new_deck_import_path(@deck), variant: :outline, size: :sm) %>
+    <%= button_to t(".delete"), deck_path(@deck), method: :delete, form: { data: { turbo_confirm: t(".confirm_delete") } }, class: "btn btn-danger btn-sm" %>
   <% end %>
 </div>
 
