@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_121000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -221,6 +221,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_121000) do
     t.index ["name"], name: "index_disciplines_on_name", unique: true
   end
 
+  create_table "precon_cards", force: :cascade do |t|
+    t.bigint "precon_id", null: false
+    t.bigint "card_id", null: false
+    t.integer "quantity", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["card_id"], name: "index_precon_cards_on_card_id"
+    t.index ["precon_id", "card_id"], name: "index_precon_cards_on_precon_id_and_card_id", unique: true
+  end
+
+  create_table "precons", force: :cascade do |t|
+    t.bigint "card_set_id", null: false
+    t.string "code", null: false
+    t.string "slug", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["card_set_id", "code"], name: "index_precons_on_card_set_id_and_code", unique: true
+    t.index ["slug"], name: "index_precons_on_slug", unique: true
+  end
+
   create_table "printing_segments", force: :cascade do |t|
     t.bigint "printing_id", null: false
     t.integer "position", null: false
@@ -366,6 +386,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_121000) do
   add_foreign_key "deck_twda_origins", "decks", on_delete: :cascade
   add_foreign_key "deck_twda_origins", "twda_decks", on_delete: :nullify
   add_foreign_key "decks", "users", on_delete: :cascade
+  add_foreign_key "precon_cards", "cards", on_delete: :cascade
+  add_foreign_key "precon_cards", "precons", on_delete: :cascade
+  add_foreign_key "precons", "card_sets", on_delete: :cascade
   add_foreign_key "printing_segments", "printings", on_delete: :cascade
   add_foreign_key "printings", "card_sets"
   add_foreign_key "printings", "cards", on_delete: :cascade

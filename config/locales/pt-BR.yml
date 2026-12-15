@@ -132,6 +132,8 @@ pt-BR:
         card_in_deck: "a importação removeria uma carta que consta em decks de usuários"
         unmapped_set: "expansão %{value} sem opção canônica de filtro; visível apenas em ANY"
         unlisted_v5_segment: "segmento %{value} do V5 fora da lista; associado a 5TH20"
+        unpublished_precon: "bundle/precon %{value} com quantidade não inteira; não publicado"
+        duplicate_precon_slug: "dois bundles/precons gerariam o mesmo endereço %{value}"
     expansions:
       "ANY": "ANY"
       "BCP": "ANY BCP (incl. Promo)"

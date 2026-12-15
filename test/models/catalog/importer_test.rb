@@ -4,6 +4,7 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
   CATALOG_TABLES = %w[
     card_sets cards clans card_types artists disciplines card_clans card_card_types card_artists
     card_disciplines card_discipline_requirements card_attributes printings printing_segments
+    precons precon_cards
   ].freeze
 
   # Every row of every catalog table, timestamps included.
@@ -89,6 +90,44 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
     assert after.key?([ 100006, "EK" ])
     assert_equal 5, Card.crypt.count
     assert_not CardAttribute.exists?(card_id: 200004)
+  end
+
+  def precon_contents
+    Precon.includes(:card_set, :precon_cards).to_h do |precon|
+      [ precon.slug, [ precon.card_set.abbrev, precon.code, precon.precon_cards.to_h { [ _1.card_id, _1.quantity ] } ] ]
+    end
+  end
+
+  test "the load publishes the bundle/precon segments of the source with their cards and quantities (LRF-08, LRF-09)" do
+    import_catalog_fixture
+
+    contents = precon_contents
+    assert_equal %w[anthology-larp ce-pto httb-psal kot-b nb2-pm sp-pos sv5-ppower v5-nbr v5-ph v5-pl v5-ptr v5-px
+                    v5-sony v5a-pb v5c-pr], contents.keys.sort
+    assert_equal [ "HttB", "PSal", { 200006 => 1, 100002 => 2 } ], contents["httb-psal"]
+    assert_equal [ "KoT", "B", { 200001 => 2 } ], contents["kot-b"]
+    assert_equal [ "V5C", "PR", { 200004 => 1, 100003 => 1 } ], contents["v5c-pr"]
+    assert_equal "Heirs to the Blood · PSal", Precon.find_by!(slug: "httb-psal").label
+  end
+
+  test "a reimport keeps precon IDs and slugs, and follows cards that leave or change (LRF-09)" do
+    import_catalog_fixture
+    ids = Precon.pluck(:slug, :id).to_h
+
+    assert import_catalog_fixture.success?
+    assert_equal ids, Precon.pluck(:slug, :id).to_h
+    assert_equal 17, PreconCard.count
+
+    crypt = catalog_fixture_entries["vtescrypt.csv"].lines.reject { _1.start_with?("\"200004\"") }.join
+    lib = catalog_fixture_entries["vteslib.csv"].sub("\"Anthology:LARP1, V5C:PR1, PROMO\"", "\"Anthology:LARP1, PROMO\"")
+                                                 .sub("\"Jyhad:U2\"", "\"Jyhad:U2, CE:PTo½\"".b)
+    result = import_catalog_fixture("vtescrypt.csv" => crypt, "vteslib.csv" => lib)
+
+    assert result.success?, result.errors.inspect
+    assert_includes result.warnings, Catalog::ImportError.new(key: :unpublished_precon, value: "CE:PTo")
+    assert_not Precon.exists?(slug: "v5c-pr")
+    assert_not Precon.exists?(slug: "ce-pto")
+    assert_equal ids.except("v5c-pr", "ce-pto"), Precon.pluck(:slug, :id).to_h
   end
 
   test "an invalid ZIP leaves the previously imported catalog identical (CAT-05)" do

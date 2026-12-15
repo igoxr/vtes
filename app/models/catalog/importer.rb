@@ -24,12 +24,16 @@ module Catalog
       warnings += dataset.warnings
       return ImportResult.failure(dataset.errors, warnings) unless dataset.success?
 
-      apply(dataset, warnings)
+      precons = Precons.build(dataset.printings)
+      warnings += precons.warnings
+      return ImportResult.failure(precons.errors, warnings) if precons.errors.any?
+
+      apply(dataset, precons.products, warnings)
     end
 
     private
 
-    def apply(dataset, warnings)
+    def apply(dataset, precons, warnings)
       Card.transaction(requires_new: true) do
         unless Card.connection.select_value("SELECT pg_try_advisory_xact_lock(#{LOCK_KEY})")
           next ImportResult.failure([ ImportError.new(key: :import_in_progress) ], warnings)
@@ -39,6 +43,7 @@ module Catalog
         upsert_cards(dataset)
         replace_card_joins(dataset)
         printing_count = replace_printings(dataset, set_ids)
+        replace_precons(precons, set_ids)
         prune_lookups(dataset)
         recompute_search_columns
 
@@ -107,6 +112,22 @@ module Catalog
         printing[:segments].map.with_index(1) { |(code, quantity), position| { printing_id:, position:, code:, quantity: } }
       end)
       ids.size
+    end
+
+    # Precons are upserted by (set, code) so their IDs and slugs survive a
+    # reimport (AD-046); their cards are replaced.
+    def replace_precons(precons, set_ids)
+      rows = precons.map { |precon| { card_set_id: set_ids.fetch(precon[:abbrev]), code: precon[:code], slug: precon[:slug] } }
+      upsert(Precon, rows, unique_by: %i[card_set_id code])
+      ids = Precon.pluck(:card_set_id, :code, :id).to_h { |set_id, code, id| [ [ set_id, code ], id ] }
+                  .slice(*rows.map { |row| [ row[:card_set_id], row[:code] ] })
+      Precon.where.not(id: ids.values).delete_all
+      PreconCard.delete_all
+
+      insert(PreconCard, precons.zip(rows).flat_map do |precon, row|
+        precon_id = ids.fetch([ row[:card_set_id], row[:code] ])
+        precon[:cards].map { |card_id, quantity| { precon_id:, card_id:, quantity: } }
+      end)
     end
 
     def prune_lookups(dataset)
