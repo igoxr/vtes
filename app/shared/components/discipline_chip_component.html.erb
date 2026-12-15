@@ -1,13 +1,21 @@
-<%= tag.span class: "discipline-chip", data: { controller: "discipline-chip", discipline_chip_none_value: state(nil) } do %>
-  <% (@levels - [ shown ]).each do |level| %>
-    <%= input(level) %>
-  <% end %>
-  <%= input(shown) %>
-  <%= tag.label class: "btn btn-outline-secondary btn-sm", for: input_id(shown), data: { discipline_chip_target: "label" } do %>
-    <% if @levels.any? { glyph(_1) } %>
-      <%= tag.span glyph(shown), class: "icon icon--discipline", aria: { hidden: true }, data: { discipline_chip_target: "icon" } %>
-    <% end %>
+<% if @param.nil? %>
+  <%= tag.span class: "discipline-chip badge rounded-pill" do %>
+    <% if glyph(@current) %><%= tag.span glyph(@current), class: "icon icon--discipline", aria: { hidden: true } %><% end %>
     <%= @name %>
-    <%= tag.span state(@current), class: "visually-hidden", data: { discipline_chip_target: "state" } %>
+    <%= tag.span state(@current), class: "visually-hidden" %>
+  <% end %>
+<% else %>
+  <%= tag.span class: "discipline-chip", data: { controller: "discipline-chip", discipline_chip_none_value: state(nil) } do %>
+    <% (@levels - [ shown ]).each do |level| %>
+      <%= input(level) %>
+    <% end %>
+    <%= input(shown) %>
+    <%= tag.label class: "btn btn-outline-secondary btn-sm", for: input_id(shown), data: { discipline_chip_target: "label" } do %>
+      <% if @levels.any? { glyph(_1) } %>
+        <%= tag.span glyph(shown), class: "icon icon--discipline", aria: { hidden: true }, data: { discipline_chip_target: "icon" } %>
+      <% end %>
+      <%= @name %>
+      <%= tag.span state(@current), class: "visually-hidden", data: { discipline_chip_target: "state" } %>
+    <% end %>
   <% end %>
 <% end %>

@@ -4,17 +4,18 @@ module Components
   # lowercase code (any level), superior the uppercase one, as the filter always did. Only the
   # current level's box is shown, right before the label; the others stay hidden and unchecked.
   # The label shows the name and the level's glyph; the state is visually hidden text (LRF-06).
-  # Without JS the chip toggles the level it shows.
+  # Without JS the chip toggles the level it shows. Without `param` it only reads: a pill
+  # with the glyph and name of one fixed `level` (the card page).
   class DisciplineChipComponent < ApplicationComponent
     LEVELS = %i[basic superior].freeze
 
-    def initialize(name:, abbrev:, param:, levels: LEVELS, selected: [])
+    def initialize(name:, abbrev:, param: nil, levels: LEVELS, selected: [], level: nil)
       @name = name
       @abbrev = abbrev
       @param = param
       @levels = levels.map { option!(_1, LEVELS) }
       selected = Array(selected).map(&:to_s)
-      @current = @levels.find { selected.include?(value(_1)) }
+      @current = param ? @levels.find { selected.include?(value(_1)) } : option!(level, LEVELS)
     end
 
     private

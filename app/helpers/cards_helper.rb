@@ -161,41 +161,47 @@ module CardsHelper
     safe_join(text.to_s.lines(chomp: true), tag.br)
   end
 
-  # [label key, value] for every attribute of the card's kind; a blank value
-  # stays blank so the view shows "Não informado" instead of inventing one.
+  # [label key, value] for every attribute of the card's kind, in the order of the card page
+  # (captures/card-detail-reference.png); a blank value stays blank so the view shows
+  # "Não informado" instead of inventing one. Disciplines have their own section.
   def card_attribute_rows(card)
     attributes = card.card_attributes.group_by(&:category).transform_values { |rows| rows.map(&:value) }
-    shared = [ [ :type, card.card_type ], [ :aka, card.aka ] ]
-    kind_rows = card.crypt? ? crypt_rows(card, attributes) : library_rows(card, attributes)
-    shared + kind_rows + [ [ :banned, card.banned ] ]
+    shared = [ [ :type, card.card_type ], [ :clans, card.clans.map(&:name).join(", ") ],
+               [ :sect, attributes.fetch("sect", []).map { t("catalog.sects.#{_1}") }.join(", ") ],
+               [ :title, attributes.fetch("title", []).join(", ") ] ]
+    kind_rows = card.crypt? ? crypt_rows(card) : library_rows(card)
+    shared + kind_rows + [ [ :aka, card.aka ], [ :traits, attributes.fetch("trait", []).join(", ") ], [ :banned, card.banned ] ]
+  end
+
+  # The card's disciplines as read-only chips: a crypt card's in source order with their level;
+  # a library card's requirement groups, "&" inside a group and "/" between groups.
+  def card_discipline_chips(card)
+    chip = ->(discipline, level) { render Components::DisciplineChipComponent.new(name: discipline.name, abbrev: discipline.abbrev, level:) }
+    if card.crypt?
+      safe_join(card.card_disciplines.sort_by(&:id).map { chip.(_1.discipline, _1.level == "superior" ? :superior : :basic) }, " ")
+    else
+      groups = card.card_discipline_requirements.sort_by { [ _1.group, _1.id ] }.group_by(&:group).values
+      safe_join(groups.map { |group| safe_join(group.map { chip.(_1.discipline, :basic) }, " & ") }, " / ")
+    end
+  end
+
+  # The release year beside an artist only when it is unambiguous: the card has a single
+  # artist and every dated printing came out in the same year. Otherwise nil (LRF-02, LRF-03).
+  def card_artist_year(card)
+    return unless card.card_artists.size == 1
+
+    years = card.printings.filter_map { _1.card_set.release_date&.year }.uniq
+    years.first if years.one?
   end
 
   private
 
-  def crypt_rows(card, attributes)
-    [ [ :capacity, card.capacity ], [ :group, card.crypt_group ], [ :clans, card.clans.map(&:name).join(", ") ],
-      [ :disciplines, crypt_disciplines(card) ], [ :sect, attributes.fetch("sect", []).map { t("catalog.sects.#{_1}") }.join(", ") ],
-      [ :title, attributes.fetch("title", []).join(", ") ], [ :traits, attributes.fetch("trait", []).join(", ") ],
-      [ :path, card.path ] ]
+  def crypt_rows(card)
+    [ [ :capacity, card.capacity ], [ :group, card.crypt_group ], [ :path, card.path ] ]
   end
 
-  def library_rows(card, attributes)
+  def library_rows(card)
     [ [ :pool_cost, card.pool_cost ], [ :blood_cost, card.blood_cost ], [ :conviction_cost, card.conviction_cost ],
-      [ :disciplines, library_disciplines(card) ], [ :clans, card.clans.map(&:name).join(", ") ],
-      [ :sect, attributes.fetch("sect", []).map { t("catalog.sects.#{_1}") }.join(", ") ],
-      [ :title, attributes.fetch("title", []).join(", ") ], [ :traits, attributes.fetch("trait", []).join(", ") ],
-      [ :path, card.path ], [ :requirement, card.requirement ], [ :library_capacity, card.library_capacity ] ]
-  end
-
-  def crypt_disciplines(card)
-    card.card_disciplines.sort_by(&:id).map do |link|
-      link.level == "superior" ? "#{link.discipline.name} (#{t("cards.show.superior")})" : link.discipline.name
-    end.join(", ")
-  end
-
-  # "Potence & Presence" is one group; "Spiritus/Animalism" is two.
-  def library_disciplines(card)
-    card.card_discipline_requirements.sort_by { [ _1.group, _1.id ] }.group_by(&:group).values
-        .map { |group| group.map { _1.discipline.name }.join(" & ") }.join(" / ")
+      [ :requirement, card.requirement ], [ :library_capacity, card.library_capacity ], [ :path, card.path ] ]
   end
 end

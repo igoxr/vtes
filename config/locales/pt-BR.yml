@@ -384,10 +384,14 @@ pt-BR:
     show:
       back: "Voltar ao catálogo"
       twda_decks: "Decks vencedores com esta carta"
+      id: "ID: #%{id}"
+      image_unavailable: "Imagem de %{name} indisponível"
+      artists: "Artistas"
+      group_badge: "Grupo %{group}"
+      capacity_badge: "Capacidade %{capacity}"
       text: "Texto"
       flavor_text: "Texto de ambientação"
       not_informed: "Não informado"
-      superior: "superior"
       type: "Tipo"
       aka: "Também conhecida como"
       capacity: "Capacidade"
@@ -426,7 +430,6 @@ pt-BR:
       quantity: "×%{quantity}"
       not_informed: "Não informado"
       none: "Esta carta não possui impressões importadas."
-      artists: "Artistas"
     not_found:
       title: "Carta não encontrada"
       message: "Não existe uma carta com esse identificador."

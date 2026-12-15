@@ -58,14 +58,3 @@
     </tbody>
   </table>
 <% end %>
-
-<h2><%= t(".artists") %></h2>
-<% if card.card_artists.empty? %>
-  <p><%= t(".not_informed") %></p>
-<% else %>
-  <ul>
-    <% card.card_artists.each do |link| %>
-      <li><%= link.artist.name %></li>
-    <% end %>
-  </ul>
-<% end %>

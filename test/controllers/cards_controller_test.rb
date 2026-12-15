@@ -406,6 +406,64 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     css_select("dt").find { _1.text.strip == label }.next_element.text.strip
   end
 
+  # The visible text of the Disciplinas section: chip names with the "&" and "/" of library groups.
+  def disciplines_section
+    section = css_select("h2#card-disciplines").first.next_element.dup
+    section.css(".icon, .visually-hidden").each(&:remove)
+    section.text.squish
+  end
+
+  test "LRF-01 crypt and library cards open in two columns with the ID in the top bar" do
+    { 200002 => "Céleste Ancien", 100003 => "Spirit Ward" }.each do |id, name|
+      get card_path(id)
+
+      assert_select ".card-detail-bar" do
+        assert_select "a[href=?]", cards_path(kind: Card.find(id).kind), text: "Voltar ao catálogo"
+        assert_select ".card-detail-id", text: "ID: ##{id}"
+        assert_select "a.btn[href=?]", twda_decks_path(card_id: id), text: "Decks vencedores com esta carta"
+      end
+      assert_select ".card-detail > .card-detail-aside + .card-detail-main", 1
+      assert_select ".card-detail-aside > .card-art-placeholder + h2#card-artists"
+      assert_select ".card-detail-aside .card-detail-box h2", text: "Decks"
+      assert_select ".card-detail-main > .card-detail-heading > h1", text: name
+      main = css_select(".card-detail-main").first
+      sections = main.css(".card-detail-heading, .card-detail-text, dl.card-attributes, h2").map { _1["class"].presence || _1.text.strip }
+      assert_equal [ "card-detail-heading", "card border-#{Card.find(id).kind} card-detail-text", "card-attributes", "Disciplinas", "Impressões" ], sections
+    end
+  end
+
+  test "LRF-02 a crypt card shows capacity and group as attribute cards, disciplines with icons and the artist year" do
+    get card_path(200002)
+
+    assert_equal "7", css_select(".card-attribute").find { _1.at_css("dt").text == "Capacidade" }.at_css("dd").text.strip
+    assert_equal "5", css_select(".card-attribute").find { _1.at_css("dt").text == "Grupo" }.at_css("dd").text.strip
+    assert_equal [ "Vampire", "Grupo 5", "Capacidade 7", "prince" ], css_select(".card-detail-heading .badge").map { _1.text.strip }
+    assert_equal %w[i A c R], css_select(".card-disciplines .discipline-chip span.icon--discipline[aria-hidden=true]").map(&:text)
+    assert_select ".card-attribute", 10
+
+    get card_path(200001)
+
+    assert_equal [ "Lawrence Snelly 2008" ], css_select("ul.card-artists li").map { _1.text.squish }
+  end
+
+  test "LRF-03 absent data is omitted, not invented: no rulings, image placeholder, no ambiguous year" do
+    get card_path(200002)
+
+    assert_no_match(/Rulings|Arbitragens/, response.body)
+    assert_select ".card-detail img", 0
+    assert_select ".card-art-placeholder[role=img][aria-label=?]", "Imagem de Céleste Ancien indisponível", text: "Céleste Ancien"
+    assert_equal [ "Ken Meyer, Jr.", "Other Artist" ], css_select("ul.card-artists li").map { _1.text.squish }
+
+    get card_path(200003)
+
+    assert_equal [ "Noora Hirvonen" ], css_select("ul.card-artists li").map { _1.text.squish }
+
+    get card_path(100001)
+
+    assert_equal [ "Equipment" ], css_select(".card-detail-heading .badge").map { _1.text.strip }
+    assert_equal "Não informado", disciplines_section
+  end
+
   test "a crypt card page shows its attributes (CAT-16)" do
     get card_path(200002)
 
@@ -416,7 +474,8 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "7", attribute("Capacidade")
     assert_equal "5", attribute("Grupo")
     assert_equal "Toreador", attribute("Clã")
-    assert_equal "Animalism, Auspex (superior), Celerity, Presence (superior)", attribute("Disciplinas")
+    assert_equal "Animalism Auspex Celerity Presence", disciplines_section
+    assert_equal %w[básico superior básico superior], css_select(".card-disciplines .discipline-chip .visually-hidden").map(&:text)
     assert_equal "Camarilla", attribute("Seita")
     assert_equal "prince", attribute("Título")
     assert_equal "advanced", attribute("Características")
@@ -431,14 +490,14 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal "Combat", attribute("Tipo")
     assert_equal "X", attribute("Custo em sangue")
-    assert_equal "Spiritus / Animalism", attribute("Disciplinas")
+    assert_equal "Spiritus / Animalism", disciplines_section
     assert_equal "Tremere, Tremere antitribu", attribute("Clã")
     assert_equal "justicar,inner circle", attribute("Requisito")
     assert_equal "An old ward.", attribute("Texto de ambientação")
     assert_equal "Prevent 1 damage.", attribute("Texto")
 
     get card_path(100002)
-    assert_equal "Potence & Presence", attribute("Disciplinas")
+    assert_equal "Potence & Presence", disciplines_section
 
     get card_path(100004)
     assert_equal "Caine", attribute("Caminho")
@@ -461,7 +520,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   test "an absent attribute shows Não informado and no invented value (CAT-20)" do
     get card_path(200006)
 
-    assert_equal "Não informado", attribute("Disciplinas")
+    assert_equal "Não informado", disciplines_section
     assert_equal "Não informado", attribute("Seita")
     assert_equal "Não informado", attribute("Título")
     assert_equal "Não informado", attribute("Também conhecida como")
@@ -470,7 +529,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     get card_path(100001)
 
     assert_equal "Não informado", attribute("Clã")
-    assert_equal "Não informado", attribute("Disciplinas")
+    assert_equal "Não informado", disciplines_section
     assert_equal "Não informado", attribute("Requisito")
     assert_equal "Não informado", attribute("Texto de ambientação")
     assert_equal "Não informado", attribute("Banida")
@@ -559,7 +618,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "table", count: 0
     assert_select "p", text: "Esta carta não possui impressões importadas."
-    assert_equal "Não informado", css_select("h2 + p").last.text.strip
+    assert_equal "Não informado", css_select("h2#card-artists + p").first.text.strip
   end
 
   test "an unknown card id answers 404 with the pt-BR page, not public/404.html (CAT-18)" do

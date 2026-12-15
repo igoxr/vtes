@@ -66,4 +66,13 @@ class Components::DisciplineChipComponentTest < ViewComponent::TestCase
 
     assert_raises(ArgumentError) { chip(levels: %i[basic inferior]) }
   end
+
+  test "LRF-02 without a param the chip only reads one fixed level, with its glyph and accessible level" do
+    render_inline Components::DisciplineChipComponent.new(name: "Auspex", abbrev: "aus", level: :superior)
+
+    assert_selector "span.discipline-chip.badge span.icon--discipline[aria-hidden=true]", text: "A", exact_text: true
+    assert_selector "span.discipline-chip .visually-hidden", text: "superior", visible: :all
+    assert_no_selector "input, label", visible: :all
+    assert_no_selector "[data-controller]"
+  end
 end

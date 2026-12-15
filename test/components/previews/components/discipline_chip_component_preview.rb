@@ -14,6 +14,10 @@ module Components
       render DisciplineChipComponent.new(name: "Animalism", abbrev: "ani", param: "disciplines", selected: [ "ANI" ])
     end
 
+    def read_only
+      render DisciplineChipComponent.new(name: "Auspex", abbrev: "aus", level: :superior)
+    end
+
     def basic_only
       render DisciplineChipComponent.new(name: "Defense", abbrev: "def", param: "disciplines", levels: %i[basic])
     end
