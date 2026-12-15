@@ -92,18 +92,20 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
   # --- DSV-05: the sidebar, below the top bar --------------------------------
 
-  test "the sidebar is an aside with its own Seções nav: Início, Cartas (Biblioteca, Cripta), Decks (Vencedores and, signed in, Meus decks) and Minha coleção (DSV-05)" do
+  def compiled_css = Rails.root.join("app/assets/builds/application.css").read.gsub(/:\s+/, ":")
+
+  test "the sidebar groups are Início, Cartas (Biblioteca, Cripta), Decks (Vencedores and, signed in, Meus decks) and Minha coleção (BSD-13)" do
     get root_path
 
-    assert_select "body > aside#sidebar[data-slot=sidebar]", 1 do
+    assert_select "body > aside#sidebar", 1 do
       assert_select "nav[aria-label=?]", t("layouts.application.sections_label"), 1
-      menus = css_select("[data-slot=sidebar-menu]").map { |menu| menu.css("a").map { [ _1.text, _1["href"] ] } }
+      menus = css_select(".nav.flex-column").map { |menu| menu.css("a.nav-link").map { [ _1.text, _1["href"] ] } }
       assert_equal [ [ [ t("layouts.application.home"), root_path ] ],
                      [ [ t("layouts.application.library"), cards_path(kind: "library") ], [ t("layouts.application.crypt"), cards_path(kind: "crypt") ] ],
                      [ [ t("layouts.application.twda"), twda_decks_path ] ] ], menus
-      assert_select "#sidebar-cards[data-slot=sidebar-group-label]", t("layouts.application.cards")
+      assert_select "#sidebar-cards.sidebar-heading", t("layouts.application.cards")
       assert_select "[role=group][aria-labelledby=sidebar-cards] a", 2
-      assert_select "#sidebar-decks[data-slot=sidebar-group-label]", t("layouts.application.decks_group")
+      assert_select "#sidebar-decks.sidebar-heading", t("layouts.application.decks_group")
       assert_select "[role=group][aria-labelledby=sidebar-decks] a", 1
     end
 
@@ -113,21 +115,81 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_equal [ [ t("layouts.application.twda"), "false" ], [ t("layouts.application.decks"), "true" ] ],
                  css_select("body > aside [aria-labelledby=sidebar-decks] a").map { [ _1.text, (_1["aria-current"] == "page").to_s ] }
     assert_equal [ [ t("layouts.application.collection"), "false" ] ],
-                 css_select("body > aside [data-slot=sidebar-menu]").last.css("a").map { [ _1.text, (_1["aria-current"] == "page").to_s ] }
-    assert_select "body > nav a[aria-current]", 1
+                 css_select("body > aside .nav.flex-column").last.css("a").map { [ _1.text, (_1["aria-current"] == "page").to_s ] }
   end
 
-  test "the menu button sits in the top bar, after the skip link, and controls the sidebar (DSV-05)" do
+  test "only the current destination has aria-current, in the top bar and in the sidebar, with a non-chromatic mark (BSD-19)" do
+    sign_in_as @one
+    get decks_path
+
+    assert_select "body > nav a[aria-current]", 1
+    assert_select "body > aside a[aria-current]", 1
+    assert_select "body > nav a.nav-link[aria-current=page][href=?]", decks_path
+    assert_select "body > aside a.nav-link[aria-current=page][href=?]", decks_path
+
+    marks = compiled_css.scan(/[^{}]*\.nav-link\[aria-current[^{}]*\{[^}]*\}/).grep(/border-bottom:2px solid|text-decoration:underline/)
+    assert_operator marks.size, :>=, 2, "the top bar and the sidebar each mark the current link by shape, not color alone"
+  end
+
+  test "the sidebar separator is a plain hr with no data-slot, only when signed in (BSD-09)" do
+    get root_path
+    assert_select "body > aside hr", 0
+
+    sign_in_as @one
     get root_path
 
-    trigger = css_select("body > nav > button[data-slot=sidebar-trigger]").sole
+    assert_select "body > aside nav hr", 1
+    assert_select "hr[data-slot], [data-slot=separator], .ui-separator", 0
+  end
+
+  test "the sidebar is an offcanvas-start aside with a close button and a labelled nav, with no Bootstrap JS toggle (BSD-10)" do
+    get root_path
+
+    assert_select "body > aside#sidebar.offcanvas-start[data-sidebar-target=panel]" do
+      assert_select ".offcanvas-header > button.btn[data-action='sidebar#close']", t("layouts.application.close_menu")
+      assert_select ".offcanvas-body > nav[aria-label=?]", t("layouts.application.sections_label")
+    end
+    assert_select "[data-bs-toggle], [data-bs-target]", 0
+  end
+
+  test "the top bar is a sticky navbar, never fixed, and the compiled CSS does not fix it (BSD-10)" do
+    get root_path
+
+    assert_select "body > nav.navbar.sticky-top[aria-label=?]", t("layouts.application.nav_label"), 1
+    assert_select "body > nav.fixed-top, body > nav.navbar-expand, body > nav[class*=navbar-expand]", 0
+    assert_empty compiled_css.scan(/[^{}]*(?:body>nav|body > nav|\.navbar|\.sticky-top)[^{}]*\{[^}]*position:fixed[^}]*\}/)
+  end
+
+  test "the menu button sits in the top bar after the brand and controls the sidebar (BSD-10, BSD-12)" do
+    get root_path
+
+    trigger = css_select("body > nav > button.btn[data-sidebar-target=trigger]").sole
     assert_equal [ t("layouts.application.menu"), "", "sidebar", "true", "sidebar#toggle" ],
                  [ trigger["aria-label"], trigger.text.strip, trigger["aria-controls"], trigger["aria-expanded"], trigger["data-action"] ]
-    assert_select "body > nav > button[data-slot=sidebar-trigger] svg.icon-list[aria-hidden=true]", 1
+    assert_select "body > nav > button[data-sidebar-target=trigger] svg.icon-list[aria-hidden=true]", 1
     assert_equal [ "VTES", "button" ], [ css_select("body > nav > *").first.text.strip, css_select("body > nav > *")[1].name ]
-    assert_equal "#conteudo", first_focusable["href"]
     assert_select "body[data-controller=sidebar][data-action~='keydown.esc->sidebar#close']"
-    assert_select "body > aside button[data-action='sidebar#close']", t("layouts.application.close_menu")
+  end
+
+  test "the skip link is the first focusable element and goes to #conteudo (BSD-20)" do
+    get root_path
+
+    assert_equal "#conteudo", first_focusable["href"]
+    assert_select "body > a.visually-hidden-focusable[href='#conteudo']", t("layouts.application.skip_link")
+    assert_select "main#conteudo"
+  end
+
+  test "the served HTML has no offcanvas-md, so without JS the sidebar stays in the flow; the controller and the scrim are in place (BSD-21, BSD-22)" do
+    get root_path
+
+    assert_select ".offcanvas-md", 0
+    assert_select "body[data-controller=sidebar] > aside[data-sidebar-target=panel]"
+    assert_select "[data-sidebar-target=trigger][data-action='sidebar#toggle']", 1
+    controller = Rails.root.join("app/javascript/controllers/sidebar_controller.js").read
+    assert_match(/classList\.add\("offcanvas-md"\)/, controller)
+    assert_match(/classList\.add\("show"\)/, controller)
+    assert_match(/classList\.remove\("show"\)/, controller)
+    assert_match(/body\[data-sidebar-open\] #sidebar\{box-shadow:0 0 0 100vmax/, compiled_css)
   end
 
   test "the sidebar controller is served by the importmap, with no build step (DSV-03, DSV-05)" do
@@ -164,22 +226,22 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "main#conteudo h1", t("sessions.new.title")
   end
 
-  test "the flash alert is a div.flash--alert with the exact message and no inline style (DSY-22)" do
+  test "the flash alert is a div.alert.alert-danger with the exact message and no inline style (BSD-10)" do
     post session_path, params: { email_address: @one.email_address, password: "wrong" }
     follow_redirect!
 
-    assert_select "main#conteudo > div.flash.flash--alert", t("sessions.create.invalid_credentials")
-    assert_select "div.flash[style]", 0
-    assert_select "div.flash--notice", 0
+    assert_select "main#conteudo > div.alert.alert-danger", t("sessions.create.invalid_credentials")
+    assert_select "div.alert[style]", 0
+    assert_select "div.alert-success, div.flash", 0
   end
 
-  test "the flash notice is a div.flash--notice with the exact message and no inline style (DSY-22)" do
+  test "the flash notice is a div.alert.alert-success with the exact message and no inline style (BSD-10)" do
     post passwords_path, params: { email_address: @one.email_address }
     follow_redirect!
 
-    assert_select "main#conteudo > div.flash.flash--notice", t("passwords.create.instructions_sent")
-    assert_select "div.flash[style]", 0
-    assert_select "div.flash--alert", 0
+    assert_select "main#conteudo > div.alert.alert-success", t("passwords.create.instructions_sent")
+    assert_select "div.alert[style]", 0
+    assert_select "div.alert-danger, div.flash", 0
   end
 
   test "the layout links the app stylesheet (DSY-03)" do

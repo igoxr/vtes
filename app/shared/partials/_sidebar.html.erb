@@ -1,0 +1,36 @@
+<%# Sidebar below the top bar: an aside with its own "Seções" nav, so body > nav stays the one
+    main nav. Bootstrap's offcanvas-start is the panel and sidebar_controller.js its only
+    owner: it adds offcanvas-md (a sheet below 48rem; without JS the sidebar stays in the
+    flow), toggles show, and collapses it from 48rem. No data-bs-toggle here. %>
+<aside id="sidebar" class="offcanvas-start sidebar" tabindex="-1" data-sidebar-target="panel">
+  <div class="offcanvas-header">
+    <%= render Components::ButtonComponent.new(t("layouts.application.close_menu"), variant: :ghost, size: :sm, class: "sidebar-close", data: { action: "sidebar#close" }) %>
+  </div>
+  <div class="offcanvas-body">
+    <nav aria-label="<%= t("layouts.application.sections_label") %>" class="bg-body-secondary">
+      <div class="nav flex-column">
+        <%= main_nav_link t("layouts.application.home"), root_path %>
+      </div>
+      <div class="sidebar-group">
+        <p id="sidebar-cards" class="sidebar-heading"><%= t("layouts.application.cards") %></p>
+        <div class="nav flex-column" role="group" aria-labelledby="sidebar-cards">
+          <%= catalog_nav_link t("layouts.application.library"), "library" %>
+          <%= catalog_nav_link t("layouts.application.crypt"), "crypt" %>
+        </div>
+      </div>
+      <div class="sidebar-group">
+        <p id="sidebar-decks" class="sidebar-heading"><%= t("layouts.application.decks_group") %></p>
+        <div class="nav flex-column" role="group" aria-labelledby="sidebar-decks">
+          <%= main_nav_link t("layouts.application.twda"), twda_decks_path %>
+          <%= main_nav_link t("layouts.application.decks"), decks_path if authenticated? %>
+        </div>
+      </div>
+      <% if authenticated? %>
+        <hr class="border-secondary opacity-100 my-2">
+        <div class="nav flex-column">
+          <%= main_nav_link t("layouts.application.collection"), collection_path %>
+        </div>
+      <% end %>
+    </nav>
+  </div>
+</aside>

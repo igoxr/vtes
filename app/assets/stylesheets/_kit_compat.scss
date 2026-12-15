@@ -9,9 +9,9 @@
 
 // Reboot's border-box would shrink the kit boxes that set a size and a padding or border.
 // (0,0,0) like Reboot's `*`, and later, so it wins only here; Bootstrap classes never match.
-:where(.ui-button, .ui-badge, .ui-toggle-group-item, .ui-tabs-trigger, .ui-card, .sidebar, .sidebar-menu a,
-  .flash, .twda-origin-badge, .chips, .rd-legal__panel, .rd-legal__details > summary, .landing-shortcuts,
-  body > nav a, .filters, .filters > legend, .filter-group > legend),
+:where(.ui-button, .ui-badge, .ui-toggle-group-item, .ui-tabs-trigger, .ui-card,
+  .twda-origin-badge, .chips, .rd-legal__panel, .rd-legal__details > summary, .landing-shortcuts,
+  .filters, .filters > legend, .filter-group > legend),
 :where(button, input[type="submit"]):where(:not(.btn)) {
   box-sizing: revert;
 }
@@ -33,11 +33,6 @@ code:where(:not([class])) {
   color: revert;
 }
 
-hr:where(.ui-separator) {
-  color: revert;
-  opacity: revert;
-}
-
 label:where(:not([class])) {
   display: revert;
 }
@@ -53,16 +48,11 @@ legend:where(:is(.filters, .filter-group) > *) {
 }
 
 img:where(:not([class]), .landing-hero__logo),
-svg:where(.icon-list, .landing-shortcut__arrow) {
+svg:where(.landing-shortcut__arrow) {
   vertical-align: revert;
 }
 
 // --- Old component rules that the layer order made win over heavier old base rules ---------
-
-// The current brand link keeps the weight of `body > nav [aria-current]`.
-body > nav a[aria-current]:has(> .brand-mark) {
-  font-weight: 600;
-}
 
 // The pinned last column of a table with forms keeps the side's header and hover fill.
 @media (max-width: 40rem) {

@@ -255,37 +255,27 @@
     --text-muted: var(--surface-text-muted);
   }
 
-  body > nav {
+  /* Flash messages are alerts now; S6 folds this into the rule above (.card, .landing-search, .alert). */
+  main .alert {
+    --text-primary: var(--surface-text-primary);
+    --text-secondary: var(--surface-text-secondary);
+    --text-muted: var(--surface-text-muted);
+  }
+
+  body > nav.navbar {
     position: sticky;
     top: 0;
     z-index: 3;
     box-sizing: border-box;
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-start;
     align-items: center;
     gap: var(--space-1) var(--space-4);
     min-block-size: var(--bar-height);
     padding: 0 var(--space-6);
     background: var(--bg-surface);
     border-bottom: 1px solid var(--border-subtle);
-  }
-
-  body > nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.5rem;
-    color: var(--text-secondary);
-    text-decoration: none;
-  }
-
-  body > nav a:hover {
-    color: var(--text-primary);
-  }
-
-  body > nav a:has(> .brand-mark) {
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--text-primary);
   }
 
   body > footer {
@@ -339,14 +329,14 @@
       padding: var(--space-4);
     }
 
-    body > nav,
+    body > nav.navbar,
     body > footer {
       padding-inline: var(--space-4);
     }
 
     /* One row that scrolls sideways, so the stuck bar stays 56px tall on a phone;
        the same links are in the sidebar sheet. */
-    body > nav {
+    body > nav.navbar {
       flex-wrap: nowrap;
       column-gap: var(--space-3);
       overflow-x: auto;

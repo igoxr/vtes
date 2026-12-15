@@ -1,22 +1,19 @@
 /* The few classed components: flash, error, TWDA badge and the current item. */
-  /* 1px border all around in the state color; no thick side stripe. */
-  .flash {
+  /* Flash messages are Bootstrap alerts on the surface fill, with the state color as text and 1px border. */
+  .alert {
     max-width: 72ch;
-    margin-bottom: var(--space-4);
-    padding: var(--space-3) var(--space-4);
-    background: var(--bg-surface);
-    border: 1px solid;
-    border-radius: var(--radius-sm);
   }
 
-  .flash--alert {
-    color: var(--danger);
-    border-color: var(--danger);
+  .alert-danger {
+    --bs-alert-color: var(--danger);
+    --bs-alert-bg: var(--bg-surface);
+    --bs-alert-border-color: var(--danger);
   }
 
-  .flash--notice {
-    color: var(--success);
-    border-color: var(--success);
+  .alert-success {
+    --bs-alert-color: var(--success);
+    --bs-alert-bg: var(--bg-surface);
+    --bs-alert-border-color: var(--success);
   }
 
   /* ul.error keeps the base list spacing. */
@@ -34,48 +31,76 @@
     text-decoration: none;
   }
 
+  /* Top bar (body > nav.navbar): the links keep the old compact look; Bootstrap's padding is zeroed. */
+  body > nav.navbar .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0;
+  }
+
+  body > nav.navbar .nav-link:has(> .brand-mark) {
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+  }
+
   /* Signature move: the 2px crimson bar marks where you are, by shape and weight, not color alone. */
-  body > nav [aria-current],
-  nav strong[aria-current="page"] {
+  body > nav.navbar .nav-link[aria-current] {
     color: var(--text-primary);
     font-weight: 600;
     border-bottom: 2px solid var(--accent-primary);
   }
 
   @media (forced-colors: active) {
-    body > nav [aria-current],
-    nav strong[aria-current="page"] {
+    body > nav.navbar .nav-link[aria-current] {
       border-bottom-color: Highlight;
     }
   }
 
-  /* Sidebar (aside below the top bar): an opaque wine column with a hairline edge. The
-     current item gets a wine fill plus the 2px crimson underline of its label (no bar down
-     one side). */
+  /* Sidebar (aside below the top bar, Bootstrap offcanvas-start): an opaque wine column with a
+     hairline edge, inside .offcanvas-body because .offcanvas-md forces the aside transparent
+     from 48rem. The current item gets a wine fill plus the 2px crimson underline of its label
+     (no bar down one side). */
   .sidebar {
+    --bs-offcanvas-width: min(18rem, 85vw);
+    --bs-offcanvas-bg: var(--bg-surface);
+    --bs-offcanvas-padding-x: 0;
+    --bs-offcanvas-padding-y: 0;
+    --bs-offcanvas-transition: transform var(--duration-fast) var(--ease-standard),
+      visibility 0s linear var(--duration-fast);
+  }
+
+  .sidebar.show {
+    --bs-offcanvas-transition: transform var(--duration-fast) var(--ease-standard);
+  }
+
+  .sidebar .offcanvas-header {
+    justify-content: flex-end;
+    padding: var(--space-3) var(--space-3) 0;
+  }
+
+  .sidebar .offcanvas-body > nav {
     box-sizing: border-box;
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     gap: var(--space-3);
     padding: var(--space-4) var(--space-3) var(--space-6);
-    background: var(--bg-surface);
     border-inline-end: 1px solid var(--border-subtle);
-  }
-
-  .sidebar > nav {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .sidebar-header {
-    display: none;
-    justify-content: flex-end;
   }
 
   .sidebar-group {
     display: grid;
     gap: var(--space-1);
+  }
+
+  .sidebar .nav {
+    gap: var(--space-1);
+  }
+
+  .sidebar hr {
+    margin-block: 0;
   }
 
   /* The menu icon button (bi-list): a square target, no text. */
@@ -90,7 +115,7 @@
     block-size: 1.25rem;
   }
 
-  .sidebar-group-label {
+  .sidebar-heading {
     margin: 0;
     padding-inline: var(--space-3);
     color: var(--text-muted);
@@ -100,30 +125,22 @@
     text-transform: uppercase;
   }
 
-  .sidebar-menu {
-    display: grid;
-    gap: var(--space-1);
-  }
-
-  .sidebar-menu a {
+  .sidebar .nav-link {
     display: flex;
     align-items: center;
     min-block-size: 2.5rem;
-    padding-inline: var(--space-3);
+    padding: 0 var(--space-3);
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
-    color: var(--text-secondary);
-    text-decoration: none;
     transition: background-color var(--duration-fast) var(--ease-standard),
       color var(--duration-fast) var(--ease-standard);
   }
 
-  .sidebar-menu a:hover {
+  .sidebar .nav-link:hover {
     background: var(--bg-surface-hover);
-    color: var(--text-primary);
   }
 
-  .sidebar-menu a[aria-current] {
+  .sidebar .nav-link[aria-current] {
     background: var(--selected-bg);
     color: var(--text-primary);
     font-weight: 600;
@@ -131,56 +148,43 @@
     text-underline-offset: 0.35em;
   }
 
-  .sidebar .ui-separator {
-    margin-block: 0;
-  }
-
   /* The menu button opens the sidebar; it needs JS (html[data-js], set in the layout
-     head), so without it the button hides and the sidebar stays in the flow. */
-  html:not([data-js]) .sidebar-trigger {
+     head), so without it the button and the close header hide and the sidebar stays in the flow. */
+  html:not([data-js]) .sidebar-trigger,
+  html:not([data-js]) .sidebar .offcanvas-header {
     display: none;
   }
 
   @media (forced-colors: active) {
-    .sidebar-menu a[aria-current] {
+    .sidebar .nav-link[aria-current] {
       border-color: Highlight;
       text-decoration-color: Highlight;
     }
   }
 
-  /* Collapsed (offcanvas, from 48rem): the grid in base.css drops the column. */
+  /* Collapsed (offcanvas, from 48rem): the grid in base.css drops the column; the aside fills
+     the column's height with its wine nav. */
   @media (width >= 48rem) {
     html[data-sidebar="collapsed"] .sidebar {
       display: none;
     }
+
+    .sidebar .offcanvas-body > nav {
+      min-block-size: calc(100vh - var(--bar-height) - var(--footer-height));
+    }
   }
 
-  /* Below 48rem the sidebar is a sheet from the left, over a scrim and above the bars;
-     the page behind is inert. */
+  /* Below 48rem, with JS, offcanvas-md (added by the controller) makes the sidebar a sheet from
+     the left, above the bars; the page behind is inert. Until the controller connects it stays
+     hidden, so the column never flashes in the flow. Its scrim is the box-shadow below: the
+     Bootstrap backdrop belongs to the Offcanvas JS, which is not used. */
   @media (width < 48rem) {
-    html[data-js] .sidebar {
-      position: fixed;
-      inset-block: 0;
-      inset-inline-start: 0;
-      z-index: 4;
-      inline-size: min(18rem, 85vw);
-      overflow-y: auto;
-      translate: -100% 0;
-      visibility: hidden;
-      transition: translate var(--duration-fast) var(--ease-standard),
-        visibility 0s linear var(--duration-fast);
+    html[data-js] .sidebar:not(.offcanvas-md) {
+      display: none;
     }
 
-    html[data-js] body[data-sidebar-open] > .sidebar {
-      translate: none;
-      visibility: visible;
-      /* The scrim: dims the inert page beside the sheet. */
+    body[data-sidebar-open] #sidebar {
       box-shadow: 0 0 0 100vmax rgb(10 7 8 / 0.7);
-      transition: translate var(--duration-fast) var(--ease-standard);
-    }
-
-    html[data-js] body[data-sidebar-open] > .sidebar .sidebar-header {
-      display: flex;
     }
   }
 
@@ -1049,13 +1053,13 @@
     border-color: var(--kind-light);
   }
 
-  [data-kind] .sidebar-menu a[aria-current] {
+  [data-kind] .sidebar .nav-link[aria-current] {
     background: var(--kind-dark);
     text-decoration-color: var(--kind-light);
   }
 
   @media (forced-colors: active) {
-    [data-kind] .sidebar-menu a[aria-current] {
+    [data-kind] .sidebar .nav-link[aria-current] {
       text-decoration-color: Highlight;
     }
   }

@@ -31,13 +31,13 @@
   </head>
 
   <body data-controller="sidebar" data-action="keydown.esc->sidebar#close keydown->sidebar#trap click->sidebar#outside" <%= tag.attributes(data: { kind: content_for(:kind).presence }) %>>
-    <a href="#conteudo"><%= t(".skip_link") %></a>
-    <%# Top bar: the main nav, fixed at the top; the menu icon (after the brand) collapses the sidebar or opens it as a sheet. %>
-    <nav aria-label="<%= t(".nav_label") %>">
+    <a class="visually-hidden-focusable" href="#conteudo"><%= t(".skip_link") %></a>
+    <%# Top bar: the main nav, sticky at the top; the menu icon (after the brand) collapses the sidebar or opens it as a sheet. %>
+    <nav class="navbar sticky-top bg-body-secondary" aria-label="<%= t(".nav_label") %>">
       <%= main_nav_link safe_join([ image_tag("/icon.svg", alt: "", class: "brand-mark"), t("app.name") ]), root_path %>
-      <%= ui_button variant: :outline, size: :sm, class: "sidebar-trigger",
+      <%= render Components::ButtonComponent.new(variant: :outline, size: :sm, class: "sidebar-trigger",
             aria: { label: t(".menu"), controls: "sidebar", expanded: "true" }, title: t(".menu"),
-            data: { slot: "sidebar-trigger", sidebar_target: "trigger", action: "sidebar#toggle" } do %>
+            data: { sidebar_target: "trigger", action: "sidebar#toggle" }) do %>
         <%= icon_list %>
       <% end %>
       <%= catalog_nav_link t(".library"), "library" %>
@@ -46,10 +46,10 @@
       <%= main_nav_link t(".decks"), decks_path if authenticated? %>
       <%= main_nav_link t(".collection"), collection_path if authenticated? %>
     </nav>
-    <%= render "components/sidebar" %>
+    <%= render "partials/sidebar" %>
     <main id="conteudo">
-      <%= tag.div(flash[:alert], class: "flash flash--alert") if flash[:alert] %>
-      <%= tag.div(flash[:notice], class: "flash flash--notice") if flash[:notice] %>
+      <%= tag.div(flash[:alert], class: "alert alert-danger") if flash[:alert] %>
+      <%= tag.div(flash[:notice], class: "alert alert-success") if flash[:notice] %>
       <%= yield %>
     </main>
     <footer><%= render "partials/legal" %></footer>

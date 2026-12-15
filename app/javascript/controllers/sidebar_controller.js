@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Main sidebar (DSV-05). From 48rem the trigger collapses the sidebar (offcanvas) and the
+// Main sidebar (DSV-05, BSD-21, BSD-22; Bootstrap offcanvas-start markup, no Bootstrap JS). From 48rem the trigger collapses the sidebar (offcanvas) and the
 // choice is kept in localStorage and on <html> (Turbo visits keep it; the layout head
 // restores it before the first paint). Below 48rem the same sidebar is a sheet: the
 // trigger opens it, the rest of the page goes inert and Tab wraps inside it, and Esc,
@@ -12,6 +12,9 @@ export default class extends Controller {
   static targets = ["panel", "trigger"]
 
   connect() {
+    // Below 48rem (Bootstrap md) offcanvas-md makes the panel a sheet; added here so that
+    // without JS the sidebar stays in the page flow.
+    this.panelTarget.classList.add("offcanvas-md")
     this.narrow = window.matchMedia(NARROW)
     this.onMediaChange = () => this.close({ restoreFocus: false })
     this.narrow.addEventListener("change", this.onMediaChange)
@@ -25,6 +28,7 @@ export default class extends Controller {
     this.narrow.removeEventListener("change", this.onMediaChange)
     document.removeEventListener("turbo:before-cache", this.beforeCache)
     this.setInert(false)
+    this.panelTarget.classList.remove("offcanvas-md", "show")
   }
 
   toggle() {
@@ -41,6 +45,7 @@ export default class extends Controller {
 
   open() {
     this.element.dataset.sidebarOpen = ""
+    this.panelTarget.classList.add("show")
     this.setInert(true)
     this.sync()
     const current = this.panelTarget.querySelector("a[aria-current]") || this.panelTarget.querySelector("a")
@@ -50,6 +55,7 @@ export default class extends Controller {
   close({ restoreFocus = true } = {}) {
     if (!this.isOpen) return this.sync()
     delete this.element.dataset.sidebarOpen
+    this.panelTarget.classList.remove("show")
     this.setInert(false)
     this.sync()
     if (restoreFocus) this.triggerTarget.focus()

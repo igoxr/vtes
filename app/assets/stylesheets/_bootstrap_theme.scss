@@ -56,6 +56,12 @@ main .btn-link {
   --bs-navbar-color: var(--text-secondary);
 }
 
+// .nav redefines the link colors on itself, so the sidebar's groups restate them.
+#sidebar .nav {
+  --bs-nav-link-color: var(--text-secondary);
+  --bs-nav-link-hover-color: var(--text-primary);
+}
+
 // Focus (R4, AD-027): Bootstrap's (0,2,0) focus rules set outline: 0, so the outline of the
 // global :focus-visible is restored here; inside main the canvas halo keeps it on the gradient.
 :is(.btn, .form-control, .form-select, .form-check-input, .nav-link, .page-link, .btn-close):focus-visible,
