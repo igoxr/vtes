@@ -390,4 +390,21 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
       assert_in_delta expected, value, TOLERANCE, ".text-bg-#{side}"
     end
   end
+
+  # The e-mail is a light surface (BSD-47); text and link are measured from the compiled literals.
+  test "e-mail text and link keep AA on the e-mail ground and the link is underlined (BSD-35, BSD-47)" do
+    compiled = Rails.root.join("app/assets/builds/mailer.css").read
+    declaration = ->(css_class, property) { compiled[/\.email-#{css_class}\{(?:[^}]*;)?#{property}:(#\h{3,6})/, 1] }
+    full = ->(hex) { hex.size == 4 ? "#" + hex.delete_prefix("#").chars.map { _1 * 2 }.join : hex }
+
+    ground = full.(declaration.("body", "background-color"))
+    assert_equal "#ffffff", ground
+    text = full.(declaration.("body", "color"))
+    link = full.(declaration.("link", "color"))
+    assert_operator ratio(text, ground), :>=, 4.5, "e-mail text on the ground"
+    assert_operator ratio(link, ground), :>=, 4.5, "e-mail link on the ground"
+    assert_in_delta 5.3, ratio(link, ground), 0.1
+    assert_equal ground, full.(declaration.("content", "background-color")), "the content cell sits on the same ground"
+    assert_match(/\.email-link\{[^}]*text-decoration:underline/, compiled)
+  end
 end

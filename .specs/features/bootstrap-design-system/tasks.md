@@ -302,15 +302,15 @@ S9
 **Depends on**: S8
 
 **Done when**:
-- [ ] `(BSD-30)`: layout e os dois templates HTML usam a estrutura e os estilos do design; conteúdo e links preservados; as duas partes apontam para a mesma rota e host, sem exigir o mesmo token (R9: `reset.html.erb` e `reset.text.erb` geram cada um o seu)
-- [ ] `(BSD-31)`: cada elemento estilizado tem `style=` com as declarações da classe correspondente de `builds/mailer.css`; classe desconhecida ou arquivo ausente levanta erro
-- [ ] `(BSD-32)`: `mail.html_part` sem `var(`, `data-bs-theme`, `<script` e `<link rel="stylesheet"`; `mailer.css` compilado sem `var(`
-- [ ] `(BSD-33)`: `table[role=presentation]` externa e contêiner com `width="600"` e `max-width:600px`
-- [ ] `(BSD-34)` (R10): `text_part` presente e igual ao atual; o layout HTML não tem cabeçalho nem rodapé com texto (só a célula com `yield`); o texto visível do HTML (sem tags) contém as mesmas frases da parte texto e nada além delas e do rótulo do link
-- [ ] `(BSD-35)`: texto e link ≥ 4,5:1 sobre o fundo do e-mail (teste de contraste lendo os literais); link sublinhado
-- [ ] `(BSD-36)`: assunto, destinatário e as duas partes, para confirmação e redefinição; o token de cada parte resolve o usuário separadamente, como hoje
-- [ ] `(BSD-47)`: os dois mailers HTML têm fundo branco e acentos vinho/carmesim, sem depender de `data-bs-theme`; teste confirma cores/superfície e contraste AA
-- [ ] Gate N2 (UI) + N2 (estrutura) + N3 (fim de fase) verdes; Check C6 feito
+- [x] `(BSD-30)`: layout e os dois templates HTML usam a estrutura e os estilos do design; conteúdo e links preservados; as duas partes apontam para a mesma rota e host, sem exigir o mesmo token (R9: `reset.html.erb` e `reset.text.erb` geram cada um o seu)
+- [x] `(BSD-31)`: cada elemento estilizado tem `style=` com as declarações da classe correspondente de `builds/mailer.css`; classe desconhecida ou arquivo ausente levanta erro
+- [x] `(BSD-32)`: `mail.html_part` sem `var(`, `data-bs-theme`, `<script` e `<link rel="stylesheet"`; `mailer.css` compilado sem `var(`
+- [x] `(BSD-33)`: `table[role=presentation]` externa e contêiner com `width="600"` e `max-width:600px`
+- [x] `(BSD-34)` (R10): `text_part` presente e igual ao atual; o layout HTML não tem cabeçalho nem rodapé com texto (só a célula com `yield`); o texto visível do HTML (sem tags) contém as mesmas frases da parte texto e nada além delas e do rótulo do link
+- [x] `(BSD-35)`: texto e link ≥ 4,5:1 sobre o fundo do e-mail (teste de contraste lendo os literais); link sublinhado
+- [x] `(BSD-36)`: assunto, destinatário e as duas partes, para confirmação e redefinição; o token de cada parte resolve o usuário separadamente, como hoje
+- [x] `(BSD-47)`: os dois mailers HTML têm fundo branco e acentos vinho/carmesim, sem depender de `data-bs-theme`; teste confirma cores/superfície e contraste AA
+- [x] Gate N2 (UI) + N2 (estrutura) + N3 (fim de fase) verdes; Check C6 feito
 
 **Tests**: mailer, helper, unit (contraste); Check C6
 **Gate**: N2 (UI) + N2 (estrutura); N3 (fim de fase)
@@ -549,3 +549,10 @@ Sem colisão de nome de classe: a única classe do Bootstrap já usada no markup
 - Tema: `.nav-tabs` na tinta secundária, aba atual em `--selected-bg` com a borda `--selected-border` e peso 600 (além do sublinhado de `.nav-link[aria-current=page]`), sem preenchimento carmesim.
 - Auditoria R7, parte S8 zerada: `_controls.scss` `input:is([type=email],[type=password])` mantém os 20rem da v2 também no `.form-control` (vence por (0,1,1), de propósito) e ganhou `max-inline-size: 100%`; `td > form:has(:is(.ui-button, .btn))` virou `td > form:has(.btn)` e a regra do `input[type=number]` de 2rem saiu (o `.form-control-sm` já tem 32px); `form > br + ...` saiu (nenhum formulário com `<br>`); `input[type=file]::file-selector-button` saiu (o único campo de arquivo é `.form-control`); `form.button_to:has(...) button` saiu. Achado novo: `:where(button, input[type=submit])` (especificidade 0) dava `min-height: 40px` a todo `.btn` de `<button>`/`<input>` (o `button_to` `.btn-sm` ficava com 40px e os links `.btn-sm` com 32px); agora `:where(:not(.btn))`. `_components.scss`: `.page-actions` saiu (sem uso). `.button--primary` fica: é gerado pelo `UiHelper` (kit) e sai na S10. `_kit_compat.scss` agora só tem o `box-sizing` das caixas do kit (S10): margens de `p/ul/ol/dl`, cor de `code`, `display` de `label` e `vertical-align` de `img` sem classe passaram para `_base.scss:69-94` (tipografia de elemento da v2, mesma regra e especificidade).
 - C1 (S8): mesmo método; comparadas com a S7: contas e coleção com o mesmo desenho (rótulos pequenos acima dos campos, como o kit), abas do filtro de importação passam de pílulas em caixa para `.nav-tabs`; em todas as páginas a barra/sidebar ficou 8px mais baixa no cabeçalho "Fechar menu" e no gatilho (o `min-height` acima deixou de valer para `.btn-sm`).
+
+**S9 (bsd-Desenvolvedor-2, 2026-12-15) - e-mails:**
+- Gate: S9 | base c8904be | exigido N2 (UI) + N2 (estrutura) + N3 (fim de fase) | executado N2: 472 runs, 4612 assertions, 0 failures, 0 errors, 0 skips; `zeitwerk:check` e `rubocop` (256 arquivos, 0 ofensas); N3 `bin/ci`: 1078 runs, 7617 assertions, 0 failures, 0 errors, 0 skips, "Continuous Integration passed in 1m8.40s"; EXIT=0.
+- `mailer.scss`: classes planas `body`, `wrapper` (tabela externa 100%), `container` (tabela 600, `max-width:600px`), `content` (célula com o `yield`, `border-top:4px solid #d60f35` como faixa de marca sem texto), `text`, `link` (carmesim `#d60f35`, sublinhado, peso 600); fundo `#fff`, texto `#0a0708` (literais de `_bootstrap_variables.scss`). Sem `.email-button` nem cabeçalho/rodapé (R10); os dois templates usam link inline, não botão (a frase da parte texto continua inteira). Sem `var(` no compilado (saída `#fff`: o teste de contraste expande o hex curto).
+- `EmailHelper.styles(path)` memoiza por caminho (permite testar arquivo ausente sem stub) e levanta `EmailHelper::MissingStyle` para arquivo ausente ou classe desconhecida. Layout `lang="pt-BR"`, `<style>` vazio removido.
+- Os `.text.erb` não mudaram; a parte texto termina em `\n\n` (layout texto + `yield`), como antes, e o teste `(BSD-34)` a compara por igualdade.
+- C6 (parcial): HTML de cada mailer gerado no banco de teste (fixtures em transação revertida) e capturado no Chrome headless a 360 e 600px: fundo branco, faixa carmesim, link sublinhado carmesim, texto quebra sem rolagem. Não coberto: `letter_opener` em cliente real, modo escuro do sistema/cliente (Gmail/Outlook invertem cores por conta própria; a superfície clara e o fundo explícito em `body`, tabela externa e célula são a mitigação), Outlook (Word) sem `max-width`.

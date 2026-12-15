@@ -1,4 +1,52 @@
 // E-mail styles (AD-031): only the functions and the literals, never Bootstrap components,
-// so the output has no var(). The flat .email-* rules come with the mailers.
+// so the output has no var(). Flat one-class .email-* rules that EmailHelper#email_style
+// inlines into style="". Light surface (BSD-47, user decision Q3 = A): white ground, ink
+// and crimson accents, no data-bs-theme, because mail clients invert dark themes on their own.
 @import "bootstrap/functions";
 @import "bootstrap_variables";
+
+$email-bg: #ffffff;
+$email-ink: $body-bg-dark; // #0a0708 on white
+$email-link: $primary; // #d60f35 on white
+$email-width: 600px;
+
+.email-body {
+  margin: 0;
+  padding: 0;
+  background-color: $email-bg;
+  color: $email-ink;
+  font-family: $font-family-sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.email-wrapper {
+  width: 100%;
+  background-color: $email-bg;
+}
+
+.email-container {
+  width: 100%;
+  max-width: $email-width;
+  background-color: $email-bg;
+}
+
+.email-content {
+  padding: 32px 24px;
+  background-color: $email-bg;
+  border-top: 4px solid $email-link;
+}
+
+.email-text {
+  margin: 0;
+  color: $email-ink;
+  font-family: $font-family-sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.email-link {
+  color: $email-link;
+  font-weight: 600;
+  text-decoration: underline;
+}

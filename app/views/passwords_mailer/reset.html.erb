@@ -1,6 +1,6 @@
-<p>
+<p style="<%= email_style(:text) %>">
   <%= t(".body") %>
-  <%= link_to t(".link"), edit_password_url(@user.password_reset_token) %>.
+  <%= link_to t(".link"), edit_password_url(@user.password_reset_token), style: email_style(:link) %>.
 
   <%= t(".expiry", duration: distance_of_time_in_words(0, @user.password_reset_token_expires_in)) %>
 </p>
