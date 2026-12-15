@@ -11,13 +11,22 @@ colors:
   control-edge: "#8a6a71"
   crimson: "#ff5e6f"
   crimson-lit: "#ff7a88"
+  action-crimson: "#d60f35"
+  action-crimson-deep: "#c40025"
+  selected-wine: "#3a0b12"
+  selected-edge: "#8d051a"
   parchment: "#f3e8d4"
   pencil: "#cdbca5"
   slate-label: "#9a8a79"
   ink-on-crimson: "#0a0708"
+  white-on-action: "#ffffff"
+  wash-ink: "#ffffff"
+  wash-ink-secondary: "#fbf4e8"
   coral-alert: "#ff9a7a"
   mint-confirm: "#4ade80"
   amber-notice: "#fbbf24"
+  library-green: "#4f9f7c"
+  crypt-brown: "#89612e"
 typography:
   headline:
     fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
@@ -60,7 +69,10 @@ typography:
 rounded:
   xs: "6px"
   sm: "8px"
+  md: "10px"
   lg: "12px"
+  xl: "16px"
+  pill: "9999px"
 spacing:
   "1": "4px"
   "2": "8px"
@@ -70,33 +82,47 @@ spacing:
   "8": "32px"
 components:
   button-primary:
-    backgroundColor: "{colors.crimson}"
-    textColor: "{colors.ink-on-crimson}"
-    rounded: "{rounded.sm}"
-    padding: "0 16px"
+    backgroundColor: "{colors.action-crimson}"
+    textColor: "{colors.white-on-action}"
+    rounded: "{rounded.md}"
+    padding: "8px 16px"
     height: "2.5rem"
   button-primary-hover:
-    backgroundColor: "{colors.crimson-lit}"
-    textColor: "{colors.ink-on-crimson}"
-  button-secondary:
-    backgroundColor: "{colors.wine-raised}"
-    textColor: "{colors.parchment}"
-    rounded: "{rounded.sm}"
-    padding: "0 16px"
+    backgroundColor: "{colors.action-crimson-deep}"
+    textColor: "{colors.white-on-action}"
+  button-outline:
+    backgroundColor: "transparent"
+    textColor: "{colors.pencil}"
+    rounded: "{rounded.md}"
+    padding: "8px 16px"
     height: "2.5rem"
-  button-secondary-hover:
+  button-outline-hover:
     backgroundColor: "{colors.wine-lit}"
     textColor: "{colors.parchment}"
+  button-destructive:
+    backgroundColor: "{colors.wine-surface}"
+    textColor: "{colors.coral-alert}"
+    rounded: "{rounded.md}"
+    padding: "8px 16px"
+    height: "2.5rem"
   input:
     backgroundColor: "{colors.wine-raised}"
     textColor: "{colors.parchment}"
     rounded: "{rounded.sm}"
-    padding: "0 12px"
+    padding: "8px 12px"
     height: "2.5rem"
-  flash:
+  chip:
+    backgroundColor: "{colors.wine-raised}"
+    textColor: "{colors.pencil}"
+    rounded: "{rounded.pill}"
+    padding: "4px 16px"
+  chip-selected:
+    backgroundColor: "{colors.selected-wine}"
+    textColor: "{colors.crimson}"
+  alert:
     backgroundColor: "{colors.wine-surface}"
-    rounded: "{rounded.sm}"
-    padding: "12px 16px"
+    rounded: "{rounded.md}"
+    padding: "16px"
   nav-bar:
     backgroundColor: "{colors.wine-surface}"
     textColor: "{colors.pencil}"
@@ -106,7 +132,7 @@ components:
 
 # Design System: VTES
 
-<!-- Linguagem qualitativa (nome-guia, nomes das cores, filosofia de elevação e de componentes): proposta do Designer na T14, aprovada pelo usuário no UAT em 2026-12-14 (pergunta P3). Os valores do frontmatter são os de app/assets/stylesheets/tokens.css e não dependem dessa revisão. -->
+<!-- Linguagem qualitativa (nome-guia, nomes das cores, filosofia de elevação e de componentes): proposta do Designer na T14 da v2, aprovada pelo usuário no UAT em 2026-12-14 (pergunta P3), mantida no refinamento da migração para Bootstrap (bootstrap-design-system, S11, 2026-12-15). Os valores do frontmatter são os de app/assets/stylesheets/tokens.css, repetidos como literais em app/assets/stylesheets/_bootstrap_variables.scss. -->
 
 ## Overview
 
@@ -114,9 +140,9 @@ components:
 
 O VTES é uma bancada de trabalho para quem monta decks à noite, em sessões longas: a carta, a coleção e o deck ficam lado a lado, em tabelas densas sobre vinho. Nada disputa a atenção com o conteúdo. A superfície é chapada, as camadas se separam por fios de 1px e o texto claro carrega a leitura.
 
-A cor tem uma só tarefa: marcar decisão. O carmesim carmesim aparece na ação principal da página (no máximo uma), no contorno de foco e no traço que marca onde você está. As cores de estado (coral, menta, âmbar) só aparecem onde carregam significado. Tudo o mais é vinho e pergaminho.
+A cor tem uma só tarefa: marcar decisão. O carmesim aparece na ação principal da página (no máximo uma), no contorno de foco e no traço que marca onde você está. As cores de estado (coral, menta, âmbar) só aparecem onde carregam significado. Tudo o mais é vinho e pergaminho.
 
-O sistema recusa o dashboard de cards genérico e o "neon sobre preto" de bordas brilhantes. É CSS puro aplicado por elemento sobre o markup semântico, com tema só escuro e a pilha de fontes do sistema.
+O sistema recusa o dashboard de cards genérico e o "neon sobre preto" de bordas brilhantes. É Bootstrap 5.3 (gem `bootstrap`) compilado de Sass pelo `dartsass-rails`, com o tema escuro ligado por `data-bs-theme="dark"` no `<html>` e as variáveis do Bootstrap alimentadas pelos tokens do app. Os componentes reutilizáveis são ViewComponents em `app/shared/components` e os partials compartilhados ficam em `app/shared/partials`. A pilha de fontes é a do sistema.
 
 **Key Characteristics:**
 - Vinho chapado em quatro degraus, separado por fios de 1px, sem sombra.
@@ -127,49 +153,73 @@ O sistema recusa o dashboard de cards genérico e o "neon sobre preto" de bordas
 
 ## Colors
 
-Paleta contida: quatro degraus de vinho, pergaminho para o texto, um acento carmesim e três cores de estado separadas do acento.
+Paleta contida: quatro degraus de vinho, pergaminho para o texto, um acento carmesim com o seu preenchimento de ação e três cores de estado separadas do acento.
+
+**Onde os valores moram.** `app/assets/stylesheets/tokens.css` é a fonte das custom properties (`--bg-*`, `--text-*`, `--accent-*` etc.), lidas pelas parciais do app. `app/assets/stylesheets/_bootstrap_variables.scss` repete cada valor como literal Sass (as funções de cor do Bootstrap precisam de cores reais, não de `var()`), com o nome do token em comentário; `test/integration/design_tokens_contrast_test.rb` falha se um literal divergir do token. O mapeamento principal:
+
+| Token (`tokens.css`) | Variável Sass | Saída no tema escuro |
+| --- | --- | --- |
+| `--bg-canvas` | `$body-bg-dark` | `--bs-body-bg` |
+| `--bg-surface` | `$body-secondary-bg-dark` | `--bs-secondary-bg` (barra, sidebar, alertas) |
+| `--bg-surface-elevated` | `$body-tertiary-bg-dark`, `$input-bg` | `--bs-tertiary-bg`, fundo de campo |
+| `--bg-surface-hover` | `$secondary`, `$table-hover-bg` | `.btn-secondary`, `--bs-table-hover-bg` |
+| `--border-subtle` | `$border-color-dark` | `--bs-border-color` |
+| `--border-control` | `$input-border-color` | borda de `.form-control`/`.form-select` (só borda, nunca texto) |
+| `--accent-primary` | `$link-color-dark`, `$focus-ring-color`, `$input-focus-border-color` | `--bs-link-color`, borda de campo em foco |
+| `--accent-primary-hover` | `$link-hover-color-dark` | `--bs-link-hover-color` |
+| `--action-primary` | `$primary` | `.btn-primary` |
+| `--text-primary` / `--text-secondary` / `--text-muted` | `$body-color-dark` / `$body-secondary-color-dark` / `$body-tertiary-color-dark` | `--bs-body-color` / `--bs-secondary-color` / `--bs-tertiary-color` |
+| `--text-on-action` / `--text-on-accent` | `$color-contrast-light` / `$color-contrast-dark` | texto calculado sobre as cores do tema |
+| `--danger` / `--success` / `--warning` | `$danger` / `$success` / `$warning` | `.btn-danger`, `.alert-*`, `.text-*` |
+| `--library-mid` / `--crypt-mid` | `$library-mid` / `$crypt-mid` (em `$theme-colors`) | `.text-bg-library`, `.border-crypt`, `--bs-library` |
+
+Tokens sem equivalente no Bootstrap (`--selected-*`, `--action-primary-hover`, `--page-*`, `--panel-*`, `--text-on-wash*`, `--kind-*`) ficam como custom properties e entram nos componentes do Bootstrap por `--bs-*` em `_bootstrap_theme.scss`.
 
 ### Primary
-- **Carmesim** (#ff5e6f): o botão primário (`.button--primary`), o contorno de foco de 2px, o traço do item atual (`aria-current`), a seleção de texto, o cursor de texto e o checkbox marcado. Nunca em texto corrido nem em superfície grande.
-- **Carmesim Acesa** (#ff7a88): o hover do botão primário.
-- **Ação Carmesim** (#d60f35, hover #c40025): preenchimento do botão primário, com texto branco (5,28:1 e 6,22:1); o acento #ff5e6f fica para foco, sublinhado, ícones e chips marcados.
-- **Tinta sobre Carmesim** (#0a0708): o texto sobre o acento (6,77:1); texto branco sobre o acento claro reprova (2,97:1).
+- **Carmesim** (#ff5e6f): o contorno de foco de 2px, o traço do item atual (`aria-current`), a borda do campo em foco, o texto do chip marcado, a seleção e o cursor de texto e o hover dos links fora de `main`. Nunca em texto corrido nem em superfície grande.
+- **Carmesim Acesa** (#ff7a88): só `--bs-link-hover-color` do Bootstrap (`$link-hover-color-dark`); nenhuma regra do app a usa hoje.
+- **Ação Carmesim** (#d60f35, hover e ativo em **Ação Profunda** #c40025): o preenchimento do `.btn-primary`, com **Branco de Ação** (#ffffff) por cima (5,28:1 e 6,22:1). O acento claro fica para foco, sublinhado, ícones e chips marcados.
+- **Tinta sobre Carmesim** (#0a0708): o texto sobre o acento claro (6,77:1); texto branco sobre o acento claro reprova (2,97:1).
+- **Vinho Selecionado** (#3a0b12) com **Fio Selecionado** (#8d051a): o fundo e a borda do chip marcado e da aba atual de `.nav-tabs`.
 
 ### Neutral
-- **Vinho Noturno** (#0a0708): o fundo chapado da página em `forced-colors` e `prefers-contrast: more`. Fora deles, o `body` pinta o gradiente do usuário (`--page-gradient`, verde-água no canto superior esquerdo até marrom no inferior direito, sobre `#161914`). O texto de `main` sobre o gradiente usa `--text-on-wash` (#ffffff) e `--text-on-wash-secondary` (#fbf4e8), nunca o mudo; as caixas de filtro levam o vidro do usuário (`--panel-tint` sobre `--panel-floor` preto 0,78) (T11b, decisão do usuário de 2026-12-14).
-- **Vinho de Bancada** (#150a0d): a barra de navegação e o fundo do flash.
-- **Vinho Elevado** (#1e1012): campos, selects, botões secundários e `code`.
-- **Vinho Aceso** (#2a1418): o hover do botão secundário.
-- **Fio Discreto** (#38080f): divisores de linha de tabela, bordas de `fieldset` e da navegação.
+- **Vinho Noturno** (#0a0708): o fundo chapado da página em `forced-colors` e `prefers-contrast: more`, e o halo de 6px do foco em `main`. Fora deles, o `body` pinta o gradiente do usuário (`--page-gradient`, verde-água no canto superior esquerdo até marrom no inferior direito, sobre `#161914`). O texto de `main` sobre o gradiente usa **Tinta de Lavagem** (#ffffff) e **Tinta de Lavagem Secundária** (#fbf4e8), nunca o mudo; as caixas de filtro levam o vidro do usuário (`--panel-tint` sobre `--panel-floor` preto 0,78).
+- **Vinho de Bancada** (#150a0d): a barra de navegação, a sidebar, o rodapé e o fundo dos alertas e do botão destrutivo.
+- **Vinho Elevado** (#1e1012): campos, selects e chips.
+- **Vinho Aceso** (#2a1418): o hover de botões, chips, links da paginação e linhas de tabela; o `.btn-secondary`.
+- **Fio Discreto** (#38080f): divisores de linha de tabela, bordas da navegação e das abas.
 - **Fio Firme** (#5b0714): a borda sob o cabeçalho da tabela, a borda da coluna fixada em telas estreitas e a sombra que indica rolagem.
-- **Contorno de Controle** (#8a6a71): a borda de campos, selects, checkbox e botões (3:1 ou mais sobre os fundos).
-- **Pergaminho** (#f3e8d4): texto principal e links.
-- **Lápis** (#cdbca5): texto secundário, `small`, links da navegação e o hover das bordas de controles.
+- **Contorno de Controle** (#8a6a71): a borda de campos, selects, checkbox, botões outline e paginação (3:1 ou mais sobre os fundos).
+- **Pergaminho** (#f3e8d4): texto principal dentro de caixas e o texto do hover.
+- **Lápis** (#cdbca5): texto secundário, `.form-label`, `small`, links da barra e da sidebar, botões outline, chips e a borda das caixas de filtro.
 - **Ardósia de Rótulo** (#9a8a79): cabeçalhos de tabela, `dt`, `legend` e placeholder (5,19:1 ou mais).
 
 ### Estado
-- **Coral de Alerta** (#ff9a7a): `.flash--alert`, `.error` e o texto do botão que exclui (`button_to` com `method: :delete`).
-- **Menta de Confirmação** (#4ade80): `.flash--notice`.
+- **Coral de Alerta** (#ff9a7a): `.alert-danger`, `.error` e o `.btn-danger` (texto e borda coral sobre Vinho de Bancada, sem preenchimento coral).
+- **Menta de Confirmação** (#4ade80): `.alert-success`.
 - **Âmbar de Aviso** (#fbbf24): o selo ⚠ de origem TWDA (`.twda-origin-badge`).
 
+### Lados do jogo
+- **Verde da Biblioteca** (#4f9f7c) e **Marrom da Cripta** (#89612e): cores de tema do Bootstrap (`library`, `crypt`), usadas por `.border-library`/`.border-crypt` nos atalhos da landing e por `BadgeComponent` com `tone:`. As variantes escuras e claras (`--library-*`, `--crypt-*`, `--kind-*`) seguem como custom properties do tema por tipo.
+
 ### Named Rules
-**The Decision Rule.** O carmesim marca só decisão: a única ação principal da página, o foco e o lugar atual. Se um elemento carmesim não for nenhum dos três, ele está errado. Exceção do tema por tipo (T13, decisão do usuário de 2026-12-14): no catálogo e na página da carta (`body[data-kind]`), o lugar atual no sidebar, os chips marcados, as bordas e legendas das caixas de filtro e o cabeçalho e o hover da tabela usam o verde da biblioteca ou o marrom da cripta (`--kind-dark`, `--kind-light`); a ação principal e o contorno de foco continuam carmesim.
+**The Decision Rule.** O carmesim marca só decisão: a única ação principal da página, o foco e o lugar atual. Se um elemento carmesim não for nenhum dos três, ele está errado. Exceção do tema por tipo (decisão do usuário de 2026-12-14): no catálogo e na página da carta (`body[data-kind]`), o lugar atual na sidebar, os chips marcados, as bordas e legendas das caixas de filtro e o cabeçalho e o hover da tabela usam o verde da biblioteca ou o marrom da cripta (`--kind-dark`, `--kind-light`); a ação principal e o contorno de foco continuam carmesim.
 
 **The Separate States Rule.** Estado nunca usa o acento: erro é coral, sucesso é menta, aviso é âmbar.
 
 ## Typography
 
-**Body Font:** a pilha do sistema (`system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`), sem fonte web nem download.
-**Mono Font:** `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`, só em `code`.
+**Body Font:** a pilha do sistema (`system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`), em `$font-family-sans-serif`, sem fonte web nem download.
+**Mono Font:** `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`$font-family-monospace`), só em `code`.
 
-A tipografia é a do sistema operacional, por decisão do usuário (sem Inter ou Geist). O caráter vem da escala curta, do peso 600 nos títulos e dos micro-rótulos espaçados.
+A tipografia é a do sistema operacional, por decisão do usuário (sem Inter ou Geist). O caráter vem da escala curta, do peso 600 nos títulos e dos micro-rótulos espaçados. O corpo do Bootstrap é `$font-size-base` 0.875rem e o pequeno, `$font-size-sm` 0.75rem. Os títulos herdam a cor do contexto (`$headings-color-dark: inherit`): Tinta de Lavagem sobre o gradiente, Pergaminho dentro de caixas.
 
 ### Hierarchy
 - **Headline** (600, 1.375rem, 1.25, -0.01em): o `h1` de cada página, com `text-wrap: balance`.
 - **Title** (600, 1.125rem, 1.25, -0.01em): `h2`, as seções (Cripta, Biblioteca, Impressões).
 - **Subtitle** (600, 1rem, 1.25, -0.01em): `h3`.
-- **Body** (400, 0.875rem, 1.5): o corpo da aplicação e das 5 páginas estáticas; parágrafos e listas limitados a 72ch.
-- **Small** (400, 0.75rem): `small`, em Lápis; explicações e detalhes de afinidade.
+- **Body** (400, 0.875rem, 1.5): o corpo da aplicação; parágrafos e listas limitados a 72ch.
+- **Small** (400, 0.75rem): `small` e `.form-label`, em Lápis; explicações e detalhes de afinidade.
 - **Label** (500–600, 0.6875rem, +0.06em, caixa alta): `th`, `dt` e `legend`, em Ardósia de Rótulo. 0.6875rem (11px) é o piso de todo o sistema.
 
 ### Named Rules
@@ -177,66 +227,87 @@ A tipografia é a do sistema operacional, por decisão do usuário (sem Inter ou
 
 ## Layout
 
-Fluxo de documento, sem grid de página. A barra de navegação tem 56px de altura mínima, rola com a página e quebra em linhas quando falta largura. O `main` tem `padding` de 24px × 32px; até 40rem de largura cai para 16px. O ritmo usa a escala de 4px (4, 8, 12, 16, 24, 32px). Títulos têm mais espaço acima (24px) que abaixo (12px).
+Fluxo de documento. A barra de navegação (`nav.navbar.sticky-top`) tem 56px de altura mínima e fica presa ao topo; abaixo de 40rem os links rolam na horizontal sem quebrar. A sidebar (`aside#sidebar.offcanvas-start`, até 18rem) fica ao lado do `main` a partir de 48rem e recolhe pelo gatilho da barra; abaixo de 48rem, com JS, vira uma folha (`.offcanvas-md`) que abre por cima da página. O rodapé é fixo e compacto. O `main` tem `padding` de 24px × 32px; até 40rem cai para 16px. O ritmo usa a escala de 4px (4, 8, 12, 16, 24, 32px; `$spacer` 1rem para os utilitários `.p-*`, `.gap-*`). Títulos têm mais espaço acima (24px) que abaixo (12px).
 
-Tabelas largas não ganham wrapper: quem rola na horizontal é o `main`, e o texto fora da tabela reflui até 320px. Até 40rem:
+Tabelas (`.table.table-hover`, largura automática, sem fundo) não ganham wrapper: quem rola na horizontal é o `main`, e o texto fora da tabela reflui até 320px. Até 40rem:
 - as células apertam o recuo lateral para 8px;
 - a última coluna de uma tabela com formulário (ações do deck, adicionar à coleção) fica fixada na borda direita, com um fio de 1px;
 - uma sombra em Fio Firme aparece na borda do `main` enquanto houver tabela além dela.
 
 ## Elevation & Depth
 
-**Plano, camadas por borda, com uma exceção pedida pelo usuário (T11b, 2026-12-14):** as caixas de filtro levam a sombra `--box-shadow`, e as da TWDA também `backdrop-filter: blur(24px)` a partir de 48rem. O foco em `main` ganha um halo `--bg-canvas` de 6px em volta do contorno carmesim. Fora disso não há `box-shadow` de elevação. A profundidade vem dos quatro degraus de vinho e dos fios de 1px. As únicas sombras são funcionais: o anel decorativo de foco dos campos (`0 0 0 3px` em carmesim a 14%) e o fio interno da coluna fixada (`inset 1px 0 0` em Fio Firme).
+**Plano, camadas por borda, com uma exceção pedida pelo usuário (2026-12-14):** as caixas de filtro (`.card.filter-group`, `.card.filter-box`) levam a sombra `--box-shadow`, e as da TWDA também `backdrop-filter: blur(24px)` a partir de 48rem. O foco em `main` ganha um halo Vinho Noturno de 6px em volta do contorno carmesim. Fora disso não há `box-shadow` de elevação: o anel translúcido de foco do Bootstrap está desligado (`$focus-ring-width: 0`). A profundidade vem dos quatro degraus de vinho e dos fios de 1px. A única outra sombra é funcional: o fio interno da coluna fixada (`inset 1px 0 0` em Fio Firme).
 
 ### Named Rules
 **The Hairline Rule.** Uma camada se separa da outra por um fio de 1px ou por um degrau de vinho, nunca por sombra.
 
 ## Shapes
 
-Cantos discretos: 8px nos controles (campos, botões, flash, atalho "Pular para o conteúdo"), 12px nos `fieldset` e 6px em `code`. Não há pílulas nem cantos vivos.
+Cantos discretos: 8px nos campos e no atalho "Pular para o conteúdo" (`$input-border-radius`, `$border-radius-sm`), 10px nos botões e alertas (`$border-radius`), 12px nos atalhos da landing (`$border-radius-lg`), 16px nas caixas de filtro (`$border-radius-xl`) e 6px em `code`. A pílula (`$border-radius-pill`) fica só para os chips de filtro e a legenda das caixas de filtro. Não há cantos vivos.
 
 ## Components
 
+Os componentes são ViewComponents em `app/shared/components` (namespace `Components`, base `Components::ApplicationComponent`, que rejeita variante desconhecida com `ArgumentError`), cada um com teste em `test/components` e preview em `test/components/previews`. Os partials compartilhados ficam em `app/shared/partials` e são chamados por `render "partials/<nome>"`: `_sidebar`, `_table` e `_legal`.
+
+| Componente | Bootstrap | Uso |
+| --- | --- | --- |
+| `ButtonComponent` | `.btn` + `primary`, `secondary`, `outline`, `ghost`, `destructive`; `sm`, `default`, `lg` | botão ou link com cara de botão |
+| `BadgeComponent` | `.badge`, `tone: :library`/`:crypt` | rótulo curto, nunca controle |
+| `CardComponent` | `.card` com `with_header`, `with_body`, `with_footer` | atalhos da landing, caixas |
+| `FormFieldComponent` | `.form-label` + `.form-control` | campo com rótulo, descrição e erro |
+| `NavTabsComponent` | `.nav-tabs` ou `.nav-pills` | filtro de status da importação |
+| `PaginationComponent` | `.pagination` | anterior e próxima |
+| `ToggleChipComponent`, `ToggleGroupComponent`, `FilterGroupComponent` | `.btn-check` + `.btn`, `.btn-group`, `fieldset.card` | chips de filtro sobre inputs nativos |
+
 ### Buttons
-Discretos por padrão; só um por página fala alto.
-- **Secundário** (`button`, `input[type=submit]`): Vinho Elevado, borda de 1px em Contorno de Controle, texto Pergaminho 500, altura de 2.5rem, recuo de 16px, canto de 8px. No hover, o fundo vira Vinho Aceso e a borda vira Lápis. Desabilitado: texto Ardósia e cursor `not-allowed`.
-- **Primário** (`.button--primary`): Carmesim com Tinta sobre Carmesim, peso 600, borda transparente (que reaparece em `forced-colors`). Hover em Carmesim Acesa. No máximo um por página, e nenhum em página sem formulário principal.
-- **Destrutivo**: o secundário com texto Coral, aplicado por seletor a todo `button_to` com `method: :delete`. Isso inclui o "Cancelar" da importação da coleção, porque ele descarta o rascunho.
+Discretos por padrão; só um por página fala alto. Altura de 2.5rem (32px no `sm`), recuo de 16px, canto de 10px, peso 500.
+- **Primário** (`.btn-primary`): Ação Carmesim com Branco de Ação, peso 600. Hover e ativo em Ação Profunda. No máximo um por página, e nenhum em página sem formulário principal.
+- **Outline** (`.btn-outline-secondary`): texto Lápis, borda Contorno de Controle, sem fundo. No hover, fundo Vinho Aceso e texto Pergaminho. É o gatilho da sidebar e as ações secundárias.
+- **Ghost** (`.btn-link`): link sublinhado em Tinta de Lavagem dentro de `main` ("Limpar critérios"); na sidebar, o "Fechar menu" da folha.
+- **Destrutivo** (`.btn-danger`): texto e borda Coral sobre Vinho de Bancada; hover em Vinho Aceso. Inclui o "Cancelar" da importação da coleção, porque ele descarta o rascunho.
 
 ### Inputs
-Campos, selects e textarea em Vinho Elevado, borda de 1px em Contorno de Controle, altura de 2.5rem e canto de 8px. No hover, a borda vira Lápis. No foco, a borda vira Carmesim e ganha o anel decorativo de 3px. O indicador real é o contorno de foco do sistema. E-mail e senha têm 20rem de largura. O checkbox é nativo, com 20px e `accent-color` carmesim. Um `label` que envolve o seu controle vira `inline-flex` e nunca se separa dele numa quebra de linha.
+`.form-control` e `.form-select` em Vinho Elevado, borda de 1px em Contorno de Controle, altura de 2.5rem, recuo de 8px × 12px e canto de 8px. No foco, a borda vira Carmesim e o indicador é o contorno de foco de 2px. `.form-label` fica acima do campo, em Lápis 0.75rem peso 500. Placeholder em Ardósia de Rótulo. E-mail e senha têm 20rem de largura. O checkbox (`.form-check-input`) tem 20px. Sem JS, todo controle continua um `input` nativo.
+
+### Chips
+Pílulas sobre inputs nativos (`input.btn-check` + `label.btn`): Vinho Elevado, texto Lápis, peso do corpo. No hover, fundo Vinho Aceso e borda Lápis. Marcado: Vinho Selecionado, borda Fio Selecionado, texto Carmesim peso 600 (verde ou marrom no tema por tipo). Em `forced-colors`, o marcado ganha borda de 2px em `Highlight`. Na landing, os dois lados formam um grupo segmentado (`.btn-group`).
 
 ### Navigation
-A barra fica em Vinho de Bancada com fio inferior. "VTES" vem primeiro, em peso 700. Os demais links ficam em Lápis, sem sublinhado, com 2.5rem de altura.
+A barra (`nav.navbar.sticky-top.bg-body-secondary`) fica em Vinho de Bancada com fio inferior. A marca (moeda + "VTES") vem primeiro, em peso 700; depois o gatilho da sidebar (`ButtonComponent` outline `sm`, com `aria-controls`, `aria-expanded`) e os links `.nav-link` em Lápis, sem sublinhado, com 2.5rem de altura. A sidebar (`partials/_sidebar`) tem os grupos Cartas e Decks em `.nav.flex-column`; o seu comportamento (recolher, abrir como folha, foco preso, `inert` nos irmãos, Esc e clique fora) é só do `sidebar_controller.js`, sem o JS de Offcanvas do Bootstrap.
 
 ### Signature Component: o traço do lugar atual
-O item com `aria-current` (`"page"` na página exata, `"true"` na seção; na barra e nas abas Cripta/Biblioteca) ganha texto Pergaminho, peso 600 e um traço inferior de 2px em Carmesim. Forma e peso marcam o lugar, não só a cor. Em `forced-colors`, o traço usa `Highlight`.
+O item com `aria-current` (`"page"` na página exata, `"true"` na seção; na barra, na sidebar e nas abas Cripta/Biblioteca) ganha texto Pergaminho, peso 600 e um traço inferior de 2px em Carmesim (sublinhado afastado 0,3em nos `.nav-link`). Forma e peso marcam o lugar, não só a cor. Em `forced-colors`, o traço usa `Highlight`.
 
 ### Tables
-`border-collapse`, algarismos tabulares, cabeçalho em micro-rótulo sobre o Fio Firme, linhas separadas pelo Fio Discreto, `vertical-align: top` e quebra de palavra longa dentro da célula. Formulários dentro de células ficam lado a lado.
+`partials/_table` e as tabelas das telas usam `.table.table-hover`: sem fundo sobre o gradiente, largura automática, células de 8px × 12px, algarismos tabulares, cabeçalho em micro-rótulo sobre o Fio Firme, linhas separadas pelo Fio Discreto, `vertical-align: top` e quebra de palavra longa dentro da célula. Formulários dentro de células ficam lado a lado.
 
 ### Feedback
-- `.flash`: Vinho de Bancada, borda de 1px em volta toda na cor do estado (sem barra lateral), canto de 8px, largura máxima de 72ch.
+- `.alert-danger` / `.alert-success`: Vinho de Bancada, borda de 1px em volta toda e texto na cor do estado (sem barra lateral), canto de 10px, largura máxima de 72ch.
 - `.error`: texto Coral.
 - `.twda-origin-badge`: o glifo ⚠ em Âmbar, com área de 24×24px.
 
 ### Links
-Pergaminho sublinhado, com afastamento de 0,2em; no hover viram Carmesim. Links de ação vizinhos num parágrafo ganham 12px entre si.
+Na cor do texto do contexto, sublinhados com afastamento de 0,2em: Tinta de Lavagem sobre o gradiente de `main`, Pergaminho dentro de caixas. Em `main` o hover engrossa o sublinhado para 2px (o carmesim daria 1,72:1 sobre o gradiente); fora de `main` (barra, rodapé) o hover vira Carmesim. Links de ação vizinhos num parágrafo ganham 12px entre si.
+
+### Superfícies fora do layout
+- **E-mails** (`app/views/layouts/mailer.html.erb`): superfície clara por decisão do usuário (Q3 = A), exceção ao tema escuro. `app/assets/stylesheets/mailer.scss` importa só as funções e os literais do Bootstrap e compila classes planas `.email-*` (fundo #ffffff, texto Vinho Noturno, link em Ação Carmesim sublinhado, faixa superior de 4px em Ação Carmesim), aplicadas inline por `EmailHelper#email_style`; sem `var()`, `data-bs-theme`, script ou folha externa.
+- **Páginas de erro estáticas** (`public/400.html`, `404.html`, `406-unsupported-browser.html`, `422.html`, `500.html`): tema escuro com `data-bs-theme="dark"` e `lang="pt-BR"`, um `.card` centrado com o ícone, o título, o texto e o `.btn-primary` "Voltar ao início" (menos no 406). O estilo vem de `public/bootstrap-errors.css`, compilado de `errors.scss` (subconjunto do Bootstrap com os mesmos literais) por `bin/rails error_pages:css` e servido estático, fora do Propshaft, para funcionar quando `app/assets` falha. Sem CSS inline nem script.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** usar Carmesim (#ff5e6f) só na ação principal (`.button--primary`, no máximo uma por página), no contorno de foco de 2px com afastamento de 2px e no traço de 2px do `aria-current`.
-- **Do** escrever texto sobre o acento em Tinta sobre Carmesim (#0a0708).
+- **Do** usar Carmesim (#ff5e6f) só no contorno de foco de 2px com afastamento de 2px, no traço de 2px do `aria-current` e nos chips marcados, e Ação Carmesim (#d60f35) só no `.btn-primary`, no máximo um por página.
+- **Do** escrever texto sobre o acento claro em Tinta sobre Carmesim (#0a0708) e sobre a Ação Carmesim em Branco de Ação (#ffffff).
 - **Do** separar camadas com fios de 1px (#38080f, #5b0714) e degraus de vinho.
 - **Do** manter todo tamanho de fonte em `rem`, com corpo de 0.875rem e piso de 0.6875rem.
-- **Do** manter cada par de contraste coberto por `test/integration/design_tokens_contrast_test.rb`. Ao mudar um token, atualizar também as 5 cópias em `public/*.html`.
-- **Do** estilizar por elemento sobre o markup semântico; classes novas só quando o elemento não basta (`.button--primary`, `.flash`, `.error`).
+- **Do** mudar uma cor em `tokens.css` e no literal de `_bootstrap_variables.scss` juntos; `test/integration/design_tokens_contrast_test.rb` cobre a paridade e cada par de contraste. Depois de mexer em `errors.scss` ou `_bootstrap_variables.scss`, rodar `bin/rails error_pages:css` e versionar `public/bootstrap-errors.css`.
+- **Do** compor telas com as classes do Bootstrap e os componentes de `app/shared`; levar a cor de um token a um componente do Bootstrap pelas variáveis `--bs-*` em `_bootstrap_theme.scss`.
 
 ### Don't:
-- **Don't** usar sombra de elevação, brilho ou borda neon fora das caixas de filtro (exceção da T11b).
+- **Don't** usar sombra de elevação, brilho ou borda neon fora das caixas de filtro.
 - **Don't** usar o acento para estado (erro, sucesso, aviso) nem em texto corrido.
-- **Don't** remover o `outline` de foco sem um substituto que cumpra 2px em Carmesim (`Highlight` em `forced-colors`).
+- **Don't** remover o `outline` de foco sem um substituto que cumpra 2px em Carmesim (`Highlight` em `forced-colors`); o Bootstrap zera o `outline` nos seus estados de foco e `_bootstrap_theme.scss` o devolve.
 - **Don't** envolver tabela em wrapper nem trocar o `display` dela; a rolagem fica no `main`.
-- **Don't** adicionar fonte web, ícone, npm, Sass ou Tailwind.
+- **Don't** adicionar fonte web, ícone, npm, outro framework CSS ou gem de UI além de `bootstrap`, `dartsass-rails` e `view_component`.
+- **Don't** usar `data-bs-toggle` nem o JS de Offcanvas na sidebar; o `sidebar_controller.js` é o único dono do comportamento.
 - **Don't** usar barra lateral grossa em caixa arredondada; use borda completa.

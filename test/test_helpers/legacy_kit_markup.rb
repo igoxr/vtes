@@ -7,4 +7,6 @@ module LegacyKitMarkup
   SEPARATOR_SELECTOR = "hr[data-slot], [data-slot=separator], .ui-separator".freeze
   # The same, in the response body: a ui- class, data-slot/data-state, or a components partial.
   BODY_PATTERNS = [ /class="[^"]*\bui-[a-z]/, /data-slot|data-state/, %r{render "components/} ].freeze
+  # The frameworks of the old kit, for design_docs_test.rb: the active design docs may not name them.
+  FRAMEWORK_NAMES = /shadcn|tailwind/i
 end
