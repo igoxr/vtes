@@ -3,6 +3,7 @@
 **Slice gate**: `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 flock /tmp/vtes-test-db.lock bin/rails test <arquivos de teste da fase>`
 **Run all**: `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 flock /tmp/vtes-test-db.lock bin/rails test -v`
 **Build**: `bin/ci`
+**Approved**: 2026-12-15 - user: "Aprovo o plano e o tasks.md (Recomendada)"
 
 ## Decomposição
 
