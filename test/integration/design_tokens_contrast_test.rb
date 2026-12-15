@@ -364,7 +364,7 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
   end
 
   # The e-mail is a light surface (BSD-47); text and link are measured from the compiled literals.
-  test "e-mail text and link keep AA on the e-mail ground and the link is underlined (BSD-35, BSD-47)" do
+  test "e-mail text and link keep AA on the e-mail ground and the link is underlined (BSD-35) (BSD-47)" do
     compiled = Rails.root.join("app/assets/builds/mailer.css").read
     declaration = ->(css_class, property) { compiled[/\.email-#{css_class}\{(?:[^}]*;)?#{property}:(#\h{3,6})/, 1] }
     full = ->(hex) { hex.size == 4 ? "#" + hex.delete_prefix("#").chars.map { _1 * 2 }.join : hex }

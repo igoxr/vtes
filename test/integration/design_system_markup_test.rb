@@ -160,7 +160,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_empty compiled_css.scan(/[^{}]*(?:body>nav|body > nav|\.navbar|\.sticky-top)[^{}]*\{[^}]*position:fixed[^}]*\}/)
   end
 
-  test "the menu button sits in the top bar after the brand and controls the sidebar (BSD-10, BSD-12)" do
+  test "the menu button sits in the top bar after the brand and controls the sidebar (BSD-10) (BSD-12)" do
     get root_path
 
     trigger = css_select("body > nav > button.btn[data-sidebar-target=trigger]").sole
@@ -179,7 +179,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "main#conteudo"
   end
 
-  test "the served HTML has no offcanvas-md, so without JS the sidebar stays in the flow; the controller and the scrim are in place (BSD-21, BSD-22)" do
+  test "the served HTML has no offcanvas-md, so without JS the sidebar stays in the flow; the controller and the scrim are in place (BSD-21) (BSD-22)" do
     get root_path
 
     assert_select ".offcanvas-md", 0

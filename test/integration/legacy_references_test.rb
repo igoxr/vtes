@@ -52,7 +52,7 @@ class LegacyReferencesTest < ActiveSupport::TestCase
     assert_empty rules
   end
 
-  test "the guard catches the legacy names it looks for (BSD-15, BSD-28)" do
+  test "the guard catches the legacy names it looks for (BSD-15) (BSD-28)" do
     samples = {
       "shadcn" => "# shadcn/ui", "Tailwind" => "tailwind.css", "ui- class" => 'class="ui-card"',
       "data-slot" => "data-slot=x", "components partial" => 'render "components/button"'
