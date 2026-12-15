@@ -249,14 +249,9 @@
     color: var(--text-primary);
   }
 
-  main :is(.ui-card, .landing-search, .flash) {
-    --text-primary: var(--surface-text-primary);
-    --text-secondary: var(--surface-text-secondary);
-    --text-muted: var(--surface-text-muted);
-  }
-
-  /* Flash messages are alerts now; S6 folds this into the rule above (.card, .landing-search, .alert). */
-  main .alert {
+  /* .ui-card: the TWDA filter boxes until S7 migrates them. */
+  main .ui-card,
+  main :is(.card, .landing-search, .alert) {
     --text-primary: var(--surface-text-primary);
     --text-secondary: var(--surface-text-secondary);
     --text-muted: var(--surface-text-muted);
@@ -357,7 +352,8 @@
     }
 
     th,
-    td {
+    td,
+    .table > :not(caption) > * > * {
       padding-inline: var(--space-2);
     }
 

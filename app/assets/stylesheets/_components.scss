@@ -198,11 +198,12 @@
     margin-block: var(--space-3);
   }
 
-  .filter-bar > .ui-field:has(> input[type="search"]) {
+  /* .ui-field: the TWDA filter bars until S7 migrates them. */
+  .filter-bar > :is(.ui-field, div):has(> input[type="search"]) {
     flex: 1 1 16rem;
   }
 
-  /* Fields stack their label above (ui-field); the regex checkbox keeps its label beside it. */
+  /* Fields stack their label above; the regex checkbox keeps its label beside it. */
   .filter-bar > :is(.ui-field, label),
   .filter-actions > .ui-field {
     margin: 0;
@@ -211,8 +212,16 @@
   /* The Atributos and Impressões fieldsets are only headings; each group carries its own box. */
   .filters {
     margin-block: var(--space-6);
+    margin-inline: 2px;
     padding: 0;
     border: 0;
+  }
+
+  /* Reboot floats legends at full width; these stay on the fieldset's edge as before. */
+  :is(.filters, .filter-group) > legend {
+    float: none;
+    width: auto;
+    margin-bottom: 0;
   }
 
   .filters > legend {
@@ -229,7 +238,11 @@
      Blur only on the TWDA boxes from 48rem: below it the boxes span the screen over a smooth
      gradient and the blur doubled the scroll frame time at 390, and one backdrop layer per
      catalog group halved the catalog's scroll frame rate at 1440 (measured). */
-  .ui-card:is(.filter-group, .filter-box) {
+  /* .ui-card.filter-box: the TWDA boxes until S7 migrates them. --bs-card-bg stays transparent
+     so .card never paints over the glass (AD-025). */
+  .ui-card.filter-box,
+  .card:is(.filter-group, .filter-box) {
+    --bs-card-bg: transparent;
     box-sizing: border-box;
     margin-block: var(--space-3);
     padding: var(--space-2) var(--space-4) var(--space-3);
@@ -248,13 +261,15 @@
   }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .ui-card:is(.filter-group, .filter-box) {
+    .ui-card.filter-box,
+    .card:is(.filter-group, .filter-box) {
       background: var(--bg-surface);
     }
   }
 
   @media (prefers-reduced-transparency: reduce) {
-    .ui-card:is(.filter-group, .filter-box) {
+    .ui-card.filter-box,
+    .card:is(.filter-group, .filter-box) {
       background: var(--bg-surface);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
@@ -262,7 +277,8 @@
   }
 
   @media (forced-colors: active), (prefers-contrast: more) {
-    .ui-card:is(.filter-group, .filter-box) {
+    .ui-card.filter-box,
+    .card:is(.filter-group, .filter-box) {
       background: var(--bg-surface);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
@@ -270,8 +286,10 @@
     }
   }
 
-  .ui-card.filter-group {
+  /* A fieldset: block (not the .card flex column) with the browser's 2px side margin. */
+  .card.filter-group {
     display: block;
+    margin-inline: 2px;
   }
 
   .ui-card.filter-box {
@@ -283,6 +301,7 @@
   .filter-group > legend {
     padding: 0 var(--space-2);
     background: var(--bg-surface);
+    border: 0;
     border-radius: var(--radius-pill);
     color: var(--text-secondary);
     font-size: var(--text-sm);
@@ -291,11 +310,27 @@
     text-transform: uppercase;
   }
 
+  .filter-group > .card-body {
+    padding: 0;
+  }
+
   /* Long lists (precons, artists) scroll inside their box. */
-  .chips--scroll {
+  .filter-group > .chips--scroll {
     max-block-size: 12rem;
     overflow-y: auto;
     padding: var(--space-1);
+  }
+
+  /* Chips: v2 pills over the native inputs (.btn-check), body-size text, elevated fill. On the
+     landing the two sides stay one segmented group (btn-group), rounded at its ends. */
+  :is(.filter-group, .landing-search) .btn-check + .btn {
+    --bs-btn-bg: var(--bg-surface-elevated);
+    --bs-btn-border-radius: var(--radius-pill);
+    --bs-btn-font-size: var(--text-base);
+    --bs-btn-padding-y: 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
   }
 
   /* Decorative glyphs from the icon fonts; the chip text stays the accessible name. */
@@ -877,9 +912,12 @@
     gap: var(--space-2) var(--space-3);
   }
 
-  .landing-search__row > .ui-field {
+  .landing-search > .btn-group {
+    justify-self: start;
+  }
+
+  .landing-search__row > div:has(> .form-control) {
     flex: 1 1 10rem;
-    margin: 0;
   }
 
   /* One frame for both shortcuts: the brand diagonal (library light at the top left, crypt dark
@@ -897,6 +935,7 @@
     background: linear-gradient(135deg, color-mix(in srgb, var(--library-dark) 30%, var(--bg-surface)),
         color-mix(in srgb, var(--crypt-dark) 30%, var(--bg-surface))) padding-box,
       var(--gradient-brand) border-box;
+    box-sizing: content-box;
   }
 
   @media (max-width: 40rem) {
@@ -906,33 +945,57 @@
   }
 
   /* The whole card is the link's target (stretched ::after). Each card keeps its side's opaque
-     tint and mid-tone border (.ui-card[data-tone]), so the text never sits on the gradient;
-     hover lifts the border to the side's light tone. */
+     tint (card back) and mid-tone border (.border-library/.border-crypt), so the text never sits
+     on the gradient; the title takes the side's light tone and hover lifts the border to it. */
   .landing-shortcut {
+    --bs-card-border-radius: var(--radius-lg);
+    --bs-card-cap-padding-y: var(--space-6);
+    --bs-card-cap-padding-x: var(--space-6);
+    --bs-card-cap-bg: transparent;
     position: relative;
     flex-direction: row;
     align-items: center;
     transition: border-color var(--duration-fast) var(--ease-standard);
   }
 
-  .landing-shortcut[data-tone="crypt"] {
+  .landing-shortcut.border-crypt {
     --shortcut-ink: var(--crypt-light);
+    --bs-card-bg: color-mix(in srgb, var(--crypt-dark) 40%, var(--bg-surface));
   }
 
-  .landing-shortcut[data-tone="library"] {
+  .landing-shortcut.border-library {
     --shortcut-ink: var(--library-light);
+    --bs-card-bg: color-mix(in srgb, var(--library-dark) 40%, var(--bg-surface));
   }
 
-  .landing-shortcut:hover {
-    border-color: var(--shortcut-ink);
+  /* !important only to outrank the !important of the .border-* utility. */
+  .landing-shortcut:is(.border-library, .border-crypt):hover {
+    border-color: var(--shortcut-ink) !important;
   }
 
-  .landing-shortcut > .ui-card-header {
+  .landing-shortcut > .card-header {
+    display: grid;
     flex: 1;
+    gap: var(--space-1);
+    border-bottom: 0;
   }
 
-  .landing-shortcut .ui-card-title {
+  .landing-shortcut .card-title {
+    margin: 0;
+    color: var(--shortcut-ink);
     font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .landing-shortcut .card-subtitle {
+    margin: 0;
+    font-size: var(--text-base);
+  }
+
+  .landing-shortcut > .card-body {
+    flex: none;
+    padding: 0;
   }
 
   .landing-shortcut__link {
@@ -1015,7 +1078,7 @@
      highlights take the side's colors (tokens.css, [data-kind]); the primary action stays
      crimson and so does the focus outline (P5). Kind colors only touch opaque or boxed
      surfaces, never the bare gradient, where they would drop below 3:1. */
-  [data-kind] .ui-card:is(.filter-group, .filter-box) {
+  [data-kind] .card:is(.filter-group, .filter-box) {
     border-color: var(--kind-light);
   }
 
@@ -1023,13 +1086,13 @@
     color: var(--kind-light);
   }
 
-  [data-kind] .ui-toggle-group-item:has(> input:checked) {
-    background: var(--kind-dark);
-    border-color: var(--kind-light);
-    color: var(--kind-light);
+  [data-kind] .btn-check:checked + .btn {
+    --bs-btn-active-bg: var(--kind-dark);
+    --bs-btn-active-border-color: var(--kind-light);
+    --bs-btn-active-color: var(--kind-light);
   }
 
-  [data-kind] .ui-toggle-group-item:has(> input:checked):hover {
+  [data-kind] .btn-check:checked + .btn:hover {
     border-color: var(--kind-light);
   }
 
@@ -1040,8 +1103,16 @@
     color: var(--text-secondary);
   }
 
-  [data-kind] main tbody tr:hover > td {
-    background: var(--kind-dark);
+  [data-kind] main .table-hover {
+    --bs-table-hover-bg: var(--kind-dark);
+  }
+
+  /* The pinned last column of a table with forms keeps the side's header and hover fill. */
+  @media (max-width: 40rem) {
+    [data-kind] main table:has(> tbody > tr > td:last-child form) th:last-child,
+    [data-kind] main table:has(> tbody > tr > td:last-child form) tbody tr:hover > td:last-child {
+      background: var(--kind-dark);
+    }
   }
 
   [data-kind] main td:first-child > a:is(:hover, :focus-visible) {
@@ -1049,7 +1120,7 @@
     text-decoration-thickness: 2px;
   }
 
-  [data-kind] main :is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus-visible {
+  [data-kind] main :is(.form-control, .form-select):focus-visible {
     border-color: var(--kind-light);
   }
 

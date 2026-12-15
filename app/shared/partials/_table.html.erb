@@ -1,6 +1,8 @@
 <%# locals: (headers:, rows:) %>
 <%# A listing table: `headers` are strings or safe HTML, `rows` are arrays of cells in the same order. %>
-<table>
+<%# SPEC_DEVIATION: .table.table-hover without the design's .table-sm.
+    Reason: .table-sm halves the cell padding; the v2 8px x 12px comes from $table-cell-padding-*. %>
+<table class="table table-hover">
   <thead>
     <tr>
       <% headers.each do |header| %>

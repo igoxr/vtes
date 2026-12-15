@@ -11,49 +11,49 @@
   <%= hidden_field_tag :kind, search.kind, id: nil %>
 
   <div class="filter-bar">
-    <%= ui_input "q", criteria["q"], label: t(".term"), type: :search %>
-    <div class="ui-field" data-slot="field">
-      <%= label_tag :scope, t(".scope"), class: "ui-label", data: { slot: "label" } %>
-      <%= select_tag :scope, options_for_select(Catalog::CardSearch::SCOPES.map { [ t(".scopes.#{_1}"), _1 ] }, criteria["scope"]) %>
+    <%= render Components::FormFieldComponent.new("q", criteria["q"], label: t(".term"), type: :search) %>
+    <div>
+      <%= label_tag :scope, t(".scope"), class: "form-label" %>
+      <%= select_tag :scope, options_for_select(Catalog::CardSearch::SCOPES.map { [ t(".scopes.#{_1}"), _1 ] }, criteria["scope"]), class: "form-select" %>
     </div>
-    <label><%= check_box_tag :regex, "1", criteria["regex"] == "1", id: nil %> <%= t(".regex") %></label>
+    <label><%= check_box_tag :regex, "1", criteria["regex"] == "1", id: nil, class: "form-check-input" %> <%= t(".regex") %></label>
   </div>
 
   <fieldset class="filters">
     <legend><%= t(".attributes") %></legend>
 
     <%# Same order for both kinds; the groups only one kind has sit where their counterpart is. %>
-    <%= filter_group(t(".types"), filter_checkboxes("types", options.types, selected.("types"))) unless crypt %>
-    <%= filter_group(t(".clans"), filter_checkboxes("clans", options.clans, selected.("clans"), icons: CardsHelper::CLAN_ICONS, icon_kind: :clan)) %>
+    <%= render(Components::FilterGroupComponent.new(label: t(".types"))) { filter_checkboxes("types", options.types, selected.("types")) } unless crypt %>
+    <%= render(Components::FilterGroupComponent.new(label: t(".clans"))) { filter_checkboxes("clans", options.clans, selected.("clans"), icons: CardsHelper::CLAN_ICONS, icon_kind: :clan) } %>
     <% disciplines = crypt ? options.disciplines.flat_map { |name, abbrev| [ [ name, abbrev ], [ "#{name} (#{t(".superior")})", abbrev.upcase ] ] } : options.disciplines %>
-    <%= filter_group(t(".disciplines"), filter_checkboxes("disciplines", disciplines, selected.("disciplines"), icons: CardsHelper::DISCIPLINE_ICONS, icon_kind: :discipline)) %>
+    <%= render(Components::FilterGroupComponent.new(label: t(".disciplines"))) { filter_checkboxes("disciplines", disciplines, selected.("disciplines"), icons: CardsHelper::DISCIPLINE_ICONS, icon_kind: :discipline) } %>
 
-    <%= filter_group(t(".sects"), filter_checkboxes("sects", options.sects.map { [ t("catalog.sects.#{_1}"), _1 ] }, selected.("sects"), default: "any")) %>
-    <%= filter_group(t(".titles"), filter_checkboxes("titles", options.titles, selected.("titles"))) %>
+    <%= render(Components::FilterGroupComponent.new(label: t(".sects"))) { filter_checkboxes("sects", options.sects.map { [ t("catalog.sects.#{_1}"), _1 ] }, selected.("sects"), default: "any") } %>
+    <%= render(Components::FilterGroupComponent.new(label: t(".titles"))) { filter_checkboxes("titles", options.titles, selected.("titles")) } %>
 
     <% if crypt %>
-      <%= filter_group(t(".capacities"), filter_checkboxes("capacities", options.capacities, selected.("capacities"))) %>
-      <%= filter_group(t(".groups"), filter_checkboxes("groups", options.groups, selected.("groups"))) %>
+      <%= render(Components::FilterGroupComponent.new(label: t(".capacities"))) { filter_checkboxes("capacities", options.capacities, selected.("capacities")) } %>
+      <%= render(Components::FilterGroupComponent.new(label: t(".groups"))) { filter_checkboxes("groups", options.groups, selected.("groups")) } %>
     <% else %>
-      <%= filter_group(t(".pool_costs"), filter_checkboxes("pool_costs", options.pool_costs, selected.("pool_costs"))) %>
-      <%= filter_group(t(".blood_costs"), filter_checkboxes("blood_costs", options.blood_costs, selected.("blood_costs"))) %>
-      <%= filter_group(t(".conviction_costs"), filter_checkboxes("conviction_costs", options.conviction_costs, selected.("conviction_costs"))) %>
+      <%= render(Components::FilterGroupComponent.new(label: t(".pool_costs"))) { filter_checkboxes("pool_costs", options.pool_costs, selected.("pool_costs")) } %>
+      <%= render(Components::FilterGroupComponent.new(label: t(".blood_costs"))) { filter_checkboxes("blood_costs", options.blood_costs, selected.("blood_costs")) } %>
+      <%= render(Components::FilterGroupComponent.new(label: t(".conviction_costs"))) { filter_checkboxes("conviction_costs", options.conviction_costs, selected.("conviction_costs")) } %>
     <% end %>
-    <%= filter_group(t(".traits"), filter_checkboxes("traits", options.traits, selected.("traits"))) %>
+    <%= render(Components::FilterGroupComponent.new(label: t(".traits"))) { filter_checkboxes("traits", options.traits, selected.("traits")) } %>
   </fieldset>
 
   <fieldset class="filters">
     <legend><%= t(".printings") %></legend>
 
-    <%= filter_group(t(".expansions"), filter_checkboxes("expansions", options.expansions.map { [ t("catalog.expansions.#{_1}"), _1 ] }, selected.("expansions"), default: "ANY")) %>
-    <%= filter_group(t(".set_mode"), filter_radios("set_mode", Catalog::Search::PrintingFilters::SET_MODES.map { [ t(".set_modes.#{_1}"), _1 ] }, criteria["set_mode"])) %>
-    <%= filter_group(t(".print_status"), filter_radios("print_status", [ [ t(".print_statuses.any"), "" ], *Catalog::Search::PrintingFilters::PRINT_STATUSES.map { [ t(".print_statuses.#{_1}"), _1 ] } ], criteria["print_status"])) %>
-    <%= filter_group(t(".precons"), filter_checkboxes("precons", options.precons, selected.("precons")), scroll: true) %>
-    <%= filter_group(t(".artists"), filter_checkboxes("artists", options.artists, selected.("artists")), scroll: true) %>
+    <%= render(Components::FilterGroupComponent.new(label: t(".expansions"))) { filter_checkboxes("expansions", options.expansions.map { [ t("catalog.expansions.#{_1}"), _1 ] }, selected.("expansions"), default: "ANY") } %>
+    <%= render(Components::FilterGroupComponent.new(label: t(".set_mode"))) { filter_radios("set_mode", Catalog::Search::PrintingFilters::SET_MODES.map { [ t(".set_modes.#{_1}"), _1 ] }, criteria["set_mode"]) } %>
+    <%= render(Components::FilterGroupComponent.new(label: t(".print_status"))) { filter_radios("print_status", [ [ t(".print_statuses.any"), "" ], *Catalog::Search::PrintingFilters::PRINT_STATUSES.map { [ t(".print_statuses.#{_1}"), _1 ] } ], criteria["print_status"]) } %>
+    <%= render(Components::FilterGroupComponent.new(label: t(".precons"), scroll: true)) { filter_checkboxes("precons", options.precons, selected.("precons")) } %>
+    <%= render(Components::FilterGroupComponent.new(label: t(".artists"), scroll: true)) { filter_checkboxes("artists", options.artists, selected.("artists")) } %>
   </fieldset>
 
   <div class="filter-actions">
-    <%= submit_tag t(".submit"), name: nil, **ui_button_attributes %>
-    <%= ui_button t(".clear"), href: cards_path(kind: search.kind), variant: :ghost %>
+    <%= submit_tag t(".submit"), name: nil, class: "btn btn-primary" %>
+    <%= render Components::ButtonComponent.new(t(".clear"), href: cards_path(kind: search.kind), variant: :ghost) %>
   </div>
 <% end %>

@@ -1,7 +1,10 @@
-/* Form controls and buttons. Orange only on the primary button, field focus and the checkbox. */
-  input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="number"], [type="file"], :not([type])),
-  select,
-  textarea {
+/* Form controls and buttons. Orange only on the primary button, field focus and the checkbox.
+   The Bootstrap controls (.form-control, .form-select, .form-check-input, .btn-check) style
+   themselves (_bootstrap_variables.scss); these rules only reach the unmigrated fields.
+   :where() keeps each exclusion at the old specificity, under main's focus halo. */
+  input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="number"], [type="file"], :not([type])):where(:not(.form-control, .form-check-input, .btn-check)),
+  select:where(:not(.form-select)),
+  textarea:where(:not(.form-control)) {
     box-sizing: border-box;
     max-width: 100%;
     min-height: var(--control-height);
@@ -34,9 +37,10 @@
     inline-size: 5rem;
   }
 
-  /* Row forms with kit buttons (decks, collection): one centered line, the number field
-     as tall as the small buttons beside it. Other row forms keep the layout above. */
-  td > form:has(.ui-button) {
+  /* Row forms with buttons (decks, collection, printings): one centered line, the number field
+     as tall as the small buttons beside it. Other row forms keep the layout above.
+     .ui-button: the deck and collection rows until S7/S8 migrate them. */
+  td > form:has(:is(.ui-button, .btn)) {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
@@ -72,16 +76,17 @@
     margin-block-start: var(--space-3);
   }
 
-  input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="number"], [type="file"], :not([type])):hover,
-  select:hover,
-  textarea:hover {
+  input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="number"], [type="file"], :not([type])):where(:not(.form-control)):hover,
+  select:where(:not(.form-select)):hover,
+  textarea:where(:not(.form-control)):hover,
+  :is(.form-control, .form-select):hover:not(:focus) {
     border-color: var(--text-secondary);
   }
 
   /* Decorative ring; the base focus outline stays the indicator. */
-  input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="number"], [type="file"], :not([type])):focus-visible,
-  select:focus-visible,
-  textarea:focus-visible {
+  input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="number"], [type="file"], :not([type])):where(:not(.form-control)):focus-visible,
+  select:where(:not(.form-select)):focus-visible,
+  textarea:where(:not(.form-control)):focus-visible {
     border-color: var(--accent-primary);
     box-shadow: 0 0 0 3px var(--accent-subtle);
   }
@@ -92,7 +97,7 @@
   }
 
   /* 20px box plus 2px on each side: a 24px target. */
-  input[type="checkbox"]:not(.btn-check) {
+  input[type="checkbox"]:not(.btn-check, .form-check-input) {
     inline-size: 1.25rem;
     block-size: 1.25rem;
     margin: 0.125rem;

@@ -444,8 +444,9 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     visited = []
     tour do |name|
       expected = WITHOUT_PRIMARY.include?(name) ? 0 : 1
-      assert_select ".button--primary", { minimum: 0, maximum: 1 }, name
-      assert_select ".button--primary", { count: expected }, name
+      # .button--primary: the screens S7/S8 have not migrated yet.
+      assert_select ".btn-primary, .button--primary", { minimum: 0, maximum: 1 }, name
+      assert_select ".btn-primary, .button--primary", { count: expected }, name
       visited << name
     end
 
@@ -478,20 +479,20 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the card page offers the primary add-to-deck button only to a user with a deck (DSY-16)" do
+  test "the card page offers the primary add-to-deck button only to a user with a deck (DSY-16, BSD-03)" do
     import_catalog_fixture
     card = Card.find(100_001)
 
     get card_path(card)
-    assert_select ".button--primary", 0
+    assert_select ".btn-primary", 0
 
     sign_in_as @one
     get card_path(card)
-    assert_select ".button--primary", 0
+    assert_select ".btn-primary", 0
 
     Deck.create!(user: @one, name: "Deck A")
     get card_path(card)
-    assert_select "form[action=?] .button--primary", deck_cards_path, 1
+    assert_select "form[action=?] .btn-primary", deck_cards_path, 1
   end
 
   # --- DSY-30: static error pages ---------------------------------------------
@@ -523,7 +524,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_labeled_field "password_confirmation", t("passwords.edit.password_confirmation")
   end
 
-  test "catalog filters are labelled chip groups and the icons are decorative" do
+  test "catalog filters are labelled chip groups and the icons are decorative (BSD-08)" do
     clan = Clan.create!(name: "Brujah")
     discipline = Discipline.create!(abbrev: "ani", name: "Animalism")
     vampire = Card.create!(id: 100_090, kind: :crypt, name: "Vampiro", card_type: "Vampire")
@@ -533,26 +534,26 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
     assert_select "fieldset.filters > legend", text: t("cards.search_form.attributes")
     assert_select "fieldset.filter-group > legend", text: t("cards.search_form.clans")
-    assert_select "fieldset.filter-group .chips input.btn-check[type=checkbox][name='clans[]'][value=?] + label.btn[for]", clan.name
-    assert_select ".chips label.btn span.icon.icon--clan[aria-hidden=true]"
-    assert_select ".chips label.btn span.icon--discipline[aria-hidden=true]"
+    assert_select "fieldset.filter-group .card-body input.btn-check[type=checkbox][name='clans[]'][value=?] + label.btn[for]", clan.name
+    assert_select "fieldset.filter-group .card-body label.btn span.icon.icon--clan[aria-hidden=true]"
+    assert_select "fieldset.filter-group .card-body label.btn span.icon--discipline[aria-hidden=true]"
     assert_select "body > footer", text: /Dark Pack/
   end
 
-  test "the catalog uses the kit: fieldset cards, toggle items over native inputs, labelled fields, kit buttons and pagination (DSV-08)" do
+  test "the catalog uses Bootstrap: fieldset cards, btn-check chips, labelled fields, buttons and pagination (DSV-08, BSD-24)" do
     import_catalog_fixture
 
     stub_const(Catalog::CardSearch, :PER_PAGE, 1) { get cards_path(kind: "crypt") }
 
-    assert_select "fieldset.filter-group.ui-card[data-slot=card] > legend", text: t("cards.search_form.sects")
-    assert_select ".ui-toggle-group[data-slot=toggle-group] > input.btn-check[type=checkbox][name='sects[]'][value=any][checked]", 1
-    assert_select ".ui-toggle-group > input.btn-check[type=checkbox][name='sects[]']:not([checked])"
-    assert_select ".ui-toggle-group > input.btn-check[type=radio][name=set_mode][checked]", 1
-    assert_select "label.ui-label[for=q] + input.ui-input#q[type=search][name=q]"
-    assert_select "label.ui-label[for=scope] + select#scope[name=scope]"
-    assert_select "input.ui-button.button--primary[type=submit][value=?]", t("cards.search_form.submit")
-    assert_select "a.ui-button[data-variant=ghost][href=?]", cards_path(kind: "crypt"), text: t("cards.search_form.clear")
-    assert_select "nav.ui-pagination[aria-label=?] a.ui-button[data-variant=outline]", t("cards.results.pagination_label"), text: t("cards.results.next")
+    assert_select "fieldset.card.filter-group > legend.card-header", text: t("cards.search_form.sects")
+    assert_select "fieldset.filter-group > .card-body > input.btn-check[type=checkbox][name='sects[]'][value=any][checked]", 1
+    assert_select "fieldset.filter-group > .card-body > input.btn-check[type=checkbox][name='sects[]']:not([checked])"
+    assert_select "fieldset.filter-group > .card-body > input.btn-check[type=radio][name=set_mode][checked]", 1
+    assert_select "label.form-label[for=q] + input.form-control#q[type=search][name=q]"
+    assert_select "label.form-label[for=scope] + select.form-select#scope[name=scope]"
+    assert_select "input.btn.btn-primary[type=submit][value=?]", t("cards.search_form.submit")
+    assert_select "a.btn.btn-link[href=?]", cards_path(kind: "crypt"), text: t("cards.search_form.clear")
+    assert_select "nav[aria-label=?] ul.pagination li.page-item a.page-link", t("cards.results.pagination_label"), text: t("cards.results.next")
   end
 
   test "TWDA, decks, the collection and its import use the kit: cards, fields, buttons, tabs and pagination (DSV-08)" do
@@ -597,8 +598,28 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "noscript #{format(kit_submit, 'outline')}:not([name])", t("deck_suggestions.show.save_style")
 
     pages["cards#show"].call
-    assert_select "form[action=?] #{format(kit_submit, 'default')}", deck_cards_path, t("cards.deck_form.add")
-    assert_select "tbody tr form #{format(kit_submit, 'outline')}[data-size=sm]", t("cards.printings.add")
+    assert_select "form[action=?] input.btn.btn-primary[type=submit][value=?]", deck_cards_path, t("cards.deck_form.add")
+    assert_select "tbody tr form input.btn.btn-outline-secondary.btn-sm[type=submit][value=?]", t("cards.printings.add")
+  end
+
+  # Old kit markup: the ui-* classes, the shadcn data-slot/data-state and the kit's primary class.
+  OLD_KIT = "[class*='ui-'], [data-slot], [data-state], .button--primary, .page-actions".freeze
+
+  test "the catalog and the card page carry no kit markup, keep data-kind and unique ids, and list in a .table (BSD-24)" do
+    import_catalog_fixture
+    card = Card.find(100_001)
+    Deck.create!(user: @one, name: "Deck A")
+    sign_in_as @one
+
+    { cards_path => "crypt", cards_path(kind: "library") => "library", card_path(card) => "library" }.each do |path, kind|
+      stub_const(Catalog::CardSearch, :PER_PAGE, 1) { get path }
+
+      assert_select OLD_KIT, { count: 0 }, path
+      assert_select "body[data-kind=?]", kind, 1, path
+      assert_select "main table.table.table-hover", { minimum: 1 }, path
+      ids = css_select("[id]").map { _1["id"] }
+      assert_equal ids.uniq, ids, path
+    end
   end
 
   test "the footer carries the Dark Pack seal, the fan notice, the KRCG credit and the English rights notice (DSV-14)" do

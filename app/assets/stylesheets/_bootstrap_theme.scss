@@ -7,6 +7,41 @@
   --bs-btn-hover-border-color: var(--action-primary-hover);
   --bs-btn-active-bg: var(--action-primary-hover);
   --bs-btn-active-border-color: var(--action-primary-hover);
+  font-weight: 600;
+}
+
+// Field labels as the v2 kit's: small secondary ink above the control.
+.form-label {
+  margin-bottom: var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+// A 20px checkbox and 2px around it: the v2 24px target.
+.form-check-input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.125rem;
+  vertical-align: middle;
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+}
+
+// Tables keep the v2 look (S6): no fill over the page gradient, the cell inks of their
+// context (on-wash in main, surface inside boxes), auto width, the base header ink.
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--text-primary);
+  --bs-table-hover-color: var(--text-primary);
+  width: auto;
+  margin-bottom: 0;
+}
+
+.table th {
+  color: var(--text-muted);
 }
 
 // Outline button: text in --text-secondary, #8a6a71 (--border-control) only as border (R2).
@@ -26,6 +61,24 @@
   --bs-btn-active-color: var(--accent-primary);
   --bs-btn-active-bg: var(--selected-bg);
   --bs-btn-active-border-color: var(--selected-border);
+  font-weight: 600;
+}
+
+// Bootstrap keeps a check button still on hover; the v2 chips light up as the other buttons.
+.btn-check:not(:checked) + .btn:hover {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--text-secondary);
+}
+
+.btn-check:checked + .btn:hover {
+  border-color: var(--accent-primary);
+}
+
+@media (forced-colors: active) {
+  .btn-check:checked + .btn {
+    border-color: Highlight;
+    border-width: 2px;
+  }
 }
 
 // Current page: a non-chromatic mark besides the color.

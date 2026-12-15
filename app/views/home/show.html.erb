@@ -7,20 +7,17 @@
 
   <%= form_with url: cards_path, method: :get, class: "landing-search", role: "search" do %>
     <div class="landing-search__row">
-      <%= ui_input "q", nil, label: t(".search_label"), type: :search, placeholder: t(".search_placeholder") %>
-      <%= submit_tag t(".search_submit"), name: nil, **ui_button_attributes %>
+      <%= render Components::FormFieldComponent.new("q", nil, label: t(".search_label"), type: :search, placeholder: t(".search_placeholder")) %>
+      <%= submit_tag t(".search_submit"), name: nil, class: "btn btn-primary" %>
     </div>
-    <%= ui_toggle_group "kind", [ [ t("layouts.application.crypt"), "crypt" ], [ t("layouts.application.library"), "library" ] ], "crypt", type: :single, label: t(".kind_label") %>
+    <%= render Components::ToggleGroupComponent.new("kind", [ [ t("layouts.application.crypt"), "crypt" ], [ t("layouts.application.library"), "library" ] ], "crypt", type: :single, label: t(".kind_label")) %>
   <% end %>
 </section>
 
 <section class="landing-shortcuts" aria-label="<%= t(".shortcuts_label") %>">
   <% %w[library crypt].each do |kind| %>
-    <%= ui_card tone: kind, class: "landing-shortcut" do %>
-      <%= ui_card_header do %>
-        <%= ui_card_title link_to(t("layouts.application.#{kind}"), cards_path(kind:), class: "landing-shortcut__link"), as: :h2 %>
-        <%= ui_card_description t(".#{kind}_description") %>
-      <% end %>
+    <%= render Components::CardComponent.new(tone: kind.to_sym, class: "landing-shortcut") do |card| %>
+      <% card.with_header(title: link_to(t("layouts.application.#{kind}"), cards_path(kind:), class: "landing-shortcut__link"), as: :h2, description: t(".#{kind}_description")) %>
       <svg class="landing-shortcut__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     <% end %>
   <% end %>

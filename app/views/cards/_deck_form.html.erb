@@ -18,10 +18,11 @@
     <%= form_with scope: :deck_card, url: deck_cards_path do |form| %>
       <%= form.hidden_field :card_id, value: card.id, id: nil %>
       <%= form.label :deck_id, t(".deck"), for: "deck_card_deck_id" %>
-      <%= form.select :deck_id, decks.map { [ _1.name, _1.id ] }, { selected: submitted[:deck_id].to_s }, id: "deck_card_deck_id" %>
+      <%= form.select :deck_id, decks.map { [ _1.name, _1.id ] }, { selected: submitted[:deck_id].to_s }, id: "deck_card_deck_id", class: "form-select d-inline-block w-auto" %>
       <%= form.label :quantity, t(".quantity"), for: "deck_card_quantity" %>
-      <%= form.number_field :quantity, value: submitted[:quantity].presence || 1, min: 1, max: DeckCard::QUANTITY_RANGE.end, id: "deck_card_quantity" %>
-      <%= form.submit t(".add"), **ui_button_attributes %>
+      <%= form.number_field :quantity, value: submitted[:quantity].presence || 1, min: 1, max: DeckCard::QUANTITY_RANGE.end, id: "deck_card_quantity",
+                            class: "form-control d-inline-block w-auto" %>
+      <%= form.submit t(".add"), class: "btn btn-primary" %>
     <% end %>
   <% end %>
 <% else %>

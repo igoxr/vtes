@@ -4,7 +4,7 @@
 <% if card.printings.empty? %>
   <p><%= t(".none") %></p>
 <% else %>
-  <table>
+  <table class="table table-hover">
     <thead>
       <tr>
         <th><%= t(".set") %></th>
@@ -37,14 +37,17 @@
               <%= form_with scope: :collection_item, url: collection_items_path do |form| %>
                 <%= form.hidden_field :printing_id, value: printing.id, id: nil %>
                 <%= form.label :quantity, t(".add_quantity"), for: "quantity_#{printing.id}" %>
-                <%= form.number_field :quantity, value: submitted[:quantity].presence || 1, min: 1, max: CollectionItem::QUANTITY_RANGE.end, id: "quantity_#{printing.id}" %>
+                <%= form.number_field :quantity, value: submitted[:quantity].presence || 1, min: 1, max: CollectionItem::QUANTITY_RANGE.end, id: "quantity_#{printing.id}",
+                                      class: "form-control form-control-sm d-inline-block" %>
                 <%= form.label :condition, t(".add_condition"), for: "condition_#{printing.id}" %>
                 <%= form.select :condition, CollectionItem::CONDITIONS.map { [ t("collection_items.conditions.#{_1}"), _1 ] },
-                                { include_blank: t(".not_informed"), selected: submitted[:condition].to_s }, id: "condition_#{printing.id}" %>
+                                { include_blank: t(".not_informed"), selected: submitted[:condition].to_s },
+                                id: "condition_#{printing.id}", class: "form-select form-select-sm d-inline-block w-auto" %>
                 <%= form.label :language, t(".add_language"), for: "language_#{printing.id}" %>
                 <%= form.select :language, CollectionItem::LANGUAGES.map { [ t("collection_items.languages.#{_1}"), _1 ] },
-                                { include_blank: t(".not_informed"), selected: submitted[:language].to_s }, id: "language_#{printing.id}" %>
-                <%= form.submit t(".add"), **ui_button_attributes(variant: :outline, size: :sm) %>
+                                { include_blank: t(".not_informed"), selected: submitted[:language].to_s },
+                                id: "language_#{printing.id}", class: "form-select form-select-sm d-inline-block w-auto" %>
+                <%= form.submit t(".add"), class: "btn btn-outline-secondary btn-sm" %>
               <% end %>
             <% else %>
               <%= link_to t(".sign_in_to_add"), new_session_path %>

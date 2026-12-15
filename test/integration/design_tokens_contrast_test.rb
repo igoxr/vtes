@@ -280,10 +280,10 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
     assert_match(/--text-secondary: var\(--text-on-wash-secondary\);/, main)
     assert_match(/--text-muted: var\(--text-on-wash-secondary\);/, main)
     assert_match(/--surface-text-muted: var\(--text-muted\);/, base[/:root \{([^}]*--surface-text[^}]*)\}/, 1])
-    assert_match(/main :is\(\.ui-card, \.landing-search, \.flash\) \{\s*--text-primary: var\(--surface-text-primary\);/, base)
+    assert_match(/main :is\(\.card, \.landing-search, \.alert\) \{\s*--text-primary: var\(--surface-text-primary\);/, base)
 
     components = strip.("_components.scss")
-    filter = components[/\.ui-card:is\(\.filter-group, \.filter-box\) \{([^}]*)\}/, 1]
+    filter = components[/\.card:is\(\.filter-group, \.filter-box\) \{([^}]*)\}/, 1]
     assert_match(/background: var\(--panel-tint\), var\(--panel-floor\);/, filter)
     assert_match(/main :focus-visible[^{]*\{\s*box-shadow: 0 0 0 6px var\(--bg-canvas\);/, components)
   end

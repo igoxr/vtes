@@ -10,8 +10,7 @@
 // Reboot's border-box would shrink the kit boxes that set a size and a padding or border.
 // (0,0,0) like Reboot's `*`, and later, so it wins only here; Bootstrap classes never match.
 :where(.ui-button, .ui-badge, .ui-toggle-group-item, .ui-tabs-trigger, .ui-card,
-  .twda-origin-badge, .chips, .rd-legal__panel, .rd-legal__details > summary, .landing-shortcuts,
-  .filters, .filters > legend, .filter-group > legend),
+  .twda-origin-badge, .rd-legal__panel, .rd-legal__details > summary),
 :where(button, input[type="submit"]):where(:not(.btn)) {
   box-sizing: revert;
 }
@@ -37,27 +36,6 @@ label:where(:not([class])) {
   display: revert;
 }
 
-fieldset:where(.filters, .filter-group) {
-  margin-inline: revert;
-}
-
-legend:where(:is(.filters, .filter-group) > *) {
-  float: revert;
-  width: revert;
-  margin-bottom: revert;
-}
-
-img:where(:not([class]), .landing-hero__logo),
-svg:where(.landing-shortcut__arrow) {
+img:where(:not([class])) {
   vertical-align: revert;
-}
-
-// --- Old component rules that the layer order made win over heavier old base rules ---------
-
-// The pinned last column of a table with forms keeps the side's header and hover fill.
-@media (max-width: 40rem) {
-  [data-kind] main table:has(> tbody > tr > td:last-child form) th:last-child,
-  [data-kind] main table:has(> tbody > tr > td:last-child form) tbody tr:hover > td:last-child {
-    background: var(--kind-dark);
-  }
 }

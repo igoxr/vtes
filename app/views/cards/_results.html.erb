@@ -22,9 +22,8 @@
   <%= render "partials/table", headers:, rows: %>
 
   <% if page.total_pages > 1 %>
-    <nav aria-label="<%= t(".pagination_label") %>" class="ui-pagination" data-slot="pagination">
-      <%= ui_button t(".previous"), href: link.(page.page - 1), variant: :outline, size: :sm if page.page > 1 && page.page <= page.total_pages %>
-      <%= ui_button t(".next"), href: link.(page.page + 1), variant: :outline, size: :sm if page.page < page.total_pages %>
-    </nav>
+    <%= render Components::PaginationComponent.new(label: t(".pagination_label"), previous_label: t(".previous"), next_label: t(".next"),
+                                                   previous_url: (link.(page.page - 1) if page.page > 1 && page.page <= page.total_pages),
+                                                   next_url: (link.(page.page + 1) if page.page < page.total_pages)) %>
   <% end %>
 <% end %>
