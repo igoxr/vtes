@@ -1,18 +1,18 @@
 # layout-refinements proofs
 
-**HEAD**: cb2543c
+**HEAD**: 9b4b0fd
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
-**Result**: 3 pass, 6 fail
+**Result**: 9 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
-| LRF-01 | `(none)` | **no test names it** - name a test after the requirement |
-| LRF-02 | `(none)` | **no test names it** - name a test after the requirement |
-| LRF-03 | `(none)` | **no test names it** - name a test after the requirement |
-| LRF-04 | `(none)` | **no test names it** - name a test after the requirement |
-| LRF-05 | `(none)` | **no test names it** - name a test after the requirement |
-| LRF-06 | `(none)` | **no test names it** - name a test after the requirement |
+| LRF-01 | `run unit` | pass |
+| LRF-02 | `run unit` | pass |
+| LRF-03 | `run unit` | pass |
+| LRF-04 | `run unit` | pass |
+| LRF-05 | `run unit` | pass |
+| LRF-06 | `run unit` | pass |
 | LRF-08 | `run unit` | pass |
 | LRF-09 | `run unit` | pass |
 | LRF-10 | `run unit` | pass |
@@ -22,19 +22,19 @@
 `Run unit` - exit 0
 
 ```
-CardsControllerTest#test_a_regex_that_times_out_shows_the_pt-BR_message_and_keeps_the_filters_(CAT-24) = 0.31 s = .
-CardsControllerTest#test_the_default_tab_is_crypt_and_lists_only_crypt_cards_(CAT-08) = 0.14 s = .
-CardsControllerTest#test_the_pagination_links_keep_the_regex_flag_(CAT-13) = 0.17 s = .
-CardsControllerTest#test_a_bundle/precon_segment_of_a_printing_links_to_that_product's_page_(LRF-10) = 0.14 s = .
-CardsControllerTest#test_an_invalid_page_number_falls_back_to_the_first_page = 0.22 s = .
-CardsControllerTest#test_the_card_page_links_to_the_winning_decks_that_hold_it,_resolved_lines_only_(TWDA-18) = 0.20 s = .
-CardsControllerTest#test_LRF-07_a_chip_offers_superior_only_where_some_card_has_it,_and_library_chips_only_one_level = 0.20 s = .
-CardsControllerTest#test_the_expansion_control_lists_the_55_CAT-27_labels_in_order_with_the_canonical_key_as_value,_ANY_selected_(CAT-27) = 0.18 s = .
-CardsControllerTest#test_the_total_and_the_page_position_are_shown_in_pt-BR = 0.17 s = .
-CardsControllerTest#test_the_sect_control_lists_the_8_CAT-28_options_in_order,_ANY_selected_by_default_(CAT-28) = 0.12 s = .
-CardsControllerTest#test_LRF-05_a_chip_label_holds_only_the_discipline_name_besides_its_glyph = 0.14 s = .
-CardsControllerTest#test_LRF-06_chip_states_are_accessible_text_and_keep_the_filter's_codes_and_results = 0.21 s = .
+Catalog::ImporterTest#test_a_reimport_of_the_unchanged_fixture_keeps_a_held_card_and_its_deck_line_(DECK-04) = 0.17 s = .
+Catalog::ImporterTest#test_an_import_with_one_card_removed_and_one_changed_reflects_both_and_keeps_the_other_printings = 0.12 s = .
+Catalog::ImporterTest#test_name_search_and_text_search_are_unaccented = 0.09 s = .
+Catalog::ImporterTest#test_pruning_a_card_used_only_by_a_TWDA_line_succeeds_and_keeps_the_line_snapshot_(TWDA-08) = 0.16 s = .
+Catalog::FilterOptionsTest#test_crypt_lists_only_crypt_clans,_disciplines,_groups_and_capacities = 0.12 s = .
+Catalog::FilterOptionsTest#test_library_lists_types,_costs_and_its_own_clans_and_disciplines = 0.09 s = .
+Catalog::FilterOptionsTest#test_artists_are_card-level_name_and_id_pairs_of_the_kind = 0.13 s = .
+Catalog::FilterOptionsTest#test_traits_come_only_from_the_structured_card_attributes_(CAT-26) = 0.11 s = .
+Catalog::FilterOptionsTest#test_expansions_are_the_55_CAT-27_keys_in_order_for_both_kinds,_never_a_raw_Abbrev_(CAT-27,_CAT-32) = 0.13 s = .
+Catalog::FilterOptionsTest#test_sects_are_the_8_CAT-28_values_in_order_for_both_kinds_(CAT-28) = 0.12 s = .
+Catalog::FilterOptionsTest#test_precons_are_SET_code_pairs_that_exclude_C_U_R_V_and_empty_codes_(CAT-25) = 0.12 s = .
+Catalog::FilterOptionsTest#test_superior_levels_are_listed_only_for_disciplines_some_crypt_card_has_at_superior_(LRF-07) = 0.11 s = .
 
-Finished in 9.516063s, 9.5628 runs/s, 69.7768 assertions/s.
+Finished in 9.816830s, 9.2698 runs/s, 67.6389 assertions/s.
 91 runs, 664 assertions, 0 failures, 0 errors, 0 skips
 ```
