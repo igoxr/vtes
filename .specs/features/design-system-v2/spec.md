@@ -1,5 +1,7 @@
 # Design System v2 Specification
 
+> **Nota de vigência (2026-12-15):** documento histórico. O design system vigente é Bootstrap 5.3 (gem `bootstrap`, Sass compilado pelo `dartsass-rails`, tema escuro por `data-bs-theme="dark"`, componentes ViewComponent em `app/shared`), definido em `.specs/features/bootstrap-design-system/` e na AD-028 de `.specs/STATE.md`. As afirmações normativas abaixo sobre CSS puro sem framework, sem Sass ou gem nova, cascata por `@layer` e o kit de componentes ERB anterior (AD-017, AD-024) foram superadas pela AD-028; os requisitos ficam como registro histórico e para a rastreabilidade das demandas.
+
 **Status:** Aprovada pelo usuário em 2026-12-14 e implementada (T1 a T14, ver `tasks.md`); verificação independente final e UAT pendentes.
 **Fonte do pedido:** "melhoria do design system do site" com base em `/home/igo.rodrigues/Downloads/vtes-assistent` (`card-crypt.png`, `card-library.jpg`, `card-background.jpg`, `landpage.png`, `menu.png` e duas páginas salvas do Veo3), usando a biblioteca de componentes shadcn. As referências são inspiração: nenhuma marca, arte ou imagem de terceiros é copiada sem confirmação (DSV-09).
 **Base:** `.specs/features/design-system/` (v1, aprovada e implementada), AD-017 a AD-023 em `.specs/STATE.md`, `DESIGN.md`.

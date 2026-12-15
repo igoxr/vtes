@@ -70,7 +70,7 @@
 - **Decisão:** a ponderação do painel de sugestões é controlada por `users.prioritize_style` (boolean NOT NULL DEFAULT true), gravada só por `PATCH /decks/:deck_id/suggestions` com token CSRF. O parâmetro de URL `style` deixa de existir para o painel: é ignorado e não aparece em links. O STY-09 passa a ser acionado pela preferência salva.
 - **Motivo:** decisão 1 e Q2 = A do usuário (2026-11-29), aprovada como AD em 2026-11-30. Links antigos com `style=0` perdem o efeito, e reverter exigiria remover a coluna e voltar ao parâmetro em view, testes e paginação.
 
-### AD-017 — Design system em CSS puro com custom properties e `@layer`
+### AD-017 — Design system em CSS puro com custom properties e `@layer` (superseded by AD-028)
 - **Decisão:** o design system é CSS puro (`tokens.css`, `base.css`, `controls.css`, `components.css`), com custom properties e `@layer base, controls, components` declarado em `application.css`, aplicado por seletores de elemento sobre o markup semântico, sem framework.
 - **Motivo:** o CSS estava vazio e o markup é semântico; evita dependência nova e classes por view (poucas classes: `.button--primary`, `.flash*`, `.error`).
 
@@ -86,7 +86,7 @@
 - **Decisão:** sucesso, erro, aviso e destrutivo usam tokens próprios, distintos da mandarina (acento = ação principal, foco e lugar atual).
 - **Motivo:** o acento não pode significar estado; evita confusão em erro/sucesso.
 
-### AD-021 — `public/*.html` carregam cópia dos tokens, guardada por teste de paridade (superada por AD-033)
+### AD-021 — `public/*.html` carregam cópia dos tokens, guardada por teste de paridade (superseded by AD-033)
 - **Decisão:** as 5 páginas estáticas substituem o `<style>` por uma cópia dos tokens; o teste de paridade com `tokens.css` falha se divergirem. Mudar um token exige atualizar as 5 cópias.
 - **Motivo:** páginas de erro não passam pelo pipeline de assets. Registro: o 404 segue em inglês (DSY-30 exige texto e `lang` intactos).
 
@@ -103,7 +103,7 @@
 - **Decisão:** a base passa a vinho escuro (`--bg-*` `#0a0708`→`#2a1418`), texto em pergaminho (`#f3e8d4`), acento carmesim claro `#ff5e6f` (foco, sublinhado, chips) e preenchimento do botão primário em `--action-primary` `#d60f35` com `--text-on-action` branco (5,28:1). Medida de uma referência do usuário (2026-12-14); `--danger` virou `#ff9a7a` para não colidir com o acento. Raios: botão 10px, fieldset 16px. Revisa os valores de AD-018; o teste de contraste e as 5 páginas estáticas acompanham.
 - **Motivo:** pedido do usuário. O `.impeccable/design.json` teve só os tokens-base trocados; as rampas derivadas ainda são as antigas.
 
-### AD-024 — Componentes shadcn em ERB, sem Node
+### AD-024 — Componentes shadcn em ERB, sem Node (superseded by AD-028)
 - **Decisão:** a linguagem de componentes do shadcn (button, card, badge, input, toggle group, tabs, separator, sidebar/sheet) é reimplementada em partials ERB, `UiHelper` e classes `ui-*` com os `data-slot` do shadcn; interação por Stimulus via importmap. Sem React, Tailwind, Node nem `components.json`; preserva AD-017.
 - **Motivo:** escolha do usuário em 2026-12-14; o shadcn exige projeto React e o app é Rails/ERB.
 
@@ -119,8 +119,29 @@
 - **Decisão:** logo e favicon v2 (moeda `#360511`, anel verde-azulado e âmbar, emblema carmesim); a v1 fica em `public/branding/v1/` com `REVERTER.md`. O foco `#ff5e6f` dá 1,72:1 sobre o gradiente: mantido por decisão do usuário (P5) com halo escuro de 6px (6,77:1).
 - **Motivo:** pedido do usuário; o halo cumpre WCAG 2.4.11/1.4.11 sem trocar a cor.
 
+### AD-028 — Design system em Bootstrap 5.3 com ViewComponent e `app/shared`
+- **Decisão:** design system em Bootstrap 5.3 (gem `bootstrap`), Sass por `dartsass-rails`, CSS em `app/assets/builds` servido por Propshaft, JS por importmap; componentes reutilizáveis em ViewComponent (`Components::*`) e partials em `app/shared`; telas web escuras por `data-bs-theme="dark"`, com exceção clara dos mailers; ação principal da página marcada por `.btn-primary`. Substitui AD-017 e AD-024.
+- **Motivo:** pedido do usuário em 2026-12-15 de trocar o kit de componentes anterior pelo Bootstrap e criar `app/shared` (spec `bootstrap-design-system` aprovada em 2026-12-15). A identidade visual v2 (AD-018 a AD-020, AD-022, AD-023, AD-025 a AD-027) continua valendo.
+
+### AD-029 — Cascata sem `@layer`, tokens como literais Sass com teste de paridade
+- **Decisão:** cascata sem `@layer`: Bootstrap primeiro, depois `tokens.css` e parciais do app. `tokens.css` continua CSS puro e fonte das custom properties; `_bootstrap_variables.scss` repete os valores como literais Sass, guardados por teste de paridade. Substitui a parte de cascata da AD-017.
+- **Motivo:** com o CSS antigo em camadas e o Bootstrap fora delas, o Bootstrap venceria todo o app; com o Bootstrap numa camada anterior, regras de elemento venceriam `.btn`. Sem camadas vale a personalização padrão do Bootstrap por especificidade e ordem; as funções de cor do Bootstrap precisam de literais, não de `var()`.
+
+### AD-030 — Sidebar com classes Bootstrap e comportamento só no Stimulus
+- **Decisão:** sidebar com classes Bootstrap (`.offcanvas-md`, `.nav`) e comportamento só no `sidebar_controller.js`; o JS Offcanvas do Bootstrap não é usado nela. Complementa AD-026.
+- **Motivo:** um só dono do foco, do Esc, do `inert` e da escolha recolhida, e a sidebar sem JS continua no fluxo.
+
+### AD-031 — E-mail com CSS do Sass compilado aplicado inline
+- **Decisão:** e-mail: `mailer.scss` compilado pelo dartsass em regras planas `.email-*`, aplicadas inline por `EmailHelper#email_style`; sem `<style>` como única fonte, sem `var()`, sem JS, sem gem nova; superfície clara no e-mail.
+- **Motivo:** clientes de e-mail descartam `<style>` e `var()`; a superfície clara é a resposta Q3 = A do usuário em 2026-12-15, exceção ao tema só escuro.
+
+### AD-032 — `app/shared` para componentes e partials reutilizáveis
+- **Decisão:** `app/shared`: `components/` = namespace Zeitwerk `Components`; `partials/` no view path (após `app/views`) e ignorado pelo Zeitwerk; `app/views/shared` migra para lá.
+- **Motivo:** pedido do usuário de um diretório `app/shared` para os componentes e partials reutilizados; o namespace evita colisão com nomes de modelos.
+
 ## Handoff
 
+- **Bootstrap design system (`feature/bootstrap-design-system`, worktree `.worktrees/feature/bootstrap-design-system`, spec `.specs/features/bootstrap-design-system/`):** S1-S13 implementadas e commitadas localmente em 2026-12-15 (13 fatias em 7 fases; 48 BSD `Implemented`). Decisões: AD-028 a AD-033 registradas; AD-017 e AD-024 superseded by AD-028; AD-021 superseded by AD-033. `DESIGN.md`, `.impeccable/design.json` e o brief do layout descrevem o Bootstrap (rampas tonais do sidecar recalculadas para a paleta vinho/carmesim, pendência citada na AD-023); as specs `design-system` e `design-system-v2` ganharam nota de vigência. Gate final N3 (`zeitwerk:check` + `bin/ci`, S12): 1085 runs, 7479 assertions, 0 failures, 0 errors, 0 skips, EXIT=0. Próximo passo: `check_proofs.py bootstrap-design-system`, Verifier independente (e screens), depois decisão do usuário sobre merge local e encerramento. Riscos: páginas de erro dependem de `public/bootstrap-errors.css` publicado e servido por `public_file_server` ou servidor frontal, com cache de 1 ano sem hash no nome (S13); depois do merge, o checkout da raiz precisa de `bundle config set --local path vendor/bundle` e `bundle install` (BSD-48); comportamento em navegador só por Checks manuais (AD-014). Sem push, MR, merge ou deploy.
 - **Design system v2 (feature/design-system):** T1–T14 implementadas e commitadas localmente (spec `design-system-v2`); aguarda Verifier final e UAT. **Design system v1:** T1–T15 implementadas e commitadas localmente; aguarda Verifier independente e UAT do usuário (inclui revisão da linguagem do `DESIGN.md`, P3). Sem push; merge `--ff-only` em `main` só com aprovação nomeada. Ver `.specs/features/design-system/` e AD-017 a AD-021.
 - **Fase atual:** `usability-adjustments` (demanda A: itens 1, 2, 5, 6, 7 e 8) **implementada** (T1–T12; 40 USA `Implemented`), validada **PASS** por Verifier independente em `b885dc4` (`.specs/features/usability-adjustments/validation.md`; N3 `bin/ci` 925 runs, 0 falhas/erros/skips; sensor 13/13 mutantes mortos; 4 gaps Baixos L1–L4; reteste PASS em `090e305`, com L1 e L3 fechados). Branch `feature/usability-adjustments`, worktree `.worktrees/feature/usability-adjustments`. Os lotes B1 (T1–T6) e B2 (T7–T11) terminaram com `bin/ci` verde (925 runs) em `8930d30`; T12 (medição e este registro) é só documentação. Sem push.
 - **Anterior:** F6 `player-style` concluída (T1–T5; 13 STY implementados, rastreabilidade em `.specs/features/player-style/spec.md`), validada **PASS** (`.specs/features/player-style/validation.md`; N3 `bin/ci` EXIT=0 em `a68c495`: 855 runs, 0 falhas; sensor 7/7 mutantes mortos) e integrada em `main` por ff-only local (`4733022`). Depois dela, `main` recebeu por ff-only `chore/test-hardening` (`7580009`) e `fix/residual-gaps` (`ae22a64`). F5 `suggestions` já está em `main` (`fd8da76`), validada PARTIAL. Na branch `fix/pending-adjustments` (base `ae22a64`) foram corrigidos V-01 (`955966c`: fator com no mínimo 2 e no máximo 4 casas; N2 de seleção manual: 100 runs, 0 falhas/erros/skips) e F5 G-07 (`7e56e2a`: citações de linha de T2–T4, só docs). Validação independente de `36e327a`: **PASS** (N2 107 runs e N3 `bin/ci` 869 runs, 0 falhas/erros/skips; sensor 7/7 mutantes mortos), registrada em `.specs/features/suggestions/validation.md` (commit `504520d`).

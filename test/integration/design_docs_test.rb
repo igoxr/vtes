@@ -18,6 +18,30 @@ class DesignDocsTest < ActiveSupport::TestCase
   # Normative claims of the replaced system: plain CSS with no framework or Sass.
   PLAIN_CSS_CLAIMS = /CSS puro|sem framework|sem Sass/i
 
+  STATE = Rails.root.join(".specs/STATE.md")
+  FEATURE = ".specs/features/bootstrap-design-system/"
+
+  # Old design system docs and the distinct requirement IDs each one had when the note was added:
+  # the note supersedes them, it does not delete them.
+  OLD_SPECS = {
+    "design-system/spec.md" => 29, "design-system/design.md" => 28, "design-system/tasks.md" => 29,
+    "design-system/coverage-matrix.md" => 29, "design-system-v2/spec.md" => 16,
+    "design-system-v2/design.md" => 5, "design-system-v2/tasks.md" => 18
+  }.transform_keys { Rails.root.join(".specs/features", _1) }.freeze
+
+  # Design docs in force (BSD-28): they may not name the old frameworks at all.
+  ACTIVE_DOCS = [ DESIGN_MD, DESIGN_JSON, *Rails.root.glob(".impeccable/surfaces/*.md"),
+                  Rails.root.join("PRODUCT.md"), Rails.root.join("README.md") ].freeze
+
+  # The note right under the H1 (before the first ## section) that marks a doc as history.
+  def validity_note(path) = path.read.split(/^## /, 2).first[/^> \*\*Nota de vigência[^\n]*/]
+
+  # STATE.md decisions: "AD-NNN" => [heading, block text].
+  def decisions
+    section = STATE.read.split(/^## Decisions\n/, 2).last.split(/^## /, 2).first
+    section.split(/^(?=### AD-)/).grep(/\A### AD-/).to_h { [ _1[/\A### (AD-\d{3})/, 1], [ _1.lines.first.chomp, _1 ] ] }
+  end
+
   def tokens
     TOKENS.read.scan(/^\s*(--[a-z0-9-]+):\s*(#\h{6})\s*;/i).to_h { |name, value| [ name, value.downcase ] }
   end
@@ -97,5 +121,50 @@ class DesignDocsTest < ActiveSupport::TestCase
     assert_equal markdown_bullets(dos), narrative["dos"]
     assert_equal markdown_bullets(donts), narrative["donts"]
     narrative["rules"].each { assert_includes text, "**#{_1["name"]}.** #{_1["body"]}" }
+  end
+
+  test "each old design system spec, design and task list carries the validity note and keeps its requirements (BSD-26)" do
+    OLD_SPECS.each do |path, ids|
+      name = path.relative_path_from(Rails.root).to_s
+      note = validity_note(path)
+      assert note, "#{name} has no validity note under its title"
+      [ FEATURE, "Bootstrap", "AD-028", "histórico" ].each { assert_includes note, _1, name }
+      assert_operator path.read.scan(/\b(?:DSY|DSV)-\d+\b/).uniq.size, :>=, ids, "#{name} lost requirements"
+    end
+    assert_includes Rails.root.join(".specs/features/design-system/spec.md").read, "(DSY-03)"
+    assert_match(/^2\. The system SHALL oferecer partials ERB/, Rails.root.join(".specs/features/design-system-v2/spec.md").read)
+  end
+
+  test "STATE.md supersedes AD-017, AD-024 and AD-021 and records AD-028 to AD-033 (BSD-27)" do
+    ads = decisions
+
+    assert_includes ads.fetch("AD-017").first, "(superseded by AD-028)"
+    assert_includes ads.fetch("AD-024").first, "(superseded by AD-028)"
+    assert_includes ads.fetch("AD-021").first, "(superseded by AD-033)"
+    (28..33).each { assert ads.key?("AD-0#{_1}"), "AD-0#{_1} missing" }
+    %w[AD-018 AD-019 AD-020 AD-022 AD-023 AD-025 AD-026 AD-027 AD-028 AD-029 AD-030 AD-031 AD-032 AD-033].each do |id|
+      assert_no_match(/superseded|superada/i, ads.fetch(id).first, "#{id} is still in force")
+    end
+    assert_equal 1, STATE.read.scan(/^### AD-028\b/).size
+    [ "Bootstrap 5.3", "dartsass-rails", "ViewComponent", "app/shared", 'data-bs-theme="dark"' ].each do |text|
+      assert_includes ads.fetch("AD-028").last, text
+    end
+    assert_includes ads.fetch("AD-033").last, "public/bootstrap-errors.css"
+  end
+
+  test "the old frameworks appear only in historical notes: superseded decisions and docs under a validity note (BSD-28)" do
+    ACTIVE_DOCS.select(&:file?).each do |path|
+      assert_no_match LegacyKitMarkup::FRAMEWORK_NAMES, text_of(path), path.relative_path_from(Rails.root).to_s
+    end
+
+    in_force = STATE.read.lines.grep(LegacyKitMarkup::FRAMEWORK_NAMES) -
+      decisions.values.select { _1.first.include?("superseded by") }.flat_map { _1.last.lines }
+    assert_empty in_force, "STATE.md names an old framework outside a superseded decision"
+
+    # This feature's own spec, design, tasks and context are the changelog of the migration.
+    specs = Rails.root.glob(".specs/**/*.md").reject { _1.to_s.include?(FEATURE) || _1 == STATE }
+    naming = specs.select { _1.read.match?(LegacyKitMarkup::FRAMEWORK_NAMES) }
+    assert_operator naming.size, :>=, 5
+    naming.each { assert validity_note(_1), "#{_1.relative_path_from(Rails.root)} names an old framework without a validity note" }
   end
 end

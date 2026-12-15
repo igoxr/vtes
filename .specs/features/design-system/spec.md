@@ -1,5 +1,7 @@
 # Design System Specification
 
+> **Nota de vigência (2026-12-15):** documento histórico. O design system vigente é Bootstrap 5.3 (gem `bootstrap`, Sass compilado pelo `dartsass-rails`, tema escuro por `data-bs-theme="dark"`, componentes ViewComponent em `app/shared`), definido em `.specs/features/bootstrap-design-system/` e na AD-028 de `.specs/STATE.md`. As afirmações normativas abaixo sobre CSS puro sem framework, sem Sass ou gem nova, cascata por `@layer` e o kit de componentes ERB anterior (AD-017, AD-024) foram superadas pela AD-028; os requisitos ficam como registro histórico e para a rastreabilidade das demandas.
+
 **Status:** Especificação com decisões do usuário confirmadas em 2026-11-30 ("tudo A": Q0–Q9 nas opções recomendadas). Aprovada pelo usuário em 2026-11-30 (Q3 = A), incluindo os defaults não perguntados. Nada foi implementado.
 **Fonte do pedido:** `/home/igo.rodrigues/Downloads/especifica_o_de_design_system.md` (o "documento") e a imagem de referência `Screenshot from 2026-11-30 21-03-59.png` (a "referência"), lidos como material de design. A referência serve como direção de atmosfera. Dela não se copia conteúdo, marca, logotipo nem arte.
 **Produto:** `PRODUCT.md` na raiz.

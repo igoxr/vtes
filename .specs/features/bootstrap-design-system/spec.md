@@ -2,7 +2,7 @@
 
 **Approved**: 2026-12-15 - user: "SPEC APROVADA (BSD-01..30). Q3 = A: e-mail HTML em superficie CLARA (fundo branco, acentos vinho/carmesim) como excecao a premissa dark-only; reescreva a linha Approved da spec com esta resposta. Q1 = B: MIGRAR TAMBEM as paginas estaticas public/*.html (404, 422, 500) para Bootstrap, contra a sua recomendacao A; isto SUPERA a AD-021: ajuste spec, design e tasks (requisitos, fatias, testes) e registre nova AD que substitui a AD-021; atente que essas paginas precisam funcionar quando a app/assets falha (CSS compilado estatico acessivel; avalie e documente o risco no design, sem inline)."
 
-**Status:** Spec aprovada; mailers HTML e páginas estáticas públicas incluídos; Q3 define mailers claros e Q1=B supera AD-021.
+**Status:** Implemented (S1-S13 commitadas localmente em 2026-12-15; `bin/ci` verde na S12); verificação independente pendente. Spec aprovada; mailers HTML e páginas estáticas públicas incluídos; Q3 define mailers claros e Q1=B supera AD-021.
 **Fonte:** pedido original e decisões de Bootstrap registradas nesta feature; estado atual da `main` em `c1166e2`.
 **Produto:** `PRODUCT.md` na raiz.
 
@@ -244,58 +244,58 @@ A versão atual do design system trouxe um kit de componentes ERB inspirado na a
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| BSD-01 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
-| BSD-02 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
-| BSD-03 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
-| BSD-04 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
-| BSD-05 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
-| BSD-06 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
-| BSD-07 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
-| BSD-08 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
-| BSD-09 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
-| BSD-10 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
-| BSD-11 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
-| BSD-12 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
-| BSD-13 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
-| BSD-14 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
-| BSD-15 | P1: Substituir kit ERB inspirado em shadcn | Design | Pending |
-| BSD-16 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
-| BSD-17 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
-| BSD-18 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
-| BSD-19 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
-| BSD-20 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
-| BSD-21 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
-| BSD-22 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
-| BSD-23 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
-| BSD-24 | P1: Migrar a identidade visual v2 sem regressão | Design | Pending |
-| BSD-25 | P1: Remover rastros antigos e atualizar documentação | Tasks | Pending |
-| BSD-26 | P1: Remover rastros antigos e atualizar documentação | Tasks | Pending |
-| BSD-27 | P1: Remover rastros antigos e atualizar documentação | Tasks | Pending |
-| BSD-28 | P1: Remover rastros antigos e atualizar documentação | Tasks | Pending |
-| BSD-29 | P1: Remover rastros antigos e atualizar documentação | Tasks | Pending |
-| BSD-30 | P1: Remover rastros antigos e atualizar documentação | Tasks | Pending |
-| BSD-31 | P1: Mailers HTML compatíveis com clientes de e-mail | Design | Pending |
-| BSD-32 | P1: Mailers HTML compatíveis com clientes de e-mail | Design | Pending |
-| BSD-33 | P1: Mailers HTML compatíveis com clientes de e-mail | Design | Pending |
-| BSD-34 | P1: Mailers HTML compatíveis com clientes de e-mail | Design | Pending |
-| BSD-35 | P1: Mailers HTML compatíveis com clientes de e-mail | Design | Pending |
-| BSD-36 | P1: Mailers HTML compatíveis com clientes de e-mail | Tasks | Pending |
-| BSD-37 | P1: Páginas públicas de erro independentes do pipeline | Design | Pending |
-| BSD-38 | P1: Páginas públicas de erro independentes do pipeline | Design | Pending |
-| BSD-39 | P1: Páginas públicas de erro independentes do pipeline | Design | Pending |
-| BSD-40 | P1: Páginas públicas de erro independentes do pipeline | Design | Pending |
-| BSD-41 | P1: Páginas públicas de erro independentes do pipeline | Design | Pending |
-| BSD-42 | P1: Páginas públicas de erro independentes do pipeline | Design | Pending |
-| BSD-43 | P1: Páginas públicas de erro independentes do pipeline | Design | Pending |
-| BSD-44 | P1: Páginas públicas de erro independentes do pipeline | Design | Pending |
-| BSD-45 | P1: Páginas públicas de erro independentes do pipeline | Tasks | Pending |
-| BSD-46 | P1: Páginas públicas de erro independentes do pipeline | Tasks | Pending |
-| BSD-47 | P1: Exceções de superfície por canal e instalação isolada | Design | Pending |
-| BSD-48 | P1: Exceções de superfície por canal e instalação isolada | Tasks | Pending |
+| BSD-01 | P1: Substituir kit ERB inspirado em shadcn | Tasks (S2) | Implemented |
+| BSD-02 | P1: Substituir kit ERB inspirado em shadcn | Tasks (S2) | Implemented |
+| BSD-03 | P1: Substituir kit ERB inspirado em shadcn | Tasks (S2, S6) | Implemented |
+| BSD-04 | P1: Substituir kit ERB inspirado em shadcn | Tasks (S3, S6) | Implemented |
+| BSD-05 | P1: Substituir kit ERB inspirado em shadcn | Tasks (S2) | Implemented |
+| BSD-06 | P1: Substituir kit ERB inspirado em shadcn | Tasks (S3, S6) | Implemented |
+| BSD-07 | P1: Substituir kit ERB inspirado em shadcn | Tasks (S3, S8) | Implemented |
+| BSD-08 | P1: Substituir kit ERB inspirado em shadcn | Tasks (S4, S6) | Implemented |
+| BSD-09 | P1: Substituir kit ERB inspirado em shadcn | Tasks (S5) | Implemented |
+| BSD-10 | P1: Substituir kit ERB inspirado em shadcn | Tasks (S5) | Implemented |
+| BSD-11 | P1: Substituir kit ERB inspirado em shadcn | Tasks (S3, S7) | Implemented |
+| BSD-12 | P1: Substituir kit ERB inspirado em shadcn | Tasks (S5) | Implemented |
+| BSD-13 | P1: Substituir kit ERB inspirado em shadcn | Tasks (S5) | Implemented |
+| BSD-14 | P1: Substituir kit ERB inspirado em shadcn | Tasks (S10) | Implemented |
+| BSD-15 | P1: Substituir kit ERB inspirado em shadcn | Tasks (S10) | Implemented |
+| BSD-16 | P1: Migrar a identidade visual v2 sem regressão | Tasks (S1) | Implemented |
+| BSD-17 | P1: Migrar a identidade visual v2 sem regressão | Tasks (S1) | Implemented |
+| BSD-18 | P1: Migrar a identidade visual v2 sem regressão | Tasks (S6) | Implemented |
+| BSD-19 | P1: Migrar a identidade visual v2 sem regressão | Tasks (S5) | Implemented |
+| BSD-20 | P1: Migrar a identidade visual v2 sem regressão | Tasks (S5, S8) | Implemented |
+| BSD-21 | P1: Migrar a identidade visual v2 sem regressão | Tasks (S5) | Implemented |
+| BSD-22 | P1: Migrar a identidade visual v2 sem regressão | Tasks (S5) | Implemented |
+| BSD-23 | P1: Migrar a identidade visual v2 sem regressão | Tasks (S1, S8) | Implemented |
+| BSD-24 | P1: Migrar a identidade visual v2 sem regressão | Tasks (S6, S7, S8) | Implemented |
+| BSD-25 | P1: Remover rastros antigos e atualizar documentação | Tasks (S11) | Implemented |
+| BSD-26 | P1: Remover rastros antigos e atualizar documentação | Tasks (S12) | Implemented |
+| BSD-27 | P1: Remover rastros antigos e atualizar documentação | Tasks (S12) | Implemented |
+| BSD-28 | P1: Remover rastros antigos e atualizar documentação | Tasks (S10, S12) | Implemented |
+| BSD-29 | P1: Remover rastros antigos e atualizar documentação | Tasks (S12) | Implemented |
+| BSD-30 | P1: Remover rastros antigos e atualizar documentação | Tasks (S9) | Implemented |
+| BSD-31 | P1: Mailers HTML compatíveis com clientes de e-mail | Tasks (S9) | Implemented |
+| BSD-32 | P1: Mailers HTML compatíveis com clientes de e-mail | Tasks (S9) | Implemented |
+| BSD-33 | P1: Mailers HTML compatíveis com clientes de e-mail | Tasks (S9) | Implemented |
+| BSD-34 | P1: Mailers HTML compatíveis com clientes de e-mail | Tasks (S9) | Implemented |
+| BSD-35 | P1: Mailers HTML compatíveis com clientes de e-mail | Tasks (S9) | Implemented |
+| BSD-36 | P1: Mailers HTML compatíveis com clientes de e-mail | Tasks (S9) | Implemented |
+| BSD-37 | P1: Páginas públicas de erro independentes do pipeline | Tasks (S13) | Implemented |
+| BSD-38 | P1: Páginas públicas de erro independentes do pipeline | Tasks (S13) | Implemented |
+| BSD-39 | P1: Páginas públicas de erro independentes do pipeline | Tasks (S13) | Implemented |
+| BSD-40 | P1: Páginas públicas de erro independentes do pipeline | Tasks (S13) | Implemented |
+| BSD-41 | P1: Páginas públicas de erro independentes do pipeline | Tasks (S13) | Implemented |
+| BSD-42 | P1: Páginas públicas de erro independentes do pipeline | Tasks (S13) | Implemented |
+| BSD-43 | P1: Páginas públicas de erro independentes do pipeline | Tasks (S13) | Implemented |
+| BSD-44 | P1: Páginas públicas de erro independentes do pipeline | Tasks (S13) | Implemented |
+| BSD-45 | P1: Páginas públicas de erro independentes do pipeline | Tasks (S13) | Implemented |
+| BSD-46 | P1: Páginas públicas de erro independentes do pipeline | Tasks (S13) | Implemented |
+| BSD-47 | P1: Exceções de superfície por canal e instalação isolada | Tasks (S9) | Implemented |
+| BSD-48 | P1: Exceções de superfície por canal e instalação isolada | Tasks (S1) | Implemented |
 
 **ID format:** `BSD-NN`; cada critério de aceite tem ID único.
 
-**Coverage:** 48 requisitos; 0 mapeados para tasks; 48 pendentes nesta revisão Specify.
+**Coverage:** 48 requisitos; 48 mapeados para as fatias S1-S13 de `tasks.md`; 48 Implemented, 0 pendentes. Verificação independente (check_proofs + Verifier) pendente.
 
 ## Success Criteria
 

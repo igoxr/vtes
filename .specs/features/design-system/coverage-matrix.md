@@ -1,5 +1,7 @@
 # Design System - Test Coverage Matrix
 
+> **Nota de vigência (2026-12-15):** documento histórico. O design system vigente é Bootstrap 5.3 (gem `bootstrap`, Sass compilado pelo `dartsass-rails`, tema escuro por `data-bs-theme="dark"`, componentes ViewComponent em `app/shared`), definido em `.specs/features/bootstrap-design-system/` e na AD-028 de `.specs/STATE.md`. As afirmações normativas abaixo sobre CSS puro sem framework, sem Sass ou gem nova, cascata por `@layer` e o kit de componentes ERB anterior (AD-017, AD-024) foram superadas pela AD-028; os requisitos ficam como registro histórico e para a rastreabilidade das demandas.
+
 > Insumo do Validador para o Arquiteto (2026-11-30). Rastreia a `spec.md` aprovada **na versão da árvore de trabalho** (há 1 linha modificada e ainda não commitada sobre `807c0b5`). Fontes: `config/ci.rb`, `bin/ci`, `bin/setup`, `test/test_helper.rb` (Minitest, `parallelize(workers: :number_of_processors)`, `fixtures :all`), `test/test_helpers/production_error_pages_helper.rb`, `.specs/STATE.md` (ambiente e AD-014), a matriz de `usability-adjustments` e a skill `dimensionar-gate-de-testes`. Diretrizes de teste do projeto: nenhuma skill de teste, nenhum `bin/testes-afetados`, sem `AGENTS.md`/`CLAUDE.md` no repositório. A seleção é manual (seção 6 da skill) e valem os defaults fortes. Sem teste de sistema em navegador (AD-014). Arquivos novos marcados *(prov.)* ficam a cargo do Arquiteto.
 
 ## Por camada
