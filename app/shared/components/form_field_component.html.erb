@@ -1,0 +1,6 @@
+<div>
+  <%= label_tag @id, @label, class: "form-label" %>
+  <%= tag.input(**input_attributes) %>
+  <%= tag.div @description, id: description_id, class: "form-text" if @description %>
+  <%= tag.div @error, id: error_id, class: "invalid-feedback" if @error %>
+</div>

@@ -1,0 +1,7 @@
+<%= tag.nav aria: { label: @label } do %>
+  <%= tag.div class: [ "nav", self.class::STYLES[@style] ] do %>
+    <% @items.each do |text, href, current| %>
+      <%= link_to text, href, class: [ "nav-link", ("active" if current) ], aria: { current: ("page" if current) } %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,5 @@
+<%= tag.div **html_attributes do %>
+  <%= header %>
+  <% if body_content %><div class="card-body"><%= body_content %></div><% end %>
+  <% if footer? %><div class="card-footer"><%= footer %></div><% end %>
+<% end %>

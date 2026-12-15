@@ -1,0 +1,7 @@
+<%= tag.nav aria: { label: @label } do %>
+  <ul class="pagination pagination-sm">
+    <% @links.each do |text, url| %>
+      <li class="page-item"><%= link_to text, url, class: "page-link" %></li>
+    <% end %>
+  </ul>
+<% end %>

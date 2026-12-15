@@ -159,11 +159,11 @@ S2 → S3 → S4 → S5
 **Depends on**: S2
 
 **Done when**:
-- [ ] `(BSD-04)`: `div.card` com `card-header` > `card-title` (nível de título configurável) + `card-subtitle`, `card-body`, `card-footer`; tom `library`/`crypt` → `border-library`/`border-crypt`
-- [ ] `(BSD-06)`: `label.form-label[for=id]` + `input.form-control#id` com `type`, `value`, `name`; descrição `div.form-text#id-description` e erro `div.invalid-feedback#id-error` ligados por `aria-describedby`; erro põe `is-invalid` e `aria-invalid="true"`; sem descrição/erro não há `aria-describedby` nem `aria-invalid`
-- [ ] `(BSD-07)`: `nav[aria-label] > .nav.nav-tabs|.nav-pills > a.nav-link`; só o atual tem `active` e `aria-current="page"`; nenhum `role=tab`
-- [ ] `(BSD-11)`: `nav[aria-label] > ul.pagination > li.page-item > a.page-link` com as URLs e rótulos dados; anterior/próximo omitidos quando nil
-- [ ] Gate N2 (UI) verde
+- [x] `(BSD-04)`: `div.card` com `card-header` > `card-title` (nível de título configurável) + `card-subtitle`, `card-body`, `card-footer`; tom `library`/`crypt` → `border-library`/`border-crypt`
+- [x] `(BSD-06)`: `label.form-label[for=id]` + `input.form-control#id` com `type`, `value`, `name`; descrição `div.form-text#id-description` e erro `div.invalid-feedback#id-error` ligados por `aria-describedby`; erro põe `is-invalid` e `aria-invalid="true"`; sem descrição/erro não há `aria-describedby` nem `aria-invalid`
+- [x] `(BSD-07)`: `nav[aria-label] > .nav.nav-tabs|.nav-pills > a.nav-link`; só o atual tem `active` e `aria-current="page"`; nenhum `role=tab`
+- [x] `(BSD-11)`: `nav[aria-label] > ul.pagination > li.page-item > a.page-link` com as URLs e rótulos dados; anterior/próximo omitidos quando nil
+- [x] Gate N2 (UI) verde
 
 **Tests**: component
 **Gate**: N2 (UI)
@@ -505,3 +505,6 @@ Sem colisão de nome de classe: a única classe do Bootstrap já usada no markup
 - Locale: o partial movido muda a chave de tradução preguiçosa; `shared.legal.*` virou `partials.legal.*` em `config/locales/pt-BR.yml` (e nos 4 `t("partials.legal...")` de `design_system_markup_test.rb`). Todo partial novo em `app/shared/partials` usa `t(".x")` sob `partials.<nome>.*` (a `_sidebar` da S5 deve usar `partials.sidebar.*` ou chaves absolutas).
 - Componentes: base `Components::ApplicationComponent` (`option!(valor, permitidos)` levanta `ArgumentError`, `class_names`); Button e Badge guardam `@attributes` e juntam `class`; `ButtonComponent.new(label = nil, href:, variant:, size:, type:, **attrs)`, conteúdo por bloco substitui o rótulo; Badge com `tone` troca a cor da variante por `text-bg-library|crypt`. Previews: `layout false` em cada uma (o layout da app exige `authenticated?`); `test/components/previews_test.rb` exige uma preview por `*_component.rb` e renderiza todos os exemplos (S3/S4 devem criar a preview de cada componente novo).
 - Testes de componente usam `ViewComponent::TestCase` + Capybara (`assert_selector`), classe `Components::XComponentTest`. `bin/rails test <caminho>` não compila Sass: rodar `RAILS_ENV=test bin/rails dartsass:build` antes.
+
+**S3 (bsd-Desenvolvedor):**
+- Card: `with_header(title:, as: :h3, description: nil)` (slot lambda; `as` validado h1-h6), `with_body`, `with_footer`; conteúdo livre vira `.card-body` quando não há `with_body`. FormField: atributos extras vão para o `input` (como o `ui_input`); `aria` do chamador é mesclado. NavTabs: `new(items, label:, style: :tabs|:pills)`. Pagination: `new(label:, previous_label:, next_label:, previous_url: nil, next_url: nil)` (nil omite o link; sem `rel`). Nenhum desvio do design; previews criadas (`layout false`).
