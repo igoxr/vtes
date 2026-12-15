@@ -1,5 +1,4 @@
 /* The few classed components: flash, error, TWDA badge and the current item. */
-@layer components {
   /* 1px border all around in the state color; no thick side stripe. */
   .flash {
     max-width: 72ch;
@@ -1060,4 +1059,3 @@
       text-decoration-color: Highlight;
     }
   }
-}

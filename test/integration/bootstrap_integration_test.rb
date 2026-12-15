@@ -1,0 +1,168 @@
+require "test_helper"
+
+# Bootstrap 5.3 through dartsass-rails, Propshaft and importmap (BSD-16), dark theme and token
+# mapping (BSD-17), compiled focus, motion and link rules (BSD-23), unchanged routes (BSD-24)
+# and the local gem install (BSD-48).
+class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
+  STYLESHEETS = Rails.root.join("app/assets/stylesheets")
+  BUILDS = Rails.root.join("app/assets/builds")
+
+  # DEPENDENCIES of Gemfile.lock on main (c1166e2), frozen.
+  MAIN_DEPENDENCIES = %w[
+    bcrypt bootsnap brakeman bundler-audit capybara csv debug image_processing importmap-rails
+    jbuilder kamal letter_opener pg propshaft puma rails rails-i18n rubocop-rails-omakase rubyzip
+    selenium-webdriver solid_cable solid_cache solid_queue stimulus-rails thruster turbo-rails
+    tzinfo-data web-console
+  ].freeze
+
+  def lockfile = Rails.root.join("Gemfile.lock").read
+  def compiled = @compiled ||= BUILDS.join("application.css").read
+
+  def lock_dependencies
+    lockfile[/^DEPENDENCIES\n(.*?)\n\n/m, 1].lines.map { _1.split.first }
+  end
+
+  # Selectors of every compiled rule whose block contains the declaration, with :is() expanded.
+  def selectors_with(declaration)
+    compiled.scan(/([^{}]+)\{([^{}]*)\}/).select { |_, block| block.include?(declaration) }.flat_map do |selector, _|
+      selector.split(/,(?![^(]*\))/).flat_map do |part|
+        list = part[/:is\(([^)]*)\)/, 1]
+        list ? list.split(",").map { part.sub(/:is\([^)]*\)/, _1) } : [ part ]
+      end
+    end
+  end
+
+  # Declarations of each compiled rule with exactly this selector, in source order.
+  def blocks(selector)
+    compiled.scan(/(?:^|[{}])#{Regexp.escape(selector)}\{([^{}]*)\}/).flatten
+  end
+
+  # --- BSD-16: gems, build, stylesheet and importmap ---------------------------
+
+  test "the lockfile depends on main's gems plus exactly bootstrap, dartsass-rails and view_component (BSD-16)" do
+    assert_equal (MAIN_DEPENDENCIES + %w[bootstrap dartsass-rails view_component]).sort, lock_dependencies.sort
+    assert_match(/^  bootstrap \(~> 5\.3\)$/, lockfile)
+    assert_match(/^    bootstrap \(5\.3\.\d+\)$/, lockfile)
+  end
+
+  test "dartsass builds application.css and mailer.css into app/assets/builds (BSD-16)" do
+    assert_equal({ "application.scss" => "application.css", "mailer.scss" => "mailer.css" }, Rails.application.config.dartsass.builds)
+    assert BUILDS.join("application.css").file?
+    assert BUILDS.join("mailer.css").file?
+    assert_match(/\.btn\{/, compiled)
+    assert_no_match(/@import/, compiled)
+  end
+
+  test "the layout links only the application build and the importmap serves bootstrap (BSD-16)" do
+    get root_path
+
+    stylesheets = css_select("link[rel=stylesheet]").map { _1["href"] }
+    assert_equal 1, stylesheets.size
+    assert_match(%r{\A/assets/application-\h+\.css\z}, stylesheets.sole)
+
+    pins = JSON.parse(css_select("script[type=importmap]").sole.text).fetch("imports")
+    assert_match(%r{\A/assets/bootstrap\.min-\h+\.js\z}, pins.fetch("bootstrap"))
+    assert_match(%r{\A/assets/popper-\h+\.js\z}, pins.fetch("@popperjs/core"))
+
+    imports = Rails.root.join("app/javascript/application.js").read.scan(/^import "([^"]+)"/).flatten
+    assert_operator imports.index("@popperjs/core"), :<, imports.index("bootstrap"), "bootstrap.min.js reads globalThis.Popper"
+  end
+
+  # --- BSD-17: dark theme and token mapping ----------------------------------
+
+  test "the root carries data-bs-theme=dark on anonymous and authenticated pages (BSD-17)" do
+    get root_path
+    assert_select "html[lang=pt-BR][data-bs-theme=dark]"
+
+    sign_in_as users(:one)
+    get decks_path
+    assert_select "html[lang=pt-BR][data-bs-theme=dark]"
+  end
+
+  test "each Sass literal with a token equals its value in tokens.css (BSD-17)" do
+    tokens = STYLESHEETS.join("tokens.css").read[/:root\s*\{(.*?)\}/m, 1].scan(/--([\w-]+)\s*:\s*([^;]+);/).to_h { [ _1, _2.strip ] }
+    literals = STYLESHEETS.join("_bootstrap_variables.scss").read.scan(%r{^\$([\w-]+):\s*([^;]+);\s*// --([\w-]+)$})
+
+    assert_operator literals.size, :>=, 30
+    literals.each do |variable, value, token|
+      assert_equal tokens.fetch(token), value, "$#{variable} mirrors --#{token}"
+    end
+  end
+
+  test "the compiled dark theme carries the canvas, the text and the accent link (BSD-17)" do
+    dark = compiled.scan(/\[data-bs-theme=dark\]\{([^{}]*)\}/).flatten.join(";").gsub(/:\s+/, ":")
+
+    assert_includes dark, "--bs-body-bg:#0a0708"
+    assert_includes dark, "--bs-body-color:#f3e8d4"
+    assert_includes dark, "--bs-link-color:#ff5e6f"
+    assert_includes dark, "--bs-secondary-bg:#150a0d"
+    assert_includes dark, "--bs-border-color:#38080f"
+    assert_match(/--bs-library:#4f9f7c/, compiled.gsub(/:\s+/, ":"))
+  end
+
+  # --- BSD-23: motion, focus, outline button, links ----------------------------
+
+  test "the compiled CSS turns motion off under prefers-reduced-motion (BSD-23)" do
+    assert_match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\{[^@]*\.btn\{transition:none\}/, compiled)
+  end
+
+  test "Bootstrap controls keep the 2px focus outline and the canvas halo in main (BSD-23)" do
+    outlined = selectors_with("outline:2px solid var(--border-focus)")
+    haloed = selectors_with("box-shadow:0 0 0 6px var(--bg-canvas)")
+
+    %w[.btn .form-control .form-select .form-check-input .nav-link .page-link].each do |control|
+      assert_includes outlined, "#{control}:focus-visible"
+      assert_includes haloed, "main #{control}:focus-visible"
+    end
+    assert_includes outlined, ".btn-check:focus-visible+.btn"
+    assert_includes haloed, "main .btn-check:focus-visible+.btn"
+    assert_match(/outline-offset:2px/, compiled[/:is\(\.btn,[^{]*\{([^}]*outline:2px[^}]*)\}/, 1])
+  end
+
+  test "the outline button reads in --text-secondary and #8a6a71 is only a border (BSD-23)" do
+    outline = blocks(".btn-outline-secondary").last.to_s
+    assert_includes outline, "--bs-btn-color: var(--text-secondary)"
+    assert_includes outline, "--bs-btn-border-color: var(--border-control)"
+
+    declarations = compiled.scan(/([\w-]+):\s*[^;{}]*#8a6a71/i).flatten
+    assert_not_empty declarations
+    assert(declarations.all? { _1.include?("border") }, "#8a6a71 outside a border: #{declarations.uniq}")
+  end
+
+  test "links in main take the on-wash ink and bar and sidebar links the secondary ink (BSD-23)" do
+    main = blocks("main").join(";")
+    assert_includes main, "--bs-link-color: var(--text-on-wash)"
+    assert_includes main, "--bs-link-color-rgb: 255, 255, 255"
+    assert_includes blocks("main .btn-link").join(";"), "--bs-btn-color: var(--text-on-wash)"
+    assert_includes blocks(":is(body>nav,#sidebar)").join(";"), "--bs-nav-link-color: var(--text-secondary)"
+  end
+
+  # --- BSD-24: routes ---------------------------------------------------------
+
+  test "the routes match the snapshot taken before the migration (BSD-24)" do
+    routes = Rails.application.routes.routes.reject(&:internal).reject do |route|
+      route.path.spec.to_s.start_with?("/rails/") || route.defaults[:controller].to_s.start_with?("view_components")
+    end
+    lines = routes.map { |r| [ r.verb.presence || "ANY", r.path.spec.to_s, "#{r.defaults[:controller]}##{r.defaults[:action]}" ].join(" ") }
+
+    assert_equal file_fixture("routes_snapshot.txt").read.lines.map(&:chomp), lines
+  end
+
+  # --- BSD-48: local install ----------------------------------------------------
+
+  test "bundler installs into vendor/bundle of the checkout, ignored by git (BSD-48)" do
+    config = YAML.safe_load(Rails.root.join(".bundle/config").read)
+    assert_equal "vendor/bundle", config.fetch("BUNDLE_PATH")
+
+    vendor = Rails.root.join("vendor/bundle").to_s
+    %w[bootstrap dartsass-rails view_component pg].each do |name|
+      assert Gem.loaded_specs.fetch(name).full_gem_path.start_with?(vendor), "#{name} outside vendor/bundle"
+    end
+
+    ignored = Rails.root.join(".gitignore").read.lines.map(&:strip)
+    assert_includes ignored, "/vendor/bundle"
+    assert_includes ignored, "/.bundle"
+    assert_match(/^    sass-embedded \(1\.\d+\.\d+-x86_64-linux-gnu\)$/, lockfile)
+    assert_match(/^    sass-embedded \(1\.\d+\.\d+-aarch64-linux-gnu\)$/, lockfile)
+  end
+end

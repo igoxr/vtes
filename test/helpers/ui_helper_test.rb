@@ -146,11 +146,11 @@ class UiHelperTest < ActionView::TestCase
   # --- DSV-03: no build step nor new dependency -----------------------------
 
   test "every component has its ERB partial and its ui-* rules in the components layer" do
-    css = Rails.root.join("app/assets/stylesheets/components.css").read
+    css = Rails.root.join("app/assets/stylesheets/_components.scss").read
 
     %w[button card badge input toggle_group tabs separator].each do |name|
       assert Rails.root.join("app/views/components/_#{name}.html.erb").file?, "missing partial #{name}"
-      assert_match(/\.ui-#{name.tr("_", "-")}\b/, css, "missing .ui-#{name.tr("_", "-")} in components.css")
+      assert_match(/\.ui-#{name.tr("_", "-")}\b/, css, "missing .ui-#{name.tr("_", "-")} in _components.scss")
     end
     assert_no_match(/tailwind|@apply/i, css)
   end

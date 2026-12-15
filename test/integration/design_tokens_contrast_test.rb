@@ -245,7 +245,7 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
     end
     assert_operator ratio(@tokens.fetch("accent-primary"), page), :<, 3.0
     assert_in_delta 1.72, ratio(@tokens.fetch("accent-primary"), page), TOLERANCE
-    # Hence the canvas halo around the focus outline in main (components.css).
+    # Hence the canvas halo around the focus outline in main (_components.scss).
     assert_operator ratio(@tokens.fetch("accent-primary"), @tokens.fetch("bg-canvas")), :>=, 3.0
   end
 
@@ -274,7 +274,7 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
 
   test "main takes the on-wash inks, boxes restore the surface inks and filter boxes paint the floor (DSV-16)" do
     strip = ->(path) { Rails.root.join("app/assets/stylesheets/#{path}").read.gsub(%r{/\*.*?\*/}m, "") }
-    base = strip.("base.css")
+    base = strip.("_base.scss")
     main = base[/^  main \{([^}]*)\}/, 1]
     assert_match(/--text-primary: var\(--text-on-wash\);/, main)
     assert_match(/--text-secondary: var\(--text-on-wash-secondary\);/, main)
@@ -282,7 +282,7 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
     assert_match(/--surface-text-muted: var\(--text-muted\);/, base[/:root \{([^}]*--surface-text[^}]*)\}/, 1])
     assert_match(/main :is\(\.ui-card, \.landing-search, \.flash\) \{\s*--text-primary: var\(--surface-text-primary\);/, base)
 
-    components = strip.("components.css")
+    components = strip.("_components.scss")
     filter = components[/\.ui-card:is\(\.filter-group, \.filter-box\) \{([^}]*)\}/, 1]
     assert_match(/background: var\(--panel-tint\), var\(--panel-floor\);/, filter)
     assert_match(/main :focus-visible[^{]*\{\s*box-shadow: 0 0 0 6px var\(--bg-canvas\);/, components)
@@ -352,9 +352,42 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
     end
   end
 
-  test "the manifest declares the cascade order of the layers" do
-    manifest = Rails.root.join("app/assets/stylesheets/application.css").read.gsub(%r{/\*.*?\*/}m, "")
+  # Without @layer the cascade is the import order (AD-029): the gem's Bootstrap stack with the
+  # app variables after the functions and the side colors before the maps, then the app.
+  test "application.scss imports variables, bootstrap, theme, tokens and partials in that order (BSD-16)" do
+    stylesheets = Rails.root.join("app/assets/stylesheets")
+    imports = stylesheets.join("application.scss").read.scan(/^@import "([^"]+)";$/).flatten
+    stack = Pathname(Gem.loaded_specs.fetch("bootstrap").full_gem_path).join("assets/stylesheets/_bootstrap.scss")
+                                                                     .read.scan(/^@import "(bootstrap\/[^"]+)";$/).flatten - [ "bootstrap/mixins/banner" ]
+    stack.insert(stack.index("bootstrap/functions") + 1, "bootstrap_variables")
+    stack.insert(stack.index("bootstrap/maps"), "bootstrap_theme_colors")
 
-    assert_match(/^@layer base, controls, components;$/, manifest)
+    assert_equal stack + %w[bootstrap_theme kit_compat tokens base controls components icons], imports
+    %w[application.scss _kit_compat.scss _base.scss _controls.scss _components.scss _icons.scss tokens.css].each do |name|
+      assert_no_match(/^\s*@layer\b/, stylesheets.join(name).read.gsub(%r{/\*.*?\*/}m, ""), name)
+    end
+    refute stylesheets.join("application.css").exist?, "the old @layer manifest would shadow the build"
+  end
+
+  # New pairs of the Bootstrap theme, over the same surfaces and the lightest point of the page.
+  test "outline and chip text, on-wash links, bar links and the side fills keep AA (BSD-23)" do
+    BACKGROUNDS.each do |background|
+      assert_operator ratio(@tokens.fetch("text-secondary"), @tokens.fetch(background)), :>=, 4.5, "outline/chip text on --#{background}"
+    end
+    assert_operator ratio(@tokens.fetch("text-secondary"), @tokens.fetch("bg-surface")), :>=, 4.5, "bar and sidebar links"
+
+    literals = Rails.root.join("app/assets/stylesheets/_bootstrap_variables.scss").read.scan(/^\$([\w-]+):\s*(#\h{6});/).to_h
+    on_wash = ratio(literals.fetch("text-on-wash"), lightest(page_corners))
+    assert_operator on_wash, :>=, 4.5, "links and .btn-link in main"
+    assert_in_delta 5.1, on_wash, TOLERANCE
+
+    compiled = Rails.root.join("app/assets/builds/application.css").read
+    { "library" => 6.29, "crypt" => 5.51 }.each do |side, expected|
+      text = compiled[/\.text-bg-#{side}\{color:(#\h{3,6})/, 1]
+      text = "#" + text.delete_prefix("#").chars.map { _1 * 2 }.join if text&.size == 4
+      value = ratio(text, literals.fetch("#{side}-mid"))
+      assert_operator value, :>=, 4.5, ".text-bg-#{side}"
+      assert_in_delta expected, value, TOLERANCE, ".text-bg-#{side}"
+    end
   end
 end

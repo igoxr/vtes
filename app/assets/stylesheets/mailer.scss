@@ -1,0 +1,4 @@
+// E-mail styles (AD-031): only the functions and the literals, never Bootstrap components,
+// so the output has no var(). The flat .email-* rules come with the mailers.
+@import "bootstrap/functions";
+@import "bootstrap_variables";

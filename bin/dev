@@ -1,2 +1,11 @@
 #!/usr/bin/env ruby
-exec "./bin/rails", "server", *ARGV
+# Builds the Sass once, keeps `dartsass:watch` running beside the server and stops it on exit.
+# No foreman: the dartsass installer's Procfile.dev would need a gem outside the Gemfile.
+system("bin/rails", "dartsass:build", exception: true)
+watcher = Process.spawn("bin/rails", "dartsass:watch")
+begin
+  system("bin/rails", "server", *ARGV)
+ensure
+  Process.kill("TERM", watcher)
+  Process.wait(watcher)
+end

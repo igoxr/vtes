@@ -44,7 +44,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     tones = css_select("main#conteudo section.landing-shortcuts > .ui-card").map { _1["data-tone"] }
     assert_equal %w[library crypt], tones
 
-    css = Rails.root.join("app/assets/stylesheets/components.css").read.gsub(%r{/\*.*?\*/}m, "")
+    css = Rails.root.join("app/assets/stylesheets/_components.scss").read.gsub(%r{/\*.*?\*/}m, "")
     frame = css[/\.landing-shortcuts \{([^}]*)\}/, 1]
     assert_match(/var\(--gradient-brand\) border-box/, frame)
     assert_match(/border: 1px solid transparent/, frame)

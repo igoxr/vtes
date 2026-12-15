@@ -1,0 +1,64 @@
+// Bootstrap Sass variables, set before bootstrap/variables (AD-029).
+// Literals, not var(): the Bootstrap color functions (color-contrast, shade-color,
+// tint-color) need real colors. Each value with a token names it after `// --`;
+// design_tokens_contrast_test.rb checks that it equals the value in tokens.css.
+
+// Theme colors
+$primary: #d60f35; // --action-primary
+$secondary: #2a1418; // --bg-surface-hover
+$success: #4ade80; // --success
+$warning: #fbbf24; // --warning
+$danger: #ff9a7a; // --danger
+$library-mid: #4f9f7c; // --library-mid
+$crypt-mid: #89612e; // --crypt-mid
+$text-on-wash: #ffffff; // --text-on-wash
+
+// Dark color mode (data-bs-theme="dark" on <html>)
+$body-bg-dark: #0a0708; // --bg-canvas
+$body-secondary-bg-dark: #150a0d; // --bg-surface
+$body-tertiary-bg-dark: #1e1012; // --bg-surface-elevated
+$border-color-dark: #38080f; // --border-subtle
+$body-color-dark: #f3e8d4; // --text-primary
+// SPEC_DEVIATION: inherit, not --text-primary as in the design mapping.
+// Reason: the literal put the headings of main in #f3e8d4 on the gradient (4.2:1, AD-025);
+// inherited, they take the on-wash ink of main and the surface ink inside boxes, as before.
+$headings-color-dark: inherit;
+$body-secondary-color-dark: #cdbca5; // --text-secondary
+$body-tertiary-color-dark: #9a8a79; // --text-muted
+$link-color-dark: #ff5e6f; // --accent-primary
+$link-hover-color-dark: #ff7a88; // --accent-primary-hover
+$primary-text-emphasis-dark: #ff5e6f; // --accent-primary
+$success-text-emphasis-dark: #4ade80; // --success
+$warning-text-emphasis-dark: #fbbf24; // --warning
+$danger-text-emphasis-dark: #ff9a7a; // --danger
+$table-hover-bg: #2a1418; // --bg-surface-hover
+
+// Controls: #8a6a71 is a non-text token (3:1), only ever a border (AD-018).
+$input-border-color: #8a6a71; // --border-control
+
+// Text computed over theme colors
+$color-contrast-light: #ffffff; // --text-on-action
+$color-contrast-dark: #0a0708; // --text-on-accent
+$min-contrast-ratio: 4.5;
+
+// Focus: the outline of _bootstrap_theme.scss replaces the translucent ring.
+$focus-ring-color: #ff5e6f; // --border-focus
+$focus-ring-width: 0;
+
+// Shape and type
+$border-radius-sm: 8px; // --radius-sm
+$border-radius: 10px; // --radius-md
+$border-radius-lg: 12px; // --radius-lg
+$border-radius-xl: 16px; // --radius-xl
+$border-radius-pill: 9999px; // --radius-pill
+$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; // --font-sans
+$font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; // --font-mono
+$font-size-base: 0.875rem; // --text-base
+$font-size-sm: 0.75rem; // --text-sm
+
+// Modes
+$enable-dark-mode: true;
+$color-mode-type: data;
+$enable-reduced-motion: true;
+// SPEC_DEVIATION: not in the design. Reason: the old base never smooth-scrolled.
+$enable-smooth-scroll: false;

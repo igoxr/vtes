@@ -1,0 +1,73 @@
+// SPEC_DEVIATION: transitional partial not in design.md (from S1 until the kit leaves in S10).
+// Reason: AD-029 assumed the old element rules beat Reboot by order, but Reboot also sets
+// properties the kit never set, and without @layer a few old base rules now outweigh old
+// component rules. A computed-style diff of the 26 tour pages against 567abe4 found each rule
+// below; with them the screens not yet migrated render as before (R7 audit in tasks.md).
+// Each screen slice deletes what its migration makes unnecessary.
+
+// --- Reboot properties the kit never set, back to the browser default ---------------------
+
+// Reboot's border-box would shrink the kit boxes that set a size and a padding or border.
+// (0,0,0) like Reboot's `*`, and later, so it wins only here; Bootstrap classes never match.
+:where(.ui-button, .ui-badge, .ui-toggle-group-item, .ui-tabs-trigger, .ui-card, .sidebar, .sidebar-menu a,
+  .flash, .twda-origin-badge, .chips, .rd-legal__panel, .rd-legal__details > summary, .landing-shortcuts,
+  body > nav a, .filters, .filters > legend, .filter-group > legend),
+:where(button, input[type="submit"]):where(:not(.btn)) {
+  box-sizing: revert;
+}
+
+// The rest: (0,0,1) like Reboot and later, so Reboot loses and any kit or Bootstrap rule that
+// sets the property wins; :where() scopes each rule to the markup the diff found changed.
+:is(p, ul, ol, dl):where(:not([class])) {
+  margin-block: revert;
+}
+
+:is(h4, h5, h6):where(:not([class])) {
+  margin-block: revert;
+  font-size: revert;
+  font-weight: revert;
+  line-height: revert;
+}
+
+code:where(:not([class])) {
+  color: revert;
+}
+
+hr:where(.ui-separator) {
+  color: revert;
+  opacity: revert;
+}
+
+label:where(:not([class])) {
+  display: revert;
+}
+
+fieldset:where(.filters, .filter-group) {
+  margin-inline: revert;
+}
+
+legend:where(:is(.filters, .filter-group) > *) {
+  float: revert;
+  width: revert;
+  margin-bottom: revert;
+}
+
+img:where(:not([class]), .landing-hero__logo),
+svg:where(.icon-list, .landing-shortcut__arrow) {
+  vertical-align: revert;
+}
+
+// --- Old component rules that the layer order made win over heavier old base rules ---------
+
+// The current brand link keeps the weight of `body > nav [aria-current]`.
+body > nav a[aria-current]:has(> .brand-mark) {
+  font-weight: 600;
+}
+
+// The pinned last column of a table with forms keeps the side's header and hover fill.
+@media (max-width: 40rem) {
+  [data-kind] main table:has(> tbody > tr > td:last-child form) th:last-child,
+  [data-kind] main table:has(> tbody > tr > td:last-child form) tbody tr:hover > td:last-child {
+    background: var(--kind-dark);
+  }
+}

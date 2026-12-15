@@ -7,6 +7,13 @@
 # Ignore bundler config.
 /.bundle
 
+# Gems installed locally by `bundle config set --local path vendor/bundle`.
+/vendor/bundle
+
+# Sass builds from dartsass-rails; the directory itself is kept.
+/app/assets/builds/*
+!/app/assets/builds/.keep
+
 # Ignore all environment files.
 /.env*
 

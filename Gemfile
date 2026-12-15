@@ -16,6 +16,12 @@ gem "importmap-rails"
 gem "turbo-rails"
 # Hotwire's modest JavaScript framework [https://stimulus.hotwired.dev]
 gem "stimulus-rails"
+# Bootstrap 5.3 Sass and JS [https://github.com/twbs/bootstrap-rubygem]
+gem "bootstrap", "~> 5.3"
+# Compile Sass with Dart Sass into app/assets/builds [https://github.com/rails/dartsass-rails]
+gem "dartsass-rails"
+# Reusable view components in app/shared/components [https://viewcomponent.org]
+gem "view_component"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 

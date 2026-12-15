@@ -1,0 +1,6 @@
+// The sides of the game as theme colors (.text-bg-library, .border-crypt, --bs-library...).
+// Imported after bootstrap/variables and before bootstrap/maps, the only point where
+// $theme-colors can grow.
+@use "sass:map";
+
+$theme-colors: map.merge($theme-colors, ("library": $library-mid, "crypt": $crypt-mid));

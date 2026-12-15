@@ -1,5 +1,4 @@
 /* Element base: document, type, tables, navigation, focus and motion. */
-@layer base {
   :root {
     color-scheme: dark;
     caret-color: var(--accent-primary);
@@ -418,7 +417,6 @@
       scroll-behavior: auto !important;
     }
   }
-}
 
 /* Fade widths of the scroll cue: registered so the scroll timeline can animate them
    (outside @layer, where @property is always valid). */

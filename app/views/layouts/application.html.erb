@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-bs-theme="dark">
   <head>
     <title><%= content_for(:title) || "Vtes" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -25,8 +25,8 @@
       document.documentElement.dataset.js = ""
       try { if (localStorage.getItem("sidebar") === "collapsed") document.documentElement.dataset.sidebar = "collapsed" } catch {}
     <% end %>
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%# The Sass build of application.scss (app/assets/builds/application.css) %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 

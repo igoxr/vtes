@@ -1,5 +1,4 @@
 /* Form controls and buttons. Orange only on the primary button, field focus and the checkbox. */
-@layer controls {
   input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="number"], [type="file"], :not([type])),
   select,
   textarea {
@@ -150,4 +149,3 @@
   form.button_to:has(input[name="_method"][value="delete"]) button {
     color: var(--danger);
   }
-}
