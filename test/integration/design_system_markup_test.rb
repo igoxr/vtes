@@ -131,7 +131,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_operator marks.size, :>=, 2, "the top bar and the sidebar each mark the current link by shape, not color alone"
   end
 
-  test "the sidebar separator is a plain hr with no data-slot, only when signed in (BSD-09)" do
+  test "the sidebar separator is a plain hr with no kit markup, only when signed in (BSD-09)" do
     get root_path
     assert_select "body > aside hr", 0
 
@@ -139,7 +139,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_select "body > aside nav hr", 1
-    assert_select "hr[data-slot], [data-slot=separator], .ui-separator", 0
+    assert_select LegacyKitMarkup::SEPARATOR_SELECTOR, 0
   end
 
   test "the sidebar is an offcanvas-start aside with a close button and a labelled nav, with no Bootstrap JS toggle (BSD-10)" do
@@ -602,8 +602,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr form input.btn.btn-outline-secondary.btn-sm[type=submit][value=?]", t("cards.printings.add")
   end
 
-  # Old kit markup: the ui-* classes, the shadcn data-slot/data-state and the kit's primary class.
-  OLD_KIT = "[class*='ui-'], [data-slot], [data-state], .button--primary, .page-actions".freeze
+  OLD_KIT = LegacyKitMarkup::SELECTOR
 
   test "the catalog and the card page carry no kit markup, keep data-kind and unique ids, and list in a .table (BSD-24)" do
     import_catalog_fixture
@@ -661,12 +660,10 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "ul.pagination a.page-link", text: t("deck_suggestions.show.next")
   end
 
-  test "no page of the tour serves kit markup: no ui- class, data-slot or components partial (BSD-24)" do
+  test "no page of the tour serves kit markup: no old class, slot attribute or components partial (BSD-24)" do
     visited = []
     tour do |name|
-      assert_no_match(/class="[^"]*\bui-[a-z]/, response.body, name)
-      assert_no_match(/data-slot|data-state/, response.body, name)
-      assert_no_match(%r{render "components/}, response.body, name)
+      LegacyKitMarkup::BODY_PATTERNS.each { assert_no_match(_1, response.body, name) }
       assert_select OLD_KIT, { count: 0 }, name
       visited << name
     end

@@ -156,18 +156,6 @@ module CardsHelper
     end, " ")
   end
 
-  # A labelled group of filter chips: a fieldset card whose legend names the filter, holding
-  # a toggle group (shadcn) over the native inputs.
-  def filter_group(label, content, scroll: false)
-    chips = tag.div(content, class: [ "chips", "ui-toggle-group", ("chips--scroll" if scroll) ], data: { slot: "toggle-group" })
-    tag.fieldset(tag.legend(label) + chips, class: "filter-group ui-card", data: { slot: "card" })
-  end
-
-  # A toggle group item; data-state is the state rendered by the server, the CSS follows :checked.
-  def filter_chip(content, on)
-    tag.label(content, class: "ui-toggle-group-item", data: { slot: "toggle-group-item", state: on ? "on" : "off" })
-  end
-
   # Official text kept literal: escaped, with each source line break shown.
   def multiline(text)
     safe_join(text.to_s.lines(chomp: true), tag.br)

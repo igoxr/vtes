@@ -333,11 +333,12 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
     stack.insert(stack.index("bootstrap/functions") + 1, "bootstrap_variables")
     stack.insert(stack.index("bootstrap/maps"), "bootstrap_theme_colors")
 
-    assert_equal stack + %w[bootstrap_theme kit_compat tokens base controls components icons], imports
-    %w[application.scss _kit_compat.scss _base.scss _controls.scss _components.scss _icons.scss tokens.css].each do |name|
+    assert_equal stack + %w[bootstrap_theme tokens base controls components icons], imports
+    %w[application.scss _base.scss _controls.scss _components.scss _icons.scss tokens.css].each do |name|
       assert_no_match(/^\s*@layer\b/, stylesheets.join(name).read.gsub(%r{/\*.*?\*/}m, ""), name)
     end
     refute stylesheets.join("application.css").exist?, "the old @layer manifest would shadow the build"
+    refute stylesheets.join("_kit_compat.scss").exist?, "the transitional compat partial left with the kit"
   end
 
   # New pairs of the Bootstrap theme, over the same surfaces and the lightest point of the page.

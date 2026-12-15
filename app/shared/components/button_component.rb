@@ -1,6 +1,6 @@
 module Components
   # A <button> (type="button" unless given), or a link styled as one when href is given.
-  # `primary` is the page's one main action (replaces the kit's .button--primary).
+  # `primary` is the page's one main action.
   class ButtonComponent < ApplicationComponent
     VARIANTS = {
       primary: "btn-primary",

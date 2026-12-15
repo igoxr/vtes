@@ -1,7 +1,0 @@
-<%# Field (shadcn): label, input, description and error; aria-describedby ties them. %>
-<div class="ui-field" data-slot="field">
-  <%= label_tag id, label, class: "ui-label", data: { slot: "label" } %>
-  <%= tag.input(**attributes) %>
-  <%= tag.p description, id: ids[:description], class: "ui-field-description", data: { slot: "field-description" } if description %>
-  <%= tag.p error, id: ids[:error], class: "ui-field-error", data: { slot: "field-error" } if error %>
-</div>

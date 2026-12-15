@@ -121,16 +121,3 @@
     color: var(--text-muted);
     cursor: not-allowed;
   }
-
-  /* Kit only (UiHelper#ui_button_attributes); no view uses it since S8, leaves with the kit in S10.
-     Transparent border keeps an outline under forced-colors. */
-  .button--primary {
-    background: var(--action-primary);
-    border-color: transparent;
-    color: var(--text-on-action);
-    font-weight: 600;
-  }
-
-  .button--primary:hover {
-    background: var(--action-primary-hover);
-  }

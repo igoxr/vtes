@@ -52,4 +52,12 @@ class Components::ButtonComponentTest < ViewComponent::TestCase
     assert_raises(ArgumentError) { Components::ButtonComponent.new("x", variant: :nope) }
     assert_raises(ArgumentError) { Components::ButtonComponent.new("x", size: :huge) }
   end
+
+  # Replaces ui_helper_test.rb "an unknown variant or size is an error, not a silent default" (R11).
+  test "the old default variant with an oversized button is an error, not a silent default (BSD-14)" do
+    assert_raises(ArgumentError) { Components::ButtonComponent.new("x", variant: :default, size: :huge) }
+    assert_raises(ArgumentError) { Components::ButtonComponent.new("x", variant: :default) }
+    assert_raises(ArgumentError) { Components::ButtonComponent.new("x", size: :huge) }
+    assert_nothing_raised { Components::ButtonComponent.new("x", variant: :primary, size: :lg) }
+  end
 end

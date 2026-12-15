@@ -428,6 +428,14 @@
     }
   }
 
+  /* Reboot's border-box would shrink these boxes, which size themselves with a padding or
+     border on top of a width (the v2 look, measured in the R7 audit). (0,0,0) like Reboot's
+     `*`, and later, so it wins only here; Bootstrap classes never match. */
+  :where(.twda-origin-badge, .rd-legal__panel, .rd-legal__details > summary),
+  :where(button, input[type="submit"]):where(:not(.btn)) {
+    box-sizing: revert;
+  }
+
 /* Fade widths of the scroll cue: registered so the scroll timeline can animate them
    (outside @layer, where @property is always valid). */
 @property --scroll-fade-start {
