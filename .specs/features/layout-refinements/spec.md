@@ -70,6 +70,7 @@ A página de detalhe de carta apresenta seus dados em uma lista simples e não o
 - Q10 Conteúdo dos produtos: "Agregar do CSV VEKN (Recomendado)" - agregar cartas e quantidades por código de segmento; não publicar produto sem lista identificável; Assumptions (Lista de cartas dos bundles/precons), criteria LRF-08..10.
 - Q11 Rulings: "Registre no backlog para implementação futura." - omitir a seção quando não houver dados, registrar a implementação futura no roadmap, e aprovar essa diferença em relação à captura; Assumptions (Rulings sem dados carregados), Out of Scope, Differences from the source, criterion LRF-03.
 - Q12 Imagens: "Imagem já disponível no projeto (Recomendado)" - usar imagens já servidas pelo projeto; sem imagem, usar placeholder do design system e não introduzir nova fonte; Assumptions (Dados disponíveis para imagem de carta), criterion LRF-03.
+- Q13 (emenda pós-aprovação, 2026-12-15, achado do Verifier): pergunta "A captura mostra 'Decks Relacionados' abaixo de Impressões, e a página não tem essa seção. O link 'Decks' do item 3 foi para o código do segmento nas Impressões. O que fazer?" Resposta: "Seção lista precons e decks do usuário" - criteria LRF-01, LRF-10, LRF-12 e LRF-13.
 
 ## User Stories
 
@@ -81,7 +82,7 @@ A página de detalhe de carta apresenta seus dados em uma lista simples e não o
 
 **Acceptance Criteria**:
 
-1. **LRF-01** WHEN uma pessoa abre qualquer carta existente de cripta ou biblioteca THEN o sistema SHALL apresentar a página em duas colunas conforme `captures/card-detail-reference.png`, mostrando ID na barra superior e as seções e a hierarquia desenhadas pela imagem.
+1. **LRF-01** WHEN uma pessoa abre qualquer carta existente de cripta ou biblioteca THEN o sistema SHALL apresentar a página em duas colunas conforme `captures/card-detail-reference.png`, mostrando ID na barra superior e as seções e a hierarquia desenhadas pela imagem, incluindo “Decks Relacionados” abaixo de “Impressões”.
 2. **LRF-02** WHEN uma pessoa abre uma carta de cripta THEN o sistema SHALL mostrar capacidade e grupo como cartões de atributo, disciplinas com ícones, artistas com o ano de lançamento associado quando disponível e os dados de carta existentes.
 3. **LRF-03** WHEN a página não possui dado disponível para uma seção ou atributo THEN o sistema SHALL omitir o valor inexistente sem inventá-lo e manter o estado vazio conforme conteúdo disponível; a imagem deverá usar um asset já servido pela aplicação ou, quando indisponível, o placeholder do design system; a seção de Arbitragens/Rulings deverá ser omitida quando não houver dados.
 
@@ -111,9 +112,11 @@ A página de detalhe de carta apresenta seus dados em uma lista simples e não o
 
 1. **LRF-08** WHEN uma pessoa abre a listagem de bundles/precons THEN o sistema SHALL apresentar cada produto identificado pela fonte VEKN, limitada aos segmentos classificados como bundle/precon, com nome oficial ou código do segmento como rótulo e permitir navegar ao seu detalhe.
 2. **LRF-09** WHEN uma pessoa abre um produto THEN o sistema SHALL apresentar suas cartas de cripta e biblioteca, com quantidades conforme a segmentos identificáveis do CSV VEKN.
-3. **LRF-10** WHEN uma pessoa abre uma carta com relação a bundle/precon THEN o link “Decks” SHALL abrir o detalhe do produto correspondente em rota própria, por exemplo `/precons/:slug`.
+3. **LRF-10** WHEN uma pessoa abre as Impressões de uma carta THEN o sistema SHALL manter cada código de segmento que corresponde a um bundle/precon reconhecido como link para o detalhe desse produto em `/precons/:slug`.
+4. **LRF-12** WHEN uma pessoa abre uma carta THEN o sistema SHALL mostrar “Decks Relacionados” abaixo de “Impressões”, listando cada precon que contém a carta por sua relação de conteúdo `precon_cards` com link para `/precons/:slug`; WHILE a pessoa está autenticada, SHALL listar somente os decks de `Current.user` que contêm a carta por `deck_cards`, cada um com link de detalhe `/decks/:id-:slug`; WHILE a pessoa não está autenticada, SHALL mostrar “Nenhum deck adicionado ainda. Entre para adicionar a um deck” com convite ligado a `new_session_path`; IF uma das listas não contém itens, SHALL mostrar um estado vazio para essa lista sem inventar itens.
+5. **LRF-13** WHEN a página de carta mostra a caixa lateral “Coleção / Decks” THEN o sistema SHALL manter o formulário existente de adicionar a um deck, oferecendo os decks atuais da pessoa autenticada; a adição à coleção permanece nos formulários existentes de cada impressão, sem criar novas ações.
 
-**Independent Test**: Abrir a listagem, entrar em um produto e conferir todas as cartas e quantidades da fonte acordada; seguir até ali por um link “Decks” de uma carta.
+**Independent Test**: Abrir a listagem, entrar em um produto e conferir todas as cartas e quantidades da fonte acordada; seguir até ali pelo link do segmento nas Impressões; na carta, verificar precons e decks relacionados, os destinos de cada link e os estados sem itens/autenticação.
 
 ## Edge Cases
 
@@ -125,6 +128,7 @@ A página de detalhe de carta apresenta seus dados em uma lista simples e não o
 | Source shows | Product shows | Confirmed |
 | ------------ | ------------- | --------- |
 | A captura inclui a seção “Arbitragens / Rulings”. | A seção fica omitida quando não há rulings carregados; a implementação de rulings fica para fase futura registrada no roadmap. | y - AD-045 |
+| A captura agrupa “Coleção / Decks” na lateral com ações de adicionar. | A lateral conserva o formulário existente de adicionar aos decks atuais da pessoa; a coleção continua sendo adicionada por impressão na tabela existente. Nenhuma ação nova é criada. | y - AD-047 |
 
 ## Sources
 
@@ -132,7 +136,7 @@ A página de detalhe de carta apresenta seus dados em uma lista simples e não o
 - ![Referência do detalhe da carta](captures/card-detail-reference.png) - binding - estrutura e hierarquia da página de detalhe, incluindo imagem, ID, atributos, disciplinas, arbitragens, impressões e decks.
 - ![Referência de chips de disciplina](captures/discipline-cycle-reference.png) - binding - apresentação do rótulo e ícone de disciplina.
 - [VEKN Card Lists](https://www.vekn.net/card-lists) - listas oficiais completas e por expansão, formatos publicados e explicação de códigos.
-- Código atual: `CardsController#show`, `Card#detailed`, `Catalog::DatasetBuilder`, `Catalog::SetField`, `PrintingSegment`, `Catalog::FilterOptions` e `cards/_search_form`.
+- Código atual: `CardsController#show`, `Card#detailed`, `Catalog::DatasetBuilder`, `Catalog::SetField`, `PrintingSegment`, `Catalog::FilterOptions`, `cards/_search_form`, `Deck`, `DeckCard`, `PreconCard`, `DecksController#show`, `DecksController#index` e rotas `deck_path`, `precon_path`, `new_session_path`.
 
 ## Checks
 

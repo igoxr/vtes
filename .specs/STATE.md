@@ -209,6 +209,11 @@
 - **Motivo:** o CSV não traz nome nem classificação por segmento; a página https://www.vekn.net/card-lists (lida em 2026-12-15) define as raridades de booster C/U/R/V, diz que letra "not followed by a number" significa uma cópia e que "for bundles (fixed content), the rarity number indicates the number of copies". Verificado no ZIP oficial de 2026-11-01: 104 produtos; todos os starters somam 12 cripta + 77 biblioteca (First Blood/New Blood 6+49 e 6+48), KoT:A = 87+33 como o "Keepers of Tradition Reprint Bundle 1", V5A:PBh igual à lista de "Fifth Edition: Banu Haqim". Nomes de card-lists exigiriam uma tabela manual código→nome, fora da regra "nome da carga ou código".
 - **Status:** active (Arquiteto, 2026-12-15). Inclusões discutíveis publicadas com o código: `BSC:X`, `Anthology:LARP`, `Promo-20181004:HB`, `Promo-20230531:Chapters`, `TU:A/B`, `Tenth:A/B`, `Third:SK*` (Player's Kit; `SKM` soma 48 cartas na fonte), `V5:SoNY/NBr`. Reverter = trocar a regra de inclusão e reimportar.
 
+### AD-047 — Preservar as ações existentes na lateral do detalhe da carta
+- **Decisão:** a caixa lateral “Coleção / Decks” mantém o formulário atual para adicionar a carta aos decks da pessoa autenticada; a inclusão na coleção continua nos formulários por impressão. A seção nova “Decks Relacionados” apenas lista precons da carta e decks da própria pessoa que já contêm a carta; não introduz ações novas.
+- **Motivo:** emenda pós-aprovação da spec `layout-refinements` (Q13, 2026-12-15); a captura agrupa ações existentes na lateral, mas a página atual mantém a coleção nas linhas de impressão.
+- **Status:** AD-047 active; decisão registrada pela instrução do usuário em 2026-12-15; aplica-se à diferença visual e aos critérios LRF-12/13.
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").
