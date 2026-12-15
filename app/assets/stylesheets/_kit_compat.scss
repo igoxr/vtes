@@ -14,21 +14,3 @@
 :where(button, input[type="submit"]):where(:not(.btn)) {
   box-sizing: revert;
 }
-
-// The rest: (0,0,1) like Reboot and later, so Reboot loses and any kit or Bootstrap rule that
-// sets the property wins; :where() scopes each rule to the markup the diff found changed.
-:is(p, ul, ol, dl):where(:not([class])) {
-  margin-block: revert;
-}
-
-code:where(:not([class])) {
-  color: revert;
-}
-
-label:where(:not([class])) {
-  display: revert;
-}
-
-img:where(:not([class])) {
-  vertical-align: revert;
-}

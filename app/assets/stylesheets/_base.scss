@@ -65,12 +65,30 @@
   h2 { font-size: var(--text-lg); }
   h3 { font-size: var(--text-md); }
 
-  /* h4-h6 (deck statistics, style profile) keep the browser's type, not Reboot's. */
+  /* Unclassed elements keep the browser's rhythm, not Reboot's (S1 diff of the tour against
+     the v2): h4-h6 (deck statistics, style profile), paragraph and list margins, code ink,
+     inline labels and image alignment. (0,0,1) and :where(), so any Bootstrap class wins. */
   :is(h4, h5, h6):where(:not([class])) {
     margin-block: revert;
     font-size: revert;
     font-weight: revert;
     line-height: revert;
+  }
+
+  :is(p, ul, ol, dl):where(:not([class])) {
+    margin-block: revert;
+  }
+
+  code:where(:not([class])) {
+    color: revert;
+  }
+
+  label:where(:not([class])) {
+    display: revert;
+  }
+
+  img:where(:not([class])) {
+    vertical-align: revert;
   }
 
   p,

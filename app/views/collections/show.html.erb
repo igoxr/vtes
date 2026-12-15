@@ -1,7 +1,7 @@
 <h1><%= t(".title") %></h1>
-<div class="page-actions">
-  <%= ui_button t(".import"), href: new_collection_import_path, variant: :outline %>
-  <%= ui_button t(".export"), href: collection_export_path(format: :csv), variant: :outline %>
+<div class="d-flex flex-wrap align-items-center gap-2 my-3">
+  <%= render Components::ButtonComponent.new(t(".import"), href: new_collection_import_path, variant: :outline) %>
+  <%= render Components::ButtonComponent.new(t(".export"), href: collection_export_path(format: :csv), variant: :outline) %>
 </div>
 
 <% if @page.total_count.zero? %>
@@ -21,16 +21,15 @@
            item.quantity,
            item.condition.present? ? t("collection_items.conditions.#{item.condition}") : t(".not_informed"),
            item.language.present? ? t("collection_items.languages.#{item.language}") : t(".not_informed"),
-           safe_join([ ui_button(t(".edit"), href: edit_collection_item_path(item), variant: :outline, size: :sm),
-                       button_to(t(".remove"), collection_item_path(item), method: :delete, form: { data: { turbo_confirm: t(".confirm_remove") } }, **ui_button_attributes(variant: :destructive, size: :sm)) ], " ") ]
+           safe_join([ render(Components::ButtonComponent.new(t(".edit"), href: edit_collection_item_path(item), variant: :outline, size: :sm)),
+                       button_to(t(".remove"), collection_item_path(item), method: :delete, form: { data: { turbo_confirm: t(".confirm_remove") } }, class: "btn btn-danger btn-sm") ], " ") ]
        end %>
     <%= render "partials/table", headers:, rows: %>
   <% end %>
 
   <% if @page.total_pages > 1 %>
-    <nav aria-label="<%= t(".pagination_label") %>" class="ui-pagination" data-slot="pagination">
-      <%= ui_button t(".previous"), href: collection_path(page: @page.page - 1), variant: :outline, size: :sm if @page.page > 1 && @page.page <= @page.total_pages %>
-      <%= ui_button t(".next"), href: collection_path(page: @page.page + 1), variant: :outline, size: :sm if @page.page < @page.total_pages %>
-    </nav>
+    <%= render Components::PaginationComponent.new(label: t(".pagination_label"), previous_label: t(".previous"), next_label: t(".next"),
+                                                   previous_url: (collection_path(page: @page.page - 1) if @page.page > 1 && @page.page <= @page.total_pages),
+                                                   next_url: (collection_path(page: @page.page + 1) if @page.page < @page.total_pages)) %>
   <% end %>
 <% end %>

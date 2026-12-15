@@ -11,14 +11,22 @@
 <% end %>
 
 <%= form_with model: @collection_item, url: collection_item_path(@collection_item) do |form| %>
-  <%= form.label :quantity, t(".quantity") %>
-  <%= form.number_field :quantity, min: 1, max: CollectionItem::QUANTITY_RANGE.end %>
-  <%= form.label :condition, t(".condition") %>
-  <%= form.select :condition, CollectionItem::CONDITIONS.map { [ t("collection_items.conditions.#{_1}"), _1 ] },
-                  { include_blank: t(".not_informed") } %>
-  <%= form.label :language, t(".language") %>
-  <%= form.select :language, CollectionItem::LANGUAGES.map { [ t("collection_items.languages.#{_1}"), _1 ] },
-                  { include_blank: t(".not_informed") } %>
-  <%= form.submit t(".save"), **ui_button_attributes %>
-  <%= ui_button t(".cancel"), href: collection_path, variant: :ghost %>
+  <div class="mb-3">
+    <%= form.label :quantity, t(".quantity"), class: "form-label" %>
+    <%= form.number_field :quantity, min: 1, max: CollectionItem::QUANTITY_RANGE.end, class: "form-control w-auto" %>
+  </div>
+  <div class="mb-3">
+    <%= form.label :condition, t(".condition"), class: "form-label" %>
+    <%= form.select :condition, CollectionItem::CONDITIONS.map { [ t("collection_items.conditions.#{_1}"), _1 ] },
+                    { include_blank: t(".not_informed") }, class: "form-select w-auto" %>
+  </div>
+  <div class="mb-3">
+    <%= form.label :language, t(".language"), class: "form-label" %>
+    <%= form.select :language, CollectionItem::LANGUAGES.map { [ t("collection_items.languages.#{_1}"), _1 ] },
+                    { include_blank: t(".not_informed") }, class: "form-select w-auto" %>
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <%= form.submit t(".save"), class: "btn btn-primary" %>
+    <%= render Components::ButtonComponent.new(t(".cancel"), href: collection_path, variant: :ghost) %>
+  </div>
 <% end %>

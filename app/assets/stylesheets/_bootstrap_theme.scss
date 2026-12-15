@@ -80,6 +80,24 @@
   margin-top: 0;
 }
 
+// Link tabs (status filter of the collection import): secondary ink, the current tab in the
+// selected wine with the crimson-wine border (the v2 tab), never a crimson fill.
+.nav-tabs {
+  --bs-nav-link-color: var(--text-secondary);
+  --bs-nav-link-hover-color: var(--text-primary);
+  --bs-nav-tabs-border-color: var(--border-subtle);
+  --bs-nav-tabs-link-hover-border-color: var(--border-subtle) var(--border-subtle) var(--border-subtle);
+  --bs-nav-tabs-link-active-color: var(--text-primary);
+  --bs-nav-tabs-link-active-bg: var(--selected-bg);
+  --bs-nav-tabs-link-active-border-color: var(--selected-border) var(--selected-border) var(--selected-bg);
+  margin-block: var(--space-3);
+  font-weight: 500;
+}
+
+.nav-tabs .nav-link.active {
+  font-weight: 600;
+}
+
 // Selected chip.
 .btn-check:checked + .btn {
   --bs-btn-active-color: var(--accent-primary);

@@ -440,13 +440,12 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     "deck_suggestions#show", "deck_comparisons#show", "style_profiles#show", "twda_decks#show"
   ].freeze
 
-  test "each page of the tour has one primary button on its main form, or none (DSY-16)" do
+  test "each page of the tour has one primary button on its main form, or none (DSY-16, BSD-03)" do
     visited = []
     tour do |name|
       expected = WITHOUT_PRIMARY.include?(name) ? 0 : 1
-      # .button--primary: the screens S7/S8 have not migrated yet.
-      assert_select ".btn-primary, .button--primary", { minimum: 0, maximum: 1 }, name
-      assert_select ".btn-primary, .button--primary", { count: expected }, name
+      assert_select ".btn-primary", { minimum: 0, maximum: 1 }, name
+      assert_select ".btn-primary", { count: expected }, name
       visited << name
     end
 
@@ -556,7 +555,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label=?] ul.pagination li.page-item a.page-link", t("cards.results.pagination_label"), text: t("cards.results.next")
   end
 
-  test "TWDA, decks, the collection and its import use the kit: cards, fields, buttons, tabs and pagination (DSV-08)" do
+  test "TWDA, decks, the collection and its import use Bootstrap: cards, fields, buttons, tabs and pagination (DSV-08, BSD-24, BSD-07)" do
     pages = authenticated_pages
 
     pages["twda_decks#index"].call
@@ -573,13 +572,14 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr form.button_to[data-turbo-confirm=?] button.btn.btn-danger", t("decks.section.confirm_remove"), text: t("decks.section.remove")
 
     pages["collections#show"].call
-    assert_select "tbody tr td:last-child a.ui-button[data-variant=outline]", text: t("collections.show.edit")
-    assert_select "tbody tr td:last-child form.button_to button.ui-button[data-variant=destructive]", text: t("collections.show.remove")
+    assert_select "tbody tr td:last-child a.btn.btn-outline-secondary.btn-sm", text: t("collections.show.edit")
+    assert_select "tbody tr td:last-child form.button_to[data-turbo-confirm=?] button.btn.btn-danger.btn-sm", t("collections.show.confirm_remove"), text: t("collections.show.remove")
 
     pages["collection_imports#show"].call
-    assert_select "nav.ui-tabs[aria-label=?] a.ui-tabs-trigger", t("collection_imports.show.filter_label"), CollectionImportsController::STATUSES.size
-    assert_select "nav.ui-tabs a[aria-current=page]", 1
-    assert_select "form[action=?] button.ui-button.button--primary", confirm_collection_import_path, 1
+    assert_select "nav[aria-label=?] > .nav.nav-tabs > a.nav-link", t("collection_imports.show.filter_label"), CollectionImportsController::STATUSES.size
+    assert_select "nav .nav-tabs a.nav-link.active[aria-current=page]", 1
+    assert_select "nav .nav-tabs [role=tab]", 0
+    assert_select "form[action=?] button.btn.btn-primary", confirm_collection_import_path, 1
   end
 
   test "the deck import, the deck suggestions and the card page send their forms through Bootstrap buttons (DSV-08, BSD-24)" do
@@ -659,6 +659,32 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label=?] > ul.pagination > li.page-item > a.page-link", t("deck_suggestions.show.pagination_label"), 2
     assert_select "ul.pagination a.page-link", text: t("deck_suggestions.show.previous")
     assert_select "ul.pagination a.page-link", text: t("deck_suggestions.show.next")
+  end
+
+  test "no page of the tour serves kit markup: no ui- class, data-slot or components partial (BSD-24)" do
+    visited = []
+    tour do |name|
+      assert_no_match(/class="[^"]*\bui-[a-z]/, response.body, name)
+      assert_no_match(/data-slot|data-state/, response.body, name)
+      assert_no_match(%r{render "components/}, response.body, name)
+      assert_select OLD_KIT, { count: 0 }, name
+      visited << name
+    end
+
+    assert_equal 26, visited.size
+  end
+
+  test "every password field has a visible label tied to its id (BSD-20)" do
+    { new_session_path => %w[password], new_registration_path => %w[user_password user_password_confirmation],
+      edit_password_path(@one.password_reset_token) => %w[password password_confirmation] }.each do |path, ids|
+      get path
+
+      assert_select "input[type=password]", ids.size, path
+      ids.each do |id|
+        assert_select "label.form-label[for=?]:not(.visually-hidden)", id, { count: 1, text: /\S/ }, path
+        assert_select "input.form-control[type=password]##{id}", 1, path
+      end
+    end
   end
 
   test "the footer carries the Dark Pack seal, the fan notice, the KRCG credit and the English rights notice (DSV-14)" do

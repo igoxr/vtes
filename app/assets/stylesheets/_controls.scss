@@ -21,9 +21,11 @@
     padding: var(--space-2) var(--space-3);
   }
 
-  /* Same width for e-mail and password; maxlength would otherwise widen the password field. */
+  /* Same width for e-mail and password; maxlength would otherwise widen the password field.
+     (0,1,1): it also sizes the .form-control of the account forms, never past the screen. */
   input:is([type="email"], [type="password"]) {
     inline-size: 20rem;
+    max-inline-size: 100%;
   }
 
   /* Forms inside table cells sit side by side (quantity, change, remove) instead of stacking. */
@@ -37,18 +39,13 @@
     inline-size: 5rem;
   }
 
-  /* Row forms with buttons (decks, collection, printings): one centered line, the number field
-     as tall as the small buttons beside it. Other row forms keep the layout above.
-     .ui-button: the deck and collection rows until S7/S8 migrate them. */
-  td > form:has(:is(.ui-button, .btn)) {
+  /* Row forms with buttons (decks, collection, printings): one centered line (the number
+     field is a .form-control-sm, as tall as the small buttons). */
+  td > form:has(.btn) {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
     vertical-align: middle;
-  }
-
-  td > form:has(.ui-button) input[type="number"] {
-    min-height: 2rem;
   }
 
   /* Multiple selects are tall; their text label aligns with the top. */
@@ -68,12 +65,6 @@
 
   label:has(> input[type="checkbox"]) {
     gap: var(--space-1);
-  }
-
-  /* Stacked forms (label, <br>, field, <br>): air above each label and the submit. */
-  form > br + :is(label, input[type="submit"]) {
-    display: inline-block;
-    margin-block-start: var(--space-3);
   }
 
   input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="number"], [type="file"], :not([type])):where(:not(.form-control)):hover,
@@ -105,9 +96,9 @@
     accent-color: var(--accent-primary);
   }
 
-  /* Secondary button; :where keeps it below .button--primary. */
-  :where(button, input[type="submit"]),
-  input[type="file"]::file-selector-button {
+  /* A button with no Bootstrap class (none in the views since S8) keeps the v2 secondary look;
+     :where() keeps .btn out of it (its min-height made the button_to .btn-sm 40px tall). */
+  :where(button, input[type="submit"]):where(:not(.btn)) {
     min-height: var(--control-height);
     padding: 0 var(--space-4);
     background: var(--bg-surface-elevated);
@@ -121,24 +112,18 @@
       border-color var(--duration-fast) var(--ease-standard);
   }
 
-  input[type="file"]::file-selector-button {
-    min-height: auto;
-    margin: var(--space-1) var(--space-3) var(--space-1) 0;
-    padding: var(--space-1) var(--space-3);
-  }
-
-  :where(button, input[type="submit"]):hover,
-  input[type="file"]::file-selector-button:hover {
+  :where(button, input[type="submit"]):where(:not(.btn)):hover {
     background: var(--bg-surface-hover);
     border-color: var(--text-secondary);
   }
 
-  :where(button, input[type="submit"]):disabled {
+  :where(button, input[type="submit"]):where(:not(.btn)):disabled {
     color: var(--text-muted);
     cursor: not-allowed;
   }
 
-  /* Transparent border keeps an outline under forced-colors. */
+  /* Kit only (UiHelper#ui_button_attributes); no view uses it since S8, leaves with the kit in S10.
+     Transparent border keeps an outline under forced-colors. */
   .button--primary {
     background: var(--action-primary);
     border-color: transparent;
@@ -148,10 +133,4 @@
 
   .button--primary:hover {
     background: var(--action-primary-hover);
-  }
-
-  /* Destructive: button_to with method: :delete. .btn-danger carries its own color
-     (_bootstrap_theme.scss); this rule only reaches the collection rows until S8. */
-  form.button_to:has(input[name="_method"][value="delete"]) button:where(:not(.btn)) {
-    color: var(--danger);
   }

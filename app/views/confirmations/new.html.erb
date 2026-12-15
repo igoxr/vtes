@@ -1,7 +1,9 @@
 <h1><%= t(".title") %></h1>
 
 <%= form_with url: confirmations_path do |form| %>
-  <%= form.label :email_address, User.human_attribute_name(:email_address) %><br>
-  <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address] %><br>
-  <%= form.submit t(".submit"), class: "button--primary" %>
+  <div class="mb-3">
+    <%= form.label :email_address, User.human_attribute_name(:email_address), class: "form-label" %>
+    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address], class: "form-control" %>
+  </div>
+  <%= form.submit t(".submit"), class: "btn btn-primary" %>
 <% end %>

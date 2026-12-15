@@ -812,19 +812,6 @@
     font-weight: 600;
   }
 
-  /* A row of page actions (links styled as buttons and button_to forms). */
-  .page-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin-block: var(--space-3);
-  }
-
-  .page-actions > form {
-    margin: 0;
-  }
-
   /* Pagination: a labelled nav of outline link buttons (previous, next). */
   .ui-pagination {
     display: flex;
