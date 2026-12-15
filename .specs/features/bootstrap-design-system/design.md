@@ -3,13 +3,13 @@
 **Spec**: `.specs/features/bootstrap-design-system/spec.md`
 **Context**: `.specs/features/bootstrap-design-system/context.md`
 **Status**: Draft (aguarda revisão a frio e aprovação)
-**Reviewed**: dispatched
+**Reviewed**: review.md
 
 ---
 
 ## Architecture Overview
 
-O kit ERB atual (partials `app/views/components/_*`, `UiHelper`, `CardsHelper#filter_group/#filter_chip`, classes `ui-*` e `data-slot`) dá lugar a Bootstrap 5.3 compilado por `dartsass-rails` e servido por Propshaft, mais ViewComponents e partials em `app/shared`. O tema é dark-only (`data-bs-theme="dark"` em `<html>`), com as variáveis Sass do Bootstrap preenchidas pelos mesmos valores de `tokens.css`. Os mailers recebem estilos inline lidos de um CSS de e-mail compilado pelo mesmo build Sass.
+O kit ERB atual (partials `app/views/components/_*`, `UiHelper`, `CardsHelper#filter_group/#filter_chip`, classes `ui-*` e `data-slot`) dá lugar a Bootstrap 5.3 compilado por `dartsass-rails` e servido por Propshaft, mais ViewComponents e partials em `app/shared`. As telas web usam tema escuro (`data-bs-theme="dark"` em `<html>`), com as variáveis Sass do Bootstrap preenchidas pelos mesmos valores de `tokens.css`. Os mailers usam superfície clara (fundo branco, acentos vinho/carmesim) e recebem estilos inline lidos de CSS de e-mail compilado. Páginas públicas de erro usam CSS Bootstrap compilado e servido estaticamente em `public/`, sem depender do pipeline de assets em runtime.
 
 ```mermaid
 flowchart TD
@@ -19,16 +19,19 @@ flowchart TD
       S --> B[bootstrap da gem]
       S --> T[tokens.css: custom properties do app]
       S --> P[parciais do app: _base, _layout, _components, _icons]
-      M[mailer.scss] --> V
+    M[mailer.scss] --> V
+    E[errors.scss] --> V
     end
     S --> AB[app/assets/builds/application.css]
     M --> MB[app/assets/builds/mailer.css<br/>regras planas .email-*]
+    E --> EB[public/bootstrap-errors.css<br/>CSS estático de erro]
     AB --> PS[Propshaft] --> L[layouts/application: stylesheet_link_tag application]
     IM[importmap: pin bootstrap] --> L
     L --> VC[Components::* em app/shared/components]
     L --> PA[partials/* em app/shared/partials]
     L --> SC[sidebar_controller.js: único dono do comportamento]
     MB --> EH[EmailHelper#email_style] --> ML[layouts/mailer + *_mailer/*.html.erb: style= inline]
+    EB --> EP[public/*.html: link rel stylesheet]
 ```
 
 Ordem das operações que importa:
@@ -73,7 +76,7 @@ Ordem das operações que importa:
 ### Gems e instalação
 
 - `Gemfile`, grupo default: `gem "bootstrap", "~> 5.3"`, `gem "dartsass-rails"`, `gem "view_component"`; dependências transitivas esperadas: `popper_js` (bootstrap) e `sass-embedded` (dartsass-rails, binário por plataforma). Nenhuma outra gem.
-- Instalação somente na worktree (spec, Out of Scope): `bundle config set --local path vendor/bundle` (grava em `.bundle/config`, já ignorado) e `bundle install`; `/vendor/bundle` entra no `.gitignore`. Ver Q2 em "Decisões a confirmar".
+- Instalação aprovada somente na worktree: `bundle config set --local path vendor/bundle` (grava em `.bundle/config`, já ignorado) e instalar apenas as três gems da feature e dependências; compilar a extensão nativa `pg`. Nada global.
 - **Não** rodar `bin/rails dartsass:install`: o instalador reescreve `bin/dev` para foreman (gem não autorizada, instalada globalmente). Os arquivos que ele criaria são escritos à mão.
 
 ### Arquivos de build
@@ -257,9 +260,31 @@ Sem componente: `<hr class="border-secondary opacity-100 my-2">` (horizontal, `r
 
 ---
 
-## Páginas estáticas `public/*.html`
+## Páginas estáticas `public/*.html` (BSD-37..46; AD-033)
 
-Ficam fora do Bootstrap: não passam pelo layout nem pelo pipeline, e levar o Bootstrap compilado para elas duplicaria ~200 KB em 5 arquivos. A AD-021 continua (cópia dos tokens + teste de paridade com `tokens.css`, que segue CSS puro). Ver Q1.
+**Escopo**: `public/400.html`, `404.html`, `406-unsupported-browser.html`, `422.html`, `500.html` (e qualquer outra página HTML de erro em `public/` no início da S13).
+
+**Markup**: `<html lang="pt-BR" data-bs-theme="dark">`, `<link rel="stylesheet" href="/bootstrap-errors.css">` como única folha, `main.container` com `.card` (título, mensagem, link para `/` como `a.btn.btn-primary`), `icon.svg` por caminho absoluto de `public/`. Nenhum `<style>`, `style=`, `<script>` ou atributo `on*=`. Hoje as páginas estão em inglês com `lang="en"`; como BSD-43 exige `lang="pt-BR"`, o texto passa para pt-BR com o mesmo sentido (manter inglês sob `lang="pt-BR"` seria erro de acessibilidade, WCAG 3.1.1). Status HTTP, links e a página servida para cada código não mudam (BSD-44).
+
+**CSS estático independente do pipeline (BSD-37, BSD-38; Must never N9)**:
+
+1. `app/assets/stylesheets/errors.scss` importa `bootstrap/scss/functions`, `_bootstrap_variables.scss` (os mesmos literais do app, então a paridade com `tokens.css` também vale aqui), `variables`, `variables-dark`, `maps`, `mixins`, `root`, `reboot`, `type`, `containers`, `buttons`, `card`, `utilities` + `utilities/api`, e regras próprias mínimas (gradiente da página, foco de AD-027). Sem `url()` para arquivos de `app/assets` (fontes do KRCG e marca-d'água ficam de fora); só caminhos absolutos de `public/`.
+2. `config/initializers/dartsass.rb` ganha o build `"errors.scss" => "bootstrap-errors.css"` (sai em `app/assets/builds/`).
+3. `lib/tasks/error_pages.rake`, tarefa `error_pages:css`: roda o build e copia `app/assets/builds/bootstrap-errors.css` para `public/bootstrap-errors.css`. O arquivo em `public/` é **versionado no git**: existe no checkout e na imagem Docker mesmo que o build Sass, o Propshaft ou `app/assets` falhem em runtime; o servidor estático (`public_file_server`, padrão ativo no Rails 8, ou Thruster/proxy) entrega `/bootstrap-errors.css` sem passar pelo pipeline.
+4. Teste de deriva `(BSD-38)`: depois do `test:prepare`, `public/bootstrap-errors.css` é byte a byte igual a `app/assets/builds/bootstrap-errors.css`; falha pede `bin/rails error_pages:css`. Assim o arquivo versionado nunca fica velho sem o CI acusar.
+
+**Por que versionar em vez de gerar no deploy**: gerado só no `assets:precompile`, o CSS dependeria do mesmo pipeline cuja falha a página precisa sobreviver (N9). O custo é um arquivo gerado no git (subconjunto do Bootstrap, alvo < 80 KB), guardado pelo teste de deriva.
+
+**Testes (`test/integration/public_error_pages_test.rb`)**:
+
+- `(BSD-37)`/`(BSD-45)`: cada página tem exatamente um `link[rel=stylesheet][href="/bootstrap-errors.css"]`, nenhum `href`/`src` com `/assets/`, classes Bootstrap (`container`, `card`, `btn`) e `public/bootstrap-errors.css` existe e não contém `url(/assets` nem `var(--bs-` sem definição em `:root`/`[data-bs-theme=dark]`.
+- `(BSD-39)`/`(BSD-40)` (Must never N10): nenhuma página contém `<style`, ` style=`, `<script` ou atributo `on[a-z]+=`.
+- `(BSD-41)`/`(BSD-43)`: `<html lang="pt-BR" data-bs-theme="dark">`.
+- `(BSD-42)`: contraste AA do texto, link e botão das páginas a partir dos literais de `_bootstrap_variables.scss` (mesmo método de `design_tokens_contrast_test.rb`); substitui os testes de `<style>` das páginas (DSY-05/DSY-30, AD-021), que deixam de existir junto com a cópia de tokens.
+- `(BSD-44)`: com `with_production_error_pages`, uma rota inexistente devolve 404 com o documento de `public/404.html`, um registro inexistente idem, e 422/500 servem seus arquivos; cada link da página responde (para `/`, 200).
+- `(BSD-46)`: com `with_production_error_pages` e o Propshaft sem `bootstrap-errors.css`/`application.css` na resolução (stub de `Rails.application.assets.load_path.find` devolvendo `nil`), a resposta de erro tem o status e o documento esperados e `GET /bootstrap-errors.css` responde 200 com `text/css` pelo servidor de arquivos públicos.
+
+**Risco (documentado, sem fallback inline)**: se `public_file_server` estiver desligado e nenhum servidor frontal servir `public/`, a página abre sem estilo, mas legível (HTML semântico, texto e link). Mitigação: o teste `(BSD-46)` prova o caminho em teste; Check C8 prova em produção local (`RAILS_ENV=production`, `assets:clobber`); a configuração de produção atual não desliga o servidor de arquivos públicos (`config/environments/production.rb:19` só ajusta cabeçalhos).
 
 ---
 
@@ -324,6 +349,8 @@ Convenção: o nome de cada teste novo ou reescrito termina com o ID entre parê
 | N6 | Teste de paridade literal Sass x `tokens.css` e os pares atuais de `design_tokens_contrast_test.rb` mantidos com os mesmos valores esperados; `#8a6a71` nunca é cor de texto (teste afirma que `.btn-outline-secondary` usa `--text-secondary` como `--bs-btn-color`, R2); pares novos: texto do outline/chip (`--text-secondary` nas superfícies), `.btn-link`/`.nav-link`/link de `main` com as tintas on-wash sobre o ponto mais claro do gradiente e `--text-secondary` na barra/sidebar (R3), `text-bg-library/crypt`, todos ≥ 4,5:1 (falha `(BSD-23)`); pares do e-mail lidos dos literais ≥ 4,5:1 (falha `(BSD-35)`); Check C4. |
 | N7 | Nenhuma fatia lista `config/routes.rb`, `app/controllers/*` ou `app/models/*`; S1 grava `test/fixtures/files/routes_snapshot.txt` (verbo, caminho, `controller#action` de cada rota) e um teste compara as rotas a ele (falha `(BSD-24)`); testes de controller e os de parâmetros dos filtros do catálogo continuam verdes sem edição de asserção de dados. |
 | N8 | Decisão AD-030: o `sidebar_controller.js` segue único dono do comportamento, só ganha `offcanvas-md` no `connect()` e o `classList.toggle("show")`; sem JS a sidebar fica no fluxo (R6); nenhum `data-bs-toggle` na sidebar; teste de markup afirma alvos, ações e `aria-*` do controller (falha `(BSD-21)`/`(BSD-22)`); Checks C2 e C3 (roteiros `walk`) conferem recolher, abrir, foco, `inert` e fechamento a cada fatia que toca layout (S5, S10). |
+| N9 | AD-033: `public/bootstrap-errors.css` é arquivo estático versionado, copiado do build por `error_pages:css` e servido pelo servidor de arquivos públicos, nunca pelo Propshaft; teste com o Propshaft sem o asset devolve a página de erro e o CSS 200 (falha `(BSD-46)`); páginas referenciam só `/bootstrap-errors.css`, sem `/assets/` (falha `(BSD-37)`); teste de deriva compara o arquivo versionado ao build (falha `(BSD-38)`). |
+| N10 | Teste varre cada `public/*.html` e falha com `<style`, ` style=` (falha `(BSD-39)`), `<script` ou atributo `on*=` (falha `(BSD-40)`); a cópia de tokens em `<style>` da AD-021 e o teste de paridade dela saem na mesma fatia (S13), substituídos pelo contraste a partir dos literais Sass `(BSD-42)`. |
 
 ---
 
@@ -343,6 +370,8 @@ Convenção: o nome de cada teste novo ou reescrito termina com o ID entre parê
 | Fontes e marca-d'água via `url()` no CSS compilado | `icons.css:4,10`, `base.css:35` | Ícones e marca-d'água somem | S1 confere `assets:precompile` e o digest no CSS servido. |
 | `sass-embedded` por plataforma | `Gemfile.lock` PLATFORMS | Build Docker sem binário | S1 confere o lock nas plataformas listadas (`x86_64-linux`, `aarch64-linux`). |
 | Instalação em `vendor/bundle` só na worktree | `.bundle/config` local | A raiz do repositório precisará de `bundle install` após o merge | Registrado no handoff; merge exige autorização separada. |
+| Páginas de erro hoje em inglês com `lang="en"` | `public/*.html` | BSD-43 exige `lang="pt-BR"`; manter inglês sob esse `lang` viola WCAG 3.1.1 | S13 traduz o texto para pt-BR com o mesmo sentido; status, links e página por código intactos (BSD-44). |
+| CSS gerado versionado no git | `public/bootstrap-errors.css` | Arquivo velho em relação ao Sass | Teste de deriva `(BSD-38)` no CI; regenerar com `bin/rails error_pages:css`. |
 
 ---
 
@@ -350,13 +379,14 @@ Convenção: o nome de cada teste novo ou reescrito termina com o ID entre parê
 
 | ID | Decisão | Substitui |
 | -- | ------- | --------- |
-| AD-028 | Design system em Bootstrap 5.3 (gem `bootstrap`), Sass por `dartsass-rails`, CSS em `app/assets/builds` servido por Propshaft, JS por importmap; componentes reutilizáveis em ViewComponent (`Components::*`) e partials em `app/shared`; tema escuro único por `data-bs-theme="dark"`; ação principal da página marcada por `.btn-primary`. | AD-017, AD-024 |
+| AD-028 | Design system em Bootstrap 5.3 (gem `bootstrap`), Sass por `dartsass-rails`, CSS em `app/assets/builds` servido por Propshaft, JS por importmap; componentes reutilizáveis em ViewComponent (`Components::*`) e partials em `app/shared`; telas web escuras por `data-bs-theme="dark"`, com exceção clara dos mailers; ação principal da página marcada por `.btn-primary`. | AD-017, AD-024 |
 | AD-029 | Cascata sem `@layer`: Bootstrap primeiro, depois `tokens.css` e parciais do app. `tokens.css` continua CSS puro e fonte das custom properties; `_bootstrap_variables.scss` repete os valores como literais Sass, guardados por teste de paridade. | parte da AD-017 |
 | AD-030 | Sidebar com classes Bootstrap (`.offcanvas-md`, `.nav`) e comportamento só no `sidebar_controller.js`; o JS Offcanvas do Bootstrap não é usado nela. | complementa AD-026 |
 | AD-031 | E-mail: `mailer.scss` compilado pelo dartsass em regras planas `.email-*`, aplicadas inline por `EmailHelper#email_style`; sem `<style>` como única fonte, sem `var()`, sem JS, sem gem nova; superfície clara no e-mail. | - |
 | AD-032 | `app/shared`: `components/` = namespace Zeitwerk `Components`; `partials/` no view path (após `app/views`) e ignorado pelo Zeitwerk; `app/views/shared` migra para lá. | - |
+| AD-033 | Páginas HTML estáticas de erro em `public/` usam Bootstrap compilado para `public/bootstrap-errors.css`, servido independentemente do pipeline `app/assets` em runtime; sem inline/JS, tema escuro e `lang="pt-BR"`. Requer CSS publicado junto e `public_file_server` ou servidor frontal habilitado. | AD-021 |
 
-AD-018 a AD-023, AD-025 a AD-027 seguem válidas; AD-021 é reafirmada (páginas estáticas fora do Bootstrap).
+AD-018 a AD-023, AD-025 a AD-027 seguem válidas; AD-021 foi superada por AD-033, conforme decisão Q1=B do usuário.
 
 ---
 
@@ -402,15 +432,18 @@ AD-018 a AD-023, AD-025 a AD-027 seguem válidas; AD-021 é reafirmada (páginas
 | BSD-24 | todas as views listadas | S6, S7, S8 |
 | BSD-25 | `DESIGN.md`, `.impeccable/design.json`, brief de superfície | S11 |
 | BSD-26 | specs `design-system`, `design-system-v2` | S12 |
-| BSD-27 | `.specs/STATE.md` (AD-028..032) | S12 |
+| BSD-27 | `.specs/STATE.md` (AD-028..033) | S12 |
 | BSD-28 | guarda de referências + docs | S10, S12 |
 | BSD-29 | `bin/ci` | S12 |
 | BSD-30..36 | `mailer.scss`, `EmailHelper`, `layouts/mailer`, `*_mailer/*.html.erb`, `test/mailers` | S9 |
+| BSD-37..46 | `public/*.html`, `errors.scss`, `public/bootstrap-errors.css`, teste de resposta de exceção | S13 |
+| BSD-47 | `mailer.scss`, layout e templates HTML de mailer com paleta clara | S9 |
+| BSD-48 | `.bundle/config`, instalação isolada e build nativo `pg` | S1 |
 
 ---
 
-## Decisões a confirmar (não bloqueiam o design; o default está aplicado)
+## Decisões confirmadas
 
-- **Q1** - Páginas `public/*.html` ficam fora do Bootstrap (AD-021 mantida). Default: sim.
-- **Q2** - Resolvida pela resposta Q7 da spec ("na worktree ... nada global"; spec.md:28, spec.md:68-70): `bundle config set --local path vendor/bundle` instala dentro da worktree e não toca o gem home global; mantido (Must never N5).
-- **Q3** - E-mail com superfície clara (fundo branco, acentos vinho/carmesim) em vez do tema escuro do app. Default: clara.
+- **Q1=B** - Migrar todas as páginas públicas HTML de erro para Bootstrap com CSS compilado em `public/`; supera AD-021. Risco de publicação/servidor estático e verificação estão descritos acima.
+- **Q2** - Gemas instaladas em `vendor/bundle` na worktree; apenas Bootstrap, dartsass-rails, ViewComponent e dependências, incluindo compilação nativa de `pg`; nada global.
+- **Q3=A** - Mailers HTML usam superfície clara, fundo branco e acentos vinho/carmesim, como exceção ao tema escuro das telas web.

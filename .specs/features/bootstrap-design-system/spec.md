@@ -1,8 +1,8 @@
 # Bootstrap Design System Specification
 
-**Approved**: 2026-12-14 - user: "SPEC APROVADA (BSD-01..30)."
+**Approved**: 2026-12-15 - user: "SPEC APROVADA (BSD-01..30). Q3 = A: e-mail HTML em superficie CLARA (fundo branco, acentos vinho/carmesim) como excecao a premissa dark-only; reescreva a linha Approved da spec com esta resposta. Q1 = B: MIGRAR TAMBEM as paginas estaticas public/*.html (404, 422, 500) para Bootstrap, contra a sua recomendacao A; isto SUPERA a AD-021: ajuste spec, design e tasks (requisitos, fatias, testes) e registre nova AD que substitui a AD-021; atente que essas paginas precisam funcionar quando a app/assets falha (CSS compilado estatico acessivel; avalie e documente o risco no design, sem inline)."
 
-**Status:** Spec aprovada; decisões-base e Q1 (incluir mailers HTML) confirmadas pelo usuário.
+**Status:** Spec aprovada; mailers HTML e páginas estáticas públicas incluídos; Q3 define mailers claros e Q1=B supera AD-021.
 **Fonte:** pedido original e decisões de Bootstrap registradas nesta feature; estado atual da `main` em `c1166e2`.
 **Produto:** `PRODUCT.md` na raiz.
 
@@ -40,9 +40,11 @@ A versão atual do design system trouxe um kit de componentes ERB inspirado na a
 | N3 | Nunca remover o kit antigo antes de instalar e cobrir seus substitutos. | BSD-14, BSD-15 |
 | N4 | Nunca fazer os mailers dependerem de variáveis CSS, `data-bs-theme`, JavaScript ou stylesheet externo. | BSD-31, BSD-32 |
 | N5 | Nunca adicionar/instalar gem além de `bootstrap`, `dartsass-rails` e `view_component` com suas dependências, nem instalá-las globalmente. | BSD-16 |
-| N6 | Nunca regredir contraste AA no tema escuro ou nos mailers HTML. | BSD-23, BSD-35 |
+| N6 | Nunca regredir contraste AA no tema escuro do app, nos mailers claros ou nas páginas estáticas escuras. | BSD-23, BSD-35, BSD-42 |
 | N7 | Nunca alterar rotas, conteúdo funcional, parâmetros ou dados durante a migração visual. | BSD-24 |
 | N8 | Nunca quebrar recolhimento, abertura estreita, foco e fechamento da sidebar. | BSD-21, BSD-22 |
+| N9 | Nunca servir uma página de erro sem seu CSS quando o pipeline de assets da aplicação falha. | BSD-37, BSD-46 |
+| N10 | Nunca voltar a embutir estilos ou JavaScript nas páginas estáticas de erro. | BSD-39, BSD-40 |
 
 ## External behavior
 
@@ -52,6 +54,7 @@ A versão atual do design system trouxe um kit de componentes ERB inspirado na a
 | `dartsass-rails` compila Sass para assets servidos pelo pipeline Rails e define o caminho de compilação/inclusão Sass. | doc | [dartsass-rails README](https://github.com/rails/dartsass-rails). Confirmar load path e saída `app/assets/builds` na S1 após instalação. |
 | ViewComponent define descoberta de previews, resolução de templates sidecar e configuração de paths. | doc | [ViewComponent previews](https://viewcomponent.org/guide/previews.html), [templates](https://viewcomponent.org/guide/templates.html) e [configuration](https://viewcomponent.org/guide/configuration.html). Confirmar o path `app/shared` e Zeitwerk na S1. |
 | Clientes de e-mail variam suporte a CSS; HTML inline e tabelas evitam depender de JavaScript ou variáveis CSS. | doc | [Can I Email](https://www.caniemail.com/) e [Gmail CSS support](https://developers.google.com/gmail/design/css). A compatibilidade específica será conferida no Design/S1. |
+| Rails renderiza exceções com páginas em `public/` e serve arquivos estáticos via `public_file_server` quando habilitado; a disponibilidade do CSS público é separada do build de `app/assets`. | doc | [ActionDispatch::PublicExceptions](https://api.rubyonrails.org/classes/ActionDispatch/PublicExceptions.html) e [config.public_file_server.enabled](https://guides.rubyonrails.org/configuring.html#config-public-file-server-enabled). Confirmar middleware/configuração e requisição do CSS na S13. |
 
 ---
 
@@ -59,13 +62,13 @@ A versão atual do design system trouxe um kit de componentes ERB inspirado na a
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | ------------- | --------- | ---------- |
-| Tema dark-only | Manter tema escuro como padrão e não introduzir tema claro nem seletor de tema. | Default coerente com o layout e tokens da v2; decisão delegada ao padrão existente. | y - delegated |
+| Tema dark-only da aplicação | Manter tema escuro nas telas web da aplicação, sem introduzir tema claro ou seletor nesta feature. | Default coerente com o layout e tokens da v2; decisão delegada ao padrão existente. | y - delegated |
 | Paleta verde/marrom | Preservar cores de biblioteca/cripta e mapeá-las às variáveis Bootstrap sem trocar a identidade da v2. | Default dos tokens e superfícies atuais; decisão delegada ao sistema visual existente. | y - delegated |
 | Estratégia de CSS para e-mail | Design escolhe CSS inline direto ou Sass compilado e inlinado; não depende de runtime do browser. | O pedido delega explicitamente a escolha técnica ao Design, preservando as restrições dos mailers. | y - delegated |
 | Testes do kit substituído | Migrar asserções para os substitutos e conservar cobertura dos comportamentos existentes. | Default de manutenção do contrato de testes; não remover cobertura funcional ao trocar componentes. | y - delegated |
 | Gate local | Usar `bin/ci` como gate final. | Gate indicado no brief da demanda. | y - delegated |
 
-**Open questions:** none - decisões do usuário foram respondidas ou delegadas; os comportamentos documentados da integração serão confirmados na S1.
+**Open questions:** none - decisões do usuário foram respondidas ou delegadas; comportamentos documentados da integração e do servidor público serão conferidos nas fatias indicadas.
 
 **Pending decisions:** none.
 
@@ -82,6 +85,10 @@ A versão atual do design system trouxe um kit de componentes ERB inspirado na a
 - Escopo pausado - user, relayed: "Fora de escopo: demandas C (categorias de estrategia) e B (admin TWDA), pausadas." - Out of scope.
 - Gate - user, relayed: "gate final bin/ci" - criteria BSD-29; Assumptions: Gate local.
 - Aprovação - user, relayed: "SPEC APROVADA (BSD-01..30)." - criteria BSD-01..BSD-30; BSD-31..BSD-36 decorrem da resposta Q1 mailers acima.
+- Q3 tema dos mailers - user, relayed: "Q3 = A: e-mail HTML em superficie CLARA (fundo branco, acentos vinho/carmesim) como excecao a premissa dark-only; reescreva a linha Approved da spec com esta resposta." - criteria BSD-31, BSD-35, BSD-47.
+- Q1 páginas estáticas - user, relayed: "Q1 = B: MIGRAR TAMBEM as paginas estaticas public/*.html (404, 422, 500) para Bootstrap, contra a sua recomendacao A; isto SUPERA a AD-021: ajuste spec, design e tasks (requisitos, fatias, testes) e registre nova AD que substitui a AD-021; atente que essas paginas precisam funcionar quando a app/assets falha (CSS compilado estatico acessivel; avalie e documente o risco no design, sem inline)." - criteria BSD-37..BSD-46; AD-033 em design.md/STATE.md.
+- Gems e compilação - user, relayed: "Gems = vendor/bundle dentro da worktree (aprovado: rede, reinstala todas, compila pg); bundle install so das 3 gems da demanda mais dependencias, nada global." - criteria BSD-16, BSD-48; Out of scope.
+- Autorização de execução - user, relayed: "O usuario AUTORIZA retomar e executar." - criteria BSD-48; fatias autorizadas após aprovação e conforme as restrições do despacho atual.
 
 ## User Stories
 
@@ -165,6 +172,40 @@ A versão atual do design system trouxe um kit de componentes ERB inspirado na a
 
 **Independent Test**: Os testes em `test/mailers` renderizam confirmação e redefinição de senha, e afirmam assunto, destinos dos links, texto e parte HTML; inspeção do HTML confirma estilos inline e ausência de dependência runtime de tema/JS.
 
+### P1: Páginas públicas de erro independentes do pipeline ⭐ MVP
+
+**User Story**: Como visitante que recebe um erro HTTP, quero que as páginas de erro mantenham a identidade Bootstrap mesmo quando os assets da aplicação falham, para continuar lendo a mensagem e usando seus links.
+
+**Why P1**: As páginas `public/` são a saída de falha e não podem depender do mesmo pipeline de assets indisponível.
+
+**Acceptance Criteria**:
+
+1. BSD-37: WHEN Rails serve uma página estática de erro THEN the system SHALL referenciar uma folha de estilos estática em `public/`, acessível sem `app/assets` ou Propshaft em runtime.
+2. BSD-38: The system SHALL compilar Bootstrap e os estilos das páginas de erro em `public/bootstrap-errors.css`, disponível como arquivo estático fora de `app/assets/builds`.
+3. BSD-39: The system SHALL manter as páginas públicas de erro sem blocos ou atributos de estilo inline.
+4. BSD-40: The system SHALL manter as páginas públicas de erro sem JavaScript.
+5. BSD-41: The system SHALL apresentar as páginas públicas de erro com tema Bootstrap escuro.
+6. BSD-42: The system SHALL manter contraste WCAG 2.2 AA em texto, links e controles das páginas públicas de erro.
+7. BSD-43: The system SHALL declarar `lang="pt-BR"` em cada página pública de erro migrada.
+8. BSD-44: The system SHALL preservar códigos HTTP, links funcionais e saída de erro correspondente em `400.html`, `404.html`, `406-unsupported-browser.html`, `422.html` e `500.html`.
+9. BSD-45: WHEN as páginas públicas de erro forem testadas THEN the system SHALL verificar o markup Bootstrap, a referência ao CSS estático e a existência de `public/bootstrap-errors.css`.
+10. BSD-46: WHEN uma resposta de exceção Rails for testada sem CSS de `app/assets/builds` THEN the system SHALL devolver o status e o documento de erro esperados e servir `public/bootstrap-errors.css` com sucesso.
+
+**Independent Test**: Requisitar as cinco páginas de erro e o stylesheet estático; conferir tema, idioma, ausência de inline/JS, links, status, contraste e funcionamento da referência ao CSS sem build de assets da aplicação.
+
+### P1: Exceções de superfície por canal e instalação isolada ⭐ MVP
+
+**User Story**: Como destinatário de mailers e mantenedor da aplicação, quero que o e-mail use a superfície clara aprovada e que as dependências fiquem isoladas na worktree, para manter legibilidade e evitar alterações globais.
+
+**Why P1**: Q3 definiu uma exceção visual para e-mail, e o caminho de instalação das gems foi aprovado pelo usuário.
+
+**Acceptance Criteria**:
+
+1. BSD-47: The system SHALL renderizar mailers HTML em superfície clara com fundo branco e acentos vinho/carmesim, como exceção ao tema escuro das telas web.
+2. BSD-48: WHEN `bundle install` for executado para esta feature THEN the system SHALL instalar as três gems aprovadas e suas dependências em `vendor/bundle` dentro da worktree e compilar a extensão nativa de `pg`, sem alterar o gem home global.
+
+**Independent Test**: Conferir os tokens CSS do mailer contra a decisão de Q3; inspecionar `.bundle/config`, caminho das gems e resultado da compilação de `pg` depois da instalação autorizada.
+
 ---
 
 ## Component Replacement Map
@@ -239,10 +280,22 @@ A versão atual do design system trouxe um kit de componentes ERB inspirado na a
 | BSD-34 | P1: Mailers HTML compatíveis com clientes de e-mail | Design | Pending |
 | BSD-35 | P1: Mailers HTML compatíveis com clientes de e-mail | Design | Pending |
 | BSD-36 | P1: Mailers HTML compatíveis com clientes de e-mail | Tasks | Pending |
+| BSD-37 | P1: Páginas públicas de erro independentes do pipeline | Design | Pending |
+| BSD-38 | P1: Páginas públicas de erro independentes do pipeline | Design | Pending |
+| BSD-39 | P1: Páginas públicas de erro independentes do pipeline | Design | Pending |
+| BSD-40 | P1: Páginas públicas de erro independentes do pipeline | Design | Pending |
+| BSD-41 | P1: Páginas públicas de erro independentes do pipeline | Design | Pending |
+| BSD-42 | P1: Páginas públicas de erro independentes do pipeline | Design | Pending |
+| BSD-43 | P1: Páginas públicas de erro independentes do pipeline | Design | Pending |
+| BSD-44 | P1: Páginas públicas de erro independentes do pipeline | Design | Pending |
+| BSD-45 | P1: Páginas públicas de erro independentes do pipeline | Tasks | Pending |
+| BSD-46 | P1: Páginas públicas de erro independentes do pipeline | Tasks | Pending |
+| BSD-47 | P1: Exceções de superfície por canal e instalação isolada | Design | Pending |
+| BSD-48 | P1: Exceções de superfície por canal e instalação isolada | Tasks | Pending |
 
 **ID format:** `BSD-NN`; cada critério de aceite tem ID único.
 
-**Coverage:** 36 requisitos; 0 mapeados para tasks; 36 pendentes nesta revisão Specify.
+**Coverage:** 48 requisitos; 0 mapeados para tasks; 48 pendentes nesta revisão Specify.
 
 ## Success Criteria
 
@@ -250,5 +303,7 @@ A versão atual do design system trouxe um kit de componentes ERB inspirado na a
 - [ ] Sidebar recolhível, menu Decks, landing, tons verde/marrom, tema escuro e estado atual continuam funcionais.
 - [ ] Tema, foco e controles atendem AA; labels de senha e skip link permanecem funcionais.
 - [ ] Mailers HTML usam CSS inline compatível, preservam partes texto/HTML, assunto e links, e atendem contraste AA.
+- [ ] As páginas públicas de erro funcionam com CSS estático servido por `public/` quando o build de assets da aplicação não está disponível.
+- [ ] Os mailers são claros; o tema escuro continua nas telas web e os erros públicos usam Bootstrap escuro.
 - [ ] Referências normativas ativas descrevem Bootstrap/ViewComponent em vez do kit shadcn/Tailwind.
 - [ ] `bin/ci` termina com sucesso.

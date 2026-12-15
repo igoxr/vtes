@@ -2,13 +2,13 @@
 
 **Gathered:** 2026-12-14
 **Spec:** `.specs/features/bootstrap-design-system/spec.md`
-**Status:** Ready for Design — spec aprovada; Q1 confirmou inclusão dos mailers HTML.
+**Status:** Ready for Design — spec aprovada; Q1 confirmou as páginas públicas de erro e Q3 confirmou mailers em superfície clara.
 
 ---
 
 ## Feature Boundary
 
-Substituir o kit de componentes ERB inspirado em shadcn presente na `main` por Bootstrap 5.3 e componentes ViewComponent/partials compartilhados em `app/shared`; atualizar as telas, incluindo os mailers HTML, e referências de design afetadas. Remover cada implementação antiga somente depois de existir substituto funcional e cobertura correspondente. Preservar os comportamentos e a identidade visual da v2. Categorias de estratégia e administração TWDA ficam fora.
+Substituir o kit de componentes ERB inspirado em shadcn presente na `main` por Bootstrap 5.3 e componentes ViewComponent/partials compartilhados em `app/shared`; atualizar as telas, incluindo mailers HTML e páginas públicas de erro, além das referências de design afetadas. Remover cada implementação antiga somente depois de existir substituto funcional e cobertura correspondente. Preservar os comportamentos e a identidade visual da v2. Categorias de estratégia e administração TWDA ficam fora.
 
 ## Current Repository Evidence
 
@@ -20,6 +20,7 @@ Substituir o kit de componentes ERB inspirado em shadcn presente na `main` por B
 - `app/views/layouts/application.html.erb` inclui topbar, gatilho de menu, sidebar, conteúdo, flash e footer. `app/javascript/controllers/sidebar_controller.js` implementa persistência, modo estreito tipo sheet, foco, inert, Esc e clique externo.
 - Testes específicos estão em `test/helpers/ui_helper_test.rb` e `test/integration/design_system_markup_test.rb`; testes de contraste em `test/integration/design_tokens_contrast_test.rb` também cobrem a paleta atual.
 - `DESIGN.md`, `.impeccable/design.json`, `.impeccable/surfaces/app-views-layouts-application-html-erb.md`, `.specs/STATE.md` e specs da fundação/v2 ainda descrevem CSS customizado, shadcn ou proibição de Sass/gems.
+- `public/` contém `400.html`, `404.html`, `406-unsupported-browser.html`, `422.html` e `500.html`; atualmente usam CSS inline e `lang="en"`. O usuário decidiu migrá-las para Bootstrap e superar a AD-021.
 
 ## Implementation Decisions
 
@@ -27,12 +28,14 @@ Substituir o kit de componentes ERB inspirado em shadcn presente na `main` por B
 
 - Gem `bootstrap` `~> 5.3`, `dartsass-rails`, Propshaft e `bootstrap.bundle` por importmap.
 - Sass compilado em `app/assets/builds`.
-- As únicas gems novas permitidas são `bootstrap`, `dartsass-rails`, `view_component` e as respectivas dependências transitivas; instalar na worktree após aprovação de spec e design. Sem instalação global.
+- As únicas gems novas permitidas são `bootstrap`, `dartsass-rails`, `view_component` e as respectivas dependências transitivas; a instalação aprovada usa `vendor/bundle` dentro da worktree e compila `pg`. Sem instalação global.
 - ViewComponent fica sob `app/shared`, com autoload/eager-load e preview path mínimos; suportar ERB sidecar e namespace Zeitwerk sem colisões.
 
 ### Paleta e superfície preservadas
 
 - A aplicação permanece dark-only via `data-bs-theme="dark"`.
+- A exceção Q3 aplica-se aos mailers HTML: fundo branco e acentos vinho/carmesim.
+- As páginas públicas de erro usam Bootstrap escuro e `lang="pt-BR"`.
 - Preservar identidade vinho/carmesim e as cores verde de biblioteca/marrom de cripta, mapeadas para Sass e variáveis Bootstrap `--bs-*`.
 - Preservar landing, busca e seleção de cripta/biblioteca, atalhos de catálogo e grupos/filtros.
 - Não reinterpretar essa paleta como modo claro ou como uma nova função de alternância de tema.
@@ -44,6 +47,14 @@ Substituir o kit de componentes ERB inspirado em shadcn presente na `main` por B
 - O HTML de e-mail não pode depender de `data-bs-theme`, variáveis CSS `--bs-*`, JavaScript ou stylesheet externo.
 - Usar tabelas e largura fixa/limitada onde necessário para compatibilidade; manter links acessíveis e contraste AA.
 - Preservar as partes `*.text.erb` e testar assunto, conteúdo, links e partes HTML/texto em `test/mailers`.
+
+### Páginas públicas de erro e AD-021
+
+- Q1 = B: migrar as cinco páginas HTML de erro atualmente em `public/`, além de qualquer outra página estática de erro encontrada na implementação.
+- Cada página referencia `public/bootstrap-errors.css`, uma folha compilada e servida como arquivo público estático sem dependência de `app/assets` ou Propshaft em runtime; sem CSS inline nem JavaScript.
+- Manter tema escuro Bootstrap, AA, `lang="pt-BR"`, status HTTP e links/saída funcionais.
+- A decisão supera AD-021; registrar AD-033 em `.specs/STATE.md` e substituir o conteúdo normativo de exclusão no design.
+- Risco: o HTML de exceção pode ser lido de `public/` mesmo quando assets falham, mas o pedido do CSS também depende de `public_file_server` ou do servidor frontal entregar o arquivo público. A S13 deve provar o caminho no ambiente Rails e garantir que o build/deploy mantém o CSS sincronizado e no diretório público.
 
 ### Mapeamento do kit para Bootstrap e app/shared
 
@@ -77,7 +88,6 @@ Substituir o kit de componentes ERB inspirado em shadcn presente na `main` por B
 
 ### Declined / Undiscussed Gray Areas → Assumptions
 
-- As páginas de erro estáticas `public/*.html` não usam layout Rails; migrá-las apenas se a adoção Bootstrap puder ser servida pelo pipeline previsto sem duplicação inadequada. A confirmar no Design como parte da cobertura “todas as telas”.
 - Referências de specs já encerradas podem ter valor histórico. Atualizar afirmações normativas ativas para Bootstrap, preservando as citações estritamente necessárias para explicar a decisão anterior.
 
 ## Specific References
@@ -92,4 +102,4 @@ Nenhuma função de produto nova. A troca de framework mantém os fluxos da v2 e
 
 ## Pending decisions
 
-Nenhuma. Q1 sobre mailers HTML foi confirmada como incluída.
+Nenhuma. Q1 (páginas estáticas de erro), Q1 (mailers HTML) e Q3 (superfície clara dos mailers) foram confirmadas.

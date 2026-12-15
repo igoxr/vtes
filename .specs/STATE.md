@@ -86,9 +86,14 @@
 - **Decisão:** sucesso, erro, aviso e destrutivo usam tokens próprios, distintos da mandarina (acento = ação principal, foco e lugar atual).
 - **Motivo:** o acento não pode significar estado; evita confusão em erro/sucesso.
 
-### AD-021 — `public/*.html` carregam cópia dos tokens, guardada por teste de paridade
+### AD-021 — `public/*.html` carregam cópia dos tokens, guardada por teste de paridade (superada por AD-033)
 - **Decisão:** as 5 páginas estáticas substituem o `<style>` por uma cópia dos tokens; o teste de paridade com `tokens.css` falha se divergirem. Mudar um token exige atualizar as 5 cópias.
 - **Motivo:** páginas de erro não passam pelo pipeline de assets. Registro: o 404 segue em inglês (DSY-30 exige texto e `lang` intactos).
+
+### AD-033 — Páginas públicas de erro usam Bootstrap com CSS estático
+- **Decisão:** todas as páginas HTML estáticas de erro em `public/` usam markup Bootstrap e `public/bootstrap-errors.css`, compilado de Sass e publicado/servido estaticamente, independente de `app/assets`/Propshaft em runtime. Sem CSS inline ou JavaScript; tema escuro, `lang="pt-BR"`, status HTTP, links e conteúdo útil preservados.
+- **Risco/condição:** `/bootstrap-errors.css` depende de `config.public_file_server.enabled` ou do servidor frontal servir `public/`; publicar o HTML sem o CSS deixa a página sem estilo. A fatia S13 deve verificar a resposta HTML e a folha estática com o build de `app/assets` ausente.
+- **Motivo:** resposta do usuário Q1=B em 2026-12-15, que supera AD-021 (relayed).
 
 ### AD-022 — Ícones de disciplinas e clãs por fonte do KRCG servida localmente
 - **Decisão:** `ankha2.otf` e `vtes-clans.otf` (static.krcg.org, acordo Dark Pack) ficam em `app/assets/fonts/` e são carregadas por `icons.css`; os glifos vêm de `CardsHelper::DISCIPLINE_ICONS` e `CLAN_ICONS` (mapa do `krcg-blogger.js`), decorativos (`aria-hidden`), com o texto como nome acessível. O rodapé exibe o aviso de direitos exigido. Oblivion e Hecata não têm glifo: só texto. Abre exceção em AD-019 (sem fonte web) apenas para esses dois arquivos locais.

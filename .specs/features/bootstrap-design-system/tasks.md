@@ -22,7 +22,7 @@ Implemente estas fatias com a skill `tlc-spec-driven`: **ative-a pelo nome e sig
 | Gate | Quando usar | Comando |
 | ---- | ----------- | ------- |
 | N2 (UI) | Toda fatia, antes do commit. A mudança toca layout/CSS/helpers/componentes compartilhados por todas as telas, então a fronteira é a suíte de UI inteira | `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/components test/helpers test/integration test/controllers test/mailers` |
-| N2 (estrutura) | Fatias que criam/movem `.rb`, initializers, `config/*` ou Gemfile (S1, S2, S5, S9, S10) | `env RAILS_ENV=test bin/rails zeitwerk:check && bin/rubocop` |
+| N2 (estrutura) | Fatias que criam/movem `.rb`, initializers, `config/*` ou Gemfile (S1, S2, S5, S9, S13, S10) | `env RAILS_ENV=test bin/rails zeitwerk:check && bin/rubocop` |
 | N3 | Última fatia de cada fase e S12 | `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci` |
 | Docs | Só documentação (S12 parcial) | `python3 ~/.claude/skills/tlc-spec-driven/scripts/validate_spec.py .specs/features/bootstrap-design-system/spec.md --strict && python3 ~/.claude/skills/tlc-spec-driven/scripts/validate_tasks.py .specs/features/bootstrap-design-system/tasks.md --strict` |
 
@@ -37,10 +37,10 @@ Fatia que toca arquivo sem regra acima escala para N3 (falha segura). Relato do 
 
 ## Execution Plan
 
-12 fatias em 6 fases, em sequência (sem paralelismo): Devops S1; Desenvolvedor S2-S5, S9, S10; Designer S6-S8, S11, S12.
+13 fatias em 7 fases, em sequência (sem paralelismo): Devops S1; Desenvolvedor S2-S5, S9, S10, S13; Designer S6-S8, S11, S12.
 
 ```
-S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S9 → S10 → S11 → S12
+S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S9 → S13 → S10 → S11 → S12
 ```
 
 ---
@@ -59,6 +59,9 @@ S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S9 → S10 → S11 → S
 | BSD-18, BSD-24 | integration, controller | `design_system_markup_test.rb`, `test/controllers/*` | S6, S7, S8 |
 | BSD-23 | unit (contraste), integration, navegador (Check) | `design_tokens_contrast_test.rb`, C4 | S1, S8 |
 | BSD-30..36 | mailer | `test/mailers/*_test.rb`, `test/helpers/email_helper_test.rb` | S9 |
+| BSD-37..46 | integration (arquivos estáticos e resposta de exceção) | `test/integration/public_error_pages_test.rb`, `public/bootstrap-errors.css` | S13 |
+| BSD-47 | mailer + contraste | `test/mailers/*_test.rb`, `test/integration/design_tokens_contrast_test.rb` | S9 |
+| BSD-48 | integração (configuração de bundle e lock) | `test/integration/bootstrap_integration_test.rb` | S1 |
 | BSD-14, BSD-15, BSD-28 | integration (guarda) | `test/integration/legacy_references_test.rb` | S10 |
 | BSD-25..27 | integration (leitura dos documentos) | `test/integration/design_docs_test.rb` | S11, S12 |
 | BSD-29 | `bin/ci` (Check C7, `run ci`) | N3 | S12 |
@@ -77,19 +80,19 @@ S1
 
 #### S1: Instalar as gems e servir o Bootstrap compilado no tema escuro
 
-**Closes**: BSD-16, BSD-17, BSD-23
+**Closes**: BSD-16, BSD-17, BSD-23, BSD-48
 **What**: Instalar `bootstrap ~> 5.3`, `dartsass-rails` e `view_component` na worktree; criar o build Sass (`application.scss` + `mailer.scss` vazio de regras por ora), os literais Sass dos tokens, o tema escuro em `<html>`, o `pin` do JS e o `bin/dev` sem foreman; renomear os CSS do kit para parciais sem `@layer`, sem mudar regras.
 **Where**: `Gemfile`, `Gemfile.lock`, `config/initializers/dartsass.rb`, `app/assets/stylesheets/application.scss`
 **Also**: `_bootstrap_variables.scss`, `_bootstrap_theme.scss`, `mailer.scss`, `base.css`→`_base.scss`, `controls.css`→`_controls.scss`, `components.css`→`_components.scss`, `icons.css`→`_icons.scss`, remove `application.css`; `app/assets/builds/.keep`, `.gitignore` (`/app/assets/builds/*`, `!/app/assets/builds/.keep`, `/vendor/bundle`), `app/views/layouts/application.html.erb` (`data-bs-theme="dark"`, `stylesheet_link_tag "application"`), `config/importmap.rb`, `app/javascript/application.js`, `bin/dev`, `config/ci.rb` (passo `Assets: Sass`), `lib/tasks/dartsass.rake` só se `test:prepare` não compilar; testes `test/integration/bootstrap_integration_test.rb` (novo), `test/integration/design_tokens_contrast_test.rb` (caminhos das parciais; teste de `@layer` → ordem de imports)
 **Depends on**: None
 
-**Install (worktree, com rede; Q2 do design):**
+**Install (apenas execução aprovada; worktree, com rede):**
 
 ```bash
 cd /home/igo.rodrigues/Workspaces/workspace-vtes/vtes/.worktrees/feature/bootstrap-design-system
 bundle config set --local path vendor/bundle   # .bundle/config local, ignorado; nada global
 # Gemfile: gem "bootstrap", "~> 5.3"; gem "dartsass-rails"; gem "view_component"
-bundle install
+bundle install # somente as 3 gems da demanda e dependências; compilar extensão nativa pg
 bundle exec ruby -e 'puts Dir[File.join(Gem.loaded_specs["bootstrap"].full_gem_path, "assets/javascripts/**/*.js")]'
 bin/rails dartsass:build
 ```
@@ -98,6 +101,7 @@ Nunca `gem install`, nunca `bin/rails dartsass:install` (reescreve `bin/dev` par
 
 **Done when**:
 - [ ] `Gemfile.lock` só ganha as três gems e transitivas (`popper_js`, `sass-embedded` e dependências), com `sass-embedded` resolvido para as PLATFORMS do lock
+- [ ] `(BSD-48)`: bundle usa `.bundle/config` com `vendor/bundle`, `pg` compila ali, e `Gemfile.lock` não inclui gem direta fora das três aprovadas; nenhum gem global é alterado
 - [ ] "Pontos a confirmar no S1" do design resolvidos e anotados em `## Handoff` (arquivo JS, load path, Railtie, chave de previews, `test:prepare`, `url()`)
 - [ ] `bin/rails dartsass:build` gera `app/assets/builds/application.css` e `mailer.css`; `assets:precompile` (em `tmp`, `SECRET_KEY_BASE_DUMMY=1`) resolve fontes e marca-d'água
 - [ ] Teste `(BSD-16)` (Must never N5): os nomes em `DEPENDENCIES` do `Gemfile.lock` são os da `main` (`c1166e2`, lista congelada no teste) mais exatamente `bootstrap`, `dartsass-rails` e `view_component`
@@ -289,7 +293,7 @@ S9
 
 #### S9: E-mails com estilos inline do Sass compilado
 
-**Closes**: BSD-30, BSD-31, BSD-32, BSD-33, BSD-34, BSD-35, BSD-36
+**Closes**: BSD-30, BSD-31, BSD-32, BSD-33, BSD-34, BSD-35, BSD-36, BSD-47
 **What**: `mailer.scss` com regras planas `.email-*` a partir de `_bootstrap_variables.scss` e das funções do Bootstrap; `EmailHelper#email_style`; `helper :email` no `ApplicationMailer`; `layouts/mailer.html.erb` em tabelas de largura 600; `user_mailer/confirmation.html.erb` e `passwords_mailer/reset.html.erb` com link/botão inline. Os `.text.erb` não mudam.
 **Where**: `app/helpers/email_helper.rb`
 **Also**: `app/assets/stylesheets/mailer.scss`, `app/mailers/application_mailer.rb`, `app/views/layouts/mailer.html.erb`, `app/views/user_mailer/confirmation.html.erb`, `app/views/passwords_mailer/reset.html.erb`, `test/helpers/email_helper_test.rb`, `test/mailers/{user_mailer,passwords_mailer}_test.rb`, `test/integration/design_tokens_contrast_test.rb` (pares do e-mail)
@@ -303,6 +307,7 @@ S9
 - [ ] `(BSD-34)` (R10): `text_part` presente e igual ao atual; o layout HTML não tem cabeçalho nem rodapé com texto (só a célula com `yield`); o texto visível do HTML (sem tags) contém as mesmas frases da parte texto e nada além delas e do rótulo do link
 - [ ] `(BSD-35)`: texto e link ≥ 4,5:1 sobre o fundo do e-mail (teste de contraste lendo os literais); link sublinhado
 - [ ] `(BSD-36)`: assunto, destinatário e as duas partes, para confirmação e redefinição; o token de cada parte resolve o usuário separadamente, como hoje
+- [ ] `(BSD-47)`: os dois mailers HTML têm fundo branco e acentos vinho/carmesim, sem depender de `data-bs-theme`; teste confirma cores/superfície e contraste AA
 - [ ] Gate N2 (UI) + N2 (estrutura) + N3 (fim de fase) verdes; Check C6 feito
 
 **Tests**: mailer, helper, unit (contraste); Check C6
@@ -311,7 +316,43 @@ S9
 
 ---
 
-### Fase 5: Remoção do kit antigo
+### Fase 5: Páginas públicas estáticas de erro
+
+**Role**: Desenvolvedor
+
+```
+S13
+```
+
+#### S13: Migrar páginas de erro para Bootstrap com CSS público estático
+
+**Closes**: BSD-37, BSD-38, BSD-39, BSD-40, BSD-41, BSD-42, BSD-43, BSD-44, BSD-45, BSD-46
+**What**: Migrar `public/400.html`, `404.html`, `406-unsupported-browser.html`, `422.html`, `500.html` (e outra página HTML de erro que exista em `public/`) para markup Bootstrap com `<html lang="pt-BR" data-bs-theme="dark">`, texto traduzido para pt-BR com o mesmo sentido e `<link rel="stylesheet" href="/bootstrap-errors.css">` como única folha; `errors.scss` (subconjunto do Bootstrap + literais de `_bootstrap_variables.scss`) entra em `config/initializers/dartsass.rb`; `lib/tasks/error_pages.rake` (`error_pages:css`) copia o build para `public/bootstrap-errors.css`, versionado; remover a cópia de tokens em `<style>` (AD-021) e os testes DSY-05/DSY-30 que liam esse `<style>`, substituídos pelos testes desta fatia.
+**Where**: `public/404.html`
+**Also**: `public/{400,404,406-unsupported-browser,422,500}.html`, `app/assets/stylesheets/errors.scss`, `config/initializers/dartsass.rb`, `lib/tasks/error_pages.rake`, `public/bootstrap-errors.css`, `test/integration/public_error_pages_test.rb` (novo), `test/integration/design_tokens_contrast_test.rb` (sai o bloco das páginas públicas), `test/integration/design_system_markup_test.rb` (teste do 404 real)
+**Depends on**: S9
+
+**Done when**:
+- [ ] `(BSD-37)`: cada página de erro referencia `/bootstrap-errors.css` por URL estática, sem `app/assets`/Propshaft em runtime
+- [ ] `(BSD-38)`: Sass compila Bootstrap e estilos de erro para o arquivo versionado `public/bootstrap-errors.css`, servido independentemente de `app/assets/builds`; teste de deriva: o arquivo versionado é igual ao build
+- [ ] `(BSD-39)` (Must never N10): teste falha se qualquer página contiver atributo `style` ou bloco `<style>`
+- [ ] `(BSD-40)` (Must never N10): teste falha se qualquer página contiver `<script` ou atributo `on*=`
+- [ ] `(BSD-41)`: as páginas definem o tema escuro Bootstrap
+- [ ] `(BSD-42)`: texto, links e botão atingem 4,5:1 a partir dos literais de `_bootstrap_variables.scss` usados por `errors.scss` (substitui DSY-05/DSY-30 das páginas)
+- [ ] `(BSD-43)`: todas as páginas declaram `lang="pt-BR"` e o texto está em pt-BR
+- [ ] `(BSD-44)`: cada página preserva seu conteúdo útil, links funcionais e a resposta/status de erro correspondente, inclusive 400, 404, 406, 422 e 500
+- [ ] `(BSD-45)`: teste verifica markup Bootstrap, referência ao CSS estático e existência do arquivo compilado
+- [ ] `(BSD-46)` (Must never N9): com `with_production_error_pages` e `Rails.application.assets.load_path.find` devolvendo `nil` (simula `app/assets/builds` sem CSS), teste solicita a página de exceção e `/bootstrap-errors.css`, e confirma documento/status e CSS acessível via public file server ou servidor frontal
+- [ ] Risco documentado: se `public_file_server` e servidor frontal não servirem `public/`, a página fica sem estilo; publicação deve incluir o CSS estático. Não há fallback inline.
+- [ ] Gate N2 (UI) + N2 (estrutura) + N3 verdes; Check C8 feito
+
+**Tests**: integration (`test/integration/public_error_pages_test.rb`), contraste; cada nome termina com o ID, `test "… (BSD-37)"` a `(BSD-46)`; Check C8
+**Gate**: N2 (UI) + N2 (estrutura); N3 (fim de fase)
+**Commit**: `feat(errors): migrar páginas estáticas para Bootstrap`
+
+---
+
+### Fase 6: Remoção do kit antigo
 
 **Role**: Desenvolvedor
 
@@ -325,7 +366,7 @@ S10
 **What**: Pré-condição: o `grep` da "Estratégia de remoção" do design não acha uso fora do kit. Apagar `app/views/components/_{badge,button,card,input,separator,sidebar,tabs,toggle_group}.html.erb`, `app/helpers/ui_helper.rb`, `CardsHelper#filter_group/#filter_chip`, regras `.ui-*`/`[data-slot]` e órfãs de `_controls.scss`/`_components.scss` (e `_controls.scss` inteiro se ficar vazio); apagar `test/helpers/ui_helper_test.rb` só depois de listar no corpo do commit cada asserção e o teste de componente equivalente; comentários de código que citam shadcn/Tailwind passam a Bootstrap.
 **Where**: `app/helpers/ui_helper.rb`
 **Also**: `app/views/components/`, `app/helpers/cards_helper.rb`, `app/assets/stylesheets/{_controls,_components,application}.scss`, `test/helpers/ui_helper_test.rb`, `test/integration/legacy_references_test.rb` (novo)
-**Depends on**: S9
+**Depends on**: S13
 
 **Done when**:
 - [ ] `(BSD-15)`: os oito partials, `UiHelper`, `filter_group`/`filter_chip` e as regras `.ui-*` não existem; teste-guarda falha se voltarem
@@ -339,7 +380,7 @@ S10
 
 ---
 
-### Fase 6: Documentação e rastreabilidade
+### Fase 7: Documentação e rastreabilidade
 
 **Role**: Designer
 
@@ -403,15 +444,18 @@ Proof: walk - `impeccable audit` nas páginas do tour com emulação de `prefers
 **C6** - E-mails legíveis em cliente real (BSD-33, BSD-35)
 Proof: walk - `letter_opener` em desenvolvimento para confirmação e redefinição, a 360px e 600px, com e sem modo escuro do sistema
 
+**C8** - Páginas de erro com estilo sem o pipeline de assets (BSD-37, BSD-46)
+Proof: walk - `RAILS_ENV=production` local com `bin/rails assets:clobber` (sem `app/assets/builds` nem `public/assets`): `/404`, `/422`, `/500` abrem com o tema escuro e `/bootstrap-errors.css` responde 200; a 360 e 1280px
+
 **C7** - `bin/ci` termina com sucesso (BSD-29)
 Proof: run ci | Continuous Integration passed in
 
-Os Checks `walk` (C1-C4, C6) só passam no `check_proofs.py` com o roteiro registrado em `**Walked:**` do `## Handoff`: o que a tela mostrou e como se chega a cada estado. A linha de sucesso de C7 vem de `ActiveSupport::ContinuousIntegration#report` (Rails 8.1.4: `✅ Continuous Integration passed in <tempo>`).
+Os Checks `walk` (C1-C4, C6, C8) só passam no `check_proofs.py` com o roteiro registrado em `**Walked:**` do `## Handoff`: o que a tela mostrou e como se chega a cada estado. A linha de sucesso de C7 vem de `ActiveSupport::ContinuousIntegration#report` (Rails 8.1.4: `✅ Continuous Integration passed in <tempo>`).
 
 ## Handoff
 
 The feature's live state, written as it happens - a compaction gives no warning.
 
-**Settled mid-build:** none
+**Settled mid-build:** Q3 = A (2026-12-15, user: "Q3 = A: e-mail HTML em superficie CLARA (fundo branco, acentos vinho/carmesim) como excecao a premissa dark-only") -> BSD-47, S9; Q1 = B (2026-12-15, user: "Q1 = B: MIGRAR TAMBEM as paginas estaticas public/*.html (404, 422, 500) para Bootstrap, contra a sua recomendacao A") -> BSD-37..46, AD-033, S13; gems em `vendor/bundle` da worktree (user: "Gems = vendor/bundle dentro da worktree (aprovado: rede, reinstala todas, compila pg)") -> BSD-48, S1
 **Dispatched:** none
 **Walked:** none
