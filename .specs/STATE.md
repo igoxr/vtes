@@ -199,6 +199,11 @@
 - **Motivo:** F1–F6 leem `cards.text` e `text_search`; mover o texto reescreveria busca, deck e TWDA. Reverter depois exige migrar o histórico. Complementa a AD-036.
 - **Status:** aprovada pelo usuário em 2026-12-15 ("Aprovar (Recomendada)"); aplica-se na I1.
 
+### AD-045 — Omitir rulings sem dados na página da carta
+- **Decisão:** a página da carta omite a seção “Arbitragens / Rulings” quando não há dados carregados; a implementação futura de rulings fica registrada no roadmap.
+- **Motivo:** a captura da página mostra a seção, mas a aplicação não possui dados atuais de rulings. Pergunta: como tratar a seção da captura quando faltam dados? Resposta do usuário: “Registre no backlog para implementação futura.”
+- **Status:** AD-045 active; resposta do usuário em 2026-12-15; aplica-se à diferença aprovada na spec `layout-refinements` (LRF-03).
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").
