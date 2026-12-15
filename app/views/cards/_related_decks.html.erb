@@ -1,0 +1,34 @@
+<%# locals: (card:) %>
+<%# The bundles/precons that hold the card (precon_cards) and, with a session, only the person's
+    own decks that hold it (deck_cards); an empty list says so instead of inventing items (LRF-12). %>
+<section class="related-decks" aria-labelledby="related-decks">
+  <h2 id="related-decks"><%= t(".title") %></h2>
+
+  <h3><%= t(".precons") %></h3>
+  <% precon_cards = card.precon_cards.sort_by { |link| [ link.precon.label, link.precon.id ] } %>
+  <% if precon_cards.empty? %>
+    <p class="related-precons-empty"><%= t(".no_precons") %></p>
+  <% else %>
+    <ul class="list-unstyled related-precons">
+      <% precon_cards.each do |link| %>
+        <li><%= link_to link.precon.label, precon_path(link.precon) %> <span class="text-body-secondary"><%= t(".quantity", quantity: link.quantity) %></span></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <h3><%= t(".your_decks") %></h3>
+  <% if authenticated? %>
+    <% decks = Current.user.decks.where(id: DeckCard.where(card_id: card.id).select(:deck_id)).order(:name, :id).to_a %>
+    <% if decks.empty? %>
+      <p class="related-user-decks-empty"><%= t(".no_user_decks") %></p>
+    <% else %>
+      <ul class="list-unstyled related-user-decks">
+        <% decks.each do |deck| %>
+          <li><%= link_to deck.name, deck_path(deck) %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% else %>
+    <p class="related-user-decks-empty"><%= t(".none_yet") %> <%= link_to t(".sign_in"), new_session_path %></p>
+  <% end %>
+</section>

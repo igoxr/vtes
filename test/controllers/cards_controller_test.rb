@@ -428,7 +428,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".card-detail-main > .card-detail-heading > h1", text: name
       main = css_select(".card-detail-main").first
       sections = main.css(".card-detail-heading, .card-detail-text, dl.card-attributes, h2").map { _1["class"].presence || _1.text.strip }
-      assert_equal [ "card-detail-heading", "card border-#{Card.find(id).kind} card-detail-text", "card-attributes", "Disciplinas", "Impressões" ], sections
+      assert_equal [ "card-detail-heading", "card border-#{Card.find(id).kind} card-detail-text", "card-attributes", "Disciplinas", "Impressões", "Decks Relacionados" ], sections
     end
   end
 
@@ -582,6 +582,56 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Fifth Edition · PH"
     assert_select "a[href='#{card_path(Card.find(100004))}']", "Path Devotion"
+  end
+
+  test "related decks list the precons holding the card, and a guest is invited to sign in (LRF-12)" do
+    get card_path(100004)
+
+    assert_select ".card-detail-main > .related-decks > h2#related-decks", "Decks Relacionados"
+    assert_equal [ [ "Fifth Edition · NBr", "/precons/v5-nbr" ], [ "Fifth Edition · PH", "/precons/v5-ph" ], [ "Fifth Edition · SoNY", "/precons/v5-sony" ] ],
+                 css_select(".related-precons li a").map { [ _1.text, _1["href"] ] }
+    assert_select ".related-user-decks-empty", text: "Nenhum deck adicionado ainda. Entre para adicionar a um deck"
+    assert_select ".related-user-decks-empty a[href=?]", new_session_path, text: "Entre para adicionar a um deck"
+    assert_select ".related-user-decks", 0
+
+    get card_path(100006)
+
+    assert_select ".related-precons", 0
+    assert_select ".related-precons-empty", text: "Nenhum bundle ou precon contém esta carta."
+  end
+
+  test "related decks list only the signed-in person's decks that hold the card (LRF-12)" do
+    card = Card.find(100004)
+    mine = Deck.create!(user: users(:one), name: "Meu Deck")
+    mine.deck_cards.create!(card:, quantity: 2)
+    Deck.create!(user: users(:one), name: "Sem a carta")
+    Deck.create!(user: users(:two), name: "Deck Alheio").deck_cards.create!(card:, quantity: 1)
+    sign_in_as users(:one)
+
+    get card_path(card)
+
+    assert_equal [ [ "Meu Deck", deck_path(mine) ] ], css_select(".related-user-decks li a").map { [ _1.text, _1["href"] ] }
+    assert_match %r{\A/decks/#{mine.id}-meu-deck\z}, deck_path(mine)
+    assert_select ".related-decks", text: /Entre para adicionar/, count: 0
+
+    get card_path(200006)
+
+    assert_select ".related-user-decks-empty", text: "Nenhum deck seu contém esta carta."
+  end
+
+  test "the side box keeps the existing add-to-deck form and collection stays per printing (LRF-13)" do
+    Deck.create!(user: users(:one), name: "Deck B")
+    Deck.create!(user: users(:one), name: "Deck A")
+    sign_in_as users(:one)
+
+    get card_path(200002)
+
+    assert_select ".card-detail-aside .card-detail-box form[action=?][method=post]", deck_cards_path, 1
+    assert_equal [ "Deck A", "Deck B" ], css_select(".card-detail-aside .card-detail-box select[name='deck_card[deck_id]'] option").map { _1.text }
+    assert_select ".card-detail-aside .card-detail-box form", 1
+    assert_select ".card-detail-aside form[action=?]", collection_items_path, 0
+    assert_select ".card-detail-main table tbody tr form[action=?]", collection_items_path, 2
+    assert_select ".related-decks form", 0
   end
 
   test "rarity, print-on-demand and unpublished segments stay plain text (LRF-11)" do

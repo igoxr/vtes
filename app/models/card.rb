@@ -16,13 +16,14 @@ class Card < ApplicationRecord
   has_many :traits, -> { where(category: "trait") }, class_name: "CardAttribute"
   has_many :printings
   has_many :deck_cards
+  has_many :precon_cards
 
   validates :name, :card_type, presence: true
 
   # Everything the card page shows, loaded up front.
   scope :detailed, -> {
     includes(:clans, :card_attributes, card_disciplines: :discipline, card_discipline_requirements: :discipline,
-             card_artists: :artist, printings: [ { card_set: :precons }, :printing_segments ])
+             card_artists: :artist, printings: [ { card_set: :precons }, :printing_segments ], precon_cards: { precon: :card_set })
   }
 
   def to_param

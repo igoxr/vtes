@@ -446,6 +446,15 @@ pt-BR:
       conviction_cost: "Custo em convicção"
       requirement: "Requisito"
       library_capacity: "Capacidade (biblioteca)"
+    related_decks:
+      title: "Decks Relacionados"
+      precons: "Bundles e precons"
+      no_precons: "Nenhum bundle ou precon contém esta carta."
+      quantity: "×%{quantity}"
+      your_decks: "Seus decks"
+      no_user_decks: "Nenhum deck seu contém esta carta."
+      none_yet: "Nenhum deck adicionado ainda."
+      sign_in: "Entre para adicionar a um deck"
     deck_form:
       title: "Decks"
       deck: "Deck"
