@@ -494,18 +494,18 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?] .btn-primary", deck_cards_path, 1
   end
 
-  # --- DSY-30: static error pages ---------------------------------------------
+  # --- BSD-44: static error pages (the contract of each status is in public_error_pages_test.rb) ----
 
-  test "a real 404 serves the static page with the dark theme tokens (DSY-30)" do
+  test "a real 404 serves the static Bootstrap page in pt-BR with the dark theme (BSD-44)" do
     sign_in_as @one
 
     with_production_error_pages { get deck_path(0) }
 
     assert_response :not_found
-    assert_select "html[lang=en]"
-    assert_select "svg #error-id"
-    assert_match(/--bg-canvas: #0a0708;/, css_select("head style").sole.text)
-    assert_select "article p", /The page you were looking for doesn't exist/
+    assert_select "html[lang=pt-BR][data-bs-theme=dark]"
+    assert_select "link[rel=stylesheet][href=?]", "/bootstrap-errors.css", 1
+    assert_select "main.container .card h1", "A página que você procurava não existe."
+    assert_select "a.btn.btn-primary[href=?]", "/", text: "Voltar ao início"
   end
 
   # Visible label tied to its field by for/id, placeholder kept (T13b, same pattern as M1).

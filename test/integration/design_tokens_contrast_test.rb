@@ -323,35 +323,6 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
     assert_operator ratio(@tokens.fetch("library-light"), lightest(page_corners)), :<, 3.0, "kind colors never on the bare gradient"
   end
 
-  # The <style> of each static error page carries its own copy of the tokens (DSY-30).
-  PUBLIC_PAGES = %w[400 404 406-unsupported-browser 422 500].map { Rails.root.join("public/#{_1}.html") }.freeze
-
-  def page_tokens(path)
-    tokens(path.read[%r{<style>(.*?)</style>}m, 1])
-  end
-
-  test "every mandatory pair meets its minimum in the style of each public page (DSY-05)" do
-    PUBLIC_PAGES.each do |path|
-      page = page_tokens(path)
-      REQUIRED_PAIRS.each do |foreground, (minimum, expected)|
-        BACKGROUNDS.zip(expected).each do |background, matrix|
-          value = ratio(page.fetch(foreground), page.fetch(background))
-          assert_operator value, :>=, minimum, "#{path.basename}: --#{foreground} on --#{background}"
-          assert_in_delta matrix, value, TOLERANCE, "#{path.basename}: --#{foreground} on --#{background}"
-        end
-      end
-      assert_operator ratio(page.fetch("text-on-accent"), page.fetch("accent-primary")), :>=, 4.5, path.basename.to_s
-    end
-  end
-
-  test "each public page declares the same tokens as tokens.css (DSY-30)" do
-    PUBLIC_PAGES.each do |path|
-      page = page_tokens(path)
-      COLORS.each_key { |name| assert_equal @tokens.fetch(name), page[name], "#{path.basename}: --#{name}" }
-      assert_equal @tokens, page, path.basename.to_s
-    end
-  end
-
   # Without @layer the cascade is the import order (AD-029): the gem's Bootstrap stack with the
   # app variables after the functions and the side colors before the maps, then the app.
   test "application.scss imports variables, bootstrap, theme, tokens and partials in that order (BSD-16)" do

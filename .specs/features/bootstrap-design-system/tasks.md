@@ -335,18 +335,18 @@ S13
 **Depends on**: S9
 
 **Done when**:
-- [ ] `(BSD-37)`: cada página de erro referencia `/bootstrap-errors.css` por URL estática, sem `app/assets`/Propshaft em runtime
-- [ ] `(BSD-38)`: Sass compila Bootstrap e estilos de erro para o arquivo versionado `public/bootstrap-errors.css`, servido independentemente de `app/assets/builds`; teste de deriva: o arquivo versionado é igual ao build
-- [ ] `(BSD-39)` (Must never N10): teste falha se qualquer página contiver atributo `style` ou bloco `<style>`
-- [ ] `(BSD-40)` (Must never N10): teste falha se qualquer página contiver `<script` ou atributo `on*=`
-- [ ] `(BSD-41)`: as páginas definem o tema escuro Bootstrap
-- [ ] `(BSD-42)`: texto, links e botão atingem 4,5:1 a partir dos literais de `_bootstrap_variables.scss` usados por `errors.scss` (substitui DSY-05/DSY-30 das páginas)
-- [ ] `(BSD-43)`: todas as páginas declaram `lang="pt-BR"` e o texto está em pt-BR
-- [ ] `(BSD-44)`: cada página preserva seu conteúdo útil, links funcionais e a resposta/status de erro correspondente, inclusive 400, 404, 406, 422 e 500
-- [ ] `(BSD-45)`: teste verifica markup Bootstrap, referência ao CSS estático e existência do arquivo compilado
-- [ ] `(BSD-46)` (Must never N9): com `with_production_error_pages` e `Rails.application.assets.load_path.find` devolvendo `nil` (simula `app/assets/builds` sem CSS), teste solicita a página de exceção e `/bootstrap-errors.css`, e confirma documento/status e CSS acessível via public file server ou servidor frontal
-- [ ] Risco documentado: se `public_file_server` e servidor frontal não servirem `public/`, a página fica sem estilo; publicação deve incluir o CSS estático. Não há fallback inline.
-- [ ] Gate N2 (UI) + N2 (estrutura) + N3 verdes; Check C8 feito
+- [x] `(BSD-37)`: cada página de erro referencia `/bootstrap-errors.css` por URL estática, sem `app/assets`/Propshaft em runtime
+- [x] `(BSD-38)`: Sass compila Bootstrap e estilos de erro para o arquivo versionado `public/bootstrap-errors.css`, servido independentemente de `app/assets/builds`; teste de deriva: o arquivo versionado é igual ao build
+- [x] `(BSD-39)` (Must never N10): teste falha se qualquer página contiver atributo `style` ou bloco `<style>`
+- [x] `(BSD-40)` (Must never N10): teste falha se qualquer página contiver `<script` ou atributo `on*=`
+- [x] `(BSD-41)`: as páginas definem o tema escuro Bootstrap
+- [x] `(BSD-42)`: texto, links e botão atingem 4,5:1 a partir dos literais de `_bootstrap_variables.scss` usados por `errors.scss` (substitui DSY-05/DSY-30 das páginas)
+- [x] `(BSD-43)`: todas as páginas declaram `lang="pt-BR"` e o texto está em pt-BR
+- [x] `(BSD-44)`: cada página preserva seu conteúdo útil, links funcionais e a resposta/status de erro correspondente, inclusive 400, 404, 406, 422 e 500
+- [x] `(BSD-45)`: teste verifica markup Bootstrap, referência ao CSS estático e existência do arquivo compilado
+- [x] `(BSD-46)` (Must never N9): com `with_production_error_pages` e `Rails.application.assets.load_path.find` devolvendo `nil` (simula `app/assets/builds` sem CSS), teste solicita a página de exceção e `/bootstrap-errors.css`, e confirma documento/status e CSS acessível via public file server ou servidor frontal
+- [x] Risco documentado: se `public_file_server` e servidor frontal não servirem `public/`, a página fica sem estilo; publicação deve incluir o CSS estático. Não há fallback inline.
+- [x] Gate N2 (UI) + N2 (estrutura) + N3 verdes; Check C8 feito
 
 **Tests**: integration (`test/integration/public_error_pages_test.rb`), contraste; cada nome termina com o ID, `test "… (BSD-37)"` a `(BSD-46)`; Check C8
 **Gate**: N2 (UI) + N2 (estrutura); N3 (fim de fase)
@@ -556,3 +556,14 @@ Sem colisão de nome de classe: a única classe do Bootstrap já usada no markup
 - `EmailHelper.styles(path)` memoiza por caminho (permite testar arquivo ausente sem stub) e levanta `EmailHelper::MissingStyle` para arquivo ausente ou classe desconhecida. Layout `lang="pt-BR"`, `<style>` vazio removido.
 - Os `.text.erb` não mudaram; a parte texto termina em `\n\n` (layout texto + `yield`), como antes, e o teste `(BSD-34)` a compara por igualdade.
 - C6 (parcial): HTML de cada mailer gerado no banco de teste (fixtures em transação revertida) e capturado no Chrome headless a 360 e 600px: fundo branco, faixa carmesim, link sublinhado carmesim, texto quebra sem rolagem. Não coberto: `letter_opener` em cliente real, modo escuro do sistema/cliente (Gmail/Outlook invertem cores por conta própria; a superfície clara e o fundo explícito em `body`, tabela externa e célula são a mitigação), Outlook (Word) sem `max-width`.
+
+**S13 (bsd-Desenvolvedor-2, 2026-12-15) - páginas públicas de erro:**
+- Gate: S13 | base 8e0dafb | exigido N2 (UI) + N2 (estrutura) + N3 (fim de fase) | executado N2: 481 runs, 4181 assertions, 0 failures, 0 errors, 0 skips; `zeitwerk:check` e `rubocop` (258 arquivos, 0 ofensas); N3 `bin/ci`: 1087 runs, 7186 assertions, 0 failures, 0 errors, 0 skips, "Continuous Integration passed in 38.16s"; EXIT=0. (Uma primeira rodada falhou 1 teste `(BSD-16)` que esperava só 2 builds em `dartsass.builds`; o teste passou a esperar também `errors.scss`, sem afrouxar nada.)
+- Páginas: `main.container > .card > .card-body` com `img` do `/icon.svg`, "Erro NNN", `h1.card-title`, texto e `a.btn.btn-primary[href=/]` "Voltar ao início"; `lang="pt-BR" data-bs-theme="dark"`; a ilustração SVG do Rails saiu (era só o título em desenho). Traduzidas do inglês com o mesmo sentido; as de 400/404/422/500 ganharam o link para `/` (antes sem links).
+- SPEC_DEVIATION (406): a página `406-unsupported-browser.html` não tem o botão para `/`: para o navegador sem suporte `/` responderia 406 de novo, então o link seria um laço; só traz a orientação de atualizar o navegador.
+- SPEC_DEVIATION (`errors.scss`): fundo em vinho (radial + diagonal de `$border-color-dark`, `$body-secondary-bg-dark`, `$body-bg-dark`) em vez do gradiente teal/marrom da página, cujos valores só existem em `tokens.css`; copiá-los duplicaria literais. Utilidades limitadas a `mb-3` e `text-bg`/`text-body-secondary` por `$utilities: map-get-multiple(...)`: o arquivo tem 34 KB (alvo < 80 KB; sem o corte eram 100 KB).
+- `config/initializers/dartsass.rb` ganhou `errors.scss`; `bin/rails error_pages:css` (depende de `dartsass:build`) copia o build para `public/bootstrap-errors.css` (versionado). Depois de mudar `errors.scss` ou `_bootstrap_variables.scss`, rodar `bin/rails error_pages:css` e commitar o arquivo, senão o teste `(BSD-38)` falha.
+- AD-021 e os testes DSY-05/DSY-30 das páginas saíram (`design_tokens_contrast_test.rb`); o teste do 404 real em `design_system_markup_test.rb` virou `(BSD-44)` em pt-BR. O contraste é `(BSD-42)` a partir dos literais. A asserção negativa de `cards_controller_test.rb:514` (sem o texto em inglês do 404) segue valendo, só que o texto inglês deixou de existir em `public/`.
+- Os testes de 400/406/422/500 de `(BSD-44)` provocam cada status de verdade com `with_production_error_pages`: `GET /cards?q=%FF` (400, `ParamEncodingError`), User-Agent do IE11 (406, `allow_browser`), POST de sessão com proteção CSRF ligada (422) e `User.authenticate_by` levantando erro (500). O mecanismo `with_singleton` troca um método por um bloco sem `minitest/mock` (o minitest 6 do lock não o traz). `(BSD-46)` troca `Rails.application.assets.load_path.find` por `nil`.
+- RISCO (documentado, sem fallback inline): se `public_file_server` estiver desligado e nenhum servidor frontal servir `public/`, as páginas abrem sem estilo, ainda legíveis (HTML semântico). A publicação deve incluir `public/bootstrap-errors.css`. Segundo risco: `production.rb:19` dá `cache-control: public, max-age=1 ano` a todo arquivo de `public/`, e o nome do CSS não tem hash: depois de alterar o arquivo, navegadores que já visitaram uma página de erro podem manter o CSS antigo por até um ano (as páginas de erro são raras e o HTML não depende de classes novas; mitigação possível: `?v=` no `href`, que o design não prevê).
+- C8 (S13): `RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 bin/rails assets:clobber` (sem `app/assets/builds` e sem `public/assets`), `bin/rails server -p 3113` local (só GETs; sem banco de produção): `/nao-existe` 404 (HTML), `/404.html`, `/400.html`, `/422.html`, `/500.html`, `/406-unsupported-browser.html` 200 `text/html` e `/bootstrap-errors.css` 200 `text/css`; Chrome headless a 360 e 1280px em `/404.html`: tema escuro, cartão centrado, botão carmesim com texto branco, sem rolagem horizontal. Servidor encerrado. Não coberto: 422 e 500 gerados por exceção no ambiente de produção (exigiriam banco de produção; o caminho é provado em teste), Thruster/proxy, impressões de 400/406/422/500 no navegador (só a 404), foco por teclado no botão.

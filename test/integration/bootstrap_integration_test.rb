@@ -45,10 +45,12 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_match(/^    bootstrap \(5\.3\.\d+\)$/, lockfile)
   end
 
-  test "dartsass builds application.css and mailer.css into app/assets/builds (BSD-16)" do
-    assert_equal({ "application.scss" => "application.css", "mailer.scss" => "mailer.css" }, Rails.application.config.dartsass.builds)
+  test "dartsass builds application.css, mailer.css and bootstrap-errors.css into app/assets/builds (BSD-16)" do
+    assert_equal({ "application.scss" => "application.css", "mailer.scss" => "mailer.css", "errors.scss" => "bootstrap-errors.css" },
+                 Rails.application.config.dartsass.builds)
     assert BUILDS.join("application.css").file?
     assert BUILDS.join("mailer.css").file?
+    assert BUILDS.join("bootstrap-errors.css").file?
     assert_match(/\.btn\{/, compiled)
     assert_no_match(/@import/, compiled)
   end
