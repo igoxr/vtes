@@ -23,17 +23,25 @@
 }
 
 // Tables keep the v2 look (S6): no fill over the page gradient, the cell inks of their
-// context (on-wash in main, surface inside boxes), auto width, the base header ink.
+// context (on-wash in main, surface inside boxes), the base header ink. Every table fills the
+// width of its container (a wide one still scrolls inside it).
 .table {
   --bs-table-bg: transparent;
   --bs-table-color: var(--text-primary);
   --bs-table-hover-color: var(--text-primary);
-  width: auto;
+  width: 100%;
   margin-bottom: 0;
 }
 
 .table th {
   color: var(--text-muted);
+}
+
+// Every listing wears the same header bar: a filled band with the secondary ink (the muted one
+// drops below AA on a fill). [data-kind] main th (components) swaps the fill for the side's.
+main .table th {
+  background: var(--bg-surface);
+  color: var(--text-secondary);
 }
 
 // Outline button: text in --text-secondary, #8a6a71 (--border-control) only as border (R2).
