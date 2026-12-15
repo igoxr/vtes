@@ -466,6 +466,7 @@ pt-BR:
       add: "Adicionar"
       sign_in_to_add: "Entre para adicionar à coleção"
       quantity: "×%{quantity}"
+      precon_link: "Ver o bundle/precon %{label}"
       not_informed: "Não informado"
       none: "Esta carta não possui impressões importadas."
     not_found:

@@ -20,8 +20,14 @@
           <td><%= set.full_name.presence || set.abbrev %></td>
           <td><%= set.release_date ? l(set.release_date) : t(".not_informed") %></td>
           <td>
-            <%= printing.printing_segments.map { |segment| [ segment.code.presence, (t(".quantity", quantity: segment.quantity) if segment.quantity) ].compact.join(" ") }
-                        .reject(&:empty?).join(", ").presence || t(".not_informed") %>
+            <%# A segment that is a loaded bundle/precon links to its page (LRF-10); any other stays text (LRF-11). %>
+            <% precons = set.precons.index_by(&:code) %>
+            <% segments = printing.printing_segments.map do |segment|
+                 text = [ segment.code.presence, (t(".quantity", quantity: segment.quantity) if segment.quantity) ].compact.join(" ")
+                 precon = precons[segment.code] if segment.code.present?
+                 precon ? link_to(text, precon_path(precon), title: t(".precon_link", label: precon.label)) : text
+               end.reject(&:empty?) %>
+            <%= segments.any? ? safe_join(segments, ", ") : t(".not_informed") %>
           </td>
           <td>
             <% if authenticated? %>

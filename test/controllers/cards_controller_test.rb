@@ -570,6 +570,35 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
                    [ "2008 Tournament promo", "03/02/2008", "Não informado" ] ], printing_rows
   end
 
+  test "LRF-10 a bundle/precon segment of a printing links to that product's page" do
+    get card_path(100004)
+
+    assert_includes printing_rows, [ "Fifth Edition", "30/11/2020", "SoNY ×1, NBr ×1, PH ×1" ]
+    links = css_select("table tbody tr td:nth-child(3) a").map { [ _1.text, _1["href"] ] }
+    assert_equal [ [ "SoNY ×1", "/precons/v5-sony" ], [ "NBr ×1", "/precons/v5-nbr" ], [ "PH ×1", "/precons/v5-ph" ] ], links
+
+    follow = css_select("a[href='/precons/v5-ph']").first["href"]
+    get follow
+    assert_response :success
+    assert_select "h1", "Fifth Edition · PH"
+    assert_select "a[href='#{card_path(Card.find(100004))}']", "Path Devotion"
+  end
+
+  test "LRF-11 rarity, print-on-demand and unpublished segments stay plain text" do
+    get card_path(200001)
+
+    assert_equal [ [ "/precons/kot-b" ] ], css_select("table tbody tr td:nth-child(3)").map { |cell| cell.css("a").map { _1["href"] } }.reject(&:empty?)
+    assert_equal [ "C, B ×2", "DTC" ], printing_rows.map(&:last)
+
+    Precon.find_by!(slug: "kot-b").destroy!
+    get card_path(200001)
+    assert_select "table tbody tr td:nth-child(3) a", 0
+    assert_equal [ "C, B ×2", "DTC" ], printing_rows.map(&:last)
+
+    get card_path(100006)
+    assert_select "table tbody tr td:nth-child(3) a", 0
+  end
+
   test "with a session each printing has an add-to-collection form (COL-01)" do
     sign_in_as users(:one)
 

@@ -22,7 +22,7 @@ class Card < ApplicationRecord
   # Everything the card page shows, loaded up front.
   scope :detailed, -> {
     includes(:clans, :card_attributes, card_disciplines: :discipline, card_discipline_requirements: :discipline,
-             card_artists: :artist, printings: [ :card_set, :printing_segments ])
+             card_artists: :artist, printings: [ { card_set: :precons }, :printing_segments ])
   }
 
   def to_param
