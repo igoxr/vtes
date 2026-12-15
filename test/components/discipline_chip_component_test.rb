@@ -13,7 +13,7 @@ class Components::DisciplineChipComponentTest < ViewComponent::TestCase
     [ boxes.first[:value], boxes.first.checked?, page.find("label.btn")[:for], page.find(".visually-hidden", visible: :all).text(:all) ]
   end
 
-  test "LRF-04 one chip holds the cycle unselected, basic, superior in order, each state on its own box" do
+  test "one chip holds the cycle unselected, basic, superior in order, each state on its own box (LRF-04)" do
     chip
     assert_selector "span.discipline-chip[data-controller=discipline-chip]"
     order = page.all("input.btn-check", visible: :all).sort_by { _1["data-index"].to_i }.map { _1[:value] }
@@ -30,7 +30,7 @@ class Components::DisciplineChipComponentTest < ViewComponent::TestCase
     assert_selector "input[value=ani][hidden]:not([checked])", visible: :all
   end
 
-  test "LRF-05 basic and superior show only the name, the glyph of the state changes" do
+  test "basic and superior show only the name, the glyph of the state changes (LRF-05)" do
     { [ "ani" ] => "i", [ "ANI" ] => "I" }.each do |selected, glyph|
       chip(selected:)
 
@@ -42,7 +42,7 @@ class Components::DisciplineChipComponentTest < ViewComponent::TestCase
     end
   end
 
-  test "LRF-06 every state is exposed as accessible text and submits the filter's codes" do
+  test "every state is exposed as accessible text and submits the filter's codes (LRF-06)" do
     { [] => [ "não selecionado", [] ], [ "ani" ] => [ "básico", [ "ani" ] ], [ "ANI" ] => [ "superior", [ "ANI" ] ] }.each do |selected, (state, submitted)|
       chip(selected:)
 
@@ -54,7 +54,7 @@ class Components::DisciplineChipComponentTest < ViewComponent::TestCase
     assert_selector "input[data-level-label=superior][value=ANI]", visible: :all
   end
 
-  test "LRF-07 a chip offers only the levels the data has" do
+  test "a chip offers only the levels the data has (LRF-07)" do
     chip(levels: %i[basic])
 
     assert_selector "input.btn-check", count: 1, visible: :all
@@ -67,7 +67,7 @@ class Components::DisciplineChipComponentTest < ViewComponent::TestCase
     assert_raises(ArgumentError) { chip(levels: %i[basic inferior]) }
   end
 
-  test "LRF-02 without a param the chip only reads one fixed level, with its glyph and accessible level" do
+  test "without a param the chip only reads one fixed level, with its glyph and accessible level (LRF-02)" do
     render_inline Components::DisciplineChipComponent.new(name: "Auspex", abbrev: "aus", level: :superior)
 
     assert_selector "span.discipline-chip.badge span.icon--discipline[aria-hidden=true]", text: "A", exact_text: true

@@ -204,7 +204,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     chip&.css("input[type=checkbox][name='disciplines[]']")&.map { _1["value"] }
   end
 
-  test "LRF-04 the crypt filter shows one cycling chip per discipline, not a basic and a superior chip" do
+  test "the crypt filter shows one cycling chip per discipline, not a basic and a superior chip (LRF-04)" do
     get cards_path(kind: "crypt")
 
     chips = css_select("fieldset.filter-group span.discipline-chip[data-controller=discipline-chip]")
@@ -214,7 +214,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "fieldset.filter-group label", text: /\(superior\)/, count: 0
   end
 
-  test "LRF-05 a chip label holds only the discipline name besides its glyph" do
+  test "a chip label holds only the discipline name besides its glyph (LRF-05)" do
     get cards_path(kind: "crypt", disciplines: [ "ANI", "cel" ])
 
     { "ANI" => "I", "cel" => "c" }.each do |code, glyph|
@@ -225,7 +225,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "LRF-06 chip states are accessible text and keep the filter's codes and results" do
+  test "chip states are accessible text and keep the filter's codes and results (LRF-06)" do
     get cards_path(kind: "crypt", disciplines: [ "ANI" ])
 
     assert_equal [ "Aaradhya, The Callous Tyrant" ], listed_names
@@ -243,7 +243,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[value=ani][checked] + label .visually-hidden", text: "básico"
   end
 
-  test "LRF-07 a chip offers superior only where some card has it, and library chips only one level" do
+  test "a chip offers superior only where some card has it, and library chips only one level (LRF-07)" do
     get cards_path(kind: "crypt")
 
     assert_equal [ "def" ], discipline_chip_values("def")
@@ -413,7 +413,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     section.text.squish
   end
 
-  test "LRF-01 crypt and library cards open in two columns with the ID in the top bar" do
+  test "crypt and library cards open in two columns with the ID in the top bar (LRF-01)" do
     { 200002 => "Céleste Ancien", 100003 => "Spirit Ward" }.each do |id, name|
       get card_path(id)
 
@@ -432,7 +432,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "LRF-02 a crypt card shows capacity and group as attribute cards, disciplines with icons and the artist year" do
+  test "a crypt card shows capacity and group as attribute cards, disciplines with icons and the artist year (LRF-02)" do
     get card_path(200002)
 
     assert_equal "7", css_select(".card-attribute").find { _1.at_css("dt").text == "Capacidade" }.at_css("dd").text.strip
@@ -446,7 +446,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Lawrence Snelly 2008" ], css_select("ul.card-artists li").map { _1.text.squish }
   end
 
-  test "LRF-03 absent data is omitted, not invented: no rulings, image placeholder, no ambiguous year" do
+  test "absent data is omitted, not invented: no rulings, image placeholder, no ambiguous year (LRF-03)" do
     get card_path(200002)
 
     assert_no_match(/Rulings|Arbitragens/, response.body)
