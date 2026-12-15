@@ -554,7 +554,7 @@
       "refersTo": "nav-bar",
       "description": "nav.navbar.sticky-top presa ao topo; o item atual leva o traço carmesim de 2px.",
       "html": "<nav class=\"ds-nav\" aria-label=\"Navegação principal\"><a href=\"#\">VTES</a><a href=\"#\" aria-current=\"page\">Biblioteca</a><a href=\"#\">Cripta</a><a href=\"#\">Decks vencedores</a></nav>",
-      "css": ".ds-nav { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px 16px; min-height: 56px; padding: 0 24px; background: #150a0d; border-bottom: 1px solid #38080f; font: 400 0.875rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-nav a { display: inline-flex; align-items: center; min-height: 2.5rem; color: #cdbca5; text-decoration: none; } .ds-nav a:first-child { color: #f3e8d4; font-weight: 700; letter-spacing: 0.04em; } .ds-nav a:hover { color: #f3e8d4; } .ds-nav a[aria-current] { color: #f3e8d4; font-weight: 600; border-bottom: 2px solid #ff5e6f; } .ds-nav a:focus-visible { outline: 2px solid #ff5e6f; outline-offset: 2px; } .ds-nav a:active { color: #f3e8d4; }"
+      "css": ".ds-nav { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px 16px; min-height: 56px; padding: 0 24px; background: #150a0d; border-bottom: 1px solid #38080f; font: 400 0.875rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-nav a { display: inline-flex; align-items: center; min-height: 2.5rem; color: #cdbca5; text-decoration: none; } .ds-nav a:first-child { color: #f3e8d4; font-weight: 700; letter-spacing: 0.04em; } .ds-nav a:hover { color: #f3e8d4; } .ds-nav a[aria-current] { color: #f3e8d4; font-weight: 600; padding-inline: 4px; margin-inline: -4px; border-bottom: 4px solid #ff5e6f; } .ds-nav a:focus-visible { outline: 2px solid #ff5e6f; outline-offset: 2px; } .ds-nav a:active { color: #f3e8d4; }"
     },
     {
       "name": "Data Table",
@@ -614,7 +614,7 @@
       }
     ],
     "dos": [
-      "**Do** usar Carmesim (#ff5e6f) só no contorno de foco de 2px com afastamento de 2px, no traço de 2px do `aria-current` e nos chips marcados, e Ação Carmesim (#d60f35) só no `.btn-primary`, no máximo um por página.",
+      "**Do** usar Carmesim (#ff5e6f) só no contorno de foco de 2px com afastamento de 2px, no traço do `aria-current` e nos chips marcados, e Ação Carmesim (#d60f35) só no `.btn-primary`, no máximo um por página.",
       "**Do** escrever texto sobre o acento claro em Tinta sobre Carmesim (#0a0708) e sobre a Ação Carmesim em Branco de Ação (#ffffff).",
       "**Do** separar camadas com fios de 1px (#38080f, #5b0714) e degraus de vinho.",
       "**Do** manter todo tamanho de fonte em `rem`, com corpo de 0.875rem e piso de 0.6875rem.",

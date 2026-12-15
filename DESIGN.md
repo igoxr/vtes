@@ -276,7 +276,7 @@ Pílulas sobre inputs nativos (`input.btn-check` + `label.btn`): Vinho Elevado, 
 A barra (`nav.navbar.sticky-top.bg-body-secondary`) fica em Vinho de Bancada com fio inferior. A marca (moeda + "VTES") vem primeiro, em peso 700; depois o gatilho da sidebar (`ButtonComponent` outline `sm`, com `aria-controls`, `aria-expanded`) e os links `.nav-link` em Lápis, sem sublinhado, com 2.5rem de altura. A sidebar (`partials/_sidebar`) tem os grupos Cartas e Decks em `.nav.flex-column`; o seu comportamento (recolher, abrir como folha, foco preso, `inert` nos irmãos, Esc e clique fora) é só do `sidebar_controller.js`, sem o JS de Offcanvas do Bootstrap.
 
 ### Signature Component: o traço do lugar atual
-O item com `aria-current` (`"page"` na página exata, `"true"` na seção; na barra, na sidebar e nas abas Cripta/Biblioteca) ganha texto Pergaminho, peso 600 e um traço inferior de 2px em Carmesim (sublinhado afastado 0,3em nos `.nav-link`). Forma e peso marcam o lugar, não só a cor. Em `forced-colors`, o traço usa `Highlight`.
+O item com `aria-current` (`"page"` na página exata, `"true"` na seção; na barra, na sidebar e nas abas Cripta/Biblioteca) ganha texto Pergaminho, peso 600 e um traço inferior em Carmesim (4px na barra superior, que o estende 4px além do texto de cada lado e desliga o sublinhado do texto; 2px nos demais, com sublinhado afastado 0,3em nos `.nav-link`). Forma e peso marcam o lugar, não só a cor. Em `forced-colors`, o traço usa `Highlight`.
 
 ### Tables
 `partials/_table` e as tabelas das telas usam `.table.table-hover`: sem fundo sobre o gradiente, largura automática, células de 8px × 12px, algarismos tabulares, cabeçalho em micro-rótulo sobre o Fio Firme, linhas separadas pelo Fio Discreto, `vertical-align: top` e quebra de palavra longa dentro da célula. Formulários dentro de células ficam lado a lado.
@@ -296,7 +296,7 @@ Na cor do texto do contexto, sublinhados com afastamento de 0,2em: Tinta de Lava
 ## Do's and Don'ts
 
 ### Do:
-- **Do** usar Carmesim (#ff5e6f) só no contorno de foco de 2px com afastamento de 2px, no traço de 2px do `aria-current` e nos chips marcados, e Ação Carmesim (#d60f35) só no `.btn-primary`, no máximo um por página.
+- **Do** usar Carmesim (#ff5e6f) só no contorno de foco de 2px com afastamento de 2px, no traço do `aria-current` e nos chips marcados, e Ação Carmesim (#d60f35) só no `.btn-primary`, no máximo um por página.
 - **Do** escrever texto sobre o acento claro em Tinta sobre Carmesim (#0a0708) e sobre a Ação Carmesim em Branco de Ação (#ffffff).
 - **Do** separar camadas com fios de 1px (#38080f, #5b0714) e degraus de vinho.
 - **Do** manter todo tamanho de fonte em `rem`, com corpo de 0.875rem e piso de 0.6875rem.

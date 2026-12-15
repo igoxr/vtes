@@ -45,11 +45,16 @@
     color: var(--text-primary);
   }
 
-  /* Signature move: the 2px crimson bar marks where you are, by shape and weight, not color alone. */
+  /* Signature move: the 4px crimson bar marks where you are, by shape and weight, not color alone.
+     It is the only underline (the text one is off) and runs 4px past the label on each side; the
+     negative margin keeps the neighbours where they were. */
   body > nav.navbar .nav-link[aria-current] {
     color: var(--text-primary);
     font-weight: 600;
-    border-bottom: 2px solid var(--accent-primary);
+    text-decoration: none;
+    padding-inline: 4px;
+    margin-inline: -4px;
+    border-bottom: 4px solid var(--accent-primary);
   }
 
   @media (forced-colors: active) {
