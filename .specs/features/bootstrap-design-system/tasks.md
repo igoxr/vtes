@@ -1,5 +1,7 @@
 # Bootstrap Design System Tasks
 
+**Approved**: 2026-12-15 - user: "O usuario AUTORIZA retomar e executar. ... Execute as fatias em sequencia, Validador/Designer Opus ja autorizados. Isto nao aprova merge, encerramento nem push." (relayed via coordenador; apresentado como 13 fatias em 6 fases)
+
 ## Execution Protocol (MANDATORY -- do not skip)
 
 Implemente estas fatias com a skill `tlc-spec-driven`: **ative-a pelo nome e siga o fluxo Execute e as Critical Rules.** As fatias de UI, CSS, e-mail e documentação de design também seguem a skill `impeccable` em modo refinamento (preserva a identidade v2): rodar `impeccable context` uma vez por sessão e ler `reference/craft-floor.md` antes de editar UI; `audit` na S8, `document` na S11. Quem roda gate carrega `dimensionar-gate-de-testes`.
@@ -31,7 +33,7 @@ Fatia que toca arquivo sem regra acima escala para N3 (falha segura). Relato do 
 **Slice gate**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/components test/helpers test/integration test/controllers test/mailers`
 **Run all**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/components test/helpers test/integration test/controllers test/mailers -v`
 **Run ci**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci`
-**Build**: `env RAILS_ENV=test bin/rails dartsass:build; env RAILS_ENV=test bin/rails zeitwerk:check; flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci`
+**Build**: `env RAILS_ENV=test bin/rails zeitwerk:check; flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci`
 
 ---
 
