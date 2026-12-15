@@ -1,0 +1,24 @@
+<% content_for :title, @precon.label %>
+<% set = @precon.card_set %>
+<h1><%= @precon.label %></h1>
+<p><%= link_to t(".back"), precons_path %></p>
+
+<dl>
+  <dt><%= t(".set") %></dt>
+  <dd><%= set.full_name.presence || set.abbrev %></dd>
+  <dt><%= t(".code") %></dt>
+  <dd><%= @precon.code %></dd>
+  <% if set.release_date %>
+    <dt><%= t(".release_date") %></dt>
+    <dd><%= l(set.release_date) %></dd>
+  <% end %>
+</dl>
+
+<% %w[crypt library].each do |kind| %>
+  <% lines = @sections.fetch(kind, []) %>
+  <% next if lines.empty? %>
+  <h2 id="precon-<%= kind %>"><%= t(".sections.#{kind}", count: lines.sum(&:quantity)) %></h2>
+  <% headers = [ t(".columns.quantity"), t(".columns.name"), t(".columns.type") ] %>
+  <% rows = lines.map { |line| [ line.quantity, link_to(line.card.name, card_path(line.card)), line.card.card_type ] } %>
+  <%= render "partials/table", headers:, rows: %>
+<% end %>

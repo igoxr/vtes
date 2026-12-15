@@ -6,6 +6,7 @@ Rails.application.routes.draw do
   resource :style_profile, only: :show
   resources :passwords, param: :token
   resources :cards, only: %i[ index show ]
+  resources :precons, only: %i[ index show ]
   resources :twda_decks, path: "twda", only: %i[ index show ] do
     resource :copy, only: %i[ new create ], controller: "twda_deck_copies"
   end

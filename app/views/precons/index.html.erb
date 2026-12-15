@@ -1,0 +1,17 @@
+<% content_for :title, t(".title") %>
+<h1><%= t(".title") %></h1>
+<p><%= t(".intro") %></p>
+
+<% if @precons.empty? %>
+  <p><%= t(".empty") %></p>
+<% else %>
+  <p><%= t(".total", count: @precons.size) %></p>
+  <% headers = [ t(".columns.name"), t(".columns.set"), t(".columns.release_date"), t(".columns.crypt"), t(".columns.library") ] %>
+  <% rows = @precons.map do |precon|
+       set = precon.card_set
+       [ link_to(precon.label, precon_path(precon)), set.full_name.presence || set.abbrev,
+         (set.release_date ? l(set.release_date) : t(".not_informed")),
+         @copies.fetch([ precon.id, "crypt" ], 0), @copies.fetch([ precon.id, "library" ], 0) ]
+     end %>
+  <%= render "partials/table", headers:, rows: %>
+<% end %>

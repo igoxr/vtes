@@ -26,6 +26,7 @@ pt-BR:
       decks_group: "Decks"
       twda: "Vencedores"
       top_twda: "Decks Vencedores"
+      precons: "Precons"
       collection: "Minha coleção"
       decks: "Meus decks"
       skip_link: "Pular para o conteúdo"
@@ -317,6 +318,41 @@ pt-BR:
       last_page: "Ir para a última página"
       errors:
         card_not_found: "Nenhuma carta do catálogo se chama \"%{card}\"."
+  precons:
+    index:
+      title: "Bundles e precons"
+      intro: "Decks pré-construídos e bundles de conteúdo fixo, como a carga oficial da VEKN os registra. Sem nome do produto na fonte, o rótulo é a expansão seguida do código."
+      empty: "Nenhum bundle ou precon carregado."
+      total:
+        one: "1 produto"
+        other: "%{count} produtos"
+      not_informed: "Não informado"
+      columns:
+        name: "Produto"
+        set: "Expansão"
+        release_date: "Lançamento"
+        crypt: "Cripta"
+        library: "Biblioteca"
+    show:
+      back: "Voltar aos bundles e precons"
+      set: "Expansão"
+      code: "Código"
+      release_date: "Lançamento"
+      sections:
+        crypt:
+          one: "Cripta (1 carta)"
+          other: "Cripta (%{count} cartas)"
+        library:
+          one: "Biblioteca (1 carta)"
+          other: "Biblioteca (%{count} cartas)"
+      columns:
+        quantity: "Qtd."
+        name: "Carta"
+        type: "Tipo"
+    not_found:
+      title: "Produto não encontrado"
+      message: "Nenhum bundle ou precon carregado tem este endereço."
+      back: "Voltar aos bundles e precons"
   cards:
     index:
       title: "Catálogo de cartas"

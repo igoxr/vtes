@@ -22,6 +22,8 @@ PUT /passwords/:token(.:format) passwords#update
 DELETE /passwords/:token(.:format) passwords#destroy
 GET /cards(.:format) cards#index
 GET /cards/:id(.:format) cards#show
+GET /precons(.:format) precons#index
+GET /precons/:id(.:format) precons#show
 GET /twda/:twda_deck_id/copy/new(.:format) twda_deck_copies#new
 POST /twda/:twda_deck_id/copy(.:format) twda_deck_copies#create
 GET /twda(.:format) twda_decks#index
