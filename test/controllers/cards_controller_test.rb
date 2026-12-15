@@ -570,7 +570,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
                    [ "2008 Tournament promo", "03/02/2008", "Não informado" ] ], printing_rows
   end
 
-  test "LRF-10 a bundle/precon segment of a printing links to that product's page" do
+  test "a bundle/precon segment of a printing links to that product's page (LRF-10)" do
     get card_path(100004)
 
     assert_includes printing_rows, [ "Fifth Edition", "30/11/2020", "SoNY ×1, NBr ×1, PH ×1" ]
@@ -584,7 +584,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{card_path(Card.find(100004))}']", "Path Devotion"
   end
 
-  test "LRF-11 rarity, print-on-demand and unpublished segments stay plain text" do
+  test "rarity, print-on-demand and unpublished segments stay plain text (LRF-11)" do
     get card_path(200001)
 
     assert_equal [ [ "/precons/kot-b" ] ], css_select("table tbody tr td:nth-child(3)").map { |cell| cell.css("a").map { _1["href"] } }.reject(&:empty?)

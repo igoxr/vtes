@@ -133,3 +133,7 @@ A página de detalhe de carta apresenta seus dados em uma lista simples e não o
 - ![Referência de chips de disciplina](captures/discipline-cycle-reference.png) - binding - apresentação do rótulo e ícone de disciplina.
 - [VEKN Card Lists](https://www.vekn.net/card-lists) - listas oficiais completas e por expansão, formatos publicados e explicação de códigos.
 - Código atual: `CardsController#show`, `Card#detailed`, `Catalog::DatasetBuilder`, `Catalog::SetField`, `PrintingSegment`, `Catalog::FilterOptions` e `cards/_search_form`.
+
+## Checks
+
+Run unit: `flock /tmp/vtes-test-db.lock env RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test -v test/components/discipline_chip_component_test.rb test/controllers/cards_controller_test.rb test/controllers/precons_controller_test.rb test/models/catalog/filter_options_test.rb test/models/catalog/importer_test.rb test/models/catalog/precons_test.rb`
