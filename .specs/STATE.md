@@ -16,10 +16,12 @@
 - **Decisão:** todo o domínio é relacional, com tabelas associativas para relações N:N (ex.: `card_discipline_requirements (card_id, discipline_id, group)`, onde linhas do mesmo grupo são "e" e grupos distintos são "ou"). Sem colunas `jsonb` até F7.
 - **Motivo:** escolha do usuário em 2026-10-18; integridade referencial, joins e consultas de sinergia em SQL.
 - **Revisitar:** registro de eventos de partida (F8/F9), cujo conteúdo varia por tipo de jogada.
+- **Status:** superada em parte pela AD-037 (`jsonb` só para metadados não-domínio); o domínio segue relacional.
 
 ### AD-004 — Catálogo a partir do CSV VEKN; TWDA a partir da KRCG
 - **Decisão:** CSV oficial VEKN é a fonte canônica de cartas; TWDA importada do JSON da KRCG.
 - **Motivo:** confirmado pelo usuário; URLs respondendo em 2026-10-18.
+- **Status:** estendida pela AD-035 (KRCG `vtes.json` como L2 e sincronização por rede) e pela AD-041 (VDB condicional).
 
 ### AD-005 — Coleção por impressão
 - **Decisão:** item de coleção referencia a impressão (carta × expansão), não a carta.
@@ -40,10 +42,12 @@
 ### AD-009 — Impressão em coleção bloqueia a poda do catálogo
 - **Decisão:** `collection_items.printing_id` referencia `printings` com `ON DELETE RESTRICT`. Uma reimportação do catálogo (F1) que removeria carta ou impressão presente em alguma coleção falha inteira com `ImportResult.failure(:printing_in_collection)`; catálogo e coleções ficam intactos. Tabelas de rascunho (prévia de importação da coleção) usam `ON DELETE NULLIFY` para não bloquear o catálogo.
 - **Motivo:** risco R7 do design da F1; AD-005 exige que o item aponte para uma impressão existente e a posse do usuário não pode ser apagada por efeito colateral de importação. Reverter exigiria migrar dados de coleções já existentes.
+- **Status:** reformulada pela AD-036 a partir da I1: a importação deixa de podar, então a falha `:printing_in_collection` deixa de ocorrer; a FK `RESTRICT` fica como guarda contra exclusão manual.
 
 ### AD-010 — Linha de deck por carta lógica; carta em deck bloqueia a poda do catálogo
 - **Decisão:** `deck_cards` referencia a carta (`card_id`), não a impressão (DKB-01 A), com `UNIQUE (deck_id, card_id)` e seção derivada de `cards.kind` (sem coluna de seção). `deck_cards.card_id` referencia `cards` com `ON DELETE RESTRICT`; uma reimportação do catálogo (F1) que removeria carta presente em algum deck falha inteira com `ImportResult.failure(:card_in_deck)`, estendendo a AD-009. A comparação com a coleção agrega as impressões da carta (AD-005) apenas para leitura.
 - **Motivo:** decklists VTES listam cartas por nome, e F5/F6 leem decks por carta lógica; um rascunho do usuário não pode ser apagado por efeito colateral de importação. Reverter exigiria migrar linhas de decks existentes para impressões.
+- **Status:** a parte da poda é reformulada pela AD-036 a partir da I1 (a falha `:card_in_deck` deixa de ocorrer; a FK `RESTRICT` fica como guarda); a seção derivada de `cards.kind` segue ativa e ratificada pela AD-039.
 
 ### AD-011 — Formato canônico de deck em texto e resolução de nomes
 - **Decisão:** exportação em UTF-8 com `Deck Name:`, cabeçalhos `Crypt (N cards)` / `Library (N cards)` e linhas `<q>x <rótulo>`; o rótulo da cripta segue o `full_name` da KRCG: `Nome (G<n>)` ou `Nome (G<n> ADV)` (grupo `ANY`: `Nome` ou `Nome (ADV)`); biblioteca usa o nome. Importação exige o `x` após a quantidade, casa `lower(name_search) = lower(unaccent(nome))` por tipo e filtra pelos qualificadores informados; nome sem qualificador que case com várias cartas é ambíguo e exige escolha explícita (DKB-04). `Catalog::CardReference` é o resolvedor compartilhado (F4 reutiliza para a TWDA).
@@ -52,6 +56,7 @@
 ### AD-012 — Linha de deck TWDA referencia a carta com ON DELETE SET NULL
 - **Decisão:** `twda_deck_cards.card_id` é anulável e referencia `cards` com `ON DELETE SET NULL`; a linha preserva o ID VEKN externo, o nome impresso e os sufixos. Diferente de `deck_cards` (AD-010, RESTRICT), a TWDA não bloqueia a poda do catálogo (Q3-A). Cartas não resolvidas são registradas, não derrubam a importação.
 - **Motivo:** a TWDA é histórico externo e somente leitura; a F1 é a fonte canônica e não pode falhar para sempre por causa de uma linha histórica. Reverter para RESTRICT exigiria limpar linhas órfãs.
+- **Status:** reformulada pela AD-036 a partir da I1: a carta não é mais apagada na importação, então o `SET NULL` deixa de disparar e a linha continua ligada à carta retirada.
 
 ### AD-013 — Identidade do evento TWDA por chave composta normalizada
 - **Decisão:** o evento é identificado pela combinação normalizada de URL (vazia = ausente), nome, data, local e código do país, guardada em `twda_events.identity_key` (text NOT NULL UNIQUE) e calculada em Ruby por `Twda::Event.identity_key_for` (textos com `I18n.transliterate.downcase.squish`, separador `\u001F`). A URL nunca identifica o evento sozinha. Substitui a leitura "por URL quando presente" da Q1-A/TWDA-03.
@@ -139,9 +144,80 @@
 - **Decisão:** `app/shared`: `components/` = namespace Zeitwerk `Components`; `partials/` no view path (após `app/views`) e ignorado pelo Zeitwerk; `app/views/shared` migra para lá.
 - **Motivo:** pedido do usuário de um diretório `app/shared` para os componentes e partials reutilizados; o namespace evita colisão com nomes de modelos.
 
+### AD-034 — PostgreSQL com pgvector em Docker só para o projeto
+- **Decisão:** PostgreSQL com a extensão `vector` em Docker (imagem `pgvector/pgvector`), só para o projeto, em dev e test; produção decidida quando houver implantação real (acessório Kamal com a mesma imagem). Catálogo e TWDA são reimportados nesse banco. Porta, socket e `config/database.yml` saem do spike SP-7 na entrada da I4, porque o TCP em `localhost:5432` trava no sandbox.
+- **Motivo:** Q7 = B (spec `vtes-intelligence`, 2026-12-15). Altera o "Ambiente" do Handoff; preserva o "nada global" da AD-001/AD-008.
+- **Status:** aprovada na spec em 2026-12-15; aplica-se na I4.
+
+### AD-035 — Sincronização agendada das fontes por rede
+- **Decisão:** um job do Solid Queue (`config/recurring.yml`, só produção) baixa o ZIP da VEKN e o `vtes.json`/`twda.json` da KRCG com timeout, compara o hash e só importa se mudou. Uma falha registra a execução e mantém os dados publicados; nunca apaga histórico. Desligada em dev e test, onde os testes usam um downloader falso. O upload manual da demanda B continua.
+- **Motivo:** Q11 = B. Supera a exclusão de download e sincronização da KRCG em `twda-ingest/spec.md:20` e o descarte do download pelo servidor na UA-Q8 da demanda B.
+- **Status:** aprovada na spec em 2026-12-15; aplica-se na I1.
+
+### AD-036 — Retirada em vez de poda
+- **Decisão:** carta ou impressão ausente de uma importação fica `retired`, com todas as versões de texto e ruling preservadas, e sai da busca, das sugestões e da geração; continua visível em decks, coleções e TWDA que já a têm.
+- **Motivo:** Q11 = B (inclui a A). Reformula a AD-009, a parte de poda da AD-010 e a AD-012.
+- **Status:** aprovada na spec em 2026-12-15; aplica-se na I1.
+
+### AD-037 — `jsonb` só para metadados não-domínio
+- **Decisão:** `jsonb` liberado só para metadados de chunk, metadados de execução de IA e resultados de avaliação. Rulesets, banlists, relações entre cartas e fontes seguem relacionais.
+- **Motivo:** Q12 = A. Supera em parte a AD-003.
+- **Status:** aprovada na spec em 2026-12-15; aplica-se a partir da I4.
+
+### AD-038 — LLM atrás de adaptadores, Ollama como padrão, credencial própria opcional
+- **Decisão:** registro de adaptadores no padrão do copa26 (`anthropic`, `openai`, `openai_compatible`). Provedor padrão: Ollama local/Docker, sem credencial, modelo de chat multilíngue de 7–8B em CPU. O usuário pode cadastrar a própria credencial (Anthropic ou OpenAI-compatível), cifrada com Active Record encryption e mostrada só pelos 4 últimos caracteres; falha dela mostra erro, sem fallback silencioso. Embeddings sempre num único modelo aberto multilíngue no Ollama, qualquer que seja a credencial. Sem teto mensal de custo; só o limite diário de 30 perguntas por usuário. Testes com adaptadores falsos, sem rede.
+- **Motivo:** Q5 = A complementada pelo ajuste do usuário, Q6 = C, Q18, Q20, Q21. Substitui a premissa "Anthropic como padrão" e o teto de US$ 20/mês da Q8.
+- **Status:** aprovada na spec em 2026-12-15; embeddings na I4, chat e credencial na I5.
+
+### AD-039 — Fases I1–I8 e estruturas mantidas
+- **Decisão:** fases novas numeradas I1–I8, sem usar F7–F9. Mantidos Minitest com fixtures, namespaces em `app/models/`, uma tabela `cards` com `kind` e seção derivada (AD-010), e nenhum Redis.
+- **Motivo:** Q16. Ratifica AD-002, AD-006, AD-007, AD-010 (seção), AD-011, AD-013–AD-016, AD-018–AD-020, AD-022, AD-023, AD-025–AD-027 e o design system em Bootstrap 5.3 da AD-028 a AD-033 (que superaram AD-017, AD-021 e AD-024).
+- **Status:** aprovada na spec em 2026-12-15; ativa.
+
+### AD-040 — Demandas B e C antes da I1
+- **Decisão:** as demandas B (admin de importação da TWDA) e C (categoria de estratégia) são feitas antes da I1, como demandas próprias. A I1 parte do papel admin e do registro de execuções de B; a I6 e a I7 consomem a categoria de estratégia de C.
+- **Motivo:** Q4 = B.
+- **Status:** aprovada na spec em 2026-12-15; ativa (B e C ainda não iniciadas).
+
+### AD-041 — VDB condicionado aos termos de uso
+- **Decisão:** a I1 verifica os termos do VDB. Se permitirem, importa decks públicos de torneio como L3, com atribuição; se não, o produto mostra só links para o vdb.im e não guarda dados de deck do VDB.
+- **Motivo:** Q9 = B. Estende a AD-004.
+- **Status:** aprovada na spec em 2026-12-15; aplica-se na I1.
+
+### AD-042 — Telas admin de provedores e modelos de LLM
+- **Decisão:** `admin/llm_providers` e `admin/llm_models` no padrão do copa26: CRUD, ativar e desativar, preço por milhão de tokens, só para admin (papel da demanda B), sem exibir credenciais.
+- **Motivo:** Q19.
+- **Status:** aprovada na spec em 2026-12-15; aplica-se na I5.
+
+### AD-043 — Assistente em job, só a resposta final na página
+- **Decisão:** perguntas ao assistente rodam em job do Solid Queue; a página recebe só a resposta final por Turbo Stream (Solid Cable), sem streaming de tokens. Falha de enfileiramento devolve a cota; interação `pending` vencida vira `failed` por timeout.
+- **Motivo:** o Ollama 7–8B em CPU (Q20) prenderia um processo Puma por dezenas de segundos, e o RAG-09 proíbe resposta parcial. Reverter exige trocar controller, página e testes. Toca o risco da AD-014 (sem teste em navegador).
+- **Status:** aprovada pelo usuário em 2026-12-15 ("Aprovar (Recomendada)"); aplica-se na I5.
+
+### AD-044 — Texto corrente em `cards`, histórico em tabelas de versão
+- **Decisão:** `cards` mantém o texto corrente nas colunas atuais; o histórico fica em `card_versions` (e equivalentes para rulings e traduções), com uma versão `current` por carta, gravadas pelo importador na mesma transação.
+- **Motivo:** F1–F6 leem `cards.text` e `text_search`; mover o texto reescreveria busca, deck e TWDA. Reverter depois exige migrar o histórico. Complementa a AD-036.
+- **Status:** aprovada pelo usuário em 2026-12-15 ("Aprovar (Recomendada)"); aplica-se na I1.
+
+## Testing
+
+> De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").
+
+| Code layer | Test type | Depth | Location | Command |
+| --- | --- | --- | --- | --- |
+| Model e PORO de domínio (`Catalog::`, `Deck::`, `Twda::`, `User::` e os namespaces novos) | unit (Minitest + fixtures) | todos os ramos; 1:1 com os critérios; cada caso de borda | `test/models/<namespace>/*_test.rb` | `bin/rails test <arquivo> -v` |
+| Controller e rota | integration | cada rota: caminho feliz, borda, erro e autorização | `test/controllers/*_test.rb` | `bin/rails test <arquivo> -v` |
+| Tarefa rake, importação ponta a ponta, round-trip | integration | caminho feliz e falha inteira | `test/integration/*_test.rb` | `bin/rails test <arquivo> -v` |
+| Job | unit chamando `perform` | sucesso, falha e idempotência | `test/jobs/<namespace>/*_test.rb` | `bin/rails test <arquivo> -v` |
+| Navegador | nenhum (AD-014) | — | — | — |
+| Migration, config | nenhum | só o `bin/ci` | — | `bin/ci` |
+
+Execução: `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 flock /tmp/vtes-test-db.lock bin/rails test …` (ver Handoff "Ambiente"; muda para o banco Docker a partir da I4, AD-034). Gate completo: `bin/ci`. Testes nomeados pelo ID do requisito (`test "SRC-03 keeps the previous text version"`). IA e rede só por adaptadores falsos (A-06).
+
 ## Handoff
 
 - **Bootstrap design system (`feature/bootstrap-design-system`, worktree `.worktrees/feature/bootstrap-design-system`, spec `.specs/features/bootstrap-design-system/`):** S1-S13 implementadas e commitadas localmente em 2026-12-15 (13 fatias em 7 fases; 48 BSD `Implemented`). Decisões: AD-028 a AD-033 registradas; AD-017 e AD-024 superseded by AD-028; AD-021 superseded by AD-033. `DESIGN.md`, `.impeccable/design.json` e o brief do layout descrevem o Bootstrap (rampas tonais do sidecar recalculadas para a paleta vinho/carmesim, pendência citada na AD-023); as specs `design-system` e `design-system-v2` ganharam nota de vigência. Gate final N3 (`zeitwerk:check` + `bin/ci`, S12): 1085 runs, 7479 assertions, 0 failures, 0 errors, 0 skips, EXIT=0. Próximo passo: `check_proofs.py bootstrap-design-system`, Verifier independente (e screens), depois decisão do usuário sobre merge local e encerramento. Riscos: páginas de erro dependem de `public/bootstrap-errors.css` publicado e servido por `public_file_server` ou servidor frontal, com cache de 1 ano sem hash no nome (S13); depois do merge, o checkout da raiz precisa de `bundle config set --local path vendor/bundle` e `bundle install` (BSD-48); comportamento em navegador só por Checks manuais (AD-014). Sem push, MR, merge ou deploy.
+- **VtES Intelligence (feature/vtes-intelligence-plan):** spec guarda-chuva aprovada em 2026-12-15 (`.specs/features/vtes-intelligence/spec.md`, Q1–Q21); `design.md` e `tasks.md` escritos (uma fase-feature por fase I1–I8, só a I1 com fatias detalhadas); ROADMAP atualizado com I1–I8 e as demandas B e C como pré-requisitos; AD-034–AD-044 registradas acima (AD-043 e AD-044 aprovadas pelo usuário em 2026-12-15). Emenda pós-aprovação da spec: SRC-15 (guarda de encolhimento do `twda.json`, resposta R3 = A). **Próximo passo:** demanda B, depois C, depois a spec da I1. Nada de push, MR ou deploy.
 - **Design system v2 (feature/design-system):** T1–T14 implementadas e commitadas localmente (spec `design-system-v2`); aguarda Verifier final e UAT. **Design system v1:** T1–T15 implementadas e commitadas localmente; aguarda Verifier independente e UAT do usuário (inclui revisão da linguagem do `DESIGN.md`, P3). Sem push; merge `--ff-only` em `main` só com aprovação nomeada. Ver `.specs/features/design-system/` e AD-017 a AD-021.
 - **Fase atual:** `usability-adjustments` (demanda A: itens 1, 2, 5, 6, 7 e 8) **implementada** (T1–T12; 40 USA `Implemented`), validada **PASS** por Verifier independente em `b885dc4` (`.specs/features/usability-adjustments/validation.md`; N3 `bin/ci` 925 runs, 0 falhas/erros/skips; sensor 13/13 mutantes mortos; 4 gaps Baixos L1–L4; reteste PASS em `090e305`, com L1 e L3 fechados). Branch `feature/usability-adjustments`, worktree `.worktrees/feature/usability-adjustments`. Os lotes B1 (T1–T6) e B2 (T7–T11) terminaram com `bin/ci` verde (925 runs) em `8930d30`; T12 (medição e este registro) é só documentação. Sem push.
 - **Anterior:** F6 `player-style` concluída (T1–T5; 13 STY implementados, rastreabilidade em `.specs/features/player-style/spec.md`), validada **PASS** (`.specs/features/player-style/validation.md`; N3 `bin/ci` EXIT=0 em `a68c495`: 855 runs, 0 falhas; sensor 7/7 mutantes mortos) e integrada em `main` por ff-only local (`4733022`). Depois dela, `main` recebeu por ff-only `chore/test-hardening` (`7580009`) e `fix/residual-gaps` (`ae22a64`). F5 `suggestions` já está em `main` (`fd8da76`), validada PARTIAL. Na branch `fix/pending-adjustments` (base `ae22a64`) foram corrigidos V-01 (`955966c`: fator com no mínimo 2 e no máximo 4 casas; N2 de seleção manual: 100 runs, 0 falhas/erros/skips) e F5 G-07 (`7e56e2a`: citações de linha de T2–T4, só docs). Validação independente de `36e327a`: **PASS** (N2 107 runs e N3 `bin/ci` 869 runs, 0 falhas/erros/skips; sensor 7/7 mutantes mortos), registrada em `.specs/features/suggestions/validation.md` (commit `504520d`).

@@ -129,14 +129,14 @@ A proposta descreve um produto que já está pela metade. As fases 1, 2 e 4 da p
 | AD-013/AD-015 | Identidade e retrato TWDA | Sem conflito | Manter. |
 | AD-014 | Sem testes de sistema em navegador | Interface de chat/streaming fica sem teste de navegador | Manter (risco a registrar no design). |
 | AD-016 | Preferência "priorizar meu estilo" | Optimizer pode reutilizar o perfil | Manter. |
-| AD-017–AD-027 | Design system | Telas novas seguem o DS | Manter. |
+| AD-028–AD-033 (superam AD-017, AD-021 e AD-024) e AD-018–AD-027 vigentes | Design system em Bootstrap 5.3, dartsass-rails e ViewComponent em `app/shared` | Telas novas seguem o DS | Manter (atualizado após o rebase sobre a demanda `bootstrap-design-system`, 2026-12-15). |
 | ROADMAP F7/F8/F9 | `stats`, `online-play`, `rules-engine` reservados | Numerar as fases novas como F7+ colidiria com essas reservas e com AD-003 ("até F7") e AD-006 ("F9") | Usar prefixo próprio `I1…I8` (ver `roadmap-proposto.md`). |
 
 ## 9. Demandas pausadas
 
 | Demanda | O que é (STATE.md, `usability-adjustments/context.md`) | Interseção com a proposta |
 | --- | --- | --- |
-| **B** | Tela administrativa de importação da TWDA, com papel admin, upload seguro, execução em segundo plano e histórico (UA-Q7–UA-Q9) | Q4 = B: feita **antes** da I1, como demanda própria. É pré-requisito da I1, que parte do papel admin e do registro de execuções de B. A sincronização por rede da I1 (Q11 = B, AD-029) supera o descarte do download pelo servidor na UA-Q8; o upload manual de B continua. |
+| **B** | Tela administrativa de importação da TWDA, com papel admin, upload seguro, execução em segundo plano e histórico (UA-Q7–UA-Q9) | Q4 = B: feita **antes** da I1, como demanda própria. É pré-requisito da I1, que parte do papel admin e do registro de execuções de B. A sincronização por rede da I1 (Q11 = B, AD-035) supera o descarte do download pelo servidor na UA-Q8; o upload manual de B continua. |
 | **C** | Categoria de estratégia (Bleed, Vote, Wall, Toolbox, Rush, Combo) somada ao arquétipo TWDA (UA-Q10–UA-Q13) | Q4 = B: feita **antes** da I1, como demanda própria. A I6 consome a categoria de estratégia entregue por C (DIQ-08) e a I7 a usa na comparação de arquétipos. |
 
 ## 10. Referência copa26 (lida em 2026-12-15, só leitura)
@@ -150,7 +150,7 @@ Projeto `/home/igo.rodrigues/Workspaces/workspace-copa26/copa26`. Pedido do usu�
 | `Llm::Client.generate` com `bridge` para `LLM_PROVIDER` e `Credentials::Resolver` (credencial do usuário, senão a `system_default`) | Resolve o provedor e a credencial, chama o adaptador e grava a chamada | **Em parte.** A ordem "credencial do usuário, senão padrão" vale (LLM-01, LLM-03), mas aqui o padrão é o Ollama sem credencial, e não uma chave `system_default` de admin (a Q18-C reabre isso). |
 | `UserLlmCredential` (`encrypts :api_key`, `key_last4`, `masked_key`, `serializable_hash` sem `api_key`, `last_validated_at`, `last_error`, `active`, `label`) e `filter_parameters += [:api_key]` | Credencial por usuário e provedor, cifrada com Active Record encryption e mascarada | **Sim, quase igual** (LLM-02, LLM-04, N7). O vtes ainda não configura Active Record encryption: as chaves entram nas credentials do Rails, e a fase I5 cuida disso. |
 | `LlmProvider` (`slug`, `adapter_key`, `api_base_url`, `active`) e `LlmModel` (`slug`, `context_window`, `input/output_cost_per_mtok`, `active`) | Catálogo de provedores e modelos, com preço para calcular o custo | **Sim, as tabelas.** As telas dependem da Q19. |
-| `Admin::LlmProvidersController` / `Admin::LlmModelsController` (`require_admin!`) e `UserLlmCredentialsController` (index, new, create, revalidate, toggle_active; `system_default` só para admin) | CRUD admin do catálogo e tela "Minhas chaves de IA" | **Sim, as duas** (Q19): tela do usuário (LLM-02) e CRUD admin de provedores e modelos na I5 (LLM-07..LLM-10, AD-036), sem exibir credenciais. O `system_default` fica de fora: o padrão é o Ollama sem chave. |
+| `Admin::LlmProvidersController` / `Admin::LlmModelsController` (`require_admin!`) e `UserLlmCredentialsController` (index, new, create, revalidate, toggle_active; `system_default` só para admin) | CRUD admin do catálogo e tela "Minhas chaves de IA" | **Sim, as duas** (Q19): tela do usuário (LLM-02) e CRUD admin de provedores e modelos na I5 (LLM-07..LLM-10, AD-042), sem exibir credenciais. O `system_default` fica de fora: o padrão é o Ollama sem chave. |
 | `LlmCall` + `Llm::CallRecorder` (tokens, `cost_usd`, `latency_ms`, `status`, `error_kind`, `request_digest`, credencial, `purpose`, `callable` polimórfico; falha ao gravar só gera log) | Registro de cada chamada com custo calculado pelo preço do modelo | **Sim**, como base do VIN-06 e do custo estimado no log (sem teto: Q18). Aqui também se grava a pergunta e a resposta (Q15 = A) e se apaga após 90 dias (VIN-07), o que o copa26 não faz. |
 | Teto de custo | **Não existe no copa26.** O custo só é somado em relatórios (`calibration/report_service.rb`). | Aqui também não haverá teto mensal (Q18): só o limite diário de 30 perguntas por usuário (VIN-03). O custo estimado fica registrado no log. |
 | `ENV["LLM_PROVIDER"]` padrão `"gemini"` | Provedor padrão por variável de ambiente | Padrão aqui: Ollama, configurável por ambiente. |
@@ -161,14 +161,14 @@ Projeto `/home/igo.rodrigues/Workspaces/workspace-copa26/copa26`. Pedido do usu�
 
 | Conflito (seções acima) | Resposta | Resolução | AD proposta |
 | --- | --- | --- | --- |
-| Histórico × poda (§2, §8) | Q11 = B | Retirada em vez de poda; versões preservadas (SRC-03, SRC-04, SRC-09) | AD-030 |
-| Sincronização por rede (§2) | Q11 = B | Job agendado com timeout, hash, falha segura, desligado em dev/test e downloader falso nos testes (SRC-10, SRC-11, SRC-12). Supera `twda-ingest/spec.md:20` e a UA-Q8. | AD-029 |
-| `jsonb` (§3, AD-003) | Q12 = A | Só metadados que não são domínio | AD-031 |
+| Histórico × poda (§2, §8) | Q11 = B | Retirada em vez de poda; versões preservadas (SRC-03, SRC-04, SRC-09) | AD-036 |
+| Sincronização por rede (§2) | Q11 = B | Job agendado com timeout, hash, falha segura, desligado em dev/test e downloader falso nos testes (SRC-10, SRC-11, SRC-12). Supera `twda-ingest/spec.md:20` e a UA-Q8. | AD-035 |
+| `jsonb` (§3, AD-003) | Q12 = A | Só metadados que não são domínio | AD-037 |
 | Regras de formato no código (§3, §5) | Q1 = A | I2 é a segunda fase (FMT-01..07) | — |
 | TUI × Web (§1) | Q2 = A | Só Web; API JSON e TUI fora de escopo | — |
-| pgvector (§1) | Q7 = B | PostgreSQL com pgvector em Docker só para o projeto. **Riscos:** o TCP em `localhost:5432` trava no sandbox (Handoff), então o design da I4 define porta ou socket e o `config/database.yml`; catálogo e TWDA precisam ser reimportados nesse banco; a extensão é habilitada por migração (KNW-09). | AD-028 |
-| Provedor de LLM e embeddings (§6) | Q5 = A + ajuste; Q6 = C; Q18–Q21 | Ollama local/Docker como padrão (7–8B em CPU); credencial própria opcional, com erro e sem fallback silencioso; embeddings sempre no Ollama; sem teto mensal, só limite diário; telas admin de provedores e modelos na I5 (LLM-01..10, VIN-03) | AD-032, AD-036 |
-| VDB (§2) | Q9 = B | Termos verificados na I1; importação como L3 só se permitido, senão links (SRC-13, SRC-14) | AD-035 |
+| pgvector (§1) | Q7 = B | PostgreSQL com pgvector em Docker só para o projeto. **Riscos:** o TCP em `localhost:5432` trava no sandbox (Handoff), então o design da I4 define porta ou socket e o `config/database.yml`; catálogo e TWDA precisam ser reimportados nesse banco; a extensão é habilitada por migração (KNW-09). | AD-034 |
+| Provedor de LLM e embeddings (§6) | Q5 = A + ajuste; Q6 = C; Q18–Q21 | Ollama local/Docker como padrão (7–8B em CPU); credencial própria opcional, com erro e sem fallback silencioso; embeddings sempre no Ollama; sem teto mensal, só limite diário; telas admin de provedores e modelos na I5 (LLM-01..10, VIN-03) | AD-038, AD-042 |
+| VDB (§2) | Q9 = B | Termos verificados na I1; importação como L3 só se permitido, senão links (SRC-13, SRC-14) | AD-041 |
 | Fontes comunitárias (§2) | Q10 = A | Fora do MVP | — |
-| Demandas B e C (§9) | Q4 = B | Feitas antes, como pré-requisitos | AD-034 |
-| RSpec, tabelas Crypt/Library, `app/services/`, numeração F7+ (§1, §3, §8) | Q16 | Mantidos Minitest, `cards` com `kind`, `app/models/` e prefixo I | AD-033 |
+| Demandas B e C (§9) | Q4 = B | Feitas antes, como pré-requisitos | AD-040 |
+| RSpec, tabelas Crypt/Library, `app/services/`, numeração F7+ (§1, §3, §8) | Q16 | Mantidos Minitest, `cards` com `kind`, `app/models/` e prefixo I | AD-039 |

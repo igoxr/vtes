@@ -2,7 +2,9 @@
 
 **Status:** Q1–Q21 respondidas pelo usuário (`## Answers`). Aprovada.
 
-**Approved:** pelo usuário em 2026-12-15, sem ressalvas ("Aprovar e seguir para design/tasks").
+**Approved**: 2026-12-15 - user: "Aprovar e seguir para design/tasks"
+
+**Emenda pós-aprovação (2026-12-15, rebase sobre `main` com a demanda `bootstrap-design-system`):** as ADs propostas aqui foram renumeradas de AD-028–AD-038 para AD-034–AD-044, porque a `main` já registrou AD-028–AD-033 (design system em Bootstrap 5.3, dartsass-rails e ViewComponent em `app/shared`). A ratificação da AD-039 passou a citar o design system vigente em vez de AD-017 e AD-024, já superadas. Nenhum critério mudou.
 
 **Pré-requisitos externos (Q4 = B):** as demandas pausadas **B** (tela administrativa de importação da TWDA, com papel admin, upload e histórico) e **C** (categoria de estratégia somada ao arquétipo TWDA) são feitas antes da I1, cada uma com spec própria e com as perguntas UA-Q7–UA-Q13 de `usability-adjustments/context.md`. Esta spec não as reespecifica: a I1 parte do papel admin e do registro de execuções entregues por B, e a I6 consome a categoria de estratégia entregue por C.
 
@@ -47,7 +49,7 @@ Lista aceita pelo usuário na Q16/Q17.
 | N2 | Texto de carta, ruling ou resultado de torneio ser inventado ou aparecer sem fonte | RAG-02, RAG-07, DIQ-05 |
 | N3 | Conteúdo comunitário ou não verificado ser apresentado como regra oficial | RAG-03, KNW-06 |
 | N4 | Texto de um documento importado ser obedecido como instrução | RAG-06 |
-| N5 | Uma reimportação ou sincronização apagar a versão anterior de um texto ou ruling | SRC-03, SRC-04, SRC-11 |
+| N5 | Uma reimportação ou sincronização apagar a versão anterior de um texto ou ruling | SRC-03, SRC-04, SRC-11, SRC-15 |
 | N6 | Um usuário passar do limite diário de perguntas ao assistente (não há teto mensal de custo: Q18) | VIN-03 |
 | N7 | E-mail, senha, dado de conta ou credencial de API (do usuário ou do sistema) ser enviado a um terceiro, gravado em log ou exibido numa tela | VIN-04, LLM-04, LLM-10 |
 | N8 | Embeddings de modelos diferentes serem misturados no mesmo índice | KNW-03 |
@@ -91,24 +93,25 @@ Premissas propostas pelo agente e ratificadas pelo usuário na Q16 ("Aceitar tud
 - Q1 Em que ordem as fases novas entram: "A: determinístico primeiro (Recomendada)" - ordem I1 → I8 em `roadmap-proposto.md`; criteria FMT-01..07 antes de KNW-01..09
 - Q2 Qual interface o assistente usa: "A: só Web (Recomendada)" - criteria RAG-01; Out of Scope (API JSON e TUI)
 - Q3 Quais agentes entram e quando: "A: cada agente com o seu motor (Recomendada)" - criteria RAG-08 (I5: Rules Specialist e Card Researcher), DIQ-02, DIQ-04 (I6), META-01 (I7)
-- Q4 O que fazer com as demandas B e C: "B: fazer B e C antes" - Out of Scope; pré-requisitos externos no topo; criteria SRC-06, DIQ-08; AD-034
-- Q5 Qual provedor de LLM: "A: Anthropic (Claude) (Recomendada)" - criteria VIN-01, RAG-09; AD-032
-- Q6 Qual provedor de embeddings: "C: modelo aberto via Ollama" - criteria VIN-01, KNW-03, KNW-07; AD-032
-- Q7 Onde roda o PostgreSQL com pgvector: "B: PostgreSQL com pgvector em Docker" - criteria KNW-09; AD-028
-- Q5/Q6 complemento (ajuste do usuário, prevalece sobre a Q5 = A quanto ao provedor padrão): "Quanto ao uso de LLM acho que seria interessante observar no projeto como foi implementado no projeto da copa26, que fazia integração de modelos por API Token (/home/igo.rodrigues/Workspaces/workspace-copa26/copa26), mas para este projeto penso em rodar o ollama local ou até mesmo subir um docker com ele pra isto como opção padrão de caso do usuário não cadastre suas credenciais." - criteria LLM-01, LLM-02, LLM-03, LLM-04, LLM-05, LLM-06; AD-032; `gap-map.md` §10
+- Q4 O que fazer com as demandas B e C: "B: fazer B e C antes" - Out of Scope; pré-requisitos externos no topo; criteria SRC-06, DIQ-08; AD-040
+- Q5 Qual provedor de LLM: "A: Anthropic (Claude) (Recomendada)" - criteria VIN-01, RAG-09; AD-038
+- Q6 Qual provedor de embeddings: "C: modelo aberto via Ollama" - criteria VIN-01, KNW-03, KNW-07; AD-038
+- Q7 Onde roda o PostgreSQL com pgvector: "B: PostgreSQL com pgvector em Docker" - criteria KNW-09; AD-034
+- Q5/Q6 complemento (ajuste do usuário, prevalece sobre a Q5 = A quanto ao provedor padrão): "Quanto ao uso de LLM acho que seria interessante observar no projeto como foi implementado no projeto da copa26, que fazia integração de modelos por API Token (/home/igo.rodrigues/Workspaces/workspace-copa26/copa26), mas para este projeto penso em rodar o ollama local ou até mesmo subir um docker com ele pra isto como opção padrão de caso do usuário não cadastre suas credenciais." - criteria LLM-01, LLM-02, LLM-03, LLM-04, LLM-05, LLM-06; AD-038; `gap-map.md` §10
 - Q8 Quem usa o assistente e qual o limite: "A: logados, US$ 20/mês, 30 perguntas/dia (Recomendada)" - criteria VIN-03, RAG-01. Nota: a Q18 supera a parte "US$ 20/mês" desta resposta; não há teto mensal, só o limite diário
-- Q18 A quem se aplica o teto de US$ 20/mês: "C: sem teto mensal, só o limite diário" - criteria VIN-03; Must never N6; Assumptions A-09; AD-032. O texto da resposta corresponde ao conteúdo da opção B de `perguntas.md`; vale o texto.
-- Q19 Telas de administração de provedores e modelos: "sim, todas as telas de admin e modelos como no copa26; mais escopo da I5" - criteria LLM-07, LLM-08, LLM-09, LLM-10; Assumptions A-10; AD-036
-- Q20 Porte do modelo Ollama padrão: "A: multilíngue 7–8B em CPU (Recomendada)" - criteria LLM-01; Assumptions A-11; AD-032
+- Q18 A quem se aplica o teto de US$ 20/mês: "C: sem teto mensal, só o limite diário" - criteria VIN-03; Must never N6; Assumptions A-09; AD-038. O texto da resposta corresponde ao conteúdo da opção B de `perguntas.md`; vale o texto.
+- Q19 Telas de administração de provedores e modelos: "sim, todas as telas de admin e modelos como no copa26; mais escopo da I5" - criteria LLM-07, LLM-08, LLM-09, LLM-10; Assumptions A-10; AD-042
+- Q20 Porte do modelo Ollama padrão: "A: multilíngue 7–8B em CPU (Recomendada)" - criteria LLM-01; Assumptions A-11; AD-038
+- R3 (emenda pós-aprovação, 2026-12-15, revisão a frio do design, `review.md` R3) Sincronização do `twda.json` com arquivo parcial: "A: recusar arquivo com menos decks (Recomendada)" - criteria SRC-15; Must never N5
 - Q21 Falha da credencial do usuário: "A: mostrar o erro, sem fallback silencioso (Recomendada)" - criteria LLM-05; Assumptions A-12
-- Q9 O que fazer com o VDB: "B: verificar termos na I1 e importar decks públicos" - criteria SRC-13, SRC-14; AD-035
+- Q9 O que fazer com o VDB: "B: verificar termos na I1 e importar decks públicos" - criteria SRC-13, SRC-14; AD-041
 - Q10 Fontes comunitárias no MVP: "A: não (Recomendada)" - Out of Scope; criteria KNW-06
-- Q11 Histórico e sincronização das fontes: "B: A + sincronização agendada por rede" - criteria SRC-03, SRC-04, SRC-09, SRC-10, SRC-11, SRC-12; AD-029, AD-030
-- Q12 A AD-003 se mantém: "A: superar só para metadados não-domínio (Recomendada)" - criteria KNW-01, VIN-06; AD-031
+- Q11 Histórico e sincronização das fontes: "B: A + sincronização agendada por rede" - criteria SRC-03, SRC-04, SRC-09, SRC-10, SRC-11, SRC-12; AD-035, AD-036
+- Q12 A AD-003 se mantém: "A: superar só para metadados não-domínio (Recomendada)" - criteria KNW-01, VIN-06; AD-037
 - Q13 Quem monta o golden set: "A: agente redige ~60 perguntas, você revisa (Recomendada)" - criteria EVAL-01
 - Q14 Como as métricas entram no gate: "A: duas camadas, metas não bloqueiam (Recomendada)" - criteria EVAL-03, EVAL-04
 - Q15 O que o log de IA guarda: "A: completo com user_id, apagado em 90 dias (Recomendada)" - criteria VIN-06, VIN-07
-- Q16/Q17 Ratificar decisões mantidas e lista Must never: "Aceitar tudo como está (Recomendada)" - Assumptions A-01..A-08; Must never N1..N8; AD-033
+- Q16/Q17 Ratificar decisões mantidas e lista Must never: "Aceitar tudo como está (Recomendada)" - Assumptions A-01..A-08; Must never N1..N8; AD-039
 
 ## Decisões propostas
 
@@ -116,15 +119,15 @@ Ainda não registradas em `.specs/STATE.md`. Entram lá quando a spec for aprova
 
 | AD | Decisão | Motivo | Supera ou altera |
 | --- | --- | --- | --- |
-| AD-028 | PostgreSQL com pgvector em Docker, só para o projeto, em dev e test; produção decidida quando houver implantação real (acessório Kamal com a mesma imagem). O catálogo e a TWDA são reimportados nesse banco. Porta, socket e `config/database.yml` são definidos no design da I4, porque o TCP em `localhost:5432` trava no sandbox. | Q7 = B | Altera o "Ambiente" do Handoff (banco local via socket); preserva o "nada global" da AD-001/AD-008. |
-| AD-029 | Sincronização agendada por rede: um job (Solid Queue, `config/recurring.yml`) baixa o ZIP da VEKN e o `vtes.json`/`twda.json` da KRCG com timeout, compara o hash e só importa se mudou. Uma falha registra a execução e mantém os dados publicados. Nunca apaga histórico. Fica desligada em dev e test, onde os testes usam um downloader falso. O upload manual da demanda B continua. | Q11 = B | Supera a exclusão de "download automático ou sincronização por rede da KRCG" (`twda-ingest/spec.md:20`) e o descarte do download pelo servidor na UA-Q8 da demanda B. |
-| AD-030 | Retirada em vez de poda: carta ou impressão ausente de uma importação fica `retired`, com todas as versões de texto e ruling preservadas, e sai da busca, das sugestões e da geração. | Q11 = B (inclui a A) | Reformula a AD-009 e a AD-010 (a falha `:card_in_deck`/`:printing_in_collection` deixa de ocorrer na importação; as FKs `RESTRICT` ficam como guarda contra exclusão manual) e a AD-012 (o `SET NULL` deixa de disparar). |
-| AD-031 | `jsonb` liberado só para metadados que não são domínio: metadados de chunk, metadados de execução de IA e resultados de avaliação. Rulesets, banlists, relações entre cartas e fontes seguem relacionais. | Q12 = A | Supera em parte a AD-003. |
-| AD-032 | O LLM fica atrás de um registro de adaptadores (padrão copa26: `anthropic`, `openai`, `openai_compatible`). O provedor padrão é o Ollama local/Docker, sem credencial. O usuário pode cadastrar a própria credencial (Anthropic ou OpenAI-compatível), cifrada com Active Record encryption e mostrada só pelos 4 últimos caracteres, e então usa o próprio provedor. Os embeddings usam sempre um único modelo aberto multilíngue no Ollama (modelo e dimensão no design da I4), qualquer que seja a credencial do usuário. O modelo de chat padrão do Ollama é multilíngue de 7–8B, rodando em CPU. Não há teto mensal de custo; vale só o limite diário de 30 perguntas por usuário, para todos os provedores. Os testes usam adaptadores falsos, sem rede. O Ollama é serviço extra em dev e prod, e pode rodar no mesmo Docker/compose do PostgreSQL. | Q5 = A complementada pelo ajuste do usuário; Q6 = C; Q18; Q20 | Substitui a premissa "Anthropic como provedor padrão" e o teto de US$ 20/mês da Q8. |
-| AD-036 | Telas admin de provedores e modelos de LLM no padrão copa26 (`admin/llm_providers`, `admin/llm_models`): CRUD, ativar e desativar, preço por milhão de tokens, só para admin (papel entregue pela demanda B), sem exibir credenciais. Faz parte da I5. | Q19 | Nenhuma. |
-| AD-033 | Fases novas numeradas I1–I8, sem usar F7–F9. Mantidos Minitest, namespaces em `app/models/`, uma tabela `cards` com `kind` e seção derivada (AD-010), e nenhum Redis. | Q16 | Nenhuma; ratifica AD-002, AD-006, AD-007, AD-010 (seção), AD-011, AD-013–AD-027. |
-| AD-034 | As demandas B e C são feitas antes da I1, como demandas próprias. A I1 parte do papel admin e do registro de execuções de B, e a I6 consome a categoria de estratégia de C. | Q4 = B | Nenhuma. |
-| AD-035 | VDB: a I1 verifica os termos de uso. Se permitirem, importa decks públicos de torneio como L3, com atribuição; se não, o produto mostra só links para o vdb.im. | Q9 = B | Estende a AD-004. |
+| AD-034 | PostgreSQL com pgvector em Docker, só para o projeto, em dev e test; produção decidida quando houver implantação real (acessório Kamal com a mesma imagem). O catálogo e a TWDA são reimportados nesse banco. Porta, socket e `config/database.yml` são definidos no design da I4, porque o TCP em `localhost:5432` trava no sandbox. | Q7 = B | Altera o "Ambiente" do Handoff (banco local via socket); preserva o "nada global" da AD-001/AD-008. |
+| AD-035 | Sincronização agendada por rede: um job (Solid Queue, `config/recurring.yml`) baixa o ZIP da VEKN e o `vtes.json`/`twda.json` da KRCG com timeout, compara o hash e só importa se mudou. Uma falha registra a execução e mantém os dados publicados. Nunca apaga histórico. Fica desligada em dev e test, onde os testes usam um downloader falso. O upload manual da demanda B continua. | Q11 = B | Supera a exclusão de "download automático ou sincronização por rede da KRCG" (`twda-ingest/spec.md:20`) e o descarte do download pelo servidor na UA-Q8 da demanda B. |
+| AD-036 | Retirada em vez de poda: carta ou impressão ausente de uma importação fica `retired`, com todas as versões de texto e ruling preservadas, e sai da busca, das sugestões e da geração. | Q11 = B (inclui a A) | Reformula a AD-009 e a AD-010 (a falha `:card_in_deck`/`:printing_in_collection` deixa de ocorrer na importação; as FKs `RESTRICT` ficam como guarda contra exclusão manual) e a AD-012 (o `SET NULL` deixa de disparar). |
+| AD-037 | `jsonb` liberado só para metadados que não são domínio: metadados de chunk, metadados de execução de IA e resultados de avaliação. Rulesets, banlists, relações entre cartas e fontes seguem relacionais. | Q12 = A | Supera em parte a AD-003. |
+| AD-038 | O LLM fica atrás de um registro de adaptadores (padrão copa26: `anthropic`, `openai`, `openai_compatible`). O provedor padrão é o Ollama local/Docker, sem credencial. O usuário pode cadastrar a própria credencial (Anthropic ou OpenAI-compatível), cifrada com Active Record encryption e mostrada só pelos 4 últimos caracteres, e então usa o próprio provedor. Os embeddings usam sempre um único modelo aberto multilíngue no Ollama (modelo e dimensão no design da I4), qualquer que seja a credencial do usuário. O modelo de chat padrão do Ollama é multilíngue de 7–8B, rodando em CPU. Não há teto mensal de custo; vale só o limite diário de 30 perguntas por usuário, para todos os provedores. Os testes usam adaptadores falsos, sem rede. O Ollama é serviço extra em dev e prod, e pode rodar no mesmo Docker/compose do PostgreSQL. | Q5 = A complementada pelo ajuste do usuário; Q6 = C; Q18; Q20 | Substitui a premissa "Anthropic como provedor padrão" e o teto de US$ 20/mês da Q8. |
+| AD-042 | Telas admin de provedores e modelos de LLM no padrão copa26 (`admin/llm_providers`, `admin/llm_models`): CRUD, ativar e desativar, preço por milhão de tokens, só para admin (papel entregue pela demanda B), sem exibir credenciais. Faz parte da I5. | Q19 | Nenhuma. |
+| AD-039 | Fases novas numeradas I1–I8, sem usar F7–F9. Mantidos Minitest, namespaces em `app/models/`, uma tabela `cards` com `kind` e seção derivada (AD-010), e nenhum Redis. | Q16 | Nenhuma; ratifica AD-002, AD-006, AD-007, AD-010 (seção), AD-011, AD-013–AD-016, AD-018–AD-020, AD-022, AD-023, AD-025–AD-027 e o design system em Bootstrap 5.3 da AD-028 a AD-033 (que superaram AD-017, AD-021 e AD-024). |
+| AD-040 | As demandas B e C são feitas antes da I1, como demandas próprias. A I1 parte do papel admin e do registro de execuções de B, e a I6 consome a categoria de estratégia de C. | Q4 = B | Nenhuma. |
+| AD-041 | VDB: a I1 verifica os termos de uso. Se permitirem, importa decks públicos de torneio como L3, com atribuição; se não, o produto mostra só links para o vdb.im. | Q9 = B | Estende a AD-004. |
 
 ## Implicit-requirement dimensions
 
@@ -211,6 +214,7 @@ Nota: RAG-01, RAG-06, FMT-02 e FMT-05 agrupam mais de um comportamento no nível
 12. **SRC-12** WHILE the application runs in the `development` or `test` environment the system SHALL keep the scheduled synchronization disabled, and tests SHALL use a fake downloader with no network access.
 13. **SRC-13** WHERE the VDB terms of use, verified in I1, permit it the system SHALL import public VDB tournament decks as level L3 sources with attribution.
 14. **SRC-14** IF the VDB terms do not permit the import THEN the system SHALL show only links to the card or deck page on vdb.im and SHALL store no VDB deck data.
+15. **SRC-15** IF a downloaded or uploaded `twda.json` holds fewer decks than the published TWDA by more than the configured limit THEN the system SHALL reject the import, record the failed run with both deck counts, and leave the published decks unchanged.
 
 **Independent Test**: Importar duas versões de um arquivo com um texto alterado e uma carta removida, e conferir as duas versões, a carta retirada e as duas execuções registradas.
 
@@ -358,6 +362,6 @@ Nota: RAG-01, RAG-06, FMT-02 e FMT-05 agrupam mais de um comportamento no nível
 
 - `.specs/features/vtes-intelligence/proposta.md` - proposta "VtES Intelligence — MVP 1.0", texto integral; define capacidades, fases, métricas e regras.
 - `.specs/features/vtes-intelligence/gap-map.md` - o que já existe, o que muda e o que conflita.
-- `.specs/ROADMAP.md`, `.specs/STATE.md` (AD-001 a AD-027, Handoff) - estado e decisões vigentes.
+- `.specs/ROADMAP.md`, `.specs/STATE.md` (AD-001 a AD-044, Handoff) - estado e decisões vigentes.
 - `.specs/features/usability-adjustments/context.md` - demandas B (Q7–Q9) e C (Q10–Q13).
 - `PRODUCT.md` - plataforma web, usuários e princípios.
