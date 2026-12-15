@@ -19,7 +19,7 @@
        numbers = crypt ? [ card.capacity, card.crypt_group ] : [ card.pool_cost, card.blood_cost, card.conviction_cost ]
        [ link_to(card.name, card_path(card)), card.card_type, card.clans.map(&:name).join(", "), *numbers ]
      end %>
-  <%= render "shared/table", headers:, rows: %>
+  <%= render "partials/table", headers:, rows: %>
 
   <% if page.total_pages > 1 %>
     <nav aria-label="<%= t(".pagination_label") %>" class="ui-pagination" data-slot="pagination">

@@ -7,5 +7,5 @@
        result = row.error_keys.blank? ? t("collection_imports.rows.importable") : row.error_keys.split.map { |key| t("collection_imports.row_errors.#{key}") }.join("; ")
        [ row.line, row.set_abbrev, row.card_name, row.quantity, row.condition, row.language, row.card_id, result ]
      end %>
-  <%= render "shared/table", headers:, rows: %>
+  <%= render "partials/table", headers:, rows: %>
 <% end %>

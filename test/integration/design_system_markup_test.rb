@@ -139,10 +139,10 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
   test "the footer keeps the fan notice on its line and the other notices behind Créditos e direitos (DSV-14)" do
     get root_path
 
-    assert_select "body > footer .rd-legal > p", t("shared.legal.fan_notice")
-    assert_select "body > footer .rd-legal > details > summary", t("shared.legal.credits")
+    assert_select "body > footer .rd-legal > p", t("partials.legal.fan_notice")
+    assert_select "body > footer .rd-legal > details > summary", t("partials.legal.credits")
     assert_select "body > footer .rd-legal > details p", 2
-    assert_select "body > footer .rd-legal > details p[translate=no][lang=en]", t("shared.legal.copyright")
+    assert_select "body > footer .rd-legal > details p[translate=no][lang=en]", t("partials.legal.copyright")
   end
 
   test "a page outside the nav sections marks no main nav link as current (DSY-20)" do
@@ -547,7 +547,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
         "https://www.paradoxinteractive.com/games/world-of-darkness/community/dark-pack-agreement" do
         assert_select "img[src='/img/dark-pack.png'][alt='Dark Pack']"
       end
-      assert_select "p", text: t("shared.legal.fan_notice")
+      assert_select "p", text: t("partials.legal.fan_notice")
       assert_select "p", text: /\AFan made, gratuito e sem fins comerciais\. O VTES não é material oficial/
       assert_select "p", text: /não tem vínculo com a Paradox Interactive nem com a Black Chantry Productions\. Imagens das cartas e ícones de clã: KRCG\./
       assert_select "p", text: /Ícones de disciplinas e clãs: fontes do KRCG/

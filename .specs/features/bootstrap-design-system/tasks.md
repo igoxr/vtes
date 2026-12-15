@@ -138,11 +138,11 @@ S2 → S3 → S4 → S5
 **Depends on**: S1
 
 **Done when**:
-- [ ] `(BSD-01)`: componentes renderizam de `app/shared/components` e `partials/legal`/`partials/table` resolvem de `app/shared/partials`; `app/views/shared` deixa de existir
-- [ ] `(BSD-02)`: `Components::ButtonComponent` carrega pelo Zeitwerk, `Partials` não é constante, `bin/rails zeitwerk:check` verde, cada componente tem preview que renderiza
-- [ ] `(BSD-03)`: `<button type=button class="btn btn-primary">` por padrão; link com `href`; `type=submit` preservado; `disabled`; cada variante (`primary`, `secondary`, `outline`, `ghost`, `destructive`) e tamanho (`sm`, `default`, `lg`) na classe Bootstrap do design; variante/tamanho desconhecido (inclusive `variant: :default` do kit antigo) levanta `ArgumentError`
-- [ ] `(BSD-05)`: `span.badge` com cada variante e tom `library`/`crypt`
-- [ ] Gate N2 (UI) + N2 (estrutura) verdes
+- [x] `(BSD-01)`: componentes renderizam de `app/shared/components` e `partials/legal`/`partials/table` resolvem de `app/shared/partials`; `app/views/shared` deixa de existir
+- [x] `(BSD-02)`: `Components::ButtonComponent` carrega pelo Zeitwerk, `Partials` não é constante, `bin/rails zeitwerk:check` verde, cada componente tem preview que renderiza
+- [x] `(BSD-03)`: `<button type=button class="btn btn-primary">` por padrão; link com `href`; `type=submit` preservado; `disabled`; cada variante (`primary`, `secondary`, `outline`, `ghost`, `destructive`) e tamanho (`sm`, `default`, `lg`) na classe Bootstrap do design; variante/tamanho desconhecido (inclusive `variant: :default` do kit antigo) levanta `ArgumentError`
+- [x] `(BSD-05)`: `span.badge` com cada variante e tom `library`/`crypt`
+- [x] Gate N2 (UI) + N2 (estrutura) verdes
 
 **Tests**: component, integration
 **Gate**: N2 (UI) + N2 (estrutura)
@@ -499,3 +499,9 @@ The feature's live state, written as it happens - a compaction gives no warning.
 Sem colisão de nome de classe: a única classe do Bootstrap já usada no markup é `visually-hidden` (`twda_decks/index.html.erb:2`, `cards/index.html.erb:3`), com o mesmo efeito; nenhum `data-bs-*` nem `classList` de estado.
 
 **Auditoria R7 (S1) - (b) Reboot e ordem das camadas sobre as telas não migradas**, neutralizados em `_kit_compat.scss` (cada fatia apaga a linha que deixar de valer; S10 apaga o arquivo): `box-sizing` das caixas do kit e de `button`/`input[type=submit]` sem `.btn` (`:12-17`; S5-S8 conforme o componente sai); margens de `p`/`ul`/`ol`/`dl` sem classe (`:21-23`; S6-S8); `h4`-`h6` sem classe (`:25-30`; S7, `decks#show` e `style_profiles#show`); cor de `code` sem classe (`:32-34`; S8, `collection_imports#new`); cor e opacidade de `hr.ui-separator` (`:36-39`; S5, sidebar); `label` sem classe inline (`:41-43`; S8); margem de `fieldset.filters/.filter-group` e `float`/`width`/`margin-bottom` da `legend` dos filtros (`:45-53`; S6); `vertical-align` de `img` sem classe, `.landing-hero__logo`, `.icon-list`, `.landing-shortcut__arrow` (`:55-58`; S5 e S6); custo (a) da AD-029: peso 600 do link da marca atual, que `_base.scss:285` (0,1,3) passou a tirar de `_components.scss:38` (`:63-65`; S5), e fundo `--kind-dark` do cabeçalho e da linha em hover na coluna fixa das tabelas com formulário a 40rem ou menos, que `_base.scss:386` (0,2,6) passou a tirar de `_components.scss:1033-1041` (`:68-73`; S6-S8). Restos medidos e aceitos por não terem efeito visível: `appearance` de botões e campos de busca, `font` herdada em checkbox/hidden e `border-style: solid` de largura 0 em células de tabela.
+
+**S2 (bsd-Desenvolvedor, 2026-12-15):**
+- SPEC_DEVIATION (`config/application.rb`): `paths["app/views"] << "app/shared"` tira `app/shared` do glob `app/*` do Rails (categoria não autoload), então o design ("nenhum eager_load_paths") não vale: há `config.eager_load_paths << Rails.root.join("app/shared")` explícito. `Rails.autoloaders.main.ignore(Rails.root.join("app/shared/partials"))` como previsto. `zeitwerk:check` avisa só que `test/components/previews` e `test/mailers/previews` não são eager (esperado).
+- Locale: o partial movido muda a chave de tradução preguiçosa; `shared.legal.*` virou `partials.legal.*` em `config/locales/pt-BR.yml` (e nos 4 `t("partials.legal...")` de `design_system_markup_test.rb`). Todo partial novo em `app/shared/partials` usa `t(".x")` sob `partials.<nome>.*` (a `_sidebar` da S5 deve usar `partials.sidebar.*` ou chaves absolutas).
+- Componentes: base `Components::ApplicationComponent` (`option!(valor, permitidos)` levanta `ArgumentError`, `class_names`); Button e Badge guardam `@attributes` e juntam `class`; `ButtonComponent.new(label = nil, href:, variant:, size:, type:, **attrs)`, conteúdo por bloco substitui o rótulo; Badge com `tone` troca a cor da variante por `text-bg-library|crypt`. Previews: `layout false` em cada uma (o layout da app exige `authenticated?`); `test/components/previews_test.rb` exige uma preview por `*_component.rb` e renderiza todos os exemplos (S3/S4 devem criar a preview de cada componente novo).
+- Testes de componente usam `ViewComponent::TestCase` + Capybara (`assert_selector`), classe `Components::XComponentTest`. `bin/rails test <caminho>` não compila Sass: rodar `RAILS_ENV=test bin/rails dartsass:build` antes.

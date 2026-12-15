@@ -14,5 +14,5 @@
        [ safe_join([ link_to(deck.name, deck_path(deck)), badge ].compact, " "), deck.public? ? t(".public") : t(".private"),
          legality.crypt_total, legality.library_total, legality.legal? ? t(".legal") : t(".illegal") ]
      end %>
-  <%= render "shared/table", headers:, rows: %>
+  <%= render "partials/table", headers:, rows: %>
 <% end %>

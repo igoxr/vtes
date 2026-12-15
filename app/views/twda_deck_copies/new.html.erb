@@ -14,7 +14,7 @@
   <p><%= t(".omitted_intro") %></p>
   <% headers = [ t(".label"), t(".external_id"), t(".quantity") ] %>
   <% rows = @copy.omitted_lines.map { |line| [ [ line.printed_name, line.suffix.presence, line.unicity_suffix.presence ].compact.join(" "), line.external_card_id, line.count ] } %>
-  <%= render "shared/table", headers:, rows: %>
+  <%= render "partials/table", headers:, rows: %>
 <% end %>
 
 <% if @copy.copyable? %>

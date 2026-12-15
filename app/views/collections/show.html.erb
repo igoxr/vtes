@@ -24,7 +24,7 @@
            safe_join([ ui_button(t(".edit"), href: edit_collection_item_path(item), variant: :outline, size: :sm),
                        button_to(t(".remove"), collection_item_path(item), method: :delete, form: { data: { turbo_confirm: t(".confirm_remove") } }, **ui_button_attributes(variant: :destructive, size: :sm)) ], " ") ]
        end %>
-    <%= render "shared/table", headers:, rows: %>
+    <%= render "partials/table", headers:, rows: %>
   <% end %>
 
   <% if @page.total_pages > 1 %>

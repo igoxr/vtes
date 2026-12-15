@@ -21,6 +21,16 @@ module Vtes
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
+    # app/shared holds the reusable ViewComponents (Components::) and ERB partials
+    # (render "partials/..."): its templates resolve from the view path, and the
+    # partials directory holds no Ruby, so Zeitwerk must not treat it as a namespace.
+    config.paths["app/views"] << "app/shared"
+    # SPEC_DEVIATION: design.md says no eager_load_paths entry is needed because the app/* glob
+    # makes app/shared a root. Reason: a path also listed under app/views is dropped from that
+    # glob by Rails (it belongs to a non-autoload category), so the root is added explicitly.
+    config.eager_load_paths << Rails.root.join("app/shared")
+    Rails.autoloaders.main.ignore(Rails.root.join("app/shared/partials"))
+
     config.i18n.default_locale = :"pt-BR"
 
     # config.time_zone = "Central Time (US & Canada)"

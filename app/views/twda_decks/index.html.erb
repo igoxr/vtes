@@ -65,7 +65,7 @@
            archetype = deck.archetype_label ? link_to(deck.archetype_label, twda_decks_path(archetype: deck.archetype_label)) : t("twda.archetype.none")
            [ link_to(deck.display_name, twda_deck_path(deck)), deck.event.name, l(deck.event.date), deck.player, archetype ]
          end %>
-      <%= render "shared/table", headers:, rows: %>
+      <%= render "partials/table", headers:, rows: %>
 
       <% if @page.total_pages > 1 %>
         <nav aria-label="<%= t(".pagination_label") %>" class="ui-pagination" data-slot="pagination">
