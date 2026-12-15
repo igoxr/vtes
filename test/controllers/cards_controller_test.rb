@@ -123,7 +123,8 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def options_of(name)
-    css_select("form label:has(input[name='#{name}'])").map { [ _1.text.strip, _1.at_css("input")["value"] ] }
+    # The chip is a native input followed by its label[for] (BSD-08), no longer nested.
+    css_select("form input[name='#{name}']").map { |input| [ css_select("form label[for='#{input["id"]}']").first.text.strip, input["value"] ] }
   end
 
   def selected_values(name)

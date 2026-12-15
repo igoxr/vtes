@@ -140,10 +140,10 @@ module CardsHelper
   def filter_checkboxes(key, options, selected, icons: {}, icon_kind: nil, default: nil)
     selected = Array(default) if selected.empty?
     selected = selected.map(&:to_s)
-    safe_join(filter_options(options).map do |label, value|
+    safe_join(filter_options(options).each_with_index.map do |(label, value), index|
       glyph = icons[value]
       icon = glyph ? tag.span(glyph, class: "icon icon--#{icon_kind}", aria: { hidden: true }) : "".html_safe
-      filter_chip(check_box_tag("#{key}[]", value, selected.include?(value), id: nil) + icon + " #{label}", selected.include?(value))
+      render(Components::ToggleChipComponent.new(name: key, value:, id: "#{key}-#{index}", checked: selected.include?(value))) { icon + " #{label}" }
     end, " ")
   end
 
@@ -151,8 +151,8 @@ module CardsHelper
   def filter_radios(name, options, selected)
     options = filter_options(options)
     checked = options.map(&:last).include?(selected.to_s) ? selected.to_s : options.first.last
-    safe_join(options.map do |label, value|
-      filter_chip(radio_button_tag(name, value, value == checked, id: nil) + " #{label}", value == checked)
+    safe_join(options.each_with_index.map do |(label, value), index|
+      render(Components::ToggleChipComponent.new(name:, value:, id: "#{name}-#{index}", checked: value == checked, multiple: false)) { label }
     end, " ")
   end
 

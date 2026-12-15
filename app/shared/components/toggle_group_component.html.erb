@@ -1,0 +1,5 @@
+<%= tag.div class: "btn-group", role: "group", aria: { label: @label } do %>
+  <% chips.each do |text, attributes| %>
+    <%= render Components::ToggleChipComponent.new(**attributes) do %><%= text %><% end %>
+  <% end %>
+<% end %>

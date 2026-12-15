@@ -92,7 +92,7 @@
   }
 
   /* 20px box plus 2px on each side: a 24px target. */
-  input[type="checkbox"] {
+  input[type="checkbox"]:not(.btn-check) {
     inline-size: 1.25rem;
     block-size: 1.25rem;
     margin: 0.125rem;

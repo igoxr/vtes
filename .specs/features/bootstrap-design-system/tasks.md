@@ -180,9 +180,9 @@ S2 → S3 → S4 → S5
 **Depends on**: S3
 
 **Done when**:
-- [ ] `(BSD-08)`: múltiplo = um `input.btn-check[type=checkbox][name="x[]"]` por opção, marcado conforme `selected`; único = `radio` com nome puro e o primeiro marcado quando nada casa (regra de `filter_radios`); cada input precede `label.btn[for=id]`; IDs únicos na página do catálogo; ícones `aria-hidden`; `fieldset.card.filter-group > legend`; `div.btn-group[role=group][aria-label]` no ToggleGroup
-- [ ] O payload submetido pelo formulário do catálogo é o mesmo (teste de controller existente verde sem mudança)
-- [ ] Gate N2 (UI) verde
+- [x] `(BSD-08)`: múltiplo = um `input.btn-check[type=checkbox][name="x[]"]` por opção, marcado conforme `selected`; único = `radio` com nome puro e o primeiro marcado quando nada casa (regra de `filter_radios`); cada input precede `label.btn[for=id]`; IDs únicos na página do catálogo; ícones `aria-hidden`; `fieldset.card.filter-group > legend`; `div.btn-group[role=group][aria-label]` no ToggleGroup
+- [x] O payload submetido pelo formulário do catálogo é o mesmo (teste de controller existente verde sem mudança)
+- [x] Gate N2 (UI) verde
 
 **Tests**: component, helper, integration
 **Gate**: N2 (UI)
@@ -508,3 +508,8 @@ Sem colisão de nome de classe: a única classe do Bootstrap já usada no markup
 
 **S3 (bsd-Desenvolvedor):**
 - Card: `with_header(title:, as: :h3, description: nil)` (slot lambda; `as` validado h1-h6), `with_body`, `with_footer`; conteúdo livre vira `.card-body` quando não há `with_body`. FormField: atributos extras vão para o `input` (como o `ui_input`); `aria` do chamador é mesclado. NavTabs: `new(items, label:, style: :tabs|:pills)`. Pagination: `new(label:, previous_label:, next_label:, previous_url: nil, next_url: nil)` (nil omite o link; sem `rel`). Nenhum desvio do design; previews criadas (`layout false`).
+
+**S4 (bsd-Desenvolvedor):**
+- ToggleChip `new(name:, value:, id:, checked: false, multiple: true)`; ToggleGroup `new(name, options, selected, label: nil, type: :multiple|:single)` (ids `<name>-<i>`); FilterGroup `new(label:, scroll: false)`. `CardsHelper#filter_checkboxes/#filter_radios` renderizam ToggleChip com id `"<key>-<índice>"`; `filter_group` (ainda `fieldset.filter-group.ui-card > div.chips.ui-toggle-group`) e `filter_chip` (agora sem uso) ficam para a S6/S10. S6 troca `filter_group(...)` por `FilterGroupComponent` e cuida do CSS dos chips (`.ui-toggle-group-item*` em `_components.scss:696-739,819-828,1022-1031` não casa mais com o markup).
+- SPEC_DEVIATION (teste): `test/controllers/cards_controller_test.rb:124-127` (`options_of`) achava as opções por `label:has(input[name=..])`; com input + `label[for]` irmãos isso devolve `[]`. Só o helper de seleção mudou (agora liga cada input ao `label[for=id]`); as asserções de rótulo, valor, ordem e `selected_values` ficam iguais. Os testes do catálogo em `design_system_markup_test.rb` (`catalog filters are labelled chip groups…`, `the catalog uses the kit…`) trocaram só os seletores de chip, mesmas contagens.
+- CSS mínimo: `_controls.scss` (regra de `input[type=checkbox]`, linha ~95) agora exclui `.btn-check`, senão o checkbox ficaria visível; a S6 faz o resto da auditoria (R7) dos chips.

@@ -471,9 +471,9 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
     assert_select "fieldset.filters > legend", text: t("cards.search_form.attributes")
     assert_select "fieldset.filter-group > legend", text: t("cards.search_form.clans")
-    assert_select "fieldset.filter-group .chips label input[type=checkbox][name='clans[]'][value=?]", clan.name
-    assert_select ".chips label span.icon.icon--clan[aria-hidden=true]"
-    assert_select ".chips label span.icon--discipline[aria-hidden=true]"
+    assert_select "fieldset.filter-group .chips input.btn-check[type=checkbox][name='clans[]'][value=?] + label.btn[for]", clan.name
+    assert_select ".chips label.btn span.icon.icon--clan[aria-hidden=true]"
+    assert_select ".chips label.btn span.icon--discipline[aria-hidden=true]"
     assert_select "body > footer", text: /Dark Pack/
   end
 
@@ -483,9 +483,9 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     stub_const(Catalog::CardSearch, :PER_PAGE, 1) { get cards_path(kind: "crypt") }
 
     assert_select "fieldset.filter-group.ui-card[data-slot=card] > legend", text: t("cards.search_form.sects")
-    assert_select ".ui-toggle-group[data-slot=toggle-group] > label.ui-toggle-group-item[data-state=on] > input[type=checkbox][name='sects[]'][value=any][checked]", 1
-    assert_select ".ui-toggle-group > label.ui-toggle-group-item[data-state=off] > input[type=checkbox][name='sects[]']:not([checked])"
-    assert_select ".ui-toggle-group > label.ui-toggle-group-item[data-state=on] > input[type=radio][name=set_mode][checked]", 1
+    assert_select ".ui-toggle-group[data-slot=toggle-group] > input.btn-check[type=checkbox][name='sects[]'][value=any][checked]", 1
+    assert_select ".ui-toggle-group > input.btn-check[type=checkbox][name='sects[]']:not([checked])"
+    assert_select ".ui-toggle-group > input.btn-check[type=radio][name=set_mode][checked]", 1
     assert_select "label.ui-label[for=q] + input.ui-input#q[type=search][name=q]"
     assert_select "label.ui-label[for=scope] + select#scope[name=scope]"
     assert_select "input.ui-button.button--primary[type=submit][value=?]", t("cards.search_form.submit")
