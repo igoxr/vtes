@@ -4,10 +4,6 @@
 <% titles = @card.card_attributes.select { _1.category == "title" }.map { _1.value.upcase_first } %>
 
 <% breadcrumb([ t("layouts.application.#{@card.kind}"), cards_path(kind: @card.kind) ], [ @card.name, nil ]) %>
-<% content_for :page_actions do %>
-  <span class="card-detail-id"><%= t(".id", id: @card.id) %></span>
-  <%= render Components::ButtonComponent.new(t(".twda_decks"), href: twda_decks_path(card_id: @card.id), variant: :outline, size: :sm, class: "ms-auto") %>
-<% end %>
 
 <div class="card-detail">
   <div class="card-detail-aside">
@@ -39,6 +35,7 @@
         <%= render Components::BadgeComponent.new(safe_join([ t(".capacity_badge"), render(Components::BadgeComponent.new(@card.capacity.to_s, class: "card-capacity-pill")) ], " "), variant: :outline) %>
       <% end %>
       <% titles.each do |title| %><%= render Components::BadgeComponent.new(title, variant: :outline) %><% end %>
+      <%= render Components::BadgeComponent.new(t(".id", id: @card.id), variant: :outline, class: "card-detail-id") %>
     </div>
 
     <%= render Components::CardComponent.new(tone: @card.kind.to_sym, class: "card-detail-text") do %>

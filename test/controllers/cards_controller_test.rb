@@ -416,15 +416,15 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     section.text.squish
   end
 
-  test "crypt and library cards open in two columns with the ID in the top bar (LRF-01)" do
+  test "crypt and library cards open in two columns with the ID beside the name (LRF-01)" do
     { 200002 => "Céleste Ancien", 100003 => "Spirit Ward" }.each do |id, name|
       get card_path(id)
 
       assert_select ".page-bar" do
         assert_select "nav[aria-label=Trilha] a[href=?]", cards_path(kind: Card.find(id).kind), text: Card.find(id).crypt? ? "Cripta" : "Biblioteca"
-        assert_select ".card-detail-id", text: "ID: ##{id}"
-        assert_select "a.btn[href=?]", twda_decks_path(card_id: id), text: "Decks vencedores com esta carta"
       end
+      assert_select ".card-detail-heading > .badge.card-detail-id:last-child", text: "ID: ##{id}"
+      assert_select ".related-decks a[href=?]", twda_decks_path(card_id: id), text: "Decks vencedores com esta carta"
       assert_select ".card-detail > .card-detail-aside + .card-detail-main", 1
       assert_select ".card-detail-aside > .card-art-placeholder + h2#card-artists"
       assert_select ".card-detail-aside .card-detail-box h2", text: "Decks"
@@ -598,15 +598,15 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the breadcrumb replaces the way back on the details; the card bar keeps its ID and winning decks link (LRF-23)" do
+  test "the breadcrumb replaces the way back on the details; the card bar holds only the trail (LRF-23)" do
     deck = twda_deck_fixture
 
     get card_path(200002)
     assert_select "a", text: /Voltar/, count: 0
     assert_select ".page-bar" do
       assert_select "nav[aria-label=Trilha]", 1
-      assert_select ".card-detail-id", "ID: #200002"
-      assert_select "a.btn[href=?]", twda_decks_path(card_id: 200002), text: "Decks vencedores com esta carta"
+      assert_select ".card-detail-id", 0
+      assert_select "a.btn", 0
     end
 
     get precon_path("httb-psal")
@@ -633,7 +633,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal "7", css_select(".card-attribute").find { _1.at_css("dt").text == "Capacidade" }.at_css("dd").text.strip
     assert_equal "5", css_select(".card-attribute").find { _1.at_css("dt").text == "Grupo" }.at_css("dd").text.strip
-    assert_equal [ "Vampire", "Grupo 5", "Capacidade 7", "Prince" ], css_select(".card-detail-heading > .badge").map { _1.text.strip }
+    assert_equal [ "Vampire", "Grupo 5", "Capacidade 7", "Prince", "ID: #200002" ], css_select(".card-detail-heading > .badge").map { _1.text.strip }
     assert_select ".card-detail-heading > .badge > .badge.text-bg-primary.card-capacity-pill", text: "7"
     assert_equal [ "Advanced, Camarilla prince:", "+1 bleed" ], css_select(".card-detail-text dd strong").map(&:text)
     assert_equal [ "t" ], css_select(".card-attribute").find { _1.at_css("dt").text == "Clã" }.css("span.icon--clan[aria-hidden=true]").map(&:text)
@@ -660,7 +660,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     get card_path(100001)
 
-    assert_equal [ "Equipment" ], css_select(".card-detail-heading .badge").map { _1.text.strip }
+    assert_equal [ "Equipment", "ID: #100001" ], css_select(".card-detail-heading .badge").map { _1.text.strip }
     assert_equal "Não informado", disciplines_section
   end
 
@@ -798,6 +798,30 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".related-precons", 0
     assert_select ".related-precons-empty", text: "Nenhum bundle ou precon contém esta carta."
+  end
+
+  test "the card bar drops the ID and winning decks link; the ID is the last badge and the link sits above Meus decks (LRF-25)" do
+    [ 200002, 100003 ].each do |id|
+      get card_path(id)
+
+      assert_select "body > .page-bar .card-detail-id", 0
+      assert_select "body > .page-bar a[href=?]", twda_decks_path(card_id: id), 0
+      assert_equal "ID: ##{id}", css_select(".card-detail-heading > .badge").last.text.strip
+      assert_select ".card-detail-heading > .badge.border.card-detail-id", 1
+      section = css_select(".related-decks").first
+      headings = section.css("h3, p.related-twda").map { _1.name == "h3" ? _1.text.strip : "link" }
+      assert_equal [ "Bundles e precons", "link", "Meus decks" ], headings
+      assert_equal twda_decks_path(card_id: id), section.at_css("p.related-twda a")["href"]
+      assert_equal "Decks vencedores com esta carta", section.at_css("p.related-twda a").text
+      assert_select ".related-user-decks-empty", text: "Nenhum deck adicionado ainda. Entre para adicionar a um deck"
+    end
+    assert_no_match(/Seus decks/, response.body)
+
+    sign_in_as users(:one)
+    get card_path(100006)
+
+    assert_select ".related-decks h3", text: "Meus decks"
+    assert_select ".related-user-decks-empty", text: "Nenhum deck seu contém esta carta."
   end
 
   test "related decks list only the signed-in person's decks that hold the card (LRF-12)" do

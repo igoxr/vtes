@@ -16,6 +16,8 @@
     </ul>
   <% end %>
 
+  <p class="related-twda"><%= link_to t("cards.show.twda_decks"), twda_decks_path(card_id: card.id) %></p>
+
   <h3><%= t(".your_decks") %></h3>
   <% if authenticated? %>
     <% decks = Current.user.decks.where(id: DeckCard.where(card_id: card.id).select(:deck_id)).order(:name, :id).to_a %>
