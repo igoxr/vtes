@@ -2,6 +2,7 @@ require "test_helper"
 
 class Admin::TwdaImportsControllerTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
+  include ProductionErrorPagesHelper
   include ImportRunStorageHelper
 
   setup do
@@ -107,5 +108,81 @@ class Admin::TwdaImportsControllerTest < ActionDispatch::IntegrationTest
     ensure
       ActionController::Base.allow_forgery_protection = previous
     end
+  end
+
+  def create_run(user, submitted_at, **attributes)
+    ImportRun.create!({ user:, file_token: SecureRandom.uuid, submitted_at: }.merge(attributes))
+  end
+
+  # With forgery protection on, a POST without and with a token valid for the session
+  # (read from the meta tag of a page the person can open).
+  def assert_create_refused_with_404(token_page)
+    previous = ActionController::Base.allow_forgery_protection
+    ActionController::Base.allow_forgery_protection = true
+    get token_page
+    valid_token = css_select("meta[name=csrf-token]").first["content"]
+    [ {}, { authenticity_token: valid_token } ].each do |extra|
+      assert_no_difference -> { ImportRun.count } do
+        assert_no_enqueued_jobs { post admin_twda_imports_path, params: { file: twda_upload }.merge(extra) }
+      end
+      assert_response :not_found
+    end
+    assert_empty stored_files
+  ensure
+    ActionController::Base.allow_forgery_protection = previous
+  end
+
+  test "TAI-08 admin and moderator see the 20 newest runs with requester, time, state, counts and messages" do
+    base = Time.zone.parse("2026-12-01 09:00:00")
+    other = users(:unconfirmed)
+    (0...21).each { |i| create_run(i.even? ? @admin : other, base + i.minutes) }
+    done = create_run(other, base + 30.minutes, status: "succeeded", started_at: base + 30.minutes, finished_at: base + 31.minutes,
+                      messages_text: "Importação concluída: 3 decks\nAviso: carta 7 sumiu")
+    done.counts.create!(name: "decks", value: 3)
+    moderator = users(:two)
+    moderator.grant_role!("moderator")
+
+    [ @admin, moderator ].each do |viewer|
+      sign_in_as viewer
+      get admin_twda_imports_path
+
+      assert_response :success
+      assert_select "tbody tr", 20
+      assert_select "tbody tr:first-child td", text: other.username
+      assert_select "tbody tr:first-child td", text: I18n.t("import_runs.statuses.succeeded")
+      assert_select "tbody tr:first-child td", text: "decks: 3"
+      assert_select "tbody tr:first-child td", text: /Aviso: carta 7 sumiu/
+      assert_select "tbody td", text: I18n.l(base + 2.minutes, format: :long), count: 1
+      assert_select "tbody td", text: I18n.l(base + 1.minute, format: :long), count: 0
+    end
+    assert_equal 22, ImportRun.count
+  end
+
+  test "TAI-13 a moderator reads the history without the form and gets 404 on create, with or without CSRF token" do
+    moderator = users(:two)
+    moderator.grant_role!("moderator")
+    sign_in_as moderator
+
+    get admin_twda_imports_path
+    assert_response :success
+    assert_select "form", count: 0
+    assert_select "input[type=file]", count: 0
+
+    assert_create_refused_with_404(admin_twda_imports_path)
+  end
+
+  test "TAI-14 a person with no role gets 404 on every route, without data or writes, with or without CSRF token" do
+    create_run(@admin, Time.current, messages_text: "segredo-do-historico")
+    sign_in_as users(:two)
+
+    with_production_error_pages do
+      get admin_twda_imports_path
+      assert_response :not_found
+      assert_not_includes response.body, "segredo-do-historico"
+      assert_equal 1, ImportRun.count
+    end
+
+    assert_create_refused_with_404(account_path)
+    assert_equal 1, ImportRun.count
   end
 end

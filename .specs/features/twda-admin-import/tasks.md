@@ -22,7 +22,7 @@ Pré-condição da worktree (antes de `validate_tasks.py --execute`): `bundle co
 - [x] **S4** Recuperação após reinício do worker: reentrega reexecuta (P1 = A), run preso vira `failed` (`interrupted`) e o arquivo some - TAI-12 **[Desenvolvedor]**
   Where: `ImportRun#start!` (`queued`/`running` → `running`), `ImportRun.fail_stale!` com `STALE_AFTER`, `app/jobs/import_run_reaper_job.rb`, `config/recurring.yml` (`production:`); testes com `travel_to`.
   Gate: `test/models/import_run_test.rb test/jobs/twda/import_job_test.rb test/jobs/import_run_reaper_job_test.rb`
-- [ ] **S5** Histórico e papéis: 20 mais recentes para admin e moderator, moderator só lê (404 em `create`, sem formulário), quem não tem papel recebe 404 em tudo sem dado nem escrita - TAI-08, TAI-13, TAI-14 **[Desenvolvedor]**
+- [x] **S5** Histórico e papéis: 20 mais recentes para admin e moderator, moderator só lê (404 em `create`, sem formulário), quem não tem papel recebe 404 em tudo sem dado nem escrita - TAI-08, TAI-13, TAI-14 **[Desenvolvedor]**
   Where: `ImportRun.recent`; `authorize_import_access` aceitando `admin`/`moderator` em `index`; testes de integração de POST de moderator e de usuário sem papel com `allow_forgery_protection = true`, com e sem token válido, sempre 404 e sem run
   Gate: `test/models/import_run_test.rb test/controllers/admin/twda_imports_controller_test.rb`
 - [ ] **S6** Tela no design system: painel da execução atual com estado e timestamps, tabela do histórico, `turbo-frame` com `src` e elemento `refresh` interno só enquanto há run ativo, formulário acessível com erro ligado ao campo, link de administração na sidebar - TAI-05, TAI-11, TAI-16 **[Designer]**

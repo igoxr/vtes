@@ -907,6 +907,8 @@ pt-BR:
         requester: "Solicitante"
         submitted_at: "Enviada em"
         status: "Estado"
+        counts: "Contagens"
+        messages: "Mensagens"
   activerecord:
     models:
       deck: "Deck"

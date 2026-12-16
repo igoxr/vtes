@@ -29,6 +29,8 @@
         <th scope="col"><%= t(".requester") %></th>
         <th scope="col"><%= t(".submitted_at") %></th>
         <th scope="col"><%= t(".status") %></th>
+        <th scope="col"><%= t(".counts") %></th>
+        <th scope="col"><%= t(".messages") %></th>
       </tr>
     </thead>
     <tbody>
@@ -37,6 +39,8 @@
           <td><%= run.user.username %></td>
           <td><%= l(run.submitted_at, format: :long) %></td>
           <td><%= t("import_runs.statuses.#{run.status}") %></td>
+          <td><%= run.counts.map { |count| "#{count.name}: #{count.value}" }.join(", ") %></td>
+          <td><%= simple_format(run.messages_text) %></td>
         </tr>
       <% end %>
     </tbody>

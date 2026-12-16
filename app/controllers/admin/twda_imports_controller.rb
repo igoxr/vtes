@@ -21,7 +21,8 @@ module Admin
       def authorize_import_access
         return request_authentication unless resume_session
 
-        raise ActionController::RoutingError, "Not Found" unless Current.user.role?(:admin)
+        allowed = action_name == "create" ? %i[admin] : %i[admin moderator]
+        raise ActionController::RoutingError, "Not Found" unless allowed.any? { |role| Current.user.role?(role) }
       end
 
       def load_page

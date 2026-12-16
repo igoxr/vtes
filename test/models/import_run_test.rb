@@ -218,4 +218,20 @@ class ImportRunTest < ActiveSupport::TestCase
     assert queued_recent.file_path.file? && running_recent.file_path.file?
     assert_equal 0, ImportRun.fail_stale!(now:)
   end
+
+  def create_run(user, submitted_at, **attributes)
+    ImportRun.create!({ user:, file_token: SecureRandom.uuid, submitted_at: }.merge(attributes))
+  end
+
+  test "TAI-08 recent returns the 20 newest runs, newest first, while every run stays stored" do
+    base = Time.zone.parse("2026-12-01 09:00:00")
+    runs = (0...22).map { |i| create_run(@user, base + i.minutes) }
+    tie = create_run(@user, base + 21.minutes)
+
+    recent = ImportRun.recent.to_a
+
+    assert_equal 20, recent.size
+    assert_equal [ tie, runs[21], *runs[3..20].reverse ].map(&:id), recent.map(&:id)
+    assert_equal 23, ImportRun.count
+  end
 end
