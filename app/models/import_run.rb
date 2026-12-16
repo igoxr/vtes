@@ -67,7 +67,7 @@ class ImportRun < ApplicationRecord
 
   def finish!(result)
     finished = transition!(from: %w[running], status: result.success? ? "succeeded" : "failed", finished_at: Time.current,
-                           messages_text: result.messages.join("\n")) do
+                           messages_text: result.full_messages.join("\n")) do
       ImportRunCount.insert_all!(result.counts.map { |name, value| { import_run_id: id, name: name.to_s, value: } }) if result.counts.any?
     end
     delete_file if finished

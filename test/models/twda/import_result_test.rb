@@ -87,4 +87,25 @@ class Twda::ImportResultTest < ActiveSupport::TestCase
 
     assert_equal [ :invalid_json, nil, nil, nil, nil, nil ], error.to_h.values
   end
+
+  test "TAI-10 full_messages keeps every unresolved-card warning that messages caps at 50" do
+    counts = { decks: 1, events: 1, countries: 1, lines: 60, resolved: 0, unresolved: 60, removed: 0 }
+    warnings = unresolved(60)
+    result = Twda::ImportResult.new(success: true, counts:, errors: [], warnings:)
+
+    assert_equal 1 + 50 + 1, result.messages.size
+    assert_equal "Aviso: e mais 10 cartas não resolvidas", result.messages.last
+    assert_equal 1 + 60, result.full_messages.size
+    assert_equal result.messages.first, result.full_messages.first
+    assert_equal "Aviso: carta 100060 (Carta 60) não existe no catálogo; 2 linha(s) sem vínculo", result.full_messages.last
+  end
+
+  test "TAI-06 full_messages of a failure lists the summary, the errors and the warnings" do
+    error = Twda::ImportError.new(key: :import_in_progress)
+    result = Twda::ImportResult.failure([ error ], unresolved(1))
+
+    assert_equal [ "Importação rejeitada; os dados TWDA publicados não foram alterados.",
+                   "Erro: importação em andamento; tente novamente mais tarde",
+                   "Aviso: carta 100001 (Carta 1) não existe no catálogo; 2 linha(s) sem vínculo" ], result.full_messages
+  end
 end

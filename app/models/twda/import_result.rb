@@ -5,6 +5,12 @@ module Twda
     UNRESOLVED_KEYS = %i[card_missing kind_mismatch].freeze
     MAX_UNRESOLVED_LINES = 50
 
+    # Every line, uncapped: the record of a run must not drop the unresolved-card
+    # warnings that `messages` truncates for the terminal.
+    def full_messages
+      [ summary_line ] + error_lines + warnings.map { |problem| warning_line(problem) }
+    end
+
     private
 
     def i18n_scope = "twda.import"

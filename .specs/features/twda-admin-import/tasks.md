@@ -16,7 +16,7 @@ Pré-condição da worktree (antes de `validate_tasks.py --execute`): `bundle co
 - [x] **S2** Upload validado e arquivo interno: rejeições síncronas sem run nem job, nome UUID fora do controle do usuário, CSRF exigido, arquivo apagado na transição terminal - TAI-03, TAI-04, TAI-09 **[Desenvolvedor]**
   Where: `ImportRun.submit` (passos 2–7 do design), `#file_path`, remoção em `finish!`/`fail!`, mensagens `import_runs.problems.file_required`/`enqueue_failed`; testes com `stub_const` para 64 MiB, `original_filename` `../../etc/passwd`, falha de enqueue simulada
   Gate: `test/models/import_run_test.rb test/jobs/twda/import_job_test.rb test/controllers/admin/twda_imports_controller_test.rb`
-- [ ] **S3** Resultado terminal completo: contagens, todas as mensagens pt-BR, falha do importador, conflito de lock e erro inesperado sem dados parciais - TAI-06, TAI-07, TAI-10 **[Desenvolvedor]**
+- [x] **S3** Resultado terminal completo: contagens, todas as mensagens pt-BR, falha do importador, conflito de lock e erro inesperado sem dados parciais - TAI-06, TAI-07, TAI-10 **[Desenvolvedor]**
   Where: `Twda::ImportResult#full_messages`; `ImportRun#finish!`/`#fail!` (`file_missing`, `unexpected_error`); `Twda::ImportJob` rescue; teste de lock com segunda conexão `PG.connect` (padrão `test/models/twda/importer_test.rb:241-254`) conferindo tabelas TWDA intactas
   Gate: `test/models/twda/import_result_test.rb test/models/import_run_test.rb test/jobs/twda/import_job_test.rb test/models/twda/importer_test.rb test/integration/twda_import_task_test.rb`
 - [ ] **S4** Recuperação após reinício do worker: reentrega reexecuta (P1 = A), run preso vira `failed` (`interrupted`) e o arquivo some - TAI-12 **[Desenvolvedor]**

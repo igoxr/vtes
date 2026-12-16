@@ -886,6 +886,8 @@ pt-BR:
     problems:
       file_required: "selecione um arquivo JSON da TWDA"
       enqueue_failed: "não foi possível enfileirar a importação; envie o arquivo novamente"
+      file_missing: "o arquivo enviado não foi encontrado; envie-o novamente"
+      unexpected_error: "erro inesperado na importação; os dados TWDA publicados não foram alterados"
     statuses:
       queued: "Enfileirada"
       running: "Em execução"

@@ -128,4 +128,49 @@ class ImportRunTest < ActiveSupport::TestCase
   ensure
     Twda::ImportJob.singleton_class.remove_method(:perform_later)
   end
+
+  test "TAI-06 finish! persists the terminal state, counts, every pt-BR message, requester and timestamps" do
+    run = ImportRun.submit(user: @user, upload: twda_upload).run
+    run.start!
+    counts = { decks: 1, events: 1, countries: 1, lines: 60, resolved: 0, unresolved: 60, removed: 0 }
+    warnings = (1..60).map { |i| Twda::ImportError.new(key: :card_missing, card_id: i, value: "Carta #{i}", count: 1) }
+
+    assert run.finish!(Twda::ImportResult.new(success: true, counts:, errors: [], warnings:))
+
+    run.reload
+    assert_equal [ @user, "succeeded" ], [ run.user, run.status ]
+    assert_not_nil run.submitted_at
+    assert_not_nil run.finished_at
+    assert_equal counts.stringify_keys, run.counts.to_h { [ _1.name, _1.value ] }
+    assert_equal 61, run.messages_text.lines.size
+    assert_match(/\AImportação concluída: 1 decks, 1 eventos/, run.messages_text)
+    assert_includes run.messages_text, "Aviso: carta 60 (Carta 60) não existe no catálogo"
+  end
+
+  test "TAI-06 a failed result is stored as failed with its error lines and no counts" do
+    run = ImportRun.submit(user: @user, upload: twda_upload).run
+    run.start!
+
+    run.finish!(Twda::ImportResult.failure([ Twda::ImportError.new(key: :import_in_progress) ]))
+
+    run.reload
+    assert_equal "failed", run.status
+    assert_not_nil run.finished_at
+    assert_empty run.counts
+    assert_equal "Importação rejeitada; os dados TWDA publicados não foram alterados.\nErro: importação em andamento; tente novamente mais tarde",
+                 run.messages_text
+  end
+
+  test "TAI-06 fail! stores the pt-BR message of file_missing and unexpected_error" do
+    { file_missing: "o arquivo enviado não foi encontrado; envie-o novamente",
+      unexpected_error: "erro inesperado na importação; os dados TWDA publicados não foram alterados" }.each do |key, message|
+      run = ImportRun.submit(user: @user, upload: twda_upload).run
+      run.start!
+
+      assert run.fail!(key)
+
+      assert_equal [ "failed", message ], [ run.reload.status, run.messages_text ]
+      assert_not_nil run.finished_at
+    end
+  end
 end
