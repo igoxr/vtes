@@ -1,9 +1,9 @@
 # layout-refinements proofs
 
-**HEAD**: b77bcad
+**HEAD**: 809a79d
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
-**Result**: 26 pass, 0 fail
+**Result**: 28 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -31,6 +31,8 @@
 | LRF-26 | `run unit` | pass |
 | LRF-27 | `run unit` | pass |
 | LRF-28 | `run unit` | pass |
+| LRF-29 | `run unit` | pass |
+| LRF-30 | `run unit` | pass |
 | LRF-20 | `run unit` | pass |
 | LRF-21 | `run unit` | pass |
 
@@ -39,19 +41,19 @@
 `Run unit` - exit 0
 
 ```
-PreconsControllerTest#test_list_lines_keep_count,_name,_links,_unresolved_names,_comments_and_types_as_badges,_with_no_clan_or_sect_(LRF-17) = 0.04 s = .
-PreconsControllerTest#test_a_product_shows_its_crypt_and_library_cards_with_the_source_quantities_(LRF-09) = 0.05 s = .
-PreconsControllerTest#test_an_unknown_product_answers_not_found = 0.04 s = .
-PreconsControllerTest#test_a_field_the_source_did_not_give_leaves_no_badge_and_no_value_(LRF-18) = 0.04 s = .
-PreconsControllerTest#test_the_listing_shows_every_loaded_bundle/precon_by_label_and_links_to_its_detail_(LRF-08) = 0.05 s = .
-PreconsControllerTest#test_a_TWDA_header_shows_Evento,_Jogador,_Resultado_and_totals;_the_summary,_links_and_copy_stay_(LRF-16) = 0.06 s = .
 Components::DisciplineChipComponentTest#test_one_chip_holds_the_cycle_unselected,_basic,_superior_in_order,_each_state_on_its_own_box_(LRF-04) = 0.01 s = .
-Components::DisciplineChipComponentTest#test_without_a_param_the_chip_only_reads_one_fixed_level,_with_its_glyph_and_accessible_level_(LRF-02) = 0.00 s = .
-Components::DisciplineChipComponentTest#test_basic_and_superior_show_only_the_name,_the_glyph_of_the_state_changes_(LRF-05) = 0.00 s = .
-Components::DisciplineChipComponentTest#test_a_chip_offers_only_the_levels_the_data_has_(LRF-07) = 0.00 s = .
-Components::DisciplineChipComponentTest#test_every_state_is_exposed_as_accessible_text_and_submits_the_filter's_codes_(LRF-06) = 0.00 s = .
-PreconsControllerTest#test_a_product_with_only_one_kind_of_card_omits_the_other_section_(LRF-09) = 0.04 s = .
+CardsControllerTest#test_the_total_and_the_page_position_are_shown_in_pt-BR = 0.16 s = .
+PreconsControllerTest#test_TWDA_and_precon_details_render_through_the_same_deck_detail_component_(LRF-14) = 0.17 s = .
+PreconsControllerTest#test_a_product_with_only_one_kind_of_card_omits_the_other_section_(LRF-09) = 0.13 s = .
+PreconsControllerTest#test_the_listing_shows_every_loaded_bundle/precon_by_label_and_links_to_its_detail_(LRF-08) = 0.12 s = .
+PreconsControllerTest#test_a_field_the_source_did_not_give_leaves_no_badge_and_no_value_(LRF-18) = 0.15 s = .
+PreconsControllerTest#test_the_listing_and_the_main_nav_link_to_the_precons_page_(LRF-08) = 0.12 s = .
+PreconsControllerTest#test_an_unknown_product_answers_not_found = 0.09 s = .
+PreconsControllerTest#test_a_TWDA_header_shows_Evento,_Jogador,_Resultado_and_totals;_the_summary,_links_and_copy_stay_(LRF-16) = 0.14 s = .
+PreconsControllerTest#test_a_product_shows_its_crypt_and_library_cards_with_the_source_quantities_(LRF-09) = 0.15 s = .
+PreconsControllerTest#test_list_lines_keep_count,_name,_links,_unresolved_names,_comments_and_types_as_badges,_with_no_clan_or_sect_(LRF-17) = 0.13 s = .
+PreconsControllerTest#test_a_precon_header_shows_Expansão,_Código_and_the_crypt_and_library_totals;_date,_back_and_card_links_stay_(LRF-15) = 0.18 s = .
 
-Finished in 6.207917s, 18.3636 runs/s, 162.5344 assertions/s.
-114 runs, 1009 assertions, 0 failures, 0 errors, 0 skips
+Finished in 12.338325s, 9.4016 runs/s, 87.5321 assertions/s.
+116 runs, 1080 assertions, 0 failures, 0 errors, 0 skips
 ```
