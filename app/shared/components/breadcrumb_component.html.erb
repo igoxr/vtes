@@ -1,0 +1,13 @@
+<nav aria-label="<%= t("components.breadcrumb.label") %>" class="breadcrumb-trail">
+  <ol class="breadcrumb">
+    <% if @current.nil? %>
+      <li class="breadcrumb-item active" aria-current="page"><%= home %></li>
+    <% else %>
+      <li class="breadcrumb-item"><%= link_to home, root_path %></li>
+      <% @ancestors.each do |label, href| %>
+        <li class="breadcrumb-item"><%= href ? link_to(label, href) : label %></li>
+      <% end %>
+      <li class="breadcrumb-item active" aria-current="page"><%= @current %></li>
+    <% end %>
+  </ol>
+</nav>

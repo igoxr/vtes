@@ -86,7 +86,7 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal [ "Expansão Heirs to the Blood", "Código PSal", "Cripta 1", "Biblioteca 2" ], css_select(".card-detail-heading > .badge").map { _1.text.squish }
     assert_select ".deck-detail-summary dt", "Lançamento"
-    assert_select ".card-detail-bar a[href=?]", precons_path
+    assert_select ".page-bar nav[aria-label=Trilha] a[href=?]", precons_path, text: "Precons"
     assert_select ".deck-detail-list a[href=?]", card_path(Card.find(100002)), text: "Abbot"
     assert_select ".deck-detail-list a[href=?]", card_path(Card.find(200006)), text: "Nameless Wanderer"
   end
@@ -102,8 +102,8 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
     %w[Data Local Arquétipo].each { assert_includes summary, _1 }
     assert_select ".deck-detail-summary dd a[href=?]", twda_decks_path(clan: Twda::DeckSearch::NO_CLAN)
     assert_select "h2", "Comentário do deck"
-    assert_select ".card-detail-bar a[href=?]", twda_decks_path
-    assert_select ".card-detail-bar a.btn[href=?]", new_twda_deck_copy_path(deck)
+    assert_select ".page-bar nav[aria-label=Trilha] a[href=?]", twda_decks_path, text: "Decks Vencedores"
+    assert_select ".page-bar a.btn[href=?]", new_twda_deck_copy_path(deck)
     assert_select ".deck-detail-list a[href=?]", card_path(Card.find(200006))
   end
 

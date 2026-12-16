@@ -229,7 +229,7 @@ A tipografia é a do sistema operacional, por decisão do usuário (sem Inter ou
 
 Fluxo de documento. A barra de navegação (`nav.navbar.sticky-top`) tem 56px de altura mínima e fica presa ao topo; abaixo de 40rem os links rolam na horizontal sem quebrar. A sidebar (`aside#sidebar.offcanvas-start`, até 18rem) fica ao lado do `main` a partir de 48rem e recolhe pelo gatilho da barra; abaixo de 48rem, com JS, vira uma folha (`.offcanvas-md`) que abre por cima da página. O rodapé é fixo e compacto. O `main` tem `padding` de 24px × 32px; até 40rem cai para 16px. O ritmo usa a escala de 4px (4, 8, 12, 16, 24, 32px; `$spacer` 1rem para os utilitários `.p-*`, `.gap-*`). Títulos têm mais espaço acima (24px) que abaixo (12px).
 
-**Moldura de detalhe** (`content_for :page_frame, "lean"`: detalhe de carta, de precon e de deck vencedor; decisões do usuário de 2026-12-15 e 2026-12-16 em `layout-refinements`, AD-049): a moldura do app inteira (barra de navegação, sidebar responsiva com o seu gatilho e rodapé), com o conteúdo do `main` centrado em até 66rem e, no topo, a barra da página (`.card-detail-bar`). As listagens não usam esta moldura. Na página da carta, a capacidade no selo do título é uma pílula com o preenchimento de `.btn-primary` (`BadgeComponent` padrão), exceção à Decision Rule pedida pelo usuário.
+**Moldura de detalhe** (`content_for :page_frame, "lean"`: detalhe de carta, de precon e de deck vencedor; decisões do usuário de 2026-12-15 e 2026-12-16 em `layout-refinements`, AD-049): a moldura do app inteira (barra de navegação, sidebar responsiva com o seu gatilho e rodapé), com o conteúdo do `main` centrado em até 66rem e, no topo, a barra da página (`.page-bar`: o breadcrumb e as ações da página, como o ID e os decks vencedores da carta). As listagens não usam esta moldura. Na página da carta, a capacidade no selo do título é uma pílula com o preenchimento de `.btn-primary` (`BadgeComponent` padrão), exceção à Decision Rule pedida pelo usuário.
 
 Tabelas (`.table.table-hover`, largura automática, sem fundo) não ganham wrapper: quem rola na horizontal é o `main`, e o texto fora da tabela reflui até 320px. Até 40rem:
 - as células apertam o recuo lateral para 8px;
@@ -260,6 +260,7 @@ Os componentes são ViewComponents em `app/shared/components` (namespace `Compon
 | `NavTabsComponent` | `.nav-tabs` ou `.nav-pills` | filtro de status da importação |
 | `PaginationComponent` | `.pagination` | anterior e próxima |
 | `ToggleChipComponent`, `ToggleGroupComponent`, `FilterGroupComponent` | `.btn-check` + `.btn`, `.btn-group`, `fieldset.card` | chips de filtro sobre inputs nativos |
+| `BreadcrumbComponent` | `.breadcrumb` em `nav[aria-label=Trilha]` | trilha de toda página do app, chamada por `breadcrumb(...)` e mostrada pelo layout em `.page-bar`: casa ("Início") ligada à home, ancestrais com link e o item atual com `aria-current="page"`; substitui o "Voltar" dos detalhes |
 | `DeckDetailComponent` | `.badge` + `dl` + `ul` | detalhe de uma lista de deck (deck vencedor e precon): título, badges no estilo da carta, resumo em cartões de atributo e listas de cripta e biblioteca no formato da TWDA, com o tipo de cada carta em badge |
 | `DisciplineChipComponent` | `.btn-check` + `.btn` | um chip por disciplina que alterna não selecionado → básico → superior (`discipline_chip_controller.js`); um checkbox nativo por nível que os dados têm, só o atual visível; o estado vai em texto oculto. Sem `param`, pílula só de leitura de um nível (página da carta) |
 
@@ -278,6 +279,8 @@ Pílulas sobre inputs nativos (`input.btn-check` + `label.btn`): Vinho Elevado, 
 
 ### Navigation
 A barra (`nav.navbar.sticky-top.bg-body-secondary`) fica em Vinho de Bancada com fio inferior. A marca (moeda + "VTES") vem primeiro, em peso 700; depois o gatilho da sidebar (`ButtonComponent` outline `sm`, com `aria-controls`, `aria-expanded`) e os links `.nav-link` em Lápis, sem sublinhado, com 2.5rem de altura. A sidebar (`partials/_sidebar`) tem os grupos Cartas (Biblioteca, Cripta) e Decks (Precons, Vencedores, Meus decks) em `.nav.flex-column`, com títulos de grupo em caixa alta, peso 700 e `--text-sm`; o seu comportamento (recolher, abrir como folha, foco preso, `inert` nos irmãos, Esc e clique fora) é só do `sidebar_controller.js`, sem o JS de Offcanvas do Bootstrap.
+
+Exceção à regra de não adicionar ícones (decisão do usuário de 2026-12-16, `layout-refinements`, Q1 do LRF-22): a casa do breadcrumb é o ícone "house" do Bootstrap Icons (MIT), inline e decorativo (`icon_house`, `aria-hidden`), da mesma origem do `icon_list` do gatilho da sidebar; o nome acessível "Início" vem de texto oculto.
 
 ### Signature Component: o traço do lugar atual
 O item com `aria-current` (`"page"` na página exata, `"true"` na seção; na barra, na sidebar e nas abas Cripta/Biblioteca) ganha texto Pergaminho, peso 600 e um traço inferior em Carmesim (4px na barra superior, que o estende 4px além do texto de cada lado e desliga o sublinhado do texto; 2px nos demais, com sublinhado afastado 0,3em nos `.nav-link`). Forma e peso marcam o lugar, não só a cor. Em `forced-colors`, o traço usa `Highlight`.

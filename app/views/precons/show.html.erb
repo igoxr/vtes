@@ -1,10 +1,7 @@
 <% content_for :title, @precon.label %>
 <% content_for :page_frame, "lean" %>
 <% set = @precon.card_set %>
-<nav class="card-detail-bar" aria-label="<%= t(".bar_label") %>">
-  <span aria-hidden="true">←</span>
-  <%= link_to t(".back"), precons_path %>
-</nav>
+<% breadcrumb([ t("layouts.application.precons"), precons_path ], [ @precon.label, nil ]) %>
 
 <% detail = Components::DeckDetailComponent %>
 <% sections = %w[crypt library].map do |kind|

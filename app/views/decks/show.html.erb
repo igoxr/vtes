@@ -1,4 +1,5 @@
 <% content_for :title, @deck.name %>
+<% breadcrumb([ t("breadcrumbs.decks"), decks_path ], [ @deck.name, nil ]) %>
 <h1><%= @deck.name %></h1>
 <p>
   <% if @owner %>

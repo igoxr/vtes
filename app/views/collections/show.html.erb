@@ -1,3 +1,4 @@
+<% breadcrumb([ t("breadcrumbs.collection"), nil ]) %>
 <h1><%= t(".title") %></h1>
 <div class="d-flex flex-wrap align-items-center gap-2 my-3">
   <%= render Components::ButtonComponent.new(t(".import"), href: new_collection_import_path, variant: :outline) %>

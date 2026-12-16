@@ -1,4 +1,5 @@
 <% content_for :title, t(".title", name: @deck.name) %>
+<% breadcrumb([ t("breadcrumbs.decks"), decks_path ], [ @deck.name, deck_path(@deck) ], [ t("breadcrumbs.import"), nil ]) %>
 <h1><%= t(".title", name: @deck.name) %></h1>
 
 <% if @result&.errors.present? %>

@@ -1,3 +1,4 @@
+<% breadcrumb([ t("breadcrumbs.decks"), decks_path ], [ @deck.name_was || @deck.name, deck_path(@deck) ], [ t("breadcrumbs.edit"), nil ]) %>
 <h1><%= t(".title") %></h1>
 <p><%= link_to t(".back"), deck_path(@deck) %></p>
 

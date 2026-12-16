@@ -1,3 +1,4 @@
+<% breadcrumb([ t("breadcrumbs.collection"), collection_path ], [ t("breadcrumbs.edit_item"), nil ]) %>
 <% card = @collection_item.printing.card %>
 <h1><%= t(".title") %></h1>
 <p><%= link_to card.name, card_path(card) %> (<%= t(".set") %>: <%= @collection_item.printing.card_set.abbrev %>)</p>

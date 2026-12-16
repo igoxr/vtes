@@ -778,16 +778,31 @@
     }
   }
 
-  /* Card page (LRF-01, captures/card-detail-reference.png): the bar with the way back, the ID
-     and the winning decks; then the image column (20rem) beside the data, stacked below 62rem. */
-  .card-detail-bar {
+  /* Page bar (LRF-22, LRF-23): the breadcrumb and, on a detail page, its actions (card ID,
+     winning decks, copy) on one row; on a detail frame a hairline closes it. Then the card
+     page's image column (20rem) beside the data, stacked below 62rem. */
+  .page-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3);
-    padding-block-end: var(--space-3);
     margin-block-end: var(--space-4);
+  }
+
+  body[data-page-frame="lean"] .page-bar {
+    padding-block-end: var(--space-3);
     border-block-end: 1px solid var(--bs-border-color);
+  }
+
+  .page-bar .breadcrumb {
+    --bs-breadcrumb-margin-bottom: 0;
+    --bs-breadcrumb-divider-color: var(--text-secondary);
+    --bs-breadcrumb-item-active-color: var(--text-primary);
+    flex-wrap: wrap;
+  }
+
+  .icon-house {
+    vertical-align: -0.125em;
   }
 
   .card-detail-id {

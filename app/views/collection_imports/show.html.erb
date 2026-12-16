@@ -1,3 +1,4 @@
+<% breadcrumb([ t("breadcrumbs.collection"), collection_path ], [ t("breadcrumbs.import_collection"), nil ]) %>
 <% if @import.applied? %>
   <h1><%= t(".report_title") %></h1>
   <p><%= t(".file", name: @import.filename) %></p>

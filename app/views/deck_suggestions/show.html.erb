@@ -1,3 +1,4 @@
+<% breadcrumb([ t("breadcrumbs.decks"), decks_path ], [ @deck.name, deck_path(@deck) ], [ t("breadcrumbs.suggestions"), nil ]) %>
 <% criteria = @suggestions.criteria %>
 <% page_link = ->(number) { deck_suggestions_path(params[:deck_id], @suggestions.filters.merge("page" => number)) } %>
 <% pair_text = lambda do |pair, main|

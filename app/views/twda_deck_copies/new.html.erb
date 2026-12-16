@@ -1,4 +1,5 @@
 <% content_for :title, t(".title", name: @twda_deck.display_name) %>
+<% breadcrumb([ t("layouts.application.top_twda"), twda_decks_path ], [ @twda_deck.display_name, twda_deck_path(@twda_deck) ], [ t("breadcrumbs.copy_deck"), nil ]) %>
 <h1><%= t(".title", name: @twda_deck.display_name) %></h1>
 <p><%= link_to t(".back"), twda_deck_path(@twda_deck) %></p>
 

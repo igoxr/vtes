@@ -420,8 +420,8 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     { 200002 => "Céleste Ancien", 100003 => "Spirit Ward" }.each do |id, name|
       get card_path(id)
 
-      assert_select ".card-detail-bar" do
-        assert_select "a[href=?]", cards_path(kind: Card.find(id).kind), text: "Voltar ao catálogo"
+      assert_select ".page-bar" do
+        assert_select "nav[aria-label=Trilha] a[href=?]", cards_path(kind: Card.find(id).kind), text: Card.find(id).crypt? ? "Cripta" : "Biblioteca"
         assert_select ".card-detail-id", text: "ID: ##{id}"
         assert_select "a.btn[href=?]", twda_decks_path(card_id: id), text: "Decks vencedores com esta carta"
       end
@@ -453,7 +453,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
       assert_select "body[data-page-frame=lean][data-controller=sidebar]", 1, path
       assert_select "body > nav.navbar .sidebar-trigger[aria-controls=sidebar]", 1, path
       assert_select "body > aside#sidebar", 1, path
-      assert_select "main#conteudo > .card-detail-bar", 1, path
+      assert_select "main#conteudo > .page-bar nav[aria-label=Trilha]", 1, path
       assert_select "body > footer", { text: /Dark Pack/ }, path
     end
 
@@ -499,6 +499,106 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     get root_path
     assert_select "#sidebar p.sidebar-heading", 2
+  end
+
+  # The breadcrumb of the page: [text, href, aria-current] of each item, from the home.
+  def trail
+    css_select("main#conteudo > .page-bar > nav.breadcrumb-trail[aria-label=Trilha] > ol.breadcrumb > li.breadcrumb-item")
+      .map { |item| [ item.text.squish, item.at_css("a")&.[]("href"), item["aria-current"] ] }
+  end
+
+  HOME = [ "Início", "/", nil ].freeze
+
+  test "every page of the breadcrumb map shows its trail: house home link, linked ancestors, current page (LRF-22)" do
+    deck = twda_deck_fixture
+    user = users(:one)
+
+    get root_path
+    assert_equal [ [ "Início", nil, "page" ] ], trail
+    assert_select "main .page-bar li.breadcrumb-item.active svg.icon-house[aria-hidden=true]", 1
+    assert_select "main .page-bar li.breadcrumb-item .visually-hidden", "Início"
+
+    anonymous = {
+      cards_path(kind: "crypt") => [ [ "Cripta", nil, "page" ] ],
+      cards_path(kind: "library") => [ [ "Biblioteca", nil, "page" ] ],
+      card_path(200002) => [ [ "Cripta", cards_path(kind: "crypt"), nil ], [ "Céleste Ancien", nil, "page" ] ],
+      card_path(100003) => [ [ "Biblioteca", cards_path(kind: "library"), nil ], [ "Spirit Ward", nil, "page" ] ],
+      precons_path => [ [ "Precons", nil, "page" ] ],
+      precon_path("httb-psal") => [ [ "Precons", precons_path, nil ], [ "Heirs to the Blood · PSal", nil, "page" ] ],
+      twda_decks_path => [ [ "Decks Vencedores", nil, "page" ] ],
+      twda_deck_path(deck) => [ [ "Decks Vencedores", twda_decks_path, nil ], [ "Deck LRF", nil, "page" ] ],
+      new_session_path => [ [ "Acesso", nil, nil ], [ "Entrar", nil, "page" ] ],
+      new_registration_path => [ [ "Acesso", nil, nil ], [ "Criar conta", nil, "page" ] ],
+      new_confirmation_path => [ [ "Acesso", nil, nil ], [ "Confirmar conta", nil, "page" ] ],
+      new_password_path => [ [ "Acesso", nil, nil ], [ "Redefinir senha", nil, "page" ] ],
+      edit_password_path(user.password_reset_token) => [ [ "Acesso", nil, nil ], [ "Redefinir senha", nil, "page" ] ]
+    }
+    anonymous.each do |path, expected|
+      get path
+      assert_response :success, path
+      assert_equal [ HOME, *expected ], trail, path
+      assert_select "main .page-bar li.breadcrumb-item a[href='/'] svg.icon-house[aria-hidden=true]", 1, path
+    end
+
+    own = Deck.create!(user:, name: "Meu Deck")
+    item = CollectionItem.create!(user:, printing: Card.find(200002).printings.first, quantity: 1)
+    sign_in_as user
+    signed_in = {
+      new_twda_deck_copy_path(deck) => [ [ "Decks Vencedores", twda_decks_path, nil ], [ "Deck LRF", twda_deck_path(deck), nil ], [ "Copiar deck", nil, "page" ] ],
+      decks_path => [ [ "Meus decks", nil, "page" ] ],
+      new_deck_path => [ [ "Meus decks", decks_path, nil ], [ "Novo deck", nil, "page" ] ],
+      deck_path(own) => [ [ "Meus decks", decks_path, nil ], [ "Meu Deck", nil, "page" ] ],
+      edit_deck_path(own) => [ [ "Meus decks", decks_path, nil ], [ "Meu Deck", deck_path(own), nil ], [ "Editar", nil, "page" ] ],
+      deck_comparison_path(own) => [ [ "Meus decks", decks_path, nil ], [ "Meu Deck", deck_path(own), nil ], [ "Comparação", nil, "page" ] ],
+      deck_suggestions_path(own) => [ [ "Meus decks", decks_path, nil ], [ "Meu Deck", deck_path(own), nil ], [ "Sugestões", nil, "page" ] ],
+      new_deck_import_path(own) => [ [ "Meus decks", decks_path, nil ], [ "Meu Deck", deck_path(own), nil ], [ "Importar", nil, "page" ] ],
+      collection_path => [ [ "Coleção", nil, "page" ] ],
+      edit_collection_item_path(item) => [ [ "Coleção", collection_path, nil ], [ "Editar item", nil, "page" ] ],
+      new_collection_import_path => [ [ "Coleção", collection_path, nil ], [ "Importar coleção", nil, "page" ] ],
+      account_path => [ [ "Conta", nil, "page" ] ],
+      style_profile_path => [ [ "Perfil", nil, nil ], [ "Perfil de estilo", nil, "page" ] ]
+    }
+    signed_in.each do |path, expected|
+      get path
+      assert_response :success, path
+      assert_equal [ HOME, *expected ], trail, path
+    end
+
+    post deck_import_path(own), params: { text: "Crypt\n1x Céleste Ancien\n" }
+    assert_equal [ HOME, [ "Meus decks", decks_path, nil ], [ "Meu Deck", deck_path(own), nil ], [ "Importar", nil, "page" ] ], trail
+
+    post collection_import_path, params: { file: fixture_file_upload("collection_import/mixed.csv", "text/csv") }
+    get collection_import_path
+    assert_response :success
+    assert_equal [ HOME, [ "Coleção", collection_path, nil ], [ "Importar coleção", nil, "page" ] ], trail
+  end
+
+  test "the not found pages carry no trail (LRF-22)" do
+    [ "/cards/999999", precon_path("nope"), twda_deck_path("nope") ].each do |path|
+      get path
+      assert_response :not_found, path
+      assert_select "nav.breadcrumb-trail", 0, path
+    end
+  end
+
+  test "the breadcrumb replaces the way back on the details; the card bar keeps its ID and winning decks link (LRF-23)" do
+    deck = twda_deck_fixture
+
+    get card_path(200002)
+    assert_select "a", text: /Voltar/, count: 0
+    assert_select ".page-bar" do
+      assert_select "nav[aria-label=Trilha]", 1
+      assert_select ".card-detail-id", "ID: #200002"
+      assert_select "a.btn[href=?]", twda_decks_path(card_id: 200002), text: "Decks vencedores com esta carta"
+    end
+
+    get precon_path("httb-psal")
+    assert_select "a", text: /Voltar/, count: 0
+    assert_select ".page-bar nav[aria-label=Trilha] a[href=?]", precons_path
+
+    get twda_deck_path(deck)
+    assert_select "a", text: /Voltar/, count: 0
+    assert_select ".page-bar nav[aria-label=Trilha] a[href=?]", twda_decks_path
   end
 
   test "a library card shows its type and clan glyphs in the attribute cards (LRF-02)" do
@@ -636,7 +736,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   test "the card page texts come from pt-BR.yml (CAT-19)" do
     get card_path(200002)
 
-    assert_select "a[href=?]", cards_path(kind: "crypt"), text: "Voltar ao catálogo"
+    assert_select "nav[aria-label=Trilha] a[href=?]", cards_path(kind: "crypt"), text: "Cripta"
     assert_select ".translation_missing", count: 0
   end
 

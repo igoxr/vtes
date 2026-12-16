@@ -1,5 +1,6 @@
 <% content_for :title, t(".title") %>
 <% content_for :kind, @search.kind %>
+<% breadcrumb([ t("layouts.application.#{@search.kind}"), nil ]) %>
 <h1 class="visually-hidden"><%= t(".title") %></h1>
 
 <div class="split">

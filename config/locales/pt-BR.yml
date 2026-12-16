@@ -1,7 +1,29 @@
 pt-BR:
   app:
     name: "VTES"
+  breadcrumbs:
+    decks: "Meus decks"
+    new_deck: "Novo deck"
+    edit: "Editar"
+    comparison: "Comparação"
+    suggestions: "Sugestões"
+    import: "Importar"
+    collection: "Coleção"
+    edit_item: "Editar item"
+    import_collection: "Importar coleção"
+    account: "Conta"
+    profile: "Perfil"
+    style_profile: "Perfil de estilo"
+    access: "Acesso"
+    sign_in: "Entrar"
+    sign_up: "Criar conta"
+    confirm: "Confirmar conta"
+    reset_password: "Redefinir senha"
+    copy_deck: "Copiar deck"
   components:
+    breadcrumb:
+      label: "Trilha"
+      home: "Início"
     discipline_chip:
       states:
         none: "não selecionado"
@@ -251,8 +273,6 @@ pt-BR:
         other: "Deck criado com %{lines} linhas; %{count} linhas omitidas por não estarem no catálogo."
   twda_decks:
     show:
-      bar_label: "Navegação da página"
-      back: "Voltar aos decks vencedores"
       copy: "Copiar para meus decks"
       "yes": "Sim"
       "no": "Não"
@@ -346,8 +366,6 @@ pt-BR:
         crypt: "Cripta"
         library: "Biblioteca"
     show:
-      bar_label: "Navegação da página"
-      back: "Voltar aos bundles e precons"
       set: "Expansão"
       code: "Código"
       release_date: "Lançamento"
@@ -432,14 +450,12 @@ pt-BR:
       out_of_range: "Esta página está além do último resultado."
       last_page: "Ir para a última página"
     show:
-      back: "Voltar ao catálogo"
       twda_decks: "Decks vencedores com esta carta"
       id: "ID: #%{id}"
       image_unavailable: "Imagem de %{name} indisponível"
       artists: "Artistas"
       group_badge: "Grupo %{group}"
       capacity_badge: "Capacidade"
-      bar_label: "Navegação da carta"
       text: "Texto"
       flavor_text: "Texto de ambientação"
       not_informed: "Não informado"

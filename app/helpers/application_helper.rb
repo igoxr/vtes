@@ -17,6 +17,20 @@ module ApplicationHelper
     link_to label, path, class: "nav-link", aria: { current: }
   end
 
+  # The page's trail (LRF-22): [label, href] from the section to the page itself (its href is
+  # ignored); none for the home. The layout shows it at the top of main, before :page_actions.
+  def breadcrumb(*items)
+    content_for :breadcrumb, render(Components::BreadcrumbComponent.new(items:))
+  end
+
+  # Bootstrap Icons "house" (MIT, https://icons.getbootstrap.com/icons/house/), inlined and
+  # decorative: the home of the breadcrumb (user decision of 2026-12-16, exception in DESIGN.md).
+  def icon_house
+    tag.svg(class: "icon-house", xmlns: "http://www.w3.org/2000/svg", width: 16, height: 16, fill: "currentColor", viewBox: "0 0 16 16", aria: { hidden: true }, focusable: "false") do
+      tag.path(d: "M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z")
+    end
+  end
+
   # Bootstrap Icons "list" (MIT, https://icons.getbootstrap.com/icons/list/), inlined and decorative.
   def icon_list
     tag.svg(class: "icon-list", xmlns: "http://www.w3.org/2000/svg", width: 20, height: 20, fill: "currentColor", viewBox: "0 0 16 16", aria: { hidden: true }, focusable: "false") do

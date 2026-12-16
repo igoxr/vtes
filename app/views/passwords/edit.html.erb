@@ -1,3 +1,4 @@
+<% breadcrumb([ t("breadcrumbs.access"), nil ], [ t("breadcrumbs.reset_password"), nil ]) %>
 <h1><%= t(".title") %></h1>
 
 <%= form_with url: password_path(params[:token]), method: :put do |form| %>
