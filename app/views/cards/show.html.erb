@@ -53,7 +53,8 @@
 
     <dl class="card-attributes">
       <% card_attribute_rows(@card).each do |key, value| %>
-        <div class="card-attribute">
+        <%# The text card's frame (card border-<tone>) on each attribute (LRF-30); a .card-body would break the dl. %>
+        <div class="card border-<%= @card.kind %> card-attribute">
           <dt><%= t(".#{key}") %></dt>
           <%= tag.dd value.present? ? safe_join([ card_attribute_icons(@card, key), value ].compact, " ") : t(".not_informed"),
                      class: ("text-body-secondary" if value.blank?) %>

@@ -479,6 +479,8 @@ pt-BR:
       title: "Decks Relacionados"
       precons: "Bundles e precons"
       no_precons: "Nenhum bundle ou precon contém esta carta."
+      precon: "Bundle ou precon"
+      quantity_header: "Quantidade"
       quantity: "×%{quantity}"
       your_decks: "Meus decks"
       no_user_decks: "Nenhum dos meus decks contém esta carta."

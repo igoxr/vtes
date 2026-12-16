@@ -9,11 +9,23 @@
   <% if precon_cards.empty? %>
     <p class="related-precons-empty"><%= t(".no_precons") %></p>
   <% else %>
-    <ul class="list-unstyled related-precons">
-      <% precon_cards.each do |link| %>
-        <li><%= link_to link.precon.label, precon_path(link.precon) %> <span class="text-body-secondary"><%= t(".quantity", quantity: link.quantity) %></span></li>
-      <% end %>
-    </ul>
+    <%# The printings table's markup and classes (LRF-29). %>
+    <table class="table table-hover related-precons">
+      <thead>
+        <tr>
+          <th><%= t(".precon") %></th>
+          <th><%= t(".quantity_header") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% precon_cards.each do |link| %>
+          <tr>
+            <td><%= link_to link.precon.label, precon_path(link.precon) %></td>
+            <td><%= t(".quantity", quantity: link.quantity) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
   <% end %>
 
   <p class="related-twda"><%= link_to t("cards.show.twda_decks"), twda_decks_path(card_id: card.id) %></p>

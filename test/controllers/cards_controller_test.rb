@@ -786,7 +786,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
   # Set, date and segments; the fourth cell is the collection column (COL-01).
   def printing_rows
-    css_select("table tbody tr").map { |row| row.css("td").first(3).map { _1.text.strip } }
+    css_select(".card-detail-main > table tbody tr").map { |row| row.css("td").first(3).map { _1.text.strip } }
   end
 
   test "a card printed in two sets lists both with date and quantity (CAT-17)" do
@@ -801,7 +801,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     get card_path(100004)
 
     assert_includes printing_rows, [ "Fifth Edition", "30/11/2020", "SoNY ×1, NBr ×1, PH ×1" ]
-    links = css_select("table tbody tr td:nth-child(3) a").map { [ _1.text, _1["href"] ] }
+    links = css_select(".card-detail-main > table tbody tr td:nth-child(3) a").map { [ _1.text, _1["href"] ] }
     assert_equal [ [ "SoNY ×1", "/precons/v5-sony" ], [ "NBr ×1", "/precons/v5-nbr" ], [ "PH ×1", "/precons/v5-ph" ] ], links
 
     follow = css_select("a[href='/precons/v5-ph']").first["href"]
@@ -816,7 +816,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".card-detail-main > .related-decks > h2#related-decks", "Decks Relacionados"
     assert_equal [ [ "Fifth Edition · NBr", "/precons/v5-nbr" ], [ "Fifth Edition · PH", "/precons/v5-ph" ], [ "Fifth Edition · SoNY", "/precons/v5-sony" ] ],
-                 css_select(".related-precons li a").map { [ _1.text, _1["href"] ] }
+                 css_select(".related-precons tbody td a").map { [ _1.text, _1["href"] ] }
     assert_select ".related-user-decks-empty", text: "Nenhum deck adicionado ainda. Entre para adicionar a um deck"
     assert_select ".related-user-decks-empty a[href=?]", new_session_path, text: "Entre para adicionar a um deck"
     assert_select ".related-user-decks", 0
@@ -903,6 +903,43 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-detail-summary .card-attribute > dt", minimum: 1
   end
 
+  test "related precons use the printings table pattern and keep their precon links (LRF-29)" do
+    get card_path(100004)
+
+    printings, precons = css_select(".card-detail-main table")
+    assert_equal printings["class"].split, precons["class"].split - [ "related-precons" ]
+    assert_equal "related-precons", (precons["class"].split - printings["class"].split).join
+    assert_equal [ "thead", "tbody" ], precons.element_children.map(&:name)
+    assert_equal [ "Bundle ou precon", "Quantidade" ], precons.css("thead tr th").map { _1.text.strip }
+    assert_equal [ [ "Fifth Edition · NBr", "/precons/v5-nbr", "×1" ], [ "Fifth Edition · PH", "/precons/v5-ph", "×1" ], [ "Fifth Edition · SoNY", "/precons/v5-sony", "×1" ] ],
+                 precons.css("tbody tr").map { |row| link = row.at_css("td:first-child a"); [ link.text, link["href"], row.at_css("td:nth-child(2)").text.strip ] }
+    assert_select ".related-decks ul.related-precons", 0
+  end
+
+  test "attribute cards take the text card's frame and tone, keeping the uppercase label (LRF-30)" do
+    css = Rails.root.join("app/assets/builds/application.css").read
+    assert_match(/\.card-attribute:not\(\.card\)\{[^}]*background:var\(--bg-surface\);border:1px solid var\(--bs-border-color\);border-radius:var\(--radius-md\)/, css)
+    assert_no_match(/[},]\.card-attribute[,{][^}]*(background|border)/, css)
+    assert_includes css, "dt,legend,.deck-detail-badge-label{font-size:var(--text-xs);font-weight:500;text-transform:uppercase;"
+    assert_no_match(/\.card[^{,]*\s+dt\{[^}]*text-transform/, css)
+
+    { 200002 => "crypt", 100004 => "library" }.each do |id, kind|
+      get card_path(id)
+      text_card = css_select(".card-detail-text").first["class"].split - [ "card-detail-text" ]
+      assert_equal [ "card", "border-#{kind}" ], text_card
+      attributes = css_select("dl.card-attributes > .card-attribute")
+      assert_operator attributes.size, :>, 0
+      attributes.each do |attribute|
+        assert_equal text_card + [ "card-attribute" ], attribute["class"].split
+        assert_equal [ "dt", "dd" ], attribute.element_children.map(&:name)
+      end
+    end
+
+    get precon_path("httb-psal")
+    assert_select ".deck-detail-summary > .card-attribute:not(.card)", minimum: 1
+    assert_select ".deck-detail-summary > .card-attribute.card", 0
+  end
+
   test "related decks list only the signed-in person's decks that hold the card (LRF-12)" do
     card = Card.find(100004)
     mine = Deck.create!(user: users(:one), name: "Meu Deck")
@@ -940,16 +977,16 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   test "rarity, print-on-demand and unpublished segments stay plain text (LRF-11)" do
     get card_path(200001)
 
-    assert_equal [ [ "/precons/kot-b" ] ], css_select("table tbody tr td:nth-child(3)").map { |cell| cell.css("a").map { _1["href"] } }.reject(&:empty?)
+    assert_equal [ [ "/precons/kot-b" ] ], css_select(".card-detail-main > table tbody tr td:nth-child(3)").map { |cell| cell.css("a").map { _1["href"] } }.reject(&:empty?)
     assert_equal [ "C, B ×2", "DTC" ], printing_rows.map(&:last)
 
     Precon.find_by!(slug: "kot-b").destroy!
     get card_path(200001)
-    assert_select "table tbody tr td:nth-child(3) a", 0
+    assert_select ".card-detail-main > table tbody tr td:nth-child(3) a", 0
     assert_equal [ "C, B ×2", "DTC" ], printing_rows.map(&:last)
 
     get card_path(100006)
-    assert_select "table tbody tr td:nth-child(3) a", 0
+    assert_select ".card-detail-main > table tbody tr td:nth-child(3) a", 0
   end
 
   test "with a session each printing has an add-to-collection form (COL-01)" do
@@ -958,20 +995,20 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     get card_path(200002)
 
     assert_select "th", text: "Coleção"
-    assert_select "tbody tr", 2
-    assert_select "tbody tr form[action=?][method=post]", collection_items_path, 2
-    assert_select "tbody tr form input[name='collection_item[quantity]'][value='1']", 2
-    assert_select "tbody tr form select[name='collection_item[condition]'] option", 12
-    assert_select "tbody tr form select[name='collection_item[language]'] option", 14
-    assert_select "tbody tr form input[type=submit][value=Adicionar]", 2
+    assert_select ".card-detail-main > table tbody tr", 2
+    assert_select ".card-detail-main > table tbody tr form[action=?][method=post]", collection_items_path, 2
+    assert_select ".card-detail-main > table tbody tr form input[name='collection_item[quantity]'][value='1']", 2
+    assert_select ".card-detail-main > table tbody tr form select[name='collection_item[condition]'] option", 12
+    assert_select ".card-detail-main > table tbody tr form select[name='collection_item[language]'] option", 14
+    assert_select ".card-detail-main > table tbody tr form input[type=submit][value=Adicionar]", 2
     assert_select "a", text: "Adicionar à coleção (Fazer login)", count: 0
   end
 
   test "without a session each printing shows the sign-in link and no form (COL-05)" do
     get card_path(200002)
 
-    assert_select "tbody tr form", 0
-    assert_select "tbody tr a[href=?]", new_session_path, text: "Adicionar à coleção (Fazer login)", count: 2
+    assert_select ".card-detail-main > table tbody tr form", 0
+    assert_select ".card-detail-main > table tbody tr a[href=?]", new_session_path, text: "Adicionar à coleção (Fazer login)", count: 2
   end
 
   test "KoT:C/B2 lists both segments of the printing, not collapsed (CAT-21)" do

@@ -905,8 +905,10 @@
     border-radius: var(--radius-lg);
   }
 
+  /* On the card page the attributes take the text card's own frame (.card border-<tone>, LRF-30);
+     the deck detail summary keeps this box. */
   .card-detail-box,
-  .card-attribute {
+  .card-attribute:not(.card) {
     color: var(--text-primary);
     background: var(--bg-surface);
     border: 1px solid var(--bs-border-color);
