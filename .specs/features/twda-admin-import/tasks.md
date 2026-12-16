@@ -3,7 +3,7 @@
 **Approved**: 2026-12-16 - user: "Aprovar e implementar"
 
 **Slice gate**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test <arquivos do "Gate" da fatia> -v`
-**Run all**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/models/user/roles_test.rb test/integration/users_role_tasks_test.rb test/models/import_run_test.rb test/models/twda/import_result_test.rb test/jobs/twda/import_job_test.rb test/jobs/import_run_reaper_job_test.rb test/controllers/admin/twda_imports_controller_test.rb -v`
+**Run all**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/models/user/roles_test.rb test/integration/users_role_tasks_test.rb test/models/import_run_test.rb test/models/twda/import_result_test.rb test/jobs/twda/import_job_test.rb test/jobs/import_run_reaper_job_test.rb test/controllers/admin/twda_imports_controller_test.rb test/integration/design_system_markup_test.rb -v`
 **Build**: `env RAILS_ENV=test bin/rails zeitwerk:check; flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci`
 
 Pré-condição da worktree (antes de `validate_tasks.py --execute`): `bundle config set --local path vendor/bundle && bundle install` (BSD-48; sem `.bundle/config` o `bin/rails` não acha as gems). Bateria sempre sob o `flock`, sem editar a árvore enquanto roda. Cada teste começa pelo ID (`test "TAI-07 ..."`). Executor sugerido entre colchetes; **[Designer]** marca fatia de UI (claude-opus-5-5).
