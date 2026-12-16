@@ -1,0 +1,44 @@
+<% breadcrumb([ t(".title"), nil ]) %>
+<h1><%= t(".title") %></h1>
+
+<% if @errors.present? %>
+  <ul class="error">
+    <% @errors.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<% if @can_submit %>
+  <%= form_with url: admin_twda_imports_path, multipart: true do |form| %>
+    <div class="mb-3">
+      <%= form.label :file, t(".file"), class: "form-label" %>
+      <%= form.file_field :file, accept: ".json,application/json", class: "form-control w-auto mw-100" %>
+    </div>
+    <%= form.submit t(".submit"), class: "btn btn-primary" %>
+  <% end %>
+<% end %>
+
+<h2><%= t(".history") %></h2>
+<% if @runs.empty? %>
+  <p><%= t(".empty") %></p>
+<% else %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col"><%= t(".requester") %></th>
+        <th scope="col"><%= t(".submitted_at") %></th>
+        <th scope="col"><%= t(".status") %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @runs.each do |run| %>
+        <tr>
+          <td><%= run.user.username %></td>
+          <td><%= l(run.submitted_at, format: :long) %></td>
+          <td><%= t("import_runs.statuses.#{run.status}") %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

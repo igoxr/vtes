@@ -5,6 +5,7 @@ require_relative "test_helpers/session_test_helper"
 require_relative "test_helpers/production_error_pages_helper"
 require_relative "test_helpers/catalog_import_helper"
 require_relative "test_helpers/legacy_kit_markup"
+require_relative "test_helpers/import_run_storage_helper"
 
 module ActiveSupport
   class TestCase

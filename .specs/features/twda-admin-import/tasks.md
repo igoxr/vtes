@@ -10,7 +10,7 @@ Pré-condição da worktree (antes de `validate_tasks.py --execute`): `bundle co
 
 ## Slices
 
-- [ ] **S1** Caminho mínimo: admin concedido por rake envia um `twda.json` válido, o run é criado `queued`, o job roda e grava `succeeded`, a página lista o run - TAI-01, TAI-02, TAI-15 **[Desenvolvedor]**
+- [x] **S1** Caminho mínimo: admin concedido por rake envia um `twda.json` válido, o run é criado `queued`, o job roda e grava `succeeded`, a página lista o run - TAI-01, TAI-02, TAI-15 **[Desenvolvedor]**
   Where: migrations `roles`, `user_roles`, `import_runs`, `import_run_counts`; `app/models/role.rb`, `user_role.rb`, `user.rb`, `import_run.rb`, `import_run_count.rb`; `lib/tasks/users.rake`; `app/jobs/twda/import_job.rb` (caminho feliz: `start!`, importador, `finish!`); `app/controllers/admin/twda_imports_controller.rb` (`index`, `create`, `prepend_before_action :authorize_import_access` exigindo `admin` nas duas ações, antes do CSRF); `config/routes.rb`; `app/views/admin/twda_imports/index.html.erb` funcional mínima (formulário + lista simples, componentes existentes); `config/application.rb` + `config/environments/test.rb` (`x.import_runs_dir`); `config/locales/pt-BR.yml` (`users.roles.*`, `import_runs.statuses.*`, `admin.twda_imports.*`); `test/fixtures/files/routes_snapshot.txt`
   Gate: `test/models/user/roles_test.rb test/integration/users_role_tasks_test.rb test/models/import_run_test.rb test/jobs/twda/import_job_test.rb test/controllers/admin/twda_imports_controller_test.rb test/integration/bootstrap_integration_test.rb`
 - [ ] **S2** Upload validado e arquivo interno: rejeições síncronas sem run nem job, nome UUID fora do controle do usuário, CSRF exigido, arquivo apagado na transição terminal - TAI-03, TAI-04, TAI-09 **[Desenvolvedor]**

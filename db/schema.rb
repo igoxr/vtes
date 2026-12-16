@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_120300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -159,7 +159,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_collection_imports_on_user_id", unique: true
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'applied'::character varying]::text[])", name: "collection_imports_status"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'applied'::character varying::text])", name: "collection_imports_status"
   end
 
   create_table "collection_items", force: :cascade do |t|
@@ -172,8 +172,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
     t.datetime "updated_at", null: false
     t.index ["printing_id"], name: "index_collection_items_on_printing_id"
     t.index ["user_id", "printing_id", "condition", "language"], name: "index_collection_items_on_key", unique: true
-    t.check_constraint "condition::text = ANY (ARRAY[''::character varying, 'near_mint'::character varying, 'lightly_played'::character varying, 'moderately_played'::character varying, 'heavily_played'::character varying, 'damaged'::character varying]::text[])", name: "collection_items_condition"
-    t.check_constraint "language::text = ANY (ARRAY[''::character varying, 'en'::character varying, 'pt'::character varying, 'es'::character varying, 'fr'::character varying, 'de'::character varying, 'it'::character varying]::text[])", name: "collection_items_language"
+    t.check_constraint "condition::text = ANY (ARRAY[''::character varying::text, 'near_mint'::character varying::text, 'lightly_played'::character varying::text, 'moderately_played'::character varying::text, 'heavily_played'::character varying::text, 'damaged'::character varying::text])", name: "collection_items_condition"
+    t.check_constraint "language::text = ANY (ARRAY[''::character varying::text, 'en'::character varying::text, 'pt'::character varying::text, 'es'::character varying::text, 'fr'::character varying::text, 'de'::character varying::text, 'it'::character varying::text])", name: "collection_items_language"
     t.check_constraint "quantity >= 1 AND quantity <= 9999", name: "collection_items_quantity"
   end
 
@@ -221,6 +221,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
     t.index ["name"], name: "index_disciplines_on_name", unique: true
   end
 
+  create_table "import_run_counts", force: :cascade do |t|
+    t.bigint "import_run_id", null: false
+    t.string "name", null: false
+    t.integer "value", null: false
+    t.index ["import_run_id", "name"], name: "index_import_run_counts_on_import_run_id_and_name", unique: true
+    t.check_constraint "value >= 0", name: "import_run_counts_value"
+  end
+
+  create_table "import_runs", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "status", default: "queued", null: false
+    t.string "file_token", null: false
+    t.string "job_id"
+    t.datetime "submitted_at", null: false
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.text "messages_text", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["file_token"], name: "index_import_runs_on_file_token", unique: true
+    t.index ["status"], name: "index_import_runs_on_status", where: "((status)::text = ANY ((ARRAY['queued'::character varying, 'running'::character varying])::text[]))"
+    t.index ["submitted_at", "id"], name: "index_import_runs_on_submitted_at_and_id", order: :desc
+    t.index ["user_id"], name: "index_import_runs_on_user_id"
+    t.check_constraint "(status::text <> ALL (ARRAY['running'::character varying, 'succeeded'::character varying]::text[])) OR started_at IS NOT NULL", name: "import_runs_started"
+    t.check_constraint "(status::text = ANY (ARRAY['succeeded'::character varying, 'failed'::character varying]::text[])) = (finished_at IS NOT NULL)", name: "import_runs_finished"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'succeeded'::character varying, 'failed'::character varying]::text[])", name: "import_runs_status"
+  end
+
   create_table "precon_cards", force: :cascade do |t|
     t.bigint "precon_id", null: false
     t.bigint "card_id", null: false
@@ -258,6 +286,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
     t.datetime "updated_at", null: false
     t.index ["card_id", "card_set_id"], name: "index_printings_on_card_id_and_card_set_id", unique: true
     t.index ["card_set_id"], name: "index_printings_on_card_set_id"
+  end
+
+  create_table "roles", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_roles_on_name", unique: true
+    t.check_constraint "name::text = ANY (ARRAY['admin'::character varying, 'moderator'::character varying]::text[])", name: "roles_name"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -305,7 +341,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
     t.index ["card_id", "twda_deck_id"], name: "index_twda_deck_cards_on_card_and_deck"
     t.index ["twda_deck_id", "external_card_id"], name: "index_twda_deck_cards_on_deck_and_external_card", unique: true
     t.check_constraint "count >= 1 AND count <= 999", name: "twda_deck_cards_count"
-    t.check_constraint "kind::text = ANY (ARRAY['crypt'::character varying, 'library'::character varying]::text[])", name: "twda_deck_cards_kind"
+    t.check_constraint "kind::text = ANY (ARRAY['crypt'::character varying::text, 'library'::character varying::text])", name: "twda_deck_cards_kind"
   end
 
   create_table "twda_decks", force: :cascade do |t|
@@ -353,6 +389,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
     t.check_constraint "rounds >= 0", name: "twda_events_rounds"
   end
 
+  create_table "user_roles", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "role_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["role_id"], name: "index_user_roles_on_role_id"
+    t.index ["user_id", "role_id"], name: "index_user_roles_on_user_id_and_role_id", unique: true
+    t.index ["user_id"], name: "index_user_roles_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email_address", null: false
     t.string "password_digest", null: false
@@ -386,6 +432,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
   add_foreign_key "deck_twda_origins", "decks", on_delete: :cascade
   add_foreign_key "deck_twda_origins", "twda_decks", on_delete: :nullify
   add_foreign_key "decks", "users", on_delete: :cascade
+  add_foreign_key "import_run_counts", "import_runs", on_delete: :cascade
+  add_foreign_key "import_runs", "users"
   add_foreign_key "precon_cards", "cards", on_delete: :cascade
   add_foreign_key "precon_cards", "precons", on_delete: :cascade
   add_foreign_key "precons", "card_sets", on_delete: :cascade
@@ -398,4 +446,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
   add_foreign_key "twda_deck_cards", "twda_decks", on_delete: :cascade
   add_foreign_key "twda_decks", "twda_events", on_delete: :restrict
   add_foreign_key "twda_events", "twda_countries", column: "country_id", on_delete: :restrict
+  add_foreign_key "user_roles", "roles"
+  add_foreign_key "user_roles", "users", on_delete: :cascade
 end

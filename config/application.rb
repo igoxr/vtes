@@ -31,6 +31,9 @@ module Vtes
     config.eager_load_paths << Rails.root.join("app/shared")
     Rails.autoloaders.main.ignore(Rails.root.join("app/shared/partials"))
 
+    # Where uploaded import sources wait for the job (a Kamal volume in production).
+    config.x.import_runs_dir = Rails.root.join("storage/import_runs")
+
     config.i18n.default_locale = :"pt-BR"
 
     # config.time_zone = "Central Time (US & Canada)"

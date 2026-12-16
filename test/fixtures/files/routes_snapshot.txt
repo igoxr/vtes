@@ -60,6 +60,8 @@ GET /collection/import(.:format) collection_imports#show
 DELETE /collection/import(.:format) collection_imports#destroy
 POST /collection/import(.:format) collection_imports#create
 GET /collection(.:format) collections#show
+GET /admin/twda_imports(.:format) admin/twda_imports#index
+POST /admin/twda_imports(.:format) admin/twda_imports#create
 GET /up(.:format) rails/health#show
 GET / home#show
 GET /recede_historical_location(.:format) turbo/native/navigation#recede

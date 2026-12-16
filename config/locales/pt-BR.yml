@@ -872,6 +872,35 @@ pt-BR:
       library_too_small: "A biblioteca tem %{count} cartas; o mínimo é %{minimum}."
       library_too_large: "A biblioteca tem %{count} cartas; o máximo é %{maximum}."
       crypt_groups_invalid: "A cripta mistura os grupos %{groups}; use um único grupo ou dois grupos consecutivos."
+  users:
+    roles:
+      usage_grant: "Uso: bin/rails users:grant_role EMAIL=pessoa@exemplo.com ROLE=admin|moderator"
+      usage_revoke: "Uso: bin/rails users:revoke_role EMAIL=pessoa@exemplo.com ROLE=admin|moderator"
+      user_not_found: "Usuário %{email} não encontrado."
+      invalid_role: "Papel %{role} inválido; use admin ou moderator."
+      granted: "Papel %{role} concedido a %{email}."
+      already_granted: "%{email} já tem o papel %{role}."
+      revoked: "Papel %{role} revogado de %{email}."
+      not_granted: "%{email} não tem o papel %{role}."
+  import_runs:
+    statuses:
+      queued: "Enfileirada"
+      running: "Em execução"
+      succeeded: "Concluída"
+      failed: "Falhou"
+  admin:
+    twda_imports:
+      create:
+        queued: "Arquivo recebido; a importação foi enfileirada."
+      index:
+        title: "Importar TWDA"
+        file: "Arquivo da TWDA (JSON)"
+        submit: "Enviar e importar"
+        history: "Execuções recentes"
+        empty: "Nenhuma importação registrada."
+        requester: "Solicitante"
+        submitted_at: "Enviada em"
+        status: "Estado"
   activerecord:
     models:
       deck: "Deck"

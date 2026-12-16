@@ -4,6 +4,9 @@ class User < ApplicationRecord
   has_many :collection_items, dependent: :delete_all
   has_many :decks, dependent: :destroy
   has_one :collection_import, dependent: :destroy
+  has_many :user_roles, dependent: :delete_all
+  has_many :roles, through: :user_roles
+  has_many :import_runs, dependent: :restrict_with_exception
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :username, with: ->(u) { u.strip.downcase }
@@ -20,4 +23,23 @@ class User < ApplicationRecord
   generates_token_for :email_confirmation, expires_in: 24.hours do
     confirmed_at
   end
+
+  def role?(name) = roles.exists?(name: name.to_s)
+
+  def grant_role!(name)
+    role = Role.create_or_find_by!(name: checked_role_name(name))
+    user_roles.create_or_find_by!(role:).previously_new_record? ? :granted : :already_granted
+  end
+
+  def revoke_role!(name)
+    user_roles.where(role: Role.where(name: checked_role_name(name))).delete_all.positive? ? :revoked : :not_granted
+  end
+
+  private
+    def checked_role_name(name)
+      name = name.to_s
+      raise ArgumentError, "unknown role: #{name}" unless Role::NAMES.include?(name)
+
+      name
+    end
 end
