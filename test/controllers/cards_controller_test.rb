@@ -584,10 +584,37 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     css = Rails.root.join("app/assets/builds/application.css").read
     assert_match(/body>\.page-bar\{position:sticky;top:var\(--bar-height\);z-index:2;[^}]*min-block-size:var\(--crumbs-height\)/, css)
     assert_includes css, "body>.page-bar{grid-area:crumbs}"
-    assert_includes css, 'grid-template-areas:"bar bar" "crumbs crumbs" "aside main" "footer footer"'
-    assert_includes css, "body:has(>.page-bar)>aside{top:calc(var(--bar-height) + var(--crumbs-height))"
     assert_includes css, ".page-bar .breadcrumb-item{display:flex;align-items:center}"
     assert_includes css, ".page-bar .breadcrumb{"
+  end
+
+  test "from 48rem the breadcrumb covers only the content column and the sidebar runs full height below the navbar (LRF-26)" do
+    css = Rails.root.join("app/assets/builds/application.css").read
+
+    assert_includes css, 'grid-template-areas:"bar bar" "aside crumbs" "aside main" "footer footer"'
+    assert_includes css, "body>aside{position:sticky;top:var(--bar-height);align-self:start;block-size:calc(100vh - var(--bar-height) - var(--footer-height))"
+    assert_not_includes css, "body:has(>.page-bar)>aside"
+    assert_includes css, 'html[data-sidebar=collapsed] body{grid-template-columns:minmax(0, 1fr);grid-template-areas:"bar" "crumbs" "main" "footer"}'
+    assert_includes css, 'grid-template-areas:"bar" "crumbs" "aside" "main" "footer"'
+
+    get card_path(200002)
+    assert_select "body > nav.navbar + div.page-bar + aside#sidebar", 1
+  end
+
+  test "the expanded sidebar is final from the first paint: no sheet header, no overflow, without waiting for JS (LRF-27)" do
+    css = Rails.root.join("app/assets/builds/application.css").read
+    wide = css[/@media\(width >= 48rem\)\{html\[data-sidebar=collapsed\] \.sidebar\{display:none\}[^@]*\}\}/]
+
+    assert wide, "the wide sidebar rules"
+    assert_includes wide, ".sidebar .offcanvas-header{display:none}"
+    assert_includes wide, ".sidebar .offcanvas-body{display:flex;flex-grow:0;padding:0;overflow-y:visible}"
+    assert_includes wide, ".sidebar .offcanvas-body>nav{min-block-size:calc(100vh - var(--bar-height) - var(--footer-height))}"
+    assert_includes css, "body>aside{position:sticky;top:var(--bar-height);align-self:start;block-size:calc(100vh - var(--bar-height) - var(--footer-height));overflow-y:auto}"
+
+    get card_path(200002)
+    assert_select "aside#sidebar.offcanvas-start.sidebar:not(.offcanvas-md)", 1
+    assert_select "aside#sidebar .offcanvas-header .sidebar-close", 1
+    assert_includes css, "@media(width < 48rem){html[data-js] .sidebar:not(.offcanvas-md){display:none}"
   end
 
   test "the not found pages carry no trail (LRF-22)" do

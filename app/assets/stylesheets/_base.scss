@@ -317,7 +317,7 @@
       grid-template-rows: auto auto 1fr auto;
       grid-template-areas:
         "bar bar"
-        "crumbs crumbs"
+        "aside crumbs"
         "aside main"
         "footer footer";
     }
@@ -328,12 +328,6 @@
       align-self: start;
       block-size: calc(100vh - var(--bar-height) - var(--footer-height));
       overflow-y: auto;
-    }
-
-    /* Below the sticky breadcrumb bar when the page has one (LRF-24). */
-    body:has(> .page-bar) > aside {
-      top: calc(var(--bar-height) + var(--crumbs-height));
-      block-size: calc(100vh - var(--bar-height) - var(--crumbs-height) - var(--footer-height));
     }
 
     /* Collapsed (offcanvas): the menu button brings it back; the choice lives on <html>. */

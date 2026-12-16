@@ -177,6 +177,21 @@
     .sidebar .offcanvas-body > nav {
       min-block-size: calc(100vh - var(--bar-height) - var(--footer-height));
     }
+
+    /* From 48rem the sidebar is never a sheet, so its final state must not wait for the
+       controller to add offcanvas-md (LRF-27): the same rules Bootstrap gives .offcanvas-md
+       from md, on .sidebar itself. Without them the first paint of a load showed the sheet's
+       "Fechar menu" header and the column overflowed its height with a scrollbar. */
+    .sidebar .offcanvas-header {
+      display: none;
+    }
+
+    .sidebar .offcanvas-body {
+      display: flex;
+      flex-grow: 0;
+      padding: 0;
+      overflow-y: visible;
+    }
   }
 
   /* Below 48rem, with JS, offcanvas-md (added by the controller) makes the sidebar a sheet from
@@ -781,8 +796,9 @@
   /* Page bar (LRF-22, LRF-23): the breadcrumb and, on a detail page, its actions (card ID,
      winning decks, copy) on one row; on a detail frame a hairline closes it. Then the card
      page's image column (20rem) beside the data, stacked below 62rem. */
-  /* A full-width bar stuck right below the top bar (LRF-24): one line, opaque like the bar,
-     closed by a hairline; a long trail scrolls sideways instead of growing the bar. */
+  /* A bar stuck right below the top bar (LRF-24), over the content column only: from 48rem the
+     sidebar takes the full height beside it (LRF-26). One line, opaque like the bar, closed by a
+     hairline; a long trail scrolls sideways instead of growing the bar. */
   body > .page-bar {
     position: sticky;
     top: var(--bar-height);
