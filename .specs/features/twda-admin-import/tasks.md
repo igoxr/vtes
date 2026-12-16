@@ -35,10 +35,12 @@ Pré-condição da worktree (antes de `validate_tasks.py --execute`): `bundle co
 Proof: visit - servidor de desenvolvimento, usuário com `users:grant_role ROLE=admin`, envio de `test/fixtures/files/twda_sample.json` em `/admin/twda_imports`; sem teste de navegador (AD-014)
 
 **C2** - Custo da validação síncrona medido de novo com o `twda.json` real: tempo e RSS de `Twda::Source.read` registrados no Handoff (TAI-03)
-Proof: command - `bin/rails runner` com `Twda::Source.read(<twda.json>)` e `VmRSS` antes e depois (medição do design: 3,08 s, +266 MiB)
+Proof: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test bin/rails runner 'rss = -> { File.read("/proc/self/status")[/VmRSS:\s+(\d+) kB/, 1].to_i / 1024.0 }; b = rss.call; t = Process.clock_gettime(Process::CLOCK_MONOTONIC); r = Twda::Source.read("tmp/twda_real.json"); s = Process.clock_gettime(Process::CLOCK_MONOTONIC) - t; a = rss.call; puts format("C2 success=%s decks=%s read=%.2fs VmRSS before=%.0fMiB after=%.0fMiB delta=%.0fMiB", r.success?, r.dataset&.decks&.size, s, b, a, a - b); exit(r.success? ? 0 : 1)'`
+(precisa de `tmp/twda_real.json`, o twda.json público de https://static.krcg.org/data/twda.json, não versionado; sai 1 se a fonte não for aceita)
 
 ## Handoff
 
 **Settled mid-build:** none
+**Measured (C2, 2026-12-16):** `Twda::Source.read` do twda.json real (30.760.358 bytes, 4.736 decks), RAILS_ENV=test, 2 execuções independentes: 1,39 s e 1,32 s; VmRSS 107 MiB -> 395 MiB (+288) e 107 -> 387 MiB (+281). Medição do design: 3,08 s e +266 MiB; o RSS fica no mesmo patamar e o tempo foi menor. Decisão de aceitar o custo na requisição web continua do usuário.
 **Dispatched:** none
 **Walked:** none
