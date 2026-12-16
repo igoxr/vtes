@@ -848,7 +848,34 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     get card_path(100006)
 
     assert_select ".related-decks h3", text: "Meus decks"
-    assert_select ".related-user-decks-empty", text: "Nenhum deck seu contém esta carta."
+    assert_select ".related-user-decks-empty", text: "Nenhum dos meus decks contém esta carta."
+  end
+
+  test "the ID badge closes the title line: compact title and badges, the ID last beside the name (LRF-25)" do
+    css = Rails.root.join("app/assets/builds/application.css").read
+
+    assert_includes css, ".card-detail-heading{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1);"
+    assert_match(/\.card-detail-heading h1[^{]*\{margin:0 var\(--space-2\) 0 0;font-size:var\(--text-lg\)\}/, css)
+    assert_match(/\.card-detail-heading \.badge\{[^}]*padding-inline:var\(--space-2\)/, css)
+
+    get card_path(200003)
+    heading = css_select(".card-detail-heading").first
+    assert_equal [ "h1", "span", "span", "span", "span", "span" ], heading.element_children.map(&:name)
+    assert_equal "ID: #200003", heading.element_children.last.text.strip
+  end
+
+  test "on a detail the legal footer follows the content and the sidebar keeps the window height (LRF-19)" do
+    css = Rails.root.join("app/assets/builds/application.css").read
+
+    assert_includes css, "body[data-page-frame=lean]{min-block-size:calc(100vh + var(--footer-height))}"
+    assert_includes css, "body[data-page-frame=lean]>footer{position:relative}"
+    assert_includes css, "body[data-page-frame=lean]>aside{block-size:calc(100vh - var(--bar-height))}"
+    assert_includes css, "body[data-page-frame=lean] .sidebar .offcanvas-body>nav{min-block-size:calc(100vh - var(--bar-height))}"
+
+    get card_path(200002)
+    assert_select "body[data-page-frame=lean] > footer", text: /Dark Pack/
+    get cards_path(kind: "crypt")
+    assert_select "body[data-page-frame]", 0
   end
 
   test "related decks list only the signed-in person's decks that hold the card (LRF-12)" do
@@ -867,7 +894,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     get card_path(200006)
 
-    assert_select ".related-user-decks-empty", text: "Nenhum deck seu contém esta carta."
+    assert_select ".related-user-decks-empty", text: "Nenhum dos meus decks contém esta carta."
   end
 
   test "the side box keeps the existing add-to-deck form and collection stays per printing (LRF-13)" do
