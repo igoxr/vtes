@@ -224,6 +224,11 @@
 - **Motivo:** item 7 e respostas Q18/Q19 da emenda `layout-refinements`, em 2026-12-16: “Detalhe da carta de cripta e de biblioteca (Recomendado)” e “Sim, as três seguem o mesmo layout (Recomendado)”. A captura original não tem sidebar; a diferença foi aprovada pelo usuário. Reverte a decisão visual anterior “Reintroduzir navbar enxuta” apenas quanto à exclusão da sidebar.
 - **Status:** AD-049 active; aprovada pelo usuário em 2026-12-16; supersede a interpretação anterior da moldura nos critérios LRF-01/LRF-19.
 
+### AD-050 — Breadcrumb restrito à coluna de conteúdo
+- **Decisão:** o breadcrumb sticky fica restrito à coluna de conteúdo logo abaixo da navbar; a sidebar expandida começa logo abaixo da navbar e ocupa a altura disponível, sem ficar abaixo nem ser coberta pelo breadcrumb. Esta decisão supersede a parte da LRF-24 que posicionava a sidebar abaixo da barra do breadcrumb.
+- **Motivo:** item 11 da emenda pós-aprovação `layout-refinements`, 2026-12-16: o usuário definiu que a trilha não deve ficar acima da sidebar e que, ao expandi-la, o breadcrumb aparece somente sobre o conteúdo.
+- **Status:** AD-050 active; decisão registrada pela instrução do usuário em 2026-12-16; aplica-se às LRF-24 e LRF-26.
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").
