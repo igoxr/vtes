@@ -1,6 +1,6 @@
 # layout-refinements proofs
 
-**HEAD**: f729de5
+**HEAD**: efcb987
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 11 pass, 0 fail
@@ -24,19 +24,19 @@
 `Run unit` - exit 0
 
 ```
-Catalog::ImporterTest#test_the_load_publishes_the_bundle/precon_segments_of_the_source_with_their_cards_and_quantities_(LRF-08,_LRF-09) = 0.10 s = .
-Catalog::ImporterTest#test_imported_relations_match_the_source_(CAT-01,_CAT-02,_CAT-03) = 0.12 s = .
-Catalog::ImporterTest#test_an_invalid_ZIP_leaves_the_previously_imported_catalog_identical_(CAT-05) = 0.11 s = .
-Catalog::ImporterTest#test_an_import_while_another_connection_holds_the_lock_fails_and_changes_nothing = 0.04 s = .
-Catalog::ImporterTest#test_an_import_that_prunes_a_printing_nobody_collects_still_succeeds_(COL-06) = 0.19 s = .
-Catalog::ImporterTest#test_pruning_the_clan_and_disciplines_a_TWDA_deck_snapshot_names_succeeds_and_keeps_the_archetype_(TWDA-08) = 0.21 s = .
-Catalog::ImporterTest#test_a_reimport_keeps_precon_IDs_and_slugs,_and_follows_cards_that_leave_or_change_(LRF-09) = 0.24 s = .
-PreconsControllerTest#test_a_product_shows_its_crypt_and_library_cards_with_the_source_quantities_(LRF-09) = 0.11 s = .
-PreconsControllerTest#test_the_listing_shows_every_loaded_bundle/precon_by_label_and_links_to_its_detail_(LRF-08) = 0.11 s = .
-PreconsControllerTest#test_an_unknown_product_answers_not_found = 0.10 s = .
-PreconsControllerTest#test_a_product_with_only_one_kind_of_card_omits_the_other_section_(LRF-09) = 0.10 s = .
-PreconsControllerTest#test_the_listing_and_the_main_nav_link_to_the_precons_page_(LRF-08) = 0.11 s = .
+Catalog::PreconsTest#test_quantities_are_aggregated_per_card_and_a_missing_number_is_one_copy,_as_VEKN_states_(LRF-09) = 0.00 s = .
+Catalog::PreconsTest#test_only_segments_outside_the_booster_rarities_and_print-on-demand_become_products_(LRF-08) = 0.00 s = .
+Catalog::PreconsTest#test_a_product_with_a_non-integer_quantity_has_no_identifiable_list_and_is_not_published_(LRF-09) = 0.00 s = .
+PreconsControllerTest#test_a_product_shows_its_crypt_and_library_cards_with_the_source_quantities_(LRF-09) = 0.13 s = .
+Catalog::FilterOptionsTest#test_sects_are_the_8_CAT-28_values_in_order_for_both_kinds_(CAT-28) = 0.15 s = .
+Catalog::FilterOptionsTest#test_traits_come_only_from_the_structured_card_attributes_(CAT-26) = 0.12 s = .
+Catalog::FilterOptionsTest#test_expansions_are_the_55_CAT-27_keys_in_order_for_both_kinds,_never_a_raw_Abbrev_(CAT-27,_CAT-32) = 0.12 s = .
+Catalog::FilterOptionsTest#test_precons_are_SET_code_pairs_that_exclude_C_U_R_V_and_empty_codes_(CAT-25) = 0.19 s = .
+Catalog::FilterOptionsTest#test_library_lists_types,_costs_and_its_own_clans_and_disciplines = 0.10 s = .
+Catalog::FilterOptionsTest#test_superior_levels_are_listed_only_for_disciplines_some_crypt_card_has_at_superior_(LRF-07) = 0.18 s = .
+Catalog::FilterOptionsTest#test_crypt_lists_only_crypt_clans,_disciplines,_groups_and_capacities = 0.10 s = .
+Catalog::FilterOptionsTest#test_artists_are_card-level_name_and_id_pairs_of_the_kind = 0.13 s = .
 
-Finished in 9.824421s, 9.5680 runs/s, 70.2331 assertions/s.
-94 runs, 690 assertions, 0 failures, 0 errors, 0 skips
+Finished in 10.556661s, 9.0938 runs/s, 67.6350 assertions/s.
+96 runs, 714 assertions, 0 failures, 0 errors, 0 skips
 ```
