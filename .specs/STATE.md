@@ -214,6 +214,16 @@
 - **Motivo:** emenda pós-aprovação da spec `layout-refinements` (Q13, 2026-12-15); a captura agrupa ações existentes na lateral, mas a página atual mantém a coleção nas linhas de impressão.
 - **Status:** AD-047 active; decisão registrada pela instrução do usuário em 2026-12-15; aplica-se à diferença visual e aos critérios LRF-12/13.
 
+### AD-048 — Detalhe compartilhado de TWDA e precon nesta branch
+- **Decisão:** R4 padroniza `/twda/:id` e `/precons/:slug` usando um componente compartilhado de detalhe de deck, com badges e listas de cripta/biblioteca; cada página mantém seus próprios dados e links.
+- **Motivo:** resposta Q14 = “Sim, R4 nesta branch (Recomendado)” e Q15 = “Componente compartilhado de detalhe de deck (Recomendado)”; campos visuais equivalentes passam a badges conforme Q16. A alteração reabre a verificação ao fim.
+- **Status:** AD-048 active; aprovada pelo usuário em 2026-12-16; aplica-se à emenda pós-aprovação da spec `layout-refinements` (LRF-14..18).
+
+### AD-049 — Sidebar nos detalhes centralizados de carta, precon e TWDA
+- **Decisão:** os detalhes de carta (cripta e biblioteca), precon e deck TWDA usam a mesma moldura: sidebar, navbar enxuta, conteúdo centralizado com largura máxima de 66rem e barra de página com voltar; a sidebar conserva o comportamento responsivo existente. Supera a interpretação anterior de que a moldura enxuta excluía a sidebar, mantendo sua navbar compacta.
+- **Motivo:** item 7 e respostas Q18/Q19 da emenda `layout-refinements`, em 2026-12-16: “Detalhe da carta de cripta e de biblioteca (Recomendado)” e “Sim, as três seguem o mesmo layout (Recomendado)”. A captura original não tem sidebar; a diferença foi aprovada pelo usuário. Reverte a decisão visual anterior “Reintroduzir navbar enxuta” apenas quanto à exclusão da sidebar.
+- **Status:** AD-049 active; aprovada pelo usuário em 2026-12-16; supersede a interpretação anterior da moldura nos critérios LRF-01/LRF-19.
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").
