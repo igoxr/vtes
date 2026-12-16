@@ -3,6 +3,8 @@
 # server-generated UUID until the run reaches a terminal state.
 class ImportRun < ApplicationRecord
   TOKEN_FORMAT = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/
+  # A queued or running run older than this has no job left to close it.
+  STALE_AFTER = 30.minutes
   Submission = Data.define(:run, :errors) do
     def success? = errors.empty?
   end
@@ -21,6 +23,13 @@ class ImportRun < ApplicationRecord
   # Validates the upload synchronously (nothing is stored on rejection), copies it
   # under a server-generated name and enqueues the import. `original_filename` is
   # never used: the validation reads the Rack tempfile.
+  # Hard worker death leaves no job to finish the run: close it as interrupted.
+  def self.fail_stale!(now: Time.current)
+    cutoff = now - STALE_AFTER
+    stale = where(status: "queued", submitted_at: ...cutoff).or(where(status: "running", started_at: ...cutoff))
+    stale.find_each.count { |run| run.fail!(:interrupted) }
+  end
+
   def self.submit(user:, upload:)
     tempfile = upload.tempfile if upload.respond_to?(:tempfile)
     return rejected(I18n.t("import_runs.problems.file_required")) unless tempfile
@@ -62,7 +71,8 @@ class ImportRun < ApplicationRecord
   end
 
   def start!
-    transition!(from: %w[queued], status: "running", started_at: Time.current)
+    # `running` is accepted for the redelivery of a job after a graceful worker stop.
+    transition!(from: %w[queued running], status: "running", started_at: Time.current)
   end
 
   def finish!(result)

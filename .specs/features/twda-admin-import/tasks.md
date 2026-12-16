@@ -19,7 +19,7 @@ Pré-condição da worktree (antes de `validate_tasks.py --execute`): `bundle co
 - [x] **S3** Resultado terminal completo: contagens, todas as mensagens pt-BR, falha do importador, conflito de lock e erro inesperado sem dados parciais - TAI-06, TAI-07, TAI-10 **[Desenvolvedor]**
   Where: `Twda::ImportResult#full_messages`; `ImportRun#finish!`/`#fail!` (`file_missing`, `unexpected_error`); `Twda::ImportJob` rescue; teste de lock com segunda conexão `PG.connect` (padrão `test/models/twda/importer_test.rb:241-254`) conferindo tabelas TWDA intactas
   Gate: `test/models/twda/import_result_test.rb test/models/import_run_test.rb test/jobs/twda/import_job_test.rb test/models/twda/importer_test.rb test/integration/twda_import_task_test.rb`
-- [ ] **S4** Recuperação após reinício do worker: reentrega reexecuta (P1 = A), run preso vira `failed` (`interrupted`) e o arquivo some - TAI-12 **[Desenvolvedor]**
+- [x] **S4** Recuperação após reinício do worker: reentrega reexecuta (P1 = A), run preso vira `failed` (`interrupted`) e o arquivo some - TAI-12 **[Desenvolvedor]**
   Where: `ImportRun#start!` (`queued`/`running` → `running`), `ImportRun.fail_stale!` com `STALE_AFTER`, `app/jobs/import_run_reaper_job.rb`, `config/recurring.yml` (`production:`); testes com `travel_to`.
   Gate: `test/models/import_run_test.rb test/jobs/twda/import_job_test.rb test/jobs/import_run_reaper_job_test.rb`
 - [ ] **S5** Histórico e papéis: 20 mais recentes para admin e moderator, moderator só lê (404 em `create`, sem formulário), quem não tem papel recebe 404 em tudo sem dado nem escrita - TAI-08, TAI-13, TAI-14 **[Desenvolvedor]**

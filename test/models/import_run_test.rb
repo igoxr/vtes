@@ -42,10 +42,13 @@ class ImportRunTest < ActiveSupport::TestCase
     assert_not run.finish!(result), "a terminal run does not move again"
   end
 
-  test "TAI-02 start! refuses a run that is not queued" do
+  test "TAI-02 start! refuses a run that already reached a terminal state" do
     run = ImportRun.submit(user: @user, upload: twda_upload).run
     assert run.start!
+    run.finish!(Twda::ImportResult.failure([]))
+
     assert_not run.start!
+    assert_equal "failed", run.reload.status
   end
 
   def assert_rejected(upload, message)
@@ -172,5 +175,47 @@ class ImportRunTest < ActiveSupport::TestCase
       assert_equal [ "failed", message ], [ run.reload.status, run.messages_text ]
       assert_not_nil run.finished_at
     end
+  end
+
+  test "TAI-12 start! accepts a running run (redelivery after a graceful stop) and renews started_at" do
+    run = ImportRun.submit(user: @user, upload: twda_upload).run
+    first = Time.zone.parse("2026-12-16 10:00:00")
+    travel_to(first) { assert run.start! }
+
+    travel_to(first + 10.seconds) { assert run.start! }
+
+    assert_equal [ "running", first + 10.seconds ], [ run.reload.status, run.started_at ]
+    assert_nil run.finished_at
+    assert run.file_path.file?
+  end
+
+  test "TAI-12 fail_stale! fails queued and running runs older than 30 minutes as interrupted and deletes the file" do
+    now = Time.zone.parse("2026-12-16 12:00:00")
+    queued_old = queued_recent = running_old = running_recent = done = nil
+    travel_to(now - 31.minutes) do
+      queued_old = ImportRun.submit(user: @user, upload: twda_upload).run
+      running_old = ImportRun.submit(user: @user, upload: twda_upload).run
+      running_old.start!
+      done = ImportRun.submit(user: @user, upload: twda_upload).run
+      done.start!
+      done.finish!(Twda::ImportResult.new(success: true, counts: {}, errors: [], warnings: []))
+    end
+    travel_to(now - 29.minutes) do
+      queued_recent = ImportRun.submit(user: @user, upload: twda_upload).run
+      running_recent = ImportRun.submit(user: @user, upload: twda_upload).run
+      running_recent.start!
+    end
+
+    assert_equal 2, ImportRun.fail_stale!(now:)
+
+    [ queued_old, running_old ].each do |run|
+      run.reload
+      assert_equal [ "failed", I18n.t("import_runs.problems.interrupted") ], [ run.status, run.messages_text ]
+      assert_not_nil run.finished_at
+      assert_not run.file_path.exist?
+    end
+    assert_equal [ "queued", "running", "succeeded" ], [ queued_recent, running_recent, done ].map { _1.reload.status }
+    assert queued_recent.file_path.file? && running_recent.file_path.file?
+    assert_equal 0, ImportRun.fail_stale!(now:)
   end
 end

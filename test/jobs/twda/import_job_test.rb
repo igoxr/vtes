@@ -112,4 +112,28 @@ class Twda::ImportJobTest < ActiveJob::TestCase
     Twda::Importer.send(:define_method, :prune_orphans, original)
     Twda::Importer.send(:private, :prune_orphans)
   end
+
+  test "TAI-12 a redelivered job for a running run runs the import again and ends succeeded" do
+    run = run_job_for
+    assert run.start!, "the first delivery was cut short after start!"
+    assert_equal "running", run.reload.status
+
+    Twda::ImportJob.perform_now(run)
+
+    run.reload
+    assert_equal "succeeded", run.status
+    assert_equal 8, Twda::Deck.count
+    assert_not run.file_path.exist?
+  end
+
+  test "TAI-12 a redelivery for a terminal run is a no-op" do
+    run = run_job_for
+    perform_enqueued_jobs
+    finished_at = run.reload.finished_at
+
+    assert_no_difference -> { Twda::Deck.count } do
+      Twda::ImportJob.perform_now(run)
+    end
+    assert_equal [ "succeeded", finished_at ], [ run.reload.status, run.finished_at ]
+  end
 end
