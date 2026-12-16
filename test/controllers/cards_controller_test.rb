@@ -453,7 +453,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
       assert_select "body[data-page-frame=lean][data-controller=sidebar]", 1, path
       assert_select "body > nav.navbar .sidebar-trigger[aria-controls=sidebar]", 1, path
       assert_select "body > aside#sidebar", 1, path
-      assert_select "main#conteudo > .page-bar nav[aria-label=Trilha]", 1, path
+      assert_select "body > .page-bar nav[aria-label=Trilha]", 1, path
       assert_select "body > footer", { text: /Dark Pack/ }, path
     end
 
@@ -503,7 +503,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
   # The breadcrumb of the page: [text, href, aria-current] of each item, from the home.
   def trail
-    css_select("main#conteudo > .page-bar > nav.breadcrumb-trail[aria-label=Trilha] > ol.breadcrumb > li.breadcrumb-item")
+    css_select("body > .page-bar > nav.breadcrumb-trail[aria-label=Trilha] > ol.breadcrumb > li.breadcrumb-item")
       .map { |item| [ item.text.squish, item.at_css("a")&.[]("href"), item["aria-current"] ] }
   end
 
@@ -515,8 +515,8 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     get root_path
     assert_equal [ [ "Início", nil, "page" ] ], trail
-    assert_select "main .page-bar li.breadcrumb-item.active svg.icon-house[aria-hidden=true]", 1
-    assert_select "main .page-bar li.breadcrumb-item .visually-hidden", "Início"
+    assert_select "body > .page-bar li.breadcrumb-item.active svg.icon-house[aria-hidden=true]", 1
+    assert_select "body > .page-bar li.breadcrumb-item .visually-hidden", "Início"
 
     anonymous = {
       cards_path(kind: "crypt") => [ [ "Cripta", nil, "page" ] ],
@@ -537,7 +537,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
       get path
       assert_response :success, path
       assert_equal [ HOME, *expected ], trail, path
-      assert_select "main .page-bar li.breadcrumb-item a[href='/'] svg.icon-house[aria-hidden=true]", 1, path
+      assert_select "body > .page-bar li.breadcrumb-item a[href='/'] svg.icon-house[aria-hidden=true]", 1, path
     end
 
     own = Deck.create!(user:, name: "Meu Deck")
@@ -571,6 +571,23 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     get collection_import_path
     assert_response :success
     assert_equal [ HOME, [ "Coleção", collection_path, nil ], [ "Importar coleção", nil, "page" ] ], trail
+  end
+
+  test "the breadcrumb is a full-width sticky bar right below the top bar, its items centred with the house (LRF-24)" do
+    [ root_path, cards_path(kind: "crypt"), card_path(200002), precon_path("httb-psal") ].each do |path|
+      get path
+
+      assert_select "body > nav.navbar + div.page-bar > nav.breadcrumb-trail[aria-label=Trilha]", 1, path
+      assert_select "main .breadcrumb-trail", 0, path
+    end
+
+    css = Rails.root.join("app/assets/builds/application.css").read
+    assert_match(/body>\.page-bar\{position:sticky;top:var\(--bar-height\);z-index:2;[^}]*min-block-size:var\(--crumbs-height\)/, css)
+    assert_includes css, "body>.page-bar{grid-area:crumbs}"
+    assert_includes css, 'grid-template-areas:"bar bar" "crumbs crumbs" "aside main" "footer footer"'
+    assert_includes css, "body:has(>.page-bar)>aside{top:calc(var(--bar-height) + var(--crumbs-height))"
+    assert_includes css, ".page-bar .breadcrumb-item{display:flex;align-items:center}"
+    assert_includes css, ".page-bar .breadcrumb{"
   end
 
   test "the not found pages carry no trail (LRF-22)" do

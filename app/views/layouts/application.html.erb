@@ -47,12 +47,13 @@
       <%= main_nav_link t(".decks"), decks_path if authenticated? %>
       <%= main_nav_link t(".collection"), collection_path if authenticated? %>
     </nav>
+    <%# The trail (LRF-22) on a full-width bar stuck below the top bar (LRF-24), with a detail
+        page's own actions (ID, links) at its end. %>
+    <% if content_for?(:breadcrumb) %>
+      <div class="page-bar"><%= yield :breadcrumb %><%= yield :page_actions %></div>
+    <% end %>
     <%= render "partials/sidebar" %>
     <main id="conteudo">
-      <%# The trail (LRF-22) and, on a detail page, its own actions (ID, links) on the same bar. %>
-      <% if content_for?(:breadcrumb) %>
-        <div class="page-bar"><%= yield :breadcrumb %><%= yield :page_actions %></div>
-      <% end %>
       <%= tag.div(flash[:alert], class: "alert alert-danger") if flash[:alert] %>
       <%= tag.div(flash[:notice], class: "alert alert-success") if flash[:notice] %>
       <%= yield %>

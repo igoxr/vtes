@@ -781,32 +781,51 @@
   /* Page bar (LRF-22, LRF-23): the breadcrumb and, on a detail page, its actions (card ID,
      winning decks, copy) on one row; on a detail frame a hairline closes it. Then the card
      page's image column (20rem) beside the data, stacked below 62rem. */
-  .page-bar {
+  /* A full-width bar stuck right below the top bar (LRF-24): one line, opaque like the bar,
+     closed by a hairline; a long trail scrolls sideways instead of growing the bar. */
+  body > .page-bar {
+    position: sticky;
+    top: var(--bar-height);
+    z-index: 2;
+    box-sizing: border-box;
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     gap: var(--space-3);
-    margin-block-end: var(--space-4);
+    min-block-size: var(--crumbs-height);
+    padding: 0 var(--space-8);
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    white-space: nowrap;
+    overflow-x: auto;
   }
 
-  body[data-page-frame="lean"] .page-bar {
-    padding-block-end: var(--space-3);
-    border-block-end: 1px solid var(--bs-border-color);
+  @media (max-width: 40rem) {
+    body > .page-bar {
+      padding-inline: var(--space-4);
+    }
   }
 
   .page-bar .breadcrumb {
     --bs-breadcrumb-margin-bottom: 0;
     --bs-breadcrumb-divider-color: var(--text-secondary);
-    --bs-breadcrumb-item-active-color: var(--text-primary);
-    flex-wrap: wrap;
+    --bs-breadcrumb-item-active-color: var(--surface-text-primary);
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  /* Every item, the house included, centred on one line (LRF-24). */
+  .page-bar .breadcrumb-item {
+    display: flex;
+    align-items: center;
   }
 
   .icon-house {
-    vertical-align: -0.125em;
+    display: block;
   }
 
   .card-detail-id {
-    color: var(--text-on-wash-secondary);
+    color: var(--text-secondary);
     font-variant-numeric: tabular-nums;
   }
 

@@ -300,7 +300,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
     stub_const(Catalog::CardSearch, :PER_PAGE, 1) { get cards_path }
 
-    assert_nav_labels "layouts.application.nav_label", "layouts.application.sections_label", "components.breadcrumb.label", "cards.results.pagination_label"
+    assert_nav_labels "layouts.application.nav_label", "components.breadcrumb.label", "layouts.application.sections_label", "cards.results.pagination_label"
   end
 
   test "the collection names its pagination (DSY-29)" do
@@ -310,7 +310,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
     stub_const(CollectionsController, :PER_PAGE, 1) { get collection_path }
 
-    assert_nav_labels "layouts.application.nav_label", "layouts.application.sections_label", "components.breadcrumb.label", "collections.show.pagination_label"
+    assert_nav_labels "layouts.application.nav_label", "components.breadcrumb.label", "layouts.application.sections_label", "collections.show.pagination_label"
   end
 
   test "the collection import preview names its status filter and its pagination (DSY-29)" do
@@ -320,7 +320,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
     stub_const(CollectionImportsController, :PER_PAGE, 1) { get collection_import_path }
 
-    assert_nav_labels "layouts.application.nav_label", "layouts.application.sections_label", "components.breadcrumb.label", "collection_imports.show.filter_label", "collection_imports.show.pagination_label"
+    assert_nav_labels "layouts.application.nav_label", "components.breadcrumb.label", "layouts.application.sections_label", "collection_imports.show.filter_label", "collection_imports.show.pagination_label"
   end
 
   test "the deck suggestions name their pagination (DSY-29)" do
@@ -333,7 +333,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
     stub_const(Deck::Suggestions, :PER_PAGE, 1) { get deck_suggestions_path(deck) }
 
-    assert_nav_labels "layouts.application.nav_label", "layouts.application.sections_label", "components.breadcrumb.label", "deck_suggestions.show.pagination_label"
+    assert_nav_labels "layouts.application.nav_label", "components.breadcrumb.label", "layouts.application.sections_label", "deck_suggestions.show.pagination_label"
   end
 
   test "the winning decks list names its pagination (DSY-29)" do
@@ -342,7 +342,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
     stub_const(Twda::DeckSearch, :PER_PAGE, 1) { get twda_decks_path }
 
-    assert_nav_labels "layouts.application.nav_label", "layouts.application.sections_label", "components.breadcrumb.label", "twda_decks.index.pagination_label"
+    assert_nav_labels "layouts.application.nav_label", "components.breadcrumb.label", "layouts.application.sections_label", "twda_decks.index.pagination_label"
   end
 
   # --- DSY-20: the selected Cripta/Biblioteca item of the main nav -----------

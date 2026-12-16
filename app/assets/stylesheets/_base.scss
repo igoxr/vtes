@@ -234,8 +234,9 @@
   :root {
     --bar-height: 3.5rem;
     --footer-height: 3.8125rem; /* 44px seal + 2 × 8px + 1px hairline */
+    --crumbs-height: 2.75rem; /* the breadcrumb bar: one 44px line (LRF-24) */
     --sidebar-width: 15rem;
-    scroll-padding-block: calc(var(--bar-height) + var(--space-2)) calc(var(--footer-height) + var(--space-2));
+    scroll-padding-block: calc(var(--bar-height) + var(--crumbs-height) + var(--space-2)) calc(var(--footer-height) + var(--space-2));
   }
 
   /* Named areas at every width: main always takes the 1fr row, so on a short page the
@@ -243,9 +244,10 @@
   body {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto auto auto 1fr auto;
     grid-template-areas:
       "bar"
+      "crumbs"
       "aside"
       "main"
       "footer";
@@ -253,6 +255,7 @@
   }
 
   body > nav { grid-area: bar; }
+  body > .page-bar { grid-area: crumbs; }
   body > aside { grid-area: aside; }
   body > main { grid-area: main; }
   body > footer { grid-area: footer; }
@@ -311,9 +314,10 @@
   @media (width >= 48rem) {
     body {
       grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto auto 1fr auto;
       grid-template-areas:
         "bar bar"
+        "crumbs crumbs"
         "aside main"
         "footer footer";
     }
@@ -326,11 +330,18 @@
       overflow-y: auto;
     }
 
+    /* Below the sticky breadcrumb bar when the page has one (LRF-24). */
+    body:has(> .page-bar) > aside {
+      top: calc(var(--bar-height) + var(--crumbs-height));
+      block-size: calc(100vh - var(--bar-height) - var(--crumbs-height) - var(--footer-height));
+    }
+
     /* Collapsed (offcanvas): the menu button brings it back; the choice lives on <html>. */
     html[data-sidebar="collapsed"] body {
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
         "bar"
+        "crumbs"
         "main"
         "footer";
     }
