@@ -229,6 +229,11 @@
 - **Motivo:** item 11 da emenda pós-aprovação `layout-refinements`, 2026-12-16: o usuário definiu que a trilha não deve ficar acima da sidebar e que, ao expandi-la, o breadcrumb aparece somente sobre o conteúdo.
 - **Status:** AD-050 active; decisão registrada pela instrução do usuário em 2026-12-16; aplica-se às LRF-24 e LRF-26.
 
+### AD-051 — Rótulos de atributos em caixa alta
+- **Decisão:** rótulos dos chips/cartões de atributo de cartas, precons e decks usam caixa alta e o estilo global `dt, legend` (`--text-xs`, peso 500, espaçamento 0,06em, `--text-muted`, família herdada `--font-sans`). No detalhe compartilhado, `.deck-detail-badge-label` segue o mesmo estilo.
+- **Motivo:** item 12 da emenda pós-aprovação `layout-refinements`, 2026-12-16. O usuário supera a decisão da rodada 2 que acompanhava os rótulos em caixa de frase da captura. O estilo anterior está identificado em `_base.scss` antes de `c3707f5`; `efcb987` introduz a regra de caixa de frase.
+- **Status:** AD-051 active; decisão registrada pela instrução do usuário em 2026-12-16; aplica-se à LRF-28 e à diferença aprovada da captura.
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").

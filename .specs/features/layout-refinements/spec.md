@@ -1,6 +1,6 @@
 # Layout Refinements Specification
 
-**Status:** Q1–Q26 respondidas pelo usuário (`## Answers`); R4 e itens 5–11 acrescentados por emendas pós-aprovação em 2026-12-16, com reverificação pelo Validador ao fim.
+**Status:** Q1–Q26 respondidas pelo usuário (`## Answers`); R4 e itens 5–12 acrescentados por emendas pós-aprovação em 2026-12-16, com reverificação pelo Validador ao fim.
 
 **Approved**: 2026-12-15 - user: "Aprovo o spec e o despacho (Recomendado)" (spec LRF-01..11; ordem R2 → R1 → R3; Designer claude-opus-5-5 para R2/R1 e Arquiteto para R3)
 
@@ -64,6 +64,7 @@ A página de detalhe de carta apresenta seus dados em uma lista simples e não o
 | Rótulos das seções do breadcrumb fora das quatro seções principais | Aplicar os rótulos e nomes de página da tabela “Breadcrumb map”. | Resposta Q22 confirma todos os rótulos recomendados para decks pessoais, coleção, conta, perfil e acesso. | y |
 | Breadcrumb da home, páginas de erro e endpoints técnicos | Na home, mostrar “Início” com ícone como item atual sem link; isentar páginas de erro, endpoints técnicos e respostas de arquivo/download. | Resposta Q23 confirma a proposta e as isenções. | y |
 | Interpretação de “barra fixa” do breadcrumb | Barra de largura total sticky abaixo da navbar, visível durante a rolagem, com offset pela altura da navbar. | Resposta Q24 confirma o comportamento sticky visível durante a rolagem. | y |
+| Tipografia dos rótulos dos chips informativos de carta e deck | Usar caixa alta e o estilo de rótulo tipográfico global `dt, legend` anterior aos cartões: `--text-xs`, peso 500, espaçamento de 0,06em, cor `--text-muted` e família herdada `--font-sans`, inclusive no rótulo `.deck-detail-badge-label`. | Item 12 supera a decisão da rodada 2 de acompanhar a caixa de frase da captura; o histórico pré-`c3707f5` identifica a regra global e `efcb987` registra sua substituição por caixa de frase. | y |
 
 **Open questions: none**
 
@@ -107,6 +108,7 @@ A página de detalhe de carta apresenta seus dados em uma lista simples e não o
 - Q25 (emenda pós-aprovação, 2026-12-16): pergunta "Item 10 vale só para a página de carta de cripta ou também para a de biblioteca? (mesmo template; hoje o botão 'Decks vencedores' e o ID ficam na barra do breadcrumb)" Resposta: "Cripta e biblioteca (Recomendado)" - criteria LRF-25..26.
 - Q26 (emenda pós-aprovação, 2026-12-16): pergunta "'Decks vencedores com esta carta' como item acima de 'Seus Decks': onde exatamente?" Resposta: "Dentro de Decks Relacionados, acima de 'Meus decks' (Recomendado)" - criterion LRF-25.
 - Item 11 (emenda pós-aprovação, 2026-12-16): "Gostei do posicionamento do breadcrumb, mas ele não deve ficar acima do sidebar. o side bar ao expandir, o breadcrumb se apresenta apenas sobre o contéudo. Corrija a falha de rederização do sidebar expandido que ocorre ao recarregar a página, mostrando uma barra de rolabem e um link de Fechar algo, que atualmente causa uma experiência ruim." - criteria LRF-26..27; supersessão da geometria de LRF-24 registrada em AD-050.
+- Item 12 (emenda pós-aprovação, 2026-12-16): "Nos chips que apresentam as informações no visualizar cartas / cripta / precons coloque o texto dos títulos como uppercase e com uma fonte diferente (como a que era utilizada antes de intrudozirmos o chip)" - criterion LRF-28; supersessão da decisão tipográfica da rodada 2 registrada em AD-051.
 
 ## User Stories
 
@@ -183,6 +185,7 @@ A página de detalhe de carta apresenta seus dados em uma lista simples e não o
 4. **LRF-25** WHEN `/cards/:slug` de uma carta de cripta ou biblioteca é aberta THEN a barra do breadcrumb SHALL omitir o ID e o botão “Decks vencedores com esta carta”; o ID SHALL aparecer como badge no estilo dos demais badges, ao final dos badges junto ao nome da carta, no formato “ID: #201733”; dentro de “Decks Relacionados”, SHALL exibir o link “Decks vencedores com esta carta” para `/twda?card_id=:id` acima da subseção “Meus decks”; o título atual “Seus decks” SHALL ser renomeado para “Meus decks”, inclusive no estado vazio e no convite sem autenticação, preservando o fallback “Nenhum deck adicionado ainda. Entre para adicionar a um deck”.
 5. **LRF-26** WHEN uma página com sidebar e breadcrumb está aberta THEN o breadcrumb SHALL ocupar somente a coluna de conteúdo e permanecer sticky imediatamente abaixo da navbar; a sidebar expandida SHALL ocupar a altura disponível desde logo abaixo da navbar, sem ficar abaixo nem coberta pela barra do breadcrumb; esta disposição SHALL substituir, para a sidebar, o posicionamento abaixo da barra descrito anteriormente em LRF-24, conforme AD-050, e manter-se nas larguras suportadas com sidebar responsiva.
 6. **LRF-27 (correção de defeito)** WHEN a página é carregada ou recarregada com a sidebar expandida em viewport largo THEN a sidebar SHALL renderizar já em seu estado final, sem barra de rolagem espúria, controle/link “Fechar” da folha mobile ou salto de layout, antes e depois da inicialização JavaScript; o controle “Fechar” SHALL aparecer somente quando a sidebar estiver aberta como folha em viewport estreito (<48rem). A verificação SHALL poder confirmar o estado pelo markup/CSS, incluindo ocultação do controle “Fechar” em breakpoint largo sem depender de JavaScript e ausência de rolagem desnecessária; a causa da falha fica para investigação do Designer e não é presumida nesta especificação.
+7. **LRF-28** WHEN `/cards/:slug` (cripta ou biblioteca), `/precons/:slug` ou `/twda/:id` apresenta chips/cartões informativos THEN os rótulos dos campos (incluindo Tipo, Clã, Seita, Título, Capacidade, Caminho e Grupo nas cartas e os rótulos equivalentes nos detalhes de precon/deck) SHALL aparecer em maiúsculas (`text-transform: uppercase`) e usar o estilo de rótulo global `dt, legend` anterior à introdução dos cartões: `font-size: var(--text-xs)`, `font-weight: 500`, `letter-spacing: 0.06em`, `color: var(--text-muted)` e família tipográfica herdada `var(--font-sans)`; no componente compartilhado, o rótulo `.deck-detail-badge-label` SHALL seguir o mesmo estilo. Esta decisão substitui a caixa de frase adotada na rodada 2 para acompanhar a captura, conforme AD-051.
 
 **Independent Test**: Abrir cada família de página listada na tabela e verificar hierarquia, destinos dos ancestrais, estado atual, nome acessível, ícone, links de retorno e preservação dos controles da barra de detalhe.
 
@@ -248,6 +251,7 @@ A página de detalhe de carta apresenta seus dados em uma lista simples e não o
 | A captura inclui a seção “Arbitragens / Rulings”. | A seção fica omitida quando não há rulings carregados; a implementação de rulings fica para fase futura registrada no roadmap. | y - AD-045 |
 | A captura do detalhe da carta não mostra a sidebar. | Os detalhes de carta de cripta/biblioteca, precon e TWDA usam sidebar junto à navbar enxuta, conteúdo centralizado até 66rem e barra de página com voltar. As respostas Q18/Q19 estendem a sidebar às três páginas. | y - AD-049 |
 | A captura agrupa “Coleção / Decks” na lateral com ações de adicionar. | A lateral conserva o formulário existente de adicionar aos decks atuais da pessoa; a coleção continua sendo adicionada por impressão na tabela existente. Nenhuma ação nova é criada. | y - AD-047 |
+| A captura mostra os rótulos dos atributos em caixa de frase. | Os rótulos dos chips/cartões informativos de carta, precon e deck aparecem em caixa alta e usam o estilo de rótulo global `dt, legend` do design system, conforme pedido do usuário. | y - AD-051 |
 
 ## Sources
 
@@ -256,6 +260,7 @@ A página de detalhe de carta apresenta seus dados em uma lista simples e não o
 - ![Referência de chips de disciplina](captures/discipline-cycle-reference.png) - binding - apresentação do rótulo e ícone de disciplina.
 - [VEKN Card Lists](https://www.vekn.net/card-lists) - listas oficiais completas e por expansão, formatos publicados e explicação de códigos.
 - Código atual: `CardsController#show`, `Card#detailed`, `Catalog::DatasetBuilder`, `Catalog::SetField`, `PrintingSegment`, `Catalog::FilterOptions`, `cards/_search_form`, `Deck`, `DeckCard`, `PreconCard`, `DecksController#show`, `DecksController#index` e rotas `deck_path`, `precon_path`, `new_session_path`; `TwdaDecksController#show`, `PreconsController#show`, `twda_decks/show`, `precons/show`, `Twda::Deck`, `Twda::DeckCard`, `Twda::Event` e `Precon`/`PreconCard`; `layouts/application`, `partials/_sidebar`, `_components.scss` (`.sidebar-heading`, moldura `lean`), `tokens.css` (`--text-xs: 0.6875rem`) e `DesignSystemMarkupTest` (ordem de navegação e ausência de grupo Decks no topo).
+- Histórico tipográfico dos rótulos: antes de `c3707f5`, `app/assets/stylesheets/_base.scss` estiliza globalmente `dt, legend` com `--text-xs`, peso 500, caixa alta, espaçamento 0,06em e `--text-muted`, herdando `--font-sans` de `tokens.css`; `efcb987` introduz a regra `.card-attribute dt` em caixa de frase por seguir a captura. No detalhe compartilhado atual os rótulos de badges usam `.deck-detail-badge-label`.
 - Implementação atual relacionada a LRF-25: `cards/show.html.erb` coloca o ID e o botão em `content_for :page_actions`; `cards/_related_decks.html.erb` contém as subseções de precons e “Seus decks”; `config/locales/pt-BR.yml` define `cards.show.twda_decks`, `cards.related_decks.your_decks`, `no_user_decks` e `none_yet`; o botão usa `twda_decks_path(card_id: @card.id)`, que gera `/twda?card_id=:id`.
 
 ## Checks
