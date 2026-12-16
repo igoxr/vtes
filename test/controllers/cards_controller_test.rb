@@ -851,14 +851,15 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".related-user-decks-empty", text: "Nenhum dos meus decks contém esta carta."
   end
 
-  test "the name keeps the Headline size and the badges, ID last, form one group beside it that wraps whole (LRF-25)" do
+  test "the name keeps the Headline size and the badges, ID last, form one group beside it at the rem floor that wraps whole (LRF-25)" do
     css = Rails.root.join("app/assets/builds/application.css").read
 
-    assert_includes css, ".card-detail-heading{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-2);"
+    assert_includes css, ".card-detail-heading{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1);"
     assert_match(/\.card-detail-heading h1[^{]*\{margin:0\}/, css)
     assert_no_match(/\.card-detail-heading h1[^{]*\{[^}]*font-size/, css)
     assert_includes css, ".card-detail-badges{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1)}"
-    assert_match(/\.card-detail-heading \.badge\{[^}]*padding-inline:var\(--space-2\)/, css)
+    assert_includes css, ".card-detail-heading .badge{font-size:var(--text-xs);font-weight:500;border-radius:var(--radius-pill);padding-inline:calc(var(--space-1)*1.5)}"
+    assert_includes css, ".card-detail{display:grid;gap:var(--space-6)}"
 
     get card_path(200003)
     heading = css_select(".card-detail-heading").first
