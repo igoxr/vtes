@@ -1,6 +1,6 @@
 # Layout Refinements Specification
 
-**Status:** Q1–Q23 respondidas pelo usuário (`## Answers`); R4 e itens 5–8 acrescentados por emendas pós-aprovação em 2026-12-16, com reverificação pelo Validador ao fim.
+**Status:** Q1–Q24 respondidas pelo usuário (`## Answers`); R4 e itens 5–9 acrescentados por emendas pós-aprovação em 2026-12-16, com reverificação pelo Validador ao fim.
 
 **Approved**: 2026-12-15 - user: "Aprovo o spec e o despacho (Recomendado)" (spec LRF-01..11; ordem R2 → R1 → R3; Designer claude-opus-5-5 para R2/R1 e Arquiteto para R3)
 
@@ -63,6 +63,7 @@ A página de detalhe de carta apresenta seus dados em uma lista simples e não o
 | Interpretação de “Aprovite” | Ler como “Aproveite” e ajustar os títulos dos grupos do menu. | A própria emenda registra explicitamente essa interpretação. | y |
 | Rótulos das seções do breadcrumb fora das quatro seções principais | Aplicar os rótulos e nomes de página da tabela “Breadcrumb map”. | Resposta Q22 confirma todos os rótulos recomendados para decks pessoais, coleção, conta, perfil e acesso. | y |
 | Breadcrumb da home, páginas de erro e endpoints técnicos | Na home, mostrar “Início” com ícone como item atual sem link; isentar páginas de erro, endpoints técnicos e respostas de arquivo/download. | Resposta Q23 confirma a proposta e as isenções. | y |
+| Interpretação de “barra fixa” do breadcrumb | Barra de largura total sticky abaixo da navbar, visível durante a rolagem, com offset pela altura da navbar. | Resposta Q24 confirma o comportamento sticky visível durante a rolagem. | y |
 
 **Open questions: none**
 
@@ -100,6 +101,8 @@ A página de detalhe de carta apresenta seus dados em uma lista simples e não o
 - Q21 (emenda pós-aprovação, 2026-12-16): pergunta "Na página do item (ex. detalhe da carta), o breadcrumb substitui a barra 'Voltar ao catálogo' ou convive com ela?" Resposta: "Breadcrumb substitui o 'Voltar' (Recomendado)" - criteria LRF-22..23.
 - Q22 (emenda pós-aprovação, 2026-12-16): pergunta "Q22: confirma os rótulos de seção do breadcrumb fora das 4 seções? Meus decks (/decks e sub-páginas: Novo deck, nome do deck / Editar, Comparação, Sugestões, Importar), Coleção (Editar item, Importar coleção), Conta, Perfil / Perfil de estilo, Acesso / Entrar, Criar conta, Confirmar conta, Redefinir senha." Resposta: "Confirmo todos (Recomendado)" - critérios LRF-22..23; Assumptions (Rótulos das seções do breadcrumb fora das quatro seções principais).
 - Q23 (emenda pós-aprovação, 2026-12-16): pergunta "Q23: na home o breadcrumb mostra só 'Ínicio' (casinha) como item atual, sem link, e páginas de erro e endpoints técnicos (/up, ActiveStorage, downloads/exports) ficam isentos?" Resposta: "Sim, como proposto (Recomendado)" - critérios LRF-22..23; Assumptions (Breadcrumb da home, páginas de erro e endpoints técnicos), Out of Scope.
+- Item 9 (emenda pós-aprovação, 2026-12-16): "centralize verticalmente o icone home com os itens do breadcrumb. Posicionte o breadcrumb como uma barra fixa abaixo do menu superior." - criterion LRF-24; Assumptions (Interpretação de “barra fixa” do breadcrumb).
+- Q24 (emenda pós-aprovação, 2026-12-16): pergunta "'Barra fixa abaixo do menu superior': como deve se comportar o breadcrumb?" Resposta: "Sticky, visível ao rolar (Recomendado)" - criterion LRF-24; Assumptions (Interpretação de “barra fixa” do breadcrumb).
 
 ## User Stories
 
@@ -172,6 +175,7 @@ A página de detalhe de carta apresenta seus dados em uma lista simples e não o
 
 1. **LRF-22** WHEN uma página HTML renderizada do app coberta pela tabela “Breadcrumb map” é aberta THEN o sistema SHALL exibir um componente compartilhado em `app/shared` com padrão Bootstrap breadcrumb e tokens do design system; a navegação SHALL ter `aria-label="Breadcrumb"` ou `aria-label="Trilha"`, mostrar o ícone de casa existente no projeto junto ao texto acessível “Início”, tornar links os ancestrais e expor o último item como texto sem link com `aria-current="page"`; na home “Início” será o único item atual sem link, e nas demais páginas “Início” será link para a home; os segmentos Cripta, Biblioteca, Precons e Decks Vencedores SHALL seguir os caminhos de listagem e detalhe definidos na tabela, e as demais trilhas SHALL usar os rótulos aprovados pelo usuário, inclusive em futuras páginas Admin.
 2. **LRF-23** WHEN uma página de detalhe que hoje oferece ação “Voltar ao catálogo” ou equivalente é aberta THEN o sistema SHALL usar o breadcrumb em lugar dessa ação de voltar; a barra de detalhe da carta SHALL manter o ID e o link “Decks vencedores” onde disponíveis, sem os substituir pelo breadcrumb.
+3. **LRF-24** WHEN uma página coberta por LRF-22 é exibida THEN o breadcrumb SHALL ocupar uma barra de largura total imediatamente abaixo da navbar superior e permanecer visível durante a rolagem com posicionamento sticky/fixed e offset pela altura da navbar; SHALL evitar cobrir conteúdo ou sidebar e funcionar nas larguras em que a sidebar se torna responsiva; o ícone de casa SHALL ficar centralizado verticalmente com os demais itens (alinhamento central e mesma linha de base visual), verificável por classe ou estilo computado.
 
 **Independent Test**: Abrir cada família de página listada na tabela e verificar hierarquia, destinos dos ancestrais, estado atual, nome acessível, ícone, links de retorno e preservação dos controles da barra de detalhe.
 
