@@ -30,20 +30,22 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <%# The lean frame (card page, captures/card-detail-reference.png) drops the main nav and the
-      sidebar, and with them the sidebar controller; skip link, main and the legal footer stay. %>
+  <%# The lean frame (card page, captures/card-detail-reference.png) keeps the main nav without the
+      sidebar: no sidebar, no menu button and no sidebar controller; skip link, main and the legal
+      footer stay. %>
   <% lean = content_for(:page_frame) == "lean" %>
   <% sidebar = { controller: "sidebar", action: "keydown.esc->sidebar#close keydown->sidebar#trap click->sidebar#outside" } %>
   <%= tag.body(data: { **(lean ? {} : sidebar), kind: content_for(:kind).presence, page_frame: content_for(:page_frame).presence }.compact) do %>
     <a class="visually-hidden-focusable" href="#conteudo"><%= t(".skip_link") %></a>
     <%# Top bar: the main nav, sticky at the top; the menu icon (after the brand) collapses the sidebar or opens it as a sheet. %>
-    <% unless lean %>
     <nav class="navbar sticky-top bg-body-secondary" aria-label="<%= t(".nav_label") %>">
       <%= main_nav_link safe_join([ image_tag("/icon.svg", alt: "", class: "brand-mark"), t("app.name") ]), root_path %>
-      <%= render Components::ButtonComponent.new(variant: :outline, size: :sm, class: "sidebar-trigger",
-            aria: { label: t(".menu"), controls: "sidebar", expanded: "true" }, title: t(".menu"),
-            data: { sidebar_target: "trigger", action: "sidebar#toggle" }) do %>
-        <%= icon_list %>
+      <% unless lean %>
+        <%= render Components::ButtonComponent.new(variant: :outline, size: :sm, class: "sidebar-trigger",
+              aria: { label: t(".menu"), controls: "sidebar", expanded: "true" }, title: t(".menu"),
+              data: { sidebar_target: "trigger", action: "sidebar#toggle" }) do %>
+          <%= icon_list %>
+        <% end %>
       <% end %>
       <%= catalog_nav_link t(".library"), "library" %>
       <%= catalog_nav_link t(".crypt"), "crypt" %>
@@ -52,8 +54,7 @@
       <%= main_nav_link t(".decks"), decks_path if authenticated? %>
       <%= main_nav_link t(".collection"), collection_path if authenticated? %>
     </nav>
-    <%= render "partials/sidebar" %>
-    <% end %>
+    <%= render "partials/sidebar" unless lean %>
     <main id="conteudo">
       <%= tag.div(flash[:alert], class: "alert alert-danger") if flash[:alert] %>
       <%= tag.div(flash[:notice], class: "alert alert-success") if flash[:notice] %>

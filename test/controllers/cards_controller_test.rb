@@ -435,12 +435,14 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the card page has a lean frame: no main nav, no sidebar, the page bar as navigation and the legal footer (LRF-01)" do
+  test "the card page has a lean frame: the main nav without menu button, no sidebar, the page bar below it and the legal footer (LRF-01)" do
     get card_path(200002)
 
     assert_select "body[data-page-frame=lean]", 1
     assert_select "body[data-controller]", 0
-    assert_select "body > nav", 0
+    assert_select "body > nav.navbar", 1
+    assert_select "body > nav.navbar a[aria-current=true][href=?]", cards_path(kind: "crypt"), text: "Cripta"
+    assert_select "body > nav .sidebar-trigger", 0
     assert_select "#sidebar", 0
     assert_select "body > a.visually-hidden-focusable[href='#conteudo']", 1
     assert_select "main#conteudo nav.card-detail-bar[aria-label=?] a[href=?]", "Navegação da carta", cards_path(kind: "crypt")
@@ -450,6 +452,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "body[data-page-frame]", 0
     assert_select "body[data-controller=sidebar] > nav.navbar", 1
+    assert_select "body > nav .sidebar-trigger", 1
     assert_select "#sidebar", 1
   end
 
