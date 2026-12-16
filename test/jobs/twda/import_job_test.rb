@@ -16,4 +16,14 @@ class Twda::ImportJobTest < ActiveJob::TestCase
     assert_equal 8, Twda::Deck.count
     assert_match(/\AImportação concluída: 8 decks/, run.messages_text)
   end
+
+  test "TAI-04 the uploaded file is gone once the job has finished" do
+    run = ImportRun.submit(user: users(:one), upload: twda_upload).run
+    assert run.file_path.file?
+
+    perform_enqueued_jobs
+
+    assert_not run.file_path.exist?
+    assert_empty stored_files
+  end
 end

@@ -883,6 +883,9 @@ pt-BR:
       revoked: "Papel %{role} revogado de %{email}."
       not_granted: "%{email} não tem o papel %{role}."
   import_runs:
+    problems:
+      file_required: "selecione um arquivo JSON da TWDA"
+      enqueue_failed: "não foi possível enfileirar a importação; envie o arquivo novamente"
     statuses:
       queued: "Enfileirada"
       running: "Em execução"

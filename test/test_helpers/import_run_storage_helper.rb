@@ -15,4 +15,14 @@ module ImportRunStorageHelper
   def twda_upload(name = "twda_sample.json")
     Rack::Test::UploadedFile.new(file_fixture(name).to_s, "application/json")
   end
+
+  def upload_of(content, original_filename: "twda.json")
+    file = Tempfile.new([ "upload", ".json" ], binmode: true)
+    (@upload_tempfiles ||= []) << file
+    file.write(content)
+    file.flush
+    Rack::Test::UploadedFile.new(file.path, "application/json", true, original_filename:)
+  end
+
+  def stored_files = ImportRun.storage_dir.glob("*")
 end

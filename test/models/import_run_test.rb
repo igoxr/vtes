@@ -47,4 +47,85 @@ class ImportRunTest < ActiveSupport::TestCase
     assert run.start!
     assert_not run.start!
   end
+
+  def assert_rejected(upload, message)
+    assert_no_difference -> { ImportRun.count } do
+      assert_no_enqueued_jobs do
+        submission = ImportRun.submit(user: @user, upload:)
+
+        assert_not submission.success?
+        assert_nil submission.run
+        message.is_a?(Regexp) ? assert_match(message, submission.errors.first) : assert_equal(message, submission.errors.first)
+      end
+    end
+    assert_empty stored_files
+  end
+
+  test "TAI-03 an upload above 64 MiB is rejected without a run, a file or a job" do
+    stub_const(Twda::Source, :MAX_BYTES, 100) do
+      assert_rejected twda_upload, "Erro: arquivo excede o limite de 100 bytes"
+    end
+    assert_equal 64.megabytes, Twda::Source::MAX_BYTES
+  end
+
+  test "TAI-03 an upload with invalid UTF-8 is rejected" do
+    assert_rejected upload_of("{\"a\": \"\xFF\xFE\"}".b), "Erro: arquivo não está em UTF-8 válido"
+  end
+
+  test "TAI-03 an upload that is not valid JSON is rejected" do
+    assert_rejected upload_of("{ not json"), /\AErro: JSON inválido: /
+  end
+
+  test "TAI-03 JSON that is not an accepted TWDA source is rejected" do
+    assert_rejected upload_of("[1, 2]"), "Erro: o arquivo deve conter um objeto JSON não vazio com um deck por chave"
+    assert_rejected upload_of('{"1": {"id": "x"}}'), /\AErro: deck 1: id x diferente da chave/
+  end
+
+  test "TAI-03 a missing file is rejected with the pt-BR file_required message" do
+    assert_rejected nil, "selecione um arquivo JSON da TWDA"
+    assert_rejected "texto", "selecione um arquivo JSON da TWDA"
+  end
+
+  test "TAI-04 the stored file gets a server-generated UUID name, whatever the original filename" do
+    run = ImportRun.submit(user: @user, upload: upload_of(file_fixture("twda_sample.json").read, original_filename: "../../etc/passwd")).run
+
+    assert_equal [ ImportRun.storage_dir.join("#{run.file_token}.json") ], stored_files
+    assert_match ImportRun::TOKEN_FORMAT, run.file_token
+    assert_equal ImportRun.storage_dir.join("#{run.file_token}.json"), run.file_path
+    assert_not_includes run.attributes.values.map(&:to_s).join, "passwd"
+    assert_equal "0600", format("%04o", run.file_path.stat.mode & 0o7777)
+  end
+
+  test "TAI-04 file_path refuses a token that is not a UUID" do
+    [ "../../etc/passwd", "abc", "", nil, "0bbf344e-f63e-41bf-9b74-0fc82e91ae61/../x" ].each do |token|
+      assert_raises(ArgumentError, token.inspect) { ImportRun.new(file_token: token).file_path }
+    end
+  end
+
+  test "TAI-04 the file is deleted when the run finishes and when it fails" do
+    done = ImportRun.submit(user: @user, upload: twda_upload).run
+    done.start!
+    assert done.file_path.file?
+    done.finish!(Twda::ImportResult.failure([ Twda::ImportError.new(key: :import_in_progress) ]))
+    assert_not done.file_path.exist?
+
+    failed = ImportRun.submit(user: @user, upload: twda_upload).run
+    assert failed.fail!(:enqueue_failed)
+    assert_not failed.file_path.exist?
+    assert_empty stored_files
+  end
+
+  test "TAI-04 a failed enqueue marks the run failed, deletes the file and reports the error" do
+    Twda::ImportJob.define_singleton_method(:perform_later) { |*| raise "queue down" }
+    submission = ImportRun.submit(user: @user, upload: twda_upload)
+
+    assert_not submission.success?
+    assert_equal [ I18n.t("import_runs.problems.enqueue_failed") ], submission.errors
+    run = ImportRun.sole
+    assert_equal "failed", run.status
+    assert_equal I18n.t("import_runs.problems.enqueue_failed"), run.messages_text
+    assert_empty stored_files
+  ensure
+    Twda::ImportJob.singleton_class.remove_method(:perform_later)
+  end
 end

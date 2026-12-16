@@ -18,17 +18,42 @@ class ImportRun < ApplicationRecord
     includes(:user, :counts).order(submitted_at: :desc, id: :desc).limit(20)
   end
 
+  # Validates the upload synchronously (nothing is stored on rejection), copies it
+  # under a server-generated name and enqueues the import. `original_filename` is
+  # never used: the validation reads the Rack tempfile.
   def self.submit(user:, upload:)
+    tempfile = upload.tempfile if upload.respond_to?(:tempfile)
+    return rejected(I18n.t("import_runs.problems.file_required")) unless tempfile
+
+    source = Twda::Source.read(tempfile.path)
+    return rejected(*Twda::ImportResult.failure(source.errors, source.warnings).messages.drop(1)) unless source.success?
+
+    run = create_with_file!(user, tempfile.path)
+    begin
+      run.update_columns(job_id: Twda::ImportJob.perform_later(run).job_id)
+    rescue StandardError => error
+      Rails.logger.error("ImportRun #{run.id} was not enqueued: #{error.class}")
+      run.fail!(:enqueue_failed)
+      return rejected(I18n.t("import_runs.problems.enqueue_failed"))
+    end
+    Submission.new(run:, errors: [])
+  end
+
+  def self.rejected(*errors) = Submission.new(run: nil, errors:)
+
+  def self.create_with_file!(user, source_path)
     token = SecureRandom.uuid
     FileUtils.mkdir_p(storage_dir, mode: 0o700)
     path = storage_dir.join("#{token}.json")
     File.open(path, File::WRONLY | File::CREAT | File::EXCL, 0o600) do |target|
-      File.open(upload.tempfile.path, "rb") { |source| IO.copy_stream(source, target) }
+      File.open(source_path, "rb") { |source| IO.copy_stream(source, target) }
     end
-    run = create!(user:, file_token: token, status: "queued", submitted_at: Time.current)
-    run.update_columns(job_id: Twda::ImportJob.perform_later(run).job_id)
-    Submission.new(run:, errors: [])
+    create!(user:, file_token: token, status: "queued", submitted_at: Time.current)
+  rescue StandardError
+    File.delete(path) if path && File.exist?(path)
+    raise
   end
+  private_class_method :rejected, :create_with_file!
 
   def file_path
     raise ArgumentError, "invalid file token" unless TOKEN_FORMAT.match?(file_token.to_s)
@@ -41,13 +66,30 @@ class ImportRun < ApplicationRecord
   end
 
   def finish!(result)
-    transition!(from: %w[running], status: result.success? ? "succeeded" : "failed", finished_at: Time.current,
-                messages_text: result.messages.join("\n")) do
+    finished = transition!(from: %w[running], status: result.success? ? "succeeded" : "failed", finished_at: Time.current,
+                           messages_text: result.messages.join("\n")) do
       ImportRunCount.insert_all!(result.counts.map { |name, value| { import_run_id: id, name: name.to_s, value: } }) if result.counts.any?
     end
+    delete_file if finished
+    finished
+  end
+
+  def fail!(problem_key)
+    failed = transition!(from: %w[queued running], status: "failed", finished_at: Time.current,
+                         messages_text: I18n.t("import_runs.problems.#{problem_key}"))
+    delete_file if failed
+    failed
   end
 
   private
+    # Called only after a terminal transition has committed, never from an ensure:
+    # a redelivered job still needs the file.
+    def delete_file
+      File.delete(file_path)
+    rescue Errno::ENOENT
+      nil
+    end
+
     # Conditional UPDATE: only a run still in one of the `from` states moves.
     def transition!(from:, **attributes)
       moved = self.class.transaction do
