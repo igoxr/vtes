@@ -220,7 +220,7 @@ A tipografia é a do sistema operacional, por decisão do usuário (sem Inter ou
 - **Subtitle** (600, 1rem, 1.25, -0.01em): `h3`.
 - **Body** (400, 0.875rem, 1.5): o corpo da aplicação; parágrafos e listas limitados a 72ch.
 - **Small** (400, 0.75rem): `small` e `.form-label`, em Lápis; explicações e detalhes de afinidade.
-- **Label** (500–600, 0.6875rem, +0.06em, caixa alta): `th`, `dt` e `legend`, em Ardósia de Rótulo. 0.6875rem (11px) é o piso de todo o sistema.
+- **Label** (500–600, 0.6875rem, +0.06em, caixa alta): `th`, `dt` e `legend`, em Ardósia de Rótulo; também os rótulos dos cartões de atributo (`dt`) e dos badges do detalhe de deck (`.deck-detail-badge-label`), pela mesma regra (LRF-28, AD-051). 0.6875rem (11px) é o piso de todo o sistema.
 
 ### Named Rules
 **The Rem Floor Rule.** Todo tamanho de fonte é em `rem`, e nenhum fica abaixo de 0.6875rem.

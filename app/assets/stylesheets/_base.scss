@@ -140,9 +140,10 @@
     padding: 0 var(--space-1);
   }
 
-  /* Lists */
+  /* Lists. The attribute cards' labels (dt) and the deck detail badge labels share it (LRF-28). */
   dt,
-  legend {
+  legend,
+  .deck-detail-badge-label {
     font-size: var(--text-xs);
     font-weight: 500;
     text-transform: uppercase;

@@ -878,6 +878,25 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "body[data-page-frame]", 0
   end
 
+  test "attribute and deck badge labels use the global uppercase micro-label of dt and legend (LRF-28)" do
+    css = Rails.root.join("app/assets/builds/application.css").read
+
+    assert_includes css, "dt,legend,.deck-detail-badge-label{font-size:var(--text-xs);font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted)}"
+    assert_no_match(/[},]\.card-attribute dt[,{]/, css)
+    assert_no_match(/\}\.deck-detail-badge-label\{/, css)
+    assert_no_match(/text-transform:none/, css[/\.card-attribute[^{]*\{[^}]*\}/].to_s)
+
+    deck = twda_deck_fixture
+    get card_path(200002)
+    assert_select ".card-attribute > dt", 10
+    get precon_path("httb-psal")
+    assert_select ".card-detail-heading > .badge > span.deck-detail-badge-label", 4
+    assert_select ".deck-detail-summary .card-attribute > dt", text: "Lançamento"
+    get twda_deck_path(deck)
+    assert_equal [ "Evento", "Cripta" ], css_select(".card-detail-heading > .badge > span.deck-detail-badge-label").map(&:text)
+    assert_select ".deck-detail-summary .card-attribute > dt", minimum: 1
+  end
+
   test "related decks list only the signed-in person's decks that hold the card (LRF-12)" do
     card = Card.find(100004)
     mine = Deck.create!(user: users(:one), name: "Meu Deck")

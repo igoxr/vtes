@@ -1013,13 +1013,6 @@
     margin-block: 0 var(--space-2);
   }
 
-  /* Attribute labels in sentence case, as the capture draws them (the global dt is a micro-label). */
-  .card-attribute dt {
-    font-size: var(--text-sm);
-    text-transform: none;
-    letter-spacing: normal;
-  }
-
   .card-attribute .icon,
   .card-detail-heading .icon {
     margin-inline-end: var(--space-1);
@@ -1049,13 +1042,8 @@
     max-inline-size: 100%;
   }
 
-  /* Deck detail (DeckDetailComponent, LRF-14): the badge's label reads lighter than its value;
-     the TWDA-format lists carry each card type as a small outline badge. */
-  .deck-detail-badge-label {
-    color: var(--text-secondary);
-    font-weight: 400;
-  }
-
+  /* Deck detail (DeckDetailComponent, LRF-14): the badge's label is a micro-label (the global
+     dt rule, LRF-28); the TWDA-format lists carry each card type as a small outline badge. */
   .deck-detail-list li {
     padding-block: 0.125rem;
   }
