@@ -10,7 +10,7 @@ class Admin::TwdaImportsControllerTest < ActionDispatch::IntegrationTest
     @admin.grant_role!("admin")
   end
 
-  test "TAI-01 an admin opens the page with the upload form and the history" do
+  test "an admin opens the page with the upload form and the history (TAI-01)" do
     run = ImportRun.submit(user: @admin, upload: twda_upload).run
     sign_in_as @admin
 
@@ -23,12 +23,12 @@ class Admin::TwdaImportsControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr td", text: I18n.t("import_runs.statuses.queued")
   end
 
-  test "TAI-01 an unauthenticated visitor is sent to the sign in" do
+  test "an unauthenticated visitor is sent to the sign in (TAI-01)" do
     get admin_twda_imports_path
     assert_redirected_to new_session_path
   end
 
-  test "TAI-02 an admin upload creates a queued run for them and enqueues the import" do
+  test "an admin upload creates a queued run for them and enqueues the import (TAI-02)" do
     sign_in_as @admin
 
     assert_difference -> { ImportRun.count }, 1 do
@@ -47,7 +47,7 @@ class Admin::TwdaImportsControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody td", text: I18n.t("import_runs.statuses.succeeded")
   end
 
-  test "TAI-03 an invalid upload answers 422 with the pt-BR error and creates no run, file or job" do
+  test "an invalid upload answers 422 with the pt-BR error and creates no run, file or job (TAI-03)" do
     sign_in_as @admin
 
     assert_no_difference -> { ImportRun.count } do
@@ -61,7 +61,7 @@ class Admin::TwdaImportsControllerTest < ActionDispatch::IntegrationTest
     assert_empty stored_files
   end
 
-  test "TAI-03 an upload above 64 MiB and a missing file are refused with 422" do
+  test "an upload above 64 MiB and a missing file are refused with 422 (TAI-03)" do
     sign_in_as @admin
 
     stub_const(Twda::Source, :MAX_BYTES, 100) do
@@ -76,7 +76,7 @@ class Admin::TwdaImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, ImportRun.count
   end
 
-  test "TAI-04 the upload is stored under a UUID name even when the filename tries to escape the directory" do
+  test "the upload is stored under a UUID name even when the filename tries to escape the directory (TAI-04)" do
     sign_in_as @admin
 
     post admin_twda_imports_path, params: { file: upload_of(file_fixture("twda_sample.json").read, original_filename: "../../etc/passwd") }
@@ -86,7 +86,7 @@ class Admin::TwdaImportsControllerTest < ActionDispatch::IntegrationTest
     assert_not File.exist?(Rails.root.join("etc/passwd"))
   end
 
-  test "TAI-09 a POST without a valid CSRF token creates no run and the form token is accepted" do
+  test "a POST without a valid CSRF token creates no run and the form token is accepted (TAI-09)" do
     sign_in_as @admin
     previous = ActionController::Base.allow_forgery_protection
     begin
@@ -132,7 +132,7 @@ class Admin::TwdaImportsControllerTest < ActionDispatch::IntegrationTest
     ActionController::Base.allow_forgery_protection = previous
   end
 
-  test "TAI-08 admin and moderator see the 20 newest runs with requester, time, state, counts and messages" do
+  test "admin and moderator see the 20 newest runs with requester, time, state, counts and messages (TAI-08)" do
     base = Time.zone.parse("2026-12-01 09:00:00")
     other = users(:unconfirmed)
     (0...21).each { |i| create_run(i.even? ? @admin : other, base + i.minutes) }
@@ -158,7 +158,7 @@ class Admin::TwdaImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 22, ImportRun.count
   end
 
-  test "TAI-13 a moderator reads the history without the form and gets 404 on create, with or without CSRF token" do
+  test "a moderator reads the history without the form and gets 404 on create, with or without CSRF token (TAI-13)" do
     moderator = users(:two)
     moderator.grant_role!("moderator")
     sign_in_as moderator
@@ -171,7 +171,7 @@ class Admin::TwdaImportsControllerTest < ActionDispatch::IntegrationTest
     assert_create_refused_with_404(admin_twda_imports_path)
   end
 
-  test "TAI-14 a person with no role gets 404 on every route, without data or writes, with or without CSRF token" do
+  test "a person with no role gets 404 on every route, without data or writes, with or without CSRF token (TAI-14)" do
     create_run(@admin, Time.current, messages_text: "segredo-do-historico")
     sign_in_as users(:two)
 

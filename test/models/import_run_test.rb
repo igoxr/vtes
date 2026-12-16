@@ -6,7 +6,7 @@ class ImportRunTest < ActiveSupport::TestCase
 
   setup { @user = users(:one) }
 
-  test "TAI-02 submit stores the upload, creates a queued run for the user and enqueues the job" do
+  test "submit stores the upload, creates a queued run for the user and enqueues the job (TAI-02)" do
     submission = nil
     assert_enqueued_jobs 1, only: Twda::ImportJob do
       submission = ImportRun.submit(user: @user, upload: twda_upload)
@@ -24,7 +24,7 @@ class ImportRunTest < ActiveSupport::TestCase
     assert_equal ActiveJob::Base.queue_adapter.enqueued_jobs.last["job_id"], run.job_id
   end
 
-  test "TAI-02 start! moves a queued run to running and finish! records the terminal state with counts" do
+  test "start! moves a queued run to running and finish! records the terminal state with counts (TAI-02)" do
     run = ImportRun.submit(user: @user, upload: twda_upload).run
 
     assert run.start!
@@ -42,7 +42,7 @@ class ImportRunTest < ActiveSupport::TestCase
     assert_not run.finish!(result), "a terminal run does not move again"
   end
 
-  test "TAI-02 start! refuses a run that already reached a terminal state" do
+  test "start! refuses a run that already reached a terminal state (TAI-02)" do
     run = ImportRun.submit(user: @user, upload: twda_upload).run
     assert run.start!
     run.finish!(Twda::ImportResult.failure([]))
@@ -64,32 +64,32 @@ class ImportRunTest < ActiveSupport::TestCase
     assert_empty stored_files
   end
 
-  test "TAI-03 an upload above 64 MiB is rejected without a run, a file or a job" do
+  test "an upload above 64 MiB is rejected without a run, a file or a job (TAI-03)" do
     stub_const(Twda::Source, :MAX_BYTES, 100) do
       assert_rejected twda_upload, "Erro: arquivo excede o limite de 100 bytes"
     end
     assert_equal 64.megabytes, Twda::Source::MAX_BYTES
   end
 
-  test "TAI-03 an upload with invalid UTF-8 is rejected" do
+  test "an upload with invalid UTF-8 is rejected (TAI-03)" do
     assert_rejected upload_of("{\"a\": \"\xFF\xFE\"}".b), "Erro: arquivo não está em UTF-8 válido"
   end
 
-  test "TAI-03 an upload that is not valid JSON is rejected" do
+  test "an upload that is not valid JSON is rejected (TAI-03)" do
     assert_rejected upload_of("{ not json"), /\AErro: JSON inválido: /
   end
 
-  test "TAI-03 JSON that is not an accepted TWDA source is rejected" do
+  test "JSON that is not an accepted TWDA source is rejected (TAI-03)" do
     assert_rejected upload_of("[1, 2]"), "Erro: o arquivo deve conter um objeto JSON não vazio com um deck por chave"
     assert_rejected upload_of('{"1": {"id": "x"}}'), /\AErro: deck 1: id x diferente da chave/
   end
 
-  test "TAI-03 a missing file is rejected with the pt-BR file_required message" do
+  test "a missing file is rejected with the pt-BR file_required message (TAI-03)" do
     assert_rejected nil, "selecione um arquivo JSON da TWDA"
     assert_rejected "texto", "selecione um arquivo JSON da TWDA"
   end
 
-  test "TAI-04 the stored file gets a server-generated UUID name, whatever the original filename" do
+  test "the stored file gets a server-generated UUID name, whatever the original filename (TAI-04)" do
     run = ImportRun.submit(user: @user, upload: upload_of(file_fixture("twda_sample.json").read, original_filename: "../../etc/passwd")).run
 
     assert_equal [ ImportRun.storage_dir.join("#{run.file_token}.json") ], stored_files
@@ -99,13 +99,13 @@ class ImportRunTest < ActiveSupport::TestCase
     assert_equal "0600", format("%04o", run.file_path.stat.mode & 0o7777)
   end
 
-  test "TAI-04 file_path refuses a token that is not a UUID" do
+  test "file_path refuses a token that is not a UUID (TAI-04)" do
     [ "../../etc/passwd", "abc", "", nil, "0bbf344e-f63e-41bf-9b74-0fc82e91ae61/../x" ].each do |token|
       assert_raises(ArgumentError, token.inspect) { ImportRun.new(file_token: token).file_path }
     end
   end
 
-  test "TAI-04 the file is deleted when the run finishes and when it fails" do
+  test "the file is deleted when the run finishes and when it fails (TAI-04)" do
     done = ImportRun.submit(user: @user, upload: twda_upload).run
     done.start!
     assert done.file_path.file?
@@ -118,7 +118,7 @@ class ImportRunTest < ActiveSupport::TestCase
     assert_empty stored_files
   end
 
-  test "TAI-04 a failed enqueue marks the run failed, deletes the file and reports the error" do
+  test "a failed enqueue marks the run failed, deletes the file and reports the error (TAI-04)" do
     Twda::ImportJob.define_singleton_method(:perform_later) { |*| raise "queue down" }
     submission = ImportRun.submit(user: @user, upload: twda_upload)
 
@@ -132,7 +132,7 @@ class ImportRunTest < ActiveSupport::TestCase
     Twda::ImportJob.singleton_class.remove_method(:perform_later)
   end
 
-  test "TAI-06 finish! persists the terminal state, counts, every pt-BR message, requester and timestamps" do
+  test "finish! persists the terminal state, counts, every pt-BR message, requester and timestamps (TAI-06)" do
     run = ImportRun.submit(user: @user, upload: twda_upload).run
     run.start!
     counts = { decks: 1, events: 1, countries: 1, lines: 60, resolved: 0, unresolved: 60, removed: 0 }
@@ -150,7 +150,7 @@ class ImportRunTest < ActiveSupport::TestCase
     assert_includes run.messages_text, "Aviso: carta 60 (Carta 60) não existe no catálogo"
   end
 
-  test "TAI-06 a failed result is stored as failed with its error lines and no counts" do
+  test "a failed result is stored as failed with its error lines and no counts (TAI-06)" do
     run = ImportRun.submit(user: @user, upload: twda_upload).run
     run.start!
 
@@ -164,7 +164,7 @@ class ImportRunTest < ActiveSupport::TestCase
                  run.messages_text
   end
 
-  test "TAI-06 fail! stores the pt-BR message of file_missing and unexpected_error" do
+  test "fail! stores the pt-BR message of file_missing and unexpected_error (TAI-06)" do
     { file_missing: "o arquivo enviado não foi encontrado; envie-o novamente",
       unexpected_error: "erro inesperado na importação; os dados TWDA publicados não foram alterados" }.each do |key, message|
       run = ImportRun.submit(user: @user, upload: twda_upload).run
@@ -177,7 +177,7 @@ class ImportRunTest < ActiveSupport::TestCase
     end
   end
 
-  test "TAI-12 start! accepts a running run (redelivery after a graceful stop) and renews started_at" do
+  test "start! accepts a running run (redelivery after a graceful stop) and renews started_at (TAI-12)" do
     run = ImportRun.submit(user: @user, upload: twda_upload).run
     first = Time.zone.parse("2026-12-16 10:00:00")
     travel_to(first) { assert run.start! }
@@ -189,7 +189,7 @@ class ImportRunTest < ActiveSupport::TestCase
     assert run.file_path.file?
   end
 
-  test "TAI-12 fail_stale! fails queued and running runs older than 30 minutes as interrupted and deletes the file" do
+  test "fail_stale! fails queued and running runs older than 30 minutes as interrupted and deletes the file (TAI-12)" do
     now = Time.zone.parse("2026-12-16 12:00:00")
     queued_old = queued_recent = running_old = running_recent = done = nil
     travel_to(now - 31.minutes) do
@@ -223,7 +223,7 @@ class ImportRunTest < ActiveSupport::TestCase
     ImportRun.create!({ user:, file_token: SecureRandom.uuid, submitted_at: }.merge(attributes))
   end
 
-  test "TAI-08 recent returns the 20 newest runs, newest first, while every run stays stored" do
+  test "recent returns the 20 newest runs, newest first, while every run stays stored (TAI-08)" do
     base = Time.zone.parse("2026-12-01 09:00:00")
     runs = (0...22).map { |i| create_run(@user, base + i.minutes) }
     tie = create_run(@user, base + 21.minutes)

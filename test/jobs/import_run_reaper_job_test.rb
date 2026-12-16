@@ -3,7 +3,7 @@ require "test_helper"
 class ImportRunReaperJobTest < ActiveJob::TestCase
   include ImportRunStorageHelper
 
-  test "TAI-12 the reaper job fails a run stuck for more than 30 minutes and leaves no file behind" do
+  test "the reaper job fails a run stuck for more than 30 minutes and leaves no file behind (TAI-12)" do
     run = nil
     travel_to(31.minutes.ago) do
       run = ImportRun.submit(user: users(:one), upload: twda_upload).run
@@ -17,7 +17,7 @@ class ImportRunReaperJobTest < ActiveJob::TestCase
     assert_empty stored_files
   end
 
-  test "TAI-12 the reaper runs every 10 minutes in production only" do
+  test "the reaper runs every 10 minutes in production only (TAI-12)" do
     schedule = YAML.safe_load(Rails.root.join("config/recurring.yml").read, aliases: true)
 
     assert_equal({ "class" => "ImportRunReaperJob", "schedule" => "every 10 minutes" }, schedule.dig("production", "import_run_reaper"))

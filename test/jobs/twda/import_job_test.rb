@@ -3,7 +3,7 @@ require "test_helper"
 class Twda::ImportJobTest < ActiveJob::TestCase
   include ImportRunStorageHelper
 
-  test "TAI-02 the job runs the importer for the run and records succeeded with the counts" do
+  test "the job runs the importer for the run and records succeeded with the counts (TAI-02)" do
     run = ImportRun.submit(user: users(:one), upload: twda_upload).run
 
     perform_enqueued_jobs
@@ -17,7 +17,7 @@ class Twda::ImportJobTest < ActiveJob::TestCase
     assert_match(/\AImportação concluída: 8 decks/, run.messages_text)
   end
 
-  test "TAI-04 the uploaded file is gone once the job has finished" do
+  test "the uploaded file is gone once the job has finished (TAI-04)" do
     run = ImportRun.submit(user: users(:one), upload: twda_upload).run
     assert run.file_path.file?
 
@@ -35,7 +35,7 @@ class Twda::ImportJobTest < ActiveJob::TestCase
     ImportRun.submit(user: users(:one), upload:).run
   end
 
-  test "TAI-06 an importer failure becomes a failed run with the error message and the file removed" do
+  test "an importer failure becomes a failed run with the error message and the file removed (TAI-06)" do
     run = run_job_for
     File.write(run.file_path, "{ not json")
     perform_enqueued_jobs
@@ -47,7 +47,7 @@ class Twda::ImportJobTest < ActiveJob::TestCase
     assert_not run.file_path.exist?
   end
 
-  test "TAI-07 a lock held by another import fails the run with the operational message and keeps the data" do
+  test "a lock held by another import fails the run with the operational message and keeps the data (TAI-07)" do
     # A country the source does not list: an applied import would prune it. No import runs
     # before the lock (its transaction-level lock would stay held until the test ends).
     Twda::Country.create!(code: "ZZ", name: "Sentinela")
@@ -71,7 +71,7 @@ class Twda::ImportJobTest < ActiveJob::TestCase
     other&.close
   end
 
-  test "TAI-10 the job stores the importer result as is, with every warning the rake output caps" do
+  test "the job stores the importer result as is, with every warning the rake output caps (TAI-10)" do
     run = run_job_for
     perform_enqueued_jobs
 
@@ -81,7 +81,7 @@ class Twda::ImportJobTest < ActiveJob::TestCase
     assert_equal result.counts.stringify_keys, run.counts.to_h { [ _1.name, _1.value ] }
   end
 
-  test "TAI-06 a run whose file vanished fails with file_missing and does not call the importer" do
+  test "a run whose file vanished fails with file_missing and does not call the importer (TAI-06)" do
     run = run_job_for
     File.delete(run.file_path)
 
@@ -92,7 +92,7 @@ class Twda::ImportJobTest < ActiveJob::TestCase
     assert_not_includes run.messages_text, run.file_token
   end
 
-  test "TAI-07 an unexpected error rolls the import back, fails the run without the exception text and re-raises" do
+  test "an unexpected error rolls the import back, fails the run without the exception text and re-raises (TAI-07)" do
     perform_enqueued_jobs { run_job_for }
     before = twda_rows
     # One deck fewer: without the rollback the import would already have pruned it.
@@ -113,7 +113,7 @@ class Twda::ImportJobTest < ActiveJob::TestCase
     Twda::Importer.send(:private, :prune_orphans)
   end
 
-  test "TAI-12 a redelivered job for a running run runs the import again and ends succeeded" do
+  test "a redelivered job for a running run runs the import again and ends succeeded (TAI-12)" do
     run = run_job_for
     assert run.start!, "the first delivery was cut short after start!"
     assert_equal "running", run.reload.status
@@ -126,7 +126,7 @@ class Twda::ImportJobTest < ActiveJob::TestCase
     assert_not run.file_path.exist?
   end
 
-  test "TAI-12 a redelivery for a terminal run is a no-op" do
+  test "a redelivery for a terminal run is a no-op (TAI-12)" do
     run = run_job_for
     perform_enqueued_jobs
     finished_at = run.reload.finished_at

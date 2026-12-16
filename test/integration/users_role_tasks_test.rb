@@ -25,7 +25,7 @@ class UsersRoleTasksTest < ActiveSupport::TestCase
     [ out, err, status ]
   end
 
-  test "TAI-15 grant_role gives an existing user admin or moderator, repeating changes nothing" do
+  test "grant_role gives an existing user admin or moderator, repeating changes nothing (TAI-15)" do
     user = users(:one)
 
     out, err, status = run_task("users:grant_role", email: " One@Example.com ", role: "admin")
@@ -42,7 +42,7 @@ class UsersRoleTasksTest < ActiveSupport::TestCase
     assert user.role?(:moderator)
   end
 
-  test "TAI-15 revoke_role removes the role and is idempotent" do
+  test "revoke_role removes the role and is idempotent (TAI-15)" do
     users(:one).grant_role!("admin")
 
     out, _err, status = run_task("users:revoke_role", email: "one@example.com", role: "admin")
@@ -54,7 +54,7 @@ class UsersRoleTasksTest < ActiveSupport::TestCase
     assert_equal "one@example.com não tem o papel admin.\n", out
   end
 
-  test "TAI-15 an unknown role, an unknown user or missing arguments exit 1 and store nothing" do
+  test "an unknown role, an unknown user or missing arguments exit 1 and store nothing (TAI-15)" do
     out, err, status = run_task("users:grant_role", email: "one@example.com", role: "owner")
     assert_equal [ 1, "", "Papel owner inválido; use admin ou moderator.\n" ], [ status, out, err ]
 

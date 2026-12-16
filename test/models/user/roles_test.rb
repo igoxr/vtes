@@ -3,7 +3,7 @@ require "test_helper"
 class User::RolesTest < ActiveSupport::TestCase
   setup { @user = users(:one) }
 
-  test "TAI-01 only a user granted admin answers role?(admin)" do
+  test "only a user granted admin answers role?(admin) (TAI-01)" do
     assert_not @user.role?(:admin)
 
     @user.grant_role!("admin")
@@ -14,7 +14,7 @@ class User::RolesTest < ActiveSupport::TestCase
     assert_not users(:two).role?(:admin)
   end
 
-  test "TAI-15 grant_role! is idempotent and revoke_role! removes the association" do
+  test "grant_role! is idempotent and revoke_role! removes the association (TAI-15)" do
     assert_equal :granted, @user.grant_role!("moderator")
     assert_equal :already_granted, @user.grant_role!("moderator")
     assert_equal 1, @user.user_roles.count
@@ -25,7 +25,7 @@ class User::RolesTest < ActiveSupport::TestCase
     assert_not @user.role?(:moderator)
   end
 
-  test "TAI-15 any role other than admin or moderator is refused and nothing is stored" do
+  test "any role other than admin or moderator is refused and nothing is stored (TAI-15)" do
     assert_raises(ArgumentError) { @user.grant_role!("owner") }
     assert_raises(ArgumentError) { @user.revoke_role!("owner") }
     assert_equal 0, Role.count
