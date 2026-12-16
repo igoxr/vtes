@@ -124,8 +124,8 @@
     margin: 0;
     padding-inline: var(--space-3);
     color: var(--text-muted);
-    font-size: var(--text-xs);
-    font-weight: 600;
+    font-size: var(--text-sm);
+    font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
@@ -909,31 +909,15 @@
     border: 1px solid var(--border-control);
   }
 
-  /* Lean frame (card page, captures/card-detail-reference.png): the main nav without the menu
-     button, no sidebar; the page bar sits below it. main fills the rest of the first window and the
-     legal footer follows it in the flow (not stuck). (0,1,2) and later in the source, so it wins
-     over the frame of _base. */
-  html body[data-page-frame="lean"] {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    grid-template-areas:
-      "bar"
-      "main"
-      "footer";
-  }
-
-  html body[data-page-frame="lean"] > main {
-    min-block-size: calc(100vh - var(--bar-height));
+  /* Detail frame (data-page-frame="lean": card, precon and TWDA details, LRF-19): the app's
+     own frame (navbar, responsive sidebar, footer) with the page content centred up to 66rem. */
+  body[data-page-frame="lean"] > main {
     padding-block-start: var(--space-4);
   }
 
-  html body[data-page-frame="lean"] > main > * {
+  body[data-page-frame="lean"] > main > * {
     max-inline-size: 66rem;
     margin-inline: auto;
-  }
-
-  html body[data-page-frame="lean"] > footer {
-    position: static;
   }
 
   /* Compact data column, so the page down to Decks Relacionados reads in one 1344×756 window. */

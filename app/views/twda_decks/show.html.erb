@@ -1,8 +1,12 @@
 <% content_for :title, @deck.display_name %>
+<% content_for :page_frame, "lean" %>
 <% event = @deck.event %>
+<nav class="card-detail-bar" aria-label="<%= t(".bar_label") %>">
+  <span aria-hidden="true">←</span>
+  <%= link_to t(".back"), twda_decks_path %>
+  <%= render Components::ButtonComponent.new(t(".copy"), href: new_twda_deck_copy_path(@deck), variant: :outline, size: :sm, class: "ms-auto") %>
+</nav>
 <h1><%= @deck.display_name %></h1>
-<p><%= link_to t(".back"), twda_decks_path %></p>
-<p><%= render Components::ButtonComponent.new(t(".copy"), href: new_twda_deck_copy_path(@deck), variant: :outline) %></p>
 
 <%# Only what the source informed: nil and empty values leave no label and no placeholder. %>
 <% yes_no = ->(value) { t(value ? ".yes" : ".no") } %>

@@ -435,25 +435,70 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the card page has a lean frame: the main nav without menu button, no sidebar, the page bar below it and the legal footer (LRF-01)" do
-    get card_path(200002)
+  # A TWDA deck with one resolved crypt line, for the detail pages of LRF-19 and LRF-22.
+  def twda_deck_fixture
+    event = Twda::Event.create!(identity_key: "lrf", name: "Evento LRF", date: "2022-05-01")
+    Twda::Deck.create!(external_id: "lrf1", event:, name: "Deck LRF").tap do |deck|
+      deck.deck_cards.create!(card_id: 200002, external_card_id: 200002, kind: "crypt", count: 2, position: 0, printed_name: "Céleste Ancien")
+    end
+  end
 
-    assert_select "body[data-page-frame=lean]", 1
-    assert_select "body[data-controller]", 0
-    assert_select "body > nav.navbar", 1
-    assert_select "body > nav.navbar a[aria-current=true][href=?]", cards_path(kind: "crypt"), text: "Cripta"
-    assert_select "body > nav .sidebar-trigger", 0
-    assert_select "#sidebar", 0
-    assert_select "body > a.visually-hidden-focusable[href='#conteudo']", 1
-    assert_select "main#conteudo nav.card-detail-bar[aria-label=?] a[href=?]", "Navegação da carta", cards_path(kind: "crypt")
-    assert_select "body > footer", text: /Dark Pack/
+  test "card, precon and TWDA details share the detail frame: sidebar, navbar, centred page bar; listings do not (LRF-19)" do
+    deck = twda_deck_fixture
 
-    get cards_path(kind: "crypt")
+    [ card_path(200002), card_path(100003), precon_path("httb-psal"), twda_deck_path(deck) ].each do |path|
+      get path
 
-    assert_select "body[data-page-frame]", 0
-    assert_select "body[data-controller=sidebar] > nav.navbar", 1
-    assert_select "body > nav .sidebar-trigger", 1
-    assert_select "#sidebar", 1
+      assert_response :success, path
+      assert_select "body[data-page-frame=lean][data-controller=sidebar]", 1, path
+      assert_select "body > nav.navbar .sidebar-trigger[aria-controls=sidebar]", 1, path
+      assert_select "body > aside#sidebar", 1, path
+      assert_select "main#conteudo > .card-detail-bar", 1, path
+      assert_select "body > footer", { text: /Dark Pack/ }, path
+    end
+
+    [ cards_path(kind: "crypt"), cards_path(kind: "library"), precons_path, twda_decks_path ].each do |path|
+      get path
+      assert_select "body[data-page-frame]", 0, path
+      assert_select "body > aside#sidebar", 1, path
+    end
+  end
+
+  test "the detail frame centres the page at 66rem in the compiled stylesheet (LRF-19)" do
+    css = Rails.root.join("app/assets/builds/application.css").read.gsub(/\s+/, "")
+
+    assert_match(/body\[data-page-frame=["']?lean["']?\]>main>\*\{max-inline-size:66rem;margin-inline:auto;?\}/, css)
+  end
+
+  test "Precons sits in the sidebar Decks group right before Vencedores and right before Decks Vencedores in the top bar (LRF-20)" do
+    get root_path
+
+    assert_equal [ "Biblioteca", "Cripta" ], css_select("#sidebar [aria-labelledby=sidebar-cards] a").map(&:text)
+    assert_equal [ "Precons", "Vencedores" ], css_select("#sidebar [aria-labelledby=sidebar-decks] a").map(&:text)
+    top = css_select("body > nav a.nav-link").map(&:text)
+    assert_equal top.index("Decks Vencedores") - 1, top.index("Precons")
+    assert_equal [ precons_path, twda_decks_path ], css_select("#sidebar [aria-labelledby=sidebar-decks] a").map { _1["href"] }
+
+    sign_in_as users(:one)
+    get root_path
+
+    assert_equal [ "Precons", "Vencedores", "Meus decks" ], css_select("#sidebar [aria-labelledby=sidebar-decks] a").map(&:text)
+  end
+
+  test "sidebar group titles are bolder and larger than 600 and --text-xs, from the design tokens (LRF-21)" do
+    css = Rails.root.join("app/assets/builds/application.css").read.gsub(/\s+/, "")
+    rule = css[/\.sidebar-heading\{[^}]*\}/]
+    tokens = Rails.root.join("app/assets/stylesheets/tokens.css").read
+
+    weight = rule[/font-weight:(\d+)/, 1].to_i
+    size = rule[/font-size:var\(--([a-z-]+)\)/, 1]
+    rem = tokens[/--#{size}: ([\d.]+)rem/, 1].to_f
+    assert_operator weight, :>, 600
+    assert_operator rem, :>, tokens[/--text-xs: ([\d.]+)rem/, 1].to_f
+    assert_operator rem, :<=, tokens[/--text-base: ([\d.]+)rem/, 1].to_f
+
+    get root_path
+    assert_select "#sidebar p.sidebar-heading", 2
   end
 
   test "a library card shows its type and clan glyphs in the attribute cards (LRF-02)" do

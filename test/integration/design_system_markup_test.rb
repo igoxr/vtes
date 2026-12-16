@@ -95,26 +95,25 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
   def compiled_css = Rails.root.join("app/assets/builds/application.css").read.gsub(/:\s+/, ":")
 
-  test "the sidebar groups are Início, Cartas (Biblioteca, Cripta, Precons), Decks (Vencedores and, signed in, Meus decks) and Minha coleção (BSD-13)" do
+  test "the sidebar groups are Início, Cartas (Biblioteca, Cripta), Decks (Precons, Vencedores and, signed in, Meus decks) and Minha coleção (BSD-13, LRF-20)" do
     get root_path
 
     assert_select "body > aside#sidebar", 1 do
       assert_select "nav[aria-label=?]", t("layouts.application.sections_label"), 1
       menus = css_select(".nav.flex-column").map { |menu| menu.css("a.nav-link").map { [ _1.text, _1["href"] ] } }
       assert_equal [ [ [ t("layouts.application.home"), root_path ] ],
-                     [ [ t("layouts.application.library"), cards_path(kind: "library") ], [ t("layouts.application.crypt"), cards_path(kind: "crypt") ],
-                       [ t("layouts.application.precons"), precons_path ] ],
-                     [ [ t("layouts.application.twda"), twda_decks_path ] ] ], menus
+                     [ [ t("layouts.application.library"), cards_path(kind: "library") ], [ t("layouts.application.crypt"), cards_path(kind: "crypt") ] ],
+                     [ [ t("layouts.application.precons"), precons_path ], [ t("layouts.application.twda"), twda_decks_path ] ] ], menus
       assert_select "#sidebar-cards.sidebar-heading", t("layouts.application.cards")
-      assert_select "[role=group][aria-labelledby=sidebar-cards] a", 3
+      assert_select "[role=group][aria-labelledby=sidebar-cards] a", 2
       assert_select "#sidebar-decks.sidebar-heading", t("layouts.application.decks_group")
-      assert_select "[role=group][aria-labelledby=sidebar-decks] a", 1
+      assert_select "[role=group][aria-labelledby=sidebar-decks] a", 2
     end
 
     sign_in_as @one
     get decks_path
 
-    assert_equal [ [ t("layouts.application.twda"), "false" ], [ t("layouts.application.decks"), "true" ] ],
+    assert_equal [ [ t("layouts.application.precons"), "false" ], [ t("layouts.application.twda"), "false" ], [ t("layouts.application.decks"), "true" ] ],
                  css_select("body > aside [aria-labelledby=sidebar-decks] a").map { [ _1.text, (_1["aria-current"] == "page").to_s ] }
     assert_equal [ [ t("layouts.application.collection"), "false" ] ],
                  css_select("body > aside .nav.flex-column").last.css("a").map { [ _1.text, (_1["aria-current"] == "page").to_s ] }

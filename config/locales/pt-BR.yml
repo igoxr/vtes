@@ -251,6 +251,7 @@ pt-BR:
         other: "Deck criado com %{lines} linhas; %{count} linhas omitidas por não estarem no catálogo."
   twda_decks:
     show:
+      bar_label: "Navegação da página"
       back: "Voltar aos decks vencedores"
       copy: "Copiar para meus decks"
       "yes": "Sim"
@@ -334,6 +335,7 @@ pt-BR:
         crypt: "Cripta"
         library: "Biblioteca"
     show:
+      bar_label: "Navegação da página"
       back: "Voltar aos bundles e precons"
       set: "Expansão"
       code: "Código"

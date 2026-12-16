@@ -1,7 +1,11 @@
 <% content_for :title, @precon.label %>
+<% content_for :page_frame, "lean" %>
 <% set = @precon.card_set %>
+<nav class="card-detail-bar" aria-label="<%= t(".bar_label") %>">
+  <span aria-hidden="true">←</span>
+  <%= link_to t(".back"), precons_path %>
+</nav>
 <h1><%= @precon.label %></h1>
-<p><%= link_to t(".back"), precons_path %></p>
 
 <dl>
   <dt><%= t(".set") %></dt>
