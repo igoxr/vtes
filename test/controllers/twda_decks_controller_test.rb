@@ -230,11 +230,12 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal [ "Cripta (3 cartas)", "Biblioteca (3 cartas)" ], cells("h2")
-    items = cells("li")
-    assert_includes items, "2x Abactor (Adv) (Action/Reaction) — boa"
+    items = cells(".deck-detail-list li")
+    assert_includes items, "2x Abactor (Adv) Action Reaction — boa"
+    assert_equal [ "Action", "Reaction" ], cells(".deck-detail-list li .badge")
     assert_includes items, "1x Ghost Card não resolvida"
     assert_includes items, "3x Alan Sovereign não resolvida"
-    assert_equal [ card_path(resolved) ], hrefs("li a")
+    assert_equal [ card_path(resolved) ], hrefs(".deck-detail-list li a")
     assert_equal 2, items.count { _1.include?("não resolvida") }
   end
 

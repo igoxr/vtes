@@ -887,6 +887,7 @@
 
   .card-attribute dd {
     margin: 0;
+    overflow-wrap: anywhere;
   }
 
   /* Disciplines on the card page: read-only pills with the level's glyph (DisciplineChipComponent). */
@@ -970,4 +971,26 @@
   .card-detail-main td form :is(.form-control, .form-select) {
     inline-size: auto;
     max-inline-size: 100%;
+  }
+
+  /* Deck detail (DeckDetailComponent, LRF-14): the badge's label reads lighter than its value;
+     the TWDA-format lists carry each card type as a small outline badge. */
+  .deck-detail-badge-label {
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+
+  .deck-detail-list li {
+    padding-block: 0.125rem;
+  }
+
+  .deck-detail-list .badge {
+    margin-inline-start: var(--space-1);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    border-radius: var(--radius-pill);
+  }
+
+  .deck-detail-list .badge.border {
+    border-color: var(--border-control) !important;
   }

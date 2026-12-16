@@ -5,24 +5,16 @@
   <span aria-hidden="true">←</span>
   <%= link_to t(".back"), precons_path %>
 </nav>
-<h1><%= @precon.label %></h1>
 
-<dl>
-  <dt><%= t(".set") %></dt>
-  <dd><%= set.full_name.presence || set.abbrev %></dd>
-  <dt><%= t(".code") %></dt>
-  <dd><%= @precon.code %></dd>
-  <% if set.release_date %>
-    <dt><%= t(".release_date") %></dt>
-    <dd><%= l(set.release_date) %></dd>
-  <% end %>
-</dl>
-
-<% %w[crypt library].each do |kind| %>
-  <% lines = @sections.fetch(kind, []) %>
-  <% next if lines.empty? %>
-  <h2 id="precon-<%= kind %>"><%= t(".sections.#{kind}", count: lines.sum(&:quantity)) %></h2>
-  <% headers = [ t(".columns.quantity"), t(".columns.name"), t(".columns.type") ] %>
-  <% rows = lines.map { |line| [ line.quantity, link_to(line.card.name, card_path(line.card)), line.card.card_type ] } %>
-  <%= render "partials/table", headers:, rows: %>
-<% end %>
+<% detail = Components::DeckDetailComponent %>
+<% sections = %w[crypt library].map do |kind|
+     lines = @sections.fetch(kind, [])
+     detail::Section.new(id: "precon-#{kind}", title: t(".sections.#{kind}", count: lines.sum(&:quantity)),
+                         lines: lines.map { detail::Line.new(count: _1.quantity, name: _1.card.name, href: card_path(_1.card), types: _1.card.card_type.split("/")) })
+   end %>
+<%= render detail.new(
+      title: @precon.label,
+      badges: [ [ t(".set"), set.full_name.presence || set.abbrev ], [ t(".code"), @precon.code ],
+                *%w[crypt library].map { [ t(".totals.#{_1}"), (@sections[_1].sum(&:quantity) if @sections.key?(_1)) ] } ],
+      summary: [ [ t(".release_date"), (l(set.release_date) if set.release_date) ] ],
+      sections:) %>

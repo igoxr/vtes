@@ -1,0 +1,36 @@
+<div class="deck-detail">
+  <div class="card-detail-heading">
+    <h1><%= @title %></h1>
+    <% @badges.each do |label, value| %>
+      <%= render Components::BadgeComponent.new(safe_join([ tag.span(label, class: "deck-detail-badge-label"), value ], " "), variant: :outline) %>
+    <% end %>
+  </div>
+
+  <% if @summary.any? %>
+    <dl class="card-attributes deck-detail-summary">
+      <% @summary.each do |label, value| %>
+        <div class="card-attribute">
+          <dt><%= label %></dt>
+          <dd><%= value %></dd>
+        </div>
+      <% end %>
+    </dl>
+  <% end %>
+
+  <%= content %>
+
+  <% @sections.each do |section| %>
+    <%= tag.h2 section.title, id: section.id %>
+    <ul class="list-unstyled deck-detail-list">
+      <% section.lines.each do |line| %>
+        <li>
+          <%= line.count %>x
+          <% if line.href %><%= link_to line.name, line.href %><% else %><%= line.name %><% end %>
+          <% if line.note %><em><%= line.note %></em><% end %>
+          <% line.types.each do |type| %><%= render Components::BadgeComponent.new(type, variant: :outline, class: "deck-detail-type") %><% end %>
+          <%= tag.span("— #{line.comment}") if line.comment.present? %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

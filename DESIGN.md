@@ -260,6 +260,7 @@ Os componentes são ViewComponents em `app/shared/components` (namespace `Compon
 | `NavTabsComponent` | `.nav-tabs` ou `.nav-pills` | filtro de status da importação |
 | `PaginationComponent` | `.pagination` | anterior e próxima |
 | `ToggleChipComponent`, `ToggleGroupComponent`, `FilterGroupComponent` | `.btn-check` + `.btn`, `.btn-group`, `fieldset.card` | chips de filtro sobre inputs nativos |
+| `DeckDetailComponent` | `.badge` + `dl` + `ul` | detalhe de uma lista de deck (deck vencedor e precon): título, badges no estilo da carta, resumo em cartões de atributo e listas de cripta e biblioteca no formato da TWDA, com o tipo de cada carta em badge |
 | `DisciplineChipComponent` | `.btn-check` + `.btn` | um chip por disciplina que alterna não selecionado → básico → superior (`discipline_chip_controller.js`); um checkbox nativo por nível que os dados têm, só o atual visível; o estado vai em texto oculto. Sem `param`, pílula só de leitura de um nível (página da carta) |
 
 ### Buttons

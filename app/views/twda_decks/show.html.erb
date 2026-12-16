@@ -6,7 +6,6 @@
   <%= link_to t(".back"), twda_decks_path %>
   <%= render Components::ButtonComponent.new(t(".copy"), href: new_twda_deck_copy_path(@deck), variant: :outline, size: :sm, class: "ms-auto") %>
 </nav>
-<h1><%= @deck.display_name %></h1>
 
 <%# Only what the source informed: nil and empty values leave no label and no placeholder. %>
 <% yes_no = ->(value) { t(value ? ".yes" : ".no") } %>
@@ -29,45 +28,37 @@
   [ :score_finals_vp, @deck.score? ? @deck.score_finals_vp.to_s("F") : nil ],
   [ :score_win, (yes_no.(@deck.score_win) if @deck.score?) ]
 ].select { _2.present? || _2 == false } %>
-<dl>
-  <% rows.each do |key, value| %>
-    <dt><%= t(".#{key}") %></dt>
-    <dd><%= value %></dd>
+<% archetype = if @deck.archetype_label
+     safe_join([ link_to(@deck.archetype_label, twda_decks_path(archetype: @deck.archetype_label)), "|",
+                 link_to(@deck.archetype_clan, twda_decks_path(clan: @deck.archetype_clan)),
+                 *@deck.archetype_disciplines.map(&:discipline_abbrev).sort_by(&:downcase).map { link_to(_1, twda_decks_path(discipline: _1)) } ], " ")
+   else
+     link_to(t("twda.archetype.none"), twda_decks_path(clan: Twda::DeckSearch::NO_CLAN))
+   end %>
+<%# The result badge joins the score fields the source gave (LRF-16); none, no badge. %>
+<% result = if @deck.score?
+     [ (t(".result.gw", count: @deck.score_round_gw) unless @deck.score_round_gw.nil?),
+       (t(".result.vp", vp: @deck.score_round_vp.to_s("F")) unless @deck.score_round_vp.nil?),
+       (t(".result.finals_vp", vp: @deck.score_finals_vp.to_s("F")) unless @deck.score_finals_vp.nil?),
+       (t(".result.win") if @deck.score_win) ].compact.join(" · ").presence
+   end %>
+<% detail = Components::DeckDetailComponent %>
+<% sections = %w[crypt library].map do |kind|
+     lines = @sections.fetch(kind, [])
+     detail::Section.new(id: "twda-#{kind}", title: t(".sections.#{kind}", count: lines.sum(&:count)), lines: lines.map do |line|
+       detail::Line.new(count: line.count, name: [ line.printed_name, line.suffix.presence, line.unicity_suffix.presence ].compact.join(" "),
+                        href: (card_path(line.card) if line.resolved?), note: (t(".unresolved") unless line.resolved?),
+                        types: line.card_types.to_s.split("/").map(&:strip).compact_blank, comment: line.comment)
+     end)
+   end %>
+<%= render detail.new(
+      title: @deck.display_name,
+      badges: [ [ t(".event"), event.name ], [ t(".player"), @deck.player ], [ t(".result.label"), result ],
+                *%w[crypt library].map { [ t(".totals.#{_1}"), (@sections[_1].sum(&:count) if @sections.key?(_1)) ] } ],
+      summary: rows.map { [ t(".#{_1}"), _2 ] } + [ [ t(".archetype"), archetype ] ],
+      sections:) do %>
+  <% if @deck.comment.present? %>
+    <h2><%= t(".comment") %></h2>
+    <p><%= multiline(@deck.comment) %></p>
   <% end %>
-  <dt><%= t(".archetype") %></dt>
-  <dd>
-    <% if @deck.archetype_label %>
-      <%= link_to @deck.archetype_label, twda_decks_path(archetype: @deck.archetype_label) %>
-      | <%= link_to @deck.archetype_clan, twda_decks_path(clan: @deck.archetype_clan) %>
-      <%= safe_join(@deck.archetype_disciplines.map(&:discipline_abbrev).sort_by(&:downcase).map { link_to(_1, twda_decks_path(discipline: _1)) }, " ") %>
-    <% else %>
-      <%= link_to t("twda.archetype.none"), twda_decks_path(clan: Twda::DeckSearch::NO_CLAN) %>
-    <% end %>
-  </dd>
-</dl>
-
-<% if @deck.comment.present? %>
-  <h2><%= t(".comment") %></h2>
-  <p><%= multiline(@deck.comment) %></p>
-<% end %>
-
-<% %w[crypt library].each do |kind| %>
-  <% lines = @sections.fetch(kind, []) %>
-  <% next if lines.empty? %>
-  <h2><%= t(".sections.#{kind}", count: lines.sum(&:count)) %></h2>
-  <ul>
-    <% lines.each do |line| %>
-      <li>
-        <%= line.count %>x
-        <% label = [ line.printed_name, line.suffix.presence, line.unicity_suffix.presence ].compact.join(" ") %>
-        <% if line.resolved? %>
-          <%= link_to label, card_path(line.card) %>
-        <% else %>
-          <%= label %> <em><%= t(".unresolved") %></em>
-        <% end %>
-        <%= tag.span("(#{line.card_types})") if line.card_types.present? %>
-        <%= tag.span("— #{line.comment}") if line.comment.present? %>
-      </li>
-    <% end %>
-  </ul>
 <% end %>

@@ -275,6 +275,17 @@ pt-BR:
       archetype: "Arquétipo"
       comment: "Comentário do deck"
       unresolved: "não resolvida"
+      result:
+        label: "Resultado"
+        gw:
+          one: "1 GW"
+          other: "%{count} GW"
+        vp: "%{vp} VP"
+        finals_vp: "final %{vp} VP"
+        win: "vencedor"
+      totals:
+        crypt: "Cripta"
+        library: "Biblioteca"
       sections:
         crypt: "Cripta (%{count} cartas)"
         library: "Biblioteca (%{count} cartas)"
@@ -340,6 +351,9 @@ pt-BR:
       set: "Expansão"
       code: "Código"
       release_date: "Lançamento"
+      totals:
+        crypt: "Cripta"
+        library: "Biblioteca"
       sections:
         crypt:
           one: "Cripta (1 carta)"
@@ -347,10 +361,6 @@ pt-BR:
         library:
           one: "Biblioteca (1 carta)"
           other: "Biblioteca (%{count} cartas)"
-      columns:
-        quantity: "Qtd."
-        name: "Carta"
-        type: "Tipo"
     not_found:
       title: "Produto não encontrado"
       message: "Nenhum bundle ou precon carregado tem este endereço."
