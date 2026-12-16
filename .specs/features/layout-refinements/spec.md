@@ -1,6 +1,6 @@
 # Layout Refinements Specification
 
-**Status:** Q1–Q24 respondidas pelo usuário (`## Answers`); R4 e itens 5–9 acrescentados por emendas pós-aprovação em 2026-12-16, com reverificação pelo Validador ao fim.
+**Status:** Q1–Q26 respondidas pelo usuário (`## Answers`); R4 e itens 5–10 acrescentados por emendas pós-aprovação em 2026-12-16, com reverificação pelo Validador ao fim.
 
 **Approved**: 2026-12-15 - user: "Aprovo o spec e o despacho (Recomendado)" (spec LRF-01..11; ordem R2 → R1 → R3; Designer claude-opus-5-5 para R2/R1 e Arquiteto para R3)
 
@@ -103,6 +103,9 @@ A página de detalhe de carta apresenta seus dados em uma lista simples e não o
 - Q23 (emenda pós-aprovação, 2026-12-16): pergunta "Q23: na home o breadcrumb mostra só 'Ínicio' (casinha) como item atual, sem link, e páginas de erro e endpoints técnicos (/up, ActiveStorage, downloads/exports) ficam isentos?" Resposta: "Sim, como proposto (Recomendado)" - critérios LRF-22..23; Assumptions (Breadcrumb da home, páginas de erro e endpoints técnicos), Out of Scope.
 - Item 9 (emenda pós-aprovação, 2026-12-16): "centralize verticalmente o icone home com os itens do breadcrumb. Posicionte o breadcrumb como uma barra fixa abaixo do menu superior." - criterion LRF-24; Assumptions (Interpretação de “barra fixa” do breadcrumb).
 - Q24 (emenda pós-aprovação, 2026-12-16): pergunta "'Barra fixa abaixo do menu superior': como deve se comportar o breadcrumb?" Resposta: "Sticky, visível ao rolar (Recomendado)" - criterion LRF-24; Assumptions (Interpretação de “barra fixa” do breadcrumb).
+- Item 10 (emenda pós-aprovação, 2026-12-16): "Na tela de visualizar cripta mova o botão \"decks vencedores com esta carta\" para um item acima de \"Seus Decks\". Mude o rótulo de \"Seus Decks\" para \"Meus Decks\". mova o id: # para um chip ao final dos itens ao lado do nome da carta." - criteria LRF-25..26.
+- Q25 (emenda pós-aprovação, 2026-12-16): pergunta "Item 10 vale só para a página de carta de cripta ou também para a de biblioteca? (mesmo template; hoje o botão 'Decks vencedores' e o ID ficam na barra do breadcrumb)" Resposta: "Cripta e biblioteca (Recomendado)" - criteria LRF-25..26.
+- Q26 (emenda pós-aprovação, 2026-12-16): pergunta "'Decks vencedores com esta carta' como item acima de 'Seus Decks': onde exatamente?" Resposta: "Dentro de Decks Relacionados, acima de 'Meus decks' (Recomendado)" - criterion LRF-25.
 
 ## User Stories
 
@@ -174,8 +177,9 @@ A página de detalhe de carta apresenta seus dados em uma lista simples e não o
 **Acceptance Criteria**:
 
 1. **LRF-22** WHEN uma página HTML renderizada do app coberta pela tabela “Breadcrumb map” é aberta THEN o sistema SHALL exibir um componente compartilhado em `app/shared` com padrão Bootstrap breadcrumb e tokens do design system; a navegação SHALL ter `aria-label="Breadcrumb"` ou `aria-label="Trilha"`, mostrar o ícone de casa existente no projeto junto ao texto acessível “Início”, tornar links os ancestrais e expor o último item como texto sem link com `aria-current="page"`; na home “Início” será o único item atual sem link, e nas demais páginas “Início” será link para a home; os segmentos Cripta, Biblioteca, Precons e Decks Vencedores SHALL seguir os caminhos de listagem e detalhe definidos na tabela, e as demais trilhas SHALL usar os rótulos aprovados pelo usuário, inclusive em futuras páginas Admin.
-2. **LRF-23** WHEN uma página de detalhe que hoje oferece ação “Voltar ao catálogo” ou equivalente é aberta THEN o sistema SHALL usar o breadcrumb em lugar dessa ação de voltar; a barra de detalhe da carta SHALL manter o ID e o link “Decks vencedores” onde disponíveis, sem os substituir pelo breadcrumb.
+2. **LRF-23** WHEN uma página de detalhe que hoje oferece ação “Voltar ao catálogo” ou equivalente é aberta THEN o sistema SHALL usar o breadcrumb em lugar dessa ação de voltar; a alteração de conteúdo da barra de detalhe da carta fica definida por LRF-25, e as barras das demais páginas conservam seus controles próprios.
 3. **LRF-24** WHEN uma página coberta por LRF-22 é exibida THEN o breadcrumb SHALL ocupar uma barra de largura total imediatamente abaixo da navbar superior e permanecer visível durante a rolagem com posicionamento sticky/fixed e offset pela altura da navbar; SHALL evitar cobrir conteúdo ou sidebar e funcionar nas larguras em que a sidebar se torna responsiva; o ícone de casa SHALL ficar centralizado verticalmente com os demais itens (alinhamento central e mesma linha de base visual), verificável por classe ou estilo computado.
+4. **LRF-25** WHEN `/cards/:slug` de uma carta de cripta ou biblioteca é aberta THEN a barra do breadcrumb SHALL omitir o ID e o botão “Decks vencedores com esta carta”; o ID SHALL aparecer como badge no estilo dos demais badges, ao final dos badges junto ao nome da carta, no formato “ID: #201733”; dentro de “Decks Relacionados”, SHALL exibir o link “Decks vencedores com esta carta” para `/twda?card_id=:id` acima da subseção “Meus decks”; o título atual “Seus decks” SHALL ser renomeado para “Meus decks”, inclusive no estado vazio e no convite sem autenticação, preservando o fallback “Nenhum deck adicionado ainda. Entre para adicionar a um deck”.
 
 **Independent Test**: Abrir cada família de página listada na tabela e verificar hierarquia, destinos dos ancestrais, estado atual, nome acessível, ícone, links de retorno e preservação dos controles da barra de detalhe.
 
@@ -249,6 +253,7 @@ A página de detalhe de carta apresenta seus dados em uma lista simples e não o
 - ![Referência de chips de disciplina](captures/discipline-cycle-reference.png) - binding - apresentação do rótulo e ícone de disciplina.
 - [VEKN Card Lists](https://www.vekn.net/card-lists) - listas oficiais completas e por expansão, formatos publicados e explicação de códigos.
 - Código atual: `CardsController#show`, `Card#detailed`, `Catalog::DatasetBuilder`, `Catalog::SetField`, `PrintingSegment`, `Catalog::FilterOptions`, `cards/_search_form`, `Deck`, `DeckCard`, `PreconCard`, `DecksController#show`, `DecksController#index` e rotas `deck_path`, `precon_path`, `new_session_path`; `TwdaDecksController#show`, `PreconsController#show`, `twda_decks/show`, `precons/show`, `Twda::Deck`, `Twda::DeckCard`, `Twda::Event` e `Precon`/`PreconCard`; `layouts/application`, `partials/_sidebar`, `_components.scss` (`.sidebar-heading`, moldura `lean`), `tokens.css` (`--text-xs: 0.6875rem`) e `DesignSystemMarkupTest` (ordem de navegação e ausência de grupo Decks no topo).
+- Implementação atual relacionada a LRF-25: `cards/show.html.erb` coloca o ID e o botão em `content_for :page_actions`; `cards/_related_decks.html.erb` contém as subseções de precons e “Seus decks”; `config/locales/pt-BR.yml` define `cards.show.twda_decks`, `cards.related_decks.your_decks`, `no_user_decks` e `none_yet`; o botão usa `twda_decks_path(card_id: @card.id)`, que gera `/twda?card_id=:id`.
 
 ## Checks
 
