@@ -401,9 +401,12 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Céleste Ancien", "Vampire", "Toreador", "7", "5" ], css_select("tbody tr").find { _1.text.include?("Céleste") }.css("td").map { _1.text.strip }
   end
 
-  # The text of the <dd> that follows the <dt> with this label on the card page.
+  # The text of the <dd> that follows the <dt> with this label on the card page, without the
+  # decorative icon glyphs.
   def attribute(label)
-    css_select("dt").find { _1.text.strip == label }.next_element.text.strip
+    value = css_select("dt").find { _1.text.strip == label }.next_element.dup
+    value.css(".icon").each(&:remove)
+    value.text.strip
   end
 
   # The visible text of the Disciplinas section: chip names with the "&" and "/" of library groups.
@@ -428,8 +431,36 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".card-detail-main > .card-detail-heading > h1", text: name
       main = css_select(".card-detail-main").first
       sections = main.css(".card-detail-heading, .card-detail-text, dl.card-attributes, h2").map { _1["class"].presence || _1.text.strip }
-      assert_equal [ "card-detail-heading", "card border-#{Card.find(id).kind} card-detail-text", "card-attributes", "Disciplinas", "Impressões", "Decks Relacionados" ], sections
+      assert_equal [ "card-detail-heading", "card border-#{Card.find(id).kind} card-detail-text", "card-attributes", "Disciplinas", "Impressões (Printings)", "Decks Relacionados" ], sections
     end
+  end
+
+  test "the card page has a lean frame: no main nav, no sidebar, the page bar as navigation and the legal footer (LRF-01)" do
+    get card_path(200002)
+
+    assert_select "body[data-page-frame=lean]", 1
+    assert_select "body[data-controller]", 0
+    assert_select "body > nav", 0
+    assert_select "#sidebar", 0
+    assert_select "body > a.visually-hidden-focusable[href='#conteudo']", 1
+    assert_select "main#conteudo nav.card-detail-bar[aria-label=?] a[href=?]", "Navegação da carta", cards_path(kind: "crypt")
+    assert_select "body > footer", text: /Dark Pack/
+
+    get cards_path(kind: "crypt")
+
+    assert_select "body[data-page-frame]", 0
+    assert_select "body[data-controller=sidebar] > nav.navbar", 1
+    assert_select "#sidebar", 1
+  end
+
+  test "a library card shows its type and clan glyphs in the attribute cards (LRF-02)" do
+    get card_path(100003)
+
+    icons = ->(label) { css_select(".card-attribute").find { _1.at_css("dt").text == label }.css("span.icon[aria-hidden=true]").map(&:text) }
+    assert_equal [ "4" ], icons.("Tipo")
+    assert_equal %w[i u], icons.("Clã").sort
+    assert_empty icons.("Requisito")
+    assert_select ".card-detail-text dd strong", 0
   end
 
   test "a crypt card shows capacity and group as attribute cards, disciplines with icons and the artist year (LRF-02)" do
@@ -437,7 +468,11 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal "7", css_select(".card-attribute").find { _1.at_css("dt").text == "Capacidade" }.at_css("dd").text.strip
     assert_equal "5", css_select(".card-attribute").find { _1.at_css("dt").text == "Grupo" }.at_css("dd").text.strip
-    assert_equal [ "Vampire", "Grupo 5", "Capacidade 7", "prince" ], css_select(".card-detail-heading .badge").map { _1.text.strip }
+    assert_equal [ "Vampire", "Grupo 5", "Capacidade 7", "Prince" ], css_select(".card-detail-heading > .badge").map { _1.text.strip }
+    assert_select ".card-detail-heading > .badge > .badge.text-bg-primary.card-capacity-pill", text: "7"
+    assert_equal [ "Advanced, Camarilla prince:", "+1 bleed" ], css_select(".card-detail-text dd strong").map(&:text)
+    assert_equal [ "t" ], css_select(".card-attribute").find { _1.at_css("dt").text == "Clã" }.css("span.icon--clan[aria-hidden=true]").map(&:text)
+    assert_equal "Prince", attribute("Título")
     assert_equal %w[i A c R], css_select(".card-disciplines .discipline-chip span.icon--discipline[aria-hidden=true]").map(&:text)
     assert_select ".card-attribute", 10
 
@@ -477,7 +512,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Animalism Auspex Celerity Presence", disciplines_section
     assert_equal %w[básico superior básico superior], css_select(".card-disciplines .discipline-chip .visually-hidden").map(&:text)
     assert_equal "Camarilla", attribute("Seita")
-    assert_equal "prince", attribute("Título")
+    assert_equal "Prince", attribute("Título")
     assert_equal "advanced", attribute("Características")
     assert_equal "Advanced, Camarilla prince: +1 bleed.", attribute("Texto")
 
@@ -565,7 +600,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   test "a card printed in two sets lists both with date and quantity (CAT-17)" do
     get card_path(200002)
 
-    assert_select "h2", text: "Impressões"
+    assert_select "h2", text: "Impressões (Printings)"
     assert_equal [ [ "Fifth Edition", "30/11/2020", "PL ×1" ],
                    [ "2008 Tournament promo", "03/02/2008", "Não informado" ] ], printing_rows
   end
@@ -661,14 +696,14 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr form select[name='collection_item[condition]'] option", 12
     assert_select "tbody tr form select[name='collection_item[language]'] option", 14
     assert_select "tbody tr form input[type=submit][value=Adicionar]", 2
-    assert_select "a", text: "Entre para adicionar à coleção", count: 0
+    assert_select "a", text: "Adicionar à coleção (Fazer login)", count: 0
   end
 
   test "without a session each printing shows the sign-in link and no form (COL-05)" do
     get card_path(200002)
 
     assert_select "tbody tr form", 0
-    assert_select "tbody tr a[href=?]", new_session_path, text: "Entre para adicionar à coleção", count: 2
+    assert_select "tbody tr a[href=?]", new_session_path, text: "Adicionar à coleção (Fazer login)", count: 2
   end
 
   test "KoT:C/B2 lists both segments of the printing, not collapsed (CAT-21)" do

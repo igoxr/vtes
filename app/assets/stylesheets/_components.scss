@@ -881,7 +881,8 @@
   }
 
   .card-attribute {
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-1) var(--space-3);
+    line-height: 1.35;
   }
 
   .card-attribute dd {
@@ -906,4 +907,80 @@
     color: var(--text-secondary);
     background: var(--bg-surface-elevated);
     border: 1px solid var(--border-control);
+  }
+
+  /* Lean frame (card page, captures/card-detail-reference.png): no main nav and no sidebar; the
+     page bar is the navigation. main fills the first window and the legal footer follows it in
+     the flow (not stuck). (0,1,2) and later in the source, so it wins over the frame of _base. */
+  html body[data-page-frame="lean"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "main"
+      "footer";
+  }
+
+  html body[data-page-frame="lean"] > main {
+    min-block-size: 100vh;
+  }
+
+  html body[data-page-frame="lean"] > main > * {
+    max-inline-size: 66rem;
+    margin-inline: auto;
+  }
+
+  html body[data-page-frame="lean"] > footer {
+    position: static;
+  }
+
+  /* Compact data column, so the page down to Decks Relacionados reads in one 1344×756 window. */
+  .card-detail-main h2,
+  .card-detail-aside > h2 {
+    margin: var(--space-4) 0 var(--space-2);
+  }
+
+  .card-detail-main h3 {
+    margin: var(--space-3) 0 var(--space-1);
+    font-size: var(--text-base);
+  }
+
+  .card-detail-main p,
+  .card-detail-main ul {
+    margin-block: 0 var(--space-2);
+  }
+
+  /* Attribute labels in sentence case, as the capture draws them (the global dt is a micro-label). */
+  .card-attribute dt {
+    font-size: var(--text-sm);
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  .card-attribute .icon,
+  .card-detail-heading .icon {
+    margin-inline-end: var(--space-1);
+  }
+
+  /* The capacity count: the action fill as a pill inside its outline badge (user decision, round 2). */
+  .card-detail-heading .card-capacity-pill {
+    margin-inline-start: var(--space-1);
+    border-radius: var(--radius-pill);
+  }
+
+  /* Printings fill the column; the add-to-collection fields wrap inside their cell instead of
+     widening the table past main. */
+  .card-detail-main .table {
+    inline-size: 100%;
+  }
+
+  .card-detail-main td form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .card-detail-main td form :is(.form-control, .form-select) {
+    inline-size: auto;
+    max-inline-size: 100%;
   }

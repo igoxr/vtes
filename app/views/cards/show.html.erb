@@ -1,13 +1,14 @@
 <% content_for :title, @card.name %>
 <% content_for :kind, @card.kind %>
-<% titles = @card.card_attributes.select { _1.category == "title" }.map(&:value) %>
+<% content_for :page_frame, "lean" %>
+<% titles = @card.card_attributes.select { _1.category == "title" }.map { _1.value.upcase_first } %>
 
-<div class="card-detail-bar">
+<nav class="card-detail-bar" aria-label="<%= t(".bar_label") %>">
   <span aria-hidden="true">←</span>
   <%= link_to t(".back"), cards_path(kind: @card.kind) %>
   <span class="card-detail-id"><%= t(".id", id: @card.id) %></span>
   <%= render Components::ButtonComponent.new(t(".twda_decks"), href: twda_decks_path(card_id: @card.id), variant: :outline, size: :sm, class: "ms-auto") %>
-</div>
+</nav>
 
 <div class="card-detail">
   <div class="card-detail-aside">
@@ -35,14 +36,16 @@
       <h1><%= @card.name %></h1>
       <%= render Components::BadgeComponent.new(@card.card_type, tone: @card.kind.to_sym) %>
       <% if @card.crypt_group.present? %><%= render Components::BadgeComponent.new(t(".group_badge", group: @card.crypt_group), variant: :outline) %><% end %>
-      <% if @card.capacity %><%= render Components::BadgeComponent.new(t(".capacity_badge", capacity: @card.capacity), variant: :outline) %><% end %>
+      <% if @card.capacity %>
+        <%= render Components::BadgeComponent.new(safe_join([ t(".capacity_badge"), render(Components::BadgeComponent.new(@card.capacity.to_s, class: "card-capacity-pill")) ], " "), variant: :outline) %>
+      <% end %>
       <% titles.each do |title| %><%= render Components::BadgeComponent.new(title, variant: :outline) %><% end %>
     </div>
 
     <%= render Components::CardComponent.new(tone: @card.kind.to_sym, class: "card-detail-text") do %>
       <dl>
         <dt class="visually-hidden"><%= t(".text") %></dt>
-        <dd><%= @card.text.present? ? multiline(@card.text) : t(".not_informed") %></dd>
+        <dd><%= @card.text.present? ? card_text(@card) : t(".not_informed") %></dd>
         <% if @card.library? %>
           <dt><%= t(".flavor_text") %></dt>
           <dd><em><%= @card.flavor_text.present? ? multiline(@card.flavor_text) : t(".not_informed") %></em></dd>
@@ -54,7 +57,8 @@
       <% card_attribute_rows(@card).each do |key, value| %>
         <div class="card-attribute">
           <dt><%= t(".#{key}") %></dt>
-          <%= tag.dd value.presence || t(".not_informed"), class: ("text-body-secondary" if value.blank?) %>
+          <%= tag.dd value.present? ? safe_join([ card_attribute_icons(@card, key), value ].compact, " ") : t(".not_informed"),
+                     class: ("text-body-secondary" if value.blank?) %>
         </div>
       <% end %>
     </dl>

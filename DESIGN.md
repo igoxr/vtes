@@ -229,6 +229,8 @@ A tipografia é a do sistema operacional, por decisão do usuário (sem Inter ou
 
 Fluxo de documento. A barra de navegação (`nav.navbar.sticky-top`) tem 56px de altura mínima e fica presa ao topo; abaixo de 40rem os links rolam na horizontal sem quebrar. A sidebar (`aside#sidebar.offcanvas-start`, até 18rem) fica ao lado do `main` a partir de 48rem e recolhe pelo gatilho da barra; abaixo de 48rem, com JS, vira uma folha (`.offcanvas-md`) que abre por cima da página. O rodapé é fixo e compacto. O `main` tem `padding` de 24px × 32px; até 40rem cai para 16px. O ritmo usa a escala de 4px (4, 8, 12, 16, 24, 32px; `$spacer` 1rem para os utilitários `.p-*`, `.gap-*`). Títulos têm mais espaço acima (24px) que abaixo (12px).
 
+**Moldura enxuta** (`content_for :page_frame, "lean"`, hoje só a página da carta, decisão do usuário de 2026-12-15 em `layout-refinements`): o layout omite a barra de navegação, a sidebar e o `sidebar_controller`; o atalho "Pular para o conteúdo" e o `main` continuam, e a navegação passa a ser a barra da própria página (`nav.card-detail-bar`: voltar ao catálogo, ID, decks vencedores). O conteúdo fica centrado em até 66rem; o `main` ocupa a primeira janela e o rodapé legal vem depois dele no fluxo, sem ficar preso. Na mesma página, a capacidade no selo do título é uma pílula com o preenchimento de `.btn-primary` (`BadgeComponent` padrão), exceção à Decision Rule pedida pelo usuário.
+
 Tabelas (`.table.table-hover`, largura automática, sem fundo) não ganham wrapper: quem rola na horizontal é o `main`, e o texto fora da tabela reflui até 320px. Até 40rem:
 - as células apertam o recuo lateral para 8px;
 - a última coluna de uma tabela com formulário (ações do deck, adicionar à coleção) fica fixada na borda direita, com um fio de 1px;

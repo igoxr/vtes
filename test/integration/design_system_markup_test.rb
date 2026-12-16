@@ -75,11 +75,9 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
   test "a subpage marks only its section in the main nav with aria-current=true (DSY-20, T13b/N1)" do
     deck = Deck.create!(user: @one, name: "Deck A")
-    card = Card.create!(id: 100_001, kind: :library, name: "Seed One", card_type: "Master")
     sign_in_as @one
 
     {
-      card_path(card) => [ t("layouts.application.library"), cards_path(kind: "library") ],
       deck_path(deck) => [ t("layouts.application.decks"), decks_path ],
       deck_suggestions_path(deck) => [ t("layouts.application.decks"), decks_path ]
     }.each do |page, (label, section)|

@@ -129,6 +129,13 @@ module CardsHelper
     "Visionary" => "7"
   }.freeze
 
+  # Library card types in the Ankha font, from KRCG's ANKHA_SYMBOLS (krcg/rulings.py).
+  # Types it does not map (Master, Event) have no glyph.
+  CARD_TYPE_ICONS = {
+    "Action" => "0", "Action Modifier" => "1", "Political Action" => "2", "Ally" => "3", "Combat" => "4",
+    "Equipment" => "5", "Reflex" => "6", "Reaction" => "7", "Retainer" => "8", "Power" => "§", "Conviction" => "¤"
+  }.freeze
+
   # Pairs a list of values or [label, value] options into [label, "value"].
   def filter_options(options)
     options.map { |option| option.is_a?(Array) ? [ option.first.to_s, option.last.to_s ] : [ option.to_s, option.to_s ] }
@@ -168,9 +175,35 @@ module CardsHelper
     attributes = card.card_attributes.group_by(&:category).transform_values { |rows| rows.map(&:value) }
     shared = [ [ :type, card.card_type ], [ :clans, card.clans.map(&:name).join(", ") ],
                [ :sect, attributes.fetch("sect", []).map { t("catalog.sects.#{_1}") }.join(", ") ],
-               [ :title, attributes.fetch("title", []).join(", ") ] ]
+               [ :title, attributes.fetch("title", []).map(&:upcase_first).join(", ") ] ]
     kind_rows = card.crypt? ? crypt_rows(card) : library_rows(card)
     shared + kind_rows + [ [ :aka, card.aka ], [ :traits, attributes.fetch("trait", []).join(", ") ], [ :banned, card.banned ] ]
+  end
+
+  # The decorative glyphs of an attribute card: the clans of any card and the types of a library
+  # card, from the project's icon fonts. Attributes without a glyph in them get none (nil).
+  def card_attribute_icons(card, key)
+    glyphs = case key
+    when :clans then card.clans.map { [ CLAN_ICONS[_1.name], :clan ] }
+    when :type then card.library? ? card.card_type.split("/").map { [ CARD_TYPE_ICONS[_1.strip], :discipline ] } : []
+    else []
+    end.select(&:first)
+    safe_join(glyphs.map { |glyph, kind| tag.span(glyph, class: "icon icon--#{kind}", aria: { hidden: true }) }) if glyphs.any?
+  end
+
+  # A crypt card's text as printed: the leading "<sect> <title>:" clause of the first line (up to
+  # 40 characters, no ".", "[" or "+") and each "+N bleed" in bold, as
+  # captures/card-detail-reference.png shows; any other text stays as is.
+  def card_text(card)
+    return multiline(card.text) unless card.crypt?
+
+    lines = card.text.to_s.lines(chomp: true).each_with_index.map do |line, index|
+      lead = index.zero? ? line[/\A[^.:\[+]{1,40}:/] : nil
+      rest = lead ? line.delete_prefix(lead) : line
+      bleeds = rest.split(/(\+\d+ bleed)/).map { _1.match?(/\A\+\d+ bleed\z/) ? tag.strong(_1) : _1 }
+      safe_join([ (tag.strong(lead) if lead), *bleeds ].compact)
+    end
+    safe_join(lines, tag.br)
   end
 
   # The card's disciplines as read-only chips: a crypt card's in source order with their level;
