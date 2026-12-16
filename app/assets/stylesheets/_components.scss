@@ -856,19 +856,26 @@
     }
   }
 
-  /* Title and badges on one line where the column allows it (the card's ID last, beside the
-     name, at 1344px): the Title step of the type scale and 4px between badges. */
+  /* The page's Headline beside its badges, the card's ID last. The badges are one group: when
+     they do not fit beside the name the whole group goes to the next line (user decision:
+     "Título maior, ID pode quebrar"), and it wraps inside only when narrower than its badges. */
   .card-detail-heading {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-1);
+    gap: var(--space-1) var(--space-2);
     margin-block-end: var(--space-4);
   }
 
   .card-detail-heading h1 {
-    margin: 0 var(--space-2) 0 0;
-    font-size: var(--text-lg);
+    margin: 0;
+  }
+
+  .card-detail-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
   }
 
   /* The title's badges as pills at the rem floor; the outline border would vanish on the wash. */

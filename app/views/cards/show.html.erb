@@ -29,13 +29,15 @@
   <div class="card-detail-main">
     <div class="card-detail-heading">
       <h1><%= @card.name %></h1>
-      <%= render Components::BadgeComponent.new(@card.card_type, tone: @card.kind.to_sym) %>
-      <% if @card.crypt_group.present? %><%= render Components::BadgeComponent.new(t(".group_badge", group: @card.crypt_group), variant: :outline) %><% end %>
-      <% if @card.capacity %>
-        <%= render Components::BadgeComponent.new(safe_join([ t(".capacity_badge"), render(Components::BadgeComponent.new(@card.capacity.to_s, class: "card-capacity-pill")) ], " "), variant: :outline) %>
-      <% end %>
-      <% titles.each do |title| %><%= render Components::BadgeComponent.new(title, variant: :outline) %><% end %>
-      <%= render Components::BadgeComponent.new(t(".id", id: @card.id), variant: :outline, class: "card-detail-id") %>
+      <span class="card-detail-badges">
+        <%= render Components::BadgeComponent.new(@card.card_type, tone: @card.kind.to_sym) %>
+        <% if @card.crypt_group.present? %><%= render Components::BadgeComponent.new(t(".group_badge", group: @card.crypt_group), variant: :outline) %><% end %>
+        <% if @card.capacity %>
+          <%= render Components::BadgeComponent.new(safe_join([ t(".capacity_badge"), render(Components::BadgeComponent.new(@card.capacity.to_s, class: "card-capacity-pill")) ], " "), variant: :outline) %>
+        <% end %>
+        <% titles.each do |title| %><%= render Components::BadgeComponent.new(title, variant: :outline) %><% end %>
+        <%= render Components::BadgeComponent.new(t(".id", id: @card.id), variant: :outline, class: "card-detail-id") %>
+      </span>
     </div>
 
     <%= render Components::CardComponent.new(tone: @card.kind.to_sym, class: "card-detail-text") do %>

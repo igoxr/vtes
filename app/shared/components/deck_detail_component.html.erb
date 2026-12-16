@@ -1,9 +1,11 @@
 <div class="deck-detail">
   <div class="card-detail-heading">
     <h1><%= @title %></h1>
-    <% @badges.each do |label, value| %>
-      <%= render Components::BadgeComponent.new(safe_join([ tag.span(label, class: "deck-detail-badge-label"), value ], " "), variant: :outline) %>
-    <% end %>
+    <span class="card-detail-badges">
+      <% @badges.each do |label, value| %>
+        <%= render Components::BadgeComponent.new(safe_join([ tag.span(label, class: "deck-detail-badge-label"), value ], " "), variant: :outline) %>
+      <% end %>
+    </span>
   </div>
 
   <% if @summary.any? %>

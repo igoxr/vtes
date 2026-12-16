@@ -60,7 +60,7 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
   # The structure the shared deck detail renders: heading, badges' labels, summary labels, list headings.
   def detail_structure
     { heading: css_select(".deck-detail > .card-detail-heading > h1").size,
-      badges: css_select(".deck-detail .card-detail-heading > .badge .deck-detail-badge-label").map(&:text),
+      badges: css_select(".deck-detail .card-detail-badges > .badge .deck-detail-badge-label").map(&:text),
       summary: css_select(".deck-detail > dl.deck-detail-summary > .card-attribute > dt").any?,
       lists: css_select(".deck-detail > h2 + ul.deck-detail-list").size }
   end
@@ -84,7 +84,7 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
   test "a precon header shows Expansão, Código and the crypt and library totals; date, back and card links stay (LRF-15)" do
     get precon_path("httb-psal")
 
-    assert_equal [ "Expansão Heirs to the Blood", "Código PSal", "Cripta 1", "Biblioteca 2" ], css_select(".card-detail-heading > .badge").map { _1.text.squish }
+    assert_equal [ "Expansão Heirs to the Blood", "Código PSal", "Cripta 1", "Biblioteca 2" ], css_select(".card-detail-badges > .badge").map { _1.text.squish }
     assert_select ".deck-detail-summary dt", "Lançamento"
     assert_select ".page-bar nav[aria-label=Trilha] a[href=?]", precons_path, text: "Precons"
     assert_select ".deck-detail-list a[href=?]", card_path(Card.find(100002)), text: "Abbot"
@@ -97,7 +97,7 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
     get twda_deck_path(deck)
 
     assert_equal [ "Evento Torneio LRF", "Jogador Ana", "Resultado 2 GW · 7.5 VP · final 3.0 VP · vencedor", "Cripta 2", "Biblioteca 3" ],
-                 css_select(".card-detail-heading > .badge").map { _1.text.squish }
+                 css_select(".card-detail-badges > .badge").map { _1.text.squish }
     summary = css_select(".deck-detail-summary dt").map(&:text)
     %w[Data Local Arquétipo].each { assert_includes summary, _1 }
     assert_select ".deck-detail-summary dd a[href=?]", twda_decks_path(clan: Twda::DeckSearch::NO_CLAN)
@@ -122,12 +122,12 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
 
     get twda_deck_path(deck)
 
-    labels = css_select(".card-detail-heading > .badge .deck-detail-badge-label").map(&:text)
+    labels = css_select(".card-detail-badges > .badge .deck-detail-badge-label").map(&:text)
     assert_equal [ "Evento", "Cripta", "Biblioteca" ], labels
     assert_no_match(/Resultado|Jogador|GW|vencedor/, css_select(".deck-detail").map(&:text).join)
 
     get precon_path("kot-b")
-    assert_equal [ "Expansão", "Código", "Cripta" ], css_select(".card-detail-heading > .badge .deck-detail-badge-label").map(&:text)
+    assert_equal [ "Expansão", "Código", "Cripta" ], css_select(".card-detail-badges > .badge .deck-detail-badge-label").map(&:text)
   end
 
   test "an unknown product answers not found" do

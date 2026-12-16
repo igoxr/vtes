@@ -11,7 +11,7 @@ class Components::DeckDetailComponentTest < ViewComponent::TestCase
                   Section.new(id: "x-library", title: "Biblioteca", lines: []) ])
 
     assert_selector "h1", text: "Deck"
-    assert_equal [ "Evento Torneio", "Cripta 3" ], page.all(".card-detail-heading > .badge").map { _1.text.squish }
+    assert_equal [ "Evento Torneio", "Cripta 3" ], page.all(".card-detail-badges > .badge").map { _1.text.squish }
     assert_equal [ "Data" ], page.all(".deck-detail-summary dt").map(&:text)
     assert_selector "h2#x-crypt", text: "Cripta (3 cartas)"
     assert_no_selector "h2#x-library"

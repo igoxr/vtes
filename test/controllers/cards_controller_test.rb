@@ -423,7 +423,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".page-bar" do
         assert_select "nav[aria-label=Trilha] a[href=?]", cards_path(kind: Card.find(id).kind), text: Card.find(id).crypt? ? "Cripta" : "Biblioteca"
       end
-      assert_select ".card-detail-heading > .badge.card-detail-id:last-child", text: "ID: ##{id}"
+      assert_select ".card-detail-badges > .badge.card-detail-id:last-child", text: "ID: ##{id}"
       assert_select ".related-decks a[href=?]", twda_decks_path(card_id: id), text: "Decks vencedores com esta carta"
       assert_select ".card-detail > .card-detail-aside + .card-detail-main", 1
       assert_select ".card-detail-aside > .card-art-placeholder + h2#card-artists"
@@ -660,8 +660,8 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal "7", css_select(".card-attribute").find { _1.at_css("dt").text == "Capacidade" }.at_css("dd").text.strip
     assert_equal "5", css_select(".card-attribute").find { _1.at_css("dt").text == "Grupo" }.at_css("dd").text.strip
-    assert_equal [ "Vampire", "Grupo 5", "Capacidade 7", "Prince", "ID: #200002" ], css_select(".card-detail-heading > .badge").map { _1.text.strip }
-    assert_select ".card-detail-heading > .badge > .badge.text-bg-primary.card-capacity-pill", text: "7"
+    assert_equal [ "Vampire", "Grupo 5", "Capacidade 7", "Prince", "ID: #200002" ], css_select(".card-detail-badges > .badge").map { _1.text.strip }
+    assert_select ".card-detail-badges > .badge > .badge.text-bg-primary.card-capacity-pill", text: "7"
     assert_equal [ "Advanced, Camarilla prince:", "+1 bleed" ], css_select(".card-detail-text dd strong").map(&:text)
     assert_equal [ "t" ], css_select(".card-attribute").find { _1.at_css("dt").text == "Clã" }.css("span.icon--clan[aria-hidden=true]").map(&:text)
     assert_equal "Prince", attribute("Título")
@@ -687,7 +687,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     get card_path(100001)
 
-    assert_equal [ "Equipment", "ID: #100001" ], css_select(".card-detail-heading .badge").map { _1.text.strip }
+    assert_equal [ "Equipment", "ID: #100001" ], css_select(".card-detail-badges .badge").map { _1.text.strip }
     assert_equal "Não informado", disciplines_section
   end
 
@@ -833,8 +833,8 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
       assert_select "body > .page-bar .card-detail-id", 0
       assert_select "body > .page-bar a[href=?]", twda_decks_path(card_id: id), 0
-      assert_equal "ID: ##{id}", css_select(".card-detail-heading > .badge").last.text.strip
-      assert_select ".card-detail-heading > .badge.border.card-detail-id", 1
+      assert_equal "ID: ##{id}", css_select(".card-detail-badges > .badge").last.text.strip
+      assert_select ".card-detail-badges > .badge.border.card-detail-id", 1
       section = css_select(".related-decks").first
       headings = section.css("h3, p.related-twda").map { _1.name == "h3" ? _1.text.strip : "link" }
       assert_equal [ "Bundles e precons", "link", "Meus decks" ], headings
@@ -851,17 +851,22 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".related-user-decks-empty", text: "Nenhum dos meus decks contém esta carta."
   end
 
-  test "the ID badge closes the title line: compact title and badges, the ID last beside the name (LRF-25)" do
+  test "the name keeps the Headline size and the badges, ID last, form one group beside it that wraps whole (LRF-25)" do
     css = Rails.root.join("app/assets/builds/application.css").read
 
-    assert_includes css, ".card-detail-heading{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1);"
-    assert_match(/\.card-detail-heading h1[^{]*\{margin:0 var\(--space-2\) 0 0;font-size:var\(--text-lg\)\}/, css)
+    assert_includes css, ".card-detail-heading{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-2);"
+    assert_match(/\.card-detail-heading h1[^{]*\{margin:0\}/, css)
+    assert_no_match(/\.card-detail-heading h1[^{]*\{[^}]*font-size/, css)
+    assert_includes css, ".card-detail-badges{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1)}"
     assert_match(/\.card-detail-heading \.badge\{[^}]*padding-inline:var\(--space-2\)/, css)
 
     get card_path(200003)
     heading = css_select(".card-detail-heading").first
-    assert_equal [ "h1", "span", "span", "span", "span", "span" ], heading.element_children.map(&:name)
-    assert_equal "ID: #200003", heading.element_children.last.text.strip
+    assert_equal [ "h1", "span" ], heading.element_children.map(&:name)
+    group = heading.at_css("> span.card-detail-badges")
+    assert_equal 5, group.element_children.size
+    assert_equal "ID: #200003", group.element_children.last.text.strip
+    assert_includes group.element_children.last["class"], "card-detail-id"
   end
 
   test "on a detail the legal footer follows the content and the sidebar keeps the window height (LRF-19)" do
@@ -890,10 +895,10 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     get card_path(200002)
     assert_select ".card-attribute > dt", 10
     get precon_path("httb-psal")
-    assert_select ".card-detail-heading > .badge > span.deck-detail-badge-label", 4
+    assert_select ".card-detail-badges > .badge > span.deck-detail-badge-label", 4
     assert_select ".deck-detail-summary .card-attribute > dt", text: "Lançamento"
     get twda_deck_path(deck)
-    assert_equal [ "Evento", "Cripta" ], css_select(".card-detail-heading > .badge > span.deck-detail-badge-label").map(&:text)
+    assert_equal [ "Evento", "Cripta" ], css_select(".card-detail-badges > .badge > span.deck-detail-badge-label").map(&:text)
     assert_select ".deck-detail-summary .card-attribute > dt", minimum: 1
   end
 
