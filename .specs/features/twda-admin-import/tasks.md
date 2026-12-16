@@ -1,5 +1,7 @@
 # TWDA Admin Import Tasks
 
+**Approved**: 2026-12-16 - user: "Aprovar e implementar"
+
 **Slice gate**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test <arquivos do "Gate" da fatia> -v`
 **Run all**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/models/user/roles_test.rb test/integration/users_role_tasks_test.rb test/models/import_run_test.rb test/models/twda/import_result_test.rb test/jobs/twda/import_job_test.rb test/jobs/import_run_reaper_job_test.rb test/controllers/admin/twda_imports_controller_test.rb -v`
 **Build**: `env RAILS_ENV=test bin/rails zeitwerk:check; flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci`
@@ -17,14 +19,14 @@ Pré-condição da worktree (antes de `validate_tasks.py --execute`): `bundle co
 - [ ] **S3** Resultado terminal completo: contagens, todas as mensagens pt-BR, falha do importador, conflito de lock e erro inesperado sem dados parciais - TAI-06, TAI-07, TAI-10 **[Desenvolvedor]**
   Where: `Twda::ImportResult#full_messages`; `ImportRun#finish!`/`#fail!` (`file_missing`, `unexpected_error`); `Twda::ImportJob` rescue; teste de lock com segunda conexão `PG.connect` (padrão `test/models/twda/importer_test.rb:241-254`) conferindo tabelas TWDA intactas
   Gate: `test/models/twda/import_result_test.rb test/models/import_run_test.rb test/jobs/twda/import_job_test.rb test/models/twda/importer_test.rb test/integration/twda_import_task_test.rb`
-- [ ] **S4** Recuperação após reinício do worker: reentrega reexecuta (política do design), run preso vira `failed` (`interrupted`) e o arquivo some - TAI-12 **[Desenvolvedor]**
-  Where: `ImportRun#start!` (`queued`/`running` → `running`), `ImportRun.fail_stale!` com `STALE_AFTER`, `app/jobs/import_run_reaper_job.rb`, `config/recurring.yml` (`production:`); testes com `travel_to`. Se o usuário trocar a política na aprovação (design, `## Pending confirmation` P1), só o `start!` e os testes da reentrega mudam.
+- [ ] **S4** Recuperação após reinício do worker: reentrega reexecuta (P1 = A), run preso vira `failed` (`interrupted`) e o arquivo some - TAI-12 **[Desenvolvedor]**
+  Where: `ImportRun#start!` (`queued`/`running` → `running`), `ImportRun.fail_stale!` com `STALE_AFTER`, `app/jobs/import_run_reaper_job.rb`, `config/recurring.yml` (`production:`); testes com `travel_to`.
   Gate: `test/models/import_run_test.rb test/jobs/twda/import_job_test.rb test/jobs/import_run_reaper_job_test.rb`
 - [ ] **S5** Histórico e papéis: 20 mais recentes para admin e moderator, moderator só lê (404 em `create`, sem formulário), quem não tem papel recebe 404 em tudo sem dado nem escrita - TAI-08, TAI-13, TAI-14 **[Desenvolvedor]**
   Where: `ImportRun.recent`; `authorize_import_access` aceitando `admin`/`moderator` em `index`; testes de integração de POST de moderator e de usuário sem papel com `allow_forgery_protection = true`, com e sem token válido, sempre 404 e sem run
   Gate: `test/models/import_run_test.rb test/controllers/admin/twda_imports_controller_test.rb`
-- [ ] **S6** Tela no design system: painel da execução atual com estado e timestamps, tabela do histórico, `turbo-frame` com `src` e elemento `refresh` interno só enquanto há run ativo, formulário acessível com erro ligado ao campo - TAI-05, TAI-11 **[Designer]**
-  Where: `app/views/admin/twda_imports/index.html.erb`, `_runs.html.erb`, `app/javascript/controllers/refresh_controller.js`, `config/locales/pt-BR.yml`; componentes `FormFieldComponent`, `CardComponent`, `BadgeComponent`, `ButtonComponent`, `app/shared/partials/_table.html.erb`; sem estilo inline, um `.btn-primary`
+- [ ] **S6** Tela no design system: painel da execução atual com estado e timestamps, tabela do histórico, `turbo-frame` com `src` e elemento `refresh` interno só enquanto há run ativo, formulário acessível com erro ligado ao campo, link de administração na sidebar - TAI-05, TAI-11, TAI-16 **[Designer]**
+  Where: `app/views/admin/twda_imports/index.html.erb`, `_runs.html.erb`, `app/javascript/controllers/refresh_controller.js`, `config/locales/pt-BR.yml`; componentes `FormFieldComponent`, `CardComponent`, `BadgeComponent`, `ButtonComponent`, `app/shared/partials/_table.html.erb`; sem estilo inline, um `.btn-primary`; grupo "Administração" > "Importar TWDA" na sidebar só para admin/moderator (`app/shared/partials/_sidebar.html.erb` + helper)
   Gate: `test/controllers/admin/twda_imports_controller_test.rb test/integration/design_system_markup_test.rb test/integration/bootstrap_integration_test.rb`
 
 ## Checks

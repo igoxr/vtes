@@ -1,7 +1,7 @@
 # TWDA Admin Import Design
 
 **Spec**: `.specs/features/twda-admin-import/spec.md`
-**Status**: Draft
+**Status**: Approved
 **Reviewed**: review.md
 
 ---
@@ -57,7 +57,7 @@ Conclusões que o design adota:
 - `enqueue_after_transaction_commit` é `false` no Rails 8.1.4.1 (`activejob-8.1.4.1/lib/active_job/enqueuing.rb:23`) e a fila de produção fica noutro banco (`config/database.yml` `queue`, `config/environments/production.rb:53-54`): o registro é gravado e commitado **antes** do enqueue.
 - Ambientes: produção usa `:solid_queue`; desenvolvimento usa o adaptador padrão `:async` (nenhum `queue_adapter` em `config/environments/development.rb`), que roda o job numa thread do Puma e perde o job num reinício; testes usam o adaptador de teste do `ActiveJob::TestHelper`. O job recorrente só existe em produção (`config/recurring.yml`).
 
-> A spec (`## Assumptions & Open Questions`, "Open questions") deixa essa verificação e a política de recuperação para o design. A linha `## External behavior` da spec (Solid Queue, `assumed`) fica desatualizada: deve passar a `code` com a evidência acima, numa edição da spec pelo seu dono (ver `## Pending confirmation`).
+> A spec (`## Assumptions & Open Questions`, "Open questions") deixa essa verificação e a política de recuperação para o design. A linha `## External behavior` da spec (Solid Queue, `assumed`) passou a `doc` (fonte do gem lida; o validador não aceita `code`) com a evidência acima, — feito (P3).
 
 ### Política de recuperação (TAI-12)
 
@@ -68,7 +68,7 @@ Definida aqui, como a TAI-12 prevê ("política de recuperação definida após 
 | Reentrega após parada graciosa (run `running`, arquivo presente) | **Reexecuta**: `start!` aceita `queued → running` e `running → running`, renova `started_at`; o importador é idempotente (upsert por identidade, transação revertida na morte da conexão) |
 | Queda dura (Solid Queue marca falha sem rodar o job) | `ImportRunReaperJob` marca `failed` com `interrupted` todo run `queued` com `submitted_at` ou `running` com `started_at` mais antigo que `STALE_AFTER` = 30 min, e apaga o arquivo |
 
-Alternativa descartada: marcar `interrupted` já na reentrega (sem reexecutar). Reexecutar aproveita o arquivo ainda presente e a idempotência do importador; o usuário pode trocar a escolha na aprovação (ver `## Pending confirmation`).
+Alternativa descartada: marcar `interrupted` já na reentrega (sem reexecutar). Reexecutar aproveita o arquivo ainda presente e a idempotência do importador; confirmada pelo usuário (P1 = A).
 
 Nos dois casos não há sucesso falso: `succeeded` só é gravado por `finish!` depois que `Twda::Importer#call` devolve `success?`. Fica dentro dos quatro estados da Q10 (sem estado "recuperável"); a mensagem `interrupted` diz que a execução foi interrompida e que o arquivo deve ser reenviado.
 
@@ -182,7 +182,7 @@ Nos dois casos não há sucesso falso: `succeeded` só é gravado por `finish!` 
   - Painel "Execução atual" = `@runs.first`: selo de estado (`BadgeComponent`; texto do estado, nunca só cor), solicitante, `submitted_at`/`started_at`/`finished_at` em `<time datetime>` (`l(..., format: :long)`)
   - Tabela do histórico (`_table`): solicitante, envio, estado, conclusão, contagens, mensagens em `<details>`; vazio → texto pt-BR
 - **Reuses**: os componentes listados em Code Reuse; layout e breadcrumb atuais
-- Sem link novo na sidebar nesta demanda (spec não pede; ver `## Pending confirmation`).
+- Sidebar (TAI-16): em `app/shared/partials/_sidebar.html.erb`, dentro do bloco `if authenticated?`, um grupo com título "Administração" (mesmo padrão `sidebar-heading` + lista dos grupos existentes) e `main_nav_link "Importar TWDA", admin_twda_imports_path`, renderizado só quando `Current.user.role?(:admin) || Current.user.role?(:moderator)` (helper `import_admin_access?` em `ApplicationHelper` ou no helper da navegação). A regra de quem vê roda no helper, coberta por teste de integração; o teste de grupos da sidebar (`design_system_markup_test.rb:98`, usuário sem papel) não muda.
 
 ---
 
@@ -286,7 +286,7 @@ Só nas transições terminais (`finish!`, `fail!`), depois do commit do estado;
 | Queda entre o commit da importação e `finish!` | job, passo 3→4 | Run marcado `failed` (`interrupted`) com dados já importados: falha falsa, nunca sucesso falso | Aceito pela TAI-12; a reimportação é idempotente. |
 | Arquivo órfão se o processo morrer entre a cópia e o `INSERT` | submissão, passos 5→6 | Arquivo esquecido em `storage/import_runs` | Janela de milissegundos; sem varredura de órfãos (não pedida). Registrado. |
 | Desenvolvimento usa `:async` e não tem o job recorrente | `config/environments/development.rb` | Reiniciar o servidor de dev deixa o run `queued`/`running` | Só produção usa Solid Queue (estado atual). Registrado. |
-| Rotas e sidebar travadas por testes | `test/integration/bootstrap_integration_test.rb:150`, `design_system_markup_test.rb:98` | Rotas novas quebram o snapshot | Atualizar `routes_snapshot.txt` na fatia das rotas; sidebar inalterada. |
+| Rotas e sidebar travadas por testes | `test/integration/bootstrap_integration_test.rb:150`, `design_system_markup_test.rb:98` | Rotas novas quebram o snapshot; o grupo novo pode quebrar o teste de grupos | Atualizar `routes_snapshot.txt` na fatia das rotas; o grupo só aparece com papel, então o teste de grupos (usuário sem papel) segue igual. |
 | Worktree sem `.bundle/config` | raiz da worktree (BSD-48) | `bin/rails`/`bin/ci` não acham gems; `bootstrap_integration_test.rb:155` falha | Antes da 1ª fatia: `bundle config set --local path vendor/bundle && bundle install` (Handoff do STATE). |
 | Brakeman pode acusar acesso a arquivo por atributo | `ImportRun#file_path` | `bin/ci` vermelho | Caminho derivado de UUID validado; se acusar, tratar no código, nunca com `brakeman.ignore` (AD-008). |
 
@@ -328,13 +328,10 @@ Só nas transições terminais (`finish!`, `fail!`), depois do commit do estado;
 | TAI-13 | `authorize_import_access` (só `admin` em `create`); formulário só para admin | S5 |
 | TAI-14 | `authorize_import_access` nas duas ações, antes do CSRF | S5 |
 | TAI-15 | `Role`, `UserRole`, `User#grant_role!`/`revoke_role!`, `lib/tasks/users.rake` | S1 |
+| TAI-16 | `_sidebar.html.erb`, helper `import_admin_access?` | S6 |
 
 ---
 
-## Pending confirmation
+## Confirmed decisions
 
-Itens que o usuário confirma ao aprovar as tasks (não bloqueiam a validação do plano):
-
-- **P1 — Política de recuperação (TAI-12).** Reexecutar na reentrega após parada graciosa (definida acima, recomendada) ou marcar `interrupted` e exigir reenvio.
-- **P2 — Link na sidebar.** A spec não pede; recomendação: grupo "Administração" com "Importar TWDA", visível só para `admin`/`moderator`. Sem resposta, nenhum link.
-- **P3 — Linha `## External behavior` da spec (Solid Queue).** Trocar `assumed` por `code` com a evidência de "Verificação do Solid Queue 1.7.0"; edição da spec pelo seu dono.
+Respostas do usuário em 2026-12-16 (spec.md `## Answers`): P1 = A (reexecutar na reentrega, política acima); P2 = A (link na sidebar, TAI-16); P3 feito (External behavior da spec = `doc`).
