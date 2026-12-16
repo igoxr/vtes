@@ -31,6 +31,14 @@
         <div class="nav flex-column">
           <%= main_nav_link t("layouts.application.collection"), collection_path %>
         </div>
+        <% if import_admin_access? %>
+          <div class="sidebar-group">
+            <p id="sidebar-admin" class="sidebar-heading"><%= t("layouts.application.admin_group") %></p>
+            <div class="nav flex-column" role="group" aria-labelledby="sidebar-admin">
+              <%= main_nav_link t("layouts.application.twda_import"), admin_twda_imports_path %>
+            </div>
+          </div>
+        <% end %>
       <% end %>
     </nav>
   </div>

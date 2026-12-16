@@ -1,48 +1,22 @@
+<% content_for :title, t(".title") %>
 <% breadcrumb([ t(".title"), nil ]) %>
 <h1><%= t(".title") %></h1>
 
-<% if @errors.present? %>
-  <ul class="error">
-    <% @errors.each do |message| %>
-      <li><%= message %></li>
-    <% end %>
-  </ul>
-<% end %>
-
+<%# The form stays outside the frame: the frame reloads never touch the chosen file (Check C1). %>
 <% if @can_submit %>
-  <%= form_with url: admin_twda_imports_path, multipart: true do |form| %>
+  <%= form_with url: admin_twda_imports_path, multipart: true, class: "mb-4" do %>
     <div class="mb-3">
-      <%= form.label :file, t(".file"), class: "form-label" %>
-      <%= form.file_field :file, accept: ".json,application/json", class: "form-control w-auto mw-100" %>
+      <%= render Components::FormFieldComponent.new("file", label: t(".file"), type: :file, accept: ".json,application/json",
+            class: "w-auto mw-100", description: t(".file_description"), autofocus: @errors.present?,
+            error: (tag.ul(safe_join(@errors.map { tag.li(_1) }), class: "error mb-0") if @errors.present?)) %>
     </div>
-    <%= form.submit t(".submit"), class: "btn btn-primary" %>
+    <%= render Components::ButtonComponent.new(t(".submit"), type: "submit") %>
   <% end %>
 <% end %>
 
-<h2><%= t(".history") %></h2>
-<% if @runs.empty? %>
-  <p><%= t(".empty") %></p>
-<% else %>
-  <table class="table">
-    <thead>
-      <tr>
-        <th scope="col"><%= t(".requester") %></th>
-        <th scope="col"><%= t(".submitted_at") %></th>
-        <th scope="col"><%= t(".status") %></th>
-        <th scope="col"><%= t(".counts") %></th>
-        <th scope="col"><%= t(".messages") %></th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @runs.each do |run| %>
-        <tr>
-          <td><%= run.user.username %></td>
-          <td><%= l(run.submitted_at, format: :long) %></td>
-          <td><%= t("import_runs.statuses.#{run.status}") %></td>
-          <td><%= run.counts.map { |count| "#{count.name}: #{count.value}" }.join(", ") %></td>
-          <td><%= simple_format(run.messages_text) %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
+<%# SPEC_DEVIATION: the frame carries `complete` besides `src`.
+    Reason: without it Turbo fetches `src` again on connect (an extra index render per visit);
+    reload() removes the attribute, so the refresh still works. %>
+<%= turbo_frame_tag "import_runs", src: admin_twda_imports_path, complete: true, aria: { live: "polite" } do %>
+  <%= render "runs", runs: @runs %>
 <% end %>

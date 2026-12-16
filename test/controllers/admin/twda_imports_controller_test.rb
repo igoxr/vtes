@@ -185,4 +185,67 @@ class Admin::TwdaImportsControllerTest < ActionDispatch::IntegrationTest
     assert_create_refused_with_404(account_path)
     assert_equal 1, ImportRun.count
   end
+
+  test "the page shows the current run's state and times, without a percentage, and reloads only while it is active (TAI-05)" do
+    base = Time.zone.parse("2026-12-01 09:00:00")
+    run = create_run(@admin, base)
+    sign_in_as @admin
+
+    { "queued" => {}, "running" => { started_at: base + 1.minute },
+      "succeeded" => { finished_at: base + 2.minutes }, "failed" => { messages_text: I18n.t("import_runs.problems.interrupted") } }.each do |status, attributes|
+      run.update!(status:, **attributes)
+      # The first GET is the page; the second is what the frame's reload() asks for.
+      [ {}, { "Turbo-Frame" => "import_runs" } ].each do |headers|
+        get admin_twda_imports_path, headers: headers
+
+        assert_response :success
+        assert_select "turbo-frame#import_runs[src=?][aria-live=polite]", admin_twda_imports_path do
+          assert_select "#current_run h2", I18n.t("admin.twda_imports.index.current_run")
+          assert_select "#current_run dd .badge", I18n.t("import_runs.statuses.#{status}")
+          assert_select "#current_run dd time[datetime=?]", base.iso8601, I18n.l(base, format: :long)
+          assert_select "#current_run dd time", 1 + (run.started_at ? 1 : 0) + (run.finished_at ? 1 : 0)
+          assert_select "[hidden][data-controller=refresh][data-refresh-interval-value='5000']", status.in?(%w[queued running]) ? 1 : 0
+        end
+        assert_select "progress, [role=progressbar], .progress", 0
+        assert_no_match(/\d\s*%/, css_select("turbo-frame#import_runs").text)
+      end
+    end
+    assert_select "#current_run dd time[datetime=?]", (base + 1.minute).iso8601
+    assert_select "#current_run dd time[datetime=?]", (base + 2.minutes).iso8601
+    assert_select "#current_run dd", text: I18n.t("import_runs.problems.interrupted")
+  end
+
+  test "the form has a labelled, described file field; an invalid submit marks it, ties the error and takes the focus (TAI-11)" do
+    sign_in_as @admin
+    create_run(@admin, Time.current)
+
+    get admin_twda_imports_path
+    assert_select "[style]", 0
+    assert_select ".btn-primary", 1
+    assert_select "label.form-label[for=file]", I18n.t("admin.twda_imports.index.file")
+    assert_select "input#file[type=file][aria-describedby=file-description]:not([aria-invalid]):not([autofocus])", 1
+    assert_select "#file-description", I18n.t("admin.twda_imports.index.file_description")
+    assert_select "#current_run dt", I18n.t("admin.twda_imports.index.status")
+    assert_select "#current_run .badge", I18n.t("import_runs.statuses.queued")
+    form = css_select("form[enctype='multipart/form-data']").sole
+    assert_equal 1, form.css("button.btn-primary[type=submit]").size
+
+    # The gesture: submit the form with no file chosen.
+    post form["action"], params: { form.css("input[type=file]").sole["name"] => "" }
+
+    assert_response :unprocessable_content
+    assert_select "input#file.is-invalid[aria-invalid=true][aria-describedby='file-description file-error'][autofocus]", 1
+    assert_select "#file-error.invalid-feedback li", I18n.t("import_runs.problems.file_required")
+    assert_select "[style]", 0
+  end
+
+  test "the moderator page has no primary button and no inline style (TAI-11)" do
+    moderator = users(:two)
+    moderator.grant_role!("moderator")
+    sign_in_as moderator
+
+    get admin_twda_imports_path
+    assert_select ".btn-primary", 0
+    assert_select "[style]", 0
+  end
 end

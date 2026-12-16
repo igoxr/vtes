@@ -1,0 +1,51 @@
+<%# locals: (runs:) %>
+<%# Content of the "import_runs" frame: the current run and the history. While a run is queued or
+    running, the hidden refresh element reloads the frame; once none is, the reloaded frame comes
+    back without it and the polling stops (TAI-05). %>
+<% scope = "admin.twda_imports.index" %>
+<% time_or_dash = ->(time) { time ? tag.time(l(time, format: :long), datetime: time.iso8601) : t("#{scope}.not_yet") } %>
+<% status_badge = ->(run) { render Components::BadgeComponent.new(t("import_runs.statuses.#{run.status}"), variant: run.queued? || run.running? ? :outline : :secondary) } %>
+
+<% if runs.any? { |run| run.queued? || run.running? } %>
+  <div hidden data-controller="refresh" data-refresh-interval-value="5000"></div>
+<% end %>
+
+<% if (current = runs.first) %>
+  <%= render Components::CardComponent.new(id: "current_run", class: "mb-4") do |card| %>
+    <% card.with_header(title: t("#{scope}.current_run"), as: :h2) %>
+    <% card.with_body do %>
+      <dl class="mb-0">
+        <dt><%= t("#{scope}.status") %></dt>
+        <dd><%= status_badge.(current) %></dd>
+        <dt><%= t("#{scope}.requester") %></dt>
+        <dd><%= current.user.username %></dd>
+        <dt><%= t("#{scope}.submitted_at") %></dt>
+        <dd><%= time_or_dash.(current.submitted_at) %></dd>
+        <dt><%= t("#{scope}.started_at") %></dt>
+        <dd><%= time_or_dash.(current.started_at) %></dd>
+        <dt><%= t("#{scope}.finished_at") %></dt>
+        <dd><%= time_or_dash.(current.finished_at) %></dd>
+        <% if current.messages_text.present? %>
+          <dt><%= t("#{scope}.messages") %></dt>
+          <dd class="mb-0"><%= simple_format(current.messages_text) %></dd>
+        <% end %>
+      </dl>
+    <% end %>
+  <% end %>
+<% end %>
+
+<h2><%= t("#{scope}.history") %></h2>
+<% if runs.empty? %>
+  <p><%= t("#{scope}.empty") %></p>
+<% else %>
+  <%= render "partials/table",
+        headers: %w[requester submitted_at status finished_at counts messages].map { t("#{scope}.#{_1}") },
+        rows: runs.map { |run|
+          [ run.user.username,
+            time_or_dash.(run.submitted_at),
+            status_badge.(run),
+            time_or_dash.(run.finished_at),
+            run.counts.map { |count| "#{count.name}: #{count.value}" }.join(", "),
+            (tag.details { tag.summary(t("#{scope}.show_messages")) + simple_format(run.messages_text) } if run.messages_text.present?) ]
+        } %>
+<% end %>

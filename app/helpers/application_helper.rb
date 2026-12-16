@@ -17,6 +17,11 @@ module ApplicationHelper
     link_to label, path, class: "nav-link", aria: { current: }
   end
 
+  # The sidebar's Administração group (TAI-16): only for admin and moderator.
+  def import_admin_access?
+    authenticated? && %i[admin moderator].any? { |role| Current.user.role?(role) }
+  end
+
   # The page's trail (LRF-22): [label, href] from the section to the page itself (its href is
   # ignored); none for the home. The layout shows it at the top of main, before :page_actions.
   def breadcrumb(*items)

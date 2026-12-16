@@ -119,6 +119,35 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
                  css_select("body > aside .nav.flex-column").last.css("a").map { [ _1.text, (_1["aria-current"] == "page").to_s ] }
   end
 
+  test "the sidebar shows Administração > Importar TWDA only to admin and moderator (TAI-16)" do
+    @one.grant_role!("admin")
+    moderator = users(:two)
+    moderator.grant_role!("moderator")
+
+    [ @one, moderator ].each do |user|
+      sign_in_as user
+      get root_path
+      assert_select "body > aside #sidebar-admin.sidebar-heading", t("layouts.application.admin_group")
+      assert_select "body > aside [role=group][aria-labelledby=sidebar-admin] a.nav-link", 1
+      assert_select "body > aside [role=group][aria-labelledby=sidebar-admin] a.nav-link[href=?]", admin_twda_imports_path, t("layouts.application.twda_import")
+
+      get admin_twda_imports_path
+      assert_select "body > aside a.nav-link[aria-current=page][href=?]", admin_twda_imports_path, 1
+    end
+
+    @one.revoke_role!("admin")
+    sign_in_as @one
+    get root_path
+    assert_select "body > aside #sidebar-admin", 0
+    assert_select "body > aside a[href=?]", admin_twda_imports_path, 0
+    assert_select "body > aside", text: /#{t("layouts.application.admin_group")}/, count: 0
+
+    sign_out
+    get root_path
+    assert_select "body > aside #sidebar-admin", 0
+    assert_select "a[href=?]", admin_twda_imports_path, 0
+  end
+
   test "only the current destination has aria-current, in the top bar and in the sidebar, with a non-chromatic mark (BSD-19)" do
     sign_in_as @one
     get decks_path
