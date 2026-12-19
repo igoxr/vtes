@@ -70,4 +70,23 @@ class TwdaImportTaskTest < ActiveSupport::TestCase
   ensure
     file&.close!
   end
+
+  test "STRAT-08 the twda:import task stores the automatic category computed from the current catalog" do
+    reset_strategy_config!
+    Card.create!(id: 900_001, kind: "library", name: "Voter", card_type: "Political Action")
+    data = JSON.parse(file_fixture("twda_sample.json").read)
+    data["10009"]["cards"] = [ { "id" => 900_001, "printed_name" => "Voter", "unicity_suffix" => "", "suffix" => "", "count" => 12,
+                                 "kind" => "Library", "types" => [ "Political Action" ], "comment" => "" } ]
+    file = Tempfile.new([ "twda", ".json" ])
+    file.write(JSON.generate(data))
+    file.flush
+
+    _, err, status = run_task(file.path)
+
+    assert_nil status
+    assert_equal "", err
+    assert_equal strategy("vote"), Twda::Deck.find_by!(external_id: "10009").auto_strategy
+  ensure
+    file&.close!
+  end
 end

@@ -7,6 +7,7 @@ require_relative "test_helpers/catalog_import_helper"
 require_relative "test_helpers/legacy_kit_markup"
 require_relative "test_helpers/import_run_storage_helper"
 require_relative "test_helpers/avatar_helper"
+require_relative "test_helpers/strategy_config_helper"
 
 module ActiveSupport
   class TestCase

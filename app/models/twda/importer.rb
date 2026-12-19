@@ -32,10 +32,11 @@ module Twda
         catalog = load_catalog
         lines = resolve_lines(dataset.lines, catalog[:kinds])
         archetypes = lines.transform_values { classify(_1, catalog) }
+        strategies = lines.transform_values { catalog[:strategy].call(lines: _1) }
 
         upsert_countries(dataset)
         upsert_events(dataset)
-        removed = upsert_decks(dataset, archetypes)
+        removed = upsert_decks(dataset, archetypes, strategies)
         replace_lines(lines, archetypes)
         prune_orphans
 
@@ -48,13 +49,15 @@ module Twda
       end
     end
 
-    # Three queries: every card's kind, and clans/disciplines (either level) of crypt cards.
+    # Three queries: every card's kind, and clans/disciplines (either level) of crypt cards;
+    # plus the strategy config and every card's facts, loaded once (STRAT-08).
     def load_catalog
       crypt = Card.crypt.select(:id)
       {
         kinds: Card.pluck(:id, :kind).to_h,
         clans: group(CardClan.joins(:clan).where(card_id: crypt).pluck(:card_id, "clans.name")),
-        disciplines: group(CardDiscipline.joins(:discipline).where(card_id: crypt).pluck(:card_id, "disciplines.abbrev"))
+        disciplines: group(CardDiscipline.joins(:discipline).where(card_id: crypt).pluck(:card_id, "disciplines.abbrev")),
+        strategy: StrategyClassification.new(config: Strategy::Config.load, facts: Strategy::CardFacts.load)
       }
     end
 
@@ -90,13 +93,14 @@ module Twda
     end
 
     # Returns how many decks left the source; their lines and tags cascade.
-    def upsert_decks(dataset, archetypes)
+    def upsert_decks(dataset, archetypes, strategies)
       event_ids = Event.pluck(:identity_key, :id).to_h
       rows = dataset.decks.map do |deck|
         archetype = archetypes.fetch(deck[:external_id])
         deck.except(:event_key).merge(
           twda_event_id: event_ids.fetch(deck[:event_key]),
-          archetype_clan: archetype[:clan], archetype_label: archetype[:label]
+          archetype_clan: archetype[:clan], archetype_label: archetype[:label],
+          auto_strategy_id: strategies.fetch(deck[:external_id])
         )
       end
       upsert(Deck, rows, unique_by: :external_id)

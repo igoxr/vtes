@@ -14,7 +14,7 @@ class TwdaDecksController < ApplicationController
   end
 
   def show
-    @deck = Twda::Deck.includes(:archetype_disciplines, event: :country, deck_cards: :card).find_by!(external_id: params[:id])
+    @deck = Twda::Deck.includes(:archetype_disciplines, :auto_strategy, event: :country, deck_cards: :card).find_by!(external_id: params[:id])
     @sections = @deck.deck_cards.group_by(&:kind)
   end
 

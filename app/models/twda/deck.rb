@@ -5,6 +5,7 @@ module Twda
                           inverse_of: :deck, dependent: :delete_all
     has_many :archetype_disciplines, class_name: "Twda::ArchetypeDiscipline", foreign_key: :twda_deck_id,
                                      inverse_of: :deck, dependent: :delete_all
+    belongs_to :auto_strategy, class_name: "::Strategy", optional: true
 
     validates :external_id, presence: true
     validates :name, exclusion: { in: [ nil ] }
@@ -20,5 +21,9 @@ module Twda
     end
 
     def score? = score_round_gw.present?
+
+    # The category shown and analysed, kept apart from the clan-and-discipline
+    # archetype (STRAT-04); nil is "Sem estratégia definida".
+    def effective_strategy = auto_strategy
   end
 end

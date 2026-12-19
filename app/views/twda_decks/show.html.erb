@@ -54,7 +54,8 @@
       title: @deck.display_name,
       badges: [ [ t(".event"), event.name ], [ t(".player"), @deck.player ], [ t(".result.label"), result ],
                 *%w[crypt library].map { [ t(".totals.#{_1}"), (@sections[_1].sum(&:count) if @sections.key?(_1)) ] } ],
-      summary: rows.map { [ t(".#{_1}"), _2 ] } + [ [ t(".archetype"), archetype ] ],
+      summary: rows.map { [ t(".#{_1}"), _2 ] } + [ [ t(".archetype"), archetype ],
+                                                   [ t(".strategy"), @deck.effective_strategy&.name || t("strategies.none") ] ],
       sections:) do %>
   <% if @deck.comment.present? %>
     <h2><%= t(".comment") %></h2>

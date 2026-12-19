@@ -304,6 +304,27 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "dd a[href='#{twda_decks_path(discipline: "for")}']"
   end
 
+  test "STRAT-04 the detail shows the strategy in its own row and keeps the archetype row and links" do
+    reset_strategy_config!
+    full_deck.update!(auto_strategy: strategy("bleed"))
+    make_deck("plain", clan: "Ventrue", label: "Ventrue (dom for)")
+
+    get twda_deck_path("full")
+
+    labels = cells("dt")
+    dd = ->(label) { css_select("dd")[labels.index(label)].text.squish }
+    assert_equal labels.index("Arquétipo") + 1, labels.index("Estratégia")
+    assert_equal "Bleed", dd.call("Estratégia")
+    assert_equal "Ventrue (dom for) | Ventrue dom for", dd.call("Arquétipo")
+    assert_select "dd a[href='#{twda_decks_path(archetype: "Ventrue (dom for)")}']", text: "Ventrue (dom for)"
+
+    get twda_deck_path("plain")
+    assert_equal "Sem estratégia definida", css_select("dd")[cells("dt").index("Estratégia")].text.squish
+
+    get twda_decks_path(archetype: "Ventrue (dom for)")
+    assert_equal [ "Deck Completo", "Deck plain" ], cells("tbody td:first-child").sort
+  end
+
   test "an unknown external id is a pt-BR 404" do
     get twda_deck_path("nope")
 

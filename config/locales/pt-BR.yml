@@ -243,6 +243,8 @@ pt-BR:
       independent: "Independent"
       anarch: "Anarch"
       imbued: "Imbued"
+  strategies:
+    none: "Sem estratégia definida"
   twda:
     import:
       usage: "Uso: bin/rails twda:import FILE=/caminho/twda.json (o arquivo é a fonte inteira: decks ausentes dele são removidos; rode após catalog:import)"
@@ -314,6 +316,7 @@ pt-BR:
       score_finals_vp: "Pontos de vitória na final"
       score_win: "Vencedor do torneio"
       archetype: "Arquétipo"
+      strategy: "Estratégia"
       comment: "Comentário do deck"
       unresolved: "não resolvida"
       result:

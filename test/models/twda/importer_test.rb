@@ -282,6 +282,68 @@ class Twda::ImporterTest < ActiveSupport::TestCase
     assert_equal 0, deck("10009").archetype_disciplines.count
   end
 
+  # --- strategy category ---------------------------------------------------------
+
+  # Deck 10009 keeps its crypt and gets a fully resolved library: `bleed` copies
+  # of a bleed action and `filler` copies of a card no signal matches.
+  def strategy_sample(bleed: 20, filler: 20)
+    Card.find_or_create_by!(id: 900_001) { _1.assign_attributes(kind: "library", name: "Bleeder", card_type: "Action", text: "+1 bleed.") }
+    Card.find_or_create_by!(id: 900_002) { _1.assign_attributes(kind: "library", name: "Filler", card_type: "Master", text: "") }
+    data = sample
+    crypt = data["10009"]["cards"].select { _1["kind"] == "Crypt" }
+    data["10009"]["cards"] = crypt + [ [ 900_001, "Bleeder", bleed, "Action" ], [ 900_002, "Filler", filler, "Master" ] ].map do |id, name, count, type|
+      { "id" => id, "printed_name" => name, "unicity_suffix" => "", "suffix" => "", "count" => count, "kind" => "Library",
+        "types" => [ type ], "comment" => "" }
+    end
+    data
+  end
+
+  test "STRAT-05 importing the same data twice keeps every automatic category and the deck count" do
+    reset_strategy_config!
+    data = strategy_sample
+    assert_success import(data)
+    first = Twda::Deck.order(:external_id).pluck(:external_id, :auto_strategy_id)
+
+    assert_success import(data)
+
+    assert_equal first, Twda::Deck.order(:external_id).pluck(:external_id, :auto_strategy_id)
+    assert_equal 8, Twda::Deck.count
+    assert_equal strategy("bleed").id, deck("10009").auto_strategy_id
+  end
+
+  test "STRAT-08 every successful import recomputes the automatic category of existing decks from the current catalog" do
+    reset_strategy_config!
+    data = strategy_sample
+    assert_success import(data)
+    id = deck("10009").id
+    assert_equal strategy("bleed"), deck("10009").auto_strategy
+
+    Card.find(900_001).update!(card_type: "Political Action", text: "")
+    assert_success import(data)
+
+    assert_equal [ id, strategy("vote") ], [ deck("10009").id, deck("10009").auto_strategy ]
+    assert_equal [ nil ], Twda::Deck.where.not(external_id: "10009").distinct.pluck(:auto_strategy_id)
+  end
+
+  test "STRAT-04 classifying keeps the archetype label, clan, tags and the exact archetype filter" do
+    reset_strategy_config!
+    crypt_card(201393, "Tupdog", clans: [ "Gangrel" ], disciplines: { "ANI" => "superior" })
+    data = strategy_sample
+    archetype = -> { [ deck("10009").archetype_clan, deck("10009").archetype_label, deck("10009").archetype_disciplines.pluck(:discipline_abbrev) ] }
+    filtered = -> { Twda::DeckSearch.new("archetype" => "Gangrel (ANI)").results.records.map(&:external_id) }
+    Strategy.update_all(active: false)
+    assert_success import(data)
+    before = [ archetype.call, filtered.call ]
+    assert_nil deck("10009").auto_strategy_id
+
+    Strategy.update_all(active: true)
+    assert_success import(data)
+
+    assert_equal strategy("bleed").id, deck("10009").auto_strategy_id
+    assert_equal [ [ "Gangrel", "Gangrel (ANI)", [ "ANI" ] ], [ "10009" ] ], before
+    assert_equal before, [ archetype.call, filtered.call ]
+  end
+
   # --- performance -------------------------------------------------------------
 
   test "the number of SQL statements does not grow with the number of decks" do

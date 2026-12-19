@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_105127) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -333,6 +333,49 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_105127) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "strategies", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "name", null: false
+    t.string "kind", null: false
+    t.boolean "active", default: true, null: false
+    t.integer "min_points"
+    t.decimal "ratio_threshold", precision: 5, scale: 4
+    t.integer "tie_break_position"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_strategies_on_key", unique: true
+    t.index ["kind"], name: "index_strategies_single_toolbox", unique: true, where: "((kind)::text = 'toolbox'::text)"
+    t.index ["name"], name: "index_strategies_on_name", unique: true
+    t.index ["tie_break_position"], name: "index_strategies_on_tie_break_position", unique: true
+    t.check_constraint "(kind::text = 'score'::text) = (min_points IS NOT NULL AND ratio_threshold IS NOT NULL AND tie_break_position IS NOT NULL)", name: "strategies_score_parameters"
+    t.check_constraint "key::text ~ '^[a-z][a-z0-9_]*$'::text", name: "strategies_key_format"
+    t.check_constraint "kind::text = ANY (ARRAY['score'::character varying, 'toolbox'::character varying, 'combo'::character varying]::text[])", name: "strategies_kind"
+    t.check_constraint "min_points >= 0", name: "strategies_min_points"
+    t.check_constraint "ratio_threshold >= 0::numeric AND ratio_threshold <= 1::numeric", name: "strategies_ratio_threshold"
+  end
+
+  create_table "strategy_settings", force: :cascade do |t|
+    t.decimal "min_coverage", precision: 5, scale: 4, null: false
+    t.decimal "toolbox_margin", precision: 5, scale: 4, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.check_constraint "id = 1", name: "strategy_settings_single_row"
+    t.check_constraint "min_coverage >= 0::numeric AND min_coverage <= 1::numeric", name: "strategy_settings_min_coverage"
+    t.check_constraint "toolbox_margin >= 0::numeric AND toolbox_margin <= 1::numeric", name: "strategy_settings_toolbox_margin"
+  end
+
+  create_table "strategy_signals", force: :cascade do |t|
+    t.bigint "strategy_id", null: false
+    t.string "source", null: false
+    t.string "pattern", null: false
+    t.integer "weight", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["strategy_id"], name: "index_strategy_signals_on_strategy_id"
+    t.check_constraint "source::text = ANY (ARRAY['text'::character varying, 'type'::character varying]::text[])", name: "strategy_signals_source"
+    t.check_constraint "weight >= 0", name: "strategy_signals_weight"
+  end
+
   create_table "twda_archetype_disciplines", force: :cascade do |t|
     t.bigint "twda_deck_id", null: false
     t.string "discipline_abbrev", null: false
@@ -388,8 +431,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_105127) do
     t.string "archetype_label"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "auto_strategy_id"
     t.index ["archetype_clan"], name: "index_twda_decks_on_archetype_clan"
     t.index ["archetype_label"], name: "index_twda_decks_on_archetype_label"
+    t.index ["auto_strategy_id"], name: "index_twda_decks_on_auto_strategy_id"
     t.index ["external_id"], name: "index_twda_decks_on_external_id", unique: true
     t.index ["twda_event_id"], name: "index_twda_decks_on_twda_event_id"
     t.check_constraint "score_round_gw IS NULL AND score_round_vp IS NULL AND score_finals_vp IS NULL AND score_win IS NULL OR score_round_gw IS NOT NULL AND score_round_vp IS NOT NULL AND score_finals_vp IS NOT NULL AND score_win IS NOT NULL", name: "twda_decks_score_all_or_none"
@@ -471,9 +516,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_105127) do
   add_foreign_key "printings", "card_sets"
   add_foreign_key "printings", "cards", on_delete: :cascade
   add_foreign_key "sessions", "users"
+  add_foreign_key "strategy_signals", "strategies", on_delete: :cascade
   add_foreign_key "twda_archetype_disciplines", "twda_decks", on_delete: :cascade
   add_foreign_key "twda_deck_cards", "cards", on_delete: :nullify
   add_foreign_key "twda_deck_cards", "twda_decks", on_delete: :cascade
+  add_foreign_key "twda_decks", "strategies", column: "auto_strategy_id", on_delete: :restrict
   add_foreign_key "twda_decks", "twda_events", on_delete: :restrict
   add_foreign_key "twda_events", "twda_countries", column: "country_id", on_delete: :restrict
   add_foreign_key "user_roles", "roles"
