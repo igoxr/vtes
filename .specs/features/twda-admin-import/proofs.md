@@ -1,6 +1,6 @@
 # twda-admin-import proofs
 
-**HEAD**: d6a2e12
+**HEAD**: 12da1b2
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 35 pass, 2 fail
@@ -50,21 +50,21 @@
 `Run all` - exit 0
 
 ```
-DeckSuggestionsControllerTest#test_a_clan_match_is_explained_over_the_crypt_(STY-08,_STY-12) = 0.16 s = .
-DeckSuggestionsControllerTest#test_another_user's_deck,_private_or_public,_and_a_missing_id_are_404;_a_visitor_goes_to_login_(SUG-11) = 0.11 s = .
-DeckSuggestionsControllerTest#test_lists_candidates_with_support,_frequency_and_the_best_seed_pair_in_the_PORO_order_(SUG-03,_SUG-04) = 0.11 s = .
-DeckSuggestionsControllerTest#test_the_preference_saved_on_one_deck_holds_on_the_others_(USA-01) = 0.27 s = .
-DeckSuggestionsControllerTest#test_the_factor_shows_the_four_ordering_decimals,_so_1.125_is_not_rounded_to_1,13_(G-04) = 0.13 s = .
-DeckSuggestionsControllerTest#test_the_affinity_explanation_escapes_the_profile_bucket_names_(G-02) = 0.15 s = .
-DeckSuggestionsControllerTest#test_the_panel_has_no_style_parameter:_the_saved_preference_drives_it_and_pagination_leaves_it_out_(STY-09,_USA-52) = 0.45 s = .
-DeckSuggestionsControllerTest#test_the_owned_filter_starts_unchecked_and_independent_from_the_highlight,_and_shows_the_Coleção_column_(USA-11,_USA-53,_SUG-08) = 0.31 s = .
-DeckSuggestionsControllerTest#test_form_parameters_reach_the_PORO_and_the_controls_reflect_them_(SUG-05,_SUG-06,_SUG-07) = 0.08 s = .
-DeckSuggestionsControllerTest#test_seeds_that_appear_in_no_TWDA_deck_show_the_no-suggestions_state_(SUG-09) = 0.12 s = .
-DeckSuggestionsControllerTest#test_style=1_keeps_support,_frequency_and_pair_and_shows_the_factor_and_the_matched_buckets_in_pt-BR_(STY-08,_STY-12) = 0.08 s = .
-DeckSuggestionsControllerTest#test_the_pair_says_'1_de_1_deck'_in_the_singular_(G-06) = 0.15 s = .
+DeckSuggestionsControllerTest#test_PATCH_leaves_out_a_page_that_is_not_a_positive_integer_(USA-51) = 0.12 s = .
+DeckSuggestionsControllerTest#test_the_style_checkbox_reflects_the_saved_preference_and_submits_its_own_PATCH_form_(USA-04) = 0.24 s = .
+DeckSuggestionsControllerTest#test_lists_candidates_with_support,_frequency_and_the_best_seed_pair_in_the_PORO_order_(SUG-03,_SUG-04) = 0.13 s = .
+DeckSuggestionsControllerTest#test_the_main_seed_is_a_bold_link_out_of_the_frame_and_the_other_pairs_sit_in_a_closed_section_(USA-39,_USA-40,_USA-54) = 0.21 s = .
+DeckSuggestionsControllerTest#test_the_owned_filter_starts_unchecked_and_independent_from_the_highlight,_and_shows_the_Coleção_column_(USA-11,_USA-53,_SUG-08) = 0.33 s = .
+DeckSuggestionsControllerTest#test_card_and_seed_names_are_escaped,_never_rendered_as_markup_(G-04) = 0.15 s = .
+DeckSuggestionsControllerTest#test_style=1_past_the_last_page_offers_the_last_page_and_no_previous_link_(G-03) = 0.60 s = .
+HomeControllerTest#test_the_landing_shows_the_logo,_a_card_search_sent_to_GET_/cards_with_q,_and_one_shortcut_per_side_(DSV-06,_DSV-07,_BSD-18) = 0.10 s = .
+HomeControllerTest#test_root_is_public = 0.02 s = .
+HomeControllerTest#test_one_frame_joins_the_two_shortcuts,_library_first,_with_the_brand_diagonal_as_its_border_(DSV-07,_BSD-18) = 0.02 s = .
+HomeControllerTest#test_the_landing_search_lands_on_the_catalog_with_the_term_and_the_chosen_side_(DSV-06,_BSD-18) = 0.05 s = .
+DeckSuggestionsControllerTest#test_PATCH_requires_the_CSRF_token_(USA-04) = 0.37 s = .
 
-Finished in 26.172281s, 12.4177 runs/s, 166.9705 assertions/s.
-325 runs, 4370 assertions, 0 failures, 0 errors, 0 skips
+Finished in 27.147995s, 12.0451 runs/s, 161.1537 assertions/s.
+327 runs, 4375 assertions, 0 failures, 0 errors, 0 skips
 ```
 
 `visit - servidor de desenvolvimento com usuários admin, moderator e sem papel (users:grant_role), um deles com` - exit 2
@@ -84,5 +84,5 @@ Finished in 26.172281s, 12.4177 runs/s, 166.9705 assertions/s.
 `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test bin` - exit 0
 
 ```
-C2 success=true decks=4736 read=1.69s VmRSS before=100MiB after=397MiB delta=297MiB
+C2 success=true decks=4736 read=2.09s VmRSS before=100MiB after=397MiB delta=297MiB
 ```
