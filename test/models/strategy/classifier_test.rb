@@ -207,4 +207,72 @@ class Strategy::ClassifierTest < ActiveSupport::TestCase
     strategy("combo").combo_signatures.update_all(active: false)
     assert_nil run_lines(lines, cards)
   end
+
+  # --- the six seeded signatures (STRAT-16..21) ------------------------------------
+
+  def library_of(*ids) = ids.map { [ _1, "library", 1 ] }
+
+  def crypt(id, card_type: "Vampire", **traits) = fact(id, kind: "crypt", card_type:, **traits)
+
+  # Every card ID used as a library fact, so the lines resolve.
+  def seeded(lines, crypt_facts = [])
+    library = lines.filter_map { |id, kind, _| fact(id) if id && kind == "library" }
+    run_lines(lines, library + crypt_facts)
+  end
+
+  test "STRAT-16 Chameleon needs the card and a resolved Baron, vampire or Imbued" do
+    baron = crypt(70, titles: [ "Baron" ])
+    imbued_baron = crypt(71, card_type: "Imbued", titles: [ "baron" ])
+    prince = crypt(72, titles: [ "Prince" ])
+
+    assert_equal strategy("combo"), seeded(library_of(100320) + [ [ 70, "crypt", 1 ] ], [ baron ])
+    assert_equal strategy("combo"), seeded(library_of(100320) + [ [ 71, "crypt", 1 ] ], [ imbued_baron ])
+    assert_nil seeded(library_of(100320) + [ [ 72, "crypt", 1 ] ], [ prince ])
+    assert_nil seeded([ [ 70, "crypt", 1 ] ], [ baron ])
+  end
+
+  test "STRAT-17 Baltimore Purge needs the card and any resolved crypt card, vampire or Imbued" do
+    assert_equal strategy("combo"), seeded(library_of(100128) + [ [ 73, "crypt", 1 ] ], [ crypt(73) ])
+    assert_equal strategy("combo"), seeded(library_of(100128) + [ [ 74, "crypt", 1 ] ], [ crypt(74, card_type: "Imbued") ])
+    assert_nil seeded(library_of(100128) + [ [ nil, "crypt", 1 ] ])
+    assert_nil seeded([ [ 73, "crypt", 1 ] ], [ crypt(73) ])
+  end
+
+  test "STRAT-18 Nergal Beast needs Call the Great Beast and a resolved Nergal" do
+    assert_equal strategy("combo"), seeded(library_of(100280) + [ [ 201048, "crypt", 1 ] ], [ crypt(201048) ])
+    assert_equal strategy("combo"), seeded(library_of(100280) + [ [ 201049, "crypt", 1 ] ], [ crypt(201049) ])
+    assert_nil seeded(library_of(100280) + [ [ 201050, "crypt", 1 ] ], [ crypt(201050) ])
+    assert_nil seeded([ [ 201048, "crypt", 1 ] ], [ crypt(201048) ])
+  end
+
+  test "STRAT-19 Cybelotron needs its four cards, one capacity Master and a resolved Cybele" do
+    cybele = [ [ 200305, "crypt", 1 ] ]
+    pieces = [ 100280, 101143, 101832, 102044 ]
+    with = ->(*ids) { seeded(library_of(*ids) + cybele, [ crypt(200305) ]) }
+
+    assert_equal strategy("combo"), with.call(*pieces, 100114)
+    assert_equal strategy("combo"), with.call(*pieces, 102277)
+    assert_nil with.call(*pieces)
+    pieces.each { |missing| assert_nil with.call(*(pieces - [ missing ]), 100572), "without #{missing}" }
+    assert_nil seeded(library_of(*pieces, 100114) + [ [ 201000, "crypt", 1 ] ], [ crypt(201000) ])
+  end
+
+  test "STRAT-20 Madness Reversal needs both cards and a resolved Malkavian or Malkavian antitribu" do
+    pair = library_of(101139, 101629)
+
+    assert_equal strategy("combo"), seeded(pair + [ [ 75, "crypt", 1 ] ], [ crypt(75, clans: [ "Malkavian" ]) ])
+    assert_equal strategy("combo"), seeded(pair + [ [ 76, "crypt", 1 ] ], [ crypt(76, clans: [ "Malkavian antitribu" ]) ])
+    assert_nil seeded(pair + [ [ 77, "crypt", 1 ] ], [ crypt(77, clans: [ "Toreador" ]) ])
+    assert_nil seeded(library_of(101139) + [ [ 75, "crypt", 1 ] ], [ crypt(75, clans: [ "Malkavian" ]) ])
+    assert_nil seeded(library_of(101629) + [ [ 75, "crypt", 1 ] ], [ crypt(75, clans: [ "Malkavian" ]) ])
+  end
+
+  test "STRAT-21 Spirit Marionette needs Heidelberg Castle and a resolved crypt card with Dominate or Obeah" do
+    pair = library_of(101848, 100908)
+
+    assert_equal strategy("combo"), seeded(pair + [ [ 78, "crypt", 1 ] ], [ crypt(78, disciplines: [ "DOM" ]) ])
+    assert_equal strategy("combo"), seeded(pair + [ [ 79, "crypt", 1 ] ], [ crypt(79, card_type: "Imbued", disciplines: [ "obe" ]) ])
+    assert_nil seeded(pair + [ [ 80, "crypt", 1 ] ], [ crypt(80, disciplines: [ "aus" ]) ])
+    assert_nil seeded(library_of(101848) + [ [ 78, "crypt", 1 ] ], [ crypt(78, disciplines: [ "dom" ]) ])
+  end
 end

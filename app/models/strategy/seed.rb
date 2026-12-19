@@ -5,6 +5,20 @@ class Strategy
   # ever updated (STRAT-15).
   module Seed
     SCORE = { min_points: 10, ratio_threshold: BigDecimal("0.20") }.freeze
+    # Capacity-increasing Master: Discipline cards Cybele can receive (STRAT-19).
+    CYBELE_MASTERS = [ 100114, 100312, 100342, 100521, 100572, 100774, 101267, 101312, 101424, 101498, 101534, 102116, 102277 ].freeze
+    # The six approved Combo signatures (Q17, STRAT-16..21), in position order.
+    SIGNATURES = [
+      { name: "Chameleon", groups: [ { 100320 => 1 } ], crypt: [ [ "title", "baron" ] ] },
+      { name: "Baltimore Purge", groups: [ { 100128 => 1 } ], crypt: [ [ "any", nil ] ] },
+      { name: "Nergal Beast", groups: [ { 100280 => 1 } ], crypt: [ [ "card", "201048" ], [ "card", "201049" ] ] },
+      { name: "Cybelotron", groups: [ { 100280 => 1 }, { 101143 => 1 }, { 101832 => 1 }, { 102044 => 1 }, CYBELE_MASTERS.index_with(1) ],
+        crypt: [ [ "card", "200305" ] ] },
+      { name: "Madness Reversal", groups: [ { 101139 => 1 }, { 101629 => 1 } ],
+        crypt: [ [ "clan", "Malkavian" ], [ "clan", "Malkavian antitribu" ] ] },
+      { name: "Spirit Marionette + Heidelberg Castle", groups: [ { 101848 => 1 }, { 100908 => 1 } ],
+        crypt: [ [ "discipline", "dom" ], [ "discipline", "obe" ] ] }
+    ].freeze
     STRATEGIES = [
       { key: "bleed", name: "Bleed", kind: "score", tie_break_position: 2, **SCORE,
         signals: [ { source: "text", pattern: "bleed", weight: 1 } ] },
@@ -15,7 +29,7 @@ class Strategy
       { key: "rush", name: "Rush", kind: "score", tie_break_position: 4, **SCORE,
         signals: [ { source: "type", pattern: "combat", weight: 1 }, { source: "text", pattern: "enter combat|rush", weight: 1 } ] },
       { key: "toolbox", name: "Toolbox", kind: "toolbox" },
-      { key: "combo", name: "Combo", kind: "combo", signatures: [] }
+      { key: "combo", name: "Combo", kind: "combo", signatures: SIGNATURES }
     ].freeze
     SETTINGS = { min_coverage: BigDecimal("0.90"), toolbox_margin: BigDecimal("0.25") }.freeze
 
