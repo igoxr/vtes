@@ -53,7 +53,7 @@
                 <%= form.select :language, CollectionItem::LANGUAGES.map { [ t("collection_items.languages.#{_1}"), _1 ] },
                                 { include_blank: t(".not_informed"), selected: submitted[:language].to_s },
                                 id: "language_#{printing.id}", class: "form-select form-select-sm d-inline-block w-auto" %>
-                <%= form.submit t(".add"), class: "btn btn-outline-secondary btn-sm" %>
+                <%= form.button(type: :submit, name: nil, class: "btn btn-outline-secondary btn-sm") { action_label(:"plus-lg", t(".add")) } %>
               <% end %>
             <% else %>
               <%= link_to t(".sign_in_to_add"), new_session_path %>

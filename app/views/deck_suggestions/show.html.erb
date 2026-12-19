@@ -24,7 +24,7 @@ end %>
           <%= label_tag flag, t(key), class: "form-check-label" %>
         </p>
       <% end %>
-      <p><%= submit_tag t(".submit"), name: nil, class: "btn btn-outline-secondary" %></p>
+      <p><%= button_tag(type: "submit", name: nil, class: "btn btn-outline-secondary") { action_label(:search, t(".submit")) } %></p>
     <% end %>
 
     <%= form_with url: deck_suggestions_path(params[:deck_id]), method: :patch, data: { controller: "auto-submit" } do %>
@@ -35,7 +35,7 @@ end %>
         <%= check_box_tag :prioritize_style, "1", criteria["style"] == "1", class: "form-check-input", data: { action: "change->auto-submit#submit" } %>
         <%= label_tag :prioritize_style, t(".style"), class: "form-check-label" %>
       </p>
-      <noscript><%= submit_tag t(".save_style"), name: nil, class: "btn btn-outline-secondary" %></noscript>
+      <noscript><%= button_tag(type: "submit", name: nil, class: "btn btn-outline-secondary") { action_label(:"check-lg", t(".save_style")) } %></noscript>
     <% end %>
 
     <p><%= t(".context", count: @suggestions.base_total) %></p>

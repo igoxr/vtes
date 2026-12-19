@@ -56,7 +56,7 @@
   </fieldset>
 
   <div class="filter-actions">
-    <%= submit_tag t(".submit"), name: nil, class: "btn btn-primary" %>
-    <%= render Components::ButtonComponent.new(t(".clear"), href: cards_path(kind: search.kind), variant: :ghost) %>
+    <%= button_tag(type: "submit", name: nil, class: "btn btn-primary") { action_label(:search, t(".submit")) } %>
+    <%= render Components::ButtonComponent.new(t(".clear"), href: cards_path(kind: search.kind), variant: :ghost, icon: :eraser) %>
   </div>
 <% end %>

@@ -51,7 +51,7 @@ class TwdaDeckCopiesControllerTest < ActionDispatch::IntegrationTest
     assert_includes cells("p"), "Serão copiadas 2 linhas (16 cartas no total) do catálogo para o novo deck."
     assert_includes cells("h2"), "1 linha omitida"
     assert_equal [ "Ghost Card (Adv) 999001 3" ], cells("tbody tr")
-    assert_select "form[action=?] button, form[action=?] input[type=submit]", twda_deck_copy_path("10009"), twda_deck_copy_path("10009")
+    assert_select "form[action=?] button[type=submit]", twda_deck_copy_path("10009")
     assert_equal before, snapshot
   end
 

@@ -159,7 +159,7 @@ class DeckImportsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as @one
     preview("Crypt\nLibrary\n1x Blood Doll\n")
 
-    assert_select "input[type=submit][value=?][formaction=?]", "Confirmar importação", confirm_deck_import_path(@deck)
+    assert_select "button[type=submit][formaction=?]", confirm_deck_import_path(@deck), text: "Confirmar importação"
   end
 
   test "confirm with every line resolved replaces the deck's lines (DECK-17)" do

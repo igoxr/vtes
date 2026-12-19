@@ -19,5 +19,5 @@
 <% end %>
 
 <% if @copy.copyable? %>
-  <%= button_to t(".confirm"), twda_deck_copy_path(@twda_deck), method: :post, class: "btn btn-primary", data: { turbo: false } %>
+  <%= button_to(twda_deck_copy_path(@twda_deck), method: :post, class: "btn btn-primary", data: { turbo: false }) { action_label(:"check2-circle", t(".confirm")) } %>
 <% end %>

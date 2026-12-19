@@ -516,7 +516,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     post deck_import_path(deck), params: { text: "Crypt\nLibrary\n" }
 
     assert_select ".btn-primary", 1
-    assert_select "input.btn.btn-primary[type=submit][formaction=?]", confirm_deck_import_path(deck)
+    assert_select "button.btn.btn-primary[type=submit][formaction=?]", confirm_deck_import_path(deck)
   end
 
   test "the catalog and the card page carry their side of the game on body; other pages carry none (DSV-16)" do
@@ -606,7 +606,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "fieldset.filter-group > .card-body > input.btn-check[type=radio][name=set_mode][checked]", 1
     assert_select "label.form-label[for=q] + input.form-control#q[type=search][name=q]"
     assert_select "label.form-label[for=scope] + select.form-select#scope[name=scope]"
-    assert_select "input.btn.btn-primary[type=submit][value=?]", t("cards.search_form.submit")
+    assert_select "button.btn.btn-primary[type=submit]", text: t("cards.search_form.submit")
     assert_select "a.btn.btn-link[href=?]", cards_path(kind: "crypt"), text: t("cards.search_form.clear")
     assert_select "nav[aria-label=?] ul.pagination li.page-item a.page-link", t("cards.results.pagination_label"), text: t("cards.results.next")
   end
@@ -618,13 +618,13 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "div.card.filter-bar.filter-box", 2
     assert_select "label.form-label[for=q] + input.form-control#q[type=search][name=q]"
     assert_select "label.form-label[for=year] + select.form-select#year[name=year]"
-    assert_select "input.btn.btn-primary[type=submit][value=?]", t("twda_decks.index.submit")
+    assert_select "button.btn.btn-primary[type=submit]", text: t("twda_decks.index.submit")
     assert_select "a.btn.btn-link[href=?]", twda_decks_path, text: t("twda_decks.index.clear")
 
     pages["decks#show"].call
     assert_select "div.d-flex.flex-wrap.gap-2 a.btn.btn-outline-secondary.btn-sm", text: t("decks.show.edit")
     assert_select "div.d-flex.flex-wrap.gap-2 form.button_to[data-turbo-confirm=?] button.btn.btn-danger", t("decks.show.confirm_delete"), text: t("decks.show.delete")
-    assert_select "tbody tr form input.btn.btn-outline-secondary.btn-sm[type=submit][value=?]", t("decks.section.change")
+    assert_select "tbody tr form button.btn.btn-outline-secondary.btn-sm[type=submit]", text: t("decks.section.change")
     assert_select "tbody tr form.button_to[data-turbo-confirm=?] button.btn.btn-danger", t("decks.section.confirm_remove"), text: t("decks.section.remove")
 
     pages["collections#show"].call
@@ -640,22 +640,56 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
   test "the deck import, the deck suggestions and the card page send their forms through Bootstrap buttons (DSV-08, BSD-24)" do
     pages = authenticated_pages
-    submit = "input.btn.btn-%s[type=submit][value=?]"
+    submit = "button.btn.btn-%s[type=submit]"
 
     pages["deck_imports#new"].call
-    assert_select format(submit, "primary"), t("deck_imports.new.submit")
+    assert_select format(submit, "primary"), text: t("deck_imports.new.submit")
 
     pages["deck_imports#preview"].call
-    assert_select format(submit, "outline-secondary"), t("deck_imports.preview.refresh")
-    assert_select "#{format(submit, 'primary')}[formaction]", t("deck_imports.preview.confirm")
+    assert_select format(submit, "outline-secondary"), text: t("deck_imports.preview.refresh")
+    assert_select "#{format(submit, 'primary')}[formaction]", text: t("deck_imports.preview.confirm")
 
     pages["deck_suggestions#show"].call
-    assert_select "#{format(submit, 'outline-secondary')}:not([name])", t("deck_suggestions.show.submit")
-    assert_select "noscript #{format(submit, 'outline-secondary')}:not([name])", t("deck_suggestions.show.save_style")
+    assert_select "#{format(submit, 'outline-secondary')}:not([name])", text: t("deck_suggestions.show.submit")
+    assert_select "noscript #{format(submit, 'outline-secondary')}:not([name])", text: t("deck_suggestions.show.save_style")
 
     pages["cards#show"].call
-    assert_select "form[action=?] input.btn.btn-primary[type=submit][value=?]", deck_cards_path, t("cards.deck_form.add")
-    assert_select "tbody tr form input.btn.btn-outline-secondary.btn-sm[type=submit][value=?]", t("cards.printings.add")
+    assert_select "form[action=?] button.btn.btn-primary[type=submit]", deck_cards_path, text: t("cards.deck_form.add")
+    assert_select "tbody tr form button.btn.btn-outline-secondary.btn-sm[type=submit]", text: t("cards.printings.add")
+  end
+
+  ICON_TOUR_PAGES = [ "cards#index crypt", "cards#index library", "cards#show", "decks#index", "decks#new", "decks#show",
+                      "decks#edit", "deck_imports#new", "deck_imports#preview", "deck_suggestions#show", "twda_decks#index",
+                      "twda_decks#show", "twda_deck_copies#new" ].freeze
+  # Action buttons of design.md (TAI-29): .btn, submits and the button of button_to; not the filter chips
+  # (label.btn), .btn-close, .page-link or .nav-link.
+  ACTION_BUTTONS = "main .btn:not(label):not(.btn-close):not(.page-link):not(.nav-link), main input[type=submit], main form.button_to button"
+
+  test "every action button on the cards, decks and TWDA pages carries an aria-hidden svg and an accessible name (TAI-29)" do
+    families = Hash.new(0)
+    visited = authenticated_pages.slice(*ICON_TOUR_PAGES).map do |name, request|
+      request.call
+      assert_response :success, name
+      assert_select "main input[type=submit]", { count: 0 }, name
+
+      css_select(ACTION_BUTTONS).each do |button|
+        label = button["aria-label"].presence || button.text.strip
+        icon = button.element_children.first
+        assert_equal "svg", icon&.name, "#{name}: #{button.to_html}"
+        assert_equal "true", icon["aria-hidden"], "#{name}: #{label}"
+        assert_match(/\Aicon icon-[a-z0-9-]+\z/, icon["class"], "#{name}: #{label}")
+        assert_predicate label, :present?, "#{name}: #{button.to_html}"
+        family = if button.name == "a" then :link
+        elsif button.ancestors("form.button_to").any? then :button_to
+        else :submit
+        end
+        families[family] += 1
+      end
+      name
+    end
+
+    assert_equal ICON_TOUR_PAGES, visited
+    assert_equal %i[button_to link submit], families.keys.sort, families.inspect
   end
 
   OLD_KIT = LegacyKitMarkup::SELECTOR

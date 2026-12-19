@@ -1,8 +1,8 @@
 <% breadcrumb([ t("breadcrumbs.decks"), nil ]) %>
 <h1><%= t(".title") %></h1>
 <div class="d-flex flex-wrap align-items-center gap-2 my-3">
-  <%= render Components::ButtonComponent.new(t(".new"), href: new_deck_path, variant: :outline) %>
-  <%= render Components::ButtonComponent.new(t(".style_profile"), href: style_profile_path, variant: :ghost) %>
+  <%= render Components::ButtonComponent.new(t(".new"), href: new_deck_path, variant: :outline, icon: :"plus-lg") %>
+  <%= render Components::ButtonComponent.new(t(".style_profile"), href: style_profile_path, variant: :ghost, icon: :"style-profile") %>
 </div>
 
 <% if @decks.empty? %>

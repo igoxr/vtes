@@ -291,9 +291,9 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
         assert_select "input[type=checkbox][name=prioritize_style][data-action=?]", "change->auto-submit#submit"
         assert_select "input[type=checkbox][name=prioritize_style][checked]", preference ? 1 : 0
         assert_select "label[for=prioritize_style]", "Priorizar meu estilo"
-        assert_select "noscript input[type=submit][value=?]", "Salvar estilo"
+        assert_select "noscript button[type=submit]", text: "Salvar estilo"
       end
-      assert_select "input[type=submit][value=?]", "Salvar estilo", 1
+      assert_select "button[type=submit]", text: "Salvar estilo", count: 1
       assert_select "[id=section]", 1
     end
   end

@@ -3,7 +3,7 @@
 <% event = @deck.event %>
 <% breadcrumb([ t("layouts.application.top_twda"), twda_decks_path ], [ @deck.display_name, nil ]) %>
 <% content_for :page_actions do %>
-  <%= render Components::ButtonComponent.new(t(".copy"), href: new_twda_deck_copy_path(@deck), variant: :outline, size: :sm, class: "ms-auto") %>
+  <%= render Components::ButtonComponent.new(t(".copy"), href: new_twda_deck_copy_path(@deck), variant: :outline, size: :sm, icon: :copy, class: "ms-auto") %>
 <% end %>
 
 <%# Only what the source informed: nil and empty values leave no label and no placeholder. %>

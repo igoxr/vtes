@@ -22,7 +22,7 @@
       <%= form.label :quantity, t(".quantity"), for: "deck_card_quantity" %>
       <%= form.number_field :quantity, value: submitted[:quantity].presence || 1, min: 1, max: DeckCard::QUANTITY_RANGE.end, id: "deck_card_quantity",
                             class: "form-control d-inline-block w-auto" %>
-      <%= form.submit t(".add"), class: "btn btn-primary" %>
+      <%= form.button(type: :submit, name: nil, class: "btn btn-primary") { action_label(:"plus-lg", t(".add")) } %>
     <% end %>
   <% end %>
 <% else %>

@@ -178,7 +178,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "legend", text: "Atributos"
     assert_select "legend", text: "Impressões"
-    assert_select "input[type=submit][value=?]", "Buscar"
+    assert_select "button[type=submit]", text: "Buscar"
     assert_select "label", text: /Expressão regular/
     assert_select "a[href=?]", cards_path(kind: "crypt"), text: "Limpar critérios"
     assert_select ".translation_missing", count: 0
@@ -1001,7 +1001,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".card-detail-main > table tbody tr form input[name='collection_item[quantity]'][value='1']", 2
     assert_select ".card-detail-main > table tbody tr form select[name='collection_item[condition]'] option", 12
     assert_select ".card-detail-main > table tbody tr form select[name='collection_item[language]'] option", 14
-    assert_select ".card-detail-main > table tbody tr form input[type=submit][value=Adicionar]", 2
+    assert_select ".card-detail-main > table tbody tr form button[type=submit]", text: "Adicionar", count: 2
     assert_select "a", text: "Adicionar à coleção (Fazer login)", count: 0
   end
 

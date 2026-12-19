@@ -43,8 +43,8 @@
           <%= label_tag :sort, t(".sort"), class: "form-label" %>
           <%= select_tag :sort, options_for_select(Twda::DeckSearch::SORTS.keys.map { [ t(".sorts.#{_1}"), _1 ] }, @search.sort), class: "form-select" %>
         </div>
-        <%= submit_tag t(".submit"), name: nil, class: "btn btn-primary" %>
-        <%= render Components::ButtonComponent.new(t(".clear"), href: twda_decks_path, variant: :ghost) %>
+        <%= button_tag(type: "submit", name: nil, class: "btn btn-primary") { action_label(:search, t(".submit")) } %>
+        <%= render Components::ButtonComponent.new(t(".clear"), href: twda_decks_path, variant: :ghost, icon: :eraser) %>
       </div>
     <% end %>
   </div>

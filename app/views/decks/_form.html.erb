@@ -17,5 +17,5 @@
       <%= form.label :public, class: "form-check-label" %>
     </div>
   <% end %>
-  <%= form.submit t("decks.form.submit"), class: "btn btn-primary" %>
+  <%= form.button(type: :submit, name: nil, class: "btn btn-primary") { action_label(:"check-lg", t("decks.form.submit")) } %>
 <% end %>
