@@ -13,8 +13,8 @@ class AccountNavTest < ActionDispatch::IntegrationTest
 
   def since(user) = I18n.t("layouts.application.member_since", date: I18n.l(user.created_at.to_date, format: :month_year))
 
-  # The card's shorter "Desde <mês de ano>" (TAI-30); the dropdown keeps "Membro desde".
-  def since_short(user) = I18n.t("layouts.application.member_since_short", date: I18n.l(user.created_at.to_date, format: :month_year))
+  # The card's shorter "Desde Dez/26" (TAI-30, user 2026-12-19); the dropdown keeps "Membro desde".
+  def since_short(user) = I18n.t("layouts.application.member_since_short", date: I18n.l(user.created_at.to_date, format: :month_year_short).upcase_first)
 
   # The card's Sair: icon-only, named by aria-label "Sair" and titled "Sair da conta" (TAI-30).
   def card_signout(card) = card.css("form.button_to[action='#{session_path}'] button").sole
@@ -61,7 +61,7 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     # The card says "Desde" (TAI-30) and its Sair has no visible text, only the accessible name.
     assert_equal [ @one.username, "Usuário", since_short(@one) ], card.css(".account-card-identity > span").map(&:text)
     assert_match(/\AMembro desde \p{Ll}+ de \d{4}\z/, since(@one))
-    assert_match(/\ADesde \p{Ll}+ de \d{4}\z/, since_short(@one))
+    assert_match(%r{\ADesde \p{Lu}\p{Ll}{2}/\d{2}\z}, since_short(@one))
     assert_includes card.at_css(".account-card-name").classes, "fw-semibold"
     assert_equal [ [ session_path, "", t("layouts.application.sign_out") ] ],
                  card.css("form.button_to").map { [ _1["action"], _1.at_css("button").text, _1.at_css("button")["aria-label"] ] }
@@ -403,7 +403,7 @@ class AccountNavTest < ActionDispatch::IntegrationTest
 
     card = account_group(CARD)
     assert_equal %w[span div form], card.element_children.map(&:name), "avatar, identity, Sair at the end"
-    assert_equal [ "UO", @one.username, "Usuário", "Desde dezembro de 2026" ],
+    assert_equal [ "UO", @one.username, "Usuário", "Desde Dez/26" ],
                  [ card.at_css("> .avatar-initials").text, *card.css(".account-card-identity > span").map(&:text) ]
     assert_equal %w[button_to account-card__logout-form], card.element_children.last.classes
 
@@ -426,7 +426,8 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     focus = compiled_css[/\.account-card__logout-btn:focus-visible\{[^}]*\}/]
     assert_equal ".account-card__logout-btn:focus-visible{color:var(--text-primary);background-color:var(--bg-surface-hover)}", focus
     assert_match(/\.account-card__logout-form\{flex:none;margin-inline-start:auto;?\}/, compiled_css)
-    assert_match(/\.account-card-identity>\.account-card-since\{white-space:normal;?\}/, compiled_css, "Desde wraps, never cut")
+    # One line, as in the reference: the identity spans keep nowrap and no rule lets Desde wrap.
+    assert_match(/\.account-card-identity>span\{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;?\}/, compiled_css)
     assert_no_match(/#[0-9a-f]{3,8}\b|rgba?\(/i, [ rule, focus ].join, "theme tokens only, no fixed color")
     assert_match(/:is\(\.btn,[^)]*\):focus-visible/, compiled_css, "the global focus outline of .btn")
     assert_equal "8px", Rails.root.join("app/assets/stylesheets/tokens.css").read[/--radius-sm:\s*([^;]+);/, 1]

@@ -38,8 +38,11 @@ module AccountHelper
     t("layouts.application.member_since", date: l(user.created_at.to_date, format: :month_year))
   end
 
-  # "Desde dezembro de 2026", the sidebar card's shorter form of member_since (TAI-30).
+  # "Desde Dez/26", the sidebar card's shorter form of member_since, on one line (TAI-30): the
+  # abbreviated month with a capital, and the year in 2 digits.
+  # SPEC_DEVIATION: the card abbreviates the date ("Dez/26"), not design.md's "Desde <mês de ano>".
+  # Reason: user, 2026-12-19: "Desde Dez/26"; the dropdown keeps member_since.
   def member_since_short(user)
-    t("layouts.application.member_since_short", date: l(user.created_at.to_date, format: :month_year))
+    t("layouts.application.member_since_short", date: l(user.created_at.to_date, format: :month_year_short).upcase_first)
   end
 end

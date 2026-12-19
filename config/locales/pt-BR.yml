@@ -4,6 +4,7 @@ pt-BR:
   date:
     formats:
       month_year: "%B de %Y"
+      month_year_short: "%b/%y"
   breadcrumbs:
     decks: "Meus decks"
     new_deck: "Novo deck"
