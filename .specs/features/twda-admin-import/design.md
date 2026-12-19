@@ -225,6 +225,70 @@ Substitui o desenho da S7 (`93b6b3a`, grupo "Conta" com nome em texto + "Sair" n
   - setas não são exigidas (menu de links e botões nativos, alcançados por Tab).
 - `main_nav_link` ganha a variante `dropdown-item` (parâmetro `class:` com padrão `"nav-link"`) para os dois links do corpo; o estado `aria-current` (DSY-20) é preservado no dropdown.
 
+### Ícones de ação, breadcrumb, barra e card (TAI-27..32, emenda `7904cd9`)
+
+Fora do escopo: restyle visual dos grupos da sidebar ("Demanda própria depois"). Revoga do TAI-21/S11 só a retirada de Minha coleção e Meus decks da barra; revoga o texto no Sair do card (TAI-18/22).
+
+**Biblioteca de ícones (TAI-29, Q23 = A, Q24 = B)**
+- Arquivos `app/assets/icons/<nome>.svg`, um `<svg>` por arquivo, `viewBox` próprio, `fill`/`stroke` em `currentColor`. Base: Bootstrap Icons 1.11 (MIT, mesma família do `icon_house`/`icon_list` existentes), copiados só os usados, com `app/assets/icons/LICENSE-bootstrap-icons.txt`. O ícone de saída usa o path de 24×24 enviado pelo usuário (`M9 21H5a2 2 0 0 1-2-2V5…`, traço). Sem gem, npm ou CDN (importmap, AD-028).
+- `Components::IconComponent.new(name, size: 16)` (`app/shared/components/icon_component.rb`): lê o arquivo uma vez (cache por nome em memória), recusa nome fora da pasta (`ArgumentError`), injeta `aria-hidden="true"`, `focusable="false"`, `class="icon icon-<nome>"`, `width`/`height`. Inline para herdar a cor do botão.
+- Catálogo inicial (ação → ícone; "próprio" = SVG criado para a ação, Q24 = B, quando nenhum ícone da base tem o mesmo sentido):
+
+| Ação (chave i18n) | Ícone |
+| --- | --- |
+| enviar arquivo de importação (`admin.twda_imports…submit`, `collection_imports.new.submit`, `deck_imports.new.submit`), importar (`collections.show.import`, `decks.show.import`) | `upload` |
+| exportar, baixar rejeitadas | `download` |
+| buscar, aplicar filtros (`home.show.search_submit`, `cards…submit`, `twda_decks.index.submit`, `deck_suggestions.show.submit`) | `search` |
+| limpar filtros | `eraser` |
+| entrar (`sessions.new.submit`) | `box-arrow-in-right` |
+| cadastrar (`registrations.new.submit`) | `person-plus` |
+| pedir redefinição de senha, reenviar confirmação | `envelope` |
+| salvar nova senha | `key` |
+| novo deck, adicionar carta ao deck, adicionar impressão à coleção | `plus-lg` |
+| salvar, alterar quantidade, salvar preferência de estilo | `check-lg` |
+| confirmar (importação de deck, importação de coleção, cópia de deck TWDA) | `check2-circle` |
+| editar | `pencil` |
+| remover, excluir | `trash` |
+| cancelar | `x-lg` |
+| voltar | `arrow-left` |
+| atualizar prévia | `arrow-clockwise` |
+| comparar com a coleção | `arrow-left-right` |
+| copiar deck TWDA | `copy` |
+| perfil de estilo | próprio `style-profile` |
+| perfil (dropdown) | `person` |
+| sair | próprio `log-out` (path do usuário) |
+| fechar menu | `x-lg` |
+
+  Uma ação nova sem linha aqui recebe ícone na mesma fatia e entra no catálogo; nunca um símbolo de sentido diferente.
+- "Botão de ação" = `button.btn`, `a.btn`, `input[type=submit]` e o `button` de `form.button_to`. Não entram: `.btn-check` + `label` (chips de filtro), `.btn-close`, `.page-link`, `.nav-link` (inclui Entrar/Cadastrar do topo), o gatilho da sidebar (já só ícone, `icon_list`).
+
+**Famílias de renderização (todas cobertas por teste)**
+1. `ButtonComponent`: novo `icon:` (símbolo do catálogo). Com rótulo: `IconComponent` + texto (o texto é o nome acessível). Sem rótulo (só ícone): exige `aria: { label: }` e `title:`, senão `ArgumentError` — a regra roda no componente (TAI-29).
+2. `button_to`: forma com bloco, `button_to path, method:, class:, **opts do action_label(:icone, texto) end`, preservando `form:`/`data-turbo-confirm`.
+3. `form.submit` / `submit_tag`: viram `form.button(type: :submit, **opts) { action_label(…) }` / `button_tag(type: "submit", **opts) { … }`, **preservando** `formaction`, `name`/`value` e `data-*` de cada um (ex.: `deck_imports/preview.html.erb:66-67`, dois submits com `formaction`). `input[type=submit]` não aceita SVG; nenhum `params[:commit]` é lido no app (`grep` em `app/`), e a única mudança na URL de formulários GET é a ausência de `commit=` — conferir os testes que comparam URL.
+- `ApplicationHelper#action_label(icon, text) -> SafeBuffer` = `safe_join([render(IconComponent.new(icon)), tag.span(text)])`, usado nas famílias 2 e 3.
+
+**Breadcrumb (TAI-27, TAI-32)** — `app/shared/components/breadcrumb_component.html.erb`/`.rb`:
+- Só em `/` (sem itens, `home` como página atual): `icon_house` + `<span aria-hidden="true"> / </span>` + `<span>Início</span>` visível (substitui o `visually-hidden`); nome acessível "Início". Demais rotas inalteradas.
+- Nova chave `breadcrumbs.my_collection: "Minha coleção"` usada **só** em `collections/show.html.erb:1` e `collection_items/edit.html.erb:1`; `breadcrumbs.collection` ("Coleção") continua nos demais (ex.: importação da coleção), conforme o texto da TAI-32.
+
+**Barra superior (TAI-28)** — `app/views/layouts/application.html.erb`: para `authenticated?`, `main_nav_link "Minha coleção", collection_path` e `main_nav_link "Meus decks", decks_path` voltam à barra, nesta ordem, depois de Decks Vencedores e antes do dropdown; o dropdown e o Inventário mantêm os seus. Visitante: sem esses links.
+
+**Card e padding (TAI-30, TAI-31, TAI-18)** — `_account_card.html.erb`, `_sidebar.html.erb:10`, CSS:
+- Card: avatar 40×40 | coluna com nome (`fw-semibold`, destaque), papel e "Desde <mês de ano>" (nova chave `layouts.application.member_since_short`; o dropdown continua com "Membro desde") | Sair à direita (`ms-auto`).
+- Sair do card: `button_to session_path, method: :delete, class: "btn account-card-signout", title: "Sair da conta", aria: { label: "Sair" }` com só `IconComponent.new(:"log-out")`; 2rem × 2rem, sem borda, `:hover`/`:focus-visible` com tokens do tema (custom properties de `tokens.css`, AD-029), sem cor fixa. No dropdown: Sair com texto e ícone.
+- `nav.bg-body-secondary` da sidebar: `padding-top: 4px; padding-inline: 8px`, preservando o `padding-bottom` atual, em regra do Sass do app (sem estilo inline, DSY-23).
+
+**Testes existentes alterados por esta emenda** (nenhuma asserção removida sem registro)
+
+| Teste | Arquivo | Mudança | Justificativa |
+| --- | --- | --- | --- |
+| Seletores de submit | `test/components/button_component_test.rb`, `test/controllers/admin/twda_imports_controller_test.rb`, `cards_controller_test.rb` (2), `collection_items_controller_test.rb`, `deck_imports_controller_test.rb`, `deck_suggestions_controller_test.rb` (2), `home_controller_test.rb`, `twda_deck_copies_controller_test.rb`, `test/integration/design_system_markup_test.rb` (7) | `input[type=submit][value=?]` → `button[type=submit]` com o mesmo texto e os mesmos atributos (`formaction`, classes) | TAI-29: `input` não comporta SVG |
+| Breadcrumbs | `cards_controller_test.rb:511-574` (`HOME`, coleção), `test/components/breadcrumb_component_test.rb` | `/` com " / Início" visível; `/collection` e edição de item com "Minha coleção"; importação segue "Coleção" | TAI-27, TAI-32 |
+| DSY-19 / DSY-20 | `design_system_markup_test.rb:14-24,42-100` | logado: Minha coleção e Meus decks na barra **e** no dropdown (`body > nav a` passa a listá-los duas vezes); `aria-current` conferido nos dois | TAI-28 (revoga parte do TAI-21) |
+| DSV-05, BSD-10 | `design_system_markup_test.rb:55-68,180-228` | Acrescentar: Sair do card só ícone com `title`/`aria-label`; padding do `nav` na CSS compilada | TAI-30, TAI-31 |
+| Conta | `test/integration/account_nav_test.rb:40,135,165,215` | Card com "Desde"; Sair do card localizado por `aria-label="Sair"` (sem texto visível); teste TAI-19 de "texto visível" passa a aceitar o controle só ícone com nome acessível; o teste de CSRF continua cobrindo os dois `button_to` | TAI-30, TAI-18 |
+
 **Testes da emenda** — `test/integration/account_nav_test.rb` (reescrito) e `test/helpers/account_helper_test.rb` (novo); nomes terminam com o ID entre parênteses. Testes existentes alterados, cada um por um critério novo e sem remover asserção sem registro:
 
 | Teste | Arquivo:linha (em `963be30`) | Mudança | Justificativa |
@@ -394,7 +458,7 @@ Só nas transições terminais (`finish!`, `fail!`), depois do commit do estado;
 | TAI-15 | `Role`, `UserRole`, `User#grant_role!`/`revoke_role!`, `lib/tasks/users.rake` | S1 |
 | TAI-16 | `_sidebar.html.erb`, helper `import_admin_access?` | S6 |
 | TAI-17 | `_account_card.html.erb` (sem card para visitante, Membro desde, avatar 40), `AccountHelper` | S10 (base S7, S8) |
-| TAI-18 | `button_to ... session_path, method: :delete` cinza outline no card e no dropdown, `SessionsController#destroy` | S10, S11 (base S7) |
+| TAI-18 | `button_to ... session_path, method: :delete`: só ícone no card (S15), texto + ícone no dropdown, `SessionsController#destroy` | S10, S11, S15 (base S7) |
 | TAI-19 | `dropdown_controller.js`, `aria-expanded`, Esc, foco, sem Bootstrap JS | S11 (base S7) |
 | TAI-20 | grupo `#sidebar-inventory` em `_sidebar.html.erb` | S8 |
 | TAI-21 | `_account_menu.html.erb` (cabeçalho com avatar 64, corpo, rodapé com Perfil e Sair; visitante só Entrar/Cadastrar no topo) | S11 |
@@ -403,6 +467,12 @@ Só nas transições terminais (`finish!`, `fail!`), depois do commit do estado;
 | TAI-24 | migration do Active Storage, `has_one_attached :avatar` | S9 |
 | TAI-25 | `avatar_is_image`, variantes 40/64, `avatar_variant` com fallback, `avatar_tag` | S9 (regras), S10, S11 (exibição) |
 | TAI-26 | `draw_routes = false`, `AccountAvatarsController` só do `Current.user`, purge ao apagar | S9 |
+| TAI-27 | `BreadcrumbComponent` em `/` | S15 |
+| TAI-28 | links pessoais na barra em `application.html.erb` | S15 |
+| TAI-29 | `IconComponent`, `app/assets/icons/`, `ButtonComponent icon:`, `action_label`, conversão das views | S12, S13, S14 |
+| TAI-30 | `_account_card.html.erb`, Sair só ícone, CSS com tokens | S15 |
+| TAI-31 | padding do `nav` da sidebar | S15 |
+| TAI-32 | `breadcrumbs.my_collection` em coleção e edição de item | S15 |
 
 ---
 
