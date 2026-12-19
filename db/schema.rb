@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_120300) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_120400) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -365,6 +365,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120300) do
     t.index ["strategy_id"], name: "index_strategy_combo_signatures_on_strategy_id"
   end
 
+  create_table "strategy_correction_audits", force: :cascade do |t|
+    t.bigint "actor_id", null: false
+    t.string "twda_external_id"
+    t.bigint "deck_id"
+    t.string "action", null: false
+    t.string "prior_automatic"
+    t.string "prior_effective"
+    t.string "resulting_effective"
+    t.datetime "created_at", null: false
+    t.index ["deck_id", "created_at"], name: "index_strategy_correction_audits_on_deck_id_and_created_at"
+    t.index ["twda_external_id", "created_at"], name: "idx_on_twda_external_id_created_at_6f3d74a1c4"
+    t.check_constraint "(twda_external_id IS NULL) <> (deck_id IS NULL)", name: "strategy_correction_audits_subject"
+    t.check_constraint "action::text = ANY (ARRAY['create'::character varying, 'update'::character varying, 'remove'::character varying]::text[])", name: "strategy_correction_audits_action"
+  end
+
   create_table "strategy_crypt_requirements", force: :cascade do |t|
     t.bigint "combo_signature_id", null: false
     t.string "kind", null: false
@@ -496,6 +511,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120300) do
     t.check_constraint "rounds >= 0", name: "twda_events_rounds"
   end
 
+  create_table "twda_strategy_corrections", force: :cascade do |t|
+    t.string "external_id", null: false
+    t.bigint "strategy_id"
+    t.bigint "actor_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["external_id"], name: "index_twda_strategy_corrections_on_external_id", unique: true
+    t.index ["strategy_id"], name: "index_twda_strategy_corrections_on_strategy_id"
+  end
+
   create_table "user_roles", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "role_id", null: false
@@ -551,6 +576,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120300) do
   add_foreign_key "printings", "cards", on_delete: :cascade
   add_foreign_key "sessions", "users"
   add_foreign_key "strategy_combo_signatures", "strategies", on_delete: :restrict
+  add_foreign_key "strategy_correction_audits", "decks", on_delete: :cascade
   add_foreign_key "strategy_crypt_requirements", "strategy_combo_signatures", column: "combo_signature_id", on_delete: :cascade
   add_foreign_key "strategy_signals", "strategies", on_delete: :cascade
   add_foreign_key "strategy_signature_cards", "strategy_combo_signatures", column: "combo_signature_id", on_delete: :cascade
@@ -560,6 +586,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120300) do
   add_foreign_key "twda_decks", "strategies", column: "auto_strategy_id", on_delete: :restrict
   add_foreign_key "twda_decks", "twda_events", on_delete: :restrict
   add_foreign_key "twda_events", "twda_countries", column: "country_id", on_delete: :restrict
+  add_foreign_key "twda_strategy_corrections", "strategies", on_delete: :restrict
   add_foreign_key "user_roles", "roles"
   add_foreign_key "user_roles", "users", on_delete: :cascade
 end

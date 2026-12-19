@@ -57,6 +57,7 @@
       summary: rows.map { [ t(".#{_1}"), _2 ] } + [ [ t(".archetype"), archetype ],
                                                    [ t(".strategy"), @deck.effective_strategy&.name || t("strategies.none") ] ],
       sections:) do %>
+  <%= render "twda_decks/strategy_admin", deck: @deck, error: @correction_error if @strategy_admin %>
   <% if @deck.comment.present? %>
     <h2><%= t(".comment") %></h2>
     <p><%= multiline(@deck.comment) %></p>

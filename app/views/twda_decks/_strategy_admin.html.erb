@@ -1,0 +1,33 @@
+<%# locals: (deck:, error: nil) %>
+<%# Admin only: correct or restore the strategy, and the correction history (STRAT-10, STRAT-11). %>
+<% audits = Strategy::CorrectionAudit.for_twda(deck.external_id).to_a %>
+<% names = Strategy.pluck(:key, :name).to_h %>
+<% actors = User.where(id: audits.map(&:actor_id)).pluck(:id, :username).to_h %>
+<% label = ->(key) { key ? names.fetch(key, key) : t("strategies.none") } %>
+<section class="twda-strategy-admin" aria-labelledby="twda-strategy-correction">
+  <h2 id="twda-strategy-correction"><%= t(".title") %></h2>
+  <%= tag.p(error, role: "alert", class: "alert alert-danger") if error %>
+  <%= form_with url: twda_deck_strategy_path(deck), method: :patch, class: "filter-actions" do %>
+    <div>
+      <%= label_tag :strategy, t(".strategy"), class: "form-label" %>
+      <%= select_tag :strategy, options_for_select([ [ t("strategies.none"), Strategy::Correction::NONE ] ] + Strategy.active.order(:name).pluck(:name, :key),
+                                                   deck.strategy_corrected? ? (deck.strategy_correction.strategy&.key || Strategy::Correction::NONE) : nil),
+                     class: "form-select" %>
+    </div>
+    <%= button_tag(type: "submit", name: nil, class: "btn btn-primary") { action_label(:"check2-circle", t(".save")) } %>
+  <% end %>
+  <% if deck.strategy_corrected? %>
+    <%= button_to(twda_deck_strategy_path(deck), method: :delete, class: "btn btn-outline-danger") { action_label(:"x-lg", t(".remove")) } %>
+  <% end %>
+
+  <h2 id="twda-strategy-audits"><%= t(".audits") %></h2>
+  <% if audits.empty? %>
+    <p><%= t(".no_audits") %></p>
+  <% else %>
+    <%= render "partials/table", headers: t(".columns").values_at(:date, :actor, :action, :prior_automatic, :prior_effective, :resulting_effective),
+                                 rows: audits.map { |audit|
+                                   [ l(audit.created_at, format: :short), actors.fetch(audit.actor_id, "##{audit.actor_id}"), t(".actions.#{audit.action}"),
+                                     label.(audit.prior_automatic), label.(audit.prior_effective), label.(audit.resulting_effective) ]
+                                 } %>
+  <% end %>
+</section>

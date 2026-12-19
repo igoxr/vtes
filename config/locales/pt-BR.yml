@@ -245,6 +245,12 @@ pt-BR:
       imbued: "Imbued"
   strategies:
     none: "Sem estratégia definida"
+  twda_deck_strategies:
+    update:
+      saved: "Correção da estratégia salva."
+      invalid: "Escolha uma estratégia ativa ou \"Sem estratégia definida\"."
+    destroy:
+      removed: "Correção removida; vale a estratégia automática."
   twda:
     import:
       usage: "Uso: bin/rails twda:import FILE=/caminho/twda.json (o arquivo é a fonte inteira: decks ausentes dele são removidos; rode após catalog:import)"
@@ -376,6 +382,24 @@ pt-BR:
       last_page: "Ir para a última página"
       errors:
         card_not_found: "Nenhuma carta do catálogo se chama \"%{card}\"."
+    strategy_admin:
+      title: "Correção da estratégia"
+      strategy: "Estratégia efetiva"
+      save: "Salvar correção"
+      remove: "Remover correção"
+      audits: "Histórico de correções"
+      no_audits: "Nenhuma correção registrada."
+      columns:
+        date: "Data"
+        actor: "Administrador"
+        action: "Ação"
+        prior_automatic: "Automática anterior"
+        prior_effective: "Efetiva anterior"
+        resulting_effective: "Efetiva resultante"
+      actions:
+        create: "criada"
+        update: "alterada"
+        remove: "removida"
   precons:
     index:
       title: "Bundles e precons"

@@ -7,6 +7,8 @@ class TwdaDecksController < ApplicationController
 
   rescue_from ActiveRecord::RecordNotFound, with: :deck_not_found
 
+  DETAIL_INCLUDES = [ :archetype_disciplines, :auto_strategy, { strategy_correction: :strategy, event: :country, deck_cards: :card } ].freeze
+
   def index
     @search = Twda::DeckSearch.new(search_params)
     @page = @search.results(page: search_params["page"])
@@ -14,8 +16,9 @@ class TwdaDecksController < ApplicationController
   end
 
   def show
-    @deck = Twda::Deck.includes(:archetype_disciplines, :auto_strategy, event: :country, deck_cards: :card).find_by!(external_id: params[:id])
+    @deck = Twda::Deck.includes(DETAIL_INCLUDES).find_by!(external_id: params[:id])
     @sections = @deck.deck_cards.group_by(&:kind)
+    @strategy_admin = Current.user&.role?(:admin)
   end
 
   private

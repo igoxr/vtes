@@ -6,14 +6,27 @@ module Twda
     has_many :archetype_disciplines, class_name: "Twda::ArchetypeDiscipline", foreign_key: :twda_deck_id,
                                      inverse_of: :deck, dependent: :delete_all
     belongs_to :auto_strategy, class_name: "::Strategy", optional: true
+    # No `dependent`: the correction stays when the importer prunes the deck (STRAT-12).
+    has_one :strategy_correction, class_name: "Twda::StrategyCorrection", primary_key: :external_id, foreign_key: :external_id,
+                                  inverse_of: false
 
     # The effective strategy of a deck as one SQL expression, for the WHERE of
-    # a filter (an alias from the SELECT is not visible there).
-    EFFECTIVE_STRATEGY_SQL = "twda_decks.auto_strategy_id".freeze
+    # a filter (an alias from the SELECT is not visible there): the correction
+    # when there is one, else the automatic value.
+    EFFECTIVE_STRATEGY_SQL = "CASE WHEN twda_strategy_corrections.id IS NOT NULL THEN twda_strategy_corrections.strategy_id " \
+                             "ELSE twda_decks.auto_strategy_id END".freeze
 
-    # Loads records with `effective_strategy_id` (the list, I6/I7 analysis,
-    # STRAT-07); counts use a relation without this select.
-    scope :with_effective_strategy, -> { select("twda_decks.*", "#{EFFECTIVE_STRATEGY_SQL} AS effective_strategy_id") }
+    # Only the join, without a select: safe for counts.
+    scope :with_strategy_correction, lambda {
+      joins("LEFT JOIN twda_strategy_corrections ON twda_strategy_corrections.external_id = twda_decks.external_id")
+    }
+
+    # Loads records with `effective_strategy_id` and `strategy_corrected` (the
+    # list, I6/I7 analysis, STRAT-07); counts use a relation without this select.
+    scope :with_effective_strategy, lambda {
+      with_strategy_correction.select("twda_decks.*", "#{EFFECTIVE_STRATEGY_SQL} AS effective_strategy_id",
+                                      "(twda_strategy_corrections.id IS NOT NULL) AS strategy_corrected")
+    }
 
     validates :external_id, presence: true
     validates :name, exclusion: { in: [ nil ] }
@@ -32,8 +45,16 @@ module Twda
 
     # The category shown and analysed, kept apart from the clan-and-discipline
     # archetype (STRAT-04); nil is "Sem estratégia definida".
-    def effective_strategy = auto_strategy
+    # A deactivated strategy stays effective until the deck is reclassified or
+    # the correction changes (P6).
+    def effective_strategy = strategy_corrected? ? strategy_correction.strategy : auto_strategy
 
-    def effective_strategy_id = has_attribute?(:effective_strategy_id) ? self[:effective_strategy_id] : auto_strategy_id
+    def effective_strategy_id
+      return self[:effective_strategy_id] if has_attribute?(:effective_strategy_id)
+
+      strategy_corrected? ? strategy_correction.strategy_id : auto_strategy_id
+    end
+
+    def strategy_corrected? = has_attribute?(:strategy_corrected) ? self[:strategy_corrected] : strategy_correction.present?
   end
 end

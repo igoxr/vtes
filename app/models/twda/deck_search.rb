@@ -69,7 +69,7 @@ module Twda
 
     def relation
       @relation ||= begin
-        scope = TEXT_COLUMNS.reduce(Deck.joins(:event)) { |current, (key, columns)| text_filter(current, key, columns) }
+        scope = TEXT_COLUMNS.reduce(Deck.with_strategy_correction.joins(:event)) { |current, (key, columns)| text_filter(current, key, columns) }
         scope = year_filter(scope)
         scope = clan_filter(scope)
         scope = strategy_filter(scope)
