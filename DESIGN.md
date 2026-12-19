@@ -251,7 +251,7 @@ Cantos discretos: 8px nos campos e no atalho "Pular para o conteúdo" (`$input-b
 
 ## Components
 
-Os componentes são ViewComponents em `app/shared/components` (namespace `Components`, base `Components::ApplicationComponent`, que rejeita variante desconhecida com `ArgumentError`), cada um com teste em `test/components` e preview em `test/components/previews`. Os partials compartilhados ficam em `app/shared/partials` e são chamados por `render "partials/<nome>"`: `_sidebar`, `_table` e `_legal`.
+Os componentes são ViewComponents em `app/shared/components` (namespace `Components`, base `Components::ApplicationComponent`, que rejeita variante desconhecida com `ArgumentError`), cada um com teste em `test/components` e preview em `test/components/previews`. Os partials compartilhados ficam em `app/shared/partials` e são chamados por `render "partials/<nome>"`: `_sidebar`, `_account_nav`, `_table` e `_legal`.
 
 | Componente | Bootstrap | Uso |
 | --- | --- | --- |
@@ -280,7 +280,7 @@ Discretos por padrão; só um por página fala alto. Altura de 2.5rem (32px no `
 Pílulas sobre inputs nativos (`input.btn-check` + `label.btn`): Vinho Elevado, texto Lápis, peso do corpo. No hover, fundo Vinho Aceso e borda Lápis. Marcado: Vinho Selecionado, borda Fio Selecionado, texto Carmesim peso 600 (verde ou marrom no tema por tipo). Em `forced-colors`, o marcado ganha borda de 2px em `Highlight`. Na landing, os dois lados formam um grupo segmentado (`.btn-group`).
 
 ### Navigation
-A barra (`nav.navbar.sticky-top.bg-body-secondary`) fica em Vinho de Bancada com fio inferior. A marca (moeda + "VTES") vem primeiro, em peso 700; depois o gatilho da sidebar (`ButtonComponent` outline `sm`, com `aria-controls`, `aria-expanded`) e os links `.nav-link` em Lápis, sem sublinhado, com 2.5rem de altura. A sidebar (`partials/_sidebar`) tem os grupos Cartas (Biblioteca, Cripta) e Decks (Precons, Vencedores, Meus decks) em `.nav.flex-column`, com títulos de grupo em caixa alta, peso 700 e `--text-sm`; o seu comportamento (recolher, abrir como folha, foco preso, `inert` nos irmãos, Esc e clique fora) é só do `sidebar_controller.js`, sem o JS de Offcanvas do Bootstrap.
+A barra (`nav.navbar.sticky-top.bg-body-secondary`) fica em Vinho de Bancada com fio inferior. A marca (moeda + "VTES") vem primeiro, em peso 700; depois o gatilho da sidebar (`ButtonComponent` outline `sm`, com `aria-controls`, `aria-expanded`) e os links `.nav-link` em Lápis, sem sublinhado, com 2.5rem de altura. A sidebar (`partials/_sidebar`) tem os grupos Cartas (Biblioteca, Cripta) e Decks (Precons, Vencedores, Meus decks) em `.nav.flex-column`, com títulos de grupo em caixa alta, peso 700 e `--text-sm`; o seu comportamento (recolher, abrir como folha, foco preso, `inert` nos irmãos, Esc e clique fora) é só do `sidebar_controller.js`, sem o JS de Offcanvas do Bootstrap. O grupo "Conta" (`partials/_account_nav`, `role="group"` com `aria-label`) fecha a barra e a sidebar: logado, o nome em texto e "Sair" (`button_to` DELETE `/session`, `btn-outline-secondary btn-sm`); deslogado, os links `.nav-link` "Entrar" e "Cadastrar". Na sidebar fica fora das listas `.nav.flex-column`, separado por um fio superior, sem `hr`.
 
 Exceção à regra de não adicionar ícones (decisão do usuário de 2026-12-16, `layout-refinements`, Q1 do LRF-22): a casa do breadcrumb é o ícone "house" do Bootstrap Icons (MIT), inline e decorativo (`icon_house`, `aria-hidden`), da mesma origem do `icon_list` do gatilho da sidebar; o nome acessível "Início" vem de texto oculto.
 

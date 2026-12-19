@@ -9,8 +9,10 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
   def t(key) = I18n.t(key)
 
-  # Main navigation in order, as [label, path]; the last two need a session. Library before
+  # Main navigation in order, as [label, path]; Meus decks and Minha coleção need a session. Library before
   # crypt and the Decks group (Vencedores, Meus decks) before Minha coleção: user decision of 2026-12-14.
+  # Signed out, the account group ends the bar with Entrar and Cadastrar (TAI-17); signed in it
+  # has no link (the name is text, Sair is a button).
   def main_links(authenticated:)
     links = [
       [ t("app.name"), root_path ],
@@ -20,6 +22,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
       [ t("layouts.application.top_twda"), twda_decks_path ]
     ]
     links += [ [ t("layouts.application.decks"), decks_path ], [ t("layouts.application.collection"), collection_path ] ] if authenticated
+    links += [ [ t("layouts.application.sign_in"), new_session_path ], [ t("layouts.application.sign_up"), new_registration_path ] ] unless authenticated
     links
   end
 
@@ -51,7 +54,9 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
   test "the top bar has no Decks group label and names the winners link Decks Vencedores (DSV-05)" do
     get root_path
-    assert_select "body > nav [role=group]", 0
+    # The only group in the top bar is the account one (TAI-19); no Decks group.
+    assert_select "body > nav [role=group]:not([aria-label=?])", t("layouts.application.account_label"), 0
+    assert_select "body > nav [role=group]", 1
     assert_select "body > nav #nav-decks", 0
     assert_equal "Decks Vencedores", t("layouts.application.top_twda")
     assert_equal "Vencedores", t("layouts.application.twda")

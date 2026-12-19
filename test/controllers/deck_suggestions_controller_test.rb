@@ -188,7 +188,7 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "Adicione cartas ao deck", response.body
     assert_select "table", 0
-    assert_select "form", 0
+    assert_select "main form", 0
   end
 
   test "seeds that appear in no TWDA deck show the no-suggestions state (SUG-09)" do

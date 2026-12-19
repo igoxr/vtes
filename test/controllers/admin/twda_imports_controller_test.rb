@@ -165,7 +165,7 @@ class Admin::TwdaImportsControllerTest < ActionDispatch::IntegrationTest
 
     get admin_twda_imports_path
     assert_response :success
-    assert_select "form", count: 0
+    assert_select "main form", count: 0
     assert_select "input[type=file]", count: 0
 
     assert_create_refused_with_404(admin_twda_imports_path)

@@ -63,7 +63,7 @@ class TwdaDeckCopiesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "p[role=alert]", text: "Nenhuma linha deste deck está no catálogo; não há o que copiar."
-    assert_select "form", count: 0
+    assert_select "main form", count: 0
     assert_equal 3, cells("tbody tr").size
   end
 
