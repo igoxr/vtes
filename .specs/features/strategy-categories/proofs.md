@@ -1,6 +1,6 @@
 # strategy-categories proofs
 
-**HEAD**: 92e31d6
+**HEAD**: 4cabe59
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 26 pass, 0 fail
@@ -39,19 +39,19 @@
 `Run all` - exit 0
 
 ```
-Twda::ImporterTest# deck_comments_and_every_line_field_are_preserved_in_source_order_(TWDA-01,_TWDA-06) = 0.04 s = .
-Twda::ImporterTest# STRAT-22_an_import_locked_out_by_another_connection_keeps_the_stored_correction_and_audit_history = 0.06 s = .
-Twda::ImporterTest# an_import_while_another_connection_holds_the_catalog_lock_fails_and_changes_nothing = 0.01 s = .
-Twda::ImporterTest# the_stored_archetype_reflects_the_catalog_clans_and_disciplines_of_either_level_(TWDA-19) = 0.06 s = .
-Twda::ImporterTest# STRAT-05_importing_the_same_data_twice_keeps_every_automatic_category_and_the_deck_count = 0.12 s = .
-Twda::ImporterTest# a_new_import_after_a_card_changes_clan_recalculates_the_archetype_(TWDA-19) = 0.09 s = .
-Twda::ImporterTest# STRAT-08_every_successful_import_recomputes_the_automatic_category_of_existing_decks_from_the_current_catalog = 0.12 s = .
-Twda::ImporterTest# STRAT-22_a_rejected,_locked_out_or_failing_import_keeps_the_stored_automatic_categories = 0.10 s = .
-Twda::ImporterTest# STRAT-05_reimporting_a_corrected_deck_keeps_one_correction_and_the_same_audit_history = 0.19 s = .
-Twda::ImporterTest# the_sample_keeps_deck,_event,_country_and_score_metadata_as_in_the_source_(TWDA-01) = 0.04 s = .
-Twda::ImporterTest# STRAT-22_a_rejected_or_failing_import_keeps_the_stored_correction_and_audit_history = 0.12 s = .
-Twda::ImporterTest# a_reimport_updates_values_that_changed_in_the_source_(TWDA-03) = 0.07 s = .
+TwdaDeckStrategiesControllerTest# STRAT-10_an_admin_picks_an_active_strategy_or_Sem_estratégia_definida_in_the_detail_form_and_removes_the_correction = 0.17 s = .
+TwdaDeckStrategiesControllerTest# STRAT-29_only_an_admin_has_Identificar_estratégia:_others_do_not_see_it_and_cannot_trigger_it = 0.27 s = .
+TwdaDeckStrategiesControllerTest# STRAT-11_the_admin_sees_each_correction_in_the_history_with_actor,_action_and_values = 0.08 s = .
+TwdaDeckStrategiesControllerTest# STRAT-29_Identificar_estratégia_during_an_import_writes_nothing_and_says_why = 0.08 s = .
+TwdaDeckStrategiesControllerTest# STRAT-10_a_deactivated_strategy_is_not_offered_and_is_refused_with_422_without_writes = 0.10 s = .
+TwdaDeckStrategiesControllerTest# STRAT-13_only_an_admin_sees_the_correction_form_and_history = 0.10 s = .
+TwdaDeckStrategiesControllerTest# STRAT-13_a_visitor_is_sent_to_sign_in_and_a_non-admin_gets_404,_with_or_without_CSRF_token,_and_nothing_changes = 0.73 s = .
+Twda::StrategyClassificationTest# STRAT-33_a_library_card_banned_in_a_year_before_the_event_leaves_the_deck_without_a_category = 0.05 s = .
+Twda::StrategyClassificationTest# STRAT-33_a_crypt_card_banned_before_the_event_year_excludes_the_deck_too = 0.03 s = .
+Twda::StrategyClassificationTest# STRAT-33_a_card_with_an_empty_banned_value_never_excludes = 0.05 s = .
+Twda::StrategyClassificationTest# STRAT-33_a_card_banned_in_the_event_year_itself_does_not_exclude = 0.04 s = .
+Twda::StrategyClassificationTest# STRAT-33_the_ban_exclusion_comes_before_a_Combo_signature = 0.06 s = .
 
-Finished in 7.109592s, 20.6763 runs/s, 99.0212 assertions/s.
+Finished in 6.710386s, 21.9063 runs/s, 104.9120 assertions/s.
 147 runs, 704 assertions, 0 failures, 0 errors, 0 skips
 ```
