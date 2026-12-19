@@ -1,6 +1,6 @@
 # TWDA Admin Import Specification
 
-**Approved**: 2026-12-16 - user: "Aprovar e implementar" (reaprovação com P1, P2 e TAI-16; aprovação anterior: "Aprovar após Q12")
+**Approved**: 2026-12-19 - user: "Aprovar" (emenda TAI-17..19)
 
 ## Problem Statement
 
@@ -50,12 +50,13 @@ A TWDA só pode ser importada pela tarefa `twda:import` com um arquivo local, e 
 | Apresentação do andamento | Estados enfileirada, em execução, concluída ou falhou, com timestamps e atualização da tela, sem percentual | Q10 = A; o importador atual não expõe etapas internas. | y - Q10 |
 | Recuperação após reinício do worker | Reentrega do job após parada graciosa reexecuta a importação; execução presa por queda dura vira `failed` (interrompida) por reconciliação periódica e o arquivo é apagado | P1 = A; verificação do Solid Queue 1.7.0 no design. | y - P1 |
 | Navegação até a tela | Grupo "Administração" na sidebar com o link "Importar TWDA", visível só para `admin` e `moderator` | P2 = A. | y - P2 |
+| Itens de autenticação na navegação | Em usuário autenticado, mostrar nome + "Sair"; em usuário deslogado, mostrar "Entrar" + "Cadastrar". Repetir os controles na sidebar e na barra superior. | Q13 = A; a rota de registro existe atualmente. | y - Q13 |
 
-**Open questions:** none - Q12, P1 e P2 foram respondidas. A verificação do Solid Queue foi feita no design (External behavior = doc, fonte do gem).
+**Open questions:** none - Q7–Q13, P1 e P2 foram respondidas. A verificação do Solid Queue foi feita no design (External behavior = doc, fonte do gem).
 
 ## Answers
 
-**Recorded:** 2026-12-16
+**Recorded:** 2026-12-16; escopo de navegação: 2026-12-18; Q13 e aprovação da emenda: 2026-12-19
 
 - Q7 Quem é admin e como alguém vira admin: "C: tabela de papéis" - criteria TAI-01, TAI-02 / Assumptions
 - Q8 Como a importação roda depois do upload: "A: Solid Queue (Recomendada)" - criteria TAI-02, TAI-04, TAI-06, TAI-12 / Assumptions
@@ -67,7 +68,12 @@ A TWDA só pode ser importada pela tarefa `twda:import` com um arquivo local, e 
 - Aprovação da spec após Q12: "Aprovar após Q12" - Approved; criteria TAI-01, TAI-13, TAI-14, TAI-15
 - P1 Política de recuperação após reinício do worker: "A: Reexecutar automaticamente (Recomendada)" - criteria TAI-12 / Assumptions
 - P2 Link na sidebar: "A: Grupo Administração > Importar TWDA (Recomendada)" (visível só para admin e moderator) - criteria TAI-16 / Assumptions
-- Aprovação de design e tasks após P1–P3: "Aprovar e implementar" - Approved; criteria TAI-12, TAI-16
+- Aprovação de design e tasks após P1–P3: "Aprovar e implementar" - aprovação da versão anterior; criteria TAI-12, TAI-16
+- Emenda de escopo da demanda B: "Incluir na B" - Out of Scope, TAI-17, TAI-18, TAI-19
+- Posição dos controles de autenticação: "Sidebar e topo" - TAI-17, TAI-18, TAI-19
+- Pedido original ao Validador: "login/logout no menu" - TAI-17, TAI-18, TAI-19
+- Q13 Itens e rótulos dos controles de autenticação: "A: Nome + Sair / Entrar + Cadastrar (Recomendada)" - criteria TAI-17, TAI-18, TAI-19 / Assumptions
+- Aprovação da emenda TAI-17..19: "Aprovar" - Approved; criteria TAI-17, TAI-18, TAI-19
 
 ## User Stories
 
@@ -95,8 +101,11 @@ A TWDA só pode ser importada pela tarefa `twda:import` com um arquivo local, e 
 14. **TAI-14** WHERE a pessoa autenticada não tem papel `admin` nem `moderator` THEN the system SHALL responder HTTP 404 às rotas administrativas de upload, importação e histórico, sem revelar dados nem alterar estado.
 15. **TAI-15** WHEN uma tarefa rake concede ou revoga um papel THEN the system SHALL aceitar somente `ROLE=admin` ou `ROLE=moderator` para um usuário existente, criar/atribuir ou remover a associação correspondente de modo idempotente, e recusar qualquer outro papel; o papel `admin` inicial é concedido operacionalmente após o cadastro do primeiro usuário.
 16. **TAI-16** WHERE a pessoa autenticada tem papel `admin` ou `moderator` THEN the system SHALL exibir na sidebar o grupo "Administração" com o link "Importar TWDA" para a tela de importação, e WHERE não tem nenhum desses papéis the system SHALL omitir o grupo e o link.
+17. **TAI-17** WHEN a pessoa abre a aplicação THEN the system SHALL exibir os controles de autenticação na sidebar e na barra superior; usuário autenticado SHALL ver seu nome e "Sair", e usuário deslogado SHALL ver "Entrar" e "Cadastrar" porque a rota de registro existe.
+18. **TAI-18** WHEN o usuário autenticado aciona "Sair" em qualquer dos dois locais THEN the system SHALL enviar uma requisição DELETE para `session_path` usando formulário `button_to` protegido por CSRF e encerrar a sessão.
+19. **TAI-19** The system SHALL tornar os controles de autenticação da sidebar e da barra superior acessíveis por teclado, com nome acessível, foco visível e estrutura de navegação identificável por tecnologia assistiva.
 
-**Independent Test**: Conceder por rake os papéis `admin` e `moderator` a usuários de teste, verificar que admin envia e consulta histórico, moderator consulta histórico mas recebe 404 ao tentar upload/iniciar importação, e usuário sem ambos recebe 404 em todas as rotas administrativas; validar concessão e revogação por rake, upload válido/inválido, execução e histórico.
+**Independent Test**: Conceder por rake os papéis `admin` e `moderator` a usuários de teste, verificar que admin envia e consulta histórico, moderator consulta histórico mas recebe 404 ao tentar upload/iniciar importação, e usuário sem ambos recebe 404 em todas as rotas administrativas; validar concessão e revogação por rake, upload válido/inválido, execução e histórico, e os estados autenticado/deslogado dos controles de navegação na sidebar e no topo.
 
 ## Risks
 
