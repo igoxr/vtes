@@ -162,6 +162,27 @@ class DeckImportsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[type=submit][formaction=?]", confirm_deck_import_path(@deck), text: "Confirmar importação"
   end
 
+  test "the preview's CSRF token is accepted by the confirm button's formaction with forgery protection on (DECK-17)" do
+    sign_in_as @one
+    previous = ActionController::Base.allow_forgery_protection
+    ActionController::Base.allow_forgery_protection = true
+    text = "Crypt\n10x Gustaphe Brunnelle\nLibrary\n60x Blood Doll\n"
+
+    get new_deck_import_path(@deck)
+    token = css_select("form[action=\"#{deck_import_path(@deck)}\"] input[name=authenticity_token]").first["value"]
+    post deck_import_path(@deck), params: { text:, authenticity_token: token }
+    assert_response :success
+
+    # The token of the rendered preview form, sent to the button's formaction as the browser does.
+    token = css_select("form:has(button[formaction]) input[name=authenticity_token]").sole["value"]
+    post css_select("button[formaction]").sole["formaction"], params: { text:, authenticity_token: token }
+
+    assert_redirected_to deck_path(@deck)
+    assert_equal [ 10, 60 ], @deck.deck_cards.reload.map(&:quantity).sort
+  ensure
+    ActionController::Base.allow_forgery_protection = previous
+  end
+
   test "confirm with every line resolved replaces the deck's lines (DECK-17)" do
     other = Deck.create!(user: @one, name: "Other")
     other.deck_cards.create!(card: @gustaphe, quantity: 1)
