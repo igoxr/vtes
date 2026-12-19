@@ -4,7 +4,7 @@
     name only from xl and the name in its aria-label at every width; the panel starts hidden and
     holds the 64x64 avatar, "nome - papel" and "Membro desde", then Minha coleção and Meus decks
     (main_nav_link, so aria-current stays), then Perfil and Sair (DELETE button_to with CSRF), both
-    gray outline.
+    gray outline, each with its icon before the text (TAI-29).
     SPEC_DEVIATION: the visible name uses .user-menu-label (hidden below 75rem, Bootstrap xl), not
     d-none d-xl-inline. Reason: STY-08 asserts no "none" word anywhere in the page body, and the
     class d-none would match it. %>
@@ -30,8 +30,8 @@
         <%= main_nav_link t("layouts.application.decks"), decks_path, class: "dropdown-item" %>
       </div>
       <div class="user-menu-footer">
-        <%= link_to t("layouts.application.profile"), account_path, class: "btn btn-outline-secondary btn-sm" %>
-        <%= button_to t("layouts.application.sign_out"), session_path, method: :delete, class: "btn btn-outline-secondary btn-sm" %>
+        <%= render Components::ButtonComponent.new(t("layouts.application.profile"), href: account_path, variant: :outline, size: :sm, icon: :person) %>
+        <%= button_to(session_path, method: :delete, class: "btn btn-outline-secondary btn-sm") { action_label(:"log-out", t("layouts.application.sign_out")) } %>
       </div>
     </div>
   </div>

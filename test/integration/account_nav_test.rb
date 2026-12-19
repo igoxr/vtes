@@ -320,7 +320,12 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_equal "64", panel.css(".user-menu-header img.avatar-photo").sole["width"]
-    assert_empty menu.css("[style], svg, i, .bi, [class*=fa-]")
+    # SPEC_DEVIATION: the no-svg assertion is narrowed, and design.md's table of changed tests does not list it.
+    # Reason: TAI-29 (emenda 7904cd9) gives Perfil and Sair an action icon; the only svg allowed is the
+    # aria-hidden IconComponent of each footer button, and no other svg or icon font adorns the menu.
+    assert_empty menu.css("[style], i, .bi, [class*=fa-]")
+    assert_empty menu.css("svg").reject { _1.matches?(".user-menu-footer .btn > svg.icon[aria-hidden=true]:first-child") }
+    assert_equal 2, menu.css(".user-menu-footer .btn > svg.icon").size
     assert_empty menu.css(".user-header, .user-body, .user-footer, .img-circle, .elevation-2, .btn-danger, .btn-outline-danger, .float-end")
     assert_no_match(/Followers|Sales|Friends|Seguidores|Vendas|Amigos/i, menu.text)
     assert_no_match(/\b(atrás|ago|horas?|minutos?)\b/i, menu.text)
@@ -330,5 +335,23 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     header = compiled_css[/\.user-menu-header\{[^}]*\}/]
     assert_match(/background:var\(--bg-canvas\)/, header)
     assert_match(/\.user-menu\.dropdown-menu\{inset-block-start:100%;inset-inline:auto0;/, compiled_css)
+  end
+
+  test "Perfil, Sair of the dropdown and Fechar menu of the sidebar carry an aria-hidden icon before their text, the accessible name (TAI-29)" do
+    sign_in_as @one
+    get root_path
+
+    footer = panel.css("> .user-menu-footer").sole
+    close = css_select("body > aside .offcanvas-header > button.btn.sidebar-close").sole
+    buttons = { "person" => footer.css("a.btn").sole, "log-out" => footer.css("form.button_to button").sole, "x-lg" => close }
+    texts = [ t("layouts.application.profile"), t("layouts.application.sign_out"), t("layouts.application.close_menu") ]
+
+    buttons.zip(texts).each do |(icon, button), text|
+      assert_equal %w[svg span], button.element_children.map(&:name), text
+      assert_equal "icon icon-#{icon}", button.at_css("> svg[aria-hidden=true][focusable=false]")["class"], text
+      assert_equal text, button.text
+      assert_nil button["aria-label"], text
+    end
+    assert_match(/\.btn>svg\.icon\+span\{margin-inline-start:var\(--space-2\)/, compiled_css)
   end
 end

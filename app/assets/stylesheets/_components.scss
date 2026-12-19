@@ -483,6 +483,16 @@
     font-family: "VTES Clans", var(--font-sans);
   }
 
+  /* Action icons (IconComponent, TAI-29): inline SVG in currentColor, left of the button text. */
+  svg.icon {
+    flex-shrink: 0;
+    vertical-align: -0.125em;
+  }
+
+  .btn > svg.icon + span {
+    margin-inline-start: var(--space-2);
+  }
+
   /* Compact footer, stuck to the bottom (base.css): the seal and the fan notice on one
      line; "Créditos e direitos" opens the full notices in a panel above the footer. */
   body > footer {

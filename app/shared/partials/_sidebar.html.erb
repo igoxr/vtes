@@ -4,7 +4,7 @@
     flow), toggles show, and collapses it from 48rem. No data-bs-toggle here. %>
 <aside id="sidebar" class="offcanvas-start sidebar" tabindex="-1" data-sidebar-target="panel">
   <div class="offcanvas-header">
-    <%= render Components::ButtonComponent.new(t("layouts.application.close_menu"), variant: :ghost, size: :sm, class: "sidebar-close", data: { action: "sidebar#close" }) %>
+    <%= render Components::ButtonComponent.new(t("layouts.application.close_menu"), variant: :ghost, size: :sm, icon: :"x-lg", class: "sidebar-close", data: { action: "sidebar#close" }) %>
   </div>
   <div class="offcanvas-body">
     <nav aria-label="<%= t("layouts.application.sections_label") %>" class="bg-body-secondary">

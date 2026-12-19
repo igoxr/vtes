@@ -29,6 +29,12 @@ module ApplicationHelper
     content_for :breadcrumb, render(Components::BreadcrumbComponent.new(items:))
   end
 
+  # The inside of an action button that is not a ButtonComponent (button_to, form.button,
+  # button_tag): the aria-hidden icon, then the text, which stays the accessible name (TAI-29).
+  def action_label(icon, text)
+    safe_join([ render(Components::IconComponent.new(icon)), tag.span(text) ])
+  end
+
   # Bootstrap Icons "house" (MIT, https://icons.getbootstrap.com/icons/house/), inlined and
   # decorative: the home of the breadcrumb (user decision of 2026-12-16, exception in DESIGN.md).
   def icon_house

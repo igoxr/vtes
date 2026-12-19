@@ -1,1 +1,1 @@
-<% if @href %><%= link_to text, @href, **html_attributes %><% else %><%= tag.button text, type: @type, **html_attributes %><% end %>
+<% if @href %><%= link_to body, @href, **html_attributes %><% else %><%= tag.button body, type: @type, **html_attributes %><% end %>

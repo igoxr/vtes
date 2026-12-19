@@ -53,6 +53,38 @@ class Components::ButtonComponentTest < ViewComponent::TestCase
     assert_raises(ArgumentError) { Components::ButtonComponent.new("x", size: :huge) }
   end
 
+  test "a labelled button renders an aria-hidden svg before its text, which stays the accessible name (TAI-29)" do
+    render_inline Components::ButtonComponent.new("Enviar", type: "submit", icon: :upload)
+
+    button = page.native.at_css("button.btn.btn-primary[type=submit]")
+    assert_equal %w[svg span], button.element_children.map(&:name)
+    assert_equal "icon icon-upload", button.at_css("svg[aria-hidden=true][focusable=false]")["class"]
+    assert_equal "Enviar", button.text
+    assert_nil button["aria-label"]
+
+    render_inline Components::ButtonComponent.new("Perfil", href: "/account", variant: :outline, size: :sm, icon: :person)
+
+    link = page.native.at_css("a[href='/account']")
+    assert_equal %w[btn btn-outline-secondary btn-sm], link.classes
+    assert_equal [ "svg", "span" ], link.element_children.map(&:name)
+    assert_equal "Perfil", link.text
+  end
+
+  test "an icon-only button needs aria-label and title, and keeps both (TAI-29)" do
+    render_inline Components::ButtonComponent.new(icon: :"log-out", variant: :ghost, title: "Sair da conta", aria: { label: "Sair" })
+
+    button = page.native.at_css("button.btn[title='Sair da conta'][aria-label=Sair]")
+    assert_equal %w[svg], button.element_children.map(&:name)
+    assert_equal "", button.text
+  end
+
+  test "an icon-only button without aria-label and title raises (TAI-29)" do
+    assert_raises(ArgumentError) { render_inline Components::ButtonComponent.new(icon: :"x-lg") }
+    assert_raises(ArgumentError) { render_inline Components::ButtonComponent.new(icon: :"x-lg", title: "Fechar") }
+    assert_raises(ArgumentError) { render_inline Components::ButtonComponent.new(icon: :"x-lg", aria: { label: "Fechar" }) }
+    assert_raises(ArgumentError) { Components::ButtonComponent.new("Fechar", icon: :nope) }
+  end
+
   # Replaces ui_helper_test.rb "an unknown variant or size is an error, not a silent default" (R11).
   test "the old default variant with an oversized button is an error, not a silent default (BSD-14)" do
     assert_raises(ArgumentError) { Components::ButtonComponent.new("x", variant: :default, size: :huge) }
