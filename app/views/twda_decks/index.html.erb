@@ -33,6 +33,10 @@
           <%= select_tag :discipline, options_for_select(@options[:disciplines], criteria["discipline"]), include_blank: t(".any"), class: "form-select" %>
         </div>
         <%= render Components::FormFieldComponent.new("card", criteria["card"], label: t(".card"), type: :search) %>
+        <div>
+          <%= label_tag :strategy, t(".strategy"), class: "form-label" %>
+          <%= select_tag :strategy, options_for_select([ [ t("strategies.none"), Twda::DeckSearch::NO_STRATEGY ] ] + @options[:strategies].map { [ _1.name, _1.key ] }, criteria["strategy"]), include_blank: t(".any"), class: "form-select" %>
+        </div>
       </div>
       <% if criteria["archetype"] %>
         <%= hidden_field_tag :archetype, criteria["archetype"], id: nil %>
@@ -61,10 +65,12 @@
         <p><%= t(".out_of_range") %> <%= link_to t(".last_page"), page_link.(@page.total_pages) %></p>
       <% end %>
 
-      <% headers = [ sort_link.("name", t(".columns.name")), sort_link.("event", t(".columns.event")), sort_link.("date", t(".columns.date")), sort_link.("player", t(".columns.player")), t(".columns.archetype") ] %>
+      <% headers = [ sort_link.("name", t(".columns.name")), sort_link.("event", t(".columns.event")), sort_link.("date", t(".columns.date")), sort_link.("player", t(".columns.player")), t(".columns.archetype"), t(".columns.strategy") ] %>
+      <% strategy_names = @options[:strategies].to_h { [ _1.id, _1.name ] } %>
       <% rows = @page.records.map do |deck|
            archetype = deck.archetype_label ? link_to(deck.archetype_label, twda_decks_path(archetype: deck.archetype_label)) : t("twda.archetype.none")
-           [ link_to(deck.display_name, twda_deck_path(deck)), deck.event.name, l(deck.event.date), deck.player, archetype ]
+           [ link_to(deck.display_name, twda_deck_path(deck)), deck.event.name, l(deck.event.date), deck.player, archetype,
+             strategy_names[deck.effective_strategy_id] || t("strategies.none") ]
          end %>
       <%= render "partials/table", headers:, rows: %>
 

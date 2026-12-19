@@ -214,7 +214,8 @@ class Twda::DeckSearchTest < ActiveSupport::TestCase
     make_deck("b", date: "2023-06-01", clan: "Âncora", label: "Âncora", tags: [])
     make_deck("c", date: "2021-02-01", tags: %w[ANI])
 
-    assert_equal({ years: [ 2023, 2021 ], clans: %w[Âncora Ventrue], disciplines: %w[ANI dom] }, search.options)
+    # The strategy choices depend on the configuration; STRAT-06 covers them.
+    assert_equal({ years: [ 2023, 2021 ], clans: %w[Âncora Ventrue], disciplines: %w[ANI dom] }, search.options.except(:strategies))
   end
 
   # --- TWDA-15 ---------------------------------------------------------------
@@ -240,5 +241,30 @@ class Twda::DeckSearchTest < ActiveSupport::TestCase
 
     assert_equal one, count_queries(&run)
     assert_equal 50, search(q: "deck", clan: "Ventrue").results.records.size
+  end
+
+  # --- STRAT-06 ----------------------------------------------------------------
+
+  test "STRAT-06 strategy filters by the effective category key, none by an empty one, absent by nothing" do
+    reset_strategy_config!
+    make_deck("b1").update!(auto_strategy: strategy("bleed"))
+    make_deck("b2").update!(auto_strategy: strategy("bleed"))
+    make_deck("w1").update!(auto_strategy: strategy("wall"))
+    make_deck("n1")
+
+    assert_equal %w[b1 b2], ids(strategy: "bleed")
+    assert_equal 2, search(strategy: "bleed").results.total_count
+    assert_equal %w[n1], ids(strategy: "none")
+    assert_equal %w[b1 b2 n1 w1], ids
+    assert_equal [], ids(strategy: "unknown")
+    assert_equal({ "strategy" => "bleed" }, search(strategy: " bleed ").criteria)
+  end
+
+  test "STRAT-06 the options list every strategy by name, inactive and admin-created ones included" do
+    reset_strategy_config!
+    strategy("rush").update!(active: false)
+    Strategy.create!(key: "ally", name: "Ally Swarm", kind: "combo")
+
+    assert_equal [ "Ally Swarm", "Bleed", "Combo", "Rush", "Toolbox", "Vote", "Wall" ], search.options[:strategies].map(&:name)
   end
 end

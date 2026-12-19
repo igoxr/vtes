@@ -8,6 +8,7 @@ module Twda
     MAX_TERM_LENGTH = 200
     YEARS = 1990..2100
     NO_CLAN = "none"
+    NO_STRATEGY = "none"
     DEFAULT_SORT = "date"
     TEXT_COLUMNS = {
       "q" => %w[twda_decks.name twda_events.name twda_decks.player],
@@ -21,7 +22,7 @@ module Twda
       "event" => "lower(unaccent(twda_events.name)), twda_events.date DESC, twda_decks.external_id",
       "player" => "lower(unaccent(twda_decks.player)), twda_decks.external_id"
     }.freeze
-    PLAIN_KEYS = %w[clan discipline archetype card].freeze
+    PLAIN_KEYS = %w[clan discipline archetype card strategy].freeze
 
     attr_reader :criteria
 
@@ -46,19 +47,21 @@ module Twda
       total_count = relation.count
       offset = (page - 1) * PER_PAGE
       records = if offset < total_count
-        relation.includes(event: :country).order(Arel.sql(SORTS.fetch(sort))).limit(PER_PAGE).offset(offset).to_a
+        relation.with_effective_strategy.includes(event: :country).order(Arel.sql(SORTS.fetch(sort))).limit(PER_PAGE).offset(offset).to_a
       else
         []
       end
       Catalog::ResultPage.new(records:, page:, per_page: PER_PAGE, total_count:)
     end
 
-    # Choices for the filter form: years, archetype clans and tag disciplines present.
+    # Choices for the filter form: years, archetype clans and tag disciplines
+    # present, and every configured strategy by name (STRAT-06).
     def options
       {
         years: Event.joins(:decks).distinct.pluck(Arel.sql("EXTRACT(YEAR FROM twda_events.date)::integer")).sort.reverse,
         clans: Deck.where.not(archetype_clan: nil).distinct.pluck(:archetype_clan).sort_by { [ I18n.transliterate(_1).downcase, _1 ] },
-        disciplines: ArchetypeDiscipline.distinct.pluck(:discipline_abbrev).sort_by { [ _1.downcase, _1 ] }
+        disciplines: ArchetypeDiscipline.distinct.pluck(:discipline_abbrev).sort_by { [ _1.downcase, _1 ] },
+        strategies: Strategy.order(:name).to_a
       }
     end
 
@@ -69,6 +72,7 @@ module Twda
         scope = TEXT_COLUMNS.reduce(Deck.joins(:event)) { |current, (key, columns)| text_filter(current, key, columns) }
         scope = year_filter(scope)
         scope = clan_filter(scope)
+        scope = strategy_filter(scope)
         scope = scope.where(archetype_label: criteria["archetype"]) if criteria["archetype"]
         if criteria["discipline"]
           scope = scope.where(<<~SQL.squish, abbrev: criteria["discipline"])
@@ -100,6 +104,14 @@ module Twda
       return scope unless criteria["clan"]
 
       scope.where(archetype_clan: criteria["clan"] == NO_CLAN ? nil : criteria["clan"])
+    end
+
+    # By the effective category's key; `none` is an empty category (STRAT-06).
+    def strategy_filter(scope)
+      return scope unless criteria["strategy"]
+      return scope.where("#{Deck::EFFECTIVE_STRATEGY_SQL} IS NULL") if criteria["strategy"] == NO_STRATEGY
+
+      scope.where("#{Deck::EFFECTIVE_STRATEGY_SQL} = (SELECT id FROM strategies WHERE key = :key)", key: criteria["strategy"])
     end
 
     # Only resolved lines match: an unresolved line has no card_id (TWDA-18).

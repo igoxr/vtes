@@ -32,7 +32,7 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     get twda_decks_path
 
     assert_response :success
-    assert_equal [ "Saulot Rush", "Event a1", "01/05/2022", "Dante", "Salubri (for)" ], cells("tbody tr td")
+    assert_equal [ "Saulot Rush", "Event a1", "01/05/2022", "Dante", "Salubri (for)", "Sem estratégia definida" ], cells("tbody tr td")
     assert_equal [ twda_deck_path("a1") ], hrefs("tbody td:first-child a")
     assert_includes cells("h1"), "Decks vencedores (TWDA)"
   end
@@ -60,8 +60,8 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
 
     get twda_decks_path
 
-    assert_equal "Sem clã", cells("tbody td:last-child").first
-    assert_equal [ "Deck", "Evento", "Data", "Jogador", "Arquétipo" ], cells("thead th")
+    assert_equal "Sem clã", cells("tbody td:nth-child(5)").first
+    assert_equal [ "Deck", "Evento", "Data", "Jogador", "Arquétipo", "Estratégia" ], cells("thead th")
     assert_equal [ "1 deck encontrado (Página 1 de 1)" ], cells("p").grep(/encontrado/)
     assert_select "nav a", text: "Vencedores"
   end
@@ -203,6 +203,45 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     many = query_count { get twda_decks_path }
 
     assert_equal few, many
+  end
+
+  # --- strategy category (STRAT-06) ---------------------------------------------
+
+  test "STRAT-06 the list shows the strategy apart from the archetype and filters by it" do
+    reset_strategy_config!
+    make_deck("b1", name: "Bleeder", date: "2022-01-03", clan: "Ventrue", label: "Ventrue (dom)", auto_strategy: strategy("bleed"))
+    make_deck("v1", name: "Voter", date: "2022-01-02", auto_strategy: strategy("vote"))
+    make_deck("n1", name: "Unclassified", date: "2022-01-01")
+    row = ->(name) { css_select("tbody tr").map { |tr| tr.css("td").map { _1.text.squish } }.find { _1.first == name } }
+
+    get twda_decks_path
+    assert_equal [ "Bleeder", "Voter", "Unclassified" ], cells("tbody td:first-child")
+    assert_equal [ "Ventrue (dom)", "Bleed" ], row.call("Bleeder").last(2)
+    assert_equal [ "Sem clã", "Sem estratégia definida" ], row.call("Unclassified").last(2)
+
+    get twda_decks_path(strategy: "bleed")
+    assert_equal [ "Bleeder" ], cells("tbody td:first-child")
+    assert_select "select[name=strategy] option[selected][value=bleed]"
+    assert_equal [ "1 deck encontrado (Página 1 de 1)" ], cells("p").grep(/encontrado/)
+
+    get twda_decks_path(strategy: "none")
+    assert_equal [ "Unclassified" ], cells("tbody td:first-child")
+
+    get twda_decks_path(strategy: "bleed", clan: "Ventrue")
+    assert_equal [ "Bleeder" ], cells("tbody td:first-child")
+  end
+
+  test "STRAT-06 the strategy select lists every configured strategy by name, admin-created ones included, plus none" do
+    reset_strategy_config!
+    Strategy.create!(key: "swarm", name: "Swarm", kind: "score", min_points: 5, ratio_threshold: 0.1, tie_break_position: 5)
+
+    get twda_decks_path
+
+    assert_equal [ "Todos", "Sem estratégia definida", "Bleed", "Combo", "Rush", "Swarm", "Toolbox", "Vote", "Wall" ],
+                 cells("select[name=strategy] option")
+    assert_equal [ "", "none", "bleed", "combo", "rush", "swarm", "toolbox", "vote", "wall" ],
+                 css_select("select[name=strategy] option").map { _1["value"] }
+    assert_equal [ "Estratégia" ], cells("label[for=strategy]")
   end
 
   # --- show (T13) --------------------------------------------------------------

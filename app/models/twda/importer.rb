@@ -32,7 +32,7 @@ module Twda
         catalog = load_catalog
         lines = resolve_lines(dataset.lines, catalog[:kinds])
         archetypes = lines.transform_values { classify(_1, catalog) }
-        strategies = lines.transform_values { catalog[:strategy].call(lines: _1) }
+        strategies = classify_strategies(dataset, lines, catalog[:strategy])
 
         upsert_countries(dataset)
         upsert_events(dataset)
@@ -78,6 +78,13 @@ module Twda
     def classify(lines, catalog)
       crypt = lines.select { _1[:kind] == "crypt" && _1[:card_id] }.map { [ _1[:card_id], _1[:count] ] }
       Archetype.call(crypt, clans_by_card: catalog[:clans], disciplines_by_card: catalog[:disciplines])
+    end
+
+    def classify_strategies(dataset, lines, classification)
+      dataset.decks.to_h do |deck|
+        event_date = dataset.events.fetch(deck[:event_key])[:date]
+        [ deck[:external_id], classification.call(lines: lines.fetch(deck[:external_id]), event_date:) ]
+      end
     end
 
     def upsert_countries(dataset)

@@ -344,6 +344,61 @@ class Twda::ImporterTest < ActiveSupport::TestCase
     assert_equal before, [ archetype.call, filtered.call ]
   end
 
+  test "STRAT-33 the import compares a card's banned year with the deck's event year" do
+    reset_strategy_config!
+    data = strategy_sample # deck 10009 is from 2021-12-19
+    Card.find(900_002).update!(banned: "2021")
+    assert_success import(data)
+    assert_equal strategy("bleed"), deck("10009").auto_strategy
+
+    Card.find(900_002).update!(banned: "2020")
+    assert_success import(data)
+    assert_nil deck("10009").auto_strategy_id
+  end
+
+  test "STRAT-22 a rejected, locked out or failing import keeps the stored automatic categories" do
+    reset_strategy_config!
+    data = strategy_sample
+    assert_success import(data)
+    before = Twda::Deck.order(:external_id).pluck(:external_id, :auto_strategy_id)
+    assert_includes before, [ "10009", strategy("bleed").id ]
+    Card.find(900_001).update!(card_type: "Political Action", text: "")
+
+    invalid = strategy_sample.tap { _1["10009"].delete("cards") }
+    assert_not import(invalid).success?
+    assert_equal before, Twda::Deck.order(:external_id).pluck(:external_id, :auto_strategy_id)
+
+    file = Tempfile.new([ "twda", ".json" ])
+    file.write(JSON.generate(data))
+    file.flush
+    importer = Twda::Importer.new(file.path)
+    failing = Object.new.tap { |classification| classification.define_singleton_method(:call) { |**| raise "classifier boom" } }
+    importer.define_singleton_method(:load_catalog) { super().merge(strategy: failing) }
+    assert_equal "classifier boom", assert_raises(RuntimeError) { importer.call }.message
+    assert_equal before, Twda::Deck.order(:external_id).pluck(:external_id, :auto_strategy_id)
+  ensure
+    file&.close!
+  end
+
+  # The lock is taken by another connection before any import of this test
+  # (an import here would hold the xact-level lock until the test ends).
+  test "STRAT-22 an import while another connection holds the lock keeps the stored automatic categories" do
+    reset_strategy_config!
+    config = ActiveRecord::Base.connection_db_config.configuration_hash
+    other = PG.connect(dbname: config[:database], host: config[:host], user: config[:username],
+                       password: config[:password], port: config[:port])
+    assert_equal "t", other.exec("SELECT pg_try_advisory_lock(#{Catalog::Importer::LOCK_KEY})").getvalue(0, 0)
+    event = Twda::Event.create!(identity_key: "kept", name: "Kept", date: Date.new(2021, 12, 19))
+    Twda::Deck.create!(external_id: "10009", event:, name: "4 Tupdog", auto_strategy: strategy("wall"))
+
+    result = import(strategy_sample)
+
+    assert_equal [ :import_in_progress ], result.errors.map(&:key)
+    assert_equal [ [ "10009", strategy("wall").id ] ], Twda::Deck.pluck(:external_id, :auto_strategy_id)
+  ensure
+    other&.close
+  end
+
   # --- performance -------------------------------------------------------------
 
   test "the number of SQL statements does not grow with the number of decks" do

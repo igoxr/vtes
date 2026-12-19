@@ -93,4 +93,17 @@ class Twda::DeckTest < ActiveSupport::TestCase
     assert_equal [ deck ], @event.decks.to_a
     assert_equal @event, deck.event
   end
+
+  test "STRAT-07 analysis code reads the effective strategy apart from the clan-and-discipline archetype" do
+    reset_strategy_config!
+    Twda::Deck.create!(deck_attrs(external_id: "s1", archetype_clan: "Ventrue", archetype_label: "Ventrue (dom)", auto_strategy: strategy("vote")))
+    Twda::Deck.create!(deck_attrs(external_id: "s2"))
+
+    decks = Twda::Deck.with_effective_strategy.order(:external_id).to_a
+
+    assert_equal [ [ "s1", strategy("vote").id, "Ventrue (dom)" ], [ "s2", nil, nil ] ],
+                 decks.map { [ _1.external_id, _1.effective_strategy_id, _1.archetype_label ] }
+    assert_equal [ strategy("vote"), nil ], decks.map(&:effective_strategy)
+    assert_equal strategy("vote").id, Twda::Deck.find_by!(external_id: "s1").effective_strategy_id
+  end
 end

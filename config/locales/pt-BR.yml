@@ -348,6 +348,7 @@ pt-BR:
       discipline: "Disciplina"
       card: "Carta (nome)"
       archetype: "Arquétipo"
+      strategy: "Estratégia"
       sort: "Ordenar por"
       any: "Todos"
       submit: "Buscar"
@@ -363,6 +364,7 @@ pt-BR:
         date: "Data"
         player: "Jogador"
         archetype: "Arquétipo"
+        strategy: "Estratégia"
       total:
         one: "1 deck encontrado"
         other: "%{count} decks encontrados"
