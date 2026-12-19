@@ -210,12 +210,15 @@ class Twda::DeckSearchTest < ActiveSupport::TestCase
   end
 
   test "options list years, archetype clans and tag disciplines present" do
+    reset_strategy_config!
     make_deck("a", date: "2021-01-01", clan: "Ventrue", label: "Ventrue (dom)", tags: %w[dom])
     make_deck("b", date: "2023-06-01", clan: "Âncora", label: "Âncora", tags: [])
     make_deck("c", date: "2021-02-01", tags: %w[ANI])
 
-    # The strategy choices depend on the configuration; STRAT-06 covers them.
-    assert_equal({ years: [ 2023, 2021 ], clans: %w[Âncora Ventrue], disciplines: %w[ANI dom] }, search.options.except(:strategies))
+    options = search.options
+    assert_equal %i[years clans disciplines strategies], options.keys
+    assert_equal({ years: [ 2023, 2021 ], clans: %w[Âncora Ventrue], disciplines: %w[ANI dom] }, options.except(:strategies))
+    assert_equal %w[Bleed Combo Rush Toolbox Vote Wall], options[:strategies].map(&:name)
   end
 
   # --- TWDA-15 ---------------------------------------------------------------
