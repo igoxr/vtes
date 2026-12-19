@@ -14,9 +14,9 @@
   <% end %>
 <% end %>
 
-<%# SPEC_DEVIATION: the frame carries `complete` besides `src`.
-    Reason: without it Turbo fetches `src` again on connect (an extra index render per visit);
-    reload() removes the attribute, so the refresh still works. %>
-<%= turbo_frame_tag "import_runs", src: admin_twda_imports_path, complete: true, aria: { live: "polite" } do %>
+<%# No `src`: the response to a frame load carries this same frame, and Turbo rejects a frame whose
+    `src` equals the requested URL ("references itself"), leaving it empty. The refresh controller
+    sets the URL only while a run is active (TAI-05). %>
+<%= turbo_frame_tag "import_runs", aria: { live: "polite" } do %>
   <%= render "runs", runs: @runs %>
 <% end %>

@@ -7,7 +7,7 @@
 <% status_badge = ->(run) { render Components::BadgeComponent.new(t("import_runs.statuses.#{run.status}"), variant: run.queued? || run.running? ? :outline : :secondary) } %>
 
 <% if runs.any? { |run| run.queued? || run.running? } %>
-  <div hidden data-controller="refresh" data-refresh-interval-value="5000"></div>
+  <div hidden data-controller="refresh" data-refresh-interval-value="5000" data-refresh-url-value="<%= admin_twda_imports_path %>"></div>
 <% end %>
 
 <% if (current = runs.first) %>

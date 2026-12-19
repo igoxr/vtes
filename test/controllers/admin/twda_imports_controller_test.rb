@@ -186,6 +186,28 @@ class Admin::TwdaImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, ImportRun.count
   end
 
+  # Turbo throws "references itself" and empties the frame when the loaded frame's src equals the
+  # requested URL; the frame load must come back complete and without any src.
+  test "a frame reload returns the current run and the history in a frame with no self-referencing src (TAI-05)" do
+    base = Time.zone.parse("2026-12-01 09:00:00")
+    create_run(@admin, base - 1.hour).update!(status: "succeeded", started_at: base - 1.hour, finished_at: base - 59.minutes)
+    create_run(@admin, base).update!(status: "running", started_at: base)
+    sign_in_as @admin
+
+    get admin_twda_imports_path, headers: { "Turbo-Frame" => "import_runs" }
+
+    assert_response :success
+    frames = css_select("turbo-frame#import_runs")
+    assert_equal 1, frames.size
+    assert_nil frames.first["src"]
+    assert_no_match(/src=["'][^"']*#{Regexp.escape(admin_twda_imports_path)}/, response.body)
+    assert_select "turbo-frame#import_runs" do
+      assert_select "#current_run dd .badge", I18n.t("import_runs.statuses.running")
+      assert_select "table tbody tr", 2
+      assert_select "[data-controller=refresh][data-refresh-url-value=?]", admin_twda_imports_path
+    end
+  end
+
   test "the page shows the current run's state and times, without a percentage, and reloads only while it is active (TAI-05)" do
     base = Time.zone.parse("2026-12-01 09:00:00")
     run = create_run(@admin, base)
@@ -199,12 +221,13 @@ class Admin::TwdaImportsControllerTest < ActionDispatch::IntegrationTest
         get admin_twda_imports_path, headers: headers
 
         assert_response :success
-        assert_select "turbo-frame#import_runs[src=?][aria-live=polite]", admin_twda_imports_path do
+        assert_select "turbo-frame#import_runs:not([src])[aria-live=polite]" do
           assert_select "#current_run h2", I18n.t("admin.twda_imports.index.current_run")
           assert_select "#current_run dd .badge", I18n.t("import_runs.statuses.#{status}")
           assert_select "#current_run dd time[datetime=?]", base.iso8601, I18n.l(base, format: :long)
           assert_select "#current_run dd time", 1 + (run.started_at ? 1 : 0) + (run.finished_at ? 1 : 0)
-          assert_select "[hidden][data-controller=refresh][data-refresh-interval-value='5000']", status.in?(%w[queued running]) ? 1 : 0
+          assert_select "[hidden][data-controller=refresh][data-refresh-interval-value='5000'][data-refresh-url-value=?]", admin_twda_imports_path,
+                        count: status.in?(%w[queued running]) ? 1 : 0
         end
         assert_select "progress, [role=progressbar], .progress", 0
         assert_no_match(/\d\s*%/, css_select("turbo-frame#import_runs").text)
