@@ -1,6 +1,6 @@
 # strategy-admin proofs
 
-**HEAD**: c3ca0c4
+**HEAD**: 9dc876f
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 5 pass, 0 fail
@@ -18,19 +18,19 @@
 `Run all` - exit 0
 
 ```
-Admin::StrategySettingsControllerTest# STRAT-26_a_visitor_is_sent_to_sign_in_and_a_non-admin,_moderator_included,_gets_404_with_nothing_changed = 0.35 s = .
-Admin::ComboSignaturesControllerTest# STRAT-26_an_invalid_signature_is_rejected_atomically_with_field_errors = 0.10 s = .
-Admin::ComboSignaturesControllerTest# STRAT-23_an_admin_edits_cards_and_crypt_requirements,_removes_rows_and_deactivates_a_signature = 0.07 s = .
-Admin::ComboSignaturesControllerTest# STRAT-23_STRAT-26_an_admin_creates_a_signature_with_alternative_cards_and_a_crypt_card_through_the_form,_audited_as_create = 0.11 s = .
-Admin::StrategiesControllerTest# STRAT-23_an_admin_removes_a_signal_with_its_Remover_box = 0.06 s = .
-Admin::StrategiesControllerTest# STRAT-23_STRAT-26_an_admin_edits_Bleed's_threshold_and_signal_and_deactivates_Rush_through_the_edit_form;_nothing_is_deleted = 0.14 s = .
-Admin::StrategiesControllerTest# STRAT-24_a_parameter_change_and_a_deactivation_leave_stored_decks_untouched_until_they_are_reclassified = 0.16 s = .
-Admin::ComboSignaturesControllerTest# STRAT-26_a_visitor_is_sent_to_sign_in_and_a_non-admin,_moderator_included,_gets_404_with_nothing_changed = 0.68 s = .
-Admin::StrategiesControllerTest# STRAT-26_the_key_none_is_refused_on_the_form_because_it_is_the_value_of_Sem_estratégia_definida = 0.06 s = .
-Admin::StrategiesControllerTest# STRAT-26_an_invalid_submission_is_rejected_atomically_with_field_errors = 0.08 s = .
-Admin::StrategiesControllerTest# STRAT-23_STRAT-26_an_admin_creates_a_strategy_with_signals_through_the_form,_audited_as_create = 0.09 s = .
-Admin::StrategiesControllerTest# STRAT-26_a_visitor_is_sent_to_sign_in_and_a_non-admin,_moderator_included,_gets_404_with_nothing_changed = 0.79 s = .
+StrategyTest# STRAT-26_names_and_keys_are_unique,_and_the_strategy_kind_is_supported = 0.06 s = .
+StrategyTest# STRAT-26_a_type_signal_is_a_plain_substring_and_is_not_compiled_as_a_regex = 0.05 s = .
+StrategyTest# STRAT-26_key_and_kind_cannot_change_after_creation = 0.04 s = .
+Admin::ComboSignaturesControllerTest# STRAT-26_a_visitor_is_sent_to_sign_in_and_a_non-admin,_moderator_included,_gets_404_with_nothing_changed = 0.71 s = .
+StrategyTest# STRAT-26_a_score_strategy_needs_a_nonnegative_integer_minimum,_a_ratio_within_0..1_and_a_free_tie-break_position = 0.04 s = .
+StrategyTest# STRAT-26_an_audited_save_appends_actor,_operation_and_each_field's_before_and_after_values = 0.04 s = .
+StrategyTest# STRAT-26_STRAT-23_a_valid_score_strategy_with_a_signal_saves_in_the_admin_context = 0.04 s = .
+StrategyTest# STRAT-26_the_settings_keep_coverage_and_Toolbox_margin_within_0..1 = 0.03 s = .
+StrategyTest# STRAT-26_a_regex_that_passes_the_classifier_timeout_over_the_catalog_texts_is_refused_and_nothing_is_saved = 0.15 s = .
+StrategyTest# STRAT-26_deactivating_is_audited_as_deactivate_and_an_invalid_save_writes_no_audit = 0.04 s = .
+StrategyTest# STRAT-26_a_toolbox_or_combo_strategy_carries_no_score_parameters = 0.04 s = .
+StrategyTest# STRAT-26_signal_weights_are_nonnegative_integers_and_the_regex_must_compile = 0.04 s = .
 
-Finished in 5.907467s, 9.3103 runs/s, 101.0585 assertions/s.
+Finished in 5.907248s, 9.3106 runs/s, 101.0623 assertions/s.
 55 runs, 597 assertions, 0 failures, 0 errors, 0 skips
 ```
