@@ -58,6 +58,7 @@ pt-BR:
       decks: "Meus decks"
       admin_group: "Administração"
       twda_import: "Importar TWDA"
+      strategies: "Estratégias"
       skip_link: "Pular para o conteúdo"
       nav_label: "Navegação principal"
       menu: "Menu"
@@ -245,6 +246,13 @@ pt-BR:
       imbued: "Imbued"
   strategies:
     none: "Sem estratégia definida"
+    kinds:
+      score: "Pontos"
+      toolbox: "Toolbox"
+      combo: "Combo"
+    sources:
+      text: "Texto da carta (expressão regular)"
+      type: "Tipo da carta (trecho)"
   twda_deck_strategies:
     update:
       saved: "Correção da estratégia salva."
@@ -952,6 +960,61 @@ pt-BR:
       succeeded: "Concluída"
       failed: "Falhou"
   admin:
+    strategies:
+      create:
+        saved: "Estratégia criada."
+      update:
+        saved: "Estratégia salva."
+      index:
+        title: "Estratégias"
+        new: "Nova estratégia"
+        edit: "Editar"
+        intro: "As mudanças valem para a próxima identificação, gravação ou importação; decks já classificados não são reprocessados."
+        key: "Chave"
+        name: "Nome"
+        kind: "Tipo"
+        state: "Situação"
+        active: "Ativa"
+        inactive: "Inativa"
+        min_points: "Pontos mínimos"
+        ratio_threshold: "Limiar"
+        tie_break_position: "Desempate"
+        signals: "Sinais"
+        actions: "Ações"
+        settings: "Configuração global"
+        edit_settings: "Editar configuração global"
+        audits: "Alterações recentes"
+        no_audits: "Nenhuma alteração registrada."
+        audit_when: "Quando"
+        audit_actor: "Admin (ID)"
+        audit_subject: "Registro"
+        audit_operation: "Operação"
+        audit_changes: "Campos (antes → depois)"
+        operations:
+          create: "Criação"
+          update: "Alteração"
+          deactivate: "Desativação"
+      new:
+        title: "Nova estratégia"
+      edit:
+        title: "Editar estratégia"
+      form:
+        errors: "Corrija os campos indicados."
+        signals: "Sinais"
+        signals_description: "Cada cópia de carta da biblioteca que casa o sinal soma o peso. Linhas novas em branco são ignoradas."
+        remove: "Remover"
+        submit: "Salvar"
+        cancel: "Voltar"
+        choose: "Escolha"
+    strategy_settings:
+      edit:
+        title: "Configuração global"
+        min_coverage_description: "Fração da biblioteca que precisa estar no catálogo para classificar (0 a 1)."
+        toolbox_margin_description: "Toolbox quando o líder tem até (1 + margem) vezes os pontos do segundo (0 a 1)."
+        submit: "Salvar"
+        cancel: "Voltar"
+      update:
+        saved: "Configuração global salva."
     twda_imports:
       create:
         queued: "Arquivo recebido; a importação foi enfileirada."
@@ -974,12 +1037,34 @@ pt-BR:
         show_messages: "Ver mensagens"
   activerecord:
     models:
+      strategy: "Estratégia"
+      strategy/signal: "Sinal"
+      strategy/setting: "Configuração global"
       deck: "Deck"
       twda/country: "País"
       twda/deck: "Deck TWDA"
       twda/deck_card: "Linha de deck TWDA"
       twda/event: "Evento"
     attributes:
+      strategy:
+        key: "Chave"
+        name: "Nome"
+        kind: "Tipo"
+        active: "Ativa"
+        min_points: "Pontos mínimos"
+        ratio_threshold: "Limiar (proporção da biblioteca)"
+        tie_break_position: "Ordem de desempate"
+      strategy/signals:
+        source: "Fonte do sinal"
+        pattern: "Padrão do sinal"
+        weight: "Peso do sinal"
+      strategy/signal:
+        source: "Fonte"
+        pattern: "Padrão"
+        weight: "Peso"
+      strategy/setting:
+        min_coverage: "Cobertura mínima"
+        toolbox_margin: "Margem do Toolbox"
       twda/country:
         code: "Código"
         name: "Nome"
@@ -1051,3 +1136,6 @@ pt-BR:
               taken: "já está na coleção com essa condição e idioma"
       messages:
         password_too_long: "é muito longa (máximo: 72 bytes)"
+        immutable: "não pode ser alterado depois da criação"
+        regex_invalid: "não é uma expressão regular válida"
+        regex_timeout: "passa do tempo limite do classificador sobre os textos do catálogo"

@@ -33,6 +33,8 @@ Rails.application.routes.draw do
   end
   namespace :admin do
     resources :twda_imports, only: %i[ index create ]
+    resources :strategies, only: %i[ index new create edit update ]
+    resource :strategy_settings, only: %i[ edit update ]
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

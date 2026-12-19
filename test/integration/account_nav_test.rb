@@ -233,6 +233,33 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     assert_select "body > aside [aria-labelledby=sidebar-inventory] a[aria-current=page][href=?]", collection_path, 1
   end
 
+  test "STRAT-23 the Administração group shows Estratégias only to admins, after Importar TWDA" do
+    admin_links = -> { css_select("body > aside [role=group][aria-labelledby=sidebar-admin] a.nav-link").map { [ _1.text, _1["href"] ] } }
+    @one.grant_role!("admin")
+    sign_in_as @one
+    get root_path
+    assert_equal [ [ t("layouts.application.twda_import"), admin_twda_imports_path ], [ "Estratégias", admin_strategies_path ] ], admin_links.call
+    get admin_strategies_path
+    assert_select "body > aside a.nav-link[aria-current=page][href=?]", admin_strategies_path, 1
+    sign_out
+
+    moderator = users(:two)
+    moderator.grant_role!("moderator")
+    sign_in_as moderator
+    get root_path
+    assert_equal [ [ t("layouts.application.twda_import"), admin_twda_imports_path ] ], admin_links.call
+    assert_select "a[href=?]", admin_strategies_path, 0
+    sign_out
+
+    @one.revoke_role!("admin")
+    sign_in_as @one
+    get root_path
+    assert_select "a[href=?]", admin_strategies_path, 0
+    sign_out
+    get root_path
+    assert_select "a[href=?]", admin_strategies_path, 0
+  end
+
   test "the account dropdown header shows initials, name - role and Membro desde (TAI-21)" do
     sign_in_as @one
     get root_path

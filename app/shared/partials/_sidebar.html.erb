@@ -40,6 +40,7 @@
             <p id="sidebar-admin" class="sidebar-heading"><%= t("layouts.application.admin_group") %></p>
             <div class="nav flex-column" role="group" aria-labelledby="sidebar-admin">
               <%= main_nav_link t("layouts.application.twda_import"), admin_twda_imports_path %>
+              <%= main_nav_link t("layouts.application.strategies"), admin_strategies_path if strategy_admin_access? %>
             </div>
           </div>
         <% end %>

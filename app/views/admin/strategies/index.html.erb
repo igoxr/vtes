@@ -1,0 +1,41 @@
+<% content_for :title, t(".title") %>
+<% breadcrumb([ t(".title"), nil ]) %>
+<% content_for :page_actions do %>
+  <%= render Components::ButtonComponent.new(t(".new"), href: new_admin_strategy_path, icon: :"plus-lg") %>
+<% end %>
+<h1><%= t(".title") %></h1>
+<p><%= t(".intro") %></p>
+
+<%= render "partials/table",
+      headers: [ t(".name"), t(".key"), t(".kind"), t(".state"), t(".min_points"), t(".ratio_threshold"),
+                 t(".tie_break_position"), t(".signals"), t(".actions") ],
+      rows: @strategies.map { |strategy|
+        [ strategy.name, tag.code(strategy.key), t("strategies.kinds.#{strategy.kind}"),
+          render(Components::BadgeComponent.new(t(strategy.active ? ".active" : ".inactive"), variant: strategy.active ? :default : :outline)),
+          strategy.min_points, strategy.ratio_threshold&.to_s("F"), strategy.tie_break_position, strategy.signals.size,
+          link_to(t(".edit"), edit_admin_strategy_path(strategy), aria: { label: "#{t(".edit")} #{strategy.name}" }) ]
+      } %>
+
+<h2 class="h4 mt-4"><%= t(".settings") %></h2>
+<% if @setting %>
+  <dl class="row">
+    <dt class="col-sm-3"><%= Strategy::Setting.human_attribute_name(:min_coverage) %></dt>
+    <dd class="col-sm-9"><%= @setting.min_coverage.to_s("F") %></dd>
+    <dt class="col-sm-3"><%= Strategy::Setting.human_attribute_name(:toolbox_margin) %></dt>
+    <dd class="col-sm-9"><%= @setting.toolbox_margin.to_s("F") %></dd>
+  </dl>
+  <%= render Components::ButtonComponent.new(t(".edit_settings"), href: edit_admin_strategy_settings_path, variant: :outline, icon: :pencil) %>
+<% end %>
+
+<h2 class="h4 mt-4"><%= t(".audits") %></h2>
+<% if @audits.empty? %>
+  <p><%= t(".no_audits") %></p>
+<% else %>
+  <%= render "partials/table",
+        headers: [ t(".audit_when"), t(".audit_actor"), t(".audit_subject"), t(".audit_operation"), t(".audit_changes") ],
+        rows: @audits.map { |audit|
+          [ l(audit.created_at, format: :short), audit.actor_id, "#{t("activerecord.models.#{audit.subject_type.underscore}")} ##{audit.subject_id}",
+            t(".operations.#{audit.operation}"),
+            tag.ul(safe_join(audit.field_changes.sort_by(&:id).map { tag.li("#{_1.field}: #{_1.before_value.inspect} → #{_1.after_value.inspect}") }), class: "list-unstyled mb-0") ]
+        } %>
+<% end %>

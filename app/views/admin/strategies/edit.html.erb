@@ -1,0 +1,4 @@
+<% content_for :title, t(".title") %>
+<% breadcrumb([ t("admin.strategies.index.title"), admin_strategies_path ], [ @strategy.name_was, nil ]) %>
+<h1><%= t(".title") %>: <%= @strategy.name_was %></h1>
+<%= render "form", strategy: @strategy %>

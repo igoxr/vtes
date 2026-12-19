@@ -1,0 +1,18 @@
+<% content_for :title, t(".title") %>
+<% breadcrumb([ t("admin.strategies.index.title"), admin_strategies_path ], [ t(".title"), nil ]) %>
+<h1><%= t(".title") %></h1>
+<%= form_with model: @setting, scope: :strategy_setting, url: admin_strategy_settings_path, method: :patch do |form| %>
+  <% if @setting.errors.any? %>
+    <div class="alert alert-danger" role="alert"><%= t("admin.strategies.form.errors") %></div>
+  <% end %>
+  <% %i[min_coverage toolbox_margin].each do |attribute| %>
+    <div class="mb-3">
+      <%= render Components::FormFieldComponent.new("strategy_setting[#{attribute}]", @setting.public_send(:"#{attribute}_before_type_cast"),
+            label: Strategy::Setting.human_attribute_name(attribute), type: :number, min: 0, max: 1, step: "0.0001", class: "w-auto",
+            description: t(".#{attribute}_description"),
+            error: @setting.errors.full_messages_for(attribute).to_sentence.presence) %>
+    </div>
+  <% end %>
+  <%= render Components::ButtonComponent.new(t(".submit"), type: "submit", icon: :"check-lg") %>
+  <%= render Components::ButtonComponent.new(t(".cancel"), href: admin_strategies_path, variant: :ghost) %>
+<% end %>

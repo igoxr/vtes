@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_120400) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_120500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -365,6 +365,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120400) do
     t.index ["strategy_id"], name: "index_strategy_combo_signatures_on_strategy_id"
   end
 
+  create_table "strategy_config_audit_changes", force: :cascade do |t|
+    t.bigint "config_audit_id", null: false
+    t.string "field", null: false
+    t.text "before_value"
+    t.text "after_value"
+    t.index ["config_audit_id"], name: "index_strategy_config_audit_changes_on_config_audit_id"
+  end
+
+  create_table "strategy_config_audits", force: :cascade do |t|
+    t.bigint "actor_id", null: false
+    t.string "subject_type", null: false
+    t.bigint "subject_id", null: false
+    t.string "operation", null: false
+    t.datetime "created_at", null: false
+    t.index ["subject_type", "subject_id", "created_at"], name: "index_strategy_config_audits_on_subject"
+    t.check_constraint "operation::text = ANY (ARRAY['create'::character varying, 'update'::character varying, 'deactivate'::character varying]::text[])", name: "strategy_config_audits_operation"
+  end
+
   create_table "strategy_correction_audits", force: :cascade do |t|
     t.bigint "actor_id", null: false
     t.string "twda_external_id"
@@ -576,6 +594,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120400) do
   add_foreign_key "printings", "cards", on_delete: :cascade
   add_foreign_key "sessions", "users"
   add_foreign_key "strategy_combo_signatures", "strategies", on_delete: :restrict
+  add_foreign_key "strategy_config_audit_changes", "strategy_config_audits", column: "config_audit_id", on_delete: :cascade
   add_foreign_key "strategy_correction_audits", "decks", on_delete: :cascade
   add_foreign_key "strategy_crypt_requirements", "strategy_combo_signatures", column: "combo_signature_id", on_delete: :cascade
   add_foreign_key "strategy_signals", "strategies", on_delete: :cascade

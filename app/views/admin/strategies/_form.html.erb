@@ -1,0 +1,95 @@
+<%# locals: (strategy:) %>
+<%# Every field shows its own error (STRAT-26); a signal row shows the errors of that signal. %>
+<% field_error = ->(record, attribute) { tag.div(record.errors.full_messages_for(attribute).to_sentence, class: "invalid-feedback d-block") if record.errors[attribute].any? } %>
+<%= form_with model: [ :admin, strategy ] do |form| %>
+  <% if strategy.errors.any? %>
+    <div class="alert alert-danger" role="alert"><%= t("admin.strategies.form.errors") %></div>
+  <% end %>
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <%= form.label :name, class: "form-label" %>
+      <%= form.text_field :name, required: true, class: class_names("form-control", "is-invalid": strategy.errors[:name].any?) %>
+      <%= field_error.(strategy, :name) %>
+    </div>
+    <div class="col-md-3">
+      <%= form.label :key, class: "form-label" %>
+      <%= form.text_field :key, required: true, disabled: strategy.persisted?, pattern: "[a-z][a-z0-9_]*",
+            class: class_names("form-control", "is-invalid": strategy.errors[:key].any?) %>
+      <%= field_error.(strategy, :key) %>
+    </div>
+    <div class="col-md-3">
+      <%= form.label :kind, class: "form-label" %>
+      <%= form.select :kind, Strategy::KINDS.map { [ t("strategies.kinds.#{_1}"), _1 ] }, {}, disabled: strategy.persisted?,
+            class: class_names("form-select", "is-invalid": strategy.errors[:kind].any?) %>
+      <%= field_error.(strategy, :kind) %>
+    </div>
+    <div class="col-md-4">
+      <%= form.label :min_points, class: "form-label" %>
+      <%= form.number_field :min_points, min: 0, step: 1, class: class_names("form-control", "is-invalid": strategy.errors[:min_points].any?) %>
+      <%= field_error.(strategy, :min_points) %>
+    </div>
+    <div class="col-md-4">
+      <%= form.label :ratio_threshold, class: "form-label" %>
+      <%= form.number_field :ratio_threshold, min: 0, max: 1, step: "0.0001",
+            class: class_names("form-control", "is-invalid": strategy.errors[:ratio_threshold].any?) %>
+      <%= field_error.(strategy, :ratio_threshold) %>
+    </div>
+    <div class="col-md-4">
+      <%= form.label :tie_break_position, class: "form-label" %>
+      <%= form.number_field :tie_break_position, min: 1, step: 1,
+            class: class_names("form-control", "is-invalid": strategy.errors[:tie_break_position].any?) %>
+      <%= field_error.(strategy, :tie_break_position) %>
+    </div>
+  </div>
+  <div class="form-check mb-3">
+    <%= form.check_box :active, class: "form-check-input" %>
+    <%= form.label :active, class: "form-check-label" %>
+  </div>
+
+  <fieldset class="mb-3">
+    <legend class="h5"><%= t("admin.strategies.form.signals") %></legend>
+    <p class="form-text"><%= t("admin.strategies.form.signals_description") %></p>
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col"><%= Strategy::Signal.human_attribute_name(:source) %></th>
+          <th scope="col"><%= Strategy::Signal.human_attribute_name(:pattern) %></th>
+          <th scope="col"><%= Strategy::Signal.human_attribute_name(:weight) %></th>
+          <th scope="col"><%= t("admin.strategies.form.remove") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <%= form.fields_for :signals do |signal_form| %>
+          <% signal = signal_form.object %>
+          <tr>
+            <td>
+              <%= signal_form.select :source, Strategy::Signal::SOURCES.map { [ t("strategies.sources.#{_1}"), _1 ] },
+                    { include_blank: t("admin.strategies.form.choose") },
+                    aria: { label: Strategy::Signal.human_attribute_name(:source) },
+                    class: class_names("form-select", "is-invalid": signal.errors[:source].any?) %>
+              <%= field_error.(signal, :source) %>
+            </td>
+            <td>
+              <%= signal_form.text_field :pattern, aria: { label: Strategy::Signal.human_attribute_name(:pattern) },
+                    class: class_names("form-control", "is-invalid": signal.errors[:pattern].any?) %>
+              <%= field_error.(signal, :pattern) %>
+            </td>
+            <td>
+              <%= signal_form.number_field :weight, min: 0, step: 1, aria: { label: Strategy::Signal.human_attribute_name(:weight) },
+                    class: class_names("form-control", "is-invalid": signal.errors[:weight].any?) %>
+              <%= field_error.(signal, :weight) %>
+            </td>
+            <td>
+              <% if signal.persisted? %>
+                <%= signal_form.check_box :_destroy, class: "form-check-input", aria: { label: t("admin.strategies.form.remove") } %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </fieldset>
+
+  <%= render Components::ButtonComponent.new(t("admin.strategies.form.submit"), type: "submit", icon: :"check-lg") %>
+  <%= render Components::ButtonComponent.new(t("admin.strategies.form.cancel"), href: admin_strategies_path, variant: :ghost) %>
+<% end %>

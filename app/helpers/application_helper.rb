@@ -23,6 +23,11 @@ module ApplicationHelper
     authenticated? && %i[admin moderator].any? { |role| Current.user.role?(role) }
   end
 
+  # The sidebar's Estratégias link (STRAT-23): only for admin.
+  def strategy_admin_access?
+    authenticated? && Current.user.role?(:admin)
+  end
+
   # The page's trail (LRF-22): [label, href] from the section to the page itself (its href is
   # ignored); none for the home. The layout shows it at the top of main, before :page_actions.
   def breadcrumb(*items)

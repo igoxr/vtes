@@ -67,6 +67,15 @@ POST /collection/import(.:format) collection_imports#create
 GET /collection(.:format) collections#show
 GET /admin/twda_imports(.:format) admin/twda_imports#index
 POST /admin/twda_imports(.:format) admin/twda_imports#create
+GET /admin/strategies(.:format) admin/strategies#index
+POST /admin/strategies(.:format) admin/strategies#create
+GET /admin/strategies/new(.:format) admin/strategies#new
+GET /admin/strategies/:id/edit(.:format) admin/strategies#edit
+PATCH /admin/strategies/:id(.:format) admin/strategies#update
+PUT /admin/strategies/:id(.:format) admin/strategies#update
+GET /admin/strategy_settings/edit(.:format) admin/strategy_settings#edit
+PATCH /admin/strategy_settings(.:format) admin/strategy_settings#update
+PUT /admin/strategy_settings(.:format) admin/strategy_settings#update
 GET /up(.:format) rails/health#show
 GET / home#show
 GET /recede_historical_location(.:format) turbo/native/navigation#recede
