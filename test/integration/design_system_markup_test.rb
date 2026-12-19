@@ -100,7 +100,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
   def compiled_css = Rails.root.join("app/assets/builds/application.css").read.gsub(/:\s+/, ":")
 
-  test "the sidebar groups are Início, Cartas (Biblioteca, Cripta), Decks (Precons, Vencedores and, signed in, Meus decks) and Minha coleção (BSD-13, LRF-20)" do
+  test "the sidebar groups are Início, Cartas (Biblioteca, Cripta), Decks (Precons, Vencedores) and, signed in, Inventário (Minha coleção, Meus decks) (BSD-13, LRF-20)" do
     get root_path
 
     assert_select "body > aside#sidebar", 1 do
@@ -113,15 +113,18 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
       assert_select "[role=group][aria-labelledby=sidebar-cards] a", 2
       assert_select "#sidebar-decks.sidebar-heading", t("layouts.application.decks_group")
       assert_select "[role=group][aria-labelledby=sidebar-decks] a", 2
+      assert_select "#sidebar-inventory", 0
     end
 
     sign_in_as @one
     get decks_path
 
-    assert_equal [ [ t("layouts.application.precons"), "false" ], [ t("layouts.application.twda"), "false" ], [ t("layouts.application.decks"), "true" ] ],
+    assert_equal [ [ t("layouts.application.precons"), "false" ], [ t("layouts.application.twda"), "false" ] ],
                  css_select("body > aside [aria-labelledby=sidebar-decks] a").map { [ _1.text, (_1["aria-current"] == "page").to_s ] }
-    assert_equal [ [ t("layouts.application.collection"), "false" ] ],
+    assert_equal [ [ t("layouts.application.collection"), "false" ], [ t("layouts.application.decks"), "true" ] ],
                  css_select("body > aside .nav.flex-column").last.css("a").map { [ _1.text, (_1["aria-current"] == "page").to_s ] }
+    assert_select "body > aside #sidebar-inventory.sidebar-heading", t("layouts.application.inventory_group")
+    assert_equal %w[sidebar-cards sidebar-decks sidebar-inventory], css_select("body > aside .sidebar-heading").map { _1["id"] }
   end
 
   test "the sidebar shows Administração > Importar TWDA only to admin and moderator (TAI-16)" do

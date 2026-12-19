@@ -108,6 +108,47 @@
     margin-block: 0;
   }
 
+  /* Account card above Início (TAI-17): one dark row on the canvas ink, the initials in a wine
+     circle, the name over the role, and Sair (or Entrar and Cadastrar) at the end. */
+  .account-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+
+  .avatar-initials {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    background: var(--selected-bg);
+    color: var(--text-primary);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .account-card-identity {
+    display: grid;
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+
+  .account-card-identity > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .account-card-name {
+    color: var(--text-primary);
+  }
+
   /* The menu icon button (bi-list): a square target, no text. */
   .sidebar-trigger {
     inline-size: 2.5rem;

@@ -203,6 +203,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     sign_in_as @one
     get cards_path
     assert_select "nav a[href=?]", decks_path, text: "Meus decks"
+    assert_select "#sidebar [aria-labelledby=sidebar-inventory] a[href=?]", decks_path, text: "Meus decks"
   end
 
   def vampire(id:, name:, group:, capacity:, clan:, advanced: false)

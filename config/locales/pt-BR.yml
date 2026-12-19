@@ -1,6 +1,9 @@
 pt-BR:
   app:
     name: "VTES"
+  date:
+    formats:
+      month_year: "%B de %Y"
   breadcrumbs:
     decks: "Meus decks"
     new_deck: "Novo deck"
@@ -62,6 +65,12 @@ pt-BR:
       sign_in: "Entrar"
       sign_up: "Cadastrar"
       sign_out: "Sair"
+      inventory_group: "Inventário"
+      member_since: "Membro desde %{date}"
+      roles:
+        admin: "Administrador"
+        moderator: "Moderador"
+        user: "Usuário"
   partials:
     legal:
       fan_notice: "Fan made, gratuito e sem fins comerciais. O VTES não é material oficial e não tem vínculo com a Paradox Interactive nem com a Black Chantry Productions. Imagens das cartas e ícones de clã: KRCG."

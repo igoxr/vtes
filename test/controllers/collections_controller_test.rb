@@ -133,5 +133,6 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as @one
     get cards_path
     assert_select "nav a[href=?]", collection_path, "Minha coleção"
+    assert_select "#sidebar [aria-labelledby=sidebar-inventory] a[href=?]", collection_path, "Minha coleção"
   end
 end

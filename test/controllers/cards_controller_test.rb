@@ -482,7 +482,8 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:one)
     get root_path
 
-    assert_equal [ "Precons", "Vencedores", "Meus decks" ], css_select("#sidebar [aria-labelledby=sidebar-decks] a").map(&:text)
+    assert_equal [ "Precons", "Vencedores" ], css_select("#sidebar [aria-labelledby=sidebar-decks] a").map(&:text)
+    assert_equal [ "Minha coleção", "Meus decks" ], css_select("#sidebar [aria-labelledby=sidebar-inventory] a").map(&:text)
   end
 
   test "sidebar group titles are bolder and larger than 600 and --text-xs, from the design tokens (LRF-21)" do

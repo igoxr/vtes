@@ -190,6 +190,7 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:one)
     get twda_decks_path
     assert_select "nav a", text: "Meus decks"
+    assert_select "#sidebar [aria-labelledby=sidebar-inventory] a", text: "Meus decks"
   end
 
   test "the number of queries does not grow with the number of decks" do

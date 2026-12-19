@@ -8,6 +8,7 @@
   </div>
   <div class="offcanvas-body">
     <nav aria-label="<%= t("layouts.application.sections_label") %>" class="bg-body-secondary">
+      <%= render "partials/account_card" %>
       <div class="nav flex-column">
         <%= main_nav_link t("layouts.application.home"), root_path %>
       </div>
@@ -23,13 +24,16 @@
         <div class="nav flex-column" role="group" aria-labelledby="sidebar-decks">
           <%= main_nav_link t("layouts.application.precons"), precons_path %>
           <%= main_nav_link t("layouts.application.twda"), twda_decks_path %>
-          <%= main_nav_link t("layouts.application.decks"), decks_path if authenticated? %>
         </div>
       </div>
       <% if authenticated? %>
         <hr class="border-secondary opacity-100 my-2">
-        <div class="nav flex-column">
-          <%= main_nav_link t("layouts.application.collection"), collection_path %>
+        <div class="sidebar-group">
+          <p id="sidebar-inventory" class="sidebar-heading"><%= t("layouts.application.inventory_group") %></p>
+          <div class="nav flex-column" role="group" aria-labelledby="sidebar-inventory">
+            <%= main_nav_link t("layouts.application.collection"), collection_path %>
+            <%= main_nav_link t("layouts.application.decks"), decks_path %>
+          </div>
         </div>
         <% if import_admin_access? %>
           <div class="sidebar-group">
@@ -40,7 +44,6 @@
           </div>
         <% end %>
       <% end %>
-      <%= render "partials/account_nav", placement: :sidebar %>
     </nav>
   </div>
 </aside>
