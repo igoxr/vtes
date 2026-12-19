@@ -1,6 +1,6 @@
 # TWDA Admin Import Specification
 
-**Approved**: 2026-12-19 - user: "Aprovar" (emenda TAI-17..19)
+**Approved**: 2026-12-19 - user: "Confirmar todas (Recomendada)" (emenda TAI-17..23, junto às respostas anteriores desta emenda)
 
 ## Problem Statement
 
@@ -22,8 +22,25 @@ A TWDA só pode ser importada pela tarefa `twda:import` com um arquivo local, e 
 | Interface para criar, editar ou administrar papéis | Papéis são concedidos e revogados por rake; esta demanda autoriza os papéis `admin` e `moderator` nas operações definidas, sem UI de gestão. |
 | Importação síncrona em uma requisição web | Q8 = A; o fluxo usa Solid Queue em segundo plano. |
 | Progresso percentual dentro do parser | O importador atual não publica etapas; qualquer mudança de contrato além do necessário depende de decisão e design. |
+| Foto de perfil e envio de avatar | Avatar com iniciais confirmado em Q16; upload de foto fica fora desta demanda. |
+| Links Followers/Sales/Friends do snippet AdminLTE | A proposta usa links internos Minha coleção e Meus decks, conforme a resposta “links do app”. |
+| Estrela, recado e horário relativo no card | Omitidos conforme Q17; não há dados ou ações correspondentes nesta tela. |
 
 ---
+
+## Superseded decisions and test impact
+
+**Revogação explícita:** a emenda de 2026-12-19 revoga parcialmente a AD-026, registrada em 2026-12-14, no ponto em que define o grupo **Decks** como “Vencedores, Meus decks”. `Meus decks` sai de Decks e passa para o novo grupo **Inventário** junto com `Minha coleção`; Decks fica com `Precons` e `Vencedores`, preservando a ordem confirmada por LRF-20. Os demais itens da AD-026 não são alterados.
+
+A justificativa é reunir os destinos pessoais do usuário em Inventário, manter Decks para navegação de conteúdo de decks e oferecer identificação/saída diretamente nas duas áreas de navegação, conforme a emenda solicitada.
+
+| Teste/critério afetado | Impacto a refletir nos testes da implementação |
+| ---------------------- | --------------------------------------------- |
+| BSD-13 | Substituir a expectativa de `Meus decks` em Decks por Inventário, com `Minha coleção` antes de `Meus decks`; manter o grupo só para usuário autenticado. |
+| LRF-20 | Preservar `Precons` antes de `Vencedores` em Decks; verificar que `Meus decks` passou para Inventário e que Inventário fica abaixo de Decks e acima de Administração. |
+| DSV-05 | Atualizar a hierarquia da sidebar para o card de conta acima de Início e Inventário abaixo de Decks; manter os demais destinos e estados de autenticação. |
+| DSY-19 | Atualizar as expectativas da barra superior: VTES segue como primeiro link; Minha coleção e Meus decks passam ao dropdown do usuário na ordem indicada; preservar destinos e estado atual dos links. |
+| BSD-10 | Preservar as garantias do offcanvas da sidebar, foco, Esc e responsividade com o card acima de Início e o novo grupo; o dropdown do topo usa controller Stimulus próprio, sem Bootstrap JS. |
 
 ## Must never
 
@@ -50,13 +67,18 @@ A TWDA só pode ser importada pela tarefa `twda:import` com um arquivo local, e 
 | Apresentação do andamento | Estados enfileirada, em execução, concluída ou falhou, com timestamps e atualização da tela, sem percentual | Q10 = A; o importador atual não expõe etapas internas. | y - Q10 |
 | Recuperação após reinício do worker | Reentrega do job após parada graciosa reexecuta a importação; execução presa por queda dura vira `failed` (interrompida) por reconciliação periódica e o arquivo é apagado | P1 = A; verificação do Solid Queue 1.7.0 no design. | y - P1 |
 | Navegação até a tela | Grupo "Administração" na sidebar com o link "Importar TWDA", visível só para `admin` e `moderator` | P2 = A. | y - P2 |
-| Itens de autenticação na navegação | Em usuário autenticado, mostrar nome + "Sair"; em usuário deslogado, mostrar "Entrar" + "Cadastrar". Repetir os controles na sidebar e na barra superior. | Q13 = A; a rota de registro existe atualmente. | y - Q13 |
+| Estrutura e conteúdo dos menus autenticados | Sidebar: card de usuário acima de Início; Decks contém Precons e Vencedores; Inventário, visível só para logados, contém Minha coleção e Meus decks nesta ordem, abaixo de Decks e acima de Administração. Barra superior: dropdown de conta com Minha coleção e Meus decks nesta ordem e Sair. | Pedido 1 e 2 + respostas de escopo, posição, visibilidade e conteúdo. | y - 2026-12-19 |
+| Grafia do novo grupo | “Inventário”. | Confirmada pelo usuário em Q14. | y - Q14 |
+| Capitalização do link da coleção | “Minha coleção”. | Confirmada pelo usuário em Q15. | y - Q15 |
+| Avatar no card e dropdown | Círculo com as iniciais do usuário, sem foto. | Confirmado pelo usuário em Q16. | y - Q16 |
+| Detalhes decorativos da referência | Omitir estrela, recado e horário relativo. | Confirmado pelo usuário em Q17. | y - Q17 |
+| Composição do grupo Decks após a emenda | Manter `Precons` e `Vencedores`; mover `Meus decks` para Inventário. | Confirmado pelo usuário em Q18; preserva a ordem de LRF-20. | y - Q18 |
 
-**Open questions:** none - Q7–Q13, P1 e P2 foram respondidas. A verificação do Solid Queue foi feita no design (External behavior = doc, fonte do gem).
+**Open questions:** none - Q7–Q18, P1 e P2 foram respondidas. A verificação do Solid Queue foi feita no design (External behavior = doc, fonte do gem).
 
 ## Answers
 
-**Recorded:** 2026-12-16; escopo de navegação: 2026-12-18; Q13 e aprovação da emenda: 2026-12-19
+**Recorded:** 2026-12-16; emendas de navegação: 2026-12-18 e 2026-12-19
 
 - Q7 Quem é admin e como alguém vira admin: "C: tabela de papéis" - criteria TAI-01, TAI-02 / Assumptions
 - Q8 Como a importação roda depois do upload: "A: Solid Queue (Recomendada)" - criteria TAI-02, TAI-04, TAI-06, TAI-12 / Assumptions
@@ -73,7 +95,20 @@ A TWDA só pode ser importada pela tarefa `twda:import` com um arquivo local, e 
 - Posição dos controles de autenticação: "Sidebar e topo" - TAI-17, TAI-18, TAI-19
 - Pedido original ao Validador: "login/logout no menu" - TAI-17, TAI-18, TAI-19
 - Q13 Itens e rótulos dos controles de autenticação: "A: Nome + Sair / Entrar + Cadastrar (Recomendada)" - criteria TAI-17, TAI-18, TAI-19 / Assumptions
-- Aprovação da emenda TAI-17..19: "Aprovar" - Approved; criteria TAI-17, TAI-18, TAI-19
+- Aprovação da emenda TAI-17..19: "Aprovar" - aprovação da versão anterior; criteria TAI-17, TAI-18, TAI-19
+- Emenda de escopo da demanda B: "Incluir na B" - TAI-17..23; supersedes parcialmente AD-026; Answers
+- Pedido 1 (verbatim): "No menu crie um grupo "Inventório" e coloque internamente Minha Coleção e Meus decks (nesta ordem), o grupo deve ficar abaixo de decks e acima de administração. Aproveite e estilize um card para ficar acima de Início, para quando o usuário estiver logado aparecer sua identificação e o logout. A exemplo de [imagem: card escuro numa linha; à esquerda avatar redondo com foto; à direita nome em destaque ("John Pierce"), recado ("I got your message bro"), em cinza relógio + "4 Hours Ago"; estrela cinza no canto superior direito]" - TAI-17, TAI-20, TAI-21, TAI-22, TAI-23; Out of Scope; supersedes parcialmente AD-026
+- Pedido 2 (verbatim): "No menu em barra do topo criar a apresentação dos dados do usuário semelhante há" + snippet AdminLTE: li.nav-item.dropdown.user-menu com toggle (img circular + span nome d-none d-xl-inline), dropdown-menu-lg dropdown-menu-end com user-header (imagem redonda, "Nome - Cargo", small "Member since Nov. 2023"), user-body com 3 links (Followers/Sales/Friends), user-footer com botão "Profile" (btn-outline-secondary) e "Sign out" (btn-outline-danger float-end; comentário: sair via POST com CSRF, nunca link GET). - TAI-18, TAI-19, TAI-21, TAI-22, TAI-23; Out of Scope
+- Escopo: "Incluir na B" - TAI-17..23; Answers
+- Card do usuário: "Iniciais + nome + papel + Sair (Recomendada)" - TAI-17, TAI-18, TAI-22
+- Visibilidade do grupo Inventário: "Só logado (Recomendada)" - TAI-20
+- Barra superior: "Sim, nos dois (Recomendada)" - TAI-18, TAI-21, TAI-22
+- Visitante: "Entrar e Cadastrar (Recomendada)" - TAI-17
+- Sem papel: "\"Usuário\"" - TAI-17, TAI-22
+- Dropdown: "Stimulus próprio (Recomendada)" - TAI-19, TAI-23; BSD-10
+- Conteúdo: "Iniciais+nome+papel, Membro desde, links do app (Recomendada)" - TAI-17, TAI-21, TAI-22
+- Cor do Sair: "Cinza outline (Recomendada)" - TAI-18
+- Responsivo: "Seguir exemplo + manter os dois (Recomendada)" - TAI-22
 
 ## User Stories
 
@@ -101,11 +136,14 @@ A TWDA só pode ser importada pela tarefa `twda:import` com um arquivo local, e 
 14. **TAI-14** WHERE a pessoa autenticada não tem papel `admin` nem `moderator` THEN the system SHALL responder HTTP 404 às rotas administrativas de upload, importação e histórico, sem revelar dados nem alterar estado.
 15. **TAI-15** WHEN uma tarefa rake concede ou revoga um papel THEN the system SHALL aceitar somente `ROLE=admin` ou `ROLE=moderator` para um usuário existente, criar/atribuir ou remover a associação correspondente de modo idempotente, e recusar qualquer outro papel; o papel `admin` inicial é concedido operacionalmente após o cadastro do primeiro usuário.
 16. **TAI-16** WHERE a pessoa autenticada tem papel `admin` ou `moderator` THEN the system SHALL exibir na sidebar o grupo "Administração" com o link "Importar TWDA" para a tela de importação, e WHERE não tem nenhum desses papéis the system SHALL omitir o grupo e o link.
-17. **TAI-17** WHEN a pessoa abre a aplicação THEN the system SHALL exibir os controles de autenticação na sidebar e na barra superior; usuário autenticado SHALL ver seu nome e "Sair", e usuário deslogado SHALL ver "Entrar" e "Cadastrar" porque a rota de registro existe.
-18. **TAI-18** WHEN o usuário autenticado aciona "Sair" em qualquer dos dois locais THEN the system SHALL enviar uma requisição DELETE para `session_path` usando formulário `button_to` protegido por CSRF e encerrar a sessão.
-19. **TAI-19** The system SHALL tornar os controles de autenticação da sidebar e da barra superior acessíveis por teclado, com nome acessível, foco visível e estrutura de navegação identificável por tecnologia assistiva.
+17. **TAI-17** WHEN uma pessoa abre a aplicação THEN the system SHALL mostrar acima de Início um card escuro horizontal na sidebar; para pessoa autenticada o card SHALL exibir iniciais em círculo, nome, papel ("Administrador" ou "Moderador"; "Usuário" sem papel) e controle "Sair", e para visitante SHALL exibir "Entrar" e "Cadastrar" (a rota de registro existe).
+18. **TAI-18** WHEN o usuário autenticado aciona "Sair" no card da sidebar ou no dropdown superior THEN the system SHALL enviar uma requisição DELETE para `session_path` usando formulário `button_to` protegido por CSRF, com estilo cinza outline, e encerrar a sessão.
+19. **TAI-19** WHEN a pessoa opera o dropdown de conta por teclado THEN the system SHALL anunciar `aria-expanded`, abrir/fechar com o controller Stimulus próprio, fechar com Esc e gerenciar/restaurar o foco, com controles nativos, nome acessível e foco visível; o controller SHALL operar sem Bootstrap JS, preservando BSD-10.
 
-**Independent Test**: Conceder por rake os papéis `admin` e `moderator` a usuários de teste, verificar que admin envia e consulta histórico, moderator consulta histórico mas recebe 404 ao tentar upload/iniciar importação, e usuário sem ambos recebe 404 em todas as rotas administrativas; validar concessão e revogação por rake, upload válido/inválido, execução e histórico, e os estados autenticado/deslogado dos controles de navegação na sidebar e no topo.
+20. **TAI-20** WHERE a pessoa está autenticada THEN the system SHALL exibir na sidebar, abaixo do grupo Decks e acima de Administração, o grupo "Inventário" com "Minha coleção" e "Meus decks" nesta ordem; para visitante SHALL omitir o grupo.
+21. **TAI-21** WHEN pessoa autenticada abre o menu da barra superior THEN the system SHALL mostrar dropdown de conta com iniciais, nome, papel ou "Usuário", "Membro desde <mês/ano>", links "Minha coleção" e "Meus decks" nesta ordem, e rodapé com "Perfil" para `account_path` e controle "Sair"; visitante SHALL ver "Entrar" e "Cadastrar".
+22. **TAI-22** WHEN a barra superior é exibida em viewport estreito THEN the system SHALL ocultar o nome visível do toggle mantendo iniciais circulares e nome acessível; em viewport largo SHALL mostrar o nome; o card da sidebar e o dropdown superior SHALL coexistir.
+23. **TAI-23** The system SHALL usar no cabeçalho do dropdown a indicação "Membro desde <mês/ano>" baseada na data de cadastro do usuário e não SHALL exibir foto de perfil, links Followers/Sales/Friends, estrela, recado ou horário relativo, conforme confirmado em Q16–Q17.
 
 ## Risks
 
@@ -126,4 +164,4 @@ A TWDA só pode ser importada pela tarefa `twda:import` com um arquivo local, e 
 - `.specs/features/vtes-intelligence/roadmap-proposto.md` — ordem B → C → I1 e critério de entrada da I1.
 - `.specs/STATE.md` — AD-007, AD-028 e stack/design system vigente.
 - `DESIGN.md`, `PRODUCT.md` — produto e padrões visuais do projeto.
-- `app/models/user.rb`, `app/models/twda/source.rb`, `app/models/twda/importer.rb`, `app/models/twda/import_result.rb`, `app/models/catalog/import_result.rb`, `lib/tasks/twda.rake`, `config/queue.yml`, `config/storage.yml`, `config/routes.rb` — estado atual do código.
+- `app/models/user.rb`, `app/models/twda/source.rb`, `app/models/twda/importer.rb`, `app/models/twda/import_result.rb`, `app/models/catalog/import_result.rb`, `lib/tasks/twda.rake`, `config/queue.yml`, `config/storage.yml`, `config/routes.rb`, `app/views/layouts/application.html.erb`, `app/shared/partials/_sidebar.html.erb`, `app/shared/partials/_account_nav.html.erb` — rotas, barra superior, sidebar e componente de conta atuais.
