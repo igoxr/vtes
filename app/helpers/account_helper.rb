@@ -18,13 +18,19 @@ module AccountHelper
     nil
   end
 
+  # Changes with the attached file (its checksum), so the avatar URL differs between users
+  # and after a new attachment (V2-01).
+  def avatar_version(user)
+    user.avatar.blob.checksum if user.avatar.attached?
+  end
+
   # The photo from the private route (empty alt: name and role already identify the person) or
   # the initials in a circle.
   def avatar_tag(user, size)
     return tag.span(user_initials(user), class: "avatar-initials rounded-circle", aria: { hidden: true }) unless avatar_variant(user, size)
 
     pixels = AVATAR_PIXELS.fetch(size.to_sym)
-    image_tag account_avatar_path(size), alt: "", width: pixels, height: pixels, class: "avatar-photo rounded-circle"
+    image_tag account_avatar_path(size, v: avatar_version(user)), alt: "", width: pixels, height: pixels, class: "avatar-photo rounded-circle"
   end
 
   # Administrador wins over Moderador; with neither role, Usuário (TAI-17).

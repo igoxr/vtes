@@ -61,6 +61,20 @@ class AccountHelperTest < ActionView::TestCase
     assert_equal [ 40, 40 ], dimensions(avatar_variant(user, :sidebar).download)
   end
 
+  test "two users with avatars get different avatar URLs, and a new attachment changes the URL (TAI-26)" do
+    one = users(:one)
+    two = users(:two)
+    attach_avatar(one)
+    attach_avatar(two, "avatar_blue.png")
+
+    src = ->(user) { Nokogiri::HTML.fragment(avatar_tag(user, :sidebar)).at_css("img")["src"] }
+    first = src.(one)
+    assert_not_equal first, src.(two)
+
+    attach_avatar(one, "avatar_blue.png")
+    assert_not_equal first, src.(one.reload)
+  end
+
   test "avatar_tag renders the private route as an image with empty alt, or the initials (TAI-25)" do
     user = users(:one)
 
@@ -68,7 +82,7 @@ class AccountHelperTest < ActionView::TestCase
 
     attach_avatar(user)
     html = Nokogiri::HTML.fragment(avatar_tag(user, :menu)).at_css("img")
-    assert_equal account_avatar_path(:menu), html["src"]
+    assert_equal account_avatar_path(:menu, v: user.avatar.blob.checksum), html["src"]
     assert_equal "", html["alt"]
     assert_equal %w[64 64], [ html["width"], html["height"] ]
     assert_includes html["class"], "avatar-photo"

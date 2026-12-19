@@ -11,13 +11,15 @@ class AccountAvatarsControllerTest < ActionDispatch::IntegrationTest
   test "the owner gets the 40x40 sidebar variant as a private inline image (TAI-26)" do
     sign_in_as @owner
 
-    get account_avatar_path(:sidebar)
+    get account_avatar_path(:sidebar, v: @owner.avatar.blob.checksum)
 
     assert_response :success
     assert_equal "image/png", response.media_type
     assert_equal [ 40, 40 ], dimensions(response.body)
-    assert_match(/private/, response.headers["Cache-Control"])
-    assert_match(/max-age=300/, response.headers["Cache-Control"])
+    # V2-01: "private, max-age=300" let the browser show the previous user's image under the
+    # same URL; now the URL is versioned and no cache keeps the response.
+    assert_equal "no-store", response.headers["Cache-Control"]
+    assert_includes response.headers["Vary"].split(", "), "Cookie"
     assert_equal "nosniff", response.headers["X-Content-Type-Options"]
     assert_match(/\Ainline/, response.headers["Content-Disposition"])
   end
@@ -25,7 +27,7 @@ class AccountAvatarsControllerTest < ActionDispatch::IntegrationTest
   test "the owner gets the 64x64 menu variant (TAI-25)" do
     sign_in_as @owner
 
-    get account_avatar_path(:menu)
+    get account_avatar_path(:menu, v: @owner.avatar.blob.checksum)
 
     assert_response :success
     assert_equal [ 64, 64 ], dimensions(response.body)
@@ -34,9 +36,10 @@ class AccountAvatarsControllerTest < ActionDispatch::IntegrationTest
   test "another user never receives the owner's avatar and has no route to it (TAI-26)" do
     sign_in_as users(:two)
 
-    get account_avatar_path(:sidebar)
-
-    assert_response :not_found
+    [ account_avatar_path(:sidebar), account_avatar_path(:sidebar, v: @owner.avatar.blob.checksum) ].each do |path|
+      get path
+      assert_response :not_found, path
+    end
     assert_not_equal @owner.avatar.variant(:sidebar).processed.download, response.body
     assert_equal "/account/avatar/sidebar", account_avatar_path(:sidebar), "no user id in the URL"
   end
@@ -56,8 +59,23 @@ class AccountAvatarsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
 
     force_avatar(users(:two), io: corrupt_png)
-    get account_avatar_path(:menu)
+    get account_avatar_path(:menu, v: users(:two).reload.avatar.blob.checksum)
     assert_response :not_found
+  end
+
+  test "a missing or stale avatar version answers 404, so no image is served under another version's URL (TAI-26)" do
+    sign_in_as @owner
+    old = @owner.avatar.blob.checksum
+
+    get account_avatar_path(:sidebar)
+    assert_response :not_found
+
+    attach_avatar(@owner, "avatar_blue.png")
+    get account_avatar_path(:sidebar, v: old)
+    assert_response :not_found
+
+    get account_avatar_path(:sidebar, v: @owner.reload.avatar.blob.checksum)
+    assert_response :success
   end
 
   test "the Active Storage routes are off: no blob, representation or direct upload URL exists (TAI-26)" do

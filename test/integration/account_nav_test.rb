@@ -105,7 +105,7 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     get root_path
     card = account_group(CARD)
     photo = card.css("img.avatar-photo.rounded-circle").sole
-    assert_equal [ account_avatar_path(:sidebar), "", "40", "40" ], [ photo["src"], photo["alt"], photo["width"], photo["height"] ]
+    assert_equal [ account_avatar_path(:sidebar, v: @one.avatar.blob.checksum), "", "40", "40" ], [ photo["src"], photo["alt"], photo["width"], photo["height"] ]
     assert_not_includes photo["src"], "active_storage"
     assert_empty card.css(".avatar-initials")
     assert_equal photo, card.element_children.first, "the photo opens the card row"
@@ -321,9 +321,9 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     get root_path
 
     photo = panel.css(".user-menu-header img.avatar-photo.rounded-circle").sole
-    assert_equal [ account_avatar_path(:menu), "", "64", "64" ], [ photo["src"], photo["alt"], photo["width"], photo["height"] ]
+    assert_equal [ account_avatar_path(:menu, v: @one.avatar.blob.checksum), "", "64", "64" ], [ photo["src"], photo["alt"], photo["width"], photo["height"] ]
     small = toggle.css("img.avatar-photo.rounded-circle").sole
-    assert_equal [ account_avatar_path(:sidebar), "", "40", "40" ], [ small["src"], small["alt"], small["width"], small["height"] ]
+    assert_equal [ account_avatar_path(:sidebar, v: @one.avatar.blob.checksum), "", "40", "40" ], [ small["src"], small["alt"], small["width"], small["height"] ]
     assert_empty menu.css(".avatar-initials")
     assert_not_includes menu.to_html, "active_storage"
 
