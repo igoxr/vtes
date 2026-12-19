@@ -1,6 +1,6 @@
 # TWDA Admin Import Specification
 
-**Approved**: 2026-12-19 - user: "Confirmar todas (Recomendada)" (emenda TAI-17..23, junto às respostas anteriores desta emenda)
+**Approved**: 2026-12-19 - user: "Q19=A: 40×40 sidebar, 64×64 dropdown (Recomendada); Q20=A: :local no volume Kamal (Recomendada); Q21=A: privado, só o próprio usuário autenticado (Recomendada); Q22=A: Omitir (Recomendada)" (junto às respostas anteriores desta emenda: Foto agora, Active Storage, Só a estrutura e visitante só no topo)
 
 ## Problem Statement
 
@@ -11,6 +11,8 @@ A TWDA só pode ser importada pela tarefa `twda:import` com um arquivo local, e 
 - [ ] Permitir que apenas administradores iniciem e consultem importações TWDA pela interface autenticada.
 - [ ] Receber a fonte por upload validado, processá-la em segundo plano e remover o arquivo temporário ao final.
 - [ ] Registrar e exibir o resultado de cada execução conforme a retenção escolhida pelo usuário.
+- [ ] Exibir navegação da conta em sidebar e topo, com foto ou iniciais e sem informação de conta para visitantes na sidebar.
+- [ ] Instalar Active Storage e associar avatar ao usuário, sem adicionar fluxo de upload nesta demanda.
 
 ## Out of Scope
 
@@ -22,15 +24,18 @@ A TWDA só pode ser importada pela tarefa `twda:import` com um arquivo local, e 
 | Interface para criar, editar ou administrar papéis | Papéis são concedidos e revogados por rake; esta demanda autoriza os papéis `admin` e `moderator` nas operações definidas, sem UI de gestão. |
 | Importação síncrona em uma requisição web | Q8 = A; o fluxo usa Solid Queue em segundo plano. |
 | Progresso percentual dentro do parser | O importador atual não publica etapas; qualquer mudança de contrato além do necessário depende de decisão e design. |
-| Foto de perfil e envio de avatar | Avatar com iniciais confirmado em Q16; upload de foto fica fora desta demanda. |
-| Links Followers/Sales/Friends do snippet AdminLTE | A proposta usa links internos Minha coleção e Meus decks, conforme a resposta “links do app”. |
-| Estrela, recado e horário relativo no card | Omitidos conforme Q17; não há dados ou ações correspondentes nesta tela. |
+| Interface ou tarefa de upload de avatar pelo usuário | Esta emenda inclui Active Storage e exibição de avatar, mas o próprio envio da foto será uma demanda futura ("Só a estrutura"). |
+| Validar formato e tamanho no fluxo de upload de avatar | Não há upload nesta demanda; os limites e validações serão definidos junto ao recurso futuro de envio. |
+| Links Followers/Sales/Friends do snippet AdminLTE | A resposta desta emenda pede links do próprio app; estes destinos sociais não fazem parte da navegação atual. |
+| Estrela, recado e horário relativo no card | Omitidos conforme Q22; o exemplo AdminLTE servia apenas como referência. |
 
 ---
 
 ## Superseded decisions and test impact
 
 **Revogação explícita:** a emenda de 2026-12-19 revoga parcialmente a AD-026, registrada em 2026-12-14, no ponto em que define o grupo **Decks** como “Vencedores, Meus decks”. `Meus decks` sai de Decks e passa para o novo grupo **Inventário** junto com `Minha coleção`; Decks fica com `Precons` e `Vencedores`, preservando a ordem confirmada por LRF-20. Os demais itens da AD-026 não são alterados.
+
+**Revogação explícita nesta emenda:** a resposta “Foto agora” e a decisão Active Storage substituem Q16, que havia sido confirmada como iniciais sem foto. O novo conteúdo e a orientação de seguir o design do projeto substituem Q17, que havia excluído estrela, recado e horário relativo; Q22 confirma a omissão desses adornos.
 
 A justificativa é reunir os destinos pessoais do usuário em Inventário, manter Decks para navegação de conteúdo de decks e oferecer identificação/saída diretamente nas duas áreas de navegação, conforme a emenda solicitada.
 
@@ -40,7 +45,7 @@ A justificativa é reunir os destinos pessoais do usuário em Inventário, mante
 | LRF-20 | Preservar `Precons` antes de `Vencedores` em Decks; verificar que `Meus decks` passou para Inventário e que Inventário fica abaixo de Decks e acima de Administração. |
 | DSV-05 | Atualizar a hierarquia da sidebar para o card de conta acima de Início e Inventário abaixo de Decks; manter os demais destinos e estados de autenticação. |
 | DSY-19 | Atualizar as expectativas da barra superior: VTES segue como primeiro link; Minha coleção e Meus decks passam ao dropdown do usuário na ordem indicada; preservar destinos e estado atual dos links. |
-| BSD-10 | Preservar as garantias do offcanvas da sidebar, foco, Esc e responsividade com o card acima de Início e o novo grupo; o dropdown do topo usa controller Stimulus próprio, sem Bootstrap JS. |
+| BSD-10 | Preservar as garantias do offcanvas da sidebar, foco, Esc e responsividade com o card acima de Início e o novo grupo; o dropdown do topo usa controller Stimulus próprio, sem Bootstrap JS. O card de conta não aparece na sidebar deslogada. |
 
 ## Must never
 
@@ -67,18 +72,23 @@ A justificativa é reunir os destinos pessoais do usuário em Inventário, mante
 | Apresentação do andamento | Estados enfileirada, em execução, concluída ou falhou, com timestamps e atualização da tela, sem percentual | Q10 = A; o importador atual não expõe etapas internas. | y - Q10 |
 | Recuperação após reinício do worker | Reentrega do job após parada graciosa reexecuta a importação; execução presa por queda dura vira `failed` (interrompida) por reconciliação periódica e o arquivo é apagado | P1 = A; verificação do Solid Queue 1.7.0 no design. | y - P1 |
 | Navegação até a tela | Grupo "Administração" na sidebar com o link "Importar TWDA", visível só para `admin` e `moderator` | P2 = A. | y - P2 |
-| Estrutura e conteúdo dos menus autenticados | Sidebar: card de usuário acima de Início; Decks contém Precons e Vencedores; Inventário, visível só para logados, contém Minha coleção e Meus decks nesta ordem, abaixo de Decks e acima de Administração. Barra superior: dropdown de conta com Minha coleção e Meus decks nesta ordem e Sair. | Pedido 1 e 2 + respostas de escopo, posição, visibilidade e conteúdo. | y - 2026-12-19 |
+| Estrutura e conteúdo dos menus autenticados | Sidebar logada: card acima de Início; Decks contém Precons e Vencedores; Inventário, visível só para logados, contém Minha coleção e Meus decks nesta ordem, abaixo de Decks e acima de Administração. Barra superior logada: dropdown de conta com Minha coleção e Meus decks nesta ordem e Sair. Sidebar deslogada não mostra card nem ações de sessão; a barra superior deslogada mostra Entrar e Cadastrar. | Respostas desta emenda; sem informações de conta para visitantes na sidebar. | y - 2026-12-19 |
 | Grafia do novo grupo | “Inventário”. | Confirmada pelo usuário em Q14. | y - Q14 |
 | Capitalização do link da coleção | “Minha coleção”. | Confirmada pelo usuário em Q15. | y - Q15 |
-| Avatar no card e dropdown | Círculo com as iniciais do usuário, sem foto. | Confirmado pelo usuário em Q16. | y - Q16 |
-| Detalhes decorativos da referência | Omitir estrela, recado e horário relativo. | Confirmado pelo usuário em Q17. | y - Q17 |
+| Avatar no card e dropdown | Mostrar a foto anexada quando houver; caso contrário, iniciais em círculo. | “Foto agora” revoga Q16; Active Storage mantém a associação do avatar. | y - emenda 2026-12-19 |
+| Estrutura de avatar | `has_one_attached :avatar` e tabelas do Active Storage instaladas; sem upload nesta demanda. | Respostas “Active Storage (Recomendada)” e “Só a estrutura”. | y - emenda 2026-12-19 |
+| Dimensões da variante do avatar | Sidebar 40×40 px e dropdown 64×64 px, quadradas e com `object-fit: cover`. | Confirmado pelo usuário em Q19. | y - Q19 |
+| Serviço Active Storage em produção | Usar `:local` com o volume persistente atual do deploy. | Confirmado pelo usuário em Q20. | y - Q20 |
+| Privacidade e retenção do avatar | Privado, acessível somente ao próprio usuário autenticado; sem URL pública permanente e apagar o anexo junto à conta. | Confirmado pelo usuário em Q21. | y - Q21 |
+| Exibição segura do avatar | Renderizar somente imagem anexada que seja imagem e possa ser processada; usar variantes de 40×40 px na sidebar e 64×64 px no dropdown; em ausência ou falha, exibir iniciais; não renderizar arquivo arbitrário nem criar URL pública permanente. | Evita descarregar originais grandes ou exibir conteúdo não-imagem; dimensões, serviço e política privada foram confirmados em Q19–Q21. | y - Q19–Q21 |
+| Detalhes decorativos da referência | Omitir estrela, recado e horário relativo. | Confirmado pelo usuário em Q22; o exemplo é apenas referência. | y - Q22 |
 | Composição do grupo Decks após a emenda | Manter `Precons` e `Vencedores`; mover `Meus decks` para Inventário. | Confirmado pelo usuário em Q18; preserva a ordem de LRF-20. | y - Q18 |
 
-**Open questions:** none - Q7–Q18, P1 e P2 foram respondidas. A verificação do Solid Queue foi feita no design (External behavior = doc, fonte do gem).
+**Open questions:** none - Q7–Q22, P1 e P2 foram respondidas. As respostas anteriores permanecem vigentes salvo revogações explícitas desta emenda; a verificação do Solid Queue foi feita no design (External behavior = doc, fonte do gem).
 
 ## Answers
 
-**Recorded:** 2026-12-16; emendas de navegação: 2026-12-18 e 2026-12-19
+**Recorded:** 2026-12-16; emendas de navegação e avatar: 2026-12-18 e 2026-12-19
 
 - Q7 Quem é admin e como alguém vira admin: "C: tabela de papéis" - criteria TAI-01, TAI-02 / Assumptions
 - Q8 Como a importação roda depois do upload: "A: Solid Queue (Recomendada)" - criteria TAI-02, TAI-04, TAI-06, TAI-12 / Assumptions
@@ -109,6 +119,23 @@ A justificativa é reunir os destinos pessoais do usuário em Inventário, mante
 - Conteúdo: "Iniciais+nome+papel, Membro desde, links do app (Recomendada)" - TAI-17, TAI-21, TAI-22
 - Cor do Sair: "Cinza outline (Recomendada)" - TAI-18
 - Responsivo: "Seguir exemplo + manter os dois (Recomendada)" - TAI-22
+- Respostas do usuário ao Designer (via agente): “1. Utilizar design do projeto. o exemplo é apenas uma referência de layout e comportamento; 2. adicione a foto ao usuário e futuramente adicionar uma opção pra que ele possa addicionar sua foto; 3. mostre a foto ou iniciais, nome, pefil e membro desde de; 4. coloque links para 'Minha coleção' e 'Meus Decks'; 5. sim, leva; 6. decida a cor dentro do tema da aplicação. os botões vermelhos não estão ficando agradavéis; 7. manter os 2; 8. não mostrar informações para visitantes. 9. Fica acima de Início (aparecendo quando o usuário está logado). No topo também deve ter com seu layout específico e com dropdow; 10. atualize os testes.” - TAI-17..26; revoga Q16 e Q17
+- Visitante: "Entrar / Cadastrar apenas no topo para visistante. Não exibir estas opções no sidebar para o visitante." - TAI-17, TAI-21
+- Foto: "Foto agora" - TAI-17, TAI-21, TAI-24, TAI-25; revoga Q16
+- Armazenamento: "Active Storage (Recomendada)" - TAI-24; Assumptions
+- Definir foto: "Só a estrutura" - TAI-24; Out of Scope
+- Perfil: "Perfil = Perfil/papel e link para a conta." - TAI-17, TAI-21
+- Cor do Sair: "Cinza outline (sem vermelho)" - TAI-18
+- Validação do upload futuro: "deixe a validação de tipo/tamanho do upload para quem criar o upload" - Out of Scope
+- Revogação de Q16: "Foto agora" - substitui Q16 “iniciais, sem foto”; TAI-17, TAI-21, TAI-24, TAI-25
+- Revogação de Q17: "Utilizar design do projeto. o exemplo é apenas uma referência de layout e comportamento" - TAI-23, TAI-25; substitui o visual fechado em Q17; adornos agora dependem de Q22
+- Avatar/display: “foto quando anexada; caso contrário, iniciais” - TAI-17, TAI-21, TAI-25
+- Acesso e posição: "manter os 2" - TAI-17, TAI-21, TAI-22
+- Recomendação de referência visual: "decida a cor dentro do tema da aplicação. os botões vermelhos não estão ficando agradavéis" - TAI-18, TAI-23
+- Q19 Variante de avatar: "A: 40×40 sidebar, 64×64 dropdown (Recomendada)" - TAI-25 / Assumptions
+- Q20 Serviço Active Storage em produção: "A: :local no volume Kamal (Recomendada)" - TAI-24, TAI-26 / Assumptions
+- Q21 Privacidade e retenção: "A: privado, só o próprio usuário autenticado (Recomendada)" - TAI-26 / Assumptions
+- Q22 Detalhes da imagem de referência: "A: Omitir (Recomendada)" - TAI-23, TAI-25 / Assumptions
 
 ## User Stories
 
@@ -136,14 +163,20 @@ A justificativa é reunir os destinos pessoais do usuário em Inventário, mante
 14. **TAI-14** WHERE a pessoa autenticada não tem papel `admin` nem `moderator` THEN the system SHALL responder HTTP 404 às rotas administrativas de upload, importação e histórico, sem revelar dados nem alterar estado.
 15. **TAI-15** WHEN uma tarefa rake concede ou revoga um papel THEN the system SHALL aceitar somente `ROLE=admin` ou `ROLE=moderator` para um usuário existente, criar/atribuir ou remover a associação correspondente de modo idempotente, e recusar qualquer outro papel; o papel `admin` inicial é concedido operacionalmente após o cadastro do primeiro usuário.
 16. **TAI-16** WHERE a pessoa autenticada tem papel `admin` ou `moderator` THEN the system SHALL exibir na sidebar o grupo "Administração" com o link "Importar TWDA" para a tela de importação, e WHERE não tem nenhum desses papéis the system SHALL omitir o grupo e o link.
-17. **TAI-17** WHEN uma pessoa abre a aplicação THEN the system SHALL mostrar acima de Início um card escuro horizontal na sidebar; para pessoa autenticada o card SHALL exibir iniciais em círculo, nome, papel ("Administrador" ou "Moderador"; "Usuário" sem papel) e controle "Sair", e para visitante SHALL exibir "Entrar" e "Cadastrar" (a rota de registro existe).
-18. **TAI-18** WHEN o usuário autenticado aciona "Sair" no card da sidebar ou no dropdown superior THEN the system SHALL enviar uma requisição DELETE para `session_path` usando formulário `button_to` protegido por CSRF, com estilo cinza outline, e encerrar a sessão.
-19. **TAI-19** WHEN a pessoa opera o dropdown de conta por teclado THEN the system SHALL anunciar `aria-expanded`, abrir/fechar com o controller Stimulus próprio, fechar com Esc e gerenciar/restaurar o foco, com controles nativos, nome acessível e foco visível; o controller SHALL operar sem Bootstrap JS, preservando BSD-10.
+17. **TAI-17** WHEN uma pessoa autenticada abre a aplicação THEN the system SHALL mostrar acima de Início um card horizontal com foto anexada ou iniciais, nome, perfil/papel ("Administrador" ou "Moderador"; "Usuário" sem papel), "Membro desde <mês/ano>" e "Sair"; para visitante the system SHALL omitir totalmente o card e SHALL omitir Entrar/Cadastrar da sidebar.
+18. **TAI-18** WHEN o usuário autenticado aciona "Sair" no card da sidebar ou no dropdown superior THEN the system SHALL enviar uma requisição DELETE para `session_path` usando formulário `button_to` protegido por CSRF, com cor cinza outline dentro do tema do projeto e sem botão vermelho, e encerrar a sessão.
+19. **TAI-19** WHEN a pessoa opera o dropdown de conta por teclado THEN the system SHALL anunciar `aria-expanded`, abrir/fechar com controller Stimulus próprio, fechar com Esc e gerenciar/restaurar o foco, com controles nativos, nome acessível e foco visível; o controller SHALL operar sem Bootstrap JS, preservando BSD-10 e usando o design system do projeto.
 
 20. **TAI-20** WHERE a pessoa está autenticada THEN the system SHALL exibir na sidebar, abaixo do grupo Decks e acima de Administração, o grupo "Inventário" com "Minha coleção" e "Meus decks" nesta ordem; para visitante SHALL omitir o grupo.
-21. **TAI-21** WHEN pessoa autenticada abre o menu da barra superior THEN the system SHALL mostrar dropdown de conta com iniciais, nome, papel ou "Usuário", "Membro desde <mês/ano>", links "Minha coleção" e "Meus decks" nesta ordem, e rodapé com "Perfil" para `account_path` e controle "Sair"; visitante SHALL ver "Entrar" e "Cadastrar".
+21. **TAI-21** WHEN pessoa autenticada abre o menu da barra superior THEN the system SHALL mostrar dropdown no design do projeto com foto anexada ou iniciais, nome, perfil/papel ou "Usuário", "Membro desde <mês/ano>", links "Minha coleção" e "Meus Decks" nesta ordem, e rodapé com "Perfil" para `account_path` e controle "Sair"; visitante SHALL ver apenas "Entrar" e "Cadastrar" no topo, sem informações de conta.
 22. **TAI-22** WHEN a barra superior é exibida em viewport estreito THEN the system SHALL ocultar o nome visível do toggle mantendo iniciais circulares e nome acessível; em viewport largo SHALL mostrar o nome; o card da sidebar e o dropdown superior SHALL coexistir.
-23. **TAI-23** The system SHALL usar no cabeçalho do dropdown a indicação "Membro desde <mês/ano>" baseada na data de cadastro do usuário e não SHALL exibir foto de perfil, links Followers/Sales/Friends, estrela, recado ou horário relativo, conforme confirmado em Q16–Q17.
+23. **TAI-23** The system SHALL seguir o design system do projeto para o card e o dropdown; o exemplo AdminLTE SHALL servir somente como referência de layout e comportamento, sem impor suas cores, classes ou aparência.
+
+24. **TAI-24** WHEN o sistema persiste o avatar do usuário THEN the system SHALL instalar as tabelas do Active Storage e associar um único anexo `avatar` a `User` por `has_one_attached :avatar`, sem fornecer formulário, endpoint ou tarefa rake para upload nesta demanda.
+25. **TAI-25** WHEN um avatar anexado é renderizado THEN the system SHALL aceitar somente conteúdo que Active Storage reconhece e consegue processar como imagem, exibir variantes quadradas de 40×40 px na sidebar e 64×64 px no dropdown com corte `object-fit: cover`, usar alt vazio quando nome e papel já identificam a pessoa, e retornar às iniciais se não houver anexo ou se a imagem não puder ser processada; the system SHALL never renderizar conteúdo arbitrário como imagem.
+26. **TAI-26** WHEN o sistema fornece o avatar para renderização THEN the system SHALL entregar o avatar somente ao próprio usuário autenticado, apagar o anexo junto à conta e SHALL never publicar uma URL permanente e pública do blob.
+
+**Independent Test**: Conceder por rake os papéis `admin` e `moderator` a usuários de teste, verificar autorização de importação/histórico, grupos e ordem da sidebar, card para usuário autenticado e ausência de card/links de conta na sidebar visitante, dropdown superior visitante/autenticado, saída via DELETE com CSRF, estados responsivos e operação por teclado; anexar imagem válida, imagem não processável e ausência de avatar e confirmar variantes/fallback e acesso privado conforme Q19–Q21, além de upload TWDA válido/inválido, execução e histórico.
 
 ## Risks
 
