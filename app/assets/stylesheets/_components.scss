@@ -108,8 +108,9 @@
     margin-block: 0;
   }
 
-  /* Account card above Início (TAI-17): one dark row on the canvas ink, the initials in a wine
-     circle, the name over the role, and Sair (or Entrar and Cadastrar) at the end. */
+  /* Account card above Início, signed in only (TAI-17): one dark row on the canvas ink, the
+     photo or the initials in a wine circle, the name over the role and "Membro desde", and Sair
+     at the end. */
   .account-card {
     display: flex;
     align-items: center;
@@ -131,6 +132,19 @@
     color: var(--text-primary);
     font-size: var(--text-sm);
     font-weight: 700;
+  }
+
+  /* The avatar photo is a square variant cropped to the circle, never stretched (TAI-25); its
+     size comes from the width and height of the variant (40 in the card, 64 in the menu). */
+  .avatar-photo {
+    flex: none;
+    object-fit: cover;
+    background: var(--selected-bg);
+  }
+
+  .account-card .avatar-photo {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
   }
 
   .account-card-identity {

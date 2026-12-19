@@ -8,7 +8,7 @@
   </div>
   <div class="offcanvas-body">
     <nav aria-label="<%= t("layouts.application.sections_label") %>" class="bg-body-secondary">
-      <%= render "partials/account_card" %>
+      <%= render "partials/account_card" if authenticated? %>
       <div class="nav flex-column">
         <%= main_nav_link t("layouts.application.home"), root_path %>
       </div>

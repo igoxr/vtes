@@ -188,6 +188,8 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
       assert_select ".offcanvas-body > nav[aria-label=?]", t("layouts.application.sections_label")
     end
     assert_select "[data-bs-toggle], [data-bs-target]", 0
+    # A visitor gets no account card in the sidebar (TAI-17 amended in 9940941).
+    assert_select "body > aside .account-card", 0
   end
 
   test "the top bar is a sticky navbar, never fixed, and the compiled CSS does not fix it (BSD-10)" do

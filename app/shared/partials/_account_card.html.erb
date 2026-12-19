@@ -1,18 +1,15 @@
-<%# The account card above Início (TAI-17, TAI-18): one dark row, a labelled "Conta" group
-    outside every .nav.flex-column (not a section, no heading). Signed in: the initials in a
-    circle (decorative, no photo), the username, the role and Sair as a DELETE button_to with
-    the CSRF token; signed out: Entrar and Cadastrar. Plain links, never main_nav_link: they
-    carry no aria-current. %>
+<%# The account card above Início, only for a signed-in user (TAI-17, TAI-18, TAI-25): one dark
+    row, a labelled "Conta" group outside every .nav.flex-column (not a section, no heading).
+    The 40x40 photo from the private route (empty alt: the name and role beside it identify
+    the person) or the initials in a circle, the username, the role, "Membro desde" and Sair as
+    a DELETE button_to with the CSRF token. A visitor gets no card: Entrar and Cadastrar live
+    only in the top bar. %>
 <%= tag.div role: "group", aria: { label: t("layouts.application.account_label") }, class: "account-card" do %>
-  <% if authenticated? %>
-    <span class="avatar-initials rounded-circle" aria-hidden="true"><%= user_initials(Current.user) %></span>
-    <div class="account-card-identity">
-      <span class="account-card-name fw-semibold"><%= Current.user.username %></span>
-      <span class="account-card-role text-body-secondary small"><%= user_role_label(Current.user) %></span>
-    </div>
-    <%= button_to t("layouts.application.sign_out"), session_path, method: :delete, class: "btn btn-outline-secondary btn-sm" %>
-  <% else %>
-    <%= link_to t("layouts.application.sign_in"), new_session_path, class: "btn btn-outline-secondary btn-sm" %>
-    <%= link_to t("layouts.application.sign_up"), new_registration_path, class: "btn btn-outline-secondary btn-sm" %>
-  <% end %>
+  <%= avatar_tag(Current.user, :sidebar) %>
+  <div class="account-card-identity">
+    <span class="account-card-name fw-semibold"><%= Current.user.username %></span>
+    <span class="account-card-role text-body-secondary small"><%= user_role_label(Current.user) %></span>
+    <span class="account-card-since text-body-secondary small"><%= member_since(Current.user) %></span>
+  </div>
+  <%= button_to t("layouts.application.sign_out"), session_path, method: :delete, class: "btn btn-outline-secondary btn-sm" %>
 <% end %>
