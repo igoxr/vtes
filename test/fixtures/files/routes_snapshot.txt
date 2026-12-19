@@ -76,6 +76,11 @@ PUT /admin/strategies/:id(.:format) admin/strategies#update
 GET /admin/strategy_settings/edit(.:format) admin/strategy_settings#edit
 PATCH /admin/strategy_settings(.:format) admin/strategy_settings#update
 PUT /admin/strategy_settings(.:format) admin/strategy_settings#update
+POST /admin/combo_signatures(.:format) admin/combo_signatures#create
+GET /admin/combo_signatures/new(.:format) admin/combo_signatures#new
+GET /admin/combo_signatures/:id/edit(.:format) admin/combo_signatures#edit
+PATCH /admin/combo_signatures/:id(.:format) admin/combo_signatures#update
+PUT /admin/combo_signatures/:id(.:format) admin/combo_signatures#update
 GET /up(.:format) rails/health#show
 GET / home#show
 GET /recede_historical_location(.:format) turbo/native/navigation#recede

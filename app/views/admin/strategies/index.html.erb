@@ -16,6 +16,17 @@
           link_to(t(".edit"), edit_admin_strategy_path(strategy), aria: { label: "#{t(".edit")} #{strategy.name}" }) ]
       } %>
 
+<h2 class="h4 mt-4"><%= t(".signatures") %></h2>
+<%= render "partials/table",
+      headers: [ t(".position"), t(".name"), t(".strategy"), t(".state"), t(".cards"), t(".crypt"), t(".actions") ],
+      rows: @signatures.map { |signature|
+        [ signature.position, signature.name, signature.strategy.name,
+          render(Components::BadgeComponent.new(t(signature.active ? ".active" : ".inactive"), variant: signature.active ? :default : :outline)),
+          signature.signature_cards.size, signature.crypt_requirements.sort_by(&:id).map { [ _1.kind, _1.value ].compact.join(" ") }.join(", "),
+          link_to(t(".edit"), edit_admin_combo_signature_path(signature), aria: { label: "#{t(".edit")} #{signature.name}" }) ]
+      } %>
+<%= render Components::ButtonComponent.new(t(".new_signature"), href: new_admin_combo_signature_path, variant: :outline, icon: :"plus-lg") %>
+
 <h2 class="h4 mt-4"><%= t(".settings") %></h2>
 <% if @setting %>
   <dl class="row">

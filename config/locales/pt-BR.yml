@@ -985,6 +985,12 @@ pt-BR:
         edit_settings: "Editar configuração global"
         audits: "Alterações recentes"
         no_audits: "Nenhuma alteração registrada."
+        signatures: "Assinaturas de Combo"
+        new_signature: "Nova assinatura"
+        position: "Ordem"
+        strategy: "Estratégia"
+        cards: "Cartas"
+        crypt: "Requisitos de cripta"
         audit_when: "Quando"
         audit_actor: "Admin (ID)"
         audit_subject: "Registro"
@@ -1006,6 +1012,26 @@ pt-BR:
         submit: "Salvar"
         cancel: "Voltar"
         choose: "Escolha"
+    combo_signatures:
+      create:
+        saved: "Assinatura criada."
+      update:
+        saved: "Assinatura salva."
+      new:
+        title: "Nova assinatura de Combo"
+      edit:
+        title: "Editar assinatura de Combo"
+      form:
+        cards: "Cartas da biblioteca"
+        cards_description: "IDs VEKN de cartas da biblioteca. Cartas do mesmo grupo são alternativas: basta uma com a quantidade mínima. Linhas novas em branco são ignoradas."
+        crypt: "Requisitos de cripta"
+        crypt_description: "Basta uma carta de cripta atender a um dos requisitos. Sem requisitos, a cripta não é conferida."
+        crypt_kinds:
+          any: "Qualquer carta de cripta"
+          card: "Carta (ID VEKN)"
+          clan: "Clã"
+          title: "Título"
+          discipline: "Disciplina (abreviação)"
     strategy_settings:
       edit:
         title: "Configuração global"
@@ -1040,6 +1066,7 @@ pt-BR:
       strategy: "Estratégia"
       strategy/signal: "Sinal"
       strategy/setting: "Configuração global"
+      strategy/combo_signature: "Assinatura de Combo"
       deck: "Deck"
       twda/country: "País"
       twda/deck: "Deck TWDA"
@@ -1062,6 +1089,27 @@ pt-BR:
         source: "Fonte"
         pattern: "Padrão"
         weight: "Peso"
+      strategy/combo_signature:
+        name: "Nome"
+        strategy: "Estratégia"
+        strategy_id: "Estratégia"
+        position: "Ordem"
+        active: "Ativa"
+        signature_cards: "Cartas"
+      strategy/combo_signature/signature_cards:
+        card_id: "ID da carta"
+        min_quantity: "Quantidade mínima"
+        alternative_group: "Grupo de alternativas"
+      strategy/combo_signature/crypt_requirements:
+        kind: "Tipo do requisito"
+        value: "Valor do requisito"
+      strategy/signature_card:
+        card_id: "ID da carta"
+        min_quantity: "Quantidade mínima"
+        alternative_group: "Grupo de alternativas"
+      strategy/crypt_requirement:
+        kind: "Tipo"
+        value: "Valor"
       strategy/setting:
         min_coverage: "Cobertura mínima"
         toolbox_margin: "Margem do Toolbox"
@@ -1139,3 +1187,8 @@ pt-BR:
         immutable: "não pode ser alterado depois da criação"
         regex_invalid: "não é uma expressão regular válida"
         regex_timeout: "passa do tempo limite do classificador sobre os textos do catálogo"
+        not_combo: "precisa ser uma estratégia do tipo Combo"
+        required_card: "precisam ter ao menos uma carta numa assinatura ativa"
+        duplicate_card: "não podem repetir a mesma carta"
+        unresolved_library_card: "não é uma carta de biblioteca do catálogo"
+        unresolved_crypt_card: "não é o ID de uma carta de cripta do catálogo"

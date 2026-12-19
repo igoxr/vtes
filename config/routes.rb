@@ -35,6 +35,7 @@ Rails.application.routes.draw do
     resources :twda_imports, only: %i[ index create ]
     resources :strategies, only: %i[ index new create edit update ]
     resource :strategy_settings, only: %i[ edit update ]
+    resources :combo_signatures, only: %i[ new create edit update ]
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

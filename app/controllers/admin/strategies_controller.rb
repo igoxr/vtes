@@ -11,6 +11,7 @@ module Admin
 
     def index
       @strategies = Strategy.includes(:signals).order(:name)
+      @signatures = Strategy::ComboSignature.includes(:strategy, :signature_cards, :crypt_requirements).order(:position, :id)
       @setting = Strategy::Setting.current
       @audits = Strategy::ConfigAudit.recent.includes(:field_changes).limit(20)
     end

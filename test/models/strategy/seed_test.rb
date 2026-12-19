@@ -44,6 +44,36 @@ class Strategy::SeedTest < ActiveSupport::TestCase
     assert_equal BigDecimal("0.5"), Strategy::Setting.current.min_coverage
   end
 
+  test "STRAT-23 the seed keeps the six strategies and never recreates nor reverts admin edits to signals, signatures and activity" do
+    admin = users(:one)
+    snapshot = lambda do
+      [ Strategy.order(:id).map { [ _1.attributes.except("updated_at"), _1.signals.order(:id).pluck(:id, :source, :pattern, :weight) ] },
+        Strategy::ComboSignature.order(:id).map { [ _1.attributes.except("updated_at"), _1.signature_cards.order(:id).pluck(:id, :card_id, :min_quantity, :alternative_group),
+                                                     _1.crypt_requirements.order(:id).pluck(:id, :kind, :value) ] },
+        Strategy::Setting.current.attributes.except("updated_at") ]
+    end
+    bleed = strategy("bleed")
+    bleed.assign_attributes(ratio_threshold: "0.3", signals_attributes: [ { id: bleed.signals.first.id, pattern: "bleed|steal" }, { source: "type", pattern: "action", weight: 2 } ])
+    assert Strategy::ConfigAudit.record!(bleed, actor: admin) { bleed.save(context: :admin) }
+    [ strategy("rush"), strategy("toolbox") ].each do |record|
+      record.active = false
+      assert Strategy::ConfigAudit.record!(record, actor: admin) { record.save(context: :admin) }
+    end
+    chameleon = Strategy::ComboSignature.find_by!(name: "Chameleon")
+    chameleon.update!(active: false, position: 9)
+    chameleon.signature_cards.first.update!(min_quantity: 2)
+    chameleon.crypt_requirements.first.update!(value: "prince")
+    Strategy::ComboSignature.find_by!(name: "Baltimore Purge").crypt_requirements.delete_all
+    stealth = Strategy.new(key: "stealth", name: "Stealth", kind: "score", min_points: 5, ratio_threshold: "0.3", tie_break_position: 9)
+    assert Strategy::ConfigAudit.record!(stealth, actor: admin) { stealth.save(context: :admin) }
+    before = snapshot.call
+
+    Strategy::Seed.call
+
+    assert_equal before, snapshot.call
+    assert_equal %w[bleed combo rush stealth toolbox vote wall], Strategy.order(:key).pluck(:key)
+  end
+
   test "STRAT-15 a missing strategy key is created with its children while existing ones stay" do
     rush = strategy("rush")
     rush.signals.delete_all

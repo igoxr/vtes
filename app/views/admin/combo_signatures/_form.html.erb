@@ -1,0 +1,109 @@
+<%# locals: (signature:) %>
+<%# Every field shows its own error (STRAT-26); a card or crypt row shows the errors of that row. %>
+<% field_error = ->(record, attribute) { tag.div(record.errors.full_messages_for(attribute).to_sentence, class: "invalid-feedback d-block") if record.errors[attribute].any? } %>
+<% invalid = ->(record, attribute, base) { class_names(base, "is-invalid": record.errors[attribute].any?) } %>
+<%= form_with model: signature, scope: :strategy_combo_signature,
+      url: signature.persisted? ? admin_combo_signature_path(signature) : admin_combo_signatures_path do |form| %>
+  <% if signature.errors.any? %>
+    <div class="alert alert-danger" role="alert"><%= t("admin.strategies.form.errors") %></div>
+  <% end %>
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <%= form.label :name, class: "form-label" %>
+      <%= form.text_field :name, required: true, class: invalid.(signature, :name, "form-control") %>
+      <%= field_error.(signature, :name) %>
+    </div>
+    <div class="col-md-3">
+      <%= form.label :strategy_id, class: "form-label" %>
+      <%= form.select :strategy_id, Strategy.where(kind: "combo").order(:name).pluck(:name, :id), {},
+            class: invalid.(signature, :strategy, "form-select") %>
+      <%= field_error.(signature, :strategy) %>
+    </div>
+    <div class="col-md-3">
+      <%= form.label :position, class: "form-label" %>
+      <%= form.number_field :position, step: 1, required: true, class: invalid.(signature, :position, "form-control") %>
+      <%= field_error.(signature, :position) %>
+    </div>
+  </div>
+  <div class="form-check mb-3">
+    <%= form.check_box :active, class: "form-check-input" %>
+    <%= form.label :active, class: "form-check-label" %>
+  </div>
+
+  <fieldset class="mb-3">
+    <legend class="h5"><%= t("admin.combo_signatures.form.cards") %></legend>
+    <p class="form-text"><%= t("admin.combo_signatures.form.cards_description") %></p>
+    <%= field_error.(signature, :signature_cards) %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col"><%= Strategy::SignatureCard.human_attribute_name(:card_id) %></th>
+          <th scope="col"><%= Strategy::SignatureCard.human_attribute_name(:min_quantity) %></th>
+          <th scope="col"><%= Strategy::SignatureCard.human_attribute_name(:alternative_group) %></th>
+          <th scope="col"><%= t("admin.strategies.form.remove") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <%= form.fields_for :signature_cards do |card_form| %>
+          <% card = card_form.object %>
+          <tr>
+            <% %i[card_id min_quantity alternative_group].each do |attribute| %>
+              <td>
+                <%= card_form.number_field attribute, step: 1, min: (attribute == :card_id ? nil : 1),
+                      aria: { label: Strategy::SignatureCard.human_attribute_name(attribute) },
+                      class: invalid.(card, attribute, "form-control") %>
+                <%= field_error.(card, attribute) %>
+              </td>
+            <% end %>
+            <td>
+              <% if card.persisted? %>
+                <%= card_form.check_box :_destroy, class: "form-check-input", aria: { label: t("admin.strategies.form.remove") } %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </fieldset>
+
+  <fieldset class="mb-3">
+    <legend class="h5"><%= t("admin.combo_signatures.form.crypt") %></legend>
+    <p class="form-text"><%= t("admin.combo_signatures.form.crypt_description") %></p>
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col"><%= Strategy::CryptRequirement.human_attribute_name(:kind) %></th>
+          <th scope="col"><%= Strategy::CryptRequirement.human_attribute_name(:value) %></th>
+          <th scope="col"><%= t("admin.strategies.form.remove") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <%= form.fields_for :crypt_requirements do |requirement_form| %>
+          <% requirement = requirement_form.object %>
+          <tr>
+            <td>
+              <%= requirement_form.select :kind, Strategy::CryptRequirement::KINDS.map { [ t("admin.combo_signatures.form.crypt_kinds.#{_1}"), _1 ] },
+                    { include_blank: t("admin.strategies.form.choose") },
+                    aria: { label: Strategy::CryptRequirement.human_attribute_name(:kind) },
+                    class: invalid.(requirement, :kind, "form-select") %>
+              <%= field_error.(requirement, :kind) %>
+            </td>
+            <td>
+              <%= requirement_form.text_field :value, aria: { label: Strategy::CryptRequirement.human_attribute_name(:value) },
+                    class: invalid.(requirement, :value, "form-control") %>
+              <%= field_error.(requirement, :value) %>
+            </td>
+            <td>
+              <% if requirement.persisted? %>
+                <%= requirement_form.check_box :_destroy, class: "form-check-input", aria: { label: t("admin.strategies.form.remove") } %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </fieldset>
+
+  <%= render Components::ButtonComponent.new(t("admin.strategies.form.submit"), type: "submit", icon: :"check-lg") %>
+  <%= render Components::ButtonComponent.new(t("admin.strategies.form.cancel"), href: admin_strategies_path, variant: :ghost) %>
+<% end %>
