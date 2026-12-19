@@ -8,6 +8,18 @@ class Strategy
 
     ScoreRule = Data.define(:strategy, :min_points, :ratio_threshold, :tie_break_position, :matchers)
 
+    # `groups`: one { card_id => min_quantity } per alternative group;
+    # `crypt`: [kind, value] requirements, any one of which a crypt card must meet.
+    Signature = Data.define(:strategy, :groups, :crypt) do
+      def self.build(record)
+        groups = record.signature_cards.sort_by(&:id).group_by(&:alternative_group).sort.map do |_, cards|
+          cards.to_h { [ _1.card_id, _1.min_quantity ] }.freeze
+        end
+        new(strategy: record.strategy, groups: groups.freeze,
+            crypt: record.crypt_requirements.sort_by(&:id).map { [ _1.kind, _1.value ] }.freeze)
+      end
+    end
+
     # A signal compiled once: a case-insensitive regex over the card text, or a
     # case-insensitive substring of the card type.
     Matcher = Data.define(:source, :pattern, :weight) do
@@ -25,11 +37,11 @@ class Strategy
       end
     end
 
-    attr_reader :score_rules, :toolbox, :min_coverage, :toolbox_margin
+    attr_reader :signatures, :score_rules, :toolbox, :min_coverage, :toolbox_margin
 
     def self.load
       settings = Setting.current
-      return new(score_rules: [], toolbox: nil, min_coverage: 1r, toolbox_margin: 0r) unless settings
+      return new(signatures: [], score_rules: [], toolbox: nil, min_coverage: 1r, toolbox_margin: 0r) unless settings
 
       strategies = Strategy.active.includes(:signals).order(:id).to_a
       score_rules = strategies.select { _1.kind == "score" }.map do |strategy|
@@ -37,11 +49,20 @@ class Strategy
                       tie_break_position: strategy.tie_break_position,
                       matchers: strategy.signals.sort_by(&:id).map { Matcher.build(_1) }.freeze)
       end
-      new(score_rules:, toolbox: strategies.find { _1.kind == "toolbox" },
+      new(signatures: load_signatures, score_rules:, toolbox: strategies.find { _1.kind == "toolbox" },
           min_coverage: settings.min_coverage.to_r, toolbox_margin: settings.toolbox_margin.to_r)
     end
 
-    def initialize(score_rules:, toolbox:, min_coverage:, toolbox_margin:)
+    # Active signatures of every active combo strategy, in [position, id] order.
+    def self.load_signatures
+      ComboSignature.where(active: true).joins(:strategy).merge(Strategy.active.where(kind: "combo"))
+                    .includes(:strategy, :signature_cards, :crypt_requirements).order(:position, :id)
+                    .map { Signature.build(_1) }
+    end
+    private_class_method :load_signatures
+
+    def initialize(signatures:, score_rules:, toolbox:, min_coverage:, toolbox_margin:)
+      @signatures = signatures.freeze
       @score_rules = score_rules.freeze
       @toolbox = toolbox
       @min_coverage = min_coverage

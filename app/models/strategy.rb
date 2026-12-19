@@ -5,6 +5,7 @@ class Strategy < ApplicationRecord
   KINDS = %w[score toolbox combo].freeze
 
   has_many :signals, class_name: "Strategy::Signal", inverse_of: :strategy, dependent: :destroy
+  has_many :combo_signatures, class_name: "Strategy::ComboSignature", inverse_of: :strategy, dependent: :restrict_with_exception
 
   scope :active, -> { where(active: true) }
   scope :score, -> { where(kind: "score") }

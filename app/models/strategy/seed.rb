@@ -14,7 +14,8 @@ class Strategy
         signals: [ { source: "text", pattern: "intercept", weight: 1 }, { source: "type", pattern: "reaction", weight: 1 } ] },
       { key: "rush", name: "Rush", kind: "score", tie_break_position: 4, **SCORE,
         signals: [ { source: "type", pattern: "combat", weight: 1 }, { source: "text", pattern: "enter combat|rush", weight: 1 } ] },
-      { key: "toolbox", name: "Toolbox", kind: "toolbox" }
+      { key: "toolbox", name: "Toolbox", kind: "toolbox" },
+      { key: "combo", name: "Combo", kind: "combo", signatures: [] }
     ].freeze
     SETTINGS = { min_coverage: BigDecimal("0.90"), toolbox_margin: BigDecimal("0.25") }.freeze
 
@@ -23,11 +24,23 @@ class Strategy
         STRATEGIES.each do |attributes|
           next if Strategy.exists?(key: attributes[:key])
 
-          strategy = Strategy.create!(attributes.except(:signals))
+          strategy = Strategy.create!(attributes.except(:signals, :signatures))
           attributes.fetch(:signals, []).each { strategy.signals.create!(_1) }
+          attributes.fetch(:signatures, []).each_with_index { |signature, index| create_signature(strategy, signature, index + 1) }
         end
         Setting.create!(id: 1, **SETTINGS) unless Setting.exists?(id: 1)
       end
     end
+
+    # `groups` lists alternative card groups as { card_id => min_quantity };
+    # `crypt` lists [kind, value] requirements.
+    def self.create_signature(strategy, signature, position)
+      record = strategy.combo_signatures.create!(name: signature[:name], position:)
+      signature[:groups].each.with_index(1) do |cards, group|
+        cards.each { |card_id, min_quantity| record.signature_cards.create!(card_id:, min_quantity:, alternative_group: group) }
+      end
+      signature[:crypt].each { |kind, value| record.crypt_requirements.create!(kind:, value:) }
+    end
+    private_class_method :create_signature
   end
 end

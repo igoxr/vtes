@@ -4,6 +4,9 @@ module StrategyConfigHelper
   # transaction, which undoes it.
   def reset_strategy_config!
     Twda::Deck.update_all(auto_strategy_id: nil)
+    Strategy::SignatureCard.delete_all
+    Strategy::CryptRequirement.delete_all
+    Strategy::ComboSignature.delete_all
     Strategy::Signal.delete_all
     Strategy::Setting.delete_all
     Strategy.delete_all

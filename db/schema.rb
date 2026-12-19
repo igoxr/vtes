@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_120200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -354,6 +354,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120100) do
     t.check_constraint "ratio_threshold >= 0::numeric AND ratio_threshold <= 1::numeric", name: "strategies_ratio_threshold"
   end
 
+  create_table "strategy_combo_signatures", force: :cascade do |t|
+    t.bigint "strategy_id", null: false
+    t.string "name", null: false
+    t.boolean "active", default: true, null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_strategy_combo_signatures_on_name", unique: true
+    t.index ["strategy_id"], name: "index_strategy_combo_signatures_on_strategy_id"
+  end
+
+  create_table "strategy_crypt_requirements", force: :cascade do |t|
+    t.bigint "combo_signature_id", null: false
+    t.string "kind", null: false
+    t.string "value"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["combo_signature_id"], name: "index_strategy_crypt_requirements_on_combo_signature_id"
+    t.check_constraint "(kind::text = 'any'::text) = (value IS NULL)", name: "strategy_crypt_requirements_value"
+    t.check_constraint "kind::text = ANY (ARRAY['any'::character varying, 'card'::character varying, 'clan'::character varying, 'title'::character varying, 'discipline'::character varying]::text[])", name: "strategy_crypt_requirements_kind"
+  end
+
   create_table "strategy_settings", force: :cascade do |t|
     t.decimal "min_coverage", precision: 5, scale: 4, null: false
     t.decimal "toolbox_margin", precision: 5, scale: 4, null: false
@@ -374,6 +396,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120100) do
     t.index ["strategy_id"], name: "index_strategy_signals_on_strategy_id"
     t.check_constraint "source::text = ANY (ARRAY['text'::character varying, 'type'::character varying]::text[])", name: "strategy_signals_source"
     t.check_constraint "weight >= 0", name: "strategy_signals_weight"
+  end
+
+  create_table "strategy_signature_cards", force: :cascade do |t|
+    t.bigint "combo_signature_id", null: false
+    t.integer "card_id", null: false
+    t.integer "min_quantity", null: false
+    t.integer "alternative_group", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["combo_signature_id", "card_id"], name: "idx_on_combo_signature_id_card_id_686b8f875e", unique: true
+    t.index ["combo_signature_id"], name: "index_strategy_signature_cards_on_combo_signature_id"
+    t.check_constraint "min_quantity >= 1", name: "strategy_signature_cards_min_quantity"
   end
 
   create_table "twda_archetype_disciplines", force: :cascade do |t|
@@ -516,7 +550,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120100) do
   add_foreign_key "printings", "card_sets"
   add_foreign_key "printings", "cards", on_delete: :cascade
   add_foreign_key "sessions", "users"
+  add_foreign_key "strategy_combo_signatures", "strategies", on_delete: :restrict
+  add_foreign_key "strategy_crypt_requirements", "strategy_combo_signatures", column: "combo_signature_id", on_delete: :cascade
   add_foreign_key "strategy_signals", "strategies", on_delete: :cascade
+  add_foreign_key "strategy_signature_cards", "strategy_combo_signatures", column: "combo_signature_id", on_delete: :cascade
   add_foreign_key "twda_archetype_disciplines", "twda_decks", on_delete: :cascade
   add_foreign_key "twda_deck_cards", "cards", on_delete: :nullify
   add_foreign_key "twda_deck_cards", "twda_decks", on_delete: :cascade
