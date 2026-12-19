@@ -11,6 +11,7 @@ POST /confirmations(.:format) confirmations#create
 GET /confirmations/new(.:format) confirmations#new
 GET /confirmations/:token(.:format) confirmations#show
 GET /account(.:format) accounts#show
+GET /account/avatar/:size(.:format) account_avatars#show
 GET /style_profile(.:format) style_profiles#show
 GET /passwords(.:format) passwords#index
 POST /passwords(.:format) passwords#create

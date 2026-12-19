@@ -887,6 +887,8 @@ pt-BR:
       library_too_small: "A biblioteca tem %{count} cartas; o mínimo é %{minimum}."
       library_too_large: "A biblioteca tem %{count} cartas; o máximo é %{maximum}."
       crypt_groups_invalid: "A cripta mistura os grupos %{groups}; use um único grupo ou dois grupos consecutivos."
+  avatar:
+    not_an_image: "não é uma imagem que possa ser processada"
   users:
     roles:
       usage_grant: "Uso: bin/rails users:grant_role EMAIL=pessoa@exemplo.com ROLE=admin|moderator"

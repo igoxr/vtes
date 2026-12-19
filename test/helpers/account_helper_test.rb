@@ -2,6 +2,7 @@ require "test_helper"
 
 class AccountHelperTest < ActionView::TestCase
   include AccountHelper
+  include AvatarHelper
 
   test "user_initials takes the first letter of the first two username parts, or the first two letters of one part (TAI-17)" do
     assert_equal "UO", user_initials(users(:one))
@@ -29,5 +30,38 @@ class AccountHelperTest < ActionView::TestCase
     user.update_column(:created_at, Time.zone.local(2026, 12, 3, 10))
 
     assert_equal "Membro desde dezembro de 2026", member_since(user)
+  end
+
+  test "avatar_variant is nil without an attachment, for a non-image blob and for an image the processor rejects (TAI-25)" do
+    user = users(:two)
+    assert_nil avatar_variant(user, :sidebar)
+
+    force_avatar(user, io: file_fixture("not_an_image.png").open)
+    assert_nil avatar_variant(user.reload, :sidebar)
+
+    user.avatar.attachment.destroy!
+    force_avatar(user, io: corrupt_png)
+    assert_nil avatar_variant(user.reload, :menu)
+  end
+
+  test "avatar_variant returns the processed square variant of a valid image (TAI-25)" do
+    user = users(:one)
+    attach_avatar(user)
+
+    assert_equal [ 40, 40 ], dimensions(avatar_variant(user, :sidebar).download)
+  end
+
+  test "avatar_tag renders the private route as an image with empty alt, or the initials (TAI-25)" do
+    user = users(:one)
+
+    assert_dom_equal '<span class="avatar-initials rounded-circle" aria-hidden="true">UO</span>', avatar_tag(user, :sidebar)
+
+    attach_avatar(user)
+    html = Nokogiri::HTML.fragment(avatar_tag(user, :menu)).at_css("img")
+    assert_equal account_avatar_path(:menu), html["src"]
+    assert_equal "", html["alt"]
+    assert_equal %w[64 64], [ html["width"], html["height"] ]
+    assert_includes html["class"], "avatar-photo"
+    assert_not_includes html["src"], "active_storage"
   end
 end

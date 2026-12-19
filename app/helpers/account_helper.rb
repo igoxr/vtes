@@ -6,6 +6,27 @@ module AccountHelper
     (parts.many? ? parts.first(2).map { _1[0] }.join : parts.first.to_s[0, 2]).upcase
   end
 
+  AVATAR_PIXELS = { sidebar: 40, menu: 64 }.freeze
+
+  # The processed square variant of the avatar, or nil (no attachment, not a processable image,
+  # or the processor failed) so the caller falls back to the initials (TAI-25).
+  def avatar_variant(user, size)
+    return unless user.avatar.attached? && user.avatar.variable?
+
+    user.avatar.variant(size.to_sym).processed
+  rescue ActiveStorage::Error, ImageProcessing::Error, MiniMagick::Error
+    nil
+  end
+
+  # The photo from the private route (empty alt: name and role already identify the person) or
+  # the initials in a circle.
+  def avatar_tag(user, size)
+    return tag.span(user_initials(user), class: "avatar-initials rounded-circle", aria: { hidden: true }) unless avatar_variant(user, size)
+
+    pixels = AVATAR_PIXELS.fetch(size.to_sym)
+    image_tag account_avatar_path(size), alt: "", width: pixels, height: pixels, class: "avatar-photo rounded-circle"
+  end
+
   # Administrador wins over Moderador; with neither role, Usuário (TAI-17).
   def user_role_label(user)
     role = %i[admin moderator].find { user.role?(_1) } || :user

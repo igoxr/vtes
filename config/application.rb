@@ -34,6 +34,11 @@ module Vtes
     # Where uploaded import sources wait for the job (a Kamal volume in production).
     config.x.import_runs_dir = Rails.root.join("storage/import_runs")
 
+    # The avatar is delivered only to its owner by AccountAvatarsController: no public or
+    # signed blob URL exists (TAI-26). ImageMagick (not libvips) makes the variants (P4 = B).
+    config.active_storage.draw_routes = false
+    config.active_storage.variant_processor = :mini_magick
+
     config.i18n.default_locale = :"pt-BR"
 
     # config.time_zone = "Central Time (US & Canada)"

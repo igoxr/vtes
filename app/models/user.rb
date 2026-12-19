@@ -7,6 +7,12 @@ class User < ApplicationRecord
   has_many :user_roles, dependent: :delete_all
   has_many :roles, through: :user_roles
   has_many :import_runs, dependent: :restrict_with_exception
+  has_one_attached :avatar do |attachable|
+    attachable.variant :sidebar, resize_to_fill: [ 40, 40 ]
+    attachable.variant :menu, resize_to_fill: [ 64, 64 ]
+  end
+
+  validate :avatar_is_image
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :username, with: ->(u) { u.strip.downcase }
@@ -36,6 +42,11 @@ class User < ApplicationRecord
   end
 
   private
+    # Only content Active Storage identifies as a processable image stays attached (TAI-25).
+    def avatar_is_image
+      errors.add(:avatar, I18n.t("avatar.not_an_image")) if avatar.attached? && !avatar.variable?
+    end
+
     def checked_role_name(name)
       name = name.to_s
       raise ArgumentError, "unknown role: #{name}" unless Role::NAMES.include?(name)

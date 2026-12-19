@@ -40,7 +40,8 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
   # --- BSD-16: gems, build, stylesheet and importmap ---------------------------
 
   test "the lockfile depends on main's gems plus exactly bootstrap, dartsass-rails and view_component (BSD-16)" do
-    assert_equal (MAIN_DEPENDENCIES + %w[bootstrap dartsass-rails view_component]).sort, lock_dependencies.sort
+    # mini_magick: the avatar variants' processor (twda-admin-import P4 = B), approved by the user.
+    assert_equal (MAIN_DEPENDENCIES + %w[bootstrap dartsass-rails view_component mini_magick]).sort, lock_dependencies.sort
     assert_match(/^  bootstrap \(~> 5\.3\)$/, lockfile)
     assert_match(/^    bootstrap \(5\.3\.\d+\)$/, lockfile)
   end

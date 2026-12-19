@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   resource :registration, only: %i[ new create ]
   resources :confirmations, only: %i[ new create show ], param: :token
   resource :account, only: :show
+  get "account/avatar/:size", to: "account_avatars#show", as: :account_avatar, constraints: { size: /sidebar|menu/ }
   resource :style_profile, only: :show
   resources :passwords, param: :token
   resources :cards, only: %i[ index show ]
