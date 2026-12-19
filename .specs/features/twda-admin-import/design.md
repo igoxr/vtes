@@ -184,6 +184,23 @@ Nos dois casos não há sucesso falso: `succeeded` só é gravado por `finish!` 
 - **Reuses**: os componentes listados em Code Reuse; layout e breadcrumb atuais
 - Sidebar (TAI-16): em `app/shared/partials/_sidebar.html.erb`, dentro do bloco `if authenticated?`, um grupo com título "Administração" (mesmo padrão `sidebar-heading` + lista dos grupos existentes) e `main_nav_link "Importar TWDA", admin_twda_imports_path`, renderizado só quando `Current.user.role?(:admin) || Current.user.role?(:moderator)` (helper `import_admin_access?` em `ApplicationHelper` ou no helper da navegação). A regra de quem vê roda no helper, coberta por teste de integração; o teste de grupos da sidebar (`design_system_markup_test.rb:98`, usuário sem papel) não muda.
 
+
+### Controles de autenticação na navegação (TAI-17, TAI-18, TAI-19)
+
+- **Purpose**: entrar e sair pela sidebar e pela barra superior (emenda de 2026-12-19, Q13 = A).
+- **Location**: `app/shared/partials/_account_nav.html.erb` (novo, renderizado nos dois lugares com `local: placement`), `app/views/layouts/application.html.erb` (barra superior), `app/shared/partials/_sidebar.html.erb`, `config/locales/pt-BR.yml` (`layouts.application.account_label`, `sign_in`, `sign_up`, `sign_out`), CSS em `app/assets/stylesheets` se o alinhamento pedir (sem estilo inline, DSY-23)
+- **Interfaces**:
+  - Grupo `<div role="group" aria-label="<%= t("layouts.application.account_label") %>">` ("Conta") dentro do `nav` de cada lugar, para que a tecnologia assistiva identifique o bloco (TAI-19)
+  - Autenticado (`authenticated?`): o nome `Current.user.username` em texto (não link) e `button_to t(".sign_out"), session_path, method: :delete, class: "btn btn-outline-secondary btn-sm"` — `button_to` gera `form.button_to` com `_method=delete` e `authenticity_token` quando a proteção está ligada; o `SessionsController#destroy` existente (`app/controllers/sessions_controller.rb:22-24`) encerra a sessão e redireciona com 303 (TAI-18). Nunca `.btn-primary` (DSY-16: um primário por formulário principal).
+  - Deslogado: `link_to t(".sign_in"), new_session_path` e `link_to t(".sign_up"), new_registration_path` com classe `nav-link` (a rota `resource :registration, only: %i[new create]` existe, `config/routes.rb:3`)
+  - Teclado e foco (TAI-19): só `a` e `button` nativos, na ordem do DOM depois dos links da seção; foco visível pelo estilo global de foco existente (AD-027); nome acessível = texto visível ("Sair", "Entrar", "Cadastrar"), sem `aria-label` que o contradiga
+  - Sidebar: o grupo fica **fora** de qualquer `.nav.flex-column` (por exemplo `div.sidebar-account`), no fim do `nav` da sidebar, separado por `hr` como o grupo da coleção
+- **Reuses**: `button_to` com `method: :delete` (padrão de `app/views/decks/show.html.erb:16`), `main_nav_link` não é usado (os controles não são destinos de seção e não levam `aria-current`), `SessionsController#destroy`, rota `new_registration_path`
+- **Testes existentes que mudam por critério novo (não enfraquecimento)**:
+  - `design_system_markup_test.rb:14-24,39-50` (DSY-19) compara **todos** os `a` de `body > nav`: o helper `main_links` passa a incluir `Entrar`/`Cadastrar` quando deslogado; logado não há link novo (nome é texto, Sair é `button`)
+  - `design_system_markup_test.rb:98-121` (BSD-13) lê só `.nav.flex-column`: inalterado se o grupo ficar fora dessas listas
+  - `design_system_markup_test.rb:445` (DSY-16) e o tour (DSY-23, 26 páginas): o botão Sair não pode ser primário nem ter estilo inline
+
 ---
 
 ## Data Models
@@ -287,6 +304,7 @@ Só nas transições terminais (`finish!`, `fail!`), depois do commit do estado;
 | Arquivo órfão se o processo morrer entre a cópia e o `INSERT` | submissão, passos 5→6 | Arquivo esquecido em `storage/import_runs` | Janela de milissegundos; sem varredura de órfãos (não pedida). Registrado. |
 | Desenvolvimento usa `:async` e não tem o job recorrente | `config/environments/development.rb` | Reiniciar o servidor de dev deixa o run `queued`/`running` | Só produção usa Solid Queue (estado atual). Registrado. |
 | Rotas e sidebar travadas por testes | `test/integration/bootstrap_integration_test.rb:150`, `design_system_markup_test.rb:98` | Rotas novas quebram o snapshot; o grupo novo pode quebrar o teste de grupos | Atualizar `routes_snapshot.txt` na fatia das rotas; o grupo só aparece com papel, então o teste de grupos (usuário sem papel) segue igual. |
+| Controles de conta mudam listas travadas por testes de navegação | `test/integration/design_system_markup_test.rb:14-24,39-50,98-121,445` | DSY-19 falha com os links Entrar/Cadastrar no topo; BSD-13 falha se o grupo entrar num `.nav.flex-column`; DSY-16 falha se Sair for primário | S7 atualiza o `main_links` para o critério TAI-17 (mesmos seletores, nenhuma asserção removida), mantém o grupo fora de `.nav.flex-column` e usa `btn-outline-secondary`. |
 | Worktree sem `.bundle/config` | raiz da worktree (BSD-48) | `bin/rails`/`bin/ci` não acham gems; `bootstrap_integration_test.rb:155` falha | Antes da 1ª fatia: `bundle config set --local path vendor/bundle && bundle install` (Handoff do STATE). |
 | Brakeman pode acusar acesso a arquivo por atributo | `ImportRun#file_path` | `bin/ci` vermelho | Caminho derivado de UUID validado; se acusar, tratar no código, nunca com `brakeman.ignore` (AD-008). |
 
@@ -329,9 +347,14 @@ Só nas transições terminais (`finish!`, `fail!`), depois do commit do estado;
 | TAI-14 | `authorize_import_access` nas duas ações, antes do CSRF | S5 |
 | TAI-15 | `Role`, `UserRole`, `User#grant_role!`/`revoke_role!`, `lib/tasks/users.rake` | S1 |
 | TAI-16 | `_sidebar.html.erb`, helper `import_admin_access?` | S6 |
+| TAI-17 | `_account_nav.html.erb` na barra superior e na sidebar; `authenticated?`, `Current.user.username` | S7 |
+| TAI-18 | `button_to ... session_path, method: :delete` (CSRF), `SessionsController#destroy` existente | S7 |
+| TAI-19 | grupo `role="group"` com `aria-label`, controles nativos, foco global | S7 |
 
 ---
 
 ## Confirmed decisions
+
+Emenda de 2026-12-19 (spec.md `## Answers`, Q13 = A, "Aprovar"): TAI-17..19, componente "Controles de autenticação na navegação", fatia S7.
 
 Respostas do usuário em 2026-12-16 (spec.md `## Answers`): P1 = A (reexecutar na reentrega, política acima); P2 = A (link na sidebar, TAI-16); P3 feito (External behavior da spec = `doc`).
