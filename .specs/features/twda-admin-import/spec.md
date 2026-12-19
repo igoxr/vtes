@@ -1,6 +1,6 @@
 # TWDA Admin Import Specification
 
-**Approved**: 2026-12-19 - user: "Q19=A: 40×40 sidebar, 64×64 dropdown (Recomendada); Q20=A: :local no volume Kamal (Recomendada); Q21=A: privado, só o próprio usuário autenticado (Recomendada); Q22=A: Omitir (Recomendada)" (junto às respostas anteriores desta emenda: Foto agora, Active Storage, Só a estrutura e visitante só no topo)
+**Approved**: 2026-12-19 - user: "Q23=A: biblioteca local de SVGs (Recomendada); Q24=B: criar SVG específico. Emenda 4: breadcrumb '/ Início' só em /; links Minha coleção/Meus decks na barra só logado; ícones em todos os botões de ação; Sair só ícone no card; breadcrumb de /collection 'Minha coleção'; padding da sidebar 4/8/8."
 
 ## Problem Statement
 
@@ -28,6 +28,7 @@ A TWDA só pode ser importada pela tarefa `twda:import` com um arquivo local, e 
 | Validar formato e tamanho no fluxo de upload de avatar | Não há upload nesta demanda; os limites e validações serão definidos junto ao recurso futuro de envio. |
 | Links Followers/Sales/Friends do snippet AdminLTE | A resposta desta emenda pede links do próprio app; estes destinos sociais não fazem parte da navegação atual. |
 | Estrela, recado e horário relativo no card | Omitidos conforme Q22; o exemplo AdminLTE servia apenas como referência. |
+| Restyle visual dos grupos da sidebar (tipografia, cores, espaçamento geral e separadores) | Fica para demanda própria futura; esta emenda altera apenas o card de conta e o padding solicitado para o `nav`. |
 
 ---
 
@@ -43,9 +44,13 @@ A justificativa é reunir os destinos pessoais do usuário em Inventário, mante
 | ---------------------- | --------------------------------------------- |
 | BSD-13 | Substituir a expectativa de `Meus decks` em Decks por Inventário, com `Minha coleção` antes de `Meus decks`; manter o grupo só para usuário autenticado. |
 | LRF-20 | Preservar `Precons` antes de `Vencedores` em Decks; verificar que `Meus decks` passou para Inventário e que Inventário fica abaixo de Decks e acima de Administração. |
-| DSV-05 | Atualizar a hierarquia da sidebar para o card de conta acima de Início e Inventário abaixo de Decks; manter os demais destinos e estados de autenticação. |
-| DSY-19 | Atualizar as expectativas da barra superior: VTES segue como primeiro link; Minha coleção e Meus decks passam ao dropdown do usuário na ordem indicada; preservar destinos e estado atual dos links. |
-| BSD-10 | Preservar as garantias do offcanvas da sidebar, foco, Esc e responsividade com o card acima de Início e o novo grupo; o dropdown do topo usa controller Stimulus próprio, sem Bootstrap JS. O card de conta não aparece na sidebar deslogada. |
+| DSV-05 | Atualizar a hierarquia da sidebar para o card de conta acima de Início, com Sair somente por ícone, e Inventário abaixo de Decks; conferir padding superior de 4 px e laterais de 8 px no `nav`; manter os demais destinos e estados de autenticação. |
+| DSY-19 | Atualizar as expectativas da barra superior: VTES segue como primeiro link; para pessoa autenticada, Minha coleção e Meus decks aparecem em sequência na barra e continuam no dropdown; saída no dropdown mantém texto e recebe ícone; visitante permanece sem esses links. |
+| BSD-10 | Preservar as garantias do offcanvas da sidebar, foco, Esc e responsividade com card acima de Início e o novo grupo; verificar ação Sair icon-only com nome acessível e padding definido; o dropdown do topo usa controller Stimulus próprio, sem Bootstrap JS. O card de conta não aparece na sidebar deslogada. |
+| C1 (aprovação do usuário em 2026-12-19) | Aplicar ressalva aprovada para o `<nav class="bg-body-secondary">` da sidebar: padding superior 4 px, esquerdo 8 px e direito 8 px. |
+| Breadcrumb da página inicial | Na `/`, conferir ícone da casa seguido de “/ Início”; demais breadcrumbs permanecem inalterados. |
+| Breadcrumbs da coleção | Em `/collection`, conferir “Minha coleção”; na edição de item, conferir o mesmo rótulo no nível ancestral da coleção. |
+| ButtonComponent e botões equivalentes nas views | Conferir ícone de ação, nome acessível preservado, SVG decorativo ignorado por tecnologia assistiva e `title` + `aria-label` em controles somente com ícone; atualizar testes de marcação das views afetadas. |
 
 ## Must never
 
@@ -73,6 +78,12 @@ A justificativa é reunir os destinos pessoais do usuário em Inventário, mante
 | Recuperação após reinício do worker | Reentrega do job após parada graciosa reexecuta a importação; execução presa por queda dura vira `failed` (interrompida) por reconciliação periódica e o arquivo é apagado | P1 = A; verificação do Solid Queue 1.7.0 no design. | y - P1 |
 | Navegação até a tela | Grupo "Administração" na sidebar com o link "Importar TWDA", visível só para `admin` e `moderator` | P2 = A. | y - P2 |
 | Estrutura e conteúdo dos menus autenticados | Sidebar logada: card acima de Início; Decks contém Precons e Vencedores; Inventário, visível só para logados, contém Minha coleção e Meus decks nesta ordem, abaixo de Decks e acima de Administração. Barra superior logada: dropdown de conta com Minha coleção e Meus decks nesta ordem e Sair. Sidebar deslogada não mostra card nem ações de sessão; a barra superior deslogada mostra Entrar e Cadastrar. | Respostas desta emenda; sem informações de conta para visitantes na sidebar. | y - 2026-12-19 |
+| Links pessoais na barra superior | Para pessoa autenticada, exibir “Minha coleção” e “Meus decks” como links da barra superior nesta ordem e mantê-los no dropdown e no grupo Inventário da sidebar; visitantes não os veem. | Resposta desta emenda; altera TAI-21 quanto à localização, sem remover links do dropdown. | y - 2026-12-19 |
+| Breadcrumb da página inicial | Na rota `/`, sufixar o ícone da casa com “ / Início”; manter breadcrumbs das demais páginas como estão. | Resposta desta emenda. | y - 2026-12-19 |
+| Rótulo do breadcrumb da coleção | Usar “Minha coleção” em `/collection` e como ancestral de coleção no breadcrumb de edição de item. | Resposta do usuário de 2026-12-19; substitui o rótulo atual “Coleção” nesses contextos. | y - 2026-12-19 |
+| Ícones em ações | Usar biblioteca local de SVGs para ícones de ação; toda ação sem ícone semanticamente equivalente recebe SVG próprio, sem usar símbolo enganoso. SVGs decorativos têm `aria-hidden="true"`, rótulos textuais preservam o nome acessível e controles somente com ícone têm `title` e `aria-label`. | Respostas Q23=A e Q24=B. | y - Q23, Q24 |
+| Card de conta e controle Sair | Melhorar hierarquia visual segundo referência: avatar, nome em destaque, papel, “Desde <mês/ano>” e Sair alinhado à direita; botão Sair da sidebar tem 2rem × 2rem e somente ícone, title e aria-label “Sair”, com hover/focus-visible usando tokens do tema. No dropdown, Sair mantém texto e recebe ícone. | Respostas desta emenda; cores fixas do exemplo não se aplicam. | y - 2026-12-19 |
+| Padding do nav da sidebar | `<nav class="bg-body-secondary">` com padding superior 4 px, esquerdo 8 px e direito 8 px. | Ressalva aprovada pelo usuário após percorrer C1. | y - 2026-12-19 |
 | Grafia do novo grupo | “Inventário”. | Confirmada pelo usuário em Q14. | y - Q14 |
 | Capitalização do link da coleção | “Minha coleção”. | Confirmada pelo usuário em Q15. | y - Q15 |
 | Avatar no card e dropdown | Mostrar a foto anexada quando houver; caso contrário, iniciais em círculo. | “Foto agora” revoga Q16; Active Storage mantém a associação do avatar. | y - emenda 2026-12-19 |
@@ -84,7 +95,7 @@ A justificativa é reunir os destinos pessoais do usuário em Inventário, mante
 | Detalhes decorativos da referência | Omitir estrela, recado e horário relativo. | Confirmado pelo usuário em Q22; o exemplo é apenas referência. | y - Q22 |
 | Composição do grupo Decks após a emenda | Manter `Precons` e `Vencedores`; mover `Meus decks` para Inventário. | Confirmado pelo usuário em Q18; preserva a ordem de LRF-20. | y - Q18 |
 
-**Open questions:** none - Q7–Q22, P1 e P2 foram respondidas. As respostas anteriores permanecem vigentes salvo revogações explícitas desta emenda; a verificação do Solid Queue foi feita no design (External behavior = doc, fonte do gem).
+**Open questions:** none - Q7–Q24, P1 e P2 foram respondidas. As respostas anteriores permanecem vigentes salvo revogações explícitas desta emenda; a verificação do Solid Queue foi feita no design (External behavior = doc, fonte do gem).
 
 ## Answers
 
@@ -136,6 +147,16 @@ A justificativa é reunir os destinos pessoais do usuário em Inventário, mante
 - Q20 Serviço Active Storage em produção: "A: :local no volume Kamal (Recomendada)" - TAI-24, TAI-26 / Assumptions
 - Q21 Privacidade e retenção: "A: privado, só o próprio usuário autenticado (Recomendada)" - TAI-26 / Assumptions
 - Q22 Detalhes da imagem de referência: "A: Omitir (Recomendada)" - TAI-23, TAI-25 / Assumptions
+- Pedido do usuário (verbatim): "- No breadcrumb da página http://localhost:3000/, coloque após o icone 'icon-house' o sufixo \" / Início\"; - No menubar superior retorne os links 'Minha coleção' e 'Meus decks' - mantendo os que foram colocados dropdown de identificação do usuário; - Adicione icones nos botões; - Melhore o card de identificação do usuário no sidebar. Por exemplo," + exemplo: botão de logout só com ícone SVG de saída 16×16 (path M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4, polyline 16 17 21 12 16 7, line 21 12 9 12), title="Sair da conta", aria-label="Sair", form_class account-card__logout-form, class account-card__logout-btn 2rem×2rem com raio 0.5rem, sem borda, hover/focus-visible colorido (CSS de exemplo com cores fixas) + imagem de referência do card (avatar redondo vinho com iniciais "MO", nome em destaque "moderator", papel "Moderador", "Desde dez/2026" em cinza, ícone de sair à direita, card escuro com borda sutil). - TAI-27..31; Questions Q23–Q24
+- Ressalva de C1: "No C1, aprovado! única ressalva ... Padding da sidebar: topo 4 px, esquerda 8 px, direita 8 px" - TAI-31; Assumptions
+- Acréscimo à emenda 4 (verbatim): "O breadcumb da página /collection é Minha coleção" - TAI-32; Assumptions
+- Resposta: "Só na página inicial / (Recomendada)" - TAI-27 / Assumptions
+- Resposta: "Só logado (Recomendada)" - TAI-28 / Assumptions; revoga TAI-21/design quanto a links pessoais somente no dropdown
+- Resposta: "Todos os botões de ação do app" - TAI-29 / Assumptions; pendente definição do catálogo e exceções em Q23–Q24
+- Resposta: "Só ícone + tokens do projeto (Recomendada)" - TAI-18, TAI-30 / Assumptions; revoga TAI-18/TAI-22 quanto a texto no Sair do card; o Sair do dropdown mantém texto e recebe ícone
+- Revogações desta emenda: "Minha coleção e Meus decks voltam à barra superior para usuários logados, além do dropdown e Inventário; Sair do card passa a ser só ícone, e no dropdown permanece texto mais ícone." - TAI-18, TAI-21, TAI-22, TAI-28, TAI-30 / Assumptions
+- Q23 Catálogo de ícones: "A: biblioteca local de SVGs (Recomendada)" - TAI-29 / Assumptions
+- Q24 Ícone sem equivalente: "B: criar SVG específico" - TAI-29 / Assumptions
 
 ## User Stories
 
@@ -164,19 +185,25 @@ A justificativa é reunir os destinos pessoais do usuário em Inventário, mante
 15. **TAI-15** WHEN uma tarefa rake concede ou revoga um papel THEN the system SHALL aceitar somente `ROLE=admin` ou `ROLE=moderator` para um usuário existente, criar/atribuir ou remover a associação correspondente de modo idempotente, e recusar qualquer outro papel; o papel `admin` inicial é concedido operacionalmente após o cadastro do primeiro usuário.
 16. **TAI-16** WHERE a pessoa autenticada tem papel `admin` ou `moderator` THEN the system SHALL exibir na sidebar o grupo "Administração" com o link "Importar TWDA" para a tela de importação, e WHERE não tem nenhum desses papéis the system SHALL omitir o grupo e o link.
 17. **TAI-17** WHEN uma pessoa autenticada abre a aplicação THEN the system SHALL mostrar acima de Início um card horizontal com foto anexada ou iniciais, nome, perfil/papel ("Administrador" ou "Moderador"; "Usuário" sem papel), "Membro desde <mês/ano>" e "Sair"; para visitante the system SHALL omitir totalmente o card e SHALL omitir Entrar/Cadastrar da sidebar.
-18. **TAI-18** WHEN o usuário autenticado aciona "Sair" no card da sidebar ou no dropdown superior THEN the system SHALL enviar uma requisição DELETE para `session_path` usando formulário `button_to` protegido por CSRF, com cor cinza outline dentro do tema do projeto e sem botão vermelho, e encerrar a sessão.
+18. **TAI-18** WHEN o usuário autenticado aciona "Sair" no card da sidebar ou no dropdown superior THEN the system SHALL enviar uma requisição DELETE para `session_path` usando formulário `button_to` protegido por CSRF, encerrar a sessão e usar tokens de cor do tema do projeto sem botão vermelho; no card da sidebar o controle SHALL ser somente ícone e no dropdown SHALL manter texto visível acompanhado por ícone.
 19. **TAI-19** WHEN a pessoa opera o dropdown de conta por teclado THEN the system SHALL anunciar `aria-expanded`, abrir/fechar com controller Stimulus próprio, fechar com Esc e gerenciar/restaurar o foco, com controles nativos, nome acessível e foco visível; o controller SHALL operar sem Bootstrap JS, preservando BSD-10 e usando o design system do projeto.
 
 20. **TAI-20** WHERE a pessoa está autenticada THEN the system SHALL exibir na sidebar, abaixo do grupo Decks e acima de Administração, o grupo "Inventário" com "Minha coleção" e "Meus decks" nesta ordem; para visitante SHALL omitir o grupo.
-21. **TAI-21** WHEN pessoa autenticada abre o menu da barra superior THEN the system SHALL mostrar dropdown no design do projeto com foto anexada ou iniciais, nome, perfil/papel ou "Usuário", "Membro desde <mês/ano>", links "Minha coleção" e "Meus Decks" nesta ordem, e rodapé com "Perfil" para `account_path` e controle "Sair"; visitante SHALL ver apenas "Entrar" e "Cadastrar" no topo, sem informações de conta.
+21. **TAI-21** WHEN pessoa autenticada abre o menu da barra superior THEN the system SHALL mostrar dropdown no design do projeto com foto anexada ou iniciais, nome, perfil/papel ou "Usuário", "Membro desde <mês/ano>", links "Minha coleção" e "Meus Decks" nesta ordem, e rodapé com "Perfil" para `account_path` e controle "Sair" com texto visível; os links pessoais também aparecem no primeiro nível da barra conforme TAI-28. Visitante SHALL ver apenas "Entrar" e "Cadastrar" no topo, sem informações de conta.
 22. **TAI-22** WHEN a barra superior é exibida em viewport estreito THEN the system SHALL ocultar o nome visível do toggle mantendo iniciais circulares e nome acessível; em viewport largo SHALL mostrar o nome; o card da sidebar e o dropdown superior SHALL coexistir.
 23. **TAI-23** The system SHALL seguir o design system do projeto para o card e o dropdown; o exemplo AdminLTE SHALL servir somente como referência de layout e comportamento, sem impor suas cores, classes ou aparência.
 
 24. **TAI-24** WHEN o sistema persiste o avatar do usuário THEN the system SHALL instalar as tabelas do Active Storage e associar um único anexo `avatar` a `User` por `has_one_attached :avatar`, sem fornecer formulário, endpoint ou tarefa rake para upload nesta demanda.
 25. **TAI-25** WHEN um avatar anexado é renderizado THEN the system SHALL aceitar somente conteúdo que Active Storage reconhece e consegue processar como imagem, exibir variantes quadradas de 40×40 px na sidebar e 64×64 px no dropdown com corte `object-fit: cover`, usar alt vazio quando nome e papel já identificam a pessoa, e retornar às iniciais se não houver anexo ou se a imagem não puder ser processada; the system SHALL never renderizar conteúdo arbitrário como imagem.
 26. **TAI-26** WHEN o sistema fornece o avatar para renderização THEN the system SHALL entregar o avatar somente ao próprio usuário autenticado, apagar o anexo junto à conta e SHALL never publicar uma URL permanente e pública do blob.
+27. **TAI-27** WHEN a rota inicial `/` renderiza seu breadcrumb THEN the system SHALL mostrar o ícone `icon-house` seguido visualmente pelo texto “ / Início”; em qualquer outra rota, the system SHALL preservar o breadcrumb vigente.
+28. **TAI-28** WHERE a pessoa está autenticada THEN the system SHALL exibir “Minha coleção” e “Meus decks” como links de primeiro nível na barra superior, nesta ordem, além de mantê-los no dropdown da conta e no grupo Inventário da sidebar; para visitante the system SHALL omitir esses links da barra superior.
+29. **TAI-29** WHEN um botão de ação do app é renderizado THEN the system SHALL incluir um ícone SVG de ação da biblioteca local em ButtonComponent e nos botões equivalentes das views, manter o rótulo textual como nome acessível e marcar o SVG decorativo como `aria-hidden="true"`; um botão somente com ícone SHALL fornecer `title` e `aria-label` descritivos. Toda ação sem ícone semanticamente equivalente SHALL receber um SVG específico próprio, sem substituição por símbolo enganoso. A validação SHALL cobrir exemplos de cada família de renderização.
+30. **TAI-30** WHEN o card de conta aparece para pessoa autenticada THEN the system SHALL apresentar avatar, nome em destaque, papel, “Desde <mês/ano>” e Sair alinhado à direita; o controle Sair da sidebar SHALL ter área de 2rem × 2rem, somente ícone, `title="Sair da conta"`, `aria-label="Sair"`, sem borda e estados hover/focus-visible com tokens do tema. No dropdown superior, Sair SHALL manter o texto visível acompanhado por ícone. O card SHALL seguir a hierarquia visual da referência sem impor suas cores fixas.
+31. **TAI-31** WHEN a sidebar é renderizada THEN o `<nav class="bg-body-secondary">` SHALL ter padding superior de 4 px e padding esquerdo e direito de 8 px, preservando o padding inferior existente.
+32. **TAI-32** WHEN o breadcrumb da rota `/collection` ou da edição de um item da coleção é renderizado THEN the system SHALL usar “Minha coleção” como rótulo da página ou do nível ancestral de coleção, respectivamente, em vez de “Coleção”.
 
-**Independent Test**: Conceder por rake os papéis `admin` e `moderator` a usuários de teste, verificar autorização de importação/histórico, grupos e ordem da sidebar, card para usuário autenticado e ausência de card/links de conta na sidebar visitante, dropdown superior visitante/autenticado, saída via DELETE com CSRF, estados responsivos e operação por teclado; anexar imagem válida, imagem não processável e ausência de avatar e confirmar variantes/fallback e acesso privado conforme Q19–Q21, além de upload TWDA válido/inválido, execução e histórico.
+**Independent Test**: Conceder por rake os papéis `admin` e `moderator` a usuários de teste, verificar autorização de importação/histórico, grupos e ordem da sidebar, card para usuário autenticado e ausência de card/links de conta na sidebar visitante, dropdown superior visitante/autenticado, links pessoais de primeiro nível apenas para autenticados, saída via DELETE com CSRF, breadcrumbs da rota `/`, de `/collection` e da edição de item, ícones e nomes acessíveis nos botões de ação, padding solicitado, estados responsivos e operação por teclado; anexar imagem válida, imagem não processável e ausência de avatar e confirmar variantes/fallback e acesso privado conforme Q19–Q21, além de upload TWDA válido/inválido, execução e histórico.
 
 ## Risks
 
@@ -185,6 +212,7 @@ A justificativa é reunir os destinos pessoais do usuário em Inventário, mante
 - Falhas de job e reinício de worker podem deixar registro sem resultado terminal se não houver mecanismo explícito de recuperação.
 - A remoção do arquivo deve ocorrer em sucesso e falha, inclusive quando o job não conclui normalmente.
 - A duração da carga torna percentual de progresso indisponível sem alterações adicionais no importador.
+- A adoção de ícones em todos os botões de ação alcança múltiplas views e pode exigir atualização ampla de testes de marcação; escolhas de catálogo e exceções aguardam Q23–Q24.
 
 ## Sources
 
