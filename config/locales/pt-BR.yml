@@ -66,6 +66,8 @@ pt-BR:
       sign_up: "Cadastrar"
       sign_out: "Sair"
       inventory_group: "Inventário"
+      account_menu: "Menu da conta de %{name}"
+      profile: "Perfil"
       member_since: "Membro desde %{date}"
       roles:
         admin: "Administrador"

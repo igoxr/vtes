@@ -1,25 +1,34 @@
 require "test_helper"
 
-# Sign in and out from the top bar and the sidebar account card (TAI-17, TAI-18, TAI-19), the
-# card's avatar and design (TAI-23, TAI-25), and the sidebar's Inventário group (TAI-20). The
-# top bar keeps its "Conta" group until S11; a visitor has no card.
+# Sign in and out from the top bar's account dropdown and the sidebar account card (TAI-17,
+# TAI-18, TAI-19, TAI-21, TAI-22), their avatar and design (TAI-23, TAI-25), and the sidebar's
+# Inventário group (TAI-20). A visitor has no card and no dropdown: only Entrar and Cadastrar, in
+# the top bar's "Conta" group.
 class AccountNavTest < ActionDispatch::IntegrationTest
   include AvatarHelper
 
   setup { @one = users(:one) }
 
-  def t(key) = I18n.t(key)
+  def t(key, **) = I18n.t(key, **)
 
   def since(user) = I18n.t("layouts.application.member_since", date: I18n.l(user.created_at.to_date, format: :month_year))
 
-  # The top bar's "Conta" group and the sidebar's account card, each a labelled group.
+  # The top bar's "Conta" group (visitor) and the sidebar's account card, each a labelled group;
+  # signed in, the top bar holds the account dropdown instead.
   TOP = "body > nav".freeze
   CARD = "body > aside nav".freeze
-  PLACES = [ TOP, CARD ].freeze
+  MENU = "body > nav > .dropdown.user-menu".freeze
+  PLACES = [ MENU, CARD ].freeze
 
   def account_group(place)
     css_select("#{place} [role=group][aria-label='#{t("layouts.application.account_label")}']").sole
   end
+
+  def menu = css_select(MENU).sole
+  def toggle = menu.css("> button[data-dropdown-target=toggle]").sole
+  def panel = menu.css("> #account-menu").sole
+
+  def compiled_css = Rails.root.join("app/assets/builds/application.css").read.gsub(/\s+/, "")
 
   # The card is the sidebar nav's first element, right before the Início menu.
   def assert_card_above_home
@@ -28,15 +37,17 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     assert_equal [ [ t("layouts.application.home"), root_path ] ], second.css("a").map { [ _1.text, _1["href"] ] }
   end
 
-  test "a signed-in user sees the name and Sair in the top bar and, above Início, the sidebar card with initials, name, role and Membro desde (TAI-17)" do
+  test "a signed-in user sees the account dropdown in the top bar and, above Início, the sidebar card with initials, name, role and Membro desde (TAI-17)" do
     sign_in_as @one
     get root_path
 
-    top = account_group(TOP)
-    assert_equal [ @one.username ], top.css("span").map(&:text)
+    # The top bar's "Conta" group of S7 became the dropdown (TAI-21, emenda 9940941): the name
+    # sits in the toggle and Sair in the panel; Entrar and Cadastrar are gone.
+    assert_select "#{TOP} [role=group][aria-label=?]", t("layouts.application.account_label"), 0
+    assert_equal @one.username, toggle.css("span.user-menu-label").sole.text
     assert_equal [ [ session_path, t("layouts.application.sign_out") ] ],
-                 top.css("form.button_to").map { [ _1["action"], _1.at_css("button").text ] }
-    assert_empty top.css("a")
+                 panel.css("form.button_to").map { [ _1["action"], _1.at_css("button").text ] }
+    assert_select "#{TOP} a[href=?], #{TOP} a[href=?]", new_session_path, new_registration_path, 0
 
     assert_card_above_home
     card = account_group(CARD)
@@ -121,7 +132,7 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     assert_match(/border-radius:var\(--radius-md\)/, rule)
   end
 
-  test "Sair in either place sends a CSRF-protected DELETE to the session, outlined in gray, and ends it (TAI-18)" do
+  test "Sair in the card and in the dropdown sends a CSRF-protected DELETE and ends the session (TAI-18)" do
     previous = ActionController::Base.allow_forgery_protection
     ActionController::Base.allow_forgery_protection = true
 
@@ -129,7 +140,7 @@ class AccountNavTest < ActionDispatch::IntegrationTest
       sign_in_as @one
       get root_path
 
-      form = account_group(place).css("form.button_to[action='#{session_path}']").sole
+      form = css_select(place).sole.css("form.button_to[action='#{session_path}']").sole
       assert_equal "post", form["method"], place
       assert_equal "delete", form.at_css("input[name=_method]")["value"], place
       assert_equal %w[btn btn-outline-secondary btn-sm], form.at_css("button").classes, place
@@ -157,7 +168,9 @@ class AccountNavTest < ActionDispatch::IntegrationTest
       get root_path
 
       # A visitor has no sidebar card (TAI-17 amended in 9940941): only the top bar's group.
-      (signed_in ? PLACES : [ TOP ]).each do |place|
+      # Signed in, the top bar's group became the dropdown, whose toggle carries an aria-label
+      # (TAI-22): its controls are checked in the dropdown TAI-19 test below.
+      [ signed_in ? CARD : TOP ].each do |place|
         controls = account_group(place).css("a, button, input:not([type=hidden]), select, textarea, [tabindex]")
         assert_not_empty controls, place
         controls.each do |control|
@@ -197,5 +210,125 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     get collection_path
     assert_equal %w[sidebar-cards sidebar-decks sidebar-inventory], css_select("body > aside .sidebar-heading").map { _1["id"] }
     assert_select "body > aside [aria-labelledby=sidebar-inventory] a[aria-current=page][href=?]", collection_path, 1
+  end
+
+  test "the account dropdown header shows initials, name - role and Membro desde (TAI-21)" do
+    sign_in_as @one
+    get root_path
+
+    header = panel.css("> .user-menu-header").sole
+    assert_equal "UO", header.css("span.avatar-initials.rounded-circle[aria-hidden=true]").sole.text
+    assert_equal "#{@one.username} - Usuário", header.css("p.user-menu-name").sole.text
+    assert_equal since(@one), header.css("small").sole.text
+    assert_equal [ [ t("layouts.application.collection"), collection_path ], [ t("layouts.application.decks"), decks_path ] ],
+                 panel.css("> .user-menu-body > a.dropdown-item").map { [ _1.text, _1["href"] ] }
+    footer = panel.css("> .user-menu-footer").sole
+    assert_equal [ [ t("layouts.application.profile"), account_path ] ], footer.css("a").map { [ _1.text, _1["href"] ] }
+    assert_equal %w[btn btn-outline-secondary btn-sm], footer.at_css("a").classes
+    assert_equal [ t("layouts.application.sign_out") ], footer.css("form.button_to[action='#{session_path}'] button").map(&:text)
+    # Minha coleção and Meus decks left the bar: only the dropdown links them in the top bar.
+    assert_select "#{TOP} > a[href=?], #{TOP} > a[href=?]", collection_path, decks_path, 0
+    assert_select "#{TOP} a[href=?]", collection_path, 1
+    assert_select "#{TOP} a[href=?]", decks_path, 1
+
+    { "moderator" => "Moderador", "admin" => "Administrador" }.each do |role, label|
+      @one.grant_role!(role)
+      get root_path
+      assert_equal "#{@one.username} - #{label}", panel.css(".user-menu-header p.user-menu-name").sole.text, role
+    end
+
+    sign_out
+    get root_path
+    assert_select "#{TOP} .user-menu, #{TOP} #account-menu, #{TOP} .avatar-initials, #{TOP} .avatar-photo", 0
+    assert_select "#{TOP} a[href=?], #{TOP} a[href=?], #{TOP} a[href=?]", collection_path, decks_path, account_path, 0
+    assert_select "#{TOP} form.button_to", 0
+    assert_equal [ [ t("layouts.application.sign_in"), new_session_path ], [ t("layouts.application.sign_up"), new_registration_path ] ],
+                 account_group(TOP).css("a").map { [ _1.text, _1["href"] ] }
+    assert_no_match(/#{@one.username}|Membro desde/, css_select(TOP).sole.text)
+  end
+
+  test "the toggle keeps an accessible name and hides the visible name below xl (TAI-22)" do
+    sign_in_as @one
+    get root_path
+
+    assert_equal t("layouts.application.account_menu", name: @one.username), toggle["aria-label"]
+    assert_equal "Menu da conta de #{@one.username}", toggle["aria-label"]
+    assert_equal "UO", toggle.css("> span.avatar-initials.rounded-circle").sole.text
+    assert_equal %w[user-menu-label], toggle.css("> span:not(.avatar-initials)").sole.classes
+    assert_match(/\.user-menu-label\{display:none;?\}@media\(width>=75rem\)\{\.user-menu-label\{display:inline;?\}\}/, compiled_css)
+    # The card and the dropdown coexist.
+    assert_select "body > aside .account-card", 1
+    assert_select MENU, 1
+  end
+
+  test "the dropdown toggle announces aria-expanded, controls the menu and needs no Bootstrap JS (TAI-19)" do
+    sign_in_as @one
+    get root_path
+
+    assert_equal "dropdown", menu["data-controller"]
+    assert_equal %w[keydown@window->dropdown#keydown:capture click@window->dropdown#outside focusout->dropdown#focusout], menu["data-action"].split
+    assert_equal [ "button", "false", "account-menu", "true", "dropdown#toggle" ],
+                 [ toggle["type"], toggle["aria-expanded"], toggle["aria-controls"], toggle["aria-haspopup"], toggle["data-action"] ]
+    assert_equal [ "menu", true ], [ panel["data-dropdown-target"], panel.key?("hidden") ]
+    assert_not_includes panel.classes, "show"
+    assert_select "[data-bs-toggle], [data-bs-target], [data-bs-popper]", 0
+
+    panel.css("a, button, input:not([type=hidden]), select, textarea, [tabindex]").each do |control|
+      assert_includes %w[a button], control.name
+      assert control.text.strip.present?
+      assert_nil control["tabindex"]
+      assert (control.classes & %w[dropdown-item btn]).any?, control.to_html
+    end
+    assert_includes toggle.classes, "nav-link"
+
+    controller = Rails.root.join("app/javascript/controllers/dropdown_controller.js").read
+    assert_no_match(/import\s[^\n]*bootstrap|bootstrap\.|new Dropdown|Dropdown\.getOrCreateInstance|"data-bs-/, controller)
+    assert_match(/setAttribute\("aria-expanded", "true"\)/, controller)
+    assert_match(/setAttribute\("aria-expanded", "false"\)/, controller)
+    assert_match(/event\.key === "Escape"\) \{\s+event\.stopPropagation\(\)\s+this\.close\(\)/, controller)
+    assert_match(/this\.toggleTarget\.focus\(\)/, controller)
+    assert_match(/turbo:before-cache/, controller)
+    assert_includes response.body, "controllers/dropdown_controller"
+    assert_match(/:is\(\.btn,[^)]*\.nav-link[^)]*\):focus-visible/, compiled_css)
+  end
+
+  test "the dropdown shows the 64x64 photo in its header and the 40x40 in the toggle when attached, and the initials otherwise (TAI-25)" do
+    sign_in_as @one
+    attach_avatar(@one)
+    get root_path
+
+    photo = panel.css(".user-menu-header img.avatar-photo.rounded-circle").sole
+    assert_equal [ account_avatar_path(:menu), "", "64", "64" ], [ photo["src"], photo["alt"], photo["width"], photo["height"] ]
+    small = toggle.css("img.avatar-photo.rounded-circle").sole
+    assert_equal [ account_avatar_path(:sidebar), "", "40", "40" ], [ small["src"], small["alt"], small["width"], small["height"] ]
+    assert_empty menu.css(".avatar-initials")
+    assert_not_includes menu.to_html, "active_storage"
+
+    @one.avatar.attachment.destroy!
+    force_avatar(@one, io: file_fixture("not_an_image.png").open)
+    get root_path
+    assert_empty menu.css("img")
+    assert_equal %w[UO UO], menu.css("span.avatar-initials[aria-hidden=true]").map(&:text)
+
+    assert_match(/\.user-menu-header\.avatar-initials,\.user-menu-header\.avatar-photo\{inline-size:4rem;block-size:4rem;/, compiled_css)
+    assert_match(/\.avatar-photo\{[^}]*object-fit:cover/, compiled_css)
+  end
+
+  test "the dropdown header shows the 64x64 photo when attached and has no Followers, Sales, Friends, star, message or relative time (TAI-23)" do
+    sign_in_as @one
+    attach_avatar(@one)
+    get root_path
+
+    assert_equal "64", panel.css(".user-menu-header img.avatar-photo").sole["width"]
+    assert_empty menu.css("[style], svg, i, .bi, [class*=fa-]")
+    assert_empty menu.css(".user-header, .user-body, .user-footer, .img-circle, .elevation-2, .btn-danger, .btn-outline-danger, .float-end")
+    assert_no_match(/Followers|Sales|Friends|Seguidores|Vendas|Amigos/i, menu.text)
+    assert_no_match(/\b(atrás|ago|horas?|minutos?)\b/i, menu.text)
+    assert_equal %w[user-menu-header user-menu-body user-menu-footer], panel.element_children.map { _1.classes.first }
+    assert_equal %w[btn btn-outline-secondary btn-sm], panel.css(".user-menu-footer form.button_to button").sole.classes
+
+    header = compiled_css[/\.user-menu-header\{[^}]*\}/]
+    assert_match(/background:var\(--bg-canvas\)/, header)
+    assert_match(/\.user-menu\.dropdown-menu\{inset-block-start:100%;inset-inline:auto0;/, compiled_css)
   end
 end

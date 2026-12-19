@@ -1,0 +1,43 @@
+<%# The end of the top bar (TAI-18, TAI-19, TAI-21..23, TAI-25). A visitor gets only Entrar and
+    Cadastrar, in the labelled "Conta" group, with no account data. Signed in, the account
+    dropdown of dropdown_controller.js (no Bootstrap JS): the toggle carries the 40x40 avatar, the
+    name only from xl and the name in its aria-label at every width; the panel starts hidden and
+    holds the 64x64 avatar, "nome - papel" and "Membro desde", then Minha coleção and Meus decks
+    (main_nav_link, so aria-current stays), then Perfil and Sair (DELETE button_to with CSRF), both
+    gray outline.
+    SPEC_DEVIATION: the visible name uses .user-menu-label (hidden below 75rem, Bootstrap xl), not
+    d-none d-xl-inline. Reason: STY-08 asserts no "none" word anywhere in the page body, and the
+    class d-none would match it. %>
+<% if authenticated? %>
+  <% user = Current.user %>
+  <div class="dropdown user-menu ms-auto" data-controller="dropdown"
+       data-action="keydown@window->dropdown#keydown:capture click@window->dropdown#outside focusout->dropdown#focusout">
+    <button type="button" class="btn btn-link nav-link d-flex align-items-center gap-2"
+            aria-expanded="false" aria-controls="account-menu" aria-haspopup="true"
+            aria-label="<%= t("layouts.application.account_menu", name: user.username) %>"
+            data-dropdown-target="toggle" data-action="dropdown#toggle">
+      <%= avatar_tag(user, :sidebar) %>
+      <span class="user-menu-label"><%= user.username %></span>
+    </button>
+    <div id="account-menu" class="dropdown-menu dropdown-menu-lg dropdown-menu-end" data-dropdown-target="menu" hidden>
+      <div class="user-menu-header">
+        <%= avatar_tag(user, :menu) %>
+        <p class="user-menu-name fw-semibold"><%= "#{user.username} - #{user_role_label(user)}" %></p>
+        <small class="text-body-secondary"><%= member_since(user) %></small>
+      </div>
+      <div class="user-menu-body">
+        <%= main_nav_link t("layouts.application.collection"), collection_path, class: "dropdown-item" %>
+        <%= main_nav_link t("layouts.application.decks"), decks_path, class: "dropdown-item" %>
+      </div>
+      <div class="user-menu-footer">
+        <%= link_to t("layouts.application.profile"), account_path, class: "btn btn-outline-secondary btn-sm" %>
+        <%= button_to t("layouts.application.sign_out"), session_path, method: :delete, class: "btn btn-outline-secondary btn-sm" %>
+      </div>
+    </div>
+  </div>
+<% else %>
+  <%= tag.div role: "group", aria: { label: t("layouts.application.account_label") }, class: "d-flex align-items-center gap-3 ms-auto" do %>
+    <%= link_to t("layouts.application.sign_in"), new_session_path, class: "nav-link" %>
+    <%= link_to t("layouts.application.sign_up"), new_registration_path, class: "nav-link" %>
+  <% end %>
+<% end %>

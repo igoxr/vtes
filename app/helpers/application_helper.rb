@@ -10,11 +10,12 @@ module ApplicationHelper
     link_to label, cards_path(kind:), class: "nav-link", aria: { current: }
   end
 
-  def main_nav_link(label, path)
+  # class: "dropdown-item" for the account dropdown's links, which keep aria-current (DSY-20).
+  def main_nav_link(label, path, class: "nav-link")
     current = if current_page?(path) then "page"
     elsif path != root_path && request.path.start_with?("#{path}/") then "true"
     end
-    link_to label, path, class: "nav-link", aria: { current: }
+    link_to label, path, class: binding.local_variable_get(:class), aria: { current: }
   end
 
   # The sidebar's Administração group (TAI-16): only for admin and moderator.

@@ -44,9 +44,7 @@
       <%= catalog_nav_link t(".crypt"), "crypt" %>
       <%= main_nav_link t(".precons"), precons_path %>
       <%= main_nav_link t(".top_twda"), twda_decks_path %>
-      <%= main_nav_link t(".decks"), decks_path if authenticated? %>
-      <%= main_nav_link t(".collection"), collection_path if authenticated? %>
-      <%= render "partials/account_nav", placement: :top %>
+      <%= render "partials/account_menu" %>
     </nav>
     <%# The trail (LRF-22) on a full-width bar stuck below the top bar (LRF-24), with a detail
         page's own actions (ID, links) at its end. %>

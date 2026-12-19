@@ -134,5 +134,6 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
     get cards_path
     assert_select "nav a[href=?]", collection_path, "Minha coleção"
     assert_select "#sidebar [aria-labelledby=sidebar-inventory] a[href=?]", collection_path, "Minha coleção"
+    assert_select "body > nav #account-menu a.dropdown-item[href=?]", collection_path, "Minha coleção"
   end
 end

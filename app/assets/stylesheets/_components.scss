@@ -163,6 +163,74 @@
     color: var(--text-primary);
   }
 
+  /* Account dropdown at the end of the top bar (TAI-19, TAI-21, TAI-23): the toggle is a plain
+     nav-link (no underline), the panel hangs from its right edge with no Popper (no
+     data-bs-popper), with the 64x64 avatar over "nome - papel" and "Membro desde", the links,
+     then Perfil and Sair. */
+  body > nav.navbar .user-menu .nav-link {
+    text-decoration: none;
+  }
+
+  /* The name beside the avatar only from Bootstrap's xl (TAI-22); the toggle's aria-label names
+     it at every width. */
+  .user-menu-label {
+    display: none;
+  }
+
+  @media (width >= 75rem) {
+    .user-menu-label {
+      display: inline;
+    }
+  }
+
+  .user-menu .dropdown-menu {
+    inset-block-start: 100%;
+    inset-inline: auto 0;
+    min-inline-size: 17.5rem;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .user-menu-header {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    padding: var(--space-4) var(--space-3) var(--space-3);
+    background: var(--bg-canvas);
+    text-align: center;
+  }
+
+  .user-menu-header .avatar-initials,
+  .user-menu-header .avatar-photo {
+    inline-size: 4rem;
+    block-size: 4rem;
+    font-size: var(--text-lg);
+  }
+
+  .user-menu-name {
+    margin: 0;
+    color: var(--text-primary);
+  }
+
+  .user-menu-body {
+    padding-block: var(--space-2);
+    border-block: 1px solid var(--border-subtle);
+  }
+
+  .user-menu .dropdown-item[aria-current] {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--accent-primary);
+    text-underline-offset: 0.25em;
+  }
+
+  .user-menu-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+
   /* The menu icon button (bi-list): a square target, no text. */
   .sidebar-trigger {
     inline-size: 2.5rem;
