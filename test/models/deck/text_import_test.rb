@@ -299,4 +299,15 @@ class Deck::TextImportTest < ActiveSupport::TestCase
     assert_empty result.warnings
     assert_equal deck.deck_cards.to_h { [ _1.card_id, _1.quantity ] }, result.quantities
   end
+
+  test "a line with a leading article resolves to the catalog's 'Name, The' card and the text becomes applicable (DECK-13, DECK-17)" do
+    coven = library(100_004, "Coven, The", "Master")
+    Card.update_all("name_search = unaccent(name)")
+
+    result = import(deck_text(library: "1x The Coven\n1x Coven, The\n"))
+
+    assert result.applicable?, result.lines.map(&:error_messages).inspect
+    assert_equal [ coven, coven ], result.lines.map(&:card)
+    assert_equal({ coven.id => 2 }, result.quantities)
+  end
 end

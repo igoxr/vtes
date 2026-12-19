@@ -7,6 +7,9 @@ module Catalog
     Reference = Data.define(:kind, :name, :group, :advanced)
 
     ANY_GROUP = "ANY"
+    # The catalog files "The Coven" as "Coven, The"; either form of an article names that card.
+    LEADING_ARTICLE = /\A(the|an|a)\s+(.+)\z/i
+    TRAILING_ARTICLE = /\A(.+?),\s*(the|an|a)\z/i
     QUALIFIER = /\s*\((?:G(\d+|ANY))?\s*(ADV)?\)\z/i
 
     # `(G2)` → group "2", not advanced; `(G2 ADV)` → group "2", advanced;
@@ -36,12 +39,18 @@ module Catalog
     # Returns { Reference => Card | :not_found | Array<Card> } with one query,
     # whatever the number of references. Names match ignoring case and accents,
     # within the reference's kind; a stated group or advanced flag then filters.
+    # The name as written wins; only when it finds nothing is the other form of
+    # a leading/trailing article tried ("The Coven" <-> "Coven, The").
     def self.resolve(references)
       references = references.uniq
-      matches = candidates(references)
+      alternates = references.to_h { |reference| [ reference, article_alternate(reference.name) ] }.compact
+      matches = candidates(references + alternates.map { |reference, name| reference.with(name:) })
 
       references.to_h do |reference|
         found = matches.fetch([ reference.kind, reference.name ], []).select { |card| qualified?(card, reference) }
+        if found.empty? && alternates.key?(reference)
+          found = matches.fetch([ reference.kind, alternates[reference] ], []).select { |card| qualified?(card, reference) }
+        end
         outcome = found.size == 1 ? found.first : (found.empty? ? :not_found : found.sort_by(&:id))
         [ reference, outcome ]
       end
@@ -62,6 +71,15 @@ module Catalog
           .group_by { |card| [ card.ref_kind, card.ref_name ] }
     end
     private_class_method :candidates
+
+    def self.article_alternate(name)
+      if (match = LEADING_ARTICLE.match(name))
+        "#{match[2]}, #{match[1]}"
+      elsif (match = TRAILING_ARTICLE.match(name))
+        "#{match[2]} #{match[1]}"
+      end
+    end
+    private_class_method :article_alternate
 
     def self.qualified?(card, reference)
       (reference.group.nil? || card.crypt_group.to_s.upcase == reference.group) &&

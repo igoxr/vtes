@@ -25,6 +25,8 @@ class Catalog::CardReferenceTest < ActiveSupport::TestCase
     Card.create!(id:, kind: :crypt, name:, card_type: "Vampire", crypt_group: group, advanced:, capacity: 5)
   end
 
+  def ref(kind, name) = Catalog::CardReference.parse(kind, name)
+
   def library(id, name)
     Card.create!(id:, kind: :library, name:, card_type: "Master")
   end
@@ -94,6 +96,32 @@ class Catalog::CardReferenceTest < ActiveSupport::TestCase
     assert_equal @gilbert_g6, resolve_one(:crypt, "Gilbert Duane (G6)")
     assert_equal @any, resolve_one(:crypt, "Anarch Free Agent")
     assert_equal @any_adv, resolve_one(:crypt, "Ambrogino Giovanni (ADV)")
+  end
+
+  test "resolve: a leading article finds the catalog form 'Name, The', and the written form finds it too (DECK-13)" do
+    coven = library(100_020, "Coven, The")
+    anarch = library(100_021, "Anarch Manifesto, An")
+    Card.update_all("name_search = unaccent(name)")
+
+    result = Catalog::CardReference.resolve([ ref("library", "The Coven"), ref("library", "the COVEN"), ref("library", "Coven, The"),
+                                              ref("library", "An Anarch Manifesto") ])
+
+    assert_equal [ coven, coven, coven, anarch ], result.values
+    assert_equal :not_found, Catalog::CardReference.resolve([ ref("crypt", "The Coven") ]).values.first
+  end
+
+  test "resolve: the name as written wins over the article form, and a trailing article finds a leading one (DECK-13, DECK-14)" do
+    exact = library(100_022, "The Rack")
+    other = library(100_023, "Rack, The")
+    Card.update_all("name_search = unaccent(name)")
+
+    result = Catalog::CardReference.resolve([ ref("library", "The Rack"), ref("library", "Rack, The") ])
+
+    assert_equal [ exact, other ], result.values
+    assert_equal exact, Catalog::CardReference.resolve([ ref("library", "The Rack") ]).values.first
+    only_leading = library(100_024, "The Slaughterhouse")
+    Card.update_all("name_search = unaccent(name)")
+    assert_equal only_leading, Catalog::CardReference.resolve([ ref("library", "Slaughterhouse, The") ]).values.first
   end
 
   test "the label of every card resolves back to that same card (DECK-17)" do
