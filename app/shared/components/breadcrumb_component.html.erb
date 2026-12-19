@@ -1,7 +1,7 @@
 <nav aria-label="<%= t("components.breadcrumb.label") %>" class="breadcrumb-trail">
   <ol class="breadcrumb">
     <% if @current.nil? %>
-      <li class="breadcrumb-item active" aria-current="page"><%= home %></li>
+      <li class="breadcrumb-item active" aria-current="page"><%= helpers.icon_house %><span class="breadcrumb-home-divider" aria-hidden="true"> / </span><span><%= t("components.breadcrumb.home") %></span></li>
     <% else %>
       <li class="breadcrumb-item"><%= link_to home, root_path %></li>
       <% @ancestors.each do |label, href| %>

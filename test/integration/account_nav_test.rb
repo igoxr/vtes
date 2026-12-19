@@ -13,6 +13,12 @@ class AccountNavTest < ActionDispatch::IntegrationTest
 
   def since(user) = I18n.t("layouts.application.member_since", date: I18n.l(user.created_at.to_date, format: :month_year))
 
+  # The card's shorter "Desde <mês de ano>" (TAI-30); the dropdown keeps "Membro desde".
+  def since_short(user) = I18n.t("layouts.application.member_since_short", date: I18n.l(user.created_at.to_date, format: :month_year))
+
+  # The card's Sair: icon-only, named by aria-label "Sair" and titled "Sair da conta" (TAI-30).
+  def card_signout(card) = card.css("form.button_to[action='#{session_path}'] button").sole
+
   # The top bar's "Conta" group (visitor) and the sidebar's account card, each a labelled group;
   # signed in, the top bar holds the account dropdown instead.
   TOP = "body > nav".freeze
@@ -52,17 +58,19 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     assert_card_above_home
     card = account_group(CARD)
     assert_equal "UO", card.css("span.avatar-initials.rounded-circle[aria-hidden=true]").sole.text
-    assert_equal [ @one.username, "Usuário", since(@one) ], card.css(".account-card-identity > span").map(&:text)
+    # The card says "Desde" (TAI-30) and its Sair has no visible text, only the accessible name.
+    assert_equal [ @one.username, "Usuário", since_short(@one) ], card.css(".account-card-identity > span").map(&:text)
     assert_match(/\AMembro desde \p{Ll}+ de \d{4}\z/, since(@one))
+    assert_match(/\ADesde \p{Ll}+ de \d{4}\z/, since_short(@one))
     assert_includes card.at_css(".account-card-name").classes, "fw-semibold"
-    assert_equal [ [ session_path, t("layouts.application.sign_out") ] ],
-                 card.css("form.button_to").map { [ _1["action"], _1.at_css("button").text ] }
+    assert_equal [ [ session_path, "", t("layouts.application.sign_out") ] ],
+                 card.css("form.button_to").map { [ _1["action"], _1.at_css("button").text, _1.at_css("button")["aria-label"] ] }
     assert_empty card.css("a, img")
 
     { "moderator" => "Moderador", "admin" => "Administrador" }.each do |role, label|
       @one.grant_role!(role)
       get root_path
-      assert_equal [ @one.username, label, since(@one) ], account_group(CARD).css(".account-card-identity > span").map(&:text), role
+      assert_equal [ @one.username, label, since_short(@one) ], account_group(CARD).css(".account-card-identity > span").map(&:text), role
     end
 
     css = Rails.root.join("app/assets/builds/application.css").read.gsub(/\s+/, "")
@@ -119,7 +127,11 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     get root_path
     card = account_group(CARD)
 
-    assert_empty card.css("[style], svg, i, .bi, [class*=fa-]")
+    # The no-svg assertion is narrowed: TAI-30 makes the card's Sair an icon-only button, whose
+    # aria-hidden log-out IconComponent is the only svg allowed; no other svg or icon font.
+    assert_empty card.css("[style], i, .bi, [class*=fa-]")
+    assert_empty card.css("svg").reject { _1.matches?(".account-card__logout-btn > svg.icon.icon-log-out[aria-hidden=true]:only-child") }
+    assert_equal 1, card.css("svg").size
     assert_empty card.css(".user-header, .user-body, .user-footer, .img-circle, .elevation-2, .btn-danger, .btn-outline-danger")
     assert_equal %w[account-card], card.classes
     assert_no_match(/\b(atrás|ago|horas?|minutos?)\b/i, card.text)
@@ -143,7 +155,9 @@ class AccountNavTest < ActionDispatch::IntegrationTest
       form = css_select(place).sole.css("form.button_to[action='#{session_path}']").sole
       assert_equal "post", form["method"], place
       assert_equal "delete", form.at_css("input[name=_method]")["value"], place
-      assert_equal %w[btn btn-outline-secondary btn-sm], form.at_css("button").classes, place
+      # The card's Sair is the icon-only button of TAI-30; the dropdown keeps the gray outline.
+      expected = place == CARD ? %w[btn account-card__logout-btn] : %w[btn btn-outline-secondary btn-sm]
+      assert_equal expected, form.at_css("button").classes, place
       token = form.at_css("input[name=authenticity_token]")["value"]
       assert token.present?, place
 
@@ -175,8 +189,15 @@ class AccountNavTest < ActionDispatch::IntegrationTest
         assert_not_empty controls, place
         controls.each do |control|
           assert_includes %w[a button], control.name, place
-          assert control.text.strip.present?, place
-          assert_nil control["aria-label"], place
+          # The card's Sair is icon-only (TAI-30): no visible text, its name is the aria-label
+          # "Sair" and its title the hint; every other control keeps visible text and no aria-label.
+          if control.classes.include?("account-card__logout-btn")
+            assert_equal [ "", t("layouts.application.sign_out"), t("layouts.application.sign_out_title") ],
+                         [ control.text.strip, control["aria-label"], control["title"] ], place
+          else
+            assert control.text.strip.present?, place
+            assert_nil control["aria-label"], place
+          end
           assert_nil control["tabindex"], place
           assert_nil control["aria-current"], place
           assert (control.classes & %w[nav-link btn]).any?, place
@@ -226,10 +247,12 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     assert_equal [ [ t("layouts.application.profile"), account_path ] ], footer.css("a").map { [ _1.text, _1["href"] ] }
     assert_equal %w[btn btn-outline-secondary btn-sm], footer.at_css("a").classes
     assert_equal [ t("layouts.application.sign_out") ], footer.css("form.button_to[action='#{session_path}'] button").map(&:text)
-    # Minha coleção and Meus decks left the bar: only the dropdown links them in the top bar.
-    assert_select "#{TOP} > a[href=?], #{TOP} > a[href=?]", collection_path, decks_path, 0
-    assert_select "#{TOP} a[href=?]", collection_path, 1
-    assert_select "#{TOP} a[href=?]", decks_path, 1
+    # Minha coleção and Meus decks are back in the bar (TAI-28, which revokes their removal by
+    # TAI-21): the top bar links each twice, once in the bar and once in the dropdown.
+    assert_select "#{TOP} > a[href=?]", collection_path, 1
+    assert_select "#{TOP} > a[href=?]", decks_path, 1
+    assert_select "#{TOP} a[href=?]", collection_path, 2
+    assert_select "#{TOP} a[href=?]", decks_path, 2
 
     { "moderator" => "Moderador", "admin" => "Administrador" }.each do |role, label|
       @one.grant_role!(role)
@@ -353,5 +376,59 @@ class AccountNavTest < ActionDispatch::IntegrationTest
       assert_nil button["aria-label"], text
     end
     assert_match(/\.btn>svg\.icon\+span\{margin-inline-start:var\(--space-2\)/, compiled_css)
+  end
+
+  test "signed in, Minha coleção then Meus decks are top bar links and stay in the dropdown (TAI-28)" do
+    sign_in_as @one
+    get root_path
+
+    bar = css_select("#{TOP} > a.nav-link").map { [ _1.text, _1["href"] ] }
+    assert_equal [ [ t("layouts.application.top_twda"), twda_decks_path ], [ t("layouts.application.collection"), collection_path ],
+                   [ t("layouts.application.decks"), decks_path ] ], bar.last(3)
+    assert_equal css_select("#{TOP} > *").index(css_select(MENU).sole) - 1, css_select("#{TOP} > *").index(css_select("#{TOP} > a[href='#{decks_path}']").sole),
+                 "Meus decks sits right before the account dropdown"
+    assert_equal [ [ t("layouts.application.collection"), collection_path ], [ t("layouts.application.decks"), decks_path ] ],
+                 panel.css(".user-menu-body > a.dropdown-item").map { [ _1.text, _1["href"] ] }
+    assert_equal [ collection_path, decks_path ], css_select("body > aside [aria-labelledby=sidebar-inventory] a").map { _1["href"] }
+
+    sign_out
+    get root_path
+    assert_select "#{TOP} a[href=?], #{TOP} a[href=?]", collection_path, decks_path, 0
+  end
+
+  test "the sidebar Sair is a 2rem icon-only button titled Sair da conta and labelled Sair (TAI-30)" do
+    sign_in_as @one
+    @one.update_column(:created_at, Time.zone.local(2026, 12, 3, 10))
+    get root_path
+
+    card = account_group(CARD)
+    assert_equal %w[span div form], card.element_children.map(&:name), "avatar, identity, Sair at the end"
+    assert_equal [ "UO", @one.username, "Usuário", "Desde dezembro de 2026" ],
+                 [ card.at_css("> .avatar-initials").text, *card.css(".account-card-identity > span").map(&:text) ]
+    assert_equal %w[button_to account-card__logout-form], card.element_children.last.classes
+
+    button = card_signout(card)
+    assert_equal [ "Sair da conta", "Sair", "" ], [ button["title"], button["aria-label"], button.text.strip ]
+    assert_equal %w[svg], button.element_children.map(&:name)
+    assert_equal "icon icon-log-out", button.at_css("> svg[aria-hidden=true][focusable=false]")["class"]
+    assert_equal %w[btn account-card__logout-btn], button.classes
+
+    # The dropdown's Sair keeps its visible text with the icon (TAI-18).
+    dropdown = panel.css(".user-menu-footer form.button_to button").sole
+    assert_equal [ "Sair", nil, %w[svg span] ], [ dropdown.text, dropdown["aria-label"], dropdown.element_children.map(&:name) ]
+
+    rule = compiled_css[/\.account-card__logout-btn\{[^}]*\}/]
+    assert_match(/inline-size:2rem;block-size:2rem/, rule)
+    assert_match(/border:0/, rule)
+    assert_match(/--bs-btn-border-width:0/, rule)
+    assert_match(/--bs-btn-border-radius:var\(--radius-sm\)/, rule)
+    assert_match(/--bs-btn-hover-color:var\(--text-primary\);--bs-btn-hover-bg:var\(--bg-surface-hover\)/, rule)
+    focus = compiled_css[/\.account-card__logout-btn:focus-visible\{[^}]*\}/]
+    assert_equal ".account-card__logout-btn:focus-visible{color:var(--text-primary);background-color:var(--bg-surface-hover)}", focus
+    assert_match(/\.account-card__logout-form\{flex:none;margin-inline-start:auto;?\}/, compiled_css)
+    assert_match(/\.account-card-identity>\.account-card-since\{white-space:normal;?\}/, compiled_css, "Desde wraps, never cut")
+    assert_no_match(/#[0-9a-f]{3,8}\b|rgba?\(/i, [ rule, focus ].join, "theme tokens only, no fixed color")
+    assert_match(/:is\(\.btn,[^)]*\):focus-visible/, compiled_css, "the global focus outline of .btn")
+    assert_equal "8px", Rails.root.join("app/assets/stylesheets/tokens.css").read[/--radius-sm:\s*([^;]+);/, 1]
   end
 end

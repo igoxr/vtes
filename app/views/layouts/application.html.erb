@@ -44,6 +44,12 @@
       <%= catalog_nav_link t(".crypt"), "crypt" %>
       <%= main_nav_link t(".precons"), precons_path %>
       <%= main_nav_link t(".top_twda"), twda_decks_path %>
+      <%# Signed in, Minha coleção and Meus decks are also top bar links (TAI-28), besides the
+          account dropdown and the sidebar's Inventário. %>
+      <% if authenticated? %>
+        <%= main_nav_link t(".collection"), collection_path %>
+        <%= main_nav_link t(".decks"), decks_path %>
+      <% end %>
       <%= render "partials/account_menu" %>
     </nav>
     <%# The trail (LRF-22) on a full-width bar stuck below the top bar (LRF-24), with a detail

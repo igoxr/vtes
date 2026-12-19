@@ -1,15 +1,19 @@
-<%# The account card above Início, only for a signed-in user (TAI-17, TAI-18, TAI-25): one dark
-    row, a labelled "Conta" group outside every .nav.flex-column (not a section, no heading).
+<%# The account card above Início, only for a signed-in user (TAI-17, TAI-18, TAI-25, TAI-30): one
+    dark row, a labelled "Conta" group outside every .nav.flex-column (not a section, no heading).
     The 40x40 photo from the private route (empty alt: the name and role beside it identify
-    the person) or the initials in a circle, the username, the role, "Membro desde" and Sair as
-    a DELETE button_to with the CSRF token. A visitor gets no card: Entrar and Cadastrar live
-    only in the top bar. %>
+    the person) or the initials in a circle, the username in bold, the role, "Desde <mês de ano>"
+    and, at the end, Sair as an icon-only 2rem DELETE button_to with the CSRF token, titled
+    "Sair da conta" and labelled "Sair". A visitor gets no card: Entrar and Cadastrar live only in
+    the top bar.
+    SPEC_DEVIATION: the Sair classes are account-card__logout-form/-btn, not design.md's account-card-signout.
+    Reason: the user's example of the amendment (spec Answers) names them so; no criterion fixes the name. %>
 <%= tag.div role: "group", aria: { label: t("layouts.application.account_label") }, class: "account-card" do %>
   <%= avatar_tag(Current.user, :sidebar) %>
   <div class="account-card-identity">
     <span class="account-card-name fw-semibold"><%= Current.user.username %></span>
     <span class="account-card-role text-body-secondary small"><%= user_role_label(Current.user) %></span>
-    <span class="account-card-since text-body-secondary small"><%= member_since(Current.user) %></span>
+    <span class="account-card-since text-body-secondary small"><%= member_since_short(Current.user) %></span>
   </div>
-  <%= button_to t("layouts.application.sign_out"), session_path, method: :delete, class: "btn btn-outline-secondary btn-sm" %>
+  <%= button_to(session_path, method: :delete, form_class: "button_to account-card__logout-form", class: "btn account-card__logout-btn",
+        title: t("layouts.application.sign_out_title"), aria: { label: t("layouts.application.sign_out") }) { render Components::IconComponent.new(:"log-out") } %>
 <% end %>

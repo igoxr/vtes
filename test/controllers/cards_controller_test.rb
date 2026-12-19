@@ -515,9 +515,12 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     user = users(:one)
 
     get root_path
-    assert_equal [ [ "Início", nil, "page" ] ], trail
+    # The home of `/` shows " / Início" after the house (TAI-27): the slash is aria-hidden and
+    # Início became visible text, so the visually-hidden span of the home is checked on the
+    # other routes' home link below instead.
+    assert_equal [ [ "/ Início", nil, "page" ] ], trail
     assert_select "body > .page-bar li.breadcrumb-item.active svg.icon-house[aria-hidden=true]", 1
-    assert_select "body > .page-bar li.breadcrumb-item .visually-hidden", "Início"
+    assert_select "body > .page-bar li.breadcrumb-item.active > span:not([aria-hidden]):not(.visually-hidden)", "Início"
 
     anonymous = {
       cards_path(kind: "crypt") => [ [ "Cripta", nil, "page" ] ],
@@ -539,6 +542,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
       assert_response :success, path
       assert_equal [ HOME, *expected ], trail, path
       assert_select "body > .page-bar li.breadcrumb-item a[href='/'] svg.icon-house[aria-hidden=true]", 1, path
+      assert_select "body > .page-bar li.breadcrumb-item a[href='/'] .visually-hidden", "Início"
     end
 
     own = Deck.create!(user:, name: "Meu Deck")
@@ -553,8 +557,8 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
       deck_comparison_path(own) => [ [ "Meus decks", decks_path, nil ], [ "Meu Deck", deck_path(own), nil ], [ "Comparação", nil, "page" ] ],
       deck_suggestions_path(own) => [ [ "Meus decks", decks_path, nil ], [ "Meu Deck", deck_path(own), nil ], [ "Sugestões", nil, "page" ] ],
       new_deck_import_path(own) => [ [ "Meus decks", decks_path, nil ], [ "Meu Deck", deck_path(own), nil ], [ "Importar", nil, "page" ] ],
-      collection_path => [ [ "Coleção", nil, "page" ] ],
-      edit_collection_item_path(item) => [ [ "Coleção", collection_path, nil ], [ "Editar item", nil, "page" ] ],
+      collection_path => [ [ "Minha coleção", nil, "page" ] ],
+      edit_collection_item_path(item) => [ [ "Minha coleção", collection_path, nil ], [ "Editar item", nil, "page" ] ],
       new_collection_import_path => [ [ "Coleção", collection_path, nil ], [ "Importar coleção", nil, "page" ] ],
       account_path => [ [ "Conta", nil, "page" ] ],
       style_profile_path => [ [ "Perfil", nil, nil ], [ "Perfil de estilo", nil, "page" ] ]
@@ -571,6 +575,39 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     post collection_import_path, params: { file: fixture_file_upload("collection_import/mixed.csv", "text/csv") }
     get collection_import_path
     assert_response :success
+    assert_equal [ HOME, [ "Coleção", collection_path, nil ], [ "Importar coleção", nil, "page" ] ], trail
+  end
+
+  test "the home breadcrumb shows the house icon followed by / Início, only on / (TAI-27)" do
+    get root_path
+    home = css_select("body > .page-bar li.breadcrumb-item.active[aria-current=page]").sole
+    assert_equal %w[svg span span], home.element_children.map(&:name)
+    assert_equal [ "icon-house", " / ", "true", "Início" ],
+                 [ home.at_css("> svg")["class"], home.css("> span")[0].text, home.css("> span")[0]["aria-hidden"], home.css("> span")[1].text ]
+    assert_equal "/ Início", home.text.squish
+    assert_includes home.css("> span")[0].classes, "breadcrumb-home-divider"
+    css = Rails.root.join("app/assets/builds/application.css").read.gsub(/\s+/, "")
+    assert_includes css, ".page-bar.breadcrumb-home-divider{padding-inline:var(--bs-breadcrumb-item-padding-x)}",
+                    "the slash keeps the spacing of the other dividers inside the flex item"
+
+    [ cards_path(kind: "crypt"), precons_path ].each do |path|
+      get path
+      assert_equal HOME, trail.first, path
+      assert_no_match(%r{/ Início}, css_select("body > .page-bar").sole.text.squish, path)
+    end
+  end
+
+  test "the collection and item edit breadcrumbs say Minha coleção (TAI-32)" do
+    user = users(:one)
+    item = CollectionItem.create!(user:, printing: Card.find(200002).printings.first, quantity: 1)
+    sign_in_as user
+
+    get collection_path
+    assert_equal [ HOME, [ "Minha coleção", nil, "page" ] ], trail
+    get edit_collection_item_path(item)
+    assert_equal [ HOME, [ "Minha coleção", collection_path, nil ], [ "Editar item", nil, "page" ] ], trail
+    # The collection import keeps "Coleção" (TAI-32 names only these two pages).
+    get new_collection_import_path
     assert_equal [ HOME, [ "Coleção", collection_path, nil ], [ "Importar coleção", nil, "page" ] ], trail
   end
 

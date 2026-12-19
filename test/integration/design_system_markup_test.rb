@@ -11,8 +11,8 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
   # Main navigation in order, as [label, path]. Library before crypt: user decision of 2026-12-14.
   # Signed out, the account group ends the bar with Entrar and Cadastrar (TAI-17, TAI-21); signed
-  # in, the account dropdown ends it with Minha coleção, Meus decks (in this order) and Perfil
-  # (TAI-21), still links of body > nav.
+  # in, Minha coleção and Meus decks follow Decks Vencedores as bar links (TAI-28) and the account
+  # dropdown ends it with them again and Perfil (TAI-21), still links of body > nav.
   def main_links(authenticated:)
     links = [
       [ t("app.name"), root_path ],
@@ -21,8 +21,8 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
       [ t("layouts.application.precons"), precons_path ],
       [ t("layouts.application.top_twda"), twda_decks_path ]
     ]
-    links += [ [ t("layouts.application.collection"), collection_path ], [ t("layouts.application.decks"), decks_path ],
-               [ t("layouts.application.profile"), account_path ] ] if authenticated
+    personal = [ [ t("layouts.application.collection"), collection_path ], [ t("layouts.application.decks"), decks_path ] ]
+    links += [ *personal, *personal, [ t("layouts.application.profile"), account_path ] ] if authenticated
     links += [ [ t("layouts.application.sign_in"), new_session_path ], [ t("layouts.application.sign_up"), new_registration_path ] ] unless authenticated
     links
   end
@@ -64,9 +64,10 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
     sign_in_as @one
     get root_path
-    # Meus decks left the bar for the account dropdown (TAI-21): the bar's own links end at
-    # Decks Vencedores, and the dropdown lists Meus decks after Minha coleção.
-    assert_equal [ t("layouts.application.top_twda"), nil ], css_select("body > nav > a").map(&:text).values_at(4, 5)
+    # Minha coleção and Meus decks are back as bar links after Decks Vencedores (TAI-28 revokes
+    # their removal by TAI-21), and the dropdown still lists Meus decks after Minha coleção.
+    assert_equal [ t("layouts.application.top_twda"), t("layouts.application.collection"), t("layouts.application.decks"), nil ],
+                 css_select("body > nav > a").map(&:text).values_at(4, 5, 6, 7)
     assert_equal [ t("layouts.application.collection"), t("layouts.application.decks") ],
                  css_select("body > nav #account-menu a.dropdown-item").map(&:text)
   end
@@ -76,11 +77,15 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
     # Perfil is not a section: a button-styled link of the dropdown footer, never current (see
     # "a page outside the nav sections" below).
-    main_links(authenticated: true).reject { _2 == account_path }.each do |label, path|
+    # Minha coleção and Meus decks link twice, from the bar and from the dropdown (TAI-28): both
+    # links of the destination are current, no other link is.
+    links = main_links(authenticated: true).reject { _2 == account_path }
+    links.uniq.each do |label, path|
       get path
 
-      assert_select "body > nav a[aria-current]", 1
-      assert_select "body > nav a[aria-current=page][href=?]", path, text: label
+      count = links.count { _2 == path }
+      assert_select "body > nav a[aria-current]", count
+      assert_select "body > nav a[aria-current=page][href=?]", path, text: label, count:
     end
   end
 
@@ -89,16 +94,17 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     card = Card.create!(id: 100_001, kind: :library, name: "Seed One", card_type: "Master")
     sign_in_as @one
 
+    # Meus decks links from the bar and the dropdown (TAI-28): both carry the section mark.
     {
-      card_path(card) => [ t("layouts.application.library"), cards_path(kind: "library") ],
-      deck_path(deck) => [ t("layouts.application.decks"), decks_path ],
-      deck_suggestions_path(deck) => [ t("layouts.application.decks"), decks_path ]
-    }.each do |page, (label, section)|
+      card_path(card) => [ t("layouts.application.library"), cards_path(kind: "library"), 1 ],
+      deck_path(deck) => [ t("layouts.application.decks"), decks_path, 2 ],
+      deck_suggestions_path(deck) => [ t("layouts.application.decks"), decks_path, 2 ]
+    }.each do |page, (label, section, count)|
       get page
 
       assert_response :success
-      assert_select "body > nav a[aria-current]", 1
-      assert_select "body > nav a[aria-current=true][href=?]", section, text: label
+      assert_select "body > nav a[aria-current]", count
+      assert_select "body > nav a[aria-current=true][href=?]", section, text: label, count:
     end
   end
 
@@ -166,9 +172,11 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     sign_in_as @one
     get decks_path
 
-    assert_select "body > nav a[aria-current]", 1
+    # Meus decks links from the bar and from the account dropdown (TAI-28): both carry the mark,
+    # the only destination marked in the top bar.
+    assert_select "body > nav a[aria-current]", 2
     assert_select "body > aside a[aria-current]", 1
-    # Meus decks moved from the bar into the account dropdown (DSY-20): its item keeps the mark.
+    assert_select "body > nav > a.nav-link[aria-current=page][href=?]", decks_path, 1
     assert_select "body > nav #account-menu a.dropdown-item[aria-current=page][href=?]", decks_path
     assert_select "body > aside a.nav-link[aria-current=page][href=?]", decks_path
 
@@ -205,6 +213,17 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "body > nav .dropdown[data-controller=dropdown] > button[data-action='dropdown#toggle']", 1
     assert_select "[data-bs-toggle], [data-bs-target]", 0
     assert_no_match(/import\s[^\n]*bootstrap|bootstrap\.|new Dropdown/, Rails.root.join("app/javascript/controllers/dropdown_controller.js").read)
+  end
+
+  test "the sidebar nav has 4px top and 8px side padding in the compiled CSS (TAI-31)" do
+    get root_path
+    assert_select "body > aside .offcanvas-body > nav.bg-body-secondary:not([style])", 1
+
+    css = Rails.root.join("app/assets/builds/application.css").read.gsub(/\s+/, "")
+    paddings = css.scan(/\.sidebar\.offcanvas-body>nav\{([^}]*)\}/).flatten.flat_map { _1.scan(/padding[^:;]*:[^;]*/) }
+    assert_equal [ "padding:var(--space-1)var(--space-2)var(--space-6)" ], paddings, "top, sides, bottom; no other rule pads it"
+    tokens = Rails.root.join("app/assets/stylesheets/tokens.css").read
+    assert_equal %w[4px 8px 24px], %w[1 2 6].map { tokens[/--space-#{_1}:\s*([^;]+);/, 1] }
   end
 
   test "the top bar is a sticky navbar, never fixed, and the compiled CSS does not fix it (BSD-10)" do

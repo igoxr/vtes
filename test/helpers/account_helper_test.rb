@@ -32,6 +32,13 @@ class AccountHelperTest < ActionView::TestCase
     assert_equal "Membro desde dezembro de 2026", member_since(user)
   end
 
+  test "member_since_short is Desde with the month and year of the sign-up, for the sidebar card (TAI-30)" do
+    user = users(:one)
+    user.update_column(:created_at, Time.zone.local(2026, 12, 3, 10))
+
+    assert_equal "Desde dezembro de 2026", member_since_short(user)
+  end
+
   test "avatar_variant is nil without an attachment, for a non-image blob and for an image the processor rejects (TAI-25)" do
     user = users(:two)
     assert_nil avatar_variant(user, :sidebar)

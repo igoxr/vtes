@@ -37,4 +37,9 @@ module AccountHelper
   def member_since(user)
     t("layouts.application.member_since", date: l(user.created_at.to_date, format: :month_year))
   end
+
+  # "Desde dezembro de 2026", the sidebar card's shorter form of member_since (TAI-30).
+  def member_since_short(user)
+    t("layouts.application.member_since_short", date: l(user.created_at.to_date, format: :month_year))
+  end
 end

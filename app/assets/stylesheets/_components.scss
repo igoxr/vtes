@@ -91,7 +91,8 @@
     flex: 1 1 auto;
     flex-direction: column;
     gap: var(--space-3);
-    padding: var(--space-4) var(--space-3) var(--space-6);
+    /* 4px on top and 8px on the sides, the bottom kept (TAI-31). */
+    padding: var(--space-1) var(--space-2) var(--space-6);
     border-inline-end: 1px solid var(--border-subtle);
   }
 
@@ -161,6 +162,43 @@
 
   .account-card-name {
     color: var(--text-primary);
+  }
+
+  /* "Desde <mês de ano>" wraps rather than being cut by the ellipsis of the narrow card (TAI-30). */
+  .account-card-identity > .account-card-since {
+    white-space: normal;
+  }
+
+  /* Sair of the card (TAI-30): an icon-only 2rem square at the end of the row, no border, the
+     muted ink of the theme; hover and keyboard focus fill it with the hover surface and the
+     primary ink, plus the global focus outline of .btn. Only theme tokens, no fixed color. */
+  .account-card__logout-form {
+    flex: none;
+    margin-inline-start: auto;
+  }
+
+  .account-card__logout-btn {
+    --bs-btn-padding-x: 0;
+    --bs-btn-padding-y: 0;
+    --bs-btn-border-width: 0;
+    --bs-btn-border-radius: var(--radius-sm);
+    --bs-btn-color: var(--text-secondary);
+    --bs-btn-bg: transparent;
+    --bs-btn-hover-color: var(--text-primary);
+    --bs-btn-hover-bg: var(--bg-surface-hover);
+    --bs-btn-active-color: var(--text-primary);
+    --bs-btn-active-bg: var(--bg-surface-hover);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border: 0;
+  }
+
+  .account-card__logout-btn:focus-visible {
+    color: var(--text-primary);
+    background-color: var(--bg-surface-hover);
   }
 
   /* Account dropdown at the end of the top bar (TAI-19, TAI-21, TAI-23): the toggle is a plain
@@ -967,6 +1005,12 @@
   .page-bar .breadcrumb-item {
     display: flex;
     align-items: center;
+  }
+
+  /* The " / " between the house and Início of the home (TAI-27): a flex item drops its edge
+     spaces, so it gets the spacing of Bootstrap's own dividers. */
+  .page-bar .breadcrumb-home-divider {
+    padding-inline: var(--bs-breadcrumb-item-padding-x);
   }
 
   .icon-house {
