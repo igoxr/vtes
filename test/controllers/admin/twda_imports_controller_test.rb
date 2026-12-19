@@ -252,6 +252,7 @@ class Admin::TwdaImportsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#current_run .badge", I18n.t("import_runs.statuses.queued")
     form = css_select("form[enctype='multipart/form-data']").sole
     assert_equal 1, form.css("button.btn-primary[type=submit]").size
+    assert_equal 1, form.css("button.btn-primary[type=submit] > svg.icon-upload[aria-hidden=true]:first-child").size
 
     # The gesture: submit the form with no file chosen.
     post form["action"], params: { form.css("input[type=file]").sole["name"] => "" }

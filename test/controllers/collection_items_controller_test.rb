@@ -244,7 +244,7 @@ class CollectionItemsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "a[href=?]", edit_collection_item_path(item), "Editar"
     assert_select "form[action=?][data-turbo-confirm=?]", collection_item_path(item), "Remover este item da coleção?" do
-      assert_select "button, input[type=submit]", /Remover/
+      assert_select "button[type=submit]", /Remover/
     end
   end
 

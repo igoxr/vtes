@@ -10,5 +10,5 @@
     <%= form.label :password_confirmation, t(".password_confirmation"), class: "form-label" %>
     <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", placeholder: t(".password_confirmation"), maxlength: 72, class: "form-control" %>
   </div>
-  <%= form.submit t(".submit"), class: "btn btn-primary" %>
+  <%= form.button(type: :submit, name: nil, class: "btn btn-primary") { action_label(:"key", t(".submit")) } %>
 <% end %>

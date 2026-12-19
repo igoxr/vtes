@@ -5,7 +5,7 @@
   <p><%= t(".report_counts", applied: @valid_count, rejected: @rejected_count) %></p>
   <p><%= t(".current", count: @current_count) %></p>
   <p>
-    <%= render Components::ButtonComponent.new(t(".download_rejected"), href: collection_import_path(format: :csv), variant: :outline) if @rejected_count.positive? %>
+    <%= render Components::ButtonComponent.new(t(".download_rejected"), href: collection_import_path(format: :csv), variant: :outline, icon: :download) if @rejected_count.positive? %>
     <%= link_to t(".back"), collection_path %>
   </p>
   <h2><%= t(".rejected_rows") %></h2>
@@ -26,8 +26,8 @@
   <% end %>
 
   <div class="d-flex flex-wrap align-items-center gap-2 my-3">
-    <%= button_to t(".confirm"), confirm_collection_import_path, class: "btn btn-primary" %>
-    <%= button_to t(".cancel"), collection_import_path, method: :delete, class: "btn btn-danger" %>
+    <%= button_to(confirm_collection_import_path, class: "btn btn-primary") { action_label(:"check2-circle", t(".confirm")) } %>
+    <%= button_to(collection_import_path, method: :delete, class: "btn btn-danger") { action_label(:"x-lg", t(".cancel")) } %>
   </div>
 
   <%= render Components::NavTabsComponent.new(CollectionImportsController::STATUSES.map { [ t(".filter.#{_1}"), collection_import_path(status: _1), @status == _1 ] }, label: t(".filter_label")) %>

@@ -1,8 +1,8 @@
 <% breadcrumb([ t("breadcrumbs.collection"), nil ]) %>
 <h1><%= t(".title") %></h1>
 <div class="d-flex flex-wrap align-items-center gap-2 my-3">
-  <%= render Components::ButtonComponent.new(t(".import"), href: new_collection_import_path, variant: :outline) %>
-  <%= render Components::ButtonComponent.new(t(".export"), href: collection_export_path(format: :csv), variant: :outline) %>
+  <%= render Components::ButtonComponent.new(t(".import"), href: new_collection_import_path, variant: :outline, icon: :upload) %>
+  <%= render Components::ButtonComponent.new(t(".export"), href: collection_export_path(format: :csv), variant: :outline, icon: :download) %>
 </div>
 
 <% if @page.total_count.zero? %>
@@ -22,8 +22,8 @@
            item.quantity,
            item.condition.present? ? t("collection_items.conditions.#{item.condition}") : t(".not_informed"),
            item.language.present? ? t("collection_items.languages.#{item.language}") : t(".not_informed"),
-           safe_join([ render(Components::ButtonComponent.new(t(".edit"), href: edit_collection_item_path(item), variant: :outline, size: :sm)),
-                       button_to(t(".remove"), collection_item_path(item), method: :delete, form: { data: { turbo_confirm: t(".confirm_remove") } }, class: "btn btn-danger btn-sm") ], " ") ]
+           safe_join([ render(Components::ButtonComponent.new(t(".edit"), href: edit_collection_item_path(item), variant: :outline, size: :sm, icon: :pencil)),
+                       button_to(collection_item_path(item), method: :delete, form: { data: { turbo_confirm: t(".confirm_remove") } }, class: "btn btn-danger btn-sm") { action_label(:trash, t(".remove")) } ], " ") ]
        end %>
     <%= render "partials/table", headers:, rows: %>
   <% end %>

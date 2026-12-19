@@ -19,7 +19,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
       assert_select "input#q[type=search][name=q]"
       assert_select "input[type=radio][name=kind][value=crypt][checked]"
       assert_select "input[type=radio][name=kind][value=library]:not([checked])"
-      assert_select "input.btn.btn-primary[type=submit][value=Buscar]:not([name])"
+      assert_select "button.btn.btn-primary[type=submit]:not([name])", text: "Buscar"
     end
 
     { "crypt" => "Cripta", "library" => "Biblioteca" }.each do |kind, title|

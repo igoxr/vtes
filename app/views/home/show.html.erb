@@ -9,7 +9,7 @@
   <%= form_with url: cards_path, method: :get, class: "landing-search", role: "search" do %>
     <div class="landing-search__row">
       <%= render Components::FormFieldComponent.new("q", nil, label: t(".search_label"), type: :search, placeholder: t(".search_placeholder")) %>
-      <%= submit_tag t(".search_submit"), name: nil, class: "btn btn-primary" %>
+      <%= button_tag(type: "submit", name: nil, class: "btn btn-primary") { action_label(:search, t(".search_submit")) } %>
     </div>
     <%= render Components::ToggleGroupComponent.new("kind", [ [ t("layouts.application.crypt"), "crypt" ], [ t("layouts.application.library"), "library" ] ], "crypt", type: :single, label: t(".kind_label")) %>
   <% end %>

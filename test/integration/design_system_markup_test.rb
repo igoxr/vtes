@@ -692,6 +692,49 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_equal %i[button_to link submit], families.keys.sort, families.inspect
   end
 
+  test "every action button of the tour carries an aria-hidden svg and an accessible name, and no submit is an input (TAI-29)" do
+    check = lambda do |name|
+      assert_select "input[type=submit]", { count: 0 }, name
+      css_select(ACTION_BUTTONS).each do |button|
+        label = button["aria-label"].presence || button.text.strip
+        icon = button.element_children.first
+        assert_equal "svg", icon&.name, "#{name}: #{button.to_html}"
+        assert_equal "true", icon["aria-hidden"], "#{name}: #{label}"
+        assert_match(/\Aicon icon-[a-z0-9-]+\z/, icon["class"], "#{name}: #{label}")
+        assert_predicate label, :present?, "#{name}: #{button.to_html}"
+      end
+    end
+    visited = []
+    tour do |name|
+      check.(name)
+      visited << name
+    end
+
+    @one.grant_role!("admin")
+    get admin_twda_imports_path
+    assert_response :success
+    assert_select "main form button[type=submit]", 1
+    check.("admin/twda_imports#index")
+
+    assert_equal 26, visited.size
+  end
+
+  test "an icon-only action has title and aria-label (TAI-29)" do
+    icon_only = []
+    tour do |name|
+      css_select(".btn:not(label):not(.btn-close):not(.page-link):not(.nav-link), form.button_to button").each do |button|
+        next if button.text.strip.present?
+
+        assert_equal "svg", button.element_children.first&.name, "#{name}: #{button.to_html}"
+        assert_predicate button["title"], :present?, "#{name}: #{button.to_html}"
+        assert_predicate button["aria-label"], :present?, "#{name}: #{button.to_html}"
+        icon_only << name
+      end
+    end
+
+    assert_equal 26, icon_only.uniq.size
+  end
+
   OLD_KIT = LegacyKitMarkup::SELECTOR
 
   test "the catalog and the card page carry no kit markup, keep data-kind and unique ids, and list in a .table (BSD-24)" do

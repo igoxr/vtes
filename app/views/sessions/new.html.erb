@@ -10,7 +10,7 @@
     <%= form.label :password, t(".password"), class: "form-label" %>
     <%= form.password_field :password, required: true, autocomplete: "current-password", placeholder: t(".password"), maxlength: 72, class: "form-control" %>
   </div>
-  <%= form.submit t(".submit"), class: "btn btn-primary" %>
+  <%= form.button(type: :submit, name: nil, class: "btn btn-primary") { action_label(:"box-arrow-in-right", t(".submit")) } %>
 <% end %>
 <br>
 

@@ -6,5 +6,5 @@
     <%= form.label :email_address, t(".email_address"), class: "form-label" %>
     <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: t(".email_address"), value: params[:email_address], class: "form-control" %>
   </div>
-  <%= form.submit t(".submit"), class: "btn btn-primary" %>
+  <%= form.button(type: :submit, name: nil, class: "btn btn-primary") { action_label(:"envelope", t(".submit")) } %>
 <% end %>

@@ -10,7 +10,7 @@
             class: "w-auto mw-100", description: t(".file_description"), autofocus: @errors.present?,
             error: (tag.ul(safe_join(@errors.map { tag.li(_1) }), class: "error mb-0") if @errors.present?)) %>
     </div>
-    <%= render Components::ButtonComponent.new(t(".submit"), type: "submit") %>
+    <%= render Components::ButtonComponent.new(t(".submit"), type: "submit", icon: :upload) %>
   <% end %>
 <% end %>
 
