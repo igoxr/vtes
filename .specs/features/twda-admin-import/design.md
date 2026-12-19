@@ -193,20 +193,29 @@ Substitui o desenho da S7 (`93b6b3a`, grupo "Conta" com nome em texto + "Sair" n
 - `user_initials(user) -> String`: até 2 letras maiúsculas do `username`, separado por `_`, `-` ou `.`; com uma só parte, as 2 primeiras letras (`user_one` → `UO`, `probe` → `PR`). Não há campo de nome no modelo; o "nome" exibido é o `username`.
 - `user_role_label(user) -> String`: `"Administrador"` se `role?(:admin)`, senão `"Moderador"` se `role?(:moderator)`, senão `"Usuário"` (i18n `layouts.application.roles.*`). Com os dois papéis vale Administrador.
 - `member_since(user) -> String`: `t("layouts.application.member_since", date: l(user.created_at.to_date, format: :month_year))`, com `date.formats.month_year: "%B de %Y"` no pt-BR (nomes de mês do `rails-i18n`) → "Membro desde dezembro de 2026".
-- Avatar = `<span class="avatar-initials rounded-circle" aria-hidden="true">UO</span>` (só iniciais, sem foto, TAI-23/Q16); o nome acessível vem do texto do nome ao lado.
+- Avatar (emenda `9940941`, revoga Q16): foto anexada quando `avatar_variant(user, size)` devolve uma variante processada; senão `<span class="avatar-initials rounded-circle" aria-hidden="true">UO</span>`. A foto usa `alt=""` (nome e papel ao lado já identificam a pessoa, TAI-25). Ver "Avatar (Active Storage)" abaixo.
 
 **Sidebar (`app/shared/partials/_sidebar.html.erb`, novo `app/shared/partials/_account_card.html.erb`)** — TAI-17, TAI-18, TAI-20:
 - Ordem dentro do `nav` da sidebar: card de conta → Início → Cartas → Decks (`Precons`, `Vencedores`) → Inventário (só logado: `Minha coleção`, `Meus decks`, por `main_nav_link`, com `aria-current`) → Administração (só admin/moderator, TAI-16).
-- Card: `div.account-card` escuro (`bg-body-tertiary`/tokens existentes, sem estilo inline) em linha: avatar + bloco com nome (`fw-semibold`) e papel (`text-body-secondary small`) + `button_to "Sair"` `btn btn-outline-secondary btn-sm`. Visitante: o card mostra links "Entrar" e "Cadastrar" (`nav-link`/`btn` outline, nunca `.btn-primary`, DSY-16). O card fica **fora** de qualquer `.nav.flex-column` e não é um grupo de seção (sem `sidebar-heading`).
+- Card: `div.account-card` escuro (`bg-body-tertiary`/tokens existentes, sem estilo inline) em linha: avatar + bloco com nome (`fw-semibold`) e papel (`text-body-secondary small`) + `button_to "Sair"` `btn btn-outline-secondary btn-sm`. Inclui "Membro desde <mês de ano>" (`member_since`, TAI-17 emendada) e o avatar de 40×40. **Visitante: sem card e sem Entrar/Cadastrar na sidebar** (emenda `9940941`); para visitante a sidebar começa em Início. O card fica **fora** de qualquer `.nav.flex-column` e não é um grupo de seção (sem `sidebar-heading`).
 - Inventário: `<div class="sidebar-group"><p id="sidebar-inventory" class="sidebar-heading">Inventário</p><div class="nav flex-column" role="group" aria-labelledby="sidebar-inventory">…</div></div>`, no lugar do bloco atual da coleção. O `hr` exigido pelo BSD-09 (1 logado, 0 visitante) continua separando o bloco pessoal; a posição exata do `hr` é do Designer, desde que o BSD-09 siga com a mesma contagem.
 - Sai da sidebar: `Meus decks` do grupo Decks e o grupo "Conta" da S7 (o card o substitui).
 
+### Avatar (Active Storage) — TAI-24, TAI-25, TAI-26 (emenda `9940941`)
+
+- **Instalação**: `bin/rails active_storage:install` (migration das tabelas `active_storage_blobs`, `active_storage_attachments`, `active_storage_variant_records`; `db/schema.rb` atualizado). Serviço já configurado: `test` (Disk `tmp/storage`), `local` em desenvolvimento e produção (Disk `storage/`, volume Kamal `vtes_storage:/rails/storage`, Q20). Sem upload, formulário, rota de envio ou rake (TAI-24, Out of Scope).
+- **Processador de imagens (decisão pendente, ver `## Pending confirmation` P4)**: o Rails 8.1 usa `:vips` por padrão; o `Gemfile` tem `image_processing` 2.3.1, que **não** traz `ruby-vips` nem `mini_magick` (`Gemfile.lock:142`, sem dependências), e a máquina de desenvolvimento não tem `libvips` (há ImageMagick 6.9 em `/usr/bin/convert`); o `Dockerfile:19,35` instala `libvips`. Recomendado: gem `ruby-vips` + `libvips` local (padrão do Rails, já no Docker). Sem processador, nenhuma variante é gerada e a S9 não fecha a TAI-25.
+- **Modelo** (`app/models/user.rb`): `has_one_attached :avatar` (dependent padrão `:purge_later`: apagar o usuário enfileira `ActiveStorage::PurgeJob`, que remove blob e arquivo, TAI-26). Validação `avatar_is_image`: quando anexado, `avatar.variable?` (tipo identificado pelo conteúdo, `identify` padrão do Active Storage) senão erro `avatar.not_an_image` — conteúdo arbitrário não fica anexado como avatar. Variantes nomeadas: `has_one_attached :avatar do |a| a.variant :sidebar, resize_to_fill: [40, 40]; a.variant :menu, resize_to_fill: [64, 64] end`.
+- **Exibição segura** (`AccountHelper#avatar_variant(user, size) -> ActiveStorage::VariantWithRecord | nil`): `nil` sem anexo ou com anexo não `variable?`; senão `user.avatar.variant(size).processed`, com `rescue` de `ActiveStorage::Error`, `ImageProcessing::Error` e do erro do processador (`Vips::Error` na recomendação) → `nil` e as iniciais (TAI-25). `AccountHelper#avatar_tag(user, size)` renderiza `<img src="<%= account_avatar_path(size) %>" alt="" width height class="avatar-photo rounded-circle">` (CSS `object-fit: cover`) ou o `span` das iniciais.
+- **Entrega privada** (TAI-26): `config.active_storage.draw_routes = false` em `config/application.rb` (as rotas `/rails/active_storage/*` deixam de existir: nenhuma URL de blob, assinada permanente ou pública). Rota própria `get "account/avatar/:size", to: "account_avatars#show", as: :account_avatar, constraints: { size: /sidebar|menu/ }`; `AccountAvatarsController#show` (autenticado pelo concern; visitante → login) usa **só** `Current.user` (sem id na URL, nunca o avatar de outro), `variant = avatar_variant(Current.user, params[:size].to_sym)`; `nil` → `head :not_found`; senão `send_data variant.download, type: variant.content_type || variant.blob.content_type, disposition: :inline` com `Cache-Control: private, max-age=300` e `X-Content-Type-Options: nosniff`. `routes_snapshot.txt` ganha a rota.
+- **Testes**: `test/models/user/avatar_test.rb` (anexo único, rejeição de não imagem, purge ao apagar — usuário sem `import_runs`, que têm FK `RESTRICT`), `test/controllers/account_avatars_controller_test.rb` (dono recebe 40×40/64×64 `image/*` e `private`; outro usuário não tem rota para o avatar alheio; visitante redirecionado; sem anexo ou não processável → 404; `/rails/active_storage/...` → 404), `test/helpers/account_helper_test.rb` (`avatar_variant` nil nos casos de fallback). Fixtures `test/fixtures/files/avatar.png` (PNG pequeno não quadrado) e `test/fixtures/files/not_an_image.png` (texto com extensão `.png`). Nomes terminam com o ID entre parênteses.
+
 **Barra superior (`app/views/layouts/application.html.erb`, novo `app/shared/partials/_account_menu.html.erb`, novo `app/javascript/controllers/dropdown_controller.js`)** — TAI-18, TAI-19, TAI-21, TAI-22, TAI-23:
 - Saem da barra os links `Meus decks` e `Minha coleção` (passam ao dropdown) e o grupo "Conta" da S7. Ficam a marca, o botão do menu, Biblioteca, Cripta, Precons, Decks Vencedores (DSY-19 inalterado nesses).
-- Visitante: no fim da barra, `link_to "Entrar"` e `link_to "Cadastrar"` (`nav-link`), como na S7.
+- Visitante: no fim da barra, só `link_to "Entrar"` e `link_to "Cadastrar"` (`nav-link`), sem nenhuma informação de conta (TAI-21); é o único lugar onde aparecem. O dropdown usa o avatar de 64×64 (`avatar_tag(user, :menu)`) no cabeçalho e o de 40×40 no toggle. A S11 apaga `app/shared/partials/_account_nav.html.erb` (o ramo `:sidebar` já está morto desde a S8, `8ce7760`).
 - Logado: `<div class="dropdown user-menu ms-auto" data-controller="dropdown">` com
   - toggle `<button type="button" class="btn btn-link nav-link d-flex align-items-center gap-2" aria-expanded="false" aria-controls="account-menu" aria-haspopup="true" data-dropdown-target="toggle" data-action="dropdown#toggle">` + avatar + `<span class="d-none d-xl-inline">nome</span>`; nome acessível do botão = `aria-label` com o nome (`t(".account_menu", name:)` → "Menu da conta de user_one"), presente também abaixo de `xl` (TAI-22);
-  - painel `<div id="account-menu" class="dropdown-menu dropdown-menu-lg dropdown-menu-end" data-dropdown-target="menu" hidden>` com: cabeçalho (avatar, "nome - papel", `<small>` `member_since`), corpo (`Minha coleção`, `Meus decks`, nesta ordem, `dropdown-item` gerado por `main_nav_link`-equivalente que mantém `aria-current`), rodapé (`link_to "Perfil", account_path, class: "btn btn-outline-secondary btn-sm"` e `button_to "Sair"` `btn btn-outline-secondary btn-sm`). Nada de foto, Followers/Sales/Friends, estrela, recado ou horário relativo (TAI-23).
+  - painel `<div id="account-menu" class="dropdown-menu dropdown-menu-lg dropdown-menu-end" data-dropdown-target="menu" hidden>` com: cabeçalho (avatar, "nome - papel", `<small>` `member_since`), corpo (`Minha coleção`, `Meus decks`, nesta ordem, `dropdown-item` gerado por `main_nav_link`-equivalente que mantém `aria-current`), rodapé (`link_to "Perfil", account_path, class: "btn btn-outline-secondary btn-sm"` e `button_to "Sair"` `btn btn-outline-secondary btn-sm`). Nada de Followers/Sales/Friends, estrela, recado ou horário relativo (Q22); cores e classes do design system do projeto, o AdminLTE só como referência (TAI-23).
   - O painel usa `hidden` (não `.show` do Bootstrap JS): sem JS o menu fica fechado e os destinos continuam na sidebar.
 - `dropdown_controller.js` (Stimulus próprio, sem `bootstrap.Dropdown`, BSD-10):
   - `toggle()`: abre/fecha; ao abrir remove `hidden`, põe `.show` (para o CSS do Bootstrap), `aria-expanded="true"` e foca o primeiro item; ao fechar, o inverso e devolve o foco ao toggle (quando o foco estava dentro);
@@ -227,6 +236,9 @@ Substitui o desenho da S7 (`93b6b3a`, grupo "Conta" com nome em texto + "Sair" n
 | BSD-19 | `design_system_markup_test.rb:156-167` | Só ajusta seletores se o destino atual mudar de lugar | DSY-20 |
 | BSD-09 | `design_system_markup_test.rb:169-178` | Mesma contagem de `hr` (0 visitante, 1 logado) | inalterado se o Designer mantiver o `hr` |
 | BSD-10, BSD-12 | `design_system_markup_test.rb:180-228` | Acrescentar: o dropdown não usa `data-bs-toggle` e o JS do Bootstrap não é carregado; nada removido | TAI-19 |
+| Visitante na sidebar (S8) | `test/integration/account_nav_test.rb` (teste do visitante com Entrar/Cadastrar no card) | Passa a exigir ausência de card e de Entrar/Cadastrar na sidebar, e presença deles só na barra superior | TAI-17 e TAI-21 emendadas em `9940941` |
+| BSD-10 (sidebar visitante) | `design_system_markup_test.rb:180-228` | Acrescentar: sem `.account-card` para visitante | TAI-17 emendada; tabela de impacto da spec |
+| Rotas | `test/fixtures/files/routes_snapshot.txt` | Acrescentar `GET /account/avatar/:size(.:format) account_avatars#show` | TAI-26 |
 | TAI-17..19 (S7) | `test/integration/account_nav_test.rb:16-90` | Reescritos para o card e o dropdown; o teste de CSRF do TAI-18 é mantido e passa a cobrir os dois `button_to` novos | emenda TAI-17..19 |
 | Sidebar Decks | `test/controllers/cards_controller_test.rb:477-486` | Logado: Decks = `[Precons, Vencedores]`, `Meus decks` no `#sidebar-inventory` | TAI-20 |
 | Link da coleção | `test/controllers/collections_controller_test.rb:131-135` | Conferir o link no Inventário e no dropdown | TAI-20, TAI-21 |
@@ -356,6 +368,7 @@ Só nas transições terminais (`finish!`, `fail!`), depois do commit do estado;
 
 - **AD-052 (candidata) — Arquivo de importação em diretório próprio, não Active Storage.** `storage/import_runs/<uuid>.json` (volume Kamal), apagado em toda transição terminal. Motivo: Active Storage não está instalado e traria rotas públicas e jobs para um arquivo efêmero. Reverter = instalar Active Storage e migrar o campo.
 - **AD-053 (candidata) — Registro de execuções `import_runs` genérico.** Nome sem `twda_`, contagens em `import_run_counts` (nome/valor) e mensagens em texto, para a I1 acrescentar fonte, gatilho e hash sem renomear. Reverter depois exigiria migrar o histórico.
+- **AD-055 (candidata) — Avatar privado por controller próprio.** Active Storage instalado só para o avatar, com `draw_routes = false` e `GET /account/avatar/:size` servindo apenas o avatar do usuário autenticado; o arquivo de importação segue em diretório próprio (AD-052). Reverter = reabrir as rotas do Active Storage com URLs assinadas e expiração.
 - **AD-054 (candidata) — Recuperação de execução interrompida.** Reexecutar na reentrega após parada graciosa + reaper por tempo para queda dura. Toca TAI-12 e a I1, que reutiliza o registro.
 
 ---
@@ -380,13 +393,16 @@ Só nas transições terminais (`finish!`, `fail!`), depois do commit do estado;
 | TAI-14 | `authorize_import_access` nas duas ações, antes do CSRF | S5 |
 | TAI-15 | `Role`, `UserRole`, `User#grant_role!`/`revoke_role!`, `lib/tasks/users.rake` | S1 |
 | TAI-16 | `_sidebar.html.erb`, helper `import_admin_access?` | S6 |
-| TAI-17 | `_account_card.html.erb`, `AccountHelper` (iniciais, papel) | S8 (base S7) |
-| TAI-18 | `button_to ... session_path, method: :delete` cinza outline no card e no dropdown, `SessionsController#destroy` | S8, S9 (base S7) |
-| TAI-19 | `dropdown_controller.js`, `aria-expanded`, Esc, foco, sem Bootstrap JS | S9 (base S7) |
+| TAI-17 | `_account_card.html.erb` (sem card para visitante, Membro desde, avatar 40), `AccountHelper` | S10 (base S7, S8) |
+| TAI-18 | `button_to ... session_path, method: :delete` cinza outline no card e no dropdown, `SessionsController#destroy` | S10, S11 (base S7) |
+| TAI-19 | `dropdown_controller.js`, `aria-expanded`, Esc, foco, sem Bootstrap JS | S11 (base S7) |
 | TAI-20 | grupo `#sidebar-inventory` em `_sidebar.html.erb` | S8 |
-| TAI-21 | `_account_menu.html.erb` (cabeçalho, corpo, rodapé com Perfil e Sair) | S9 |
-| TAI-22 | nome `d-none d-xl-inline`, `aria-label` do toggle, card e dropdown juntos | S9 |
-| TAI-23 | `member_since`, avatar só de iniciais, sem itens decorativos | S9 |
+| TAI-21 | `_account_menu.html.erb` (cabeçalho com avatar 64, corpo, rodapé com Perfil e Sair; visitante só Entrar/Cadastrar no topo) | S11 |
+| TAI-22 | nome `d-none d-xl-inline`, `aria-label` do toggle, card e dropdown juntos | S11 |
+| TAI-23 | design system do projeto no card e no dropdown, sem adornos (Q22) | S10, S11 |
+| TAI-24 | migration do Active Storage, `has_one_attached :avatar` | S9 |
+| TAI-25 | `avatar_is_image`, variantes 40/64, `avatar_variant` com fallback, `avatar_tag` | S9 (regras), S10, S11 (exibição) |
+| TAI-26 | `draw_routes = false`, `AccountAvatarsController` só do `Current.user`, purge ao apagar | S9 |
 
 ---
 
@@ -395,3 +411,7 @@ Só nas transições terminais (`finish!`, `fail!`), depois do commit do estado;
 Emenda de 2026-12-19 (spec.md `## Answers`, Q13 = A, "Aprovar"): TAI-17..19, fatia S7. Emenda seguinte, mesma data (`963be30`, "Confirmar todas (Recomendada)", Q14–Q18): TAI-17..23 reescritos, componente "Conta e navegação pessoal", fatias S8 e S9.
 
 Respostas do usuário em 2026-12-16 (spec.md `## Answers`): P1 = A (reexecutar na reentrega, política acima); P2 = A (link na sidebar, TAI-16); P3 feito (External behavior da spec = `doc`).
+
+## Pending confirmation
+
+- **P4 — Processador de imagens do Active Storage (bloqueia a S9).** (A) gem `ruby-vips` + `libvips` instalado na máquina de desenvolvimento (padrão do Rails 8.1, já no `Dockerfile`), **recomendada**; (B) gem `mini_magick` + `config.active_storage.variant_processor = :mini_magick`, usando o ImageMagick já instalado localmente e acrescentando `imagemagick` ao `Dockerfile`. A instalação de pacote do sistema em (A) precisa de autorização do usuário.
