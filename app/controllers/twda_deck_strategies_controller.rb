@@ -1,5 +1,5 @@
-# An admin corrects or restores a TWDA deck's strategy category from its
-# detail page (STRAT-10, STRAT-11, STRAT-13).
+# An admin corrects or restores a TWDA deck's strategy category, or recomputes
+# its automatic value, from the detail page (STRAT-10, STRAT-11, STRAT-13, STRAT-29).
 class TwdaDeckStrategiesController < ApplicationController
   # Prepended so it runs before the CSRF check: a visitor goes to sign-in, a
   # person without the admin role gets 404, and nothing is read or written first.
@@ -15,6 +15,14 @@ class TwdaDeckStrategiesController < ApplicationController
     @sections = @deck.deck_cards.group_by(&:kind)
     @strategy_admin = true
     render "twda_decks/show", status: :unprocessable_content
+  end
+
+  def classify
+    if Twda::StrategyClassification.reclassify!(@deck) == :ok
+      redirect_to twda_deck_path(@deck), notice: t(".classified")
+    else
+      redirect_to twda_deck_path(@deck), alert: t(".import_in_progress")
+    end
   end
 
   def destroy

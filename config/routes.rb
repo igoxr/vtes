@@ -10,7 +10,9 @@ Rails.application.routes.draw do
   resources :precons, only: %i[ index show ]
   resources :twda_decks, path: "twda", only: %i[ index show ] do
     resource :copy, only: %i[ new create ], controller: "twda_deck_copies"
-    resource :strategy, only: %i[ update destroy ], controller: "twda_deck_strategies"
+    resource :strategy, only: %i[ update destroy ], controller: "twda_deck_strategies" do
+      post :classify
+    end
   end
   resources :decks, only: %i[ index new create show edit update destroy ] do
     resources :cards, only: %i[ update destroy ], controller: "deck_cards"

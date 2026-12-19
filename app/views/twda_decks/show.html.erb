@@ -41,6 +41,9 @@
        (t(".result.finals_vp", vp: @deck.score_finals_vp.to_s("F")) unless @deck.score_finals_vp.nil?),
        (t(".result.win") if @deck.score_win) ].compact.join(" · ").presence
    end %>
+<%# Non-admins see a badge that never names the admin nor shows the history (STRAT-14); the admin has the form and history. %>
+<% strategy = safe_join([ @deck.effective_strategy&.name || t("strategies.none"),
+                          (render(Components::BadgeComponent.new(t(".corrected"), variant: :secondary)) if @deck.strategy_corrected? && !@strategy_admin) ].compact, " ") %>
 <% detail = Components::DeckDetailComponent %>
 <% sections = %w[crypt library].map do |kind|
      lines = @sections.fetch(kind, [])
@@ -55,7 +58,7 @@
       badges: [ [ t(".event"), event.name ], [ t(".player"), @deck.player ], [ t(".result.label"), result ],
                 *%w[crypt library].map { [ t(".totals.#{_1}"), (@sections[_1].sum(&:count) if @sections.key?(_1)) ] } ],
       summary: rows.map { [ t(".#{_1}"), _2 ] } + [ [ t(".archetype"), archetype ],
-                                                   [ t(".strategy"), @deck.effective_strategy&.name || t("strategies.none") ] ],
+                                                   [ t(".strategy"), strategy ] ],
       sections:) do %>
   <%= render "twda_decks/strategy_admin", deck: @deck, error: @correction_error if @strategy_admin %>
   <% if @deck.comment.present? %>

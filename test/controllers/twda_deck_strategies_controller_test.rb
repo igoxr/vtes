@@ -129,4 +129,77 @@ class TwdaDeckStrategiesControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{twda_deck_strategy_path("d1")}']"
     assert_select "#twda-strategy-audits", text: "Histórico de correções"
   end
+
+  # --- STRAT-29: Identificar estratégia ---------------------------------------------
+
+  def add_lines(deck)
+    bleeder = Card.create!(id: 900_001, kind: "library", name: "Bleeder", card_type: "Action", text: "+1 bleed.")
+    filler = Card.create!(id: 900_002, kind: "library", name: "Filler", card_type: "Master")
+    [ [ bleeder, 20 ], [ filler, 20 ] ].each_with_index do |(card, count), position|
+      deck.deck_cards.create!(card:, external_card_id: card.id, kind: "library", count:, position:, printed_name: card.name)
+    end
+  end
+
+  test "STRAT-29 an admin's Identificar estratégia recomputes the automatic value with the current parameters" do
+    add_lines(@deck)
+    @deck.update!(auto_strategy: strategy("wall"))
+    Strategy::Correction.set!(@deck, "vote", actor: @admin)
+    sign_in_as @admin
+
+    get twda_deck_path("d1")
+    form = css_select("form[action='#{classify_twda_deck_strategy_path("d1")}']").first
+    assert_equal "Identificar estratégia", form.text.squish
+    post form["action"]
+
+    assert_redirected_to twda_deck_path("d1")
+    assert_equal [ strategy("bleed").id, strategy("vote") ], [ @deck.reload.auto_strategy_id, @deck.effective_strategy ]
+    follow_redirect!
+    assert_select "div.alert.alert-success", text: "Estratégia automática identificada com a configuração atual."
+
+    strategy("bleed").update!(min_points: 25)
+    post classify_twda_deck_strategy_path("d1")
+    assert_nil @deck.reload.auto_strategy_id
+    assert_equal 1, Strategy::CorrectionAudit.count
+  end
+
+  test "STRAT-29 Identificar estratégia during an import writes nothing and says why" do
+    add_lines(@deck)
+    @deck.update!(auto_strategy: strategy("wall"))
+    config = ActiveRecord::Base.connection_db_config.configuration_hash
+    other = PG.connect(dbname: config[:database], host: config[:host], user: config[:username],
+                       password: config[:password], port: config[:port])
+    assert_equal "t", other.exec("SELECT pg_try_advisory_lock(#{Catalog::Importer::LOCK_KEY})").getvalue(0, 0)
+    sign_in_as @admin
+
+    post classify_twda_deck_strategy_path("d1")
+
+    assert_redirected_to twda_deck_path("d1")
+    assert_equal strategy("wall").id, @deck.reload.auto_strategy_id
+    follow_redirect!
+    assert_select "div.alert.alert-danger", text: "Há uma importação em andamento; a estratégia não foi identificada. Tente de novo em instantes."
+  ensure
+    other&.close
+  end
+
+  test "STRAT-29 only an admin has Identificar estratégia: others do not see it and cannot trigger it" do
+    add_lines(@deck)
+    @deck.update!(auto_strategy: strategy("wall"))
+    user = users(:two)
+
+    get twda_deck_path("d1")
+    assert_empty css_select("form[action='#{classify_twda_deck_strategy_path("d1")}']")
+    post classify_twda_deck_strategy_path("d1")
+    assert_redirected_to new_session_path
+
+    [ nil, "moderator" ].each do |role|
+      user.grant_role!(role) if role
+      sign_in_as user
+      get twda_deck_path("d1")
+      assert_empty css_select("form[action='#{classify_twda_deck_strategy_path("d1")}']")
+      post classify_twda_deck_strategy_path("d1")
+      assert_response :not_found
+      sign_out
+    end
+    assert_equal strategy("wall").id, @deck.reload.auto_strategy_id
+  end
 end

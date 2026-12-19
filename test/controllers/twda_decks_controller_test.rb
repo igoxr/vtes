@@ -364,6 +364,31 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Deck Completo", "Deck plain" ], cells("tbody td:first-child").sort
   end
 
+  test "STRAT-14 a non-admin sees the corrected category with the corrigida badge, without the admin or the history" do
+    reset_strategy_config!
+    admin = users(:one)
+    admin.grant_role!("admin")
+    deck = make_deck("c1", auto_strategy: strategy("bleed"))
+    Strategy::Correction.set!(deck, "vote", actor: admin)
+    make_deck("c2", auto_strategy: strategy("bleed"))
+
+    [ nil, users(:two) ].each do |viewer|
+      sign_in_as viewer if viewer
+      get twda_deck_path("c1")
+
+      assert_response :success
+      assert_equal "Vote corrigida", css_select("dd")[cells("dt").index("Estratégia")].text.squish
+      assert_select "dd .badge", text: "corrigida"
+      assert_not_includes response.body, admin.username
+      assert_empty css_select("#twda-strategy-audits")
+      assert_no_match(/Histórico de correções|criada/, response.body)
+    end
+
+    get twda_deck_path("c2")
+    assert_equal "Bleed", css_select("dd")[cells("dt").index("Estratégia")].text.squish
+    assert_empty css_select("dd .badge")
+  end
+
   test "an unknown external id is a pt-BR 404" do
     get twda_deck_path("nope")
 

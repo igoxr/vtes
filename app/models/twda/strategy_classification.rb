@@ -2,6 +2,20 @@ module Twda
   # Applies the strategy classifier to TWDA decks with a config and catalog
   # facts loaded once for the whole operation.
   class StrategyClassification
+    # The admin's deck-by-deck action (STRAT-29): under the importer's lock, it
+    # recomputes the automatic value from the current config and catalog. While
+    # an import holds the lock it writes nothing and returns :import_in_progress.
+    def self.reclassify!(deck)
+      Deck.transaction(requires_new: true) do
+        next :import_in_progress unless Deck.connection.select_value("SELECT pg_try_advisory_xact_lock(#{Catalog::Importer::LOCK_KEY})")
+
+        lines = deck.deck_cards.reorder(nil).pluck(:card_id, :kind, :count).map { |card_id, kind, count| { card_id:, kind:, count: } }
+        facts = Strategy::CardFacts.load(lines.filter_map { _1[:card_id] })
+        deck.update_columns(auto_strategy_id: new(config: Strategy::Config.load, facts:).call(lines:, event_date: deck.event.date))
+        :ok
+      end
+    end
+
     def initialize(config:, facts:)
       @classifier = Strategy::Classifier.new(config)
       @facts = facts

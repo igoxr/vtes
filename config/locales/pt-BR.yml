@@ -251,6 +251,9 @@ pt-BR:
       invalid: "Escolha uma estratégia ativa ou \"Sem estratégia definida\"."
     destroy:
       removed: "Correção removida; vale a estratégia automática."
+    classify:
+      classified: "Estratégia automática identificada com a configuração atual."
+      import_in_progress: "Há uma importação em andamento; a estratégia não foi identificada. Tente de novo em instantes."
   twda:
     import:
       usage: "Uso: bin/rails twda:import FILE=/caminho/twda.json (o arquivo é a fonte inteira: decks ausentes dele são removidos; rode após catalog:import)"
@@ -323,6 +326,7 @@ pt-BR:
       score_win: "Vencedor do torneio"
       archetype: "Arquétipo"
       strategy: "Estratégia"
+      corrected: "corrigida"
       comment: "Comentário do deck"
       unresolved: "não resolvida"
       result:
@@ -389,6 +393,7 @@ pt-BR:
       remove: "Remover correção"
       audits: "Histórico de correções"
       no_audits: "Nenhuma correção registrada."
+      classify: "Identificar estratégia"
       columns:
         date: "Data"
         actor: "Administrador"

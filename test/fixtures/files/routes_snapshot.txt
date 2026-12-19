@@ -27,6 +27,7 @@ GET /precons(.:format) precons#index
 GET /precons/:id(.:format) precons#show
 GET /twda/:twda_deck_id/copy/new(.:format) twda_deck_copies#new
 POST /twda/:twda_deck_id/copy(.:format) twda_deck_copies#create
+POST /twda/:twda_deck_id/strategy/classify(.:format) twda_deck_strategies#classify
 PATCH /twda/:twda_deck_id/strategy(.:format) twda_deck_strategies#update
 PUT /twda/:twda_deck_id/strategy(.:format) twda_deck_strategies#update
 DELETE /twda/:twda_deck_id/strategy(.:format) twda_deck_strategies#destroy

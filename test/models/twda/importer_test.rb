@@ -399,6 +399,118 @@ class Twda::ImporterTest < ActiveSupport::TestCase
     other&.close
   end
 
+  # --- corrections across imports ---------------------------------------------------
+
+  def correction_state
+    [ Twda::StrategyCorrection.pluck(:external_id, :strategy_id),
+      Strategy::CorrectionAudit.order(:id).pluck(:twda_external_id, :action, :prior_automatic, :prior_effective, :resulting_effective) ]
+  end
+
+  test "STRAT-09 a reimport refreshes the automatic category and keeps the admin correction effective" do
+    reset_strategy_config!
+    data = strategy_sample
+    assert_success import(data)
+    Strategy::Correction.set!(deck("10009"), "wall", actor: users(:one))
+    Card.find(900_001).update!(card_type: "Political Action", text: "")
+
+    assert_success import(data)
+
+    tupdog = deck("10009")
+    assert_equal [ strategy("vote"), strategy("wall"), true ], [ tupdog.auto_strategy, tupdog.effective_strategy, tupdog.strategy_corrected? ]
+  end
+
+  test "STRAT-05 reimporting a corrected deck keeps one correction and the same audit history" do
+    reset_strategy_config!
+    data = strategy_sample
+    assert_success import(data)
+    Strategy::Correction.set!(deck("10009"), "wall", actor: users(:one))
+    before = correction_state
+
+    assert_success import(data)
+    assert_success import(data)
+
+    assert_equal before, correction_state
+    assert_equal 1, Twda::StrategyCorrection.count
+    assert_equal 1, Strategy::CorrectionAudit.count
+  end
+
+  test "STRAT-12 a corrected deck that leaves the source and returns gets its correction and history back" do
+    reset_strategy_config!
+    data = strategy_sample
+    assert_success import(data)
+    Strategy::Correction.set!(deck("10009"), "none", actor: users(:one))
+    Strategy::Correction.set!(deck("10009"), "rush", actor: users(:one))
+    before = correction_state
+    without = strategy_sample.tap { _1.delete("10009") }
+
+    assert_success import(without)
+    assert_not Twda::Deck.exists?(external_id: "10009")
+    assert_equal before, correction_state
+
+    assert_success import(data)
+    returned = Twda::Deck.with_effective_strategy.find_by!(external_id: "10009")
+    assert_equal [ strategy("rush").id, true, strategy("bleed").id ],
+                 [ returned.effective_strategy_id, returned.strategy_corrected?, returned.auto_strategy_id ]
+    assert_equal before, correction_state
+  end
+
+  test "STRAT-22 a rejected or failing import keeps the stored correction and audit history" do
+    reset_strategy_config!
+    data = strategy_sample
+    assert_success import(data)
+    Strategy::Correction.set!(deck("10009"), "vote", actor: users(:one))
+    before = [ correction_state, deck("10009").auto_strategy_id ]
+    Card.find(900_001).update!(card_type: "Combat", text: "")
+
+    assert_not import(strategy_sample.tap { _1["10009"].delete("cards") }).success?
+    assert_equal before, [ correction_state, deck("10009").auto_strategy_id ]
+
+    file = Tempfile.new([ "twda", ".json" ])
+    file.write(JSON.generate(data.tap { _1.delete("10009") }))
+    file.flush
+    importer = Twda::Importer.new(file.path)
+    importer.define_singleton_method(:prune_orphans) { raise "boom after the deck was pruned" }
+    assert_raises(RuntimeError) { importer.call }
+    assert_equal before, [ correction_state, deck("10009").auto_strategy_id ]
+  ensure
+    file&.close!
+  end
+
+  test "STRAT-22 an import locked out by another connection keeps the stored correction and audit history" do
+    reset_strategy_config!
+    config = ActiveRecord::Base.connection_db_config.configuration_hash
+    other = PG.connect(dbname: config[:database], host: config[:host], user: config[:username],
+                       password: config[:password], port: config[:port])
+    assert_equal "t", other.exec("SELECT pg_try_advisory_lock(#{Catalog::Importer::LOCK_KEY})").getvalue(0, 0)
+    event = Twda::Event.create!(identity_key: "kept", name: "Kept", date: Date.new(2021, 12, 19))
+    kept = Twda::Deck.create!(external_id: "10009", event:, name: "4 Tupdog", auto_strategy: strategy("wall"))
+    Strategy::Correction.set!(kept, "vote", actor: users(:one))
+    before = correction_state
+
+    assert_equal [ :import_in_progress ], import(strategy_sample).errors.map(&:key)
+
+    assert_equal before, correction_state
+    assert_equal [ [ "10009", strategy("wall").id ] ], Twda::Deck.pluck(:external_id, :auto_strategy_id)
+  ensure
+    other&.close
+  end
+
+  test "STRAT-29 changed parameters reach existing decks only on the next successful import, corrections preserved" do
+    reset_strategy_config!
+    data = strategy_sample
+    assert_success import(data)
+    assert_success import(strategy_sample.tap { _1["10122"]["cards"] = data["10009"]["cards"] })
+    Strategy::Correction.set!(deck("10122"), "vote", actor: users(:one))
+    assert_equal [ strategy("bleed").id ] * 2, [ deck("10009"), deck("10122") ].map(&:auto_strategy_id)
+
+    strategy("bleed").update!(min_points: 25)
+    assert_equal [ strategy("bleed").id ] * 2, [ deck("10009"), deck("10122") ].map(&:auto_strategy_id)
+
+    assert_success import(strategy_sample.tap { _1["10122"]["cards"] = data["10009"]["cards"] })
+    assert_equal [ nil, nil ], [ deck("10009"), deck("10122") ].map(&:auto_strategy_id)
+    assert_equal [ nil, strategy("vote") ], [ deck("10009"), deck("10122") ].map(&:effective_strategy)
+  end
+
   # --- performance -------------------------------------------------------------
 
   test "the number of SQL statements does not grow with the number of decks" do
