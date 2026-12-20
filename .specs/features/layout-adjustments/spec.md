@@ -21,7 +21,7 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 | Atualização automática das imagens na sincronização agendada do catálogo | A tarefa de download é rodada à mão pelo mantenedor; ligá-la a `catalog:import` ou à sincronização (AD-035) seria pedido novo. |
 | Novos formatos de importação CSV ou compatibilidade VDB/LackeyCCG | A captura sugere esses contratos, mas o código não os suporta e a demanda pede melhoria visual. |
 | Testes de sistema em navegador | Proibidos pela decisão AD-014 em `.specs/STATE.md`; risco visual permanece para verificações manuais. |
-| Nova gem ou adoção de Tailwind via CDN | O projeto fixa Bootstrap 5.3, ViewComponent e `app/shared` na AD-028. |
+| Nova gem ou adoção do framework CSS das capturas via CDN | O projeto fixa Bootstrap 5.3, ViewComponent e `app/shared` na AD-028. |
 | “Meu Estilo” no cabeçalho de `/decks` | A captura o mostra, mas foi excluído explicitamente desta demanda; o restante da tela não altera o acesso existente ao perfil. |
 | Ferramentas de protótipo nas capturas | Os controles “Protótipo Interativo”, “Copiar ERB + CSS”, alternadores de estado/fundo e dados de exemplo são ferramentas de autoria da captura, não controles do produto. |
 | Compatibilidade CSV anunciada pela captura da coleção | O texto “Compatível com exportações CSV do VDB, LackeyCCG e planilhas padrão (quantidade,nome,edicao)” e as colunas “Count, Name, Set” não substituem o contrato CSV verificado do produto. |
