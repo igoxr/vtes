@@ -33,6 +33,8 @@ module Vtes
 
     # Where uploaded import sources wait for the job (a Kamal volume in production).
     config.x.import_runs_dir = Rails.root.join("storage/import_runs")
+    # The card images served by the app, filled by catalog:card_images (LAY-44, AD-055).
+    config.x.card_images_dir = Rails.root.join("public/card-images")
 
     # The avatar is delivered only to its owner by AccountAvatarsController: no public or
     # signed blob URL exists (TAI-26). ImageMagick (not libvips) makes the variants (P4 = B).

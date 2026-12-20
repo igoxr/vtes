@@ -145,6 +145,10 @@ pt-BR:
     show:
       title: "Minha conta"
   catalog:
+    card_images:
+      summary: "Imagens das cartas: %{downloaded} baixadas, %{existing} já existentes, %{failures} falhas."
+      failure: "Falha: %{failure}"
+      not_jpeg: "a resposta não é um JPEG"
     import:
       usage: "Uso: bin/rails catalog:import FILE=/caminho/vtescsv_utf8.zip"
       success: "Importação concluída: %{crypt} cartas de cripta, %{library} de biblioteca, %{sets} expansões e %{printings} impressões."
