@@ -251,6 +251,11 @@
 - **Motivo:** resposta do usuário em 2026-12-20: “Q27. B; Q28. B e Aprovo a spec”, esclarecida como “trocar tudo por SVGs copiados para o repositório” (sem hotlink, sem usar as fontes para disciplina e tipo) e “todas as páginas do app que mostram disciplina ou tipo”.
 - **Status:** AD-054 active; supersedes only the discipline/type rendering and corresponding attribution portion of AD-022; AD-022 remains active for clan icons.
 
+### AD-055 — Imagens das cartas copiadas da KRCG para `public/card-images`
+- **Decisão:** as imagens das cartas usadas na prévia (LAY-39) são copiadas de `static.krcg.org/card/` para `public/card-images/<nome>.jpg` por uma tarefa manual reproduzível (`catalog:card_images`, LAY-44) e versionadas no repositório, fora do Propshaft e sem Git LFS; o runtime nunca acessa a KRCG; carta sem arquivo mostra a prévia sem imagem. A pasta vai para a imagem Docker. As imagens entram num commit isolado, descartável antes de um push.
+- **Motivo:** resposta do usuário em 2026-12-20: "B1. B; Q3. C; Q4. B; Q5. A; Q6. A; Q7. A; Q8. A; Q9. A", com B1 B relayed como “copiar as imagens das cartas (~340 MB, ~4200 JPG) para o repositório; prévia sem hotlink”. Custo aceito: ~340 MB no histórico, no clone e em cada imagem de deploy.
+- **Status:** AD-055 active; aplica-se a LAY-39, LAY-44 e LAY-45 da spec `layout-adjustments`.
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").
