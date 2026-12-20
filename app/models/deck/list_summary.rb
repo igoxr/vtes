@@ -8,6 +8,10 @@ class Deck
 
     Crypt = Data.define(:total, :unique, :unique_share, :capacity_min, :capacity_max, :capacity_average,
                         :groups, :clans, :base_disciplines)
+    # distribution, main_focus and support rows are [type, copies, percent of the library].
+    Library = Data.define(:total, :distinct, :categories, :distribution, :main_focus, :support)
+    # One type's box of the grouped mode.
+    Group = Data.define(:type, :copies, :share, :lines)
 
     def initialize(entries)
       @entries = entries
@@ -29,6 +33,32 @@ class Deck
       end
     end
 
+    def library
+      @library ||= begin
+        lines = section("library")
+        total = lines.sum(&:quantity)
+        distribution = type_copies(lines).sort_by { |type, copies| [ -copies, type ] }
+          .map { |type, copies| [ type, copies, share(copies, total) ] }
+
+        Library.new(total:, distinct: lines.map { _1.card&.id || _1.name }.uniq.size, categories: distribution.size,
+                    distribution:, main_focus: distribution.first, support: distribution[1, 2].to_a)
+      end
+    end
+
+    # The library lines in boxes, one line per card: a card with several types sits in the box of
+    # its first one (Q17), or in the box of the type that narrows the list. Boxes follow the
+    # distribution; a line without type has a box without name.
+    def groups(lines, type: nil)
+      order = library.distribution.map(&:first)
+
+      lines.group_by { type.presence || _1.types.first }
+           .sort_by { |name, _| order.index(name) || order.size }
+           .map do |name, boxed|
+             copies = boxed.sum(&:quantity)
+             Group.new(type: name, copies:, share: share(copies, library.total), lines: boxed)
+           end
+    end
+
     # { kind => entries }. `q` matches a name or a type, ignoring accents and case; `type`
     # narrows the library only.
     def filter(q: nil, type: nil)
@@ -43,6 +73,14 @@ class Deck
     end
 
     private
+
+    # Each copy counts in each of its types: the catalog's for a resolved line
+    # (Deck::Statistics), the source's for the others.
+    def type_copies(lines)
+      lines.reject(&:card).each_with_object(@statistics.library.types.dup) do |line, copies|
+        line.types.uniq.each { copies[_1] = copies.fetch(_1, 0) + line.quantity }
+      end
+    end
 
     # The disciplines with most copies, at any level, ties by abbreviation.
     def base_disciplines(lines)

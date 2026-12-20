@@ -8,17 +8,24 @@ module Components
     # One list: its heading id and text, its lines and, above them, a description and summary
     # cards. `count` is the section's total before any filter: a section with cards stays when
     # the filter leaves it no line.
-    Section = Data.define(:id, :title, :lines, :kind, :count, :description, :summary) do
-      def initialize(id:, title:, lines:, kind: nil, count: nil, description: nil, summary: []) = super
+    # `groups` shows the lines in titled boxes; `distribution` shows the bar and the type pills.
+    Section = Data.define(:id, :title, :lines, :kind, :count, :description, :summary, :groups, :distribution) do
+      def initialize(id:, title:, lines:, kind: nil, count: nil, description: nil, summary: [], groups: nil, distribution: nil) = super
     end
+    Group = Data.define(:title, :detail, :lines)
+    # rows are [type, copies, percent]; `selected` is the type that narrows the list.
+    Distribution = Data.define(:rows, :total, :selected)
     SummaryCard = Data.define(:title, :value, :detail)
     # One line: count and label; href when the card resolves; note for an unresolved line;
     # types (strings) and the source comment, when the source has them.
     Line = Data.define(:count, :name, :href, :note, :types, :comment) do
       def initialize(count:, name:, href: nil, note: nil, types: [], comment: nil) = super
     end
-    # The GET form of the header: where it goes and the text it was sent with.
-    Search = Data.define(:url, :q)
+    # The GET form of the header: where it goes, the text it was sent with and the page's modes
+    # ([value, label]). Nothing is remembered between visits (Q18).
+    Search = Data.define(:url, :q, :views, :view) do
+      def initialize(url:, q:, views: [], view: nil) = super
+    end
 
     renders_one :admin
     renders_one :footer
@@ -33,5 +40,17 @@ module Components
       @sections = sections.reject { _1.lines.empty? && _1.count.to_i.zero? }
       @search = search
     end
+
+    private
+      def boxes(section) = section.groups || [ Group.new(title: nil, detail: nil, lines: section.lines) ]
+
+      # [x, width] of each segment on a 100-wide bar, by the copies of each type.
+      def segments(rows)
+        sum = rows.sum { _2 }.to_f
+        rows.reduce([ [], 0 ]) do |(segments, x), (_, copies, _)|
+          width = (copies * 100 / sum).round(2)
+          [ segments << [ x.round(2), width ], x + width ]
+        end.first
+      end
   end
 end

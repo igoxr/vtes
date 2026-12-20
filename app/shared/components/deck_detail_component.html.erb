@@ -1,4 +1,4 @@
-<div class="deck-detail">
+<div class="deck-detail" data-controller="auto-submit">
   <div class="card-detail-heading">
     <% if @kicker %>
       <p class="deck-detail-kicker">
@@ -22,6 +22,14 @@
         <input type="search" class="form-control" id="deck-filter-q" name="q" value="<%= @search.q %>" placeholder="<%= t("deck_detail.search.placeholder") %>">
         <%= render Components::ButtonComponent.new(t("deck_detail.search.submit"), type: "submit", variant: :outline, icon: :search) %>
       </div>
+      <% if @search.views.any? %>
+        <div class="deck-detail-choices" role="radiogroup" aria-label="<%= t("deck_detail.search.view") %>">
+          <% @search.views.each do |value, label| %>
+            <input type="radio" class="btn-check" name="view" id="deck-view-<%= value %>" value="<%= value %>"<%= " checked" if value == @search.view %> data-action="change->auto-submit#submit">
+            <label class="btn btn-outline-secondary btn-sm" for="deck-view-<%= value %>"><%= label %></label>
+          <% end %>
+        </div>
+      <% end %>
       <% @sections.each do |section| %>
         <%= render Components::ButtonComponent.new(t("deck_detail.search.jump", section: section.title), href: "##{section.id}", variant: :outline, size: :sm, icon: :"arrow-down") %>
       <% end %>
@@ -56,23 +64,53 @@
         </dl>
       <% end %>
 
+      <% if distribution = section.distribution %>
+        <div class="deck-detail-distribution">
+          <h3><%= t("deck_detail.library.distribution") %></h3>
+          <svg class="deck-detail-bar" viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label="<%= t("deck_detail.library.bar") %>">
+            <% segments(distribution.rows).each_with_index do |(x, width), index| %>
+              <rect x="<%= x %>" y="0" width="<%= width %>" height="4" fill="currentColor" fill-opacity="<%= (1 - (index % 6) * 0.13).round(2) %>"></rect>
+            <% end %>
+          </svg>
+          <div class="deck-detail-choices" role="radiogroup" aria-label="<%= t("deck_detail.library.distribution") %>">
+            <input type="radio" class="btn-check" form="deck-filter" name="type" id="deck-type-all" value=""<%= " checked" if distribution.selected.blank? %> data-action="change->auto-submit#submit">
+            <label class="btn btn-outline-secondary btn-sm" for="deck-type-all"><%= t("deck_detail.library.all") %> <strong><%= distribution.total %></strong></label>
+            <% distribution.rows.each do |type, copies, share| %>
+              <% id = "deck-type-#{type.parameterize}" %>
+              <input type="radio" class="btn-check" form="deck-filter" name="type" id="<%= id %>" value="<%= type %>"<%= " checked" if distribution.selected == type %> data-action="change->auto-submit#submit">
+              <label class="btn btn-outline-secondary btn-sm" for="<%= id %>">
+                <span><%= type %></span>
+                <% if icon = Components::KrcgIconComponent.card_type(type) %><%= render icon %><% end %>
+                <strong><%= copies %></strong>
+                <% if share %><span class="deck-detail-share"><%= helpers.deck_percent(share) %></span><% end %>
+              </label>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
       <% if section.lines.empty? %>
         <p class="deck-detail-empty"><%= t("deck_detail.empty") %></p>
       <% else %>
-        <ul class="list-unstyled deck-detail-list">
-          <% section.lines.each do |line| %>
-            <li>
-              <%= line.count %>x
-              <% if line.href %><%= link_to line.name, line.href %><% else %><%= line.name %><% end %>
-              <% if line.note %><em><%= line.note %></em><% end %>
-              <% line.types.each do |type| %>
-                <% icon = Components::KrcgIconComponent.card_type(type) %>
-                <%= render Components::BadgeComponent.new(safe_join([ (render(icon) if icon), type ]), variant: :outline, class: "deck-detail-type") %>
-              <% end %>
-              <%= tag.span("— #{line.comment}") if line.comment.present? %>
-            </li>
+        <% boxes(section).each do |box| %>
+          <% if box.title || box.detail %>
+            <h3 class="deck-detail-group"><%= box.title %> <span><%= box.detail %></span></h3>
           <% end %>
-        </ul>
+          <ul class="list-unstyled deck-detail-list">
+            <% box.lines.each do |line| %>
+              <li>
+                <%= line.count %>x
+                <% if line.href %><%= link_to line.name, line.href %><% else %><%= line.name %><% end %>
+                <% if line.note %><em><%= line.note %></em><% end %>
+                <% line.types.each do |type| %>
+                  <% icon = Components::KrcgIconComponent.card_type(type) %>
+                  <%= render Components::BadgeComponent.new(safe_join([ (render(icon) if icon), type ]), variant: :outline, class: "deck-detail-type") %>
+                <% end %>
+                <%= tag.span("— #{line.comment}") if line.comment.present? %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
       <% end %>
     <% end %>
   <% end %>

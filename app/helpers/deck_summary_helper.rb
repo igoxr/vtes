@@ -30,4 +30,32 @@ module DeckSummaryHelper
       (card.new(title: t("deck_detail.crypt.disciplines"), value: disciplines, detail: groups.presence) if crypt.base_disciplines.any?)
     ].compact
   end
+
+  def library_description(library)
+    [ t("deck_detail.library.copies", count: library.total),
+      t("deck_detail.library.distinct", count: library.distinct),
+      t("deck_detail.library.categories", count: library.categories) ].join(" · ")
+  end
+
+  def library_summary_cards(library)
+    card = Components::DeckDetailComponent::SummaryCard
+    focus_type, focus_copies, focus_share = library.main_focus
+
+    [
+      card.new(title: t("deck_detail.library.composition"), value: t("deck_detail.cards", count: library.total),
+               detail: t("deck_detail.library.unique", count: library.distinct)),
+      (card.new(title: t("deck_detail.library.main_focus"), value: focus_type,
+                detail: "#{focus_copies} · #{deck_percent(focus_share)}") if focus_type),
+      (card.new(title: t("deck_detail.library.support"), value: library.support.map(&:first).join(" & "),
+                detail: library.support.map { _2 }.join(" + ")) if library.support.any?)
+    ].compact
+  end
+
+  def deck_groups(summary, lines, type: nil, &line)
+    summary.groups(lines, type:).map do |group|
+      Components::DeckDetailComponent::Group.new(
+        title: group.type, lines: group.lines.map(&line),
+        detail: [ t("deck_detail.cards", count: group.copies), (deck_percent(group.share) if group.share) ].compact.join(" · "))
+    end
+  end
 end

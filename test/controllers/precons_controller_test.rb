@@ -227,4 +227,39 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-detail-list", 0
     assert_select ".deck-detail-section--crypt dt", 3
   end
+
+  test "LAY-23 the library has its summaries, the distribution and a pill per type" do
+    get precon_path("httb-psal")
+
+    assert_select ".deck-detail-section--library .deck-detail-description", "2 cópias totais · 1 carta distinta · 2 categorias"
+    assert_equal [ "Composição", "Foco Principal", "Suporte & Economia" ], css_select(".deck-detail-section--library dt").map(&:text)
+    assert_equal [ "2 cartas1 única", "Action Modifier2 · 100%", "Reaction2" ], css_select(".deck-detail-section--library dd").map { _1.text.strip }
+    assert_select ".deck-detail-bar[role=img] rect", 2
+    assert_equal [ "Todos 2", "Action Modifier 2 100%", "Reaction 2 100%" ], css_select(".deck-detail-distribution label").map { _1.text.squish }
+    assert_select ".deck-detail-distribution input[name=type][form=deck-filter]", 3
+    assert_select ".deck-detail-list li", 2
+  end
+
+  test "LAY-23 the type pill filters the library only, and the mode is chosen by the address" do
+    get precon_path("httb-psal")
+
+    assert_select "input[name=view][value=grouped][checked]"
+    assert_select ".deck-detail-group", text: "Action Modifier 2 cartas · 100%"
+
+    get precon_path("httb-psal", view: "flat", type: "Reaction")
+
+    assert_select "input[name=view][value=flat][checked]"
+    assert_select "input[name=type][value=Reaction][checked]"
+    assert_select ".deck-detail-group", 0
+    assert_equal [ "1x Nameless Wanderer Vampire", "2x Abbot Action Modifier Reaction" ], css_select(".deck-detail-list li").map { _1.text.squish }
+
+    get precon_path("httb-psal", type: "Master")
+
+    assert_select ".deck-detail-section--library .deck-detail-empty", "Nenhuma carta encontrada."
+    assert_select ".deck-detail-list li", 1
+
+    get precon_path("httb-psal", view: "outro")
+
+    assert_select "input[name=view][value=grouped][checked]"
+  end
 end

@@ -1341,6 +1341,34 @@
     font-size: var(--text-sm);
   }
 
+  .deck-detail-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .deck-detail-distribution {
+    margin-block-end: var(--space-4);
+  }
+
+  .deck-detail-distribution h3,
+  .deck-detail-group {
+    font-size: var(--text-base);
+  }
+
+  .deck-detail-group span {
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+
+  .deck-detail-bar {
+    display: block;
+    inline-size: 100%;
+    block-size: 0.75rem;
+    margin-block-end: var(--space-2);
+    color: var(--accent-primary);
+  }
+
   .deck-detail-list li {
     padding-block: 0.125rem;
   }

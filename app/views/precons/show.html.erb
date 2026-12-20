@@ -5,12 +5,21 @@
 
 <% detail = Components::DeckDetailComponent %>
 <% crypt = @summary.crypt %>
+<% line = ->(entry) { detail::Line.new(count: entry.quantity, name: entry.name, href: card_path(entry.card), types: entry.types) } %>
 <% sections = %w[crypt library].map do |kind|
      count = @summary.section(kind).sum(&:quantity)
-     detail::Section.new(id: "precon-#{kind}", kind:, count:, title: t(".sections.#{kind}", count:),
-                         description: (crypt_description(crypt) if kind == "crypt"),
-                         summary: (kind == "crypt" && count.positive? ? crypt_summary_cards(crypt) : []),
-                         lines: @lines.fetch(kind).map { detail::Line.new(count: _1.quantity, name: _1.name, href: card_path(_1.card), types: _1.types) })
+     lines = @lines.fetch(kind)
+     extras = if count.zero?
+       {}
+     elsif kind == "crypt"
+       { description: crypt_description(crypt), summary: crypt_summary_cards(crypt) }
+     else
+       library = @summary.library
+       { description: library_description(library), summary: library_summary_cards(library),
+         distribution: detail::Distribution.new(rows: library.distribution, total: library.total, selected: @type),
+         groups: (deck_groups(@summary, lines, type: @type, &line) if @view == "grouped") }
+     end
+     detail::Section.new(id: "precon-#{kind}", kind:, count:, title: t(".sections.#{kind}", count:), lines: lines.map(&line), **extras)
    end %>
 <%= render detail.new(
       title: @precon.label,
@@ -19,5 +28,6 @@
       subtitle: crypt.clans.join(", "),
       badges: [ [ t(".set"), set.full_name.presence || set.abbrev ], [ t(".code"), @precon.code ],
                 *%w[crypt library].map { [ t(".totals.#{_1}"), (@summary.section(_1).sum(&:quantity) if @summary.section(_1).any?) ] } ],
-      search: detail::Search.new(url: precon_path(@precon), q: @q),
+      search: detail::Search.new(url: precon_path(@precon), q: @q, view: @view,
+                                 views: PreconsController::VIEWS.map { [ _1, t(".views.#{_1}") ] }),
       sections:) %>

@@ -330,6 +330,26 @@ pt-BR:
       placeholder: "Filtrar carta no deck..."
       submit: "Filtrar"
       jump: "Ir para %{section}"
+      view: "Modo de exibição"
+    library:
+      composition: "Composição"
+      main_focus: "Foco Principal"
+      support: "Suporte & Economia"
+      distribution: "Distribuição por Tipo de Carta"
+      bar: "Proporção dos tipos de carta na biblioteca"
+      all: "Todos"
+      copies:
+        one: "1 cópia total"
+        other: "%{count} cópias totais"
+      distinct:
+        one: "1 carta distinta"
+        other: "%{count} cartas distintas"
+      categories:
+        one: "1 categoria"
+        other: "%{count} categorias"
+      unique:
+        one: "1 única"
+        other: "%{count} únicas"
     crypt:
       total: "Total"
       capacity: "Capacidade Média"
@@ -471,6 +491,9 @@ pt-BR:
       sections:
         crypt: "Cripta [%{count}]"
         library: "Biblioteca [%{count}]"
+      views:
+        grouped: "Agrupada por Tipo"
+        flat: "Lista Única Original"
     not_found:
       title: "Produto não encontrado"
       message: "Nenhum bundle ou precon carregado tem este endereço."
