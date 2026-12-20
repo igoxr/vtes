@@ -1,6 +1,6 @@
 # strategy-user-decks proofs
 
-**HEAD**: 0831b25
+**HEAD**: c877311
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 8 pass, 0 fail
@@ -21,19 +21,19 @@
 `Run all` - exit 0
 
 ```
-DeckStrategiesControllerTest# STRAT-28_an_ineligible_deck_loses_its_automatic_category,_hides_a_kept_correction_and_lists_the_violations_and_banned_cards = 0.10 s = .
-DeckStrategiesControllerTest# STRAT-32_a_card_banned_after_the_last_classification_blocks_the_correction = 0.09 s = .
-DeckStrategiesControllerTest# STRAT-30_the_deck_list_has_no_category_filter_or_column = 0.08 s = .
-DeckStrategiesControllerTest# STRAT-32_another_user_and_a_visitor_cannot_correct_or_remove,_and_nothing_is_written = 0.23 s = .
-DeckStrategiesControllerTest# STRAT-28_another_user_gets_not_found_and_a_visitor_is_sent_to_sign_in,_with_nothing_written = 0.15 s = .
-DeckStrategiesControllerTest# STRAT-32_an_ineligible_deck_refuses_correction_and_removal_with_422_and_the_violations,_writing_nothing = 0.11 s = .
-DeckStrategiesControllerTest# STRAT-30_a_deck_never_classified_shows_no_category_and_offers_the_owner_Identificar_estratégia = 0.08 s = .
-DeckStrategiesControllerTest# STRAT-30_a_visitor_and_another_user_read_the_category_of_a_public_deck_without_owner_controls;_a_private_deck_is_not_found = 0.16 s = .
-DeckStrategiesControllerTest# STRAT-28_the_owner's_Identificar_estratégia_classifies_an_eligible_deck_with_the_active_configuration = 0.12 s = .
-DeckStrategiesControllerTest# STRAT-32_a_suspended_correction_resumes_when_the_deck_is_eligible_again = 0.12 s = .
-DeckStrategiesControllerTest# STRAT-30_the_owner_sees_the_category_of_a_private_deck_in_its_own_section,_apart_from_the_lines = 0.07 s = .
-DeckStrategiesControllerTest# STRAT-32_the_owner_corrects,_changes_and_removes_the_category_with_an_audit_per_change = 0.13 s = .
+DeckCardTest# add_creates_a_line_for_a_new_card = 0.01 s = .
+DeckCardTest# add_moves_the_deck's_updated_at = 0.01 s = .
+DeckCardTest# add_accepts_a_sum_of_exactly_999 = 0.01 s = .
+DeckCardTest# a_second_line_of_the_same_card_in_the_deck_is_a_validation_error_with_a_pt-BR_message = 0.01 s = .
+DeckCardTest# add_rejects_a_sum_past_999_and_keeps_the_stored_quantity = 0.01 s = .
+DeckCardTest# accepts_the_quantity_limits = 0.01 s = .
+DeckCardTest# add_locks_the_deck_row_inside_a_transaction = 0.01 s = .
+DeckCardTest# deleting_a_card_held_by_a_line_raises_a_foreign_key_error = 0.01 s = .
+DeckCardTest# rejects_a_quantity_out_of_range_or_not_an_integer = 0.01 s = .
+DeckCardTest# save_reports_a_race_on_the_unique_index_as_the_same_validation_error = 0.01 s = .
+DeckCardTest# the_same_card_may_be_in_two_decks = 0.01 s = .
+DeckCardTest# add_increments_an_existing_line = 0.02 s = .
 
-Finished in 7.608692s, 21.8172 runs/s, 133.2686 assertions/s.
-166 runs, 1014 assertions, 0 failures, 0 errors, 0 skips
+Finished in 8.710402s, 19.2873 runs/s, 117.2162 assertions/s.
+168 runs, 1021 assertions, 0 failures, 0 errors, 0 skips
 ```
