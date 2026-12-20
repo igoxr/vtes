@@ -11,10 +11,8 @@ class TwdaDeckStrategiesControllerTest < ActionDispatch::IntegrationTest
 
   def cells(selector) = css_select(selector).map { _1.text.squish }
 
-  def effective_cell
-    labels = cells("dt")
-    css_select("dd")[labels.index("Estratégia")].text.squish
-  end
+  # LAY-24: the effective strategy is the last badge above the title.
+  def effective_cell = css_select(".deck-detail-kicker .badge").last.text.squish
 
   def state = [ Twda::StrategyCorrection.pluck(:external_id, :strategy_id), Strategy::CorrectionAudit.count ]
 

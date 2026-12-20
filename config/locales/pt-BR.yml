@@ -385,7 +385,15 @@ pt-BR:
       score_finals_vp: "Pontos de vitória na final"
       score_win: "Vencedor do torneio"
       archetype: "Arquétipo"
-      strategy: "Estratégia"
+      kicker: "TWDA · %{event}"
+      piloted_by: "Pilotado por %{player}"
+      event_link: "Evento"
+      cards:
+        event_date: "Evento & Data"
+        location: "Localização"
+        format: "Formato & Modalidade"
+        scale: "Escala do Torneio"
+        performance: "Desempenho"
       corrected: "corrigida"
       comment: "Comentário do deck"
       unresolved: "não resolvida"
@@ -398,8 +406,8 @@ pt-BR:
         finals_vp: "final %{vp} VP"
         win: "vencedor"
       totals:
-        crypt: "Cripta"
-        library: "Biblioteca"
+        crypt: "Cripta %{count}"
+        library: "Biblioteca %{count}"
       sections:
         crypt: "Cripta (%{count} cartas)"
         library: "Biblioteca (%{count} cartas)"

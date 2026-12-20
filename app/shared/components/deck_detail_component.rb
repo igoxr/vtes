@@ -16,6 +16,10 @@ module Components
     # rows are [type, copies, percent]; `selected` is the type that narrows the list.
     Distribution = Data.define(:rows, :total, :selected)
     SummaryCard = Data.define(:title, :value, :detail)
+    # One card of the page's summary: [label, value] rows and, optionally, an action below them.
+    InfoCard = Data.define(:title, :rows, :action) do
+      def initialize(title:, rows:, action: nil) = super(title:, rows: rows.select { _2.present? || _2 == false }, action:)
+    end
     # One line: count and label; href when the card resolves; note for an unresolved line;
     # types (strings) and the source comment, when the source has them.
     Line = Data.define(:count, :name, :href, :note, :types, :comment) do
@@ -27,16 +31,17 @@ module Components
       def initialize(url:, q:, views: [], view: nil) = super
     end
 
+    renders_one :meta
     renders_one :admin
     renders_one :footer
 
     def initialize(title:, kicker: nil, note: nil, subtitle: nil, badges: [], summary_cards: [], sections: [], search: nil)
       @title = title
-      @kicker = kicker
+      @kicker = Array(kicker).compact
       @note = note
       @subtitle = subtitle
       @badges = badges.select { _2.present? }
-      @summary_cards = summary_cards.select { _2.present? || _2 == false }
+      @summary_cards = summary_cards.reject { _1.rows.empty? }
       @sections = sections.reject { _1.lines.empty? && _1.count.to_i.zero? }
       @search = search
     end

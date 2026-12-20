@@ -103,8 +103,7 @@ class Admin::StrategiesControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal [ strategy("rush").id, strategy("bleed").id ], [ deck.reload.auto_strategy_id, other.reload.auto_strategy_id ]
     get twda_deck_path("d1")
-    labels = css_select("dt").map { _1.text.squish }
-    assert_equal "Rush", css_select("dd")[labels.index("Estratégia")].text.squish
+    assert_equal "Rush", css_select(".deck-detail-kicker .badge").last.text.squish
 
     assert_equal :ok, Twda::StrategyClassification.reclassify!(deck)
     assert_nil deck.reload.auto_strategy_id

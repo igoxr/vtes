@@ -937,7 +937,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".card-detail-badges > .badge > span.deck-detail-badge-label", 4
     assert_select ".deck-detail-summary .card-attribute > dt", text: "Total"
     get twda_deck_path(deck)
-    assert_equal [ "Evento", "Cripta" ], css_select(".card-detail-badges > .badge > span.deck-detail-badge-label").map(&:text)
+    assert_equal [ "TWDA · #{deck.event.name}", "Sem estratégia definida" ], css_select(".deck-detail-kicker .badge").map { _1.text.squish }
     assert_select ".deck-detail-summary .card-attribute > dt", minimum: 1
   end
 

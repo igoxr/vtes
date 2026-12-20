@@ -1341,6 +1341,31 @@
     font-size: var(--text-sm);
   }
 
+  .deck-detail-cards {
+    margin-block-end: var(--space-4);
+  }
+
+  .deck-detail-card .card-title {
+    font-size: var(--text-base);
+  }
+
+  /* Inside a card, and on the header's archetype line, the rows are plain: no frame of their own. */
+  .deck-detail-card .card-attribute,
+  .deck-detail-archetype .card-attribute {
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .deck-detail-card .card-attributes {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block-end: var(--space-2);
+  }
+
+  .deck-detail-archetype {
+    flex-basis: 100%;
+  }
+
   .deck-detail-choices {
     display: flex;
     flex-wrap: wrap;

@@ -16,7 +16,8 @@ module Components
     def twda_unresolved
       line = DeckDetailComponent::Line
       render DeckDetailComponent.new(
-        title: "Deck", badges: [ [ "Evento", "Torneio" ], [ "Jogador", "Ana" ] ],
+        title: "Deck", kicker: [ "2 GW · vencedor", "TWDA · Torneio" ], subtitle: "Pilotado por Ana · Biblioteca 2",
+        summary_cards: [ DeckDetailComponent::InfoCard.new(title: "Evento & Data", rows: [ [ "Data", "01/05/2022" ] ]) ],
         sections: [ DeckDetailComponent::Section.new(id: "twda-library", title: "Biblioteca (2 cartas)",
                                                      lines: [ line.new(count: 2, name: "Ghost Card", note: "não resolvida", comment: "boa") ]) ])
     end

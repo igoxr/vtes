@@ -1,8 +1,10 @@
 <div class="deck-detail" data-controller="auto-submit">
   <div class="card-detail-heading">
-    <% if @kicker %>
+    <% if @kicker.any? %>
       <p class="deck-detail-kicker">
-        <%= render Components::BadgeComponent.new(@kicker, variant: :secondary) %>
+        <% @kicker.each do |text| %>
+          <%= render Components::BadgeComponent.new(text, variant: :secondary) %>
+        <% end %>
         <%= tag.span(@note) if @note.present? %>
       </p>
     <% end %>
@@ -13,6 +15,7 @@
         <%= render Components::BadgeComponent.new(safe_join([ tag.span(label, class: "deck-detail-badge-label"), value ], " "), variant: :outline) %>
       <% end %>
     </span>
+    <%= meta %>
   </div>
 
   <% if @search %>
@@ -37,14 +40,26 @@
   <% end %>
 
   <% if @summary_cards.any? %>
-    <dl class="card-attributes deck-detail-summary">
-      <% @summary_cards.each do |label, value| %>
-        <div class="card-attribute">
-          <dt><%= label %></dt>
-          <dd><%= value %></dd>
+    <div class="deck-detail-cards row row-cols-1 row-cols-md-2 row-cols-xl-5 g-2">
+      <% @summary_cards.each do |card| %>
+        <div class="col">
+          <%= render Components::CardComponent.new(class: "deck-detail-card h-100") do |component| %>
+            <% component.with_header(title: card.title, as: :h3) %>
+            <% component.with_body do %>
+              <dl class="card-attributes deck-detail-summary">
+                <% card.rows.each do |label, value| %>
+                  <div class="card-attribute">
+                    <dt><%= label %></dt>
+                    <dd><%= value %></dd>
+                  </div>
+                <% end %>
+              </dl>
+              <%= card.action %>
+            <% end %>
+          <% end %>
         </div>
       <% end %>
-    </dl>
+    </div>
   <% end %>
 
   <%= admin %>

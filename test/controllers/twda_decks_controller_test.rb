@@ -352,13 +352,13 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
 
     labels = cells("dt")
     dd = ->(label) { css_select("dd")[labels.index(label)].text.squish }
-    assert_equal labels.index("Arquétipo") + 1, labels.index("Estratégia")
-    assert_equal "Bleed", dd.call("Estratégia")
+    assert_not_includes labels, "Estratégia"
+    assert_equal "Bleed", css_select(".deck-detail-kicker .badge").last.text.squish
     assert_equal "Ventrue (dom for) | Ventrue dom for", dd.call("Arquétipo")
     assert_select "dd a[href='#{twda_decks_path(archetype: "Ventrue (dom for)")}']", text: "Ventrue (dom for)"
 
     get twda_deck_path("plain")
-    assert_equal "Sem estratégia definida", css_select("dd")[cells("dt").index("Estratégia")].text.squish
+    assert_equal "Sem estratégia definida", css_select(".deck-detail-kicker .badge").last.text.squish
 
     get twda_decks_path(archetype: "Ventrue (dom for)")
     assert_equal [ "Deck Completo", "Deck plain" ], cells("tbody td:first-child").sort
@@ -377,16 +377,16 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
       get twda_deck_path("c1")
 
       assert_response :success
-      assert_equal "Vote corrigida", css_select("dd")[cells("dt").index("Estratégia")].text.squish
-      assert_select "dd .badge", text: "corrigida"
+      assert_equal [ "Vote", "corrigida" ], css_select(".deck-detail-kicker .badge").map { _1.text.squish }.last(2)
+      assert_select ".deck-detail-kicker .badge", text: "corrigida"
       assert_not_includes response.body, admin.username
       assert_empty css_select("#twda-strategy-audits")
       assert_no_match(/Histórico de correções|criada/, response.body)
     end
 
     get twda_deck_path("c2")
-    assert_equal "Bleed", css_select("dd")[cells("dt").index("Estratégia")].text.squish
-    assert_empty css_select("dd .badge")
+    assert_equal "Bleed", css_select(".deck-detail-kicker .badge").last.text.squish
+    assert_select ".deck-detail-kicker .badge", text: "corrigida", count: 0
   end
 
   test "an unknown external id is a pt-BR 404" do
@@ -442,5 +442,72 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     cell = css_select("tbody tr td:nth-child(5)").first
     assert_equal "Salubri (aus for)", cell.text.squish
     assert_equal %w[disc/inf/aus disc/inf/for], cell.css("svg[aria-hidden=true]").map { _1["data-krcg"] }
+  end
+
+  def full_deck_with_lines
+    full_deck.tap do |deck|
+      crypt = Card.create!(id: 200_900, kind: :crypt, name: "Alan", card_type: "Vampire", capacity: 5)
+      library = Card.create!(id: 100_900, kind: :library, name: "Abactor", card_type: "Action")
+      add_line(deck, 0, 200_900, card: crypt, count: 2, kind: "crypt", printed_name: "Alan", card_types: "Vampire")
+      add_line(deck, 1, 100_900, card: library, count: 3, printed_name: "Abactor", card_types: "Action")
+    end
+  end
+
+  test "LAY-06 the archive detail shows the header, then the crypt, the library and the comment" do
+    full_deck_with_lines
+
+    get twda_deck_path("full")
+
+    blocks = css_select(".deck-detail > div.card-detail-heading, .deck-detail > section > h2, .deck-detail > h2").map { _1["id"] || _1["class"] || _1.text }
+    assert_equal [ "card-detail-heading", "twda-crypt", "twda-library", "Comentário do deck" ], blocks
+  end
+
+  test "LAY-24 the header gives the result, event and strategy, the pilot and totals, and five summary cards in order" do
+    full_deck_with_lines
+
+    get twda_deck_path("full")
+
+    assert_equal [ "2 GW · 7.5 VP · final 3.0 VP · vencedor", "TWDA · Torneio Completo", "Sem estratégia definida" ], cells(".deck-detail-kicker .badge")
+    assert_select ".card-detail-heading > h1", "Deck Completo"
+    assert_select ".deck-detail-subtitle", "Pilotado por Ana · Cripta 2 · Biblioteca 3"
+    assert_equal [ "Evento & Data", "Localização", "Formato & Modalidade", "Escala do Torneio", "Desempenho" ], cells(".deck-detail-card .card-title")
+    assert_select ".deck-detail-cards.row-cols-1.row-cols-md-2.row-cols-xl-5"
+    assert_select ".deck-detail-card a.btn[href=?][rel=?]", "https://example.test/evento", "noopener noreferrer", text: "Evento"
+  end
+
+  test "LAY-33 every value of the source stays in its card, absent ones are left out and the comment follows the lists" do
+    full_deck_with_lines
+
+    get twda_deck_path("full")
+
+    cards = css_select(".deck-detail-card").map { |card| card.css("dt").map(&:text).zip(card.css("dd").map { _1.text.squish }) }
+    assert_equal [
+      [ [ "Evento", "Torneio Completo" ], [ "Data", "01/05/2022 – 02/05/2022" ], [ "Endereço do evento", "https://example.test/evento" ] ],
+      [ [ "Local", "Lisboa" ], [ "País", "🇵🇹 Portugal" ] ],
+      [ [ "Formato", "Standard" ], [ "Online", "Não" ], [ "Com final", "Sim" ] ],
+      [ [ "Jogadores", "20" ], [ "Rodadas", "3" ] ],
+      [ [ "Jogador", "Ana" ], [ "Autor", "Autor X" ], [ "Vitórias de jogo nas rodadas", "2" ], [ "Pontos de vitória nas rodadas", "7.5" ],
+        [ "Pontos de vitória na final", "3.0" ], [ "Vencedor do torneio", "Sim" ] ]
+    ], cards
+    assert_operator response.body.index("linha um"), :>, response.body.index('id="twda-library"')
+
+    make_deck("min", author: "", comment: "")
+    get twda_deck_path("min")
+
+    assert_equal [ "Evento & Data", "Desempenho" ], cells(".deck-detail-card .card-title")
+    assert_select ".deck-detail-card a.btn", 0
+  end
+
+  test "LAY-09 card, archetype, clan, discipline and return links keep their destinations" do
+    full_deck_with_lines
+
+    get twda_deck_path("full")
+
+    assert_select ".deck-detail-list a[href=?]", card_path(Card.find(100_900)), text: "Abactor"
+    assert_select ".deck-detail-archetype a[href=?]", twda_decks_path(archetype: "Ventrue (dom for)")
+    assert_select ".deck-detail-archetype a[href=?]", twda_decks_path(clan: "Ventrue")
+    assert_select ".deck-detail-archetype a[href=?]", twda_decks_path(discipline: "dom")
+    assert_select ".page-bar nav[aria-label=Trilha] a[href=?]", twda_decks_path, text: "Decks Vencedores"
+    assert_select ".page-bar a.btn[href=?]", new_twda_deck_copy_path("full")
   end
 end

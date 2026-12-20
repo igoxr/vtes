@@ -42,9 +42,21 @@
        (t(".result.win") if @deck.score_win) ].compact.join(" · ").presence
    end %>
 <%# Non-admins see a badge that never names the admin nor shows the history (STRAT-14); the admin has the form and history. %>
-<% strategy = safe_join([ @deck.effective_strategy&.name || t("strategies.none"),
-                          (render(Components::BadgeComponent.new(t(".corrected"), variant: :secondary)) if @deck.strategy_corrected? && !@strategy_admin) ].compact, " ") %>
+<% kicker = [ result, t(".kicker", event: event.name), @deck.effective_strategy&.name || t("strategies.none"),
+              (t(".corrected") if @deck.strategy_corrected? && !@strategy_admin) ] %>
+<% totals = %w[crypt library].filter_map { t(".totals.#{_1}", count: @sections[_1].sum(&:count)) if @sections.key?(_1) } %>
 <% detail = Components::DeckDetailComponent %>
+<% labelled = rows.to_h %>
+<% event_link = if safe_url
+     render(Components::ButtonComponent.new(t(".event_link"), href: event.url, variant: :outline, size: :sm, icon: :"box-arrow-up-right", rel: "noopener noreferrer"))
+   end %>
+<% summary_cards = {
+     event_date: %i[event date url], location: %i[place country], format: %i[format online finals],
+     scale: %i[players_count rounds], performance: %i[player author score_round_gw score_round_vp score_finals_vp score_win]
+   }.map do |name, keys|
+     detail::InfoCard.new(title: t(".cards.#{name}"), action: (event_link if name == :event_date),
+                          rows: keys.filter_map { [ t(".#{_1}"), labelled[_1] ] if labelled.key?(_1) })
+   end %>
 <% sections = %w[crypt library].map do |kind|
      lines = @sections.fetch(kind, [])
      detail::Section.new(id: "twda-#{kind}", kind:, title: t(".sections.#{kind}", count: lines.sum(&:count)), lines: lines.map do |line|
@@ -55,11 +67,18 @@
    end %>
 <%= render detail.new(
       title: @deck.display_name,
-      badges: [ [ t(".event"), event.name ], [ t(".player"), @deck.player ], [ t(".result.label"), result ],
-                *%w[crypt library].map { [ t(".totals.#{_1}"), (@sections[_1].sum(&:count) if @sections.key?(_1)) ] } ],
-      summary_cards: rows.map { [ t(".#{_1}"), _2 ] } + [ [ t(".archetype"), archetype ],
-                                                         [ t(".strategy"), strategy ] ],
+      kicker:,
+      subtitle: [ (t(".piloted_by", player: @deck.player) if @deck.player.present?), *totals ].compact.join(" · "),
+      summary_cards:,
       sections:) do |component| %>
+  <% component.with_meta do %>
+    <dl class="card-attributes deck-detail-summary deck-detail-archetype">
+      <div class="card-attribute">
+        <dt><%= t(".archetype") %></dt>
+        <dd><%= archetype %></dd>
+      </div>
+    </dl>
+  <% end %>
   <% if @strategy_admin %>
     <% component.with_admin do %>
       <%= render "twda_decks/strategy_admin", deck: @deck, error: @correction_error %>

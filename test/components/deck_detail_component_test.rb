@@ -6,7 +6,7 @@ class Components::DeckDetailComponentTest < ViewComponent::TestCase
 
   test "renders title, badges, summary and the lists in the TWDA format (LRF-14)" do
     render_inline Components::DeckDetailComponent.new(
-      title: "Deck", badges: [ [ "Evento", "Torneio" ], [ "Jogador", nil ], [ "Cripta", 3 ] ], summary_cards: [ [ "Data", "01/05/2022" ], [ "Local", "" ] ],
+      title: "Deck", badges: [ [ "Evento", "Torneio" ], [ "Jogador", nil ], [ "Cripta", 3 ] ], summary_cards: [ Components::DeckDetailComponent::InfoCard.new(title: "Evento & Data", rows: [ [ "Data", "01/05/2022" ], [ "Local", "" ] ]) ],
       sections: [ Section.new(id: "x-crypt", title: "Cripta (3 cartas)", lines: [ Line.new(count: 3, name: "Alan", href: "/cards/1", types: [ "Vampire" ], comment: "ok") ]),
                   Section.new(id: "x-library", title: "Biblioteca", lines: []) ])
 
