@@ -82,4 +82,21 @@ class Strategy::CorrectionTest < ActiveSupport::TestCase
 
     assert_equal [], audit_rows
   end
+
+  test "STRAT-32 a user deck correction is written on the deck and audited by deck ID; a deck not classified yet is refused" do
+    user_deck = Deck.create!(user: @admin, name: "Bleeder")
+    user_deck.replace_lines!(bleed_deck_quantities)
+
+    Strategy::Correction.set!(user_deck, "wall", actor: @admin)
+
+    deck = Deck.find(user_deck.id)
+    assert_equal [ strategy("wall"), strategy("bleed"), true ], [ deck.effective_strategy, deck.auto_strategy, deck.strategy_corrected? ]
+    assert_equal [ [ @admin.id, nil, user_deck.id, "create", "bleed", "bleed", "wall" ] ], audit_rows
+    assert_equal 0, Twda::StrategyCorrection.count
+
+    deck.update_columns(strategy_state: "pending")
+    error = assert_raises(Strategy::Correction::IneligibleDeck) { Strategy::Correction.remove!(deck, actor: @admin) }
+    assert_equal [], error.problems
+    assert_equal [ true, strategy("wall").id, 1 ], [ Deck.find(deck.id)[:strategy_corrected], Deck.find(deck.id).corrected_strategy_id, audit_rows.size ]
+  end
 end

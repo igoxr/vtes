@@ -25,6 +25,7 @@
   </ul>
 <% end %>
 
+<%= render "decks/strategy", deck: @deck, owner: @owner, problems: @strategy_problems %>
 <%= render "decks/legality", legality: @legality %>
 <%= render "decks/section", section: :crypt, lines: @crypt_lines, deck: @deck, editable: @owner %>
 <%= render "decks/section", section: :library, lines: @library_lines, deck: @deck, editable: @owner %>

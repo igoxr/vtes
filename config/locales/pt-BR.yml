@@ -253,6 +253,15 @@ pt-BR:
     sources:
       text: "Texto da carta (expressão regular)"
       type: "Tipo da carta (trecho)"
+  deck_strategies:
+    update:
+      saved: "Correção da estratégia salva."
+      invalid: "Escolha uma estratégia ativa ou \"Sem estratégia definida\"."
+    destroy:
+      removed: "Correção removida; vale a estratégia automática."
+    classify:
+      classified: "Estratégia identificada com a configuração atual."
+    pending: "Identifique a estratégia do deck antes de corrigi-la."
   twda_deck_strategies:
     update:
       saved: "Correção da estratégia salva."
@@ -928,6 +937,15 @@ pt-BR:
       no_discipline: "Sem disciplina"
       overlap_note: "Uma carta com mais de um clã, tipo ou disciplina conta em cada um; a soma pode passar do total."
       none: "Nenhuma"
+    strategy:
+      title: "Estratégia"
+      corrected: "corrigida"
+      classify: "Identificar estratégia"
+      correction: "Corrigir estratégia"
+      save: "Salvar correção"
+      remove: "Remover correção"
+      problems: "A estratégia não foi identificada:"
+      banned: "Cartas banidas: %{names}"
     legality:
       title: "Legalidade"
       legal: "Deck legal"

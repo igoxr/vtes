@@ -1,0 +1,41 @@
+<%# locals: (deck:, owner:, problems: nil) %>
+<%# The strategy category, apart from any archetype and only on the detail (STRAT-30). A deck never classified or
+    ineligible shows none; its owner identifies it and, while it is eligible, corrects it (STRAT-28, STRAT-32). %>
+<% if deck.strategy_visible? || owner %>
+  <section class="deck-strategy" aria-labelledby="deck-strategy-title">
+    <h2 id="deck-strategy-title"><%= t(".title") %></h2>
+    <% if problems.present? %>
+      <div role="alert" class="alert alert-danger">
+        <p><%= t(".problems") %></p>
+        <ul>
+          <% problems.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+    <% if deck.strategy_visible? %>
+      <p id="deck-strategy-value">
+        <%= deck.effective_strategy&.name || t("strategies.none") %>
+        <%= render(Components::BadgeComponent.new(t(".corrected"), variant: :secondary)) if deck.strategy_corrected? %>
+      </p>
+    <% end %>
+    <% if owner %>
+      <%= button_to(classify_deck_strategy_path(deck), class: "btn btn-outline-secondary btn-sm") { action_label(:"arrow-clockwise", t(".classify")) } %>
+      <% if deck.strategy_visible? %>
+        <%= form_with url: deck_strategy_path(deck), method: :patch, class: "filter-actions mt-3" do %>
+          <div>
+            <%= label_tag :strategy, t(".correction"), class: "form-label" %>
+            <%= select_tag :strategy, options_for_select([ [ t("strategies.none"), Strategy::Correction::NONE ] ] + Strategy.active.order(:name).pluck(:name, :key),
+                                                         deck.strategy_corrected? ? (deck.corrected_strategy&.key || Strategy::Correction::NONE) : nil),
+                           class: "form-select" %>
+          </div>
+          <%= button_tag(type: "submit", name: nil, class: "btn btn-primary") { action_label(:"check2-circle", t(".save")) } %>
+        <% end %>
+        <% if deck.strategy_corrected? %>
+          <%= button_to(deck_strategy_path(deck), method: :delete, class: "btn btn-outline-danger btn-sm mt-2") { action_label(:"x-lg", t(".remove")) } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>

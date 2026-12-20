@@ -22,6 +22,9 @@ Rails.application.routes.draw do
     resource :import, only: %i[ new create ], controller: "deck_imports" do
       post :confirm
     end
+    resource :strategy, only: %i[ update destroy ], controller: "deck_strategies" do
+      post :classify
+    end
   end
   resources :deck_cards, only: :create
   resource :collection, only: :show do

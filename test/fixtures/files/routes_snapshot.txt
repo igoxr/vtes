@@ -44,6 +44,10 @@ PUT /decks/:deck_id/suggestions(.:format) deck_suggestions#update
 POST /decks/:deck_id/import/confirm(.:format) deck_imports#confirm
 GET /decks/:deck_id/import/new(.:format) deck_imports#new
 POST /decks/:deck_id/import(.:format) deck_imports#create
+POST /decks/:deck_id/strategy/classify(.:format) deck_strategies#classify
+PATCH /decks/:deck_id/strategy(.:format) deck_strategies#update
+PUT /decks/:deck_id/strategy(.:format) deck_strategies#update
+DELETE /decks/:deck_id/strategy(.:format) deck_strategies#destroy
 GET /decks(.:format) decks#index
 POST /decks(.:format) decks#create
 GET /decks/new(.:format) decks#new

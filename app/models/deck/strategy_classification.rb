@@ -10,9 +10,18 @@ class Deck
     end
 
     def call
-      eligible = legality.legal? && banned_cards.empty?
+      eligible = eligible?
       @deck.update_columns(strategy_state: eligible ? "classified" : "ineligible", auto_strategy_id: (classify if eligible))
       self
+    end
+
+    def eligible? = legality.legal? && banned_cards.empty?
+
+    # Why the deck is not eligible, in pt-BR: the legality violations, then
+    # the banned cards by name (P5).
+    def problems
+      names = banned_cards.map(&:name).uniq.sort
+      legality.messages + (names.any? ? [ I18n.t("decks.strategy.banned", names: names.join(", ")) ] : [])
     end
 
     def legality = @legality ||= Deck::Legality.new(lines)
