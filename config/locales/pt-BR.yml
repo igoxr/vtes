@@ -326,6 +326,14 @@ pt-BR:
         other: "Deck criado com %{lines} linhas; %{count} linhas omitidas por não estarem no catálogo."
   deck_detail:
     empty: "Nenhuma carta encontrada."
+    preview:
+      button: "Prévia"
+      label: "Prévia de %{name}"
+      capacity: "Capacidade"
+      clan: "Clã"
+      group: "Grupo"
+      disciplines: "Disciplinas"
+      copies: "Cópias no deck"
     sections:
       crypt: "Cripta [%{count}]"
       library: "Biblioteca [%{count}]"

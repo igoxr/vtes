@@ -22,9 +22,10 @@ module Components
     end
     # One line: count and label; href when the card resolves; note for an unresolved line;
     # types (strings) and the source comment, when the source has them; `card` to show a
-    # vampire's capacity, group, clans and disciplines (LAY-25).
-    Line = Data.define(:count, :name, :href, :note, :types, :comment, :card) do
-      def initialize(count:, name:, href: nil, note: nil, types: [], comment: nil, card: nil) = super
+    # vampire's capacity, group, clans and disciplines (LAY-25); `preview` is the card the
+    # line can open over the page (LAY-39).
+    Line = Data.define(:count, :name, :href, :note, :types, :comment, :card, :preview) do
+      def initialize(count:, name:, href: nil, note: nil, types: [], comment: nil, card: nil, preview: nil) = super
     end
     # The GET form of the header: where it goes, the text it was sent with and the page's modes
     # ([value, label]). Nothing is remembered between visits (Q18).
@@ -48,6 +49,11 @@ module Components
     end
 
     private
+      # Disciplines a vampire has, or the ones a library card asks for.
+      def preview_disciplines(card)
+        card.crypt? ? card.card_disciplines.map { _1.discipline.name }.sort : card.card_discipline_requirements.map { _1.discipline.name }.uniq.sort
+      end
+
       def boxes(section) = section.groups || [ Group.new(title: nil, detail: nil, lines: section.lines) ]
 
       # [x, width] of each segment on a 100-wide bar, by the copies of each type.

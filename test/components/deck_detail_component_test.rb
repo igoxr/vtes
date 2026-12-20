@@ -28,4 +28,49 @@ class Components::DeckDetailComponentTest < ViewComponent::TestCase
     assert_equal %w[Action Combat Imbued], page.all(".deck-detail-type").map { _1.text.strip }
     assert_equal %w[icon/action icon/combat], page.all(".deck-detail-type svg[aria-hidden=true]").map { _1["data-krcg"] }
   end
+
+  def with_card_images(*files)
+    previous = Rails.configuration.x.card_images_dir
+    Dir.mktmpdir do |dir|
+      files.each { File.binwrite(File.join(dir, _1), "x") }
+      Rails.configuration.x.card_images_dir = dir
+      yield
+    end
+  ensure
+    Rails.configuration.x.card_images_dir = previous
+  end
+
+  def preview_line(card) = Line.new(count: 2, name: card.name, href: "/cards/#{card.id}", types: [ "Vampire" ], preview: card)
+
+  test "LAY-39 a resolved line carries a preview template with the attributes and the local image" do
+    card = Card.create!(id: 920_001, kind: :crypt, name: "Amelia", card_type: "Vampire", capacity: 7, crypt_group: "2")
+    card.clans << Clan.find_or_create_by!(name: "Brujah antitribu")
+    card.card_disciplines.create!(discipline: Discipline.find_or_create_by!(abbrev: "pot") { _1.name = "Potence" }, level: "superior")
+
+    with_card_images("ameliag2.jpg") do
+      render_inline Components::DeckDetailComponent.new(title: "Deck", sections: [ Section.new(id: "x-crypt", title: "Cripta", lines: [ preview_line(card) ]) ])
+    end
+
+    template = Nokogiri::HTML4.fragment(rendered_content).at_css("template")
+    assert_equal [ "Vampire", "Amelia" ], template.css("p").map { _1.text.strip }
+    assert_equal [ "Capacidade", "Clã", "Grupo", "Disciplinas", "Cópias no deck" ], template.css("dt").map(&:text)
+    assert_equal [ "7", "Brujah antitribu", "2", "Potence", "2" ], template.css("dd").map(&:text)
+    assert_equal [ [ "/card-images/ameliag2.jpg", "Amelia" ] ], template.css("img").map { [ _1["src"], _1["alt"] ] }
+    assert_selector "button[type=button][aria-label='Prévia de Amelia'][aria-expanded=false][aria-controls=card-preview] > svg.icon-eye:first-child"
+    assert_selector "#card-preview[hidden]", visible: :all
+    assert_selector "a[href='/cards/920001'][data-card-preview-template-param=#{template['id']}]"
+    assert_no_selector "li img"
+    assert_no_selector "[src*='krcg.org'], [href*='krcg.org']", visible: :all
+  end
+
+  test "LAY-39 a card without a local file has a preview with no image" do
+    card = Card.create!(id: 920_002, kind: :library, name: "Abbot", card_type: "Master")
+
+    with_card_images do
+      render_inline Components::DeckDetailComponent.new(title: "Deck", sections: [ Section.new(id: "x-library", title: "Biblioteca", lines: [ preview_line(card) ]) ])
+    end
+
+    assert_includes rendered_content, "Cópias no deck"
+    assert_not_includes rendered_content, "<img"
+  end
 end

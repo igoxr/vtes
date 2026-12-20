@@ -1,4 +1,5 @@
-<div class="<%= class_names("deck-detail", ("deck-detail--#{@search.view}" if @search&.view)) %>" data-controller="auto-submit">
+<div class="<%= class_names("deck-detail", ("deck-detail--#{@search.view}" if @search&.view)) %>" data-controller="auto-submit card-preview" data-action="keydown.esc@window->card-preview#hide">
+  <% previews = [] %>
   <div class="card-detail-heading">
     <% if @kicker.any? %>
       <p class="deck-detail-kicker">
@@ -115,7 +116,18 @@
             <% box.lines.each do |line| %>
               <li>
                 <%= line.count %>x
-                <% if line.href %><%= link_to line.name, line.href %><% else %><%= line.name %><% end %>
+                <% if line.preview %>
+                  <% template = "card-preview-template-#{previews.size}" %>
+                  <% previews << [ template, line ] %>
+                  <%= link_to line.name, line.href, data: { action: "mouseenter->card-preview#show focus->card-preview#show mouseleave->card-preview#hide blur->card-preview#hide", card_preview_template_param: template } %>
+                  <%= render Components::ButtonComponent.new(variant: :ghost, size: :sm, icon: :eye, class: "deck-card-preview-toggle", title: t("deck_detail.preview.button"),
+                        aria: { label: t("deck_detail.preview.label", name: line.name), expanded: false, controls: "card-preview" },
+                        data: { action: "card-preview#toggle", card_preview_template_param: template }) %>
+                <% elsif line.href %>
+                  <%= link_to line.name, line.href %>
+                <% else %>
+                  <%= line.name %>
+                <% end %>
                 <% if line.note %><em><%= line.note %></em><% end %>
                 <% if card = line.card %>
                   <span class="deck-detail-attributes">
@@ -139,4 +151,27 @@
   <% end %>
 
   <%= footer %>
+
+  <% if previews.any? %>
+    <div id="card-preview" class="card deck-card-preview" data-card-preview-target="panel" hidden></div>
+    <% previews.each do |id, line| %>
+      <% card = line.preview %>
+      <template id="<%= id %>">
+        <div class="card-body">
+          <p class="deck-card-preview-type"><%= line.types.join(" / ") %></p>
+          <p class="deck-card-preview-name"><%= card.name %></p>
+          <dl class="deck-card-preview-attributes">
+            <% if card.capacity %><dt><%= t("deck_detail.preview.capacity") %></dt><dd><%= card.capacity %></dd><% end %>
+            <% if card.clans.any? %><dt><%= t("deck_detail.preview.clan") %></dt><dd><%= card.clans.map(&:name).join(", ") %></dd><% end %>
+            <% if card.crypt_group.present? %><dt><%= t("deck_detail.preview.group") %></dt><dd><%= card.crypt_group %></dd><% end %>
+            <% if (disciplines = preview_disciplines(card)).any? %><dt><%= t("deck_detail.preview.disciplines") %></dt><dd><%= disciplines.join(", ") %></dd><% end %>
+            <dt><%= t("deck_detail.preview.copies") %></dt><dd><%= line.count %></dd>
+          </dl>
+          <% if Catalog::CardImage.available?(card) %>
+            <img class="deck-card-preview-image" src="<%= Catalog::CardImage.path(card) %>" alt="<%= card.name %>" loading="lazy">
+          <% end %>
+        </div>
+      </template>
+    <% end %>
+  <% end %>
 </div>

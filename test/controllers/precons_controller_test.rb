@@ -266,4 +266,13 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "input[name=view][value=grouped][checked]"
   end
+
+  test "LAY-39 each card line of the detail opens a preview, with no image request outside the app" do
+    get precon_path("httb-psal")
+
+    assert_select ".deck-detail-list button.deck-card-preview-toggle", 2
+    assert_select "template[id^=card-preview-template-]", 2
+    assert_select ".deck-detail-list img", 0
+    assert_select "[src*='krcg.org'], [href*='krcg.org']", 0
+  end
 end

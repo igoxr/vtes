@@ -5,7 +5,7 @@
 
 <% detail = Components::DeckDetailComponent %>
 <% crypt = @summary.crypt %>
-<% line = ->(entry) { detail::Line.new(count: entry.quantity, name: entry.name, href: card_path(entry.card), types: entry.types) } %>
+<% line = ->(entry) { detail::Line.new(count: entry.quantity, name: entry.name, href: card_path(entry.card), types: entry.types, preview: entry.card) } %>
 <% sections = deck_sections(@summary, @lines, id: "precon", type: @type, grouped: @view == "grouped", &line) %>
 <%= render detail.new(
       title: @precon.label,
