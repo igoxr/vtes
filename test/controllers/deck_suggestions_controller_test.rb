@@ -540,4 +540,17 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
       get deck_suggestions_path(@deck, owned: "1")
     end
   end
+
+  test "LAY-38 the affinity explanation draws the svg of a matched card type" do
+    mine = Deck.create!(user: @one, name: "Perfil")
+    mine.deck_cards.create!(card: @abactor, quantity: 3)
+    @abactor.card_card_types.create!(card_type: CardType.find_or_create_by!(name: "Master"))
+    sign_in_as @one
+
+    get deck_suggestions_path(@deck, exclude_present: "0")
+
+    assert_select "tbody td small", text: /tipo Master/ do
+      assert_select "svg[data-krcg='icon/master'][aria-hidden=true]"
+    end
+  end
 end

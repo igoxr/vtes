@@ -47,7 +47,7 @@ module Twda
       total_count = relation.count
       offset = (page - 1) * PER_PAGE
       records = if offset < total_count
-        relation.with_effective_strategy.includes(event: :country).order(Arel.sql(SORTS.fetch(sort))).limit(PER_PAGE).offset(offset).to_a
+        relation.with_effective_strategy.includes(:archetype_disciplines, event: :country).order(Arel.sql(SORTS.fetch(sort))).limit(PER_PAGE).offset(offset).to_a
       else
         []
       end

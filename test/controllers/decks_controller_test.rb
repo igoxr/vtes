@@ -629,4 +629,22 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
     assert_equal [ "My Deck", false ], [ deck.reload.name, deck.public ]
   end
+
+  test "LAY-38 the deck statistics draw the svgs of the library types and disciplines" do
+    deck = Deck.create!(user: @one, name: "Icons")
+    deck.deck_cards.create!(card: library_card(id: 100_003, name: "Forced Awakening", type: "Action", discipline: [ "aus", "Auspex" ]), quantity: 3)
+    deck.deck_cards.create!(card: library_card(id: 100_002, name: "Blood Doll", type: "Master"), quantity: 5)
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    { "Action: 3" => "icon/action", "Master: 5" => "icon/master", "Auspex: 3" => "disc/inf/aus" }.each do |text, file|
+      assert_select "li", text: text do
+        assert_select "svg[data-krcg=?][aria-hidden=true]", file, 1
+      end
+    end
+    assert_select "li", text: "Sem disciplina: 5" do
+      assert_select "svg", 0
+    end
+  end
 end

@@ -31,13 +31,13 @@ class Components::DisciplineChipComponentTest < ViewComponent::TestCase
   end
 
   test "basic and superior show only the name, the glyph of the state changes (LRF-05)" do
-    { [ "ani" ] => "i", [ "ANI" ] => "I" }.each do |selected, glyph|
+    { [ "ani" ] => "disc/inf/ani", [ "ANI" ] => "disc/sup/ani" }.each do |selected, file|
       chip(selected:)
 
-      assert_selector "label.btn span.icon.icon--discipline[aria-hidden=true]", text: glyph, exact_text: true
+      assert_selector "label.btn span:not([hidden]) > svg.icon.icon-krcg[data-krcg='#{file}'][aria-hidden=true]", count: 1
       label = page.find("label.btn").native.dup
       label.css(".visually-hidden").each(&:remove)
-      assert_equal "#{glyph} Animalism", label.text.squish
+      assert_equal "Animalism", label.text.squish
       assert_no_text "(superior)"
     end
   end
@@ -70,9 +70,28 @@ class Components::DisciplineChipComponentTest < ViewComponent::TestCase
   test "without a param the chip only reads one fixed level, with its glyph and accessible level (LRF-02)" do
     render_inline Components::DisciplineChipComponent.new(name: "Auspex", abbrev: "aus", level: :superior)
 
-    assert_selector "span.discipline-chip.badge span.icon--discipline[aria-hidden=true]", text: "A", exact_text: true
+    assert_selector "span.discipline-chip.badge svg.icon-krcg[data-krcg='disc/sup/aus'][aria-hidden=true]", count: 1
     assert_selector "span.discipline-chip .visually-hidden", text: "superior", visible: :all
     assert_no_selector "input, label", visible: :all
     assert_no_selector "[data-controller]"
+  end
+
+  test "LAY-38 the chip renders one svg per offered level and shows only the current one" do
+    chip(selected: [ "ANI" ])
+
+    assert_selector "span[data-discipline-chip-target=icon]", count: 2, visible: :all
+    assert_selector "span[data-discipline-chip-target=icon][data-level=ani][hidden] svg[data-krcg='disc/inf/ani']", visible: :all
+    assert_selector "span[data-discipline-chip-target=icon][data-level=ANI]:not([hidden]) svg[data-krcg='disc/sup/ani']"
+    assert_no_selector ".icon--discipline, [data-glyph]", visible: :all
+  end
+
+  test "LAY-38 a discipline or level without a svg keeps the name without an icon" do
+    render_inline Components::DisciplineChipComponent.new(name: "Unknown", abbrev: "xyz", param: "disciplines")
+    assert_selector "label.btn", text: "Unknown"
+    assert_no_selector "svg, [data-discipline-chip-target=icon]", visible: :all
+
+    render_inline Components::DisciplineChipComponent.new(name: "Defense", abbrev: "def", level: :superior)
+    assert_selector "span.discipline-chip", text: "Defense"
+    assert_no_selector "svg", visible: :all
   end
 end

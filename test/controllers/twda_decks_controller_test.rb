@@ -416,4 +416,31 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal few, many
   end
+
+  test "LAY-38 the archive deck page draws the svgs of the archetype disciplines and line types" do
+    deck = make_deck("k1", clan: "Salubri", label: "Salubri (for jud)", tags: %w[jud for])
+    deck.deck_cards.create!(count: 2, printed_name: "Second Tradition", card_types: "Action/Reaction", kind: "library", position: 0, external_card_id: 1)
+
+    get twda_deck_path(deck)
+
+    { "for" => "disc/inf/for", "jud" => "disc/inf/jus" }.each do |abbrev, file|
+      assert_select ".deck-detail-summary a[href=?]", twda_decks_path(discipline: abbrev), text: abbrev do
+        assert_select "svg[data-krcg=?][aria-hidden=true]", file, 1
+      end
+    end
+    assert_select "ul.deck-detail-list li", 1
+    assert_equal %w[icon/action icon/reaction], css_select(".deck-detail-type svg[aria-hidden=true]").map { _1["data-krcg"] }
+  end
+
+  test "LAY-38 the archive list keeps a text select and draws each archetype discipline in the column" do
+    make_deck("k1", clan: "Salubri", label: "Salubri (aus for)", tags: %w[for aus])
+
+    get twda_decks_path
+
+    assert_select "select[name=discipline] option[value=aus]", text: "aus"
+    assert_select "select[name=discipline] svg", 0
+    cell = css_select("tbody tr td:nth-child(5)").first
+    assert_equal "Salubri (aus for)", cell.text.squish
+    assert_equal %w[disc/inf/aus disc/inf/for], cell.css("svg[aria-hidden=true]").map { _1["data-krcg"] }
+  end
 end

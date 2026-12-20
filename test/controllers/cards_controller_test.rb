@@ -217,11 +217,11 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   test "a chip label holds only the discipline name besides its glyph (LRF-05)" do
     get cards_path(kind: "crypt", disciplines: [ "ANI", "cel" ])
 
-    { "ANI" => "I", "cel" => "c" }.each do |code, glyph|
+    { "ANI" => "disc/sup/ani", "cel" => "disc/inf/cel" }.each do |code, file|
       label = css_select("input[value=#{code}]:not([hidden]) + label.btn").first.dup
-      assert_equal glyph, label.at_css("span.icon--discipline").text
+      assert_equal file, label.at_css("span:not([hidden]) > svg.icon-krcg[aria-hidden=true]")["data-krcg"]
       label.css(".visually-hidden").each(&:remove)
-      assert_equal "#{glyph} #{code.casecmp?("ani") ? "Animalism" : "Celerity"}", label.text.squish
+      assert_equal code.casecmp?("ani") ? "Animalism" : "Celerity", label.text.squish
     end
   end
 
@@ -686,9 +686,9 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   test "a library card shows its type and clan glyphs in the attribute cards (LRF-02)" do
     get card_path(100003)
 
-    icons = ->(label) { css_select(".card-attribute").find { _1.at_css("dt").text == label }.css("span.icon[aria-hidden=true]").map(&:text) }
-    assert_equal [ "4" ], icons.("Tipo")
-    assert_equal %w[i u], icons.("Clã").sort
+    icons = ->(label) { css_select(".card-attribute").find { _1.at_css("dt").text == label }.css("span.icon[aria-hidden=true], svg.icon[aria-hidden=true]") }
+    assert_equal [ "icon/combat" ], icons.("Tipo").map { _1["data-krcg"] }
+    assert_equal %w[i u], icons.("Clã").map(&:text).sort
     assert_empty icons.("Requisito")
     assert_select ".card-detail-text dd strong", 0
   end
@@ -703,7 +703,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Advanced, Camarilla prince:", "+1 bleed" ], css_select(".card-detail-text dd strong").map(&:text)
     assert_equal [ "t" ], css_select(".card-attribute").find { _1.at_css("dt").text == "Clã" }.css("span.icon--clan[aria-hidden=true]").map(&:text)
     assert_equal "Prince", attribute("Título")
-    assert_equal %w[i A c R], css_select(".card-disciplines .discipline-chip span.icon--discipline[aria-hidden=true]").map(&:text)
+    assert_equal %w[disc/inf/ani disc/sup/aus disc/inf/cel disc/sup/pre], css_select(".card-disciplines .discipline-chip svg.icon-krcg[aria-hidden=true]").map { _1["data-krcg"] }
     assert_select ".card-attribute", 10
 
     get card_path(200001)
@@ -1125,5 +1125,48 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
   test "a key missing from pt-BR.yml raises in test instead of rendering a placeholder (CAT-19)" do
     assert_raises(I18n::MissingTranslationData) { ActionController::Base.helpers.t("cards.index.no_such_key") }
+  end
+
+  test "LAY-38 the card page draws the KRCG svgs of its type and disciplines beside their names" do
+    get card_path(100003)
+
+    assert_select ".card-detail-badges > .badge", text: "Combat" do
+      assert_select "svg[data-krcg='icon/combat'][aria-hidden=true]", 1
+    end
+    assert_equal %w[disc/inf/spi disc/inf/ani].sort,
+                 css_select(".card-disciplines .discipline-chip svg[aria-hidden=true]").map { _1["data-krcg"] }.sort
+    assert_select ".icon--discipline", 0
+  end
+
+  test "LAY-38 the library filters draw a svg on each type and discipline chip" do
+    get cards_path(kind: "library")
+
+    { "Combat" => "icon/combat", "Action" => "icon/action" }.each do |type, file|
+      assert_select "input[name='types[]'][value=?] + label.btn", type, text: type do
+        assert_select "svg[data-krcg=?][aria-hidden=true]", file, 1
+      end
+    end
+    assert_select "span.discipline-chip label.btn", text: /Animalism/ do
+      assert_select "svg[data-krcg='disc/inf/ani']", 1
+    end
+    assert_select ".icon--discipline", 0
+  end
+
+  test "LAY-38 a double type shows both svgs and names in one result row, a type without a svg only its name" do
+    card = Card.create!(id: 100_091, kind: :library, name: "Aaa Double", card_type: "Action/Combat")
+    card.card_card_types.create!(card_type: CardType.find_or_create_by!(name: "Action"))
+    card.card_card_types.create!(card_type: CardType.find_or_create_by!(name: "Combat"))
+
+    get cards_path(kind: "library")
+
+    assert_equal 1, listed_names.count("Aaa Double")
+    cell = css_select("tbody tr").find { _1.at_css("td a").text == "Aaa Double" }.at_css("td:nth-child(2)")
+    assert_equal "Action/Combat", cell.text.strip
+    assert_equal %w[icon/action icon/combat], cell.css("svg[aria-hidden=true]").map { _1["data-krcg"] }
+
+    get cards_path(kind: "crypt")
+
+    assert_select "tbody tr td:nth-child(2)", text: "Vampire"
+    assert_select "tbody tr td:nth-child(2) svg", 0
   end
 end

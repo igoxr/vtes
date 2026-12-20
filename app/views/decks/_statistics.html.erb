@@ -43,7 +43,7 @@
 <% else %>
   <ul>
     <% library.types.each do |name, count| %>
-      <li><%= name %>: <%= count %></li>
+      <li><%= card_type_with_icons(name) %>: <%= count %></li>
     <% end %>
   </ul>
 <% end %>
@@ -53,7 +53,7 @@
 <% else %>
   <ul>
     <% library.disciplines.each do |name, count| %>
-      <li><%= name == :none ? t(".no_discipline") : name %>: <%= count %></li>
+      <li><%= discipline_name_icon(name) %><%= name == :none ? t(".no_discipline") : name %>: <%= count %></li>
     <% end %>
   </ul>
 <% end %>

@@ -136,4 +136,16 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_select "h1", "Produto não encontrado"
   end
+
+  test "LAY-38 the precon lines draw the KRCG svg of each card type" do
+    get precon_path("httb-psal")
+
+    types = css_select(".deck-detail-type")
+    assert_not_empty types
+    types.each do |badge|
+      expected = Components::KrcgIconComponent::CARD_TYPE_FILES[badge.text.strip]
+      assert_equal Array(expected).map { "icon/#{_1}" }, badge.css("svg[aria-hidden=true]").map { _1["data-krcg"] }, badge.text
+    end
+    assert_select ".deck-detail-type svg[data-krcg^='icon/']"
+  end
 end

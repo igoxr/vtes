@@ -23,7 +23,7 @@
     <legend><%= t(".attributes") %></legend>
 
     <%# Same order for both kinds; the groups only one kind has sit where their counterpart is. %>
-    <%= render(Components::FilterGroupComponent.new(label: t(".types"))) { filter_checkboxes("types", options.types, selected.("types")) } unless crypt %>
+    <%= render(Components::FilterGroupComponent.new(label: t(".types"))) { filter_checkboxes("types", options.types, selected.("types"), icon_kind: :type) } unless crypt %>
     <%= render(Components::FilterGroupComponent.new(label: t(".clans"))) { filter_checkboxes("clans", options.clans, selected.("clans"), icons: CardsHelper::CLAN_ICONS, icon_kind: :clan) } %>
     <% disciplines = options.disciplines.map do |name, abbrev|
          levels = options.superior_disciplines.include?(abbrev) ? %i[basic superior] : %i[basic]

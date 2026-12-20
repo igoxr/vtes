@@ -33,4 +33,24 @@ class CardsHelperTest < ActionView::TestCase
     assert_equal [ "" ], html.css("input[checked]").map { _1[:value] }
     assert_equal 1, html.css("input[type=radio][value='']").size
   end
+
+  test "LAY-38 the helpers draw svgs for disciplines and card types and leave the rest as text" do
+    Discipline.create!(abbrev: "for", name: "Fortitude")
+    html = ->(markup) { Nokogiri::HTML.fragment(markup) }
+
+    assert_equal "disc/inf/for", html.(discipline_name_icon("Fortitude")).at_css("svg[aria-hidden=true]")["data-krcg"]
+    assert_nil discipline_name_icon("Unknown")
+    assert_nil discipline_icon("xyz")
+    assert_nil card_type_icon("Vampire")
+    named = html.(discipline_icon("for", level: :superior, label: "Fortitude superior")).at_css("svg")
+    assert_equal [ "disc/sup/for", "img", "Fortitude superior" ], %w[data-krcg role aria-label].map { named[_1] }
+
+    double = html.(card_type_with_icons("Action/Reaction"))
+    assert_equal "Action/Reaction", double.text
+    assert_equal %w[icon/action icon/reaction], double.css("svg").map { _1["data-krcg"] }
+
+    types = html.(filter_checkboxes("types", [ "Ally", "Imbued" ], [], icon_kind: :type))
+    assert_equal [ "Ally", "Imbued" ], types.css("label").map { _1.text.strip }
+    assert_equal [ "icon/ally" ], types.css("label svg[aria-hidden=true]").map { _1["data-krcg"] }
+  end
 end

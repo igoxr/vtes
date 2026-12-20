@@ -30,7 +30,7 @@
 <% archetype = if @deck.archetype_label
      safe_join([ link_to(@deck.archetype_label, twda_decks_path(archetype: @deck.archetype_label)), "|",
                  link_to(@deck.archetype_clan, twda_decks_path(clan: @deck.archetype_clan)),
-                 *@deck.archetype_disciplines.map(&:discipline_abbrev).sort_by(&:downcase).map { link_to(_1, twda_decks_path(discipline: _1)) } ], " ")
+                 *@deck.archetype_disciplines.map(&:discipline_abbrev).sort_by(&:downcase).map { link_to(safe_join([ discipline_icon(_1), _1 ]), twda_decks_path(discipline: _1)) } ], " ")
    else
      link_to(t("twda.archetype.none"), twda_decks_path(clan: Twda::DeckSearch::NO_CLAN))
    end %>

@@ -32,7 +32,7 @@ module Components
       CACHE.compute_if_absent(file) { DIR.join("#{file}.svg").read.strip.gsub(/>\s+</, "><").freeze }
     end
 
-    def initialize(file, kind:, label: nil, size: "1.125em")
+    def initialize(file, kind:, label: nil, size: "1em")
       @file = file
       @kind = kind
       @label = label

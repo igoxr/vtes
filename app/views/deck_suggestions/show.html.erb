@@ -104,8 +104,9 @@ end %>
                       <%= t(".affinity.no_match") %>
                     <% else %>
                       <%= safe_join(affinity.matches.map { |match|
-                        t(".affinity.#{match.dimension}", bucket: match.bucket == :none ? t(".affinity.no_discipline") : match.bucket,
-                          share: number_to_percentage(match.share.to_f * 100, precision: 1))
+                        safe_join([ dimension_icon(match.dimension, match.bucket),
+                          t(".affinity.#{match.dimension}", bucket: match.bucket == :none ? t(".affinity.no_discipline") : match.bucket,
+                            share: number_to_percentage(match.share.to_f * 100, precision: 1)) ])
                       }, "; ") %>
                     <% end %>
                   </small>

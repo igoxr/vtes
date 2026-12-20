@@ -508,10 +508,6 @@
     line-height: 1;
   }
 
-  .icon--discipline {
-    font-family: "Ankha VTES", var(--font-sans);
-  }
-
   .icon--clan {
     font-family: "VTES Clans", var(--font-sans);
   }
@@ -520,6 +516,11 @@
   svg.icon {
     flex-shrink: 0;
     vertical-align: -0.125em;
+  }
+
+  /* KRCG discipline and card type icons (LAY-38): spaced from the text that names them. */
+  svg.icon-krcg {
+    margin-inline-end: var(--space-1);
   }
 
   .btn > svg.icon + span {

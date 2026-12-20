@@ -116,4 +116,20 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_response :success
   end
+
+  test "LAY-38 the style profile buckets draw the svgs of types and disciplines" do
+    deck(@one, "Icons", [ library_card("Abactor", type: "Action", discipline: "Dominate"), 1 ], [ library_card("Blood Doll", type: "Master"), 2 ])
+    sign_in_as @one
+
+    get style_profile_path
+
+    { /\AAction:/ => "icon/action", /\AMaster:/ => "icon/master", /\ADominate:/ => "disc/inf/dom" }.each do |text, file|
+      assert_select "li", text: text do
+        assert_select "svg[data-krcg=?][aria-hidden=true]", file, 1
+      end
+    end
+    assert_select "li", text: /\ASem disciplina:/ do
+      assert_select "svg", 0
+    end
+  end
 end

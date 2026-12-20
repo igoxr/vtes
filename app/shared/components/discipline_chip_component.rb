@@ -3,9 +3,9 @@ module Components
   # Each level the data offers (LRF-07) is a native checkbox named `param[]`: basic submits the
   # lowercase code (any level), superior the uppercase one, as the filter always did. Only the
   # current level's box is shown, right before the label; the others stay hidden and unchecked.
-  # The label shows the name and the level's glyph; the state is visually hidden text (LRF-06).
+  # The label shows the name and the level's KRCG svg (LAY-38); the state is visually hidden text (LRF-06).
   # Without JS the chip toggles the level it shows. Without `param` it only reads: a pill
-  # with the glyph and name of one fixed `level` (the card page).
+  # with the svg and name of one fixed `level` (the card page).
   class DisciplineChipComponent < ApplicationComponent
     LEVELS = %i[basic superior].freeze
 
@@ -31,8 +31,9 @@ module Components
         "#{@param}-#{value(level)}"
       end
 
-      def glyph(level)
-        CardsHelper::DISCIPLINE_ICONS[value(level)]
+      # nil when KRCG has no svg of that level: the name stands alone.
+      def icon(level)
+        Components::KrcgIconComponent.discipline(@abbrev.downcase, level: level == :superior ? :superior : :inferior)
       end
 
       def state(level)
@@ -42,7 +43,7 @@ module Components
       def input(level)
         tag.input class: "btn-check", type: "checkbox", name: "#{@param}[]", value: value(level), id: input_id(level),
                   checked: level == @current, hidden: level != shown, autocomplete: "off",
-                  data: { discipline_chip_target: "input", index: @levels.index(level), glyph: glyph(level), level_label: state(level),
+                  data: { discipline_chip_target: "input", index: @levels.index(level), level_label: state(level),
                           action: "change->discipline-chip#advance" }
       end
   end

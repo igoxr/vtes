@@ -620,7 +620,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "fieldset.filter-group > legend", text: t("cards.search_form.clans")
     assert_select "fieldset.filter-group .card-body input.btn-check[type=checkbox][name='clans[]'][value=?] + label.btn[for]", clan.name
     assert_select "fieldset.filter-group .card-body label.btn span.icon.icon--clan[aria-hidden=true]"
-    assert_select "fieldset.filter-group .card-body label.btn span.icon--discipline[aria-hidden=true]"
+    assert_select "fieldset.filter-group .card-body label.btn svg.icon-krcg--discipline[aria-hidden=true]"
     assert_select "body > footer", text: /Dark Pack/
   end
 

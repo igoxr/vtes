@@ -25,7 +25,7 @@ export default class extends Controller {
     })
     this.labelTarget.before(shown)
     this.labelTarget.htmlFor = shown.id
-    if (this.hasIconTarget) this.iconTarget.textContent = shown.dataset.glyph || ""
+    this.iconTargets.forEach((icon) => icon.hidden = icon.dataset.level !== shown.value)
     this.stateTarget.textContent = current ? current.dataset.levelLabel : this.noneValue
     if (hadFocus) shown.focus()
   }

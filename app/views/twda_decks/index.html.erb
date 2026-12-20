@@ -69,6 +69,8 @@
       <% strategy_names = @options[:strategies].to_h { [ _1.id, _1.name ] } %>
       <% rows = @page.records.map do |deck|
            archetype = deck.archetype_label ? link_to(deck.archetype_label, twda_decks_path(archetype: deck.archetype_label)) : t("twda.archetype.none")
+           disciplines = deck.archetype_disciplines.map(&:discipline_abbrev).sort_by(&:downcase).map { discipline_icon(_1) }
+           archetype = safe_join([ archetype, safe_join(disciplines) ], " ")
            [ link_to(deck.display_name, twda_deck_path(deck)), deck.event.name, l(deck.event.date), deck.player, archetype,
              strategy_names[deck.effective_strategy_id] || t("strategies.none") ]
          end %>

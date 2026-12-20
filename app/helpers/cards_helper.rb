@@ -1,83 +1,6 @@
 module CardsHelper
-  # Glyphs of the KRCG icon fonts (ankha2.otf, vtes-clans.otf), keyed by the catalog's
-  # discipline abbreviation (UPPERCASE = superior) and clan name. No glyph: text only.
-  DISCIPLINE_ICONS = {
-    "abo" => "w",
-    "ABO" => "W",
-    "ani" => "i",
-    "ANI" => "I",
-    "aus" => "a",
-    "AUS" => "A",
-    "cel" => "c",
-    "CEL" => "C",
-    "chi" => "k",
-    "CHI" => "K",
-    "dai" => "y",
-    "DAI" => "Y",
-    "def" => "@",
-    "DEF" => "@",
-    "dem" => "e",
-    "DEM" => "E",
-    "dom" => "d",
-    "DOM" => "D",
-    "for" => "f",
-    "FOR" => "F",
-    "inn" => "\#",
-    "INN" => "\#",
-    "jud" => "%",
-    "JUD" => "%",
-    "mal" => "â",
-    "MAL" => "ã",
-    "mar" => "&",
-    "MAR" => "&",
-    "mel" => "m",
-    "MEL" => "M",
-    "myt" => "x",
-    "MYT" => "X",
-    "nec" => "n",
-    "NEC" => "N",
-    "obe" => "b",
-    "OBE" => "B",
-    "obf" => "o",
-    "OBF" => "O",
-    "obt" => "$",
-    "OBT" => "£",
-    "pot" => "p",
-    "POT" => "P",
-    "pre" => "r",
-    "PRE" => "R",
-    "pro" => "j",
-    "PRO" => "J",
-    "qui" => "q",
-    "QUI" => "Q",
-    "red" => "*",
-    "RED" => "*",
-    "san" => "g",
-    "SAN" => "G",
-    "ser" => "s",
-    "SER" => "S",
-    "spi" => "z",
-    "SPI" => "Z",
-    "str" => "à",
-    "STR" => "á",
-    "tem" => "?",
-    "TEM" => "!",
-    "tha" => "t",
-    "THA" => "T",
-    "thn" => "h",
-    "THN" => "H",
-    "val" => "l",
-    "VAL" => "L",
-    "ven" => "(",
-    "VEN" => "(",
-    "vic" => "v",
-    "VIC" => "V",
-    "vis" => "u",
-    "VIS" => "U",
-    "viz" => ")",
-    "VIZ" => ")"
-  }.freeze
-
+  # Glyphs of the KRCG clan font (vtes-clans.otf), keyed by clan name. No glyph: text only.
+  # Disciplines and card types are KRCG SVGs (Components::KrcgIconComponent, LAY-38).
   CLAN_ICONS = {
     "Abomination" => "A",
     "Ahrimane" => "B",
@@ -129,27 +52,52 @@ module CardsHelper
     "Visionary" => "7"
   }.freeze
 
-  # Library card types in the Ankha font, from KRCG's ANKHA_SYMBOLS (krcg/rulings.py).
-  # Types it does not map (Master, Event) have no glyph.
-  CARD_TYPE_ICONS = {
-    "Action" => "0", "Action Modifier" => "1", "Political Action" => "2", "Ally" => "3", "Combat" => "4",
-    "Equipment" => "5", "Reflex" => "6", "Reaction" => "7", "Retainer" => "8", "Power" => "§", "Conviction" => "¤"
-  }.freeze
-
   # Pairs a list of values or [label, value] options into [label, "value"].
   def filter_options(options)
     options.map { |option| option.is_a?(Array) ? [ option.first.to_s, option.last.to_s ] : [ option.to_s, option.to_s ] }
   end
 
+  # The KRCG svg of a discipline, or nil when there is none and the text stands alone.
+  def discipline_icon(abbrev, level: :inferior, label: nil)
+    component = Components::KrcgIconComponent.discipline(abbrev.to_s.downcase, level:, label:)
+    render(component) if component
+  end
+
+  def card_type_icon(name, label: nil)
+    component = Components::KrcgIconComponent.card_type(name, label:)
+    render(component) if component
+  end
+
+  # "Action/Combat": each type with its svg, in one piece of text (LAY-38).
+  def card_type_with_icons(card_type)
+    safe_join(card_type.to_s.split("/").map { safe_join([ card_type_icon(_1.strip), _1 ]) }, "/")
+  end
+
+  # For the views that have the discipline's name, not its abbreviation; inferior symbol.
+  def discipline_name_icon(name)
+    @discipline_abbrevs ||= Discipline.pluck(:name, :abbrev).to_h
+    abbrev = @discipline_abbrevs[name]
+    discipline_icon(abbrev) if abbrev
+  end
+
+  # The svg of a profile bucket ("type" or "discipline"); other dimensions have none.
+  def dimension_icon(dimension, bucket)
+    case dimension.to_s
+    when "type" then card_type_icon(bucket)
+    when "discipline" then discipline_name_icon(bucket)
+    end
+  end
+
   # A group of checkboxes named `key[]`, with the submitted values checked.
-  # `icons` maps a value to a glyph of the icon font `icon_kind` (:discipline or :clan); decorative.
+  # `icon_kind` :type draws each value's card type svg; :clan the glyph `icons` maps it to. Decorative.
   # `default` is checked when nothing was submitted (the "any" option of a list).
   def filter_checkboxes(key, options, selected, icons: {}, icon_kind: nil, default: nil)
     selected = Array(default) if selected.empty?
     selected = selected.map(&:to_s)
     safe_join(filter_options(options).each_with_index.map do |(label, value), index|
       glyph = icons[value]
-      icon = glyph ? tag.span(glyph, class: "icon icon--#{icon_kind}", aria: { hidden: true }) : "".html_safe
+      icon = icon_kind == :type ? card_type_icon(value) : (tag.span(glyph, class: "icon icon--#{icon_kind}", aria: { hidden: true }) if glyph)
+      icon ||= "".html_safe
       render(Components::ToggleChipComponent.new(name: key, value:, id: "#{key}-#{index}", checked: selected.include?(value))) { icon + " #{label}" }
     end, " ")
   end
@@ -180,15 +128,16 @@ module CardsHelper
     shared + kind_rows + [ [ :aka, card.aka ], [ :traits, attributes.fetch("trait", []).join(", ") ], [ :banned, card.banned ] ]
   end
 
-  # The decorative glyphs of an attribute card: the clans of any card and the types of a library
-  # card, from the project's icon fonts. Attributes without a glyph in them get none (nil).
+  # The decorative icons of an attribute card: the clan glyphs of any card and the type svgs of
+  # a library card. Attributes without an icon get none (nil).
   def card_attribute_icons(card, key)
-    glyphs = case key
-    when :clans then card.clans.map { [ CLAN_ICONS[_1.name], :clan ] }
-    when :type then card.library? ? card.card_type.split("/").map { [ CARD_TYPE_ICONS[_1.strip], :discipline ] } : []
+    icons = case key
+    when :clans
+      card.clans.filter_map { CLAN_ICONS[_1.name] }.map { tag.span(_1, class: "icon icon--clan", aria: { hidden: true }) }
+    when :type then card.library? ? card.card_type.split("/").filter_map { card_type_icon(_1.strip) } : []
     else []
-    end.select(&:first)
-    safe_join(glyphs.map { |glyph, kind| tag.span(glyph, class: "icon icon--#{kind}", aria: { hidden: true }) }) if glyphs.any?
+    end
+    safe_join(icons) if icons.any?
   end
 
   # A crypt card's text as printed: the leading "<sect> <title>:" clause of the first line (up to

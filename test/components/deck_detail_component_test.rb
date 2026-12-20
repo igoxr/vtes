@@ -19,4 +19,13 @@ class Components::DeckDetailComponentTest < ViewComponent::TestCase
     assert_selector "li a[href='/cards/1']", text: "Alan"
     assert_selector "li .badge.deck-detail-type", text: "Vampire"
   end
+
+  test "LAY-38 each line type badge carries its KRCG svg, on one line per card" do
+    render_inline Components::DeckDetailComponent.new(title: "Deck", sections: [
+      Section.new(id: "x-library", title: "Biblioteca", lines: [ Line.new(count: 2, name: "Alan", types: [ "Action", "Combat", "Imbued" ]) ]) ])
+
+    assert_selector "ul.deck-detail-list li", count: 1
+    assert_equal %w[Action Combat Imbued], page.all(".deck-detail-type").map { _1.text.strip }
+    assert_equal %w[icon/action icon/combat], page.all(".deck-detail-type svg[aria-hidden=true]").map { _1["data-krcg"] }
+  end
 end

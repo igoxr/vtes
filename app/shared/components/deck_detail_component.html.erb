@@ -29,7 +29,10 @@
           <%= line.count %>x
           <% if line.href %><%= link_to line.name, line.href %><% else %><%= line.name %><% end %>
           <% if line.note %><em><%= line.note %></em><% end %>
-          <% line.types.each do |type| %><%= render Components::BadgeComponent.new(type, variant: :outline, class: "deck-detail-type") %><% end %>
+          <% line.types.each do |type| %>
+            <% icon = Components::KrcgIconComponent.card_type(type) %>
+            <%= render Components::BadgeComponent.new(safe_join([ (render(icon) if icon), type ]), variant: :outline, class: "deck-detail-type") %>
+          <% end %>
           <%= tag.span("— #{line.comment}") if line.comment.present? %>
         </li>
       <% end %>
