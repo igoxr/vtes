@@ -31,9 +31,9 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Heirs to the Blood · PSal"
-    assert_select "h2#precon-crypt", "Cripta (1 carta)"
-    assert_select "h2#precon-library", "Biblioteca (2 cartas)"
-    crypt, library = %w[crypt library].map { |kind| css_select("h2#precon-#{kind} + ul.deck-detail-list li").map { _1.text.squish } }
+    assert_select "h2#precon-crypt", "Cripta [1]"
+    assert_select "h2#precon-library", "Biblioteca [2]"
+    crypt, library = %w[crypt library].map { |kind| css_select("h2#precon-#{kind} ~ ul.deck-detail-list li").map { _1.text.squish } }
     assert_equal [ "1x Nameless Wanderer Vampire" ], crypt
     assert_equal [ "2x Abbot Action Modifier Reaction" ], library
     assert_select "a[href='#{card_path(Card.find(100002))}']", "Abbot"
@@ -42,7 +42,7 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
   test "a product with only one kind of card omits the other section (LRF-09)" do
     get precon_path("kot-b")
 
-    assert_select "h2#precon-crypt", "Cripta (2 cartas)"
+    assert_select "h2#precon-crypt", "Cripta [2]"
     assert_select "h2#precon-library", count: 0
   end
 
@@ -62,7 +62,7 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
     { heading: css_select(".deck-detail > .card-detail-heading > h1").size,
       badges: css_select(".deck-detail .card-detail-badges > .badge .deck-detail-badge-label").map(&:text),
       summary: css_select(".deck-detail > dl.deck-detail-summary > .card-attribute > dt").any?,
-      lists: css_select(".deck-detail > h2 + ul.deck-detail-list").size }
+      lists: css_select(".deck-detail > section > h2 ~ ul.deck-detail-list").size }
   end
 
   test "TWDA and precon details render through the same deck detail component (LRF-14)" do
@@ -75,17 +75,18 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal [ 1, 2 ], [ precon[:heading], precon[:lists] ]
     assert_equal [ 1, 2 ], [ twda[:heading], twda[:lists] ]
-    assert precon[:summary] && twda[:summary]
+    assert twda[:summary]
+    assert_not precon[:summary]
     assert_equal [ "Expansão", "Código", "Cripta", "Biblioteca" ], precon[:badges]
     assert_equal [ "Evento", "Jogador", "Resultado", "Cripta", "Biblioteca" ], twda[:badges]
-    assert_select ".deck-detail h2 + ul.deck-detail-list li", text: "2x Nameless Wanderer Vampire"
+    assert_select ".deck-detail h2 ~ ul.deck-detail-list li", text: "2x Nameless Wanderer Vampire"
   end
 
   test "a precon header shows Expansão, Código and the crypt and library totals; date, back and card links stay (LRF-15)" do
     get precon_path("httb-psal")
 
     assert_equal [ "Expansão Heirs to the Blood", "Código PSal", "Cripta 1", "Biblioteca 2" ], css_select(".card-detail-badges > .badge").map { _1.text.squish }
-    assert_select ".deck-detail-summary dt", "Lançamento"
+    assert_select ".deck-detail-kicker span", "Lançamento em 03/02/2010"
     assert_select ".page-bar nav[aria-label=Trilha] a[href=?]", precons_path, text: "Precons"
     assert_select ".deck-detail-list a[href=?]", card_path(Card.find(100002)), text: "Abbot"
     assert_select ".deck-detail-list a[href=?]", card_path(Card.find(200006)), text: "Nameless Wanderer"
@@ -147,5 +148,83 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
       assert_equal Array(expected).map { "icon/#{_1}" }, badge.css("svg[aria-hidden=true]").map { _1["data-krcg"] }, badge.text
     end
     assert_select ".deck-detail-type svg[data-krcg^='icon/']"
+  end
+
+  # Two more copies of a second vampire, so the average is not a whole number and two clans show.
+  def widen_httb_crypt
+    card = Card.create!(id: 900_500, kind: :crypt, name: "Zelda Zed", card_type: "Vampire", capacity: 8, crypt_group: "6")
+    card.clans << Clan.find_or_create_by!(name: "Aardvark")
+    card.card_disciplines.create!(discipline: Discipline.find_or_create_by!(abbrev: "pot") { _1.name = "Potence" }, level: "superior")
+    Precon.find_by!(slug: "httb-psal").precon_cards.create!(card:, quantity: 2)
+    card
+  end
+
+  test "LAY-03 the precon detail shows the header, then the crypt and then the library" do
+    get precon_path("httb-psal")
+
+    blocks = css_select(".deck-detail > div.card-detail-heading, .deck-detail > section > h2").map { _1["id"] || _1["class"] }
+    assert_equal [ "card-detail-heading", "precon-crypt", "precon-library" ], blocks
+  end
+
+  test "LAY-04 the header shows the kind, release, clans and badges, and the capacity with a decimal comma" do
+    widen_httb_crypt
+
+    get precon_path("httb-psal")
+
+    nameless = Card.find(200006)
+    clans = [ "Aardvark", *nameless.clans.map(&:name) ]
+    average = format("%.2f", (nameless.capacity + 16) / 3.0).tr(".", ",")
+    assert_select ".deck-detail-kicker .badge", "Deck Pré-Construído"
+    assert_select ".deck-detail-kicker span", "Lançamento em 03/02/2010"
+    assert_select ".card-detail-heading > h1", "Heirs to the Blood · PSal"
+    assert_select ".deck-detail-subtitle", clans.join(", ")
+    assert_equal [ "Expansão Heirs to the Blood", "Código PSal", "Cripta 3", "Biblioteca 2" ], css_select(".card-detail-badges > .badge").map { _1.text.squish }
+    assert_select ".deck-detail-section--crypt dd", text: /\A#{average}Min #{[ nameless.capacity, 8 ].min} · Máx #{[ nameless.capacity, 8 ].max}\z/
+  end
+
+  test "LAY-05 card links and the breadcrumb keep their destinations, and a missing release date leaves nothing" do
+    get precon_path("httb-psal")
+
+    assert_select ".page-bar nav[aria-label=Trilha] a[href=?]", precons_path, text: "Precons"
+    assert_select ".deck-detail-list a[href=?]", card_path(Card.find(100002)), text: "Abbot"
+    assert_select ".deck-detail-list a[href=?]", card_path(Card.find(200006)), text: "Nameless Wanderer"
+
+    Precon.find_by!(slug: "httb-psal").card_set.update!(release_date: nil)
+    get precon_path("httb-psal")
+
+    assert_select ".deck-detail-kicker .badge", "Deck Pré-Construído"
+    assert_no_match(/Lançamento/, css_select(".deck-detail").text)
+  end
+
+  test "LAY-22 the crypt has its description and summaries, and the header searches and jumps to the sections" do
+    widen_httb_crypt
+
+    get precon_path("httb-psal")
+
+    assert_select "h2#precon-crypt", "Cripta [3]"
+    assert_select ".deck-detail-description", text: /\A2 vampiros únicos · Grupos .*G6 · Aardvark/
+    assert_equal [ "Total", "Capacidade Média", "Disciplinas Base" ], css_select(".deck-detail-section--crypt dt").map(&:text)
+    assert_select ".deck-detail-section--crypt dd", text: /\A3 cartas2 únicas · 66,7%\z/
+    assert_select ".deck-detail-section--crypt dd svg[data-krcg=?]", "disc/inf/pot"
+    assert_select "form#deck-filter[method=get][action=?] input[name=q][placeholder=?]", precon_path("httb-psal"), "Filtrar carta no deck..."
+    assert_select "#deck-filter a.btn[href=?]", "#precon-crypt", text: "Ir para Cripta [3]"
+    assert_select "#deck-filter a.btn[href=?]", "#precon-library", text: "Ir para Biblioteca [2]"
+  end
+
+  test "LAY-22 a search narrows the lists by name, and one without results keeps both sections and their totals" do
+    widen_httb_crypt
+
+    get precon_path("httb-psal", q: "zelda")
+
+    assert_equal [ "2x Zelda Zed Vampire" ], css_select(".deck-detail-list li").map { _1.text.squish }
+    assert_select "input[name=q][value=?]", "zelda"
+
+    get precon_path("httb-psal", q: "nada disso")
+
+    assert_select "h2#precon-crypt", "Cripta [3]"
+    assert_select "h2#precon-library", "Biblioteca [2]"
+    assert_select ".deck-detail-section .deck-detail-empty", text: "Nenhuma carta encontrada.", count: 2
+    assert_select ".deck-detail-list", 0
+    assert_select ".deck-detail-section--crypt dt", 3
   end
 end

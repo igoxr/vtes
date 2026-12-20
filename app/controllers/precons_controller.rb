@@ -14,11 +14,20 @@ class PreconsController < ApplicationController
   end
 
   def show
-    @precon = Precon.includes(:card_set, precon_cards: :card).find_by!(slug: params[:id])
-    @sections = @precon.precon_cards.sort_by { [ _1.card.name, _1.card_id ] }.group_by { _1.card.kind }
+    @precon = Precon.includes(:card_set, precon_cards: { card: Deck::ListSummary::CARD_INCLUDES }).find_by!(slug: params[:id])
+    @summary = Deck::ListSummary.new(entries(@precon))
+    @q = params[:q].to_s.strip
+    @lines = @summary.filter(q: @q)
   end
 
   private
+    def entries(precon)
+      precon.precon_cards.sort_by { [ _1.card.name, _1.card_id ] }.map do |line|
+        card = line.card
+        Deck::ListEntry.new(kind: card.kind, quantity: line.quantity, card:, name: card.name, types: card.card_type.split("/"), comment: nil)
+      end
+    end
+
     def precon_not_found
       render :not_found, status: :not_found
     end

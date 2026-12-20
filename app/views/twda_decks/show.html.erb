@@ -47,7 +47,7 @@
 <% detail = Components::DeckDetailComponent %>
 <% sections = %w[crypt library].map do |kind|
      lines = @sections.fetch(kind, [])
-     detail::Section.new(id: "twda-#{kind}", title: t(".sections.#{kind}", count: lines.sum(&:count)), lines: lines.map do |line|
+     detail::Section.new(id: "twda-#{kind}", kind:, title: t(".sections.#{kind}", count: lines.sum(&:count)), lines: lines.map do |line|
        detail::Line.new(count: line.count, name: [ line.printed_name, line.suffix.presence, line.unicity_suffix.presence ].compact.join(" "),
                         href: (card_path(line.card) if line.resolved?), note: (t(".unresolved") unless line.resolved?),
                         types: line.card_types.to_s.split("/").map(&:strip).compact_blank, comment: line.comment)
@@ -57,12 +57,18 @@
       title: @deck.display_name,
       badges: [ [ t(".event"), event.name ], [ t(".player"), @deck.player ], [ t(".result.label"), result ],
                 *%w[crypt library].map { [ t(".totals.#{_1}"), (@sections[_1].sum(&:count) if @sections.key?(_1)) ] } ],
-      summary: rows.map { [ t(".#{_1}"), _2 ] } + [ [ t(".archetype"), archetype ],
-                                                   [ t(".strategy"), strategy ] ],
-      sections:) do %>
-  <%= render "twda_decks/strategy_admin", deck: @deck, error: @correction_error if @strategy_admin %>
+      summary_cards: rows.map { [ t(".#{_1}"), _2 ] } + [ [ t(".archetype"), archetype ],
+                                                         [ t(".strategy"), strategy ] ],
+      sections:) do |component| %>
+  <% if @strategy_admin %>
+    <% component.with_admin do %>
+      <%= render "twda_decks/strategy_admin", deck: @deck, error: @correction_error %>
+    <% end %>
+  <% end %>
   <% if @deck.comment.present? %>
-    <h2><%= t(".comment") %></h2>
-    <p><%= multiline(@deck.comment) %></p>
+    <% component.with_footer do %>
+      <h2><%= t(".comment") %></h2>
+      <p><%= multiline(@deck.comment) %></p>
+    <% end %>
   <% end %>
 <% end %>

@@ -1,6 +1,13 @@
 <div class="deck-detail">
   <div class="card-detail-heading">
+    <% if @kicker %>
+      <p class="deck-detail-kicker">
+        <%= render Components::BadgeComponent.new(@kicker, variant: :secondary) %>
+        <%= tag.span(@note) if @note.present? %>
+      </p>
+    <% end %>
     <h1><%= @title %></h1>
+    <%= tag.span(@subtitle, class: "deck-detail-subtitle") if @subtitle.present? %>
     <span class="card-detail-badges">
       <% @badges.each do |label, value| %>
         <%= render Components::BadgeComponent.new(safe_join([ tag.span(label, class: "deck-detail-badge-label"), value ], " "), variant: :outline) %>
@@ -8,9 +15,22 @@
     </span>
   </div>
 
-  <% if @summary.any? %>
+  <% if @search %>
+    <form class="deck-detail-tools" id="deck-filter" action="<%= @search.url %>" method="get" role="search">
+      <div class="deck-detail-search">
+        <label class="visually-hidden" for="deck-filter-q"><%= t("deck_detail.search.label") %></label>
+        <input type="search" class="form-control" id="deck-filter-q" name="q" value="<%= @search.q %>" placeholder="<%= t("deck_detail.search.placeholder") %>">
+        <%= render Components::ButtonComponent.new(t("deck_detail.search.submit"), type: "submit", variant: :outline, icon: :search) %>
+      </div>
+      <% @sections.each do |section| %>
+        <%= render Components::ButtonComponent.new(t("deck_detail.search.jump", section: section.title), href: "##{section.id}", variant: :outline, size: :sm, icon: :"arrow-down") %>
+      <% end %>
+    </form>
+  <% end %>
+
+  <% if @summary_cards.any? %>
     <dl class="card-attributes deck-detail-summary">
-      <% @summary.each do |label, value| %>
+      <% @summary_cards.each do |label, value| %>
         <div class="card-attribute">
           <dt><%= label %></dt>
           <dd><%= value %></dd>
@@ -19,23 +39,43 @@
     </dl>
   <% end %>
 
-  <%= content %>
+  <%= admin %>
 
   <% @sections.each do |section| %>
-    <%= tag.h2 section.title, id: section.id %>
-    <ul class="list-unstyled deck-detail-list">
-      <% section.lines.each do |line| %>
-        <li>
-          <%= line.count %>x
-          <% if line.href %><%= link_to line.name, line.href %><% else %><%= line.name %><% end %>
-          <% if line.note %><em><%= line.note %></em><% end %>
-          <% line.types.each do |type| %>
-            <% icon = Components::KrcgIconComponent.card_type(type) %>
-            <%= render Components::BadgeComponent.new(safe_join([ (render(icon) if icon), type ]), variant: :outline, class: "deck-detail-type") %>
+    <%= tag.section class: class_names("deck-detail-section", ("deck-detail-section--#{section.kind}" if section.kind)), aria: { labelledby: section.id } do %>
+      <%= tag.h2 section.title, id: section.id %>
+      <%= tag.p(section.description, class: "deck-detail-description") if section.description.present? %>
+      <% if section.summary.any? %>
+        <dl class="card-attributes deck-detail-section-summary">
+          <% section.summary.each do |card| %>
+            <div class="card-attribute">
+              <dt><%= card.title %></dt>
+              <dd><%= card.value %><%= tag.span(card.detail, class: "deck-detail-figure-detail") if card.detail.present? %></dd>
+            </div>
           <% end %>
-          <%= tag.span("— #{line.comment}") if line.comment.present? %>
-        </li>
+        </dl>
       <% end %>
-    </ul>
+
+      <% if section.lines.empty? %>
+        <p class="deck-detail-empty"><%= t("deck_detail.empty") %></p>
+      <% else %>
+        <ul class="list-unstyled deck-detail-list">
+          <% section.lines.each do |line| %>
+            <li>
+              <%= line.count %>x
+              <% if line.href %><%= link_to line.name, line.href %><% else %><%= line.name %><% end %>
+              <% if line.note %><em><%= line.note %></em><% end %>
+              <% line.types.each do |type| %>
+                <% icon = Components::KrcgIconComponent.card_type(type) %>
+                <%= render Components::BadgeComponent.new(safe_join([ (render(icon) if icon), type ]), variant: :outline, class: "deck-detail-type") %>
+              <% end %>
+              <%= tag.span("— #{line.comment}") if line.comment.present? %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% end %>
   <% end %>
+
+  <%= footer %>
 </div>

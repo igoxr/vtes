@@ -4,10 +4,12 @@ module Components
 
     def precon
       line = DeckDetailComponent::Line
+      summary = DeckDetailComponent::SummaryCard.new(title: "Total", value: "1 carta", detail: "1 única · 100%")
       render DeckDetailComponent.new(
-        title: "Sabbat V5 · PPower", badges: [ [ "Expansão", "Sabbat V5" ], [ "Código", "PPower" ], [ "Cripta", 1 ] ],
-        summary: [ [ "Lançamento", "26/10/2025" ] ],
-        sections: [ DeckDetailComponent::Section.new(id: "precon-crypt", title: "Cripta (1 carta)",
+        title: "Sabbat V5 · PPower", kicker: "Deck Pré-Construído", note: "Lançamento em 26/10/2025", subtitle: "Toreador",
+        badges: [ [ "Expansão", "Sabbat V5" ], [ "Código", "PPower" ], [ "Cripta", 1 ] ],
+        search: DeckDetailComponent::Search.new(url: "#", q: ""),
+        sections: [ DeckDetailComponent::Section.new(id: "precon-crypt", kind: "crypt", count: 1, title: "Cripta [1]", summary: [ summary ],
                                                      lines: [ line.new(count: 1, name: "Aaradhya", href: "#", types: [ "Vampire" ]) ]) ])
     end
 
