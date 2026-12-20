@@ -54,7 +54,7 @@
       <%= tag.h2 section.title, id: section.id %>
       <%= tag.p(section.description, class: "deck-detail-description") if section.description.present? %>
       <% if section.summary.any? %>
-        <dl class="card-attributes deck-detail-section-summary">
+        <dl class="card-attributes deck-detail-summary deck-detail-section-summary">
           <% section.summary.each do |card| %>
             <div class="card-attribute">
               <dt><%= card.title %></dt>

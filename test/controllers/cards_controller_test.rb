@@ -935,7 +935,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".card-attribute > dt", 10
     get precon_path("httb-psal")
     assert_select ".card-detail-badges > .badge > span.deck-detail-badge-label", 4
-    assert_select ".deck-detail-summary .card-attribute > dt", text: "Lançamento"
+    assert_select ".deck-detail-summary .card-attribute > dt", text: "Total"
     get twda_deck_path(deck)
     assert_equal [ "Evento", "Cripta" ], css_select(".card-detail-badges > .badge > span.deck-detail-badge-label").map(&:text)
     assert_select ".deck-detail-summary .card-attribute > dt", minimum: 1
