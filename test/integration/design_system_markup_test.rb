@@ -190,19 +190,22 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "body > nav #account-menu a.dropdown-item[aria-current=page][href=?]", decks_path
     assert_select "body > aside a.nav-link[aria-current=page][href=?]", decks_path
 
-    marks = compiled_css.scan(/[^{}]*\.nav-link\[aria-current[^{}]*\{[^}]*\}/).grep(/border-bottom:2px solid|text-decoration:underline/)
+    marks = compiled_css.scan(/[^{}]*\.nav-link\[aria-current[^{}]*\{[^}]*\}/).grep(/border-bottom:2px solid|text-decoration:underline|::?after\{[^}]*block-size:2\.5px/)
     assert_operator marks.size, :>=, 2, "the top bar and the sidebar each mark the current link by shape, not color alone"
     assert_match(/\.user-menu \.dropdown-item\[aria-current\]\s*\{[^}]*text-decoration:underline/, compiled_css)
   end
 
-  test "the sidebar separator is a plain hr with no kit markup, only when signed in (BSD-09)" do
+  # LAY-01 (user, Q5: the heading's line replaces the hr); the groups stay named for orientation.
+  test "the sidebar groups are separated by their heading line, with no hr and no kit markup (BSD-09)" do
     get root_path
     assert_select "body > aside hr", 0
 
     sign_in_as @one
     get root_path
 
-    assert_select "body > aside nav hr", 1
+    assert_select "body > aside nav hr", 0
+    assert_select "body > aside nav [role=group][aria-labelledby]", 3
+    assert_select "body > aside nav .sidebar-heading > .sidebar-heading-rule[aria-hidden=true]", 3
     assert_select LegacyKitMarkup::SEPARATOR_SELECTOR, 0
   end
 

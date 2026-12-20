@@ -65,7 +65,7 @@
 
   /* Sidebar (aside below the top bar, Bootstrap offcanvas-start): an opaque wine column with a
      hairline edge, inside .offcanvas-body because .offcanvas-md forces the aside transparent
-     from 48rem. The current item gets a wine fill plus the 2px crimson underline of its label
+     from 48rem. The current item gets a wine fill plus the 2.5px rounded crimson line under its label
      (no bar down one side). */
   .sidebar {
     --bs-offcanvas-width: min(18rem, 85vw);
@@ -98,15 +98,10 @@
 
   .sidebar-group {
     display: grid;
-    gap: var(--space-1);
   }
 
   .sidebar .nav {
     gap: var(--space-1);
-  }
-
-  .sidebar hr {
-    margin-block: 0;
   }
 
   /* Account card above Início, signed in only (TAI-17): one dark row on the canvas ink, the
@@ -276,14 +271,31 @@
     block-size: 1.25rem;
   }
 
+  /* Group heading (LAY-01): icon, title and a fading hairline that separates the groups. */
   .sidebar-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     margin: 0;
-    padding-inline: var(--space-3);
+    padding: 4px 6px 10px 8px;
     color: var(--text-muted);
     font-size: var(--text-sm);
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .sidebar-heading svg.icon {
+    color: var(--text-secondary);
+    opacity: 0.85;
+  }
+
+  .sidebar-heading-rule {
+    flex: 1;
+    min-width: 24px;
+    height: 1px;
+    background: linear-gradient(to right, color-mix(in srgb, var(--text-secondary) 32%, transparent) 0%, color-mix(in srgb, var(--text-secondary) 18%, transparent) 65%, transparent 100%);
   }
 
   .sidebar .nav-link {
@@ -292,9 +304,14 @@
     min-block-size: 2.5rem;
     padding: 0 var(--space-3);
     border: 1px solid transparent;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-lg);
     transition: background-color var(--duration-fast) var(--ease-standard),
       color var(--duration-fast) var(--ease-standard);
+  }
+
+  /* A grouped link starts under its heading's title: 8px + 18px icon + 10px gap. */
+  .sidebar .sidebar-group .nav-link {
+    padding: 10px 14px 10px 36px;
   }
 
   .sidebar .nav-link:hover {
@@ -305,8 +322,20 @@
     background: var(--selected-bg);
     color: var(--text-primary);
     font-weight: 600;
-    text-decoration: underline 2px var(--accent-primary);
-    text-underline-offset: 0.35em;
+  }
+
+  .sidebar-link-label {
+    position: relative;
+  }
+
+  .sidebar .nav-link[aria-current] .sidebar-link-label::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -4px;
+    block-size: 2.5px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-primary);
   }
 
   /* The menu button opens the sidebar; it needs JS (html[data-js], set in the layout
@@ -319,7 +348,10 @@
   @media (forced-colors: active) {
     .sidebar .nav-link[aria-current] {
       border-color: Highlight;
-      text-decoration-color: Highlight;
+    }
+
+    .sidebar .nav-link[aria-current] .sidebar-link-label::after {
+      background: Highlight;
     }
   }
 
@@ -951,12 +983,15 @@
 
   [data-kind] .sidebar .nav-link[aria-current] {
     background: var(--kind-dark);
-    text-decoration-color: var(--kind-light);
+  }
+
+  [data-kind] .sidebar .nav-link[aria-current] .sidebar-link-label::after {
+    background: var(--kind-light);
   }
 
   @media (forced-colors: active) {
-    [data-kind] .sidebar .nav-link[aria-current] {
-      text-decoration-color: Highlight;
+    [data-kind] .sidebar .nav-link[aria-current] .sidebar-link-label::after {
+      background: Highlight;
     }
   }
 

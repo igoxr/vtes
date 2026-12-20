@@ -5,7 +5,7 @@ class Components::IconComponentTest < ViewComponent::TestCase
   # The action → icon catalog of the design (TAI-29, Q23 = A, Q24 = B).
   CATALOG = %w[upload download search eraser box-arrow-in-right person-plus envelope key plus-lg check-lg
                check2-circle pencil trash x-lg arrow-left arrow-clockwise arrow-left-right copy person
-               style-profile log-out].freeze
+               style-profile log-out book-half layers gear inventory].freeze
 
   test "every icon file is a single inline-safe svg (TAI-29)" do
     files = ICONS.glob("*.svg")

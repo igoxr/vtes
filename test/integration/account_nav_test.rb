@@ -459,4 +459,68 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     assert_match(/:is\(\.btn,[^)]*\):focus-visible/, compiled_css, "the global focus outline of .btn")
     assert_equal "8px", Rails.root.join("app/assets/stylesheets/tokens.css").read[/--radius-sm:\s*([^;]+);/, 1]
   end
+
+  test "LAY-01 each sidebar group has its decorative 18px icon, title and fading line, in order and with no hr" do
+    groups = -> do
+      css_select("body > aside nav .sidebar-heading").map do |heading|
+        svg = heading.at_css("> svg.icon[aria-hidden=true][width='18'][height='18']:first-child")
+        assert heading.at_css("> .sidebar-heading-rule[aria-hidden=true]:last-child")
+        [ heading.text.strip, svg["class"].split.last ]
+      end
+    end
+
+    get root_path
+    assert_equal [ [ "Cartas", "icon-book-half" ], [ "Decks", "icon-layers" ] ], groups.()
+    assert_select "body > aside nav", 1
+    assert_select "body > aside hr", 0
+
+    @one.grant_role!("admin")
+    sign_in_as @one
+    get root_path
+
+    assert_equal [ [ "Cartas", "icon-book-half" ], [ "Decks", "icon-layers" ], [ "Inventário", "icon-inventory" ],
+                   [ "Administração", "icon-gear" ] ], groups.()
+    assert_select "body > aside nav[aria-label=?]", t("layouts.application.sections_label"), 1
+    assert_select "body > aside hr", 0
+
+    [ /\.sidebar-heading\{[^}]*gap:10px;[^}]*padding:4px6px10px8px;[^}]*font-size:var\(--text-sm\);font-weight:700;letter-spacing:(0)?\.14em;text-transform:uppercase;white-space:nowrap/,
+      /\.sidebar-headingsvg\.icon\{color:var\(--text-secondary\);opacity:(0)?\.85/,
+      /\.sidebar-heading-rule\{flex:1;min-width:24px;height:1px;background:linear-gradient\(toright,color-mix\(insrgb,var\(--text-secondary\)32%,transparent\)0%/,
+      /\.sidebar\.sidebar-group\.nav-link\{padding:10px14px10px36px/,
+      /\.sidebar\.nav\{gap:var\(--space-1\)/,
+      /\.sidebar\.nav-link\{[^}]*border-radius:var\(--radius-lg\)/ ].each { assert_match _1, compiled_css }
+  end
+
+  test "LAY-02 the current sidebar link keeps aria-current and fill, marked by a rounded 2.5px line under its label" do
+    sign_in_as @one
+    get collection_path
+
+    assert_select "body > aside a.nav-link[aria-current]", 1
+    assert_select "body > aside a.nav-link[aria-current=page][href=?] > span.sidebar-link-label", collection_path, text: "Minha coleção"
+    assert_select "body > aside a.nav-link > span.sidebar-link-label", css_select("body > aside a.nav-link").size
+
+    assert_match(/\.sidebar\.nav-link\[aria-current\]\{background:var\(--selected-bg\);color:var\(--text-primary\);font-weight:600;?\}/, compiled_css)
+    assert_match(/\.sidebar\.nav-link\[aria-current\]\.sidebar-link-label::?after\{[^}]*inset-block-end:-4px;block-size:2\.5px;border-radius:var\(--radius-pill\);background:var\(--accent-primary\)/, compiled_css)
+    assert_no_match(/\.sidebar\.nav-link\[aria-current\]\{[^}]*text-decoration:underline/, compiled_css)
+  end
+
+  test "LAY-30 the six redesigned screens keep the top bar, the sidebar and the breadcrumb" do
+    assert import_catalog_fixture.success?
+    event = Twda::Event.create!(identity_key: "lay30", name: "Evento", date: "2022-05-01")
+    twda = Twda::Deck.create!(external_id: "lay30", event:, name: "Vencedor", player: "Ana")
+    sign_in_as @one
+
+    { precon_path("httb-psal") => precons_path, twda_deck_path(twda) => twda_decks_path, collection_path => nil,
+      decks_path => nil, new_deck_path => decks_path, new_collection_import_path => collection_path }.each do |path, parent|
+      get path
+
+      assert_response :success, path
+      assert_select "body > nav[aria-label=?] a[href=?]", t("layouts.application.nav_label"), decks_path, { minimum: 1 }, path
+      assert_select "body > aside#sidebar nav[aria-label=?] a[href=?]", t("layouts.application.sections_label"), twda_decks_path, 1, path
+      assert_select "body > aside#sidebar [role=group][aria-labelledby]", 3, path
+      assert_select "body > .page-bar nav[aria-label=Trilha] a[href='/']", 1, path
+      assert_select "body > .page-bar nav[aria-label=Trilha] [aria-current=page]", 1, path
+      assert_select "body > .page-bar nav[aria-label=Trilha] a[href=?]", parent, 1, path if parent
+    end
+  end
 end
