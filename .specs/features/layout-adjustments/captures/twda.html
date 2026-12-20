@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saulot's Guidance Counselor — Detalhe do Deck TWDA (VTES)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-app: #0e0406;
+      --bg-surface: rgba(24, 7, 10, 0.88);
+      --bg-surface-elevated: #260b10;
+      --bg-row: rgba(32, 9, 14, 0.74);
+      --bg-row-hover: rgba(59, 4, 12, 0.68);
+      --bg-wine: #3b040c;
+      --bg-wine-strong: #8b1226;
+      --accent-crimson: #ff4d6d;
+      --accent-rose: #ff758f;
+      --accent-amber: #f59e0b;
+      --accent-sky: #38bdf8;
+      --accent-emerald: #34d399;
+      --accent-purple: #a855f7;
+      --text-primary: #f7ecea;
+      --text-secondary: #a6827c;
+      --text-muted: rgba(247, 236, 234, 0.48);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-wine: rgba(255, 77, 109, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-app);
+      background-image:
+        radial-gradient(circle at 14% 0%, rgba(139, 18, 38, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 86% 8%, rgba(245, 158, 11, 0.09) 0%, transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(59, 4, 12, 0.32) 0%, transparent 50%);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    /* Superfícies principais */
+    .vtes-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 22px 44px -18px rgba(0, 0, 0, 0.85);
+    }
+
+    .vdb-section-header {
+      padding: 14px 18px;
+      background: linear-gradient(90deg, rgba(59, 4, 12, 0.76) 0%, rgba(38, 11, 16, 0.62) 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      border-radius: 15px 15px 0 0;
+    }
+
+    .vdb-count-bracket {
+      color: var(--accent-rose);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* KPI Pills integrados nos cabeçalhos */
+    .vtes-kpi-pill {
+      padding: 7px 12px;
+      border-radius: 11px;
+      background-color: rgba(14, 4, 6, 0.78);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .vtes-kpi-pill--accent {
+      border-color: rgba(255, 77, 109, 0.3);
+      background-color: rgba(42, 8, 15, 0.82);
+    }
+
+    /* Badge circular de capacidade */
+    .cap-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #ff4d6d 0%, #8b1226 70%, #3b040c 100%);
+      border: 1px solid rgba(255, 117, 143, 0.45);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 0 10px rgba(255, 77, 109, 0.28);
+      flex-shrink: 0;
+    }
+
+    /* Linhas de carta estilo VDB */
+    .deck-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background-color: var(--bg-row);
+      border: 1px solid rgba(255, 255, 255, 0.055);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      overflow: hidden;
+    }
+
+    .deck-row:hover {
+      background-color: var(--bg-row-hover);
+      border-color: var(--border-wine);
+    }
+
+    /* Badge de quantidade (1x..8x) */
+    .qty-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background-color: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      flex-shrink: 0;
+    }
+
+    .qty-badge--multi {
+      background-color: rgba(139, 18, 38, 0.45);
+      color: #ffd6de;
+      border-color: rgba(255, 77, 109, 0.35);
+    }
+
+    .qty-badge--high {
+      background-color: #8b1226;
+      color: #fff;
+      border-color: rgba(255, 117, 143, 0.65);
+      box-shadow: 0 0 10px rgba(255, 77, 109, 0.25);
+    }
+
+    /* Ícones de Disciplina / Tipo */
+    .vdb-mini-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background-color: rgba(14, 4, 6, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .disc-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 21px;
+      height: 19px;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background-color: rgba(14, 4, 6, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #d8c3bf;
+      text-transform: lowercase;
+    }
+
+    .disc-pill--sup {
+      background: linear-gradient(135deg, #4a0812 0%, #240409 100%);
+      border-color: rgba(255, 77, 109, 0.48);
+      color: #ff8fa3;
+      text-transform: uppercase;
+    }
+
+    /* Link da carta */
+    .card-link {
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 0.835rem;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.15s ease;
+    }
+
+    .card-link:hover {
+      color: var(--accent-rose);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Modo Faixas Ilustradas (VTES) */
+    body.style-banner .deck-row {
+      padding: 8px 12px;
+      background: linear-gradient(90deg, rgba(24, 7, 10, 0.96) 0%, rgba(24, 7, 10, 0.88) 54%, var(--banner-tint, rgba(139, 18, 38, 0.32)) 100%);
+    }
+
+    body.style-banner .deck-row::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 44%;
+      background-image:
+        radial-gradient(circle at 80% 30%, var(--banner-glow, rgba(255, 77, 109, 0.24)) 0%, transparent 65%),
+        repeating-linear-gradient(125deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 2px, transparent 2px, transparent 8px);
+      mask-image: linear-gradient(to right, transparent 0%, #000 38%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 38%);
+      pointer-events: none;
+    }
+
+    /* Sub-cards de grupo de tipo na Biblioteca */
+    .library-type-box {
+      background-color: rgba(14, 4, 6, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .library-type-box__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background-color: rgba(59, 4, 12, 0.44);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    /* Controles segmentados */
+    .segmented-control {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background-color: rgba(14, 4, 6, 0.92);
+      border: 1px solid var(--border-subtle);
+      gap: 2px;
+    }
+
+    .segmented-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .segmented-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .segmented-btn.is-active {
+      background-color: var(--bg-wine);
+      color: var(--text-primary);
+      border: 1px solid rgba(255, 77, 109, 0.34);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Select customizado escuro */
+    .vtes-select {
+      appearance: none;
+      background-color: rgba(14, 4, 6, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      padding: 7px 34px 7px 12px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a6827c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .vtes-select:focus {
+      outline: none;
+      border-color: var(--accent-crimson);
+      box-shadow: 0 0 0 2px rgba(255, 77, 109, 0.2);
+    }
+
+    /* Tooltip / Card Preview flutuante no hover */
+    #cardHoverPreview {
+      position: fixed;
+      width: 274px;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(4px) scale(0.98);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+
+    #cardHoverPreview.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <!-- Barra Superior Limpa (apenas alternador de visualização + Copiar ERB + CSS) -->
+  <div class="border-b border-white/10 bg-[#0e0406]/95 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs text-[#a6827c]">
+        <span class="inline-block w-2 h-2 rounded-full bg-[#ff4d6d]"></span>
+        <span class="font-medium text-[#f7ecea]">TWDA Deck Detail</span>
+        <span class="hidden sm:inline text-white/20">·</span>
+        <span class="hidden sm:inline">DeckDetailComponent + StrategyAdmin</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Alternador de modo de visualização -->
+        <div class="segmented-control" role="group" aria-label="Estilo de apresentação das linhas">
+          <button type="button" class="segmented-btn is-active" data-row-style="tactical">
+            Lista Tática (VDB)
+          </button>
+          <button type="button" class="segmented-btn" data-row-style="banner">
+            Faixas Ilustradas (VTES)
+          </button>
+        </div>
+
+        <!-- Botão Copiar ERB + CSS -->
+        <button
+          id="btnCopyErb"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#3b040c] hover:bg-[#540612] text-[#f7ecea] border border-[#ff4d6d]/35 transition cursor-pointer"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copiar ERB + CSS</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTEÚDO PRINCIPAL DA PÁGINA (app/views/twda_decks/show.html.erb) -->
+  <main id="conteudo" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="deck-detail space-y-6">
+      <!-- =========================================================
+           1. CABEÇALHO DO DECK TWDA + METADADOS ESTRUTURADOS
+           ========================================================= -->
+      <header class="vtes-card p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+          <div class="space-y-3">
+            <!-- Badges de destaque: Campeão + Evento + Jogador -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/35 shadow-sm">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                  <path d="M4 22h16"></path>
+                  <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                  <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                </svg>
+                <span>Vencedor · 1 GW · 3.0 VP · Final 1.0 VP</span>
+              </span>
+
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#3b040c] text-[#ff758f] border border-[#ff4d6d]/30">
+                TWDA · Basagan ng Bungo 2025
+              </span>
+
+              <span id="headerStrategyBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/5 text-[#a6827c] border border-white/10">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#a6827c]"></span>
+                <span>Sem estratégia definida</span>
+              </span>
+            </div>
+
+            <!-- Título do Deck + Jogador -->
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#f7ecea] m-0">
+                Saulot's Guidance Counselor
+              </h1>
+              <p class="text-xs sm:text-sm text-[#a6827c] mt-1 mb-0 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span>Pilotado por <strong class="text-[#f7ecea] font-semibold">Dante Gagelonia</strong></span>
+                <span class="text-white/20">·</span>
+                <span>Cripta <strong class="text-[#f7ecea] tabular-nums">12</strong></span>
+                <span class="text-white/20">·</span>
+                <span>Biblioteca <strong class="text-[#f7ecea] tabular-nums">80</strong></span>
+              </p>
+            </div>
+
+            <!-- Arquétipo & Filtros Rápidos (Clã + Disciplinas) -->
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              <a
+                href="/twda?archetype=Salubri+%28aus+dom+for%29"
+                onclick="return false;"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[#260b10] hover:bg-[#3b040c] text-[#f7ecea] border border-[#ff4d6d]/30 transition no-underline"
+              >
+                <span class="text-[#a6827c] font-normal">Arquétipo:</span>
+                <span>Salubri (aus dom for)</span>
+              </a>
+
+              <span class="text-white/15 hidden sm:inline">|</span>
+
+              <a
+                href="/twda?clan=Salubri"
+                onclick="return false;"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#0e0406]/85 hover:bg-[#3b040c] text-[#f7ecea] border border-white/10 transition no-underline"
+              >
+                <span class="text-[10px] font-extrabold text-[#ff758f]">SAL</span>
+                <span>Salubri</span>
+              </a>
+
+              <a href="/twda?discipline=aus" onclick="return false;" class="disc-pill px-2 py-1 text-[11px] hover:border-[#ff4d6d]/50 no-underline">aus</a>
+              <a href="/twda?discipline=dom" onclick="return false;" class="disc-pill px-2 py-1 text-[11px] hover:border-[#ff4d6d]/50 no-underline">dom</a>
+              <a href="/twda?discipline=for" onclick="return false;" class="disc-pill px-2 py-1 text-[11px] hover:border-[#ff4d6d]/50 no-underline">for</a>
+            </div>
+          </div>
+
+          <!-- Link Externo Archon VEKN -->
+          <div class="flex items-center self-start">
+            <a
+              href="https://archon.vekn.net/tournament/0bbf344e-f63e-41bf-9b74-0fc82e91ae61/display.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Abrir registro oficial do torneio no Archon VEKN"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-[#0e0406]/85 hover:bg-[#3b040c] text-[#f7ecea] border border-white/12 hover:border-[#ff4d6d]/40 transition no-underline"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-[#ff758f]" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+              <span>Archon VEKN</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Grid Compacto de Metadados do Torneio (substituindo os 17 itens soltos) -->
+        <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-4 border-t border-white/10 m-0">
+          <div class="p-3 rounded-xl bg-[#0e0406]/75 border border-white/8">
+            <dt class="text-[10px] uppercase tracking-wider text-[#a6827c] font-semibold">Evento &amp; Data</dt>
+            <dd class="text-xs font-semibold text-[#f7ecea] mt-1 m-0">Basagan ng Bungo 2025</dd>
+            <dd class="text-[11px] text-[#a6827c] mt-0.5 m-0 tabular-nums">29/11/2025</dd>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#0e0406]/75 border border-white/8">
+            <dt class="text-[10px] uppercase tracking-wider text-[#a6827c] font-semibold">Localização</dt>
+            <dd class="text-xs font-semibold text-[#f7ecea] mt-1 m-0">Metro Manila</dd>
+            <dd class="text-[11px] text-[#a6827c] mt-0.5 m-0">🇵🇭 Philippines</dd>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#0e0406]/75 border border-white/8">
+            <dt class="text-[10px] uppercase tracking-wider text-[#a6827c] font-semibold">Formato &amp; Modalidade</dt>
+            <dd class="text-xs font-semibold text-[#f7ecea] mt-1 m-0">Standard · Presencial</dd>
+            <dd class="text-[11px] text-[#34d399] mt-0.5 m-0">Com mesa final</dd>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#0e0406]/75 border border-white/8">
+            <dt class="text-[10px] uppercase tracking-wider text-[#a6827c] font-semibold">Escala do Torneio</dt>
+            <dd class="text-xs font-semibold text-[#f7ecea] mt-1 m-0 tabular-nums">15 jogadores</dd>
+            <dd class="text-[11px] text-[#a6827c] mt-0.5 m-0 tabular-nums">3 rodadas preliminares</dd>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#260b10]/85 border border-amber-400/25">
+            <dt class="text-[10px] uppercase tracking-wider text-amber-300/85 font-semibold">Desempenho</dt>
+            <dd class="text-xs font-bold text-[#f7ecea] mt-1 m-0 tabular-nums">1 GW · 3.0 VP</dd>
+            <dd class="text-[11px] text-amber-300 mt-0.5 m-0 tabular-nums">Final: 1.0 VP (Campeão)</dd>
+          </div>
+        </dl>
+      </header>
+
+      <!-- =========================================================
+           2. PAINEL DE CORREÇÃO E AUDITORIA DE ESTRATÉGIA (_strategy_admin)
+           ========================================================= -->
+      <section class="vtes-card twda-strategy-admin" aria-labelledby="twda-strategy-correction">
+        <div class="px-4 sm:px-5 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+          <!-- Identificação do bloco -->
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-lg bg-[#3b040c] border border-[#ff4d6d]/30 flex items-center justify-center text-[#ff758f] flex-shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+            </span>
+            <div>
+              <h2 id="twda-strategy-correction" class="text-xs sm:text-sm font-bold text-[#f7ecea] m-0">
+                Correção da estratégia
+              </h2>
+              <p class="text-[11px] text-[#a6827c] m-0">
+                Classificação tática do arquétipo e registro de auditoria
+              </p>
+            </div>
+          </div>
+
+          <!-- Formulário compacto horizontal -->
+          <div class="flex flex-wrap items-center gap-2">
+            <form id="strategyForm" class="flex flex-wrap items-center gap-2" onsubmit="return false;">
+              <label class="sr-only" for="strategySelect">Estratégia efetiva</label>
+              <select name="strategy" id="strategySelect" class="vtes-select">
+                <option value="none" selected>Sem estratégia definida</option>
+                <option value="bleed">Bleed</option>
+                <option value="combo">Combo</option>
+                <option value="rush">Rush</option>
+                <option value="toolbox">Toolbox</option>
+                <option value="vote">Vote</option>
+                <option value="wall">Wall</option>
+              </select>
+
+              <button
+                id="btnSaveStrategy"
+                type="submit"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#8b1226] hover:bg-[#a6162e] text-white border border-[#ff4d6d]/45 transition cursor-pointer shadow-sm"
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M2.5 8a5.5 5.5 0 0 1 8.25-4.764.5.5 0 0 0 .5-.866A6.5 6.5 0 1 0 14.5 8a.5.5 0 0 0-1 0 5.5 5.5 0 1 1-11 0"></path>
+                  <path d="M15.354 3.354a.5.5 0 0 0-.708-.708L8 9.293 5.354 6.646a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0z"></path>
+                </svg>
+                <span>Salvar correção</span>
+              </button>
+            </form>
+
+            <button
+              id="btnIdentifyStrategy"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#0e0406]/85 hover:bg-[#3b040c] text-[#f7ecea]/90 border border-white/12 hover:border-[#ff4d6d]/35 transition cursor-pointer"
+              title="Executar classificador automático"
+            >
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z"></path>
+                <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466"></path>
+              </svg>
+              <span>Identificar estratégia</span>
+            </button>
+
+            <!-- Toggle do histórico de correções -->
+            <button
+              id="btnToggleAudit"
+              type="button"
+              aria-expanded="false"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 text-[#a6827c] hover:text-[#f7ecea] border border-white/10 transition cursor-pointer"
+            >
+              <span id="twda-strategy-audits">Histórico</span>
+              <span id="auditCountBadge" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-white/10 text-[#f7ecea] tabular-nums">0</span>
+              <svg id="auditChevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="transition-transform duration-150" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Gaveta colapsável do Histórico de Correções -->
+        <div id="auditDrawer" class="hidden px-4 sm:px-5 py-3 border-t border-white/8 bg-[#0e0406]/65 rounded-b-2xl">
+          <div id="auditEmptyState" class="text-xs text-[#a6827c] flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-white/25"></span>
+            <span>Nenhuma correção registrada.</span>
+          </div>
+          <ul id="auditLogList" class="hidden list-unstyled m-0 p-0 space-y-1.5 text-xs"></ul>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           3. BOX DA CRIPTA [12] (KPIs integrados no cabeçalho)
+           ========================================================= -->
+      <section class="vtes-card" aria-labelledby="twda-crypt">
+        <div class="vdb-section-header">
+          <div class="flex flex-wrap items-center justify-between gap-3 w-full">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-[#3b040c] border border-[#ff4d6d]/30 flex items-center justify-center text-[#ff758f] flex-shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M12 2L4 7v10l8 5 8-5V7l-8-5z"></path>
+                  <circle cx="12" cy="11" r="2.5"></circle>
+                </svg>
+              </span>
+              <div>
+                <h2 id="twda-crypt" class="text-base sm:text-lg font-bold tracking-tight text-[#f7ecea] m-0 flex items-center gap-2">
+                  <span>Cripta</span>
+                  <span class="vdb-count-bracket">[12]</span>
+                </h2>
+                <span class="block text-[11px] text-[#a6827c]">
+                  12 cartas totais · 9 vampiros únicos · Clã Salubri (G6–G7)
+                </span>
+              </div>
+            </div>
+
+            <!-- KPIs incorporados no cabeçalho da Cripta -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full lg:w-auto">
+              <div class="vtes-kpi-pill">
+                <div>
+                  <span class="block text-[10px] uppercase tracking-wider text-[#a6827c]">Total</span>
+                  <span class="text-sm font-bold text-[#f7ecea] tabular-nums">12 cartas</span>
+                </div>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-white/5 text-[#a6827c] tabular-nums">9 únicas</span>
+              </div>
+
+              <div class="vtes-kpi-pill vtes-kpi-pill--accent">
+                <div>
+                  <span class="block text-[10px] uppercase tracking-wider text-[#a6827c]">Capacidade Média</span>
+                  <div class="flex items-center gap-1.5 mt-0.5">
+                    <span class="cap-badge" style="width: 20px; height: 20px; font-size: 10px;">6.3</span>
+                    <span class="text-sm font-bold text-[#f7ecea] tabular-nums">6,33</span>
+                  </div>
+                </div>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-[#3b040c] text-[#ff758f] tabular-nums">G6 / G7</span>
+              </div>
+
+              <div class="vtes-kpi-pill">
+                <div>
+                  <span class="block text-[10px] uppercase tracking-wider text-[#a6827c]">Disciplinas Base</span>
+                  <span class="text-sm font-bold text-[#f7ecea]">AUS · DOM · FOR</span>
+                </div>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-white/5 text-[#a6827c]">+ val</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista tática em 2 colunas da Cripta -->
+        <div class="p-4 sm:p-5">
+          <ul id="cryptListGrid" class="list-unstyled m-0 p-0 grid grid-cols-1 lg:grid-cols-2 gap-2"></ul>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           4. BOX DA BIBLIOTECA [80] (KPIs integrados + Agrupamento por Tipo)
+           ========================================================= -->
+      <section class="vtes-card" aria-labelledby="twda-library">
+        <div class="vdb-section-header">
+          <div class="flex flex-wrap items-center justify-between gap-3 w-full">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-[#3b040c] border border-[#ff4d6d]/30 flex items-center justify-center text-[#ff758f] flex-shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="6" y="3" width="12" height="16" rx="2"></rect>
+                  <path d="M4 7v12a2 2 0 0 0 2 2h10"></path>
+                </svg>
+              </span>
+              <div>
+                <h2 id="twda-library" class="text-base sm:text-lg font-bold tracking-tight text-[#f7ecea] m-0 flex items-center gap-2">
+                  <span>Biblioteca</span>
+                  <span class="vdb-count-bracket">[80]</span>
+                </h2>
+                <span class="block text-[11px] text-[#a6827c]">
+                  80 cópias totais · 39 cartas únicas · Inclui 6x carta híbrida Action / Combat
+                </span>
+              </div>
+            </div>
+
+            <!-- KPIs incorporados no cabeçalho da Biblioteca -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full lg:w-auto">
+              <div class="vtes-kpi-pill">
+                <div>
+                  <span class="block text-[10px] uppercase tracking-wider text-[#a6827c]">Total</span>
+                  <span class="text-sm font-bold text-[#f7ecea] tabular-nums">80 cartas</span>
+                </div>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-white/5 text-[#a6827c] tabular-nums">39 únicas</span>
+              </div>
+
+              <div class="vtes-kpi-pill vtes-kpi-pill--accent">
+                <div>
+                  <span class="block text-[10px] uppercase tracking-wider text-[#a6827c]">Tipo Principal</span>
+                  <span class="text-sm font-bold text-[#f7ecea]">Action</span>
+                </div>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-[#3b040c] text-[#ff758f] font-semibold tabular-nums">18 · 22,5%</span>
+              </div>
+
+              <div class="vtes-kpi-pill">
+                <div>
+                  <span class="block text-[10px] uppercase tracking-wider text-[#a6827c]">Suporte &amp; Defesa</span>
+                  <span class="text-sm font-bold text-[#f7ecea]">Master &amp; Reaction</span>
+                </div>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-white/5 text-[#a6827c] tabular-nums">17 + 15</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-5">
+          <!-- Barra Proporcional dos Tipos + Pílulas Clicáveis de Filtro por Tipo -->
+          <div class="p-3.5 rounded-xl bg-[#0e0406]/75 border border-white/10 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-semibold text-[#f7ecea]/90">Distribuição por Categoria da Biblioteca</span>
+              <span class="text-[11px] text-[#a6827c]">Cartas híbridas exibem ambos os badges</span>
+            </div>
+
+            <!-- Barra segmentada proporcional -->
+            <div id="libraryStackedBar" class="w-full h-2.5 rounded-full overflow-hidden flex gap-0.5 bg-white/5" role="img" aria-label="Proporção dos tipos de carta na biblioteca"></div>
+
+            <!-- Pílulas resumo clicáveis -->
+            <div id="libraryTypePills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Container da Biblioteca Agrupada por Tipo -->
+          <div id="libraryContentContainer"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Mini Card Preview flutuante no hover -->
+  <aside id="cardHoverPreview" class="vtes-card p-3.5 border-[#ff4d6d]/40" aria-hidden="true">
+    <div class="flex items-start justify-between gap-2 mb-2">
+      <div>
+        <span id="previewTypeBadge" class="inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[#3b040c] text-[#ff758f] border border-[#ff4d6d]/30">
+          Vampire
+        </span>
+        <h4 id="previewCardName" class="text-sm font-bold text-[#f7ecea] mt-1 mb-0">
+          Abaddon G7
+        </h4>
+      </div>
+      <span id="previewCapBadge" class="cap-badge">8</span>
+    </div>
+    <p id="previewCardMeta" class="text-[11px] text-[#a6827c] m-0 leading-relaxed">
+      Salubri · Grupo 7 · AUS DOM FOR
+    </p>
+    <div class="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between text-[11px]">
+      <span class="text-[#a6827c]">Cópias no deck</span>
+      <strong id="previewCardQty" class="text-[#f7ecea] tabular-nums">1x</strong>
+    </div>
+  </aside>
+
+  <!-- Toast de confirmação -->
+  <div
+    id="copyToast"
+    role="status"
+    class="fixed bottom-5 right-5 px-4 py-2.5 rounded-xl bg-[#3b040c] border border-[#ff4d6d]/50 text-xs font-medium text-[#f7ecea] shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200 z-50"
+  >
+    Código ERB + CSS do TWDA Deck Detail copiado!
+  </div>
+
+  <script>
+    // =========================================================
+    // DADOS EXATOS DO DECK TWDA: Saulot's Guidance Counselor
+    // =========================================================
+    const CRYPT_CARDS = [
+      { qty: 1, name: 'Abaddon', label: 'Abaddon G7', href: '/cards/201663-abaddon', cap: 8, group: 'G7', clan: 'Salubri', dis: ['AUS', 'DOM', 'FOR', 'obf', 'tha'], tint: 'rgba(245, 158, 11, 0.28)' },
+      { qty: 1, name: 'Aniel', label: 'Aniel G7', href: '/cards/201666-aniel', cap: 6, group: 'G7', clan: 'Salubri', dis: ['AUS', 'DOM', 'for', 'val'], tint: 'rgba(255, 77, 109, 0.28)' },
+      { qty: 1, name: 'Castellan', label: 'Castellan G7', href: '/cards/201668-castellan', cap: 7, group: 'G7', clan: 'Salubri', dis: ['AUS', 'DOM', 'FOR', 'val'], tint: 'rgba(245, 158, 11, 0.26)' },
+      { qty: 1, name: 'Dominica', label: 'Dominica G7', href: '/cards/201671-dominica', cap: 6, group: 'G7', clan: 'Salubri', dis: ['DOM', 'FOR', 'aus', 'val'], tint: 'rgba(255, 77, 109, 0.28)' },
+      { qty: 2, name: 'Opikun', label: 'Opikun G7', href: '/cards/201680-opikun', cap: 5, group: 'G7', clan: 'Salubri', dis: ['FOR', 'aus', 'dom', 'val'], tint: 'rgba(139, 18, 38, 0.34)' },
+      { qty: 2, name: 'Sakhar', label: 'Sakhar G7', href: '/cards/201685-sakhar', cap: 6, group: 'G7', clan: 'Salubri', dis: ['AUS', 'FOR', 'dom', 'val'], tint: 'rgba(139, 18, 38, 0.34)' },
+      { qty: 1, name: 'Seraphina', label: 'Seraphina G7', href: '/cards/201686-seraphina', cap: 8, group: 'G7', clan: 'Salubri', dis: ['AUS', 'DOM', 'FOR', 'cel', 'val'], tint: 'rgba(245, 158, 11, 0.28)' },
+      { qty: 1, name: 'Yael', label: 'Yael G7', href: '/cards/201691-yael', cap: 5, group: 'G7', clan: 'Salubri', dis: ['AUS', 'dom', 'for', 'val'], tint: 'rgba(255, 77, 109, 0.26)' },
+      { qty: 2, name: 'Mora, the Death Seer', label: 'Mora, the Death Seer G6', href: '/cards/201724-mora-the-death-seer', cap: 7, group: 'G6', clan: 'Salubri', dis: ['AUS', 'FOR', 'ani', 'dom'], tint: 'rgba(168, 85, 247, 0.26)' }
+    ];
+
+    // 39 entradas únicas somando exatamente 80 cartas na Biblioteca
+    const LIBRARY_CARDS = [
+      { qty: 1, name: 'Guardian Angel', href: '/cards/100866-guardian-angel', types: ['Master'] },
+      { qty: 1, name: 'Bowl of Convergence', href: '/cards/100243-bowl-of-convergence', types: ['Equipment'] },
+      { qty: 1, name: 'Sight Beyond Sight', href: '/cards/101780-sight-beyond-sight', types: ['Master'] },
+      { qty: 2, name: 'Suppressing Fire', href: '/cards/101907-suppressing-fire', types: ['Action Modifier'] },
+      { qty: 2, name: 'Autonomic Mastery', href: '/cards/100117-autonomic-mastery', types: ['Combat'] },
+      { qty: 2, name: 'Magazine', href: '/cards/101142-magazine', types: ['Combat'] },
+      { qty: 3, name: 'Forced Vigilance', href: '/cards/100762-forced-vigilance', types: ['Reaction'] },
+      { qty: 4, name: '.44 Magnum', href: '/cards/100001-44-magnum', types: ['Equipment'] },
+      { qty: 1, name: 'Two Wrongs', href: '/cards/102052-two-wrongs', types: ['Master'] },
+      { qty: 1, name: 'Heart of Nizchetus', href: '/cards/100903-heart-of-nizchetus', types: ['Equipment'] },
+      { qty: 1, name: 'Delaying Tactics', href: '/cards/100519-delaying-tactics', types: ['Reaction'] },
+      { qty: 1, name: 'The Sargon Fragment', href: '/cards/101681-sargon-fragment-the', types: ['Equipment'] },
+      { qty: 4, name: 'Freak Drive', href: '/cards/100788-freak-drive', types: ['Action Modifier'] },
+      { qty: 2, name: 'Unflinching Persistence', href: '/cards/102071-unflinching-persistence', types: ['Combat'] },
+      { qty: 2, name: 'Obedience', href: '/cards/101309-obedience', types: ['Reaction'] },
+      { qty: 2, name: 'Telepathic Misdirection', href: '/cards/101949-telepathic-misdirection', types: ['Reaction'] },
+      { qty: 3, name: 'Eyes of Argus', href: '/cards/100680-eyes-of-argus', types: ['Reaction'] },
+      { qty: 4, name: 'Caseless Rounds', href: '/cards/100304-caseless-rounds', types: ['Combat'] },
+      { qty: 2, name: 'Dominate', href: '/cards/100572-dominate', types: ['Master'] },
+      { qty: 3, name: 'Vessel', href: '/cards/102113-vessel', types: ['Master'] },
+      { qty: 2, name: 'Fast Reaction', href: '/cards/100705-fast-reaction', types: ['Reaction'] },
+      { qty: 1, name: 'Anima Gathering', href: '/cards/100068-anima-gathering', types: ['Action'] },
+      { qty: 2, name: 'Minor Irritation', href: '/cards/101221-minor-irritation', types: ['Reaction'] },
+      { qty: 1, name: 'Channel 10', href: '/cards/100327-channel-10', types: ['Master'] },
+      { qty: 2, name: 'Anonymous Freight', href: '/cards/100072-anonymous-freight', types: ['Action'] },
+      { qty: 3, name: 'Villein', href: '/cards/102121-villein', types: ['Master'] },
+      { qty: 2, name: 'Forced Confessional', href: '/cards/102250-forced-confessional', types: ['Action Modifier'] },
+      { qty: 1, name: 'Meditative Grove', href: '/cards/102252-meditative-grove', types: ['Master'] },
+      { qty: 8, name: 'Govern the Unaligned', href: '/cards/100845-govern-the-unaligned', types: ['Action'] },
+      { qty: 2, name: 'Indomitability', href: '/cards/100973-indomitability', types: ['Combat'] },
+      { qty: 1, name: 'Aranthebes, The Immortal', href: '/cards/100079-aranthebes-the-immortal', types: ['Action'] },
+      { qty: 1, name: 'Gran Madre di Dio, Italy', href: '/cards/100847-gran-madre-di-dio-italy', types: ['Equipment'] },
+      { qty: 1, name: "Saulot's Guiding Wisdom", href: '/cards/102258-saulot-s-guiding-wisdom', types: ['Master'] },
+      { qty: 1, name: 'Retribution', href: '/cards/101619-retribution', types: ['Master'] },
+      { qty: 1, name: "Saulot's Healing Touch", href: '/cards/102259-saulot-s-healing-touch', types: ['Master'] },
+      { qty: 1, name: 'Sword of the Archangel', href: '/cards/102261-sword-of-the-archangel', types: ['Equipment'] },
+      { qty: 1, name: 'The Line', href: '/cards/101110-line-the', types: ['Master'] },
+      { qty: 6, name: 'Touch of Valeren', href: '/cards/102262-touch-of-valeren', types: ['Action', 'Combat'] },
+      { qty: 1, name: 'Information Highway', href: '/cards/100984-information-highway', types: ['Master'] }
+    ];
+
+    // Metadados visuais por Tipo de Carta
+    const TYPE_META = {
+      'Action': { color: '#38bdf8', tint: 'rgba(56, 189, 248, 0.24)', order: 1 },
+      'Master': { color: '#a855f7', tint: 'rgba(168, 85, 247, 0.24)', order: 2 },
+      'Reaction': { color: '#f59e0b', tint: 'rgba(245, 158, 11, 0.24)', order: 3 },
+      'Combat': { color: '#ff4d6d', tint: 'rgba(255, 77, 109, 0.30)', order: 4 },
+      'Action Modifier': { color: '#fb7185', tint: 'rgba(251, 113, 133, 0.24)', order: 5 },
+      'Equipment': { color: '#34d399', tint: 'rgba(52, 211, 153, 0.22)', order: 6 }
+    };
+
+    function getTypeSvg(type) {
+      const map = {
+        'Combat': `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/></svg>`,
+        'Reaction': `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></svg>`,
+        'Action Modifier': `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="12 2 22 12 12 22 2 12 12 2"/><circle cx="12" cy="12" r="2.5"/></svg>`,
+        'Master': `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><path d="M8 15V9l4 4 4-4v6"/></svg>`,
+        'Action': `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg>`,
+        'Equipment': `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`
+      };
+      return map[type] || map['Action'];
+    }
+
+    // Estado da interface
+    let activeTypeFilter = 'ALL';
+
+    function getQtyBadgeClass(qty) {
+      if (qty >= 4) return 'qty-badge qty-badge--high';
+      if (qty >= 2) return 'qty-badge qty-badge--multi';
+      return 'qty-badge';
+    }
+
+    // Renderizar Cripta [12]
+    function renderCrypt() {
+      const grid = document.getElementById('cryptListGrid');
+      grid.innerHTML = CRYPT_CARDS.map((card) => {
+        const disBadges = card.dis.map((d) => {
+          const isSup = d === d.toUpperCase();
+          return `<span class="disc-pill ${isSup ? 'disc-pill--sup' : ''}" title="${isSup ? 'Disciplina Superior' : 'Disciplina Inferior'}: ${d}">${d}</span>`;
+        }).join('');
+
+        return `
+          <li
+            class="deck-row"
+            style="--banner-tint: ${card.tint}; --banner-glow: rgba(255, 77, 109, 0.28);"
+            data-preview-name="${card.label}"
+            data-preview-type="Vampire · ${card.clan}"
+            data-preview-cap="${card.cap}"
+            data-preview-qty="${card.qty}x"
+            data-preview-meta="${card.clan} · Grupo ${card.group} · Disciplinas: ${card.dis.join(' ')}"
+          >
+            <div class="flex items-center gap-2 min-w-0 z-10">
+              <span class="${getQtyBadgeClass(card.qty)}">${card.qty}x</span>
+              <span class="cap-badge" title="Capacidade ${card.cap}">${card.cap}</span>
+              <a href="${card.href}" class="card-link" onclick="return false;">${card.label}</a>
+            </div>
+
+            <div class="flex items-center gap-1.5 flex-shrink-0 z-10">
+              <div class="hidden sm:flex items-center gap-1">${disBadges}</div>
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#0e0406]/85 border border-white/10 text-[#a6827c]">
+                ${card.group}
+              </span>
+            </div>
+          </li>
+        `;
+      }).join('');
+    }
+
+    // Renderizar Biblioteca [80] agrupada por tipo
+    function renderLibrary() {
+      const totalCopies = LIBRARY_CARDS.reduce((acc, c) => acc + c.qty, 0); // 80
+
+      // Agrupar pelo tipo primário para os boxes, preservando contagem real por categoria
+      const primaryGroups = {};
+      const categoryCounts = {};
+
+      LIBRARY_CARDS.forEach((card) => {
+        const primary = card.types[0];
+        if (!primaryGroups[primary]) {
+          primaryGroups[primary] = { type: primary, count: 0, cards: [] };
+        }
+        primaryGroups[primary].count += card.qty;
+        primaryGroups[primary].cards.push(card);
+
+        card.types.forEach((t) => {
+          categoryCounts[t] = (categoryCounts[t] || 0) + card.qty;
+        });
+      });
+
+      const sortedPrimaryGroups = Object.values(primaryGroups).sort(
+        (a, b) => (TYPE_META[a.type]?.order || 99) - (TYPE_META[b.type]?.order || 99)
+      );
+
+      // Barra proporcional (base 80 cartas)
+      const stackedBar = document.getElementById('libraryStackedBar');
+      stackedBar.innerHTML = sortedPrimaryGroups.map((grp) => {
+        const pct = ((grp.count / totalCopies) * 100).toFixed(1);
+        const color = TYPE_META[grp.type]?.color || '#ff4d6d';
+        return `<div style="width: ${pct}%; background-color: ${color};" title="${grp.type}: ${grp.count} cartas (${pct.replace('.', ',')}%)" class="h-full transition-all duration-300 hover:brightness-125"></div>`;
+      }).join('');
+
+      // Pílulas clicáveis de filtro (Todos + categorias)
+      const typePills = document.getElementById('libraryTypePills');
+      const allPill = `
+        <button
+          type="button"
+          data-filter-type="ALL"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs border transition cursor-pointer ${
+            activeTypeFilter === 'ALL'
+              ? 'bg-[#3b040c] border-[#ff4d6d] text-[#f7ecea] font-semibold'
+              : 'bg-[#18070a] border-white/10 text-[#f7ecea]/85 hover:border-white/25'
+          }"
+        >
+          <span>Todos</span>
+          <strong class="tabular-nums text-[#f7ecea]">${totalCopies}</strong>
+        </button>
+      `;
+
+      const categoryPills = sortedPrimaryGroups.map((grp) => {
+        const countForCat = categoryCounts[grp.type] || grp.count;
+        const pct = ((countForCat / totalCopies) * 100).toFixed(1).replace('.', ',');
+        const color = TYPE_META[grp.type]?.color || '#ff4d6d';
+        const isActive = activeTypeFilter === grp.type;
+        return `
+          <button
+            type="button"
+            data-filter-type="${grp.type}"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs border transition cursor-pointer ${
+              isActive
+                ? 'bg-[#3b040c] border-[#ff4d6d] text-[#f7ecea] font-semibold'
+                : 'bg-[#18070a] border-white/10 text-[#f7ecea]/85 hover:border-white/25'
+            }"
+          >
+            <span style="color: ${color}">${getTypeSvg(grp.type)}</span>
+            <span>${grp.type}</span>
+            <strong class="tabular-nums text-[#f7ecea]">${countForCat}</strong>
+            <span class="text-[#a6827c] text-[11px] tabular-nums">(${pct}%)</span>
+          </button>
+        `;
+      }).join('');
+
+      typePills.innerHTML = allPill + categoryPills;
+
+      document.querySelectorAll('[data-filter-type]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selected = btn.dataset.filterType;
+          activeTypeFilter = (selected !== 'ALL' && activeTypeFilter === selected) ? 'ALL' : selected;
+          renderLibrary();
+        });
+      });
+
+      // Filtrar grupos conforme a pílula ativa (inclui cartas híbridas como Touch of Valeren em Action e Combat)
+      const container = document.getElementById('libraryContentContainer');
+
+      if (activeTypeFilter !== 'ALL') {
+        const matchingCards = LIBRARY_CARDS.filter((c) => c.types.includes(activeTypeFilter));
+        const filteredCopies = matchingCards.reduce((sum, c) => sum + c.qty, 0);
+        const color = TYPE_META[activeTypeFilter]?.color || '#ff4d6d';
+
+        container.innerHTML = `
+          <div class="library-type-box">
+            <div class="library-type-box__header">
+              <div class="flex items-center gap-2">
+                <span class="vdb-mini-icon" style="color: ${color}">${getTypeSvg(activeTypeFilter)}</span>
+                <h3 class="text-xs sm:text-sm font-bold text-[#f7ecea] m-0">
+                  Filtro: ${activeTypeFilter} <span class="vdb-count-bracket">[${filteredCopies}]</span>
+                </h3>
+              </div>
+              <span class="text-[11px] text-[#a6827c] tabular-nums">${matchingCards.length} cartas únicas</span>
+            </div>
+            <ul class="list-unstyled m-0 p-2.5 grid grid-cols-1 md:grid-cols-2 gap-1.5">
+              ${matchingCards.map((card) => renderLibraryRow(card)).join('')}
+            </ul>
+          </div>
+        `;
+        bindCardPreviews();
+        return;
+      }
+
+      // Renderização padrão agrupada por categoria
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+          ${sortedPrimaryGroups.map((grp) => {
+            const pct = ((grp.count / totalCopies) * 100).toFixed(1).replace('.', ',');
+            const color = TYPE_META[grp.type]?.color || '#ff4d6d';
+            return `
+              <div class="library-type-box">
+                <div class="library-type-box__header">
+                  <div class="flex items-center gap-2">
+                    <span class="vdb-mini-icon" style="color: ${color}">${getTypeSvg(grp.type)}</span>
+                    <h3 class="text-xs sm:text-sm font-bold text-[#f7ecea] m-0">
+                      ${grp.type} <span class="vdb-count-bracket">[${grp.count}]</span>
+                    </h3>
+                  </div>
+                  <span class="text-[11px] text-[#a6827c] tabular-nums">${pct}% da biblioteca</span>
+                </div>
+                <ul class="list-unstyled m-0 p-2.5 flex flex-col gap-1.5">
+                  ${grp.cards.map((card) => renderLibraryRow(card)).join('')}
+                </ul>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      bindCardPreviews();
+    }
+
+    function renderLibraryRow(card) {
+      const primaryType = card.types[0];
+      const meta = TYPE_META[primaryType] || { color: '#ff4d6d', tint: 'rgba(255, 77, 109, 0.25)' };
+      const isDual = card.types.length > 1;
+
+      const rightBadges = isDual
+        ? `<div class="flex items-center gap-1 flex-shrink-0 z-10">
+            ${card.types.map((t) => {
+              const tColor = TYPE_META[t]?.color || '#ff758f';
+              return `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#0e0406]/90 border border-white/12" style="color: ${tColor}">${t}</span>`;
+            }).join('')}
+           </div>`
+        : `<span class="text-[10px] text-[#a6827c]/65 font-mono flex-shrink-0 z-10">${primaryType}</span>`;
+
+      return `
+        <li
+          class="deck-row"
+          style="--banner-tint: ${meta.tint}; --banner-glow: ${meta.tint};"
+          data-preview-name="${card.name}"
+          data-preview-type="${card.types.join(' / ')}"
+          data-preview-cap=""
+          data-preview-qty="${card.qty}x"
+          data-preview-meta="Biblioteca · Categoria: ${card.types.join(' / ')} · TWDA 2025"
+        >
+          <div class="flex items-center gap-2 min-w-0 z-10">
+            <span class="${getQtyBadgeClass(card.qty)}">${card.qty}x</span>
+            <span class="vdb-mini-icon" style="color: ${meta.color}" title="${card.types.join(' / ')}">
+              ${getTypeSvg(primaryType)}
+            </span>
+            <a href="${card.href}" class="card-link" onclick="return false;">${card.name}</a>
+          </div>
+          ${rightBadges}
+        </li>
+      `;
+    }
+
+    // Mini Card Preview flutuante no hover
+    function bindCardPreviews() {
+      const preview = document.getElementById('cardHoverPreview');
+      const pName = document.getElementById('previewCardName');
+      const pType = document.getElementById('previewTypeBadge');
+      const pCap = document.getElementById('previewCapBadge');
+      const pMeta = document.getElementById('previewCardMeta');
+      const pQty = document.getElementById('previewCardQty');
+
+      document.querySelectorAll('.deck-row').forEach((row) => {
+        row.addEventListener('mouseenter', () => {
+          pName.textContent = row.dataset.previewName;
+          pType.textContent = row.dataset.previewType;
+          pMeta.textContent = row.dataset.previewMeta;
+          pQty.textContent = row.dataset.previewQty;
+
+          if (row.dataset.previewCap) {
+            pCap.textContent = row.dataset.previewCap;
+            pCap.classList.remove('hidden');
+          } else {
+            pCap.classList.add('hidden');
+          }
+
+          preview.classList.add('is-visible');
+        });
+
+        row.addEventListener('mousemove', (e) => {
+          const offset = 16;
+          const maxLeft = window.innerWidth - preview.offsetWidth - 16;
+          const maxTop = window.innerHeight - preview.offsetHeight - 16;
+          const left = Math.min(e.clientX + offset, maxLeft);
+          const top = Math.min(e.clientY + offset, maxTop);
+          preview.style.left = `${Math.max(12, left)}px`;
+          preview.style.top = `${Math.max(12, top)}px`;
+        });
+
+        row.addEventListener('mouseleave', () => {
+          preview.classList.remove('is-visible');
+        });
+      });
+    }
+
+    // =========================================================
+    // INTERATIVIDADE DO PAINEL DE ESTRATÉGIA (_strategy_admin)
+    // =========================================================
+    const STRATEGY_LABELS = {
+      none: 'Sem estratégia definida',
+      bleed: 'Bleed',
+      combo: 'Combo',
+      rush: 'Rush',
+      toolbox: 'Toolbox',
+      vote: 'Vote',
+      wall: 'Wall'
+    };
+
+    const auditEntries = [];
+    const strategySelect = document.getElementById('strategySelect');
+    const headerStrategyBadge = document.getElementById('headerStrategyBadge');
+    const auditDrawer = document.getElementById('auditDrawer');
+    const auditChevron = document.getElementById('auditChevron');
+    const auditCountBadge = document.getElementById('auditCountBadge');
+    const auditEmptyState = document.getElementById('auditEmptyState');
+    const auditLogList = document.getElementById('auditLogList');
+
+    function updateStrategyBadge(value) {
+      const label = STRATEGY_LABELS[value] || 'Sem estratégia definida';
+      if (value === 'none') {
+        headerStrategyBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/5 text-[#a6827c] border border-white/10';
+        headerStrategyBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#a6827c]"></span><span>${label}</span>`;
+      } else {
+        headerStrategyBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#3b040c] text-[#ff758f] border border-[#ff4d6d]/35';
+        headerStrategyBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#ff4d6d]"></span><span>Estratégia: ${label}</span>`;
+      }
+    }
+
+    function addAuditRecord(actionLabel, strategyValue) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      auditEntries.unshift({
+        action: actionLabel,
+        strategy: STRATEGY_LABELS[strategyValue],
+        time: `Hoje às ${timeStr}`
+      });
+
+      auditCountBadge.textContent = String(auditEntries.length);
+      auditEmptyState.classList.add('hidden');
+      auditLogList.classList.remove('hidden');
+
+      auditLogList.innerHTML = auditEntries.map((item) => `
+        <li class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-[#18070a] border border-white/8">
+          <div class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#34d399]"></span>
+            <span class="text-[#f7ecea] font-medium">${item.action}:</span>
+            <span class="text-[#ff758f] font-semibold">${item.strategy}</span>
+          </div>
+          <span class="text-[11px] text-[#a6827c] tabular-nums">${item.time} · moderator</span>
+        </li>
+      `).join('');
+    }
+
+    document.getElementById('btnSaveStrategy').addEventListener('click', () => {
+      const val = strategySelect.value;
+      updateStrategyBadge(val);
+      addAuditRecord('Correção manual salva', val);
+      auditDrawer.classList.remove('hidden');
+      auditChevron.style.transform = 'rotate(180deg)';
+      document.getElementById('btnToggleAudit').setAttribute('aria-expanded', 'true');
+    });
+
+    document.getElementById('btnIdentifyStrategy').addEventListener('click', () => {
+      // Salubri (aus dom for) com Govern + Touch of Valeren + Eyes of Argus -> Toolbox / Bleed
+      strategySelect.value = 'toolbox';
+      updateStrategyBadge('toolbox');
+      addAuditRecord('Identificação automática', 'toolbox');
+      auditDrawer.classList.remove('hidden');
+      auditChevron.style.transform = 'rotate(180deg)';
+      document.getElementById('btnToggleAudit').setAttribute('aria-expanded', 'true');
+    });
+
+    document.getElementById('btnToggleAudit').addEventListener('click', () => {
+      const isHidden = auditDrawer.classList.toggle('hidden');
+      auditChevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+      document.getElementById('btnToggleAudit').setAttribute('aria-expanded', String(!isHidden));
+    });
+
+    // Alternador de modo de visualização (Lista Tática vs Faixas Ilustradas)
+    document.querySelectorAll('[data-row-style]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const style = btn.dataset.rowStyle;
+        document.body.classList.toggle('style-banner', style === 'banner');
+        document.querySelectorAll('[data-row-style]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      });
+    });
+
+    // Copiar ERB + CSS pronto para Rails
+    document.getElementById('btnCopyErb').addEventListener('click', () => {
+      const erbSnippet = `<%# app/shared/components/deck_detail_component.html.erb (TWDA Variant) %>
+<div class="deck-detail">
+  <%# 1. Cabeçalho do Deck TWDA + Metadados Estruturados %>
+  <header class="vtes-card p-4 mb-4">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
+      <div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <% if tournament_winner? %>
+            <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+              Vencedor · <%= result_summary %>
+            </span>
+          <% end %>
+          <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle">
+            TWDA · <%= event_name %>
+          </span>
+        </div>
+
+        <h1 class="h3 fw-bold mb-1 text-light"><%= title %></h1>
+        <p class="small text-body-secondary mb-0">
+          Pilotado por <strong class="text-light"><%= player_name %></strong> ·
+          Cripta <strong class="text-light"><%= crypt_total %></strong> ·
+          Biblioteca <strong class="text-light"><%= library_total %></strong>
+        </p>
+      </div>
+
+      <% if event_url.present? %>
+        <%= link_to "Archon VEKN", event_url, target: "_blank", rel: "noopener noreferrer", class: "btn btn-outline-secondary btn-sm" %>
+      <% end %>
+    </div>
+
+    <dl class="row g-2 mb-0 pt-3 border-top border-secondary border-opacity-25">
+      <div class="col-6 col-lg">
+        <div class="vtes-meta-box">
+          <dt class="small text-body-secondary">Evento &amp; Data</dt>
+          <dd class="fw-semibold mb-0"><%= event_name %> · <%= l(event_date) %></dd>
+        </div>
+      </div>
+      <div class="col-6 col-lg">
+        <div class="vtes-meta-box">
+          <dt class="small text-body-secondary">Localização</dt>
+          <dd class="fw-semibold mb-0"><%= location_label %></dd>
+        </div>
+      </div>
+      <div class="col-6 col-lg">
+        <div class="vtes-meta-box">
+          <dt class="small text-body-secondary">Formato</dt>
+          <dd class="fw-semibold mb-0"><%= format_label %></dd>
+        </div>
+      </div>
+      <div class="col-6 col-lg">
+        <div class="vtes-meta-box">
+          <dt class="small text-body-secondary">Escala</dt>
+          <dd class="fw-semibold mb-0"><%= players_count %> jogadores · <%= rounds_count %> rodadas</dd>
+        </div>
+      </div>
+      <div class="col-12 col-lg">
+        <div class="vtes-meta-box vtes-meta-box--highlight">
+          <dt class="small text-warning-emphasis">Desempenho</dt>
+          <dd class="fw-bold mb-0"><%= performance_summary %></dd>
+        </div>
+      </div>
+    </dl>
+  </header>
+
+  <%# 2. Painel de Estratégia (app/views/twda_decks/_strategy_admin.html.erb) %>
+  <%= content %>
+
+  <%# 3. Box da Cripta com KPIs integrados %>
+  <section class="vtes-card mb-4" aria-labelledby="twda-crypt">
+    <div class="vdb-section-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <h2 id="twda-crypt" class="h5 fw-bold mb-0">
+          Cripta <span class="vdb-count-bracket">[<%= crypt_total %>]</span>
+        </h2>
+        <span class="small text-body-secondary"><%= crypt_entries.size %> vampiros únicos</span>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <div class="vtes-kpi-pill">
+          <span class="small text-body-secondary">Total</span>
+          <strong class="ms-2"><%= crypt_total %> cartas</strong>
+        </div>
+        <div class="vtes-kpi-pill vtes-kpi-pill--accent">
+          <span class="small text-body-secondary">Capacidade Média</span>
+          <strong class="ms-2"><%= number_with_precision(average_capacity, precision: 2, separator: ",") %></strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3 p-md-4">
+      <ul class="list-unstyled deck-detail-list row g-2 mb-0">
+        <% crypt_entries.each do |entry| %>
+          <li class="col-12 col-lg-6">
+            <div class="deck-row">
+              <div class="d-flex align-items-center gap-2 min-w-0">
+                <span class="qty-badge"><%= entry.quantity %>x</span>
+                <% if entry.card.capacity.present? %>
+                  <span class="cap-badge"><%= entry.card.capacity %></span>
+                <% end %>
+                <%= link_to entry.display_name, card_path(entry.card), class: "card-link text-truncate" %>
+              </div>
+              <span class="badge border border-secondary text-body deck-detail-type"><%= entry.card.card_type %></span>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  </section>
+
+  <%# 4. Box da Biblioteca agrupada por tipo com suporte a múltiplos badges %>
+  <section class="vtes-card" aria-labelledby="twda-library">
+    <div class="vdb-section-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <h2 id="twda-library" class="h5 fw-bold mb-0">
+          Biblioteca <span class="vdb-count-bracket">[<%= library_total %>]</span>
+        </h2>
+        <span class="small text-body-secondary"><%= library_entries.size %> cartas únicas</span>
+      </div>
+    </div>
+
+    <div class="p-3 p-md-4">
+      <div class="row g-3">
+        <% library_by_type.each do |card_type, entries| %>
+          <div class="col-12 col-md-6">
+            <div class="library-type-box">
+              <div class="library-type-box__header">
+                <h3 class="h6 fw-bold mb-0">
+                  <%= card_type %> <span class="vdb-count-bracket">[<%= entries.sum(&:quantity) %>]</span>
+                </h3>
+              </div>
+              <ul class="list-unstyled deck-detail-list p-2 mb-0 d-flex flex-column gap-1">
+                <% entries.each do |entry| %>
+                  <li>
+                    <div class="deck-row">
+                      <div class="d-flex align-items-center gap-2 min-w-0">
+                        <span class="qty-badge <%= "qty-badge--multi" if entry.quantity > 1 %>"><%= entry.quantity %>x</span>
+                        <%= link_to entry.card.name, card_path(entry.card), class: "card-link text-truncate" %>
+                      </div>
+                      <% if entry.card.card_types.size > 1 %>
+                        <div class="d-flex gap-1">
+                          <% entry.card.card_types.each do |type_name| %>
+                            <span class="badge border border-secondary text-body deck-detail-type"><%= type_name %></span>
+                          <% end %>
+                        </div>
+                      <% end %>
+                    </div>
+                  </li>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </section>
+</div>`;
+
+      const textarea = document.createElement('textarea');
+      textarea.value = erbSnippet;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+
+      const toast = document.getElementById('copyToast');
+      toast.style.opacity = '1';
+      setTimeout(() => {
+        toast.style.opacity = '0';
+      }, 2300);
+    });
+
+    // Inicializar renderização
+    renderCrypt();
+    renderLibrary();
+  </script>
+</body>
+</html>

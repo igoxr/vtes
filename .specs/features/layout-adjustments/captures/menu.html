@@ -1,0 +1,275 @@
+# Pedido (verbatim)
+
+The user sent a new message while you were working:
+Melhore a apresentação do grupo de menu, utilize de referência as opções 
+
+<pasted_content id="d68b">
+<!-- Grupo de Menu: INVENTÁRIO -->
+<nav class="nav-group" aria-labelledby="group-inventario">
+  <div class="nav-group__header">
+    <span class="nav-group__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="4" rx="1.5" />
+        <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8" />
+        <path d="M10 12h4" />
+      </svg></span>
+    <span id="group-inventario" class="nav-group__title">INVENTÁRIO</span>
+    <span class="nav-group__line" aria-hidden="true"></span>
+  </div>
+
+  <ul class="nav-group__items">
+    <li>
+      <a href="#colecao" class="nav-item__link is-active">
+        <span class="nav-item__label">Minha coleção</span>
+      </a>
+    </li>
+    <li>
+      <a href="#decks" class="nav-item__link">
+        <span class="nav-item__label">Meus decks</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<style>
+.nav-group {
+  --bg-sidebar: #140507;
+  --active-bg: #3b040c;
+  --text-muted: #a6827c;
+  --text-primary: #f7ecea;
+  --accent: #ff4d6d;
+  --header-pad-left: 8px;
+  --icon-width: 18px;
+  --icon-gap: 10px;
+  --group-indent: calc(var(--header-pad-left) + var(--icon-width) + var(--icon-gap));
+}
+
+.nav-group__header {
+  display: flex;
+  align-items: center;
+  gap: var(--icon-gap);
+  padding: 4px 6px 10px var(--header-pad-left);
+  color: var(--text-muted);
+}
+
+.nav-group__icon {
+  width: var(--icon-width);
+  height: var(--icon-width);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #c9968e;
+  opacity: 0.85;
+}
+
+.nav-group__icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.nav-group__title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.nav-group__line {
+  flex: 1;
+  min-width: 24px;
+  height: 1px;
+  background: linear-gradient(to right, rgba(201, 150, 142, 0.32) 0%, rgba(201, 150, 142, 0.18) 65%, transparent 100%);
+}
+
+.nav-group__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-item__link {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px 10px var(--group-indent);
+  border-radius: 12px;
+  color: rgba(247, 236, 234, 0.76);
+  text-decoration: none;
+}
+
+.nav-item__link.is-active {
+  background-color: var(--active-bg);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.nav-item__label {
+  position: relative;
+  display: inline-block;
+}
+
+.nav-item__link.is-active .nav-item__label::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2.5px;
+  border-radius: 999px;
+  background-color: var(--accent);
+}
+</style>
+</pasted_content id="d68b">
+
+
+This is how Claude Code surfaces messages the user sends mid-turn — within the running turn, often alongside the next tool result, rather than as a separate conversation turn. Address the message above as you continue this turn.
+
+# Relato do Designer (handoff)
+
+Continuo sem implementar e sem editar arquivos, como o coordenador pediu. O último commit é `93b6b3a`. O usuário mandou um terceiro pedido, agora sobre a aparência dos grupos da sidebar.
+
+**Terceiro pedido, verbatim e completo:**
+
+> Melhore a apresentação do grupo de menu, utilize de referência as opções
+>
+> ```html
+> <!-- Grupo de Menu: INVENTÁRIO -->
+> <nav class="nav-group" aria-labelledby="group-inventario">
+>   <div class="nav-group__header">
+>     <span class="nav-group__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+>         <rect x="3" y="4" width="18" height="4" rx="1.5" />
+>         <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8" />
+>         <path d="M10 12h4" />
+>       </svg></span>
+>     <span id="group-inventario" class="nav-group__title">INVENTÁRIO</span>
+>     <span class="nav-group__line" aria-hidden="true"></span>
+>   </div>
+>
+>   <ul class="nav-group__items">
+>     <li>
+>       <a href="#colecao" class="nav-item__link is-active">
+>         <span class="nav-item__label">Minha coleção</span>
+>       </a>
+>     </li>
+>     <li>
+>       <a href="#decks" class="nav-item__link">
+>         <span class="nav-item__label">Meus decks</span>
+>       </a>
+>     </li>
+>   </ul>
+> </nav>
+>
+> <style>
+> .nav-group {
+>   --bg-sidebar: #140507;
+>   --active-bg: #3b040c;
+>   --text-muted: #a6827c;
+>   --text-primary: #f7ecea;
+>   --accent: #ff4d6d;
+>   --header-pad-left: 8px;
+>   --icon-width: 18px;
+>   --icon-gap: 10px;
+>   --group-indent: calc(var(--header-pad-left) + var(--icon-width) + var(--icon-gap));
+> }
+>
+> .nav-group__header {
+>   display: flex;
+>   align-items: center;
+>   gap: var(--icon-gap);
+>   padding: 4px 6px 10px var(--header-pad-left);
+>   color: var(--text-muted);
+> }
+>
+> .nav-group__icon {
+>   width: var(--icon-width);
+>   height: var(--icon-width);
+>   display: inline-flex;
+>   align-items: center;
+>   justify-content: center;
+>   flex-shrink: 0;
+>   color: #c9968e;
+>   opacity: 0.85;
+> }
+>
+> .nav-group__icon svg {
+>   width: 100%;
+>   height: 100%;
+>   display: block;
+> }
+>
+> .nav-group__title {
+>   font-size: 0.75rem;
+>   font-weight: 600;
+>   letter-spacing: 0.14em;
+>   text-transform: uppercase;
+>   white-space: nowrap;
+> }
+>
+> .nav-group__line {
+>   flex: 1;
+>   min-width: 24px;
+>   height: 1px;
+>   background: linear-gradient(to right, rgba(201, 150, 142, 0.32) 0%, rgba(201, 150, 142, 0.18) 65%, transparent 100%);
+> }
+>
+> .nav-group__items {
+>   list-style: none;
+>   margin: 0;
+>   padding: 0;
+>   display: flex;
+>   flex-direction: column;
+>   gap: 4px;
+> }
+>
+> .nav-item__link {
+>   display: flex;
+>   align-items: center;
+>   padding: 10px 14px 10px var(--group-indent);
+>   border-radius: 12px;
+>   color: rgba(247, 236, 234, 0.76);
+>   text-decoration: none;
+> }
+>
+> .nav-item__link.is-active {
+>   background-color: var(--active-bg);
+>   color: var(--text-primary);
+>   font-weight: 600;
+> }
+>
+> .nav-item__label {
+>   position: relative;
+>   display: inline-block;
+> }
+>
+> .nav-item__link.is-active .nav-item__label::after {
+>   content: '';
+>   position: absolute;
+>   left: 0;
+>   right: 0;
+>   bottom: -4px;
+>   height: 2.5px;
+>   border-radius: 999px;
+>   background-color: var(--accent);
+> }
+> </style>
+> ```
+
+**Pontos ambíguos para a emenda:**
+1. **Quais grupos:** "o grupo de menu" pode ser só o Inventário ou todos os grupos da sidebar (Cartas, Decks, Inventário, Administração). Não está claro se Início, solto, também muda.
+2. **Ícones:** o exemplo traz o ícone do Inventário, uma caixa. Para os outros grupos falta escolher os ícones e decidir de onde vêm. Hoje o projeto usa ícones SVG próprios, como `icon-list` e `icon-house`.
+3. **Estrutura HTML:** o exemplo faz de cada grupo um `<nav>` com `ul/li` e as classes `nav-group__*`. O projeto tem um único `nav` "Seções" na sidebar, com grupos `div[role=group][aria-labelledby]` e `.nav.flex-column`. Seguir o exemplo à risca quebra de propósito os testes BSD-13, LRF-20, LRF-21 e TAI-16, que fixam essa marcação. Pelo "utilize de referência" e pela resposta anterior ("Utilizar design do projeto"), a minha leitura é adotar só o visual: ícone, título, fio em degradê e recuo dos itens. A marcação atual ficaria.
+4. **Cores e tamanhos:** o exemplo traz cores fixas (`#3b040c`, `#ff4d6d`, `#c9968e`), raio de 12px e título em peso 600. O projeto usa tokens e é guardado por testes:
+   - `design_tokens_contrast_test.rb` testa o contraste dos pares de cor do tema.
+   - O LRF-21 exige títulos de grupo com peso acima de 600; o exemplo usa exatamente 600.
+   A emenda precisa dizer se os tokens do projeto prevalecem. Pela resposta 1 anterior, sim.
+5. **Item atual:** o exemplo marca o item atual com a classe `is-active` e um sublinhado de 2.5px. O projeto marca com `aria-current` e um sublinhado carmesim de 2px. A emenda precisa dizer se basta ajustar a medida, mantendo o `aria-current` que o DSY-20 e o BSD-19 testam.
+6. **Fio do título:** o fio em degradê depois do título substituiria o `hr` atual da sidebar, que o BSD-09 testa, e a borda superior que usei na S7. Falta dizer se ele vale para todos os grupos.
+
+O escopo acumulado já inclui foto do usuário, card na sidebar, dropdown no topo, grupo Inventário e agora o novo visual dos grupos. Vale o Orquestrador decidir se isso vira mais de uma fatia ou uma feature própria.
+
+# Decisão do usuário (2026-12-19)
+Demanda própria depois (Recomendada).

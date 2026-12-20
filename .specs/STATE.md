@@ -239,6 +239,18 @@
 - **Motivo:** a correção manual precisa sobreviver à saída e à volta do deck na fonte (STRAT-12), e a categoria efetiva tem uma única definição.
 - **Status:** ativa.
 
+
+### AD-053 — Capturas de layout são referência visual; dados e regras do sistema prevalecem
+- **Decisão:** as capturas da feature `layout-adjustments` orientam composição visual, mas não substituem dados, contratos, regras, autorizações, ações ou destinos que já existem no sistema. As diferenças listadas em `.specs/features/layout-adjustments/spec.md` são resolvidas pelos critérios LAY-01–LAY-41 e pelas respostas do usuário registradas em `## Answers`: manter moldura e estrutura acessível vigentes; derivar números dos dados reais; preservar CSV, paginação, edição, remoção, tabela de decks e painel/auditoria TWDA; aplicar as escolhas de interação aprovadas, incluindo alterações conforme a alternativa escolhida em Q24. Ícones e imagem aparecem somente conforme os critérios da feature.
+- **Motivo:** resposta do usuário em 2026-12-20: “Q2: recomendadas, exceto Q24 B. De acordo quanto aos itens que ficam fora da spec. Quanto aos 13 erros em relacionados às capturas, considere que os prototipos são referências de design e que a fonte da verdade é o sistema, adequar ou respeitar os dados existentes no sistema. NOTA: onde for indicado os elementos das disciplina (pot ofb pre ...) apresente os icones da mesma conforme fonte da KRCG. Bem como os icones relacionado ao tipo das cartas (Master, Ação, Reação ...).”
+- **Status:** AD-053 active; aplica-se a todas as diferenças enumeradas na tabela `Differences from the source` da spec `layout-adjustments`.
+
+
+### AD-054 — SVGs KRCG locais para disciplinas e tipos; fontes mantidas para clãs
+- **Decisão:** substituir o uso de glifos de fonte para disciplinas e tipos de carta por SVGs oficiais da KRCG copiados para assets locais do repositório, sem hotlink nem requisição externa em runtime, em todas as páginas e componentes listados por LAY-38 da spec `layout-adjustments`. Usar os caminhos KRCG `svg/disc/inf`, `svg/disc/sup` e `svg/icon`; a distinção inferior/superior segue o dado de catálogo. Os ícones de clã, o mapa `CLAN_ICONS`, a fonte `vtes-clans.otf` e seus créditos permanecem como estão. Manter e atualizar a atribuição/legal notices para os SVGs sob o Dark Pack.
+- **Motivo:** resposta do usuário em 2026-12-20: “Q27. B; Q28. B e Aprovo a spec”, esclarecida como “trocar tudo por SVGs copiados para o repositório” (sem hotlink, sem usar as fontes para disciplina e tipo) e “todas as páginas do app que mostram disciplina ou tipo”.
+- **Status:** AD-054 active; supersedes only the discipline/type rendering and corresponding attribution portion of AD-022; AD-022 remains active for clan icons.
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").

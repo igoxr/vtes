@@ -1,0 +1,262 @@
+# Layout Adjustments Specification
+
+**Approved**: 2026-12-20 - user: "Q27. B; Q28. B e Aprovo a spec"
+
+## Problem Statement
+
+As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apresentação mais clara, guiada pelas capturas entregues. A revisão deve respeitar o Bootstrap 5.3, o design system existente e os comportamentos já disponíveis, sem introduzir dependências.
+
+## Goals
+
+- [ ] Melhorar a hierarquia visual dos grupos da sidebar em todas as larguras suportadas.
+- [ ] Aproximar as telas `/precons/sw-pb`, `/twda/10109`, `/collection`, `/decks` e `/decks/new` às respectivas capturas, preservando seus dados e ações existentes.
+
+## Out of Scope
+
+| Feature | Reason |
+| --- | --- |
+| “Meu Estilo” na tela `/decks` | Excluído explicitamente pelo pedido. |
+| Imagens de cartas fora da prévia aprovada | Permanecem fora do escopo exceto a imagem exibida na prévia de carta aprovada em Q19; nenhuma outra imagem de carta será adicionada às telas. |
+| Novos formatos de importação CSV ou compatibilidade VDB/LackeyCCG | A captura sugere esses contratos, mas o código não os suporta e a demanda pede melhoria visual. |
+| Testes de sistema em navegador | Proibidos pela decisão AD-014 em `.specs/STATE.md`; risco visual permanece para verificações manuais. |
+| Nova gem ou adoção de Tailwind via CDN | O projeto fixa Bootstrap 5.3, ViewComponent e `app/shared` na AD-028. |
+| “Meu Estilo” no cabeçalho de `/decks` | A captura o mostra, mas foi excluído explicitamente desta demanda; o restante da tela não altera o acesso existente ao perfil. |
+| Ferramentas de protótipo nas capturas | Os controles “Protótipo Interativo”, “Copiar ERB + CSS”, alternadores de estado/fundo e dados de exemplo são ferramentas de autoria da captura, não controles do produto. |
+| Compatibilidade CSV anunciada pela captura da coleção | O texto “Compatível com exportações CSV do VDB, LackeyCCG e planilhas padrão (quantidade,nome,edicao)” e as colunas “Count, Name, Set” não substituem o contrato CSV verificado do produto. |
+| Ferramentas de cópia de markup/CSS e amostras estáticas | Não passam para o produto; são controles da captura usados para demonstrar ou copiar o protótipo. |
+| Migração da navegação para um `<nav>` por grupo com `ul/li` | O usuário limitou a mudança a visual (“Só visual”); permanece a estrutura atual de um `nav` com grupos `role="group"`. |
+
+---
+
+## Must never
+
+| # | Must never | Criterion |
+| --- | --- | --- |
+| N1 | A apresentação da coleção perder ou alterar os dados de posse existentes. | LAY-12 |
+| N2 | Um usuário ganhar acesso a deck privado por causa do formulário de criação. | LAY-20 |
+| N3 | A apresentação esconder a correção de estratégia disponível ao administrador na TWDA. | LAY-08 |
+
+## External behavior
+
+None - esta revisão de apresentação não integra serviços externos.
+
+## Assumptions & Open Questions
+
+| Assumption / decision | Chosen default | Rationale | Confirmed? |
+| --- | --- | --- | --- |
+| Framework e design system | Adaptar as referências ao Bootstrap 5.3, ViewComponent e design system em `app/shared`, sem dependências novas. | AD-028. | y |
+| Grupos de menu abrangidos | Aplicar a apresentação a todos os grupos existentes da sidebar, inclusive os que dependem de autenticação e permissão. | Resposta do usuário à pergunta de abrangência. | y - Q1 |
+| Ícones dos grupos | Escolher ícones adequados ao nome de cada grupo. | Resposta do usuário. | y - Q2 |
+| Estado ativo do menu | Mudança apenas visual, mantendo `aria-current` existente. | Resposta do usuário. | y - Q3 |
+| Tipografia dos títulos | Seguir LRF-21, mantendo o valor final dentro da escala/tokens do design system. | Resposta do usuário. | y - Q4 |
+| Linha decorativa dos grupos | Substituir o `hr` por linha ao lado do título em todos os grupos. | Resposta do usuário. | y - Q5 |
+| Item ativo | Preservar `aria-current` e alterar apenas o sublinhado visual. | Resposta do usuário. | y - Q6 |
+| Layout das telas | Usar a proposta visual como referência para redesenho das telas indicadas. | Interpretação informada e não contestada. | y |
+| Dados da captura de `/precons/sw-pb` | Corrigir visualmente números divergentes usando dados persistidos: capacidade média 5,08; cripta G2; Action & Master 15 + 12. | Verificado na base de catálogo descrita no handoff; não é decisão visual. | verified |
+| Dados da captura `/twda/10109` | Exibir os dados persistidos; para Master & Reaction o total correto é 18 + 15. Cartas de tipo duplo preservam os dois tipos. | Handoff e fonte TWDA; não adotar números/associações inventados da captura. | verified |
+| Contagens nas duas telas de detalhe | Derivar somas, cartas únicas, categorias, grupos, capacidades e percentuais de dados persistidos; não transcrever os valores de exemplo. | Verificável no código e registros atuais. | verified |
+| Métricas do cabeçalho `/decks` | Usar os quatro indicadores da captura: total, média de cripta, média de biblioteca e legalidade; calcular a partir dos decks existentes. | Correspondem a dados de deck e cálculos de domínio existentes. | y |
+| CSV da coleção | Preservar contrato real: `set_abbrev, card_name, quantity, condition, language`, com `card_id` opcional. | `Collection::CsvImport::HEADERS`. | y |
+| Estratégia visual compartilhada | Manter os dados, links e controles atuais de precons e TWDA ao ajustar o componente compartilhado. | `Components::DeckDetailComponent` serve às duas telas; detalhe TWDA inclui ação administrativa. | y |
+| Cancelamento de `/decks/new` | “Cancelar” retorna a `/decks`, igual à navegação atual “Voltar aos decks”, sem criar deck. | Rota e link atual verificados no código; a captura altera só o rótulo. | verified |
+| Chips de sugestão de `/decks/new` | Reproduzir os quatro nomes literais da captura como opções fixas que preenchem o campo Nome sem salvar. | A captura define nomes e a ação convencional do controle; não exige novas fontes de dados. | y |
+| Retorno de “Cancelar” em `/decks/new` | Retornar para `/decks`, como o atual “Voltar aos decks”. | A rota e o link atual definem o mesmo destino; a captura muda o rótulo, não o resultado. | verified |
+| Média na lista de decks | Calcular a média entre decks que têm ao menos uma carta na seção correspondente. | Resposta Q25 = A; decks sem cartas naquela seção não entram no denominador. | y - Q25 |
+| Indicador ao lado do total de decks | Mostrar “Públicos” e a contagem de decks públicos. | Resposta Q9 = A; o modelo não tem estado ativo/inativo. | y - Q9 |
+| Referência “/ 12” | Mostrar “Mín. 12” junto à “Cripta média”. | A regra de legalidade confirma que 12 é o mínimo e não um denominador de total fixo. | verified |
+| Resumo de legalidade | Mostrar “N de M legais” e “Nenhum deck” quando não houver decks. | Resposta Q11 = A. | y - Q11 |
+| Visibilidade de deck na criação | Oferecer rádio “Privado”/“Público”, com Privado marcado por padrão. | Resposta Q12 = A; aplicação do estado exige preservar autorização e validação. | y - Q12 |
+| Chips de sugestão | Quatro chips clicáveis preenchem o campo Nome sem salvar. | Resposta Q13 = A. | y - Q13 |
+| Busca nas listas de detalhe | Filtrar por nome e tipo nas listas de cripta e biblioteca. | Resposta Q16 = A. | y - Q16 |
+| Alocação de cartas multitype nos gráficos | Contar cada cópia em cada tipo para distribuição e filtros, mantendo uma única linha por carta. | Resposta Q17 = A; soma percentual pode refletir mais de 100% quando há tipos múltiplos. | y - Q17 |
+| Modos de apresentação das listas | Alternadores operam somente na página atual, sem preferência persistida. | Resposta Q18 = A. | y - Q18 |
+| Prévia de carta | Abrir prévia com imagem em hover/foco no desktop e por acionamento acessível em toque. | Resposta Q19 = A; imagem fica autorizada apenas neste componente. | y - Q19 |
+| Histórico de correções TWDA | Começar recolhido e abrir ao acionar “Histórico”. | Resposta Q26 = A; auditoria completa continua disponível a administrador. | y - Q26 |
+| Link externo TWDA | Usar `event.url` existente, com rótulo “Evento”. | Resposta Q20 = A; não gerar endereço Archon. | y - Q20 |
+| Entrada de importação da coleção | Conservar rota própria e fluxo de envio, prévia e confirmação, aplicando o visual aprovado. | Resposta Q21 = A; contrato CSV real mantido. | y - Q21 |
+| Resumos agregados da coleção | Incluir total de cópias, divisão cripta/biblioteca e edições/cartas únicas sobre toda a coleção. | Resposta Q22 = A. | y - Q22 |
+| Edição rápida de quantidade | Incluir controles −/+ com mínimo de 1, mantendo edição e remoção existentes. | Resposta Q24 = B; steppers “−”/“+” com mínimo 1, mantendo editar/remover; persistência, autorização, validação e falhas ficam definidos em LAY-37/41. | y - Q24 |
+| Limites invioláveis da demanda | Conservar dados persistidos, privacidade, destinos das ações atuais e controles administrativos TWDA. | Resposta Q15 = A, também registrada em Must never. | y - Q15 |
+| Ícones de disciplinas e tipos | SVGs KRCG copiados localmente para todas as páginas listadas em LAY-38; sem hotlink ou fontes para disciplinas/tipos. | Resposta Q27 B e Q28 B; ícones de clã continuam inalterados. | y - Q27/Q28 |
+| Ícones de clã | Manter o mapa, fonte e exibição KRCG atuais. | Não fazem parte da mudança de disciplina/tipo. | verified |
+| Lista da coleção em cartões | Usar cartões responsivos, em duas colunas quando houver espaço, como na captura, levando a cada cartão os dados/ações atuais. | A captura vinculante fixa esta composição; os campos e operações são preservados em LAY-27. | verified |
+
+**Open questions: none**.
+
+## Answers
+
+- Q1 Abrangência dos grupos: "Todos" - critérios LAY-01.
+- Q2 Ícones dos grupos: "Identifique icones adequanto do nome do agrupamento" - critérios LAY-01.
+- Q3 Marcação do grupo atual: "Só visual" - critérios LAY-02.
+- Q4 Peso/tamanho do título: "siga o LRF-21" - critérios LAY-01.
+- Q5 Linha do título: "Sim, substitui o hr" - critérios LAY-01.
+- Q6 Item ativo: "concordo" (manter aria-current, ajustar só o sublinhado) - critérios LAY-02.
+- Respostas: "Q9 A, Q11 A, Q12 A, Q13 A, Q15 A, Q16 A, Q17 A, Q18 A, Q19 A, Q20 A, Q21 A, Q22 A, Q24 B (steppers −/+ mínimo 1, mantendo editar/remover), Q25 A, Q26 A." - critérios LAY-15, LAY-18, LAY-22–29, LAY-37–41.
+- Q9: "Q9 A"; Q11: "Q11 A"; Q12: "Q12 A"; Q13: "Q13 A"; Q15: "Q15 A"; Q16: "Q16 A"; Q17: "Q17 A"; Q18: "Q18 A"; Q19: "Q19 A"; Q20: "Q20 A"; Q21: "Q21 A"; Q22: "Q22 A"; Q24: "Q24 B (steppers −/+ mínimo 1, mantendo editar/remover)"; Q25: "Q25 A"; Q26: "Q26 A". Critérios LAY-15, LAY-18, LAY-22–29, LAY-37–41.
+- Q19: "o Orquestrador avisou que a prévia usa a imagem da carta, antes excluída; o usuário aceitou a recomendada" - critério LAY-39.
+- Resposta integral verbatim: "Q2: recomendadas, exceto Q24 B. De acordo quanto aos itens que ficam fora da spec. Quanto aos 13 erros em relacionados às capturas, considere que os prototipos são referências de design e que a fonte da verdade é o sistema, adequar ou respeitar os dados existentes no sistema. NOTA: onde for indicado os elementos das disciplina (pot ofb pre ...) apresente os icones da mesma conforme fonte da KRCG. Bem como os icones relacionado ao tipo das cartas (Master, Ação, Reação ...)." - critérios LAY-01–LAY-42 e AD-053.
+- Resposta verbatim: "Q27. B; Q28. B e Aprovo a spec" - critérios LAY-38/42 e aprovação da spec. Interpretação indicada pelo usuário: Q27 B = "trocar tudo por SVGs copiados para o repositório" (sem hotlink, sem usar as fontes para disciplina e tipo); Q28 B = "todas as páginas do app que mostram disciplina ou tipo".
+
+## User Stories
+
+### P1: Grupos da navegação ⭐ MVP
+
+**User Story**: Como pessoa que navega pelo app, quero distinguir os grupos e reconhecer o grupo da página atual.
+
+**Why P1**: A navegação é compartilhada pelas telas da demanda.
+
+**Acceptance Criteria**:
+
+1. **LAY-01** WHEN a sidebar é renderizada THEN the system SHALL manter o único `nav` “Seções” e seus grupos existentes na ordem atual (“Cartas”, “Decks”, “Inventário”, “Administração”), conforme `.specs/features/layout-adjustments/captures/menu.html`, com ícones decorativos inline: `book-half` (cartas abertas) para “Cartas”, `layers` (pilha de cartas) para “Decks”, a caixa/arquivo SVG do handoff para “Inventário”, `gear` (engrenagem) para “Administração”; cada ícone terá 18×18px, `aria-hidden="true"`, `opacity: 0.85` e cor `var(--text-secondary)`. O cabeçalho terá alinhamento flex central, gap 10px, padding `4px 6px 10px 8px`; título em maiúsculas, sem quebra, `font-size: var(--text-sm)` (0,75rem), `font-weight: 700` (LRF-21 exige >600), `letter-spacing: 0.14em`; uma linha de 1px ocupará o espaço restante, `min-width: 24px`, com `linear-gradient(to right, color-mix(in srgb, var(--text-secondary) 32%, transparent) 0%, color-mix(in srgb, var(--text-secondary) 18%, transparent) 65%, transparent 100%)`. Os links começarão no recuo calculado de 36px (`8px + 18px + 10px`), com padding `10px 14px`, gap vertical 4px e raio `var(--radius-lg)` (12px). A linha junto ao título de cada grupo substituirá o `hr` entre grupos. As cores do handoff serão mapeadas aos tokens existentes: `--bg-sidebar` → `--bg-surface`, `--active-bg` → `--selected-bg`, `--text-muted`/`--text-primary` → tokens homônimos, `--accent` → `--accent-primary`, `#c9968e` → `--text-secondary`; o desenho não mudará a marcação de navegação nem cortará/sobreporá nomes nos breakpoints suportados.
+2. **LAY-02** WHILE um link da sidebar representa a página atual THEN the system SHALL manter `aria-current`, `background-color: var(--selected-bg)`, texto `var(--text-primary)` e peso 600, substituindo somente a decoração de sublinhado pela linha do handoff de 2,5px, arredondada e deslocada 4px abaixo do rótulo.
+
+**Independent Test**: Renderizar a sidebar autenticada e anônima e conferir todos os grupos, ordem, ícones, item atual e breakpoint mínimo suportado.
+
+### P1: Detalhe do precon
+
+**User Story**: Como visitante, quero consultar `/precons/sw-pb` com resumo e listas legíveis e fiéis ao precon cadastrado.
+
+**Why P1**: O detalhe é o destino direto desta demanda e usa o componente compartilhado.
+
+**Acceptance Criteria**:
+
+1. **LAY-03** WHEN uma pessoa abre `/precons/sw-pb` THEN the system SHALL renderizar, nesta ordem, o cabeçalho, a seção “Cripta” e a seção “Biblioteca”, com os blocos, rótulos literais e ordem definidos em LAY-22; a composição deverá adaptar-se sem overflow a 320px, 768px e à largura de 1024px da captura `.specs/features/layout-adjustments/captures/precons.html`, usando Bootstrap e tokens do app.
+2. **LAY-04** WHEN o cabeçalho ou resumo da cripta é exibido THEN the system SHALL mostrar “Deck Pré-Construído”, “Lançamento em”, o título “Sabbat War · PB”, “Brujah antitribu” e badges em ordem “Expansão”, “Código”, “Cripta”, “Biblioteca”; números serão calculados dos registros e a capacidade média usará vírgula decimal.
+3. **LAY-05** WHEN uma pessoa usa links de carta, breadcrumb ou navegação do detalhe THEN the system SHALL manter os destinos existentes e apresentar somente dados persistidos, omitindo valor ou badge sem dado de origem.
+4. **LAY-22** WHEN o cabeçalho e a seção “Cripta” do precon são exibidos THEN the system SHALL colocar no cabeçalho o badge do tipo e lançamento acima do título, título e clan label na linha seguinte, depois os quatro badges; à direita (empilhados em viewport estreito), mostrar busca “Filtrar carta no deck...” e atalhos “Ir para Cripta [N]” e “Ir para Biblioteca [N]”. A seção “Cripta [N]” terá descrição de vampiros únicos, grupos e clã; seus três resumos terão os títulos “Total”, “Capacidade Média”, “Disciplinas Base”, com soma, cópias únicas/percentual, média, mínimo/máximo, disciplinas e grupos calculados do registro; em viewport largo as linhas usam duas colunas e em estreito uma.
+5. **LAY-23** WHEN a seção “Biblioteca [N]” é exibida THEN the system SHALL mostrar descrição com cópias totais, cartas distintas e categorias; três resumos “Composição”, “Foco Principal” e “Suporte & Economia”; e a faixa “Distribuição por Tipo de Carta”, barra proporcional, pílulas “Todos” e uma por tipo, com quantidades/percentuais provenientes do conteúdo do precon, contando cartas multitype em cada tipo nos gráficos/filtros sem duplicar linhas. Incluir “Agrupada por Tipo” e “Lista Única Original” como modos visuais sem persistência. Em largura estreita, os resumos e cartões quebram para uma coluna; em largura média ou larga podem usar até três colunas.
+
+**Independent Test**: Abrir o precon, conferir layout contra a captura, valores com os registros e destinos das cartas/retorno.
+
+### P1: Detalhe TWDA
+
+**User Story**: Como visitante ou administrador, quero consultar `/twda/10109` com a lista do deck legível e os controles permitidos preservados.
+
+**Why P1**: A captura é referência para um detalhe TWDA específico.
+
+**Acceptance Criteria**:
+
+1. **LAY-06** WHEN uma pessoa abre `/twda/10109` THEN the system SHALL apresentar, nesta ordem, cabeçalho, painel administrativo quando autorizado, “Cripta” e “Biblioteca”, cada bloco com rótulos e estrutura de LAY-24; a hierarquia adapta-se a 320px, 768px e à largura de 1024px da captura `.specs/features/layout-adjustments/captures/twda.html` sem overflow e usa Bootstrap/tokens.
+2. **LAY-07** WHEN os tipos das cartas são apresentados THEN the system SHALL preservar os tipos persistidos, inclusive tipos duplos, sem reduzir a linha ao primeiro tipo.
+3. **LAY-08** WHILE um administrador autorizado visualiza a TWDA THEN the system SHALL manter disponível o painel de correção de estratégia; para as demais pessoas SHALL preservar a apresentação pública sem controles administrativos.
+4. **LAY-09** WHEN a pessoa usa links de carta, evento, arquétipo ou retorno THEN the system SHALL preservar os destinos atuais e os dados TWDA existentes.
+5. **LAY-24** WHEN o cabeçalho TWDA é exibido THEN the system SHALL apresentar badges de resultado, “TWDA · [evento]” e estratégia; depois título, “Pilotado por [jogador] · Cripta N · Biblioteca N”; em seguida links de arquétipo, clã e disciplinas; e um resumo em cartões na ordem “Evento & Data”, “Localização”, “Formato & Modalidade”, “Escala do Torneio”, “Desempenho”, incluindo link externo “Evento” apontado à URL armazenada. Campos ausentes não terão valores inventados; os cartões terão 1 coluna em telas estreitas, 2 em médias e até 5 em largas.
+6. **LAY-25** WHEN uma linha de cripta TWDA resolvida é exibida THEN the system SHALL preservar quantidade, link e tipo(s) reais da carta e mostrar capacidade, grupo, clã e disciplinas disponíveis; linhas de biblioteca agrupadas por tipo mostrarão contagem, percentual, nome/link, quantidade, tipo(s), comentário e código da expansão quando disponível, sem duplicar totalizações por carta híbrida; disponibilizar “Lista Tática (VDB)” e “Faixas Ilustradas (VTES)” como modos visuais sem persistência.
+7. **LAY-26** WHILE um administrador autorizado visualiza o painel “Correção da estratégia” THEN the system SHALL manter formulário “Salvar correção”, ação “Identificar estratégia”, ação “Remover” quando existir correção, botão “Histórico” que expande a tabela de auditoria, recolhida inicialmente; WHILE outra pessoa vê a página, SHALL ocultar o painel e seus dados.
+8. **LAY-33** WHEN o resumo TWDA é reorganizado THEN the system SHALL manter todos os valores de origem hoje exibidos: “Evento”, “Data”, “Local”, “País”, “Formato”, “Online”, “Com final”, “Jogadores”, “Rodadas”, “Endereço do evento”, “Jogador”, “Autor”, resultados de rodadas/final, “Arquétipo”, “Estratégia” e “Comentário do deck”; campos ausentes continuam omitidos e o comentário permanece depois das listas.
+9. **LAY-35** WHEN uma linha TWDA não resolve para carta do catálogo THEN the system SHALL manter quantidade e nome de origem, não criar link de carta e exibir “não resolvida”; comentários e tipos de origem permanecem quando informados.
+
+**Independent Test**: Abrir o registro 10109 para visitante e administrador, conferir lista contra os dados persistidos, tipos duplos, links e painel conforme autorização.
+
+### P1: Coleção
+
+**User Story**: Como pessoa autenticada, quero gerenciar minha coleção em cartões mais legíveis sem perder dados nem operações existentes.
+
+**Why P1**: A captura cobre estado vazio, coleção preenchida e importação.
+
+**Acceptance Criteria**:
+
+1. **LAY-10** WHEN `/collection` é exibida THEN the system SHALL mostrar a composição da captura `.specs/features/layout-adjustments/captures/collection.html`: cabeçalho “Minha coleção”, total de cartas, descrição “Gerencie suas cópias físicas, edições e disponibilidade para montagem de decks.” e ações “Importar CSV”/“Exportar CSV”; ambas permanecem disponíveis mesmo com a coleção vazia; em largura estreita conteúdo e ações empilham sem overflow.
+2. **LAY-11** IF a coleção não possui itens THEN the system SHALL mostrar o bloco central “Sua coleção está vazia”, texto “Você ainda não registrou nenhuma carta no seu inventário. Adicione impressões diretamente pelo catálogo de cartas ou importe sua planilha em formato CSV.” e ações “Explorar catálogo de cartas” e “Importar arquivo CSV”.
+3. **LAY-12** WHEN uma pessoa importa coleção THEN the system SHALL preservar envio de CSV, prévia, confirmação e erros existentes, sem aceitar implicitamente os contratos fictícios da captura; o CSV exportado e importável SHALL respeitar as colunas reais `set_abbrev, card_name, quantity, condition, language` e `card_id` opcional.
+4. **LAY-13** WHEN uma pessoa seleciona importar, exportar, editar ou remover THEN the system SHALL executar os destinos e confirmações atuais, inclusive confirmação antes de remover item.
+5. **LAY-27** WHEN a coleção contém itens THEN the system SHALL renderizar cartões em grade responsiva (uma coluna estreita, duas quando houver largura), cada um com carta, expansão, quantidade, condição, idioma, grupo/avançada junto ao nome e ações “Editar”/“Remover”; a lista continuará paginada, com total, página atual e navegação “Anterior”/“Próxima”. A captura omite condição, idioma, edição, remoção e paginação; todos continuam visíveis nos cartões/lista.
+6. **LAY-28** WHEN o estado vazio é exibido THEN the system SHALL manter “Importar arquivo CSV” ligado ao fluxo real de importação e não exibir o texto de compatibilidade CSV incompatível com o contrato real.
+7. **LAY-34** WHEN uma pessoa aciona “Editar” em um cartão da coleção THEN the system SHALL abrir `/collection/items/:id/edit` com expansão e carta identificadas, campos “Quantidade”, “Condição” e “Idioma”, botões “Salvar” e “Cancelar” e erros de validação atuais; esses controles não aparecem na captura da lista, mas continuam disponíveis.
+8. **LAY-40** WHEN `/collection` mostra os resumos da coleção THEN the system SHALL exibir “Total de Cópias”, “Cripta / Biblioteca” com contagem e percentuais, e “Edições”/cartas únicas calculados sobre todos os itens da coleção, não apenas a página atual; contagens e percentuais virão das cartas e impressões persistidas, sem números de exemplo da captura.
+9. **LAY-37** WHEN uma pessoa autenticada aciona “Diminuir quantidade” ou “Aumentar quantidade” em um item da coleção THEN the system SHALL aplicar −1 ou +1 respectivamente, persistir a quantidade para aquele item autorizado e nunca gravar valor inferior a 1; manter as ações “Editar”/“Remover” e a confirmação atual para remover; em falha de validação ou persistência SHALL conservar a quantidade anterior e exibir erro associado, sem indicar sucesso. A captura `.specs/features/layout-adjustments/captures/collection.html` mostra os steppers, cuja alteração direta foi escolhida em Q24 = B, conforme esclarecimento explícito do usuário: steppers “−”/“+” com mínimo 1, mantendo editar/remover.
+
+**Independent Test**: Conferir estado vazio e preenchido, navegar páginas, editar/remover com confirmação e completar prévia/confirmar importação com o formato vigente.
+
+### P1: Cabeçalho da listagem de decks
+
+**User Story**: Como pessoa autenticada, quero entender rapidamente a composição e legalidade dos meus decks.
+
+**Why P1**: O cabeçalho da listagem precisa resumir a coleção de decks sem retirar a tabela existente.
+
+**Acceptance Criteria**:
+
+1. **LAY-14** WHEN a pessoa abre `/decks` THEN the system SHALL exibir a composição de `.specs/features/layout-adjustments/captures/decks-header.png`, com título “Meus decks”, badge do total, descrição “Gerencie suas listas pessoais, visibilidade e legalidade no formato padrão.”, botão “Novo deck” e cartões de métrica na ordem “Total de decks”, “Cripta média”, “Biblioteca média”, “Legalidade”; as métricas ocupam duas colunas por duas linhas na largura da captura e uma coluna em viewport estreito. “Meu estilo” permanece sem alteração e a tabela atual segue abaixo do cabeçalho.
+2. **LAY-15** WHEN o cabeçalho resume os decks THEN the system SHALL exibir total, média da cripta, média da biblioteca e legalidade com base nos decks atuais; o indicador de visibilidade mostra “Públicos” e sua contagem, a referência à cripta mostra “Mín. 12”, e resumo de legalidade mostra “N de M legais” ou “Nenhum deck”; cada média usa somente decks com ao menos uma carta naquela seção.
+3. **LAY-16** IF a pessoa não possui decks THEN the system SHALL apresentar o estado vazio com ação para criar o primeiro deck, sem indicadores numéricos enganosos.
+4. **LAY-36** WHEN a tabela de `/decks` é exibida THEN the system SHALL manter as colunas “Nome”, “Visibilidade”, “Cripta”, “Biblioteca” e “Legalidade”, incluindo o badge de origem TWDA junto ao nome quando aplicável; a captura mostra somente o cabeçalho e não substitui a tabela.
+
+**Independent Test**: Comparar indicadores com os decks atuais e abrir o estado vazio com usuário sem decks.
+
+### P1: Criação de deck
+
+**User Story**: Como pessoa autenticada, quero criar um deck informando nome e visibilidade com opções úteis.
+
+**Why P1**: A captura mostra campos e ações ausentes do formulário atual.
+
+**Acceptance Criteria**:
+
+1. **LAY-17** WHEN a pessoa abre `/decks/new` THEN the system SHALL exibir a composição de `.specs/features/layout-adjustments/captures/decks-new.png`: “Voltar aos decks”, título “Novo deck”, descrição “Crie um rascunho de deck para montar cripta e biblioteca no editor.” e formulário em painel separado; o painel empilha seus conteúdos em viewport estreito e mantém as opções lado a lado quando houver espaço.
+2. **LAY-18** WHEN o formulário aparece THEN the system SHALL mostrar o label “NOME”, campo com placeholder “Ex.: Tzimisce Wall Bleed”, label “Sugestões:” e chips “Brujah Rush V5”, “Toreador Bleed”, “Malkavian Stealth & Bleed”, “Ventrue Lawfirm Vote”, seguidos de “VISIBILIDADE” e opções “Privado”/“Público” com as descrições da captura, Privado marcado por padrão, e ações “Salvar”/“Cancelar”; ao salvar, SHALL persistir a escolha para o deck do usuário autenticado, preservar autorização e validações e, em erro, reapresentar seleção e valores sem criar ou publicar deck.
+3. **LAY-19** WHEN a pessoa cancela a criação THEN the system SHALL retornar à listagem de decks sem criar registro.
+4. **LAY-20** WHEN um deck é criado sem escolha explícita de visibilidade THEN the system SHALL preservar o padrão privado atual.
+5. **LAY-21** IF o envio do formulário falha na validação THEN the system SHALL reapresentar os valores informados e erros associados sem criar deck.
+6. **LAY-29** WHEN a pessoa escolhe um chip de sugestão THEN the system SHALL preencher o campo Nome com o texto do chip sem submeter o formulário.
+
+**Independent Test**: Selecionar uma sugestão, alternar visibilidade, salvar, cancelar e submeter nome inválido.
+
+### P1: Casca e importação da coleção
+
+**User Story**: Como pessoa que consulta as telas afetadas, quero manter a navegação global e completar a importação de coleção pelo fluxo real.
+
+**Why P1**: As capturas isolam o conteúdo, enquanto o produto tem navegação e etapas essenciais ausentes nessas referências.
+
+**Acceptance Criteria**:
+
+1. **LAY-30** WHEN qualquer uma das seis telas é renderizada THEN the system SHALL conservar navbar, sidebar e breadcrumb da moldura atual, com seus links e estados acessíveis; as capturas definem o conteúdo central e não removem a casca do app.
+2. **LAY-31** WHEN a pessoa abre `/collection/import/new` THEN the system SHALL mostrar “Importar coleção”, instrução de CSV UTF-8, “Colunas obrigatórias”, “Coluna opcional”, códigos de condição/idioma, limites de tamanho/linhas, aviso de substituição, campo “Arquivo CSV”, botão “Enviar e ver prévia” e “Voltar à coleção”, mantendo o contrato `set_abbrev, card_name, quantity, condition, language` e `card_id` opcional.
+3. **LAY-32** WHEN a pessoa vê a prévia de importação THEN the system SHALL mostrar nome do arquivo, quantidades importáveis/rejeitadas, total atual, aviso de substituição, filtros “Todas”, “Importáveis”, “Rejeitadas”, colunas “Linha”, “Expansão”, “Carta”, “Quantidade”, “Condição”, “Idioma”, “ID da carta”, “Resultado”, ações “Confirmar importação” e “Cancelar importação”, e paginação quando houver várias páginas; se a importação já foi aplicada, SHALL mostrar relatório, contagens e download de linhas rejeitadas quando houver rejeições.
+4. **LAY-38** WHEN qualquer uma das páginas ou componentes que exibem disciplina ou tipo é renderizada THEN the system SHALL usar SVGs KRCG copiados para assets locais, sem hotlink e sem usar fontes para ícones de disciplina/tipo, em: `cards/show.html.erb`, `cards/_search_form.html.erb`, `cards/_results.html.erb`, `precons/show.html.erb`, `twda_decks/show.html.erb`, `twda_decks/index.html.erb`, `decks/_statistics.html.erb`, `style_profiles/show.html.erb`, `style_profiles/_buckets.html.erb`, `deck_suggestions/show.html.erb`, `Components::DeckDetailComponent`, `Components::DisciplineChipComponent`, `CardsHelper` e `discipline_chip_controller.js`. Disciplina inferior usa SVG de `disc/inf/<abbrev>.svg`; superior usa `disc/sup/<abbrev>.svg`; requisito de biblioteca sem nível usa símbolo inferior. Tipos de carta usam SVGs KRCG correspondentes (`svg/icon/master.svg`, `action.svg`, `modifier.svg`, `political.svg`, `ally.svg`, `combat.svg`, `equipment.svg`, `reaction.svg`, `reflex.svg`, `retainer.svg`, `power.svg`, `conviction.svg`, `event.svg`); tipos duplos mostram todos os ícones e nomes sem duplicar linha ou quantidade. Com texto visível, SVG terá `aria-hidden="true"` e o texto mantém nome acessível; sem rótulo visível, o SVG terá nome acessível com disciplina e nível/tipo. Sem SVG mapeado, manter o texto sem ícone. Ícones de clã permanecem inalterados conforme AD-054.
+5. **LAY-39** WHEN a pessoa passa o ponteiro ou foco por uma carta THEN the system SHALL abrir a prévia com tipo, nome, capacidade, metadados, cópias e imagem correspondente; em toque SHALL disponibilizar ação acessível para abrir/fechar a mesma prévia, e a imagem SHALL ter texto alternativo com o nome da carta sem substituir os rótulos dos atributos; imagens ficam limitadas à prévia nesta demanda.
+6. **LAY-42** WHEN a aplicação mostra os créditos legais THEN the system SHALL atribuir os SVGs de disciplina/tipo à KRCG sob o acordo Dark Pack, manter o link Dark Pack e o texto copyright obrigatório já exibidos em `app/shared/partials/_legal.html.erb`, e atualizar o aviso de ícones para identificar os SVGs KRCG; manter os ícones de clã/fontes e seus créditos atuais.
+7. **LAY-41** IF uma requisição de alteração de quantidade não pertence ao usuário autenticado THEN the system SHALL rejeitá-la sem alterar o item nem revelar seus dados.
+
+**Independent Test**: Navegar à tela de envio, inspecionar a prévia nos filtros e páginas e conferir os controles de confirmação/cancelamento/relatório.
+
+### Inventário de atributos visuais existentes
+
+As disciplinas e os tipos aparecem em `app/views/cards/show.html.erb`, `app/views/cards/_search_form.html.erb`, `app/views/cards/_results.html.erb`, `app/views/precons/show.html.erb`, `app/views/twda_decks/show.html.erb`, `app/views/twda_decks/index.html.erb`, `app/views/decks/_statistics.html.erb`, `app/views/style_profiles/show.html.erb`, `app/views/style_profiles/_buckets.html.erb` e `app/views/deck_suggestions/show.html.erb`. A apresentação compartilhada passa por `app/shared/components/deck_detail_component.html.erb` e `app/shared/components/discipline_chip_component.html.erb`; os mapas/métodos atuais estão em `app/helpers/cards_helper.rb`, e o ciclo do filtro de nível usa `app/javascript/controllers/discipline_chip_controller.js`. LAY-38 cobre todos esses pontos.
+
+O catálogo armazena níveis `inferior`/`superior` em `card_discipline.level`; requisitos de disciplinas da biblioteca são registros de `card_discipline_requirements` com grupos, sem nível. A KRCG publica SVGs em `https://static.krcg.org/svg/disc/inf/`, `https://static.krcg.org/svg/disc/sup/` e `https://static.krcg.org/svg/icon/`. Os SVGs serão copiados para assets do repositório, sem chamada externa em runtime. Os ícones de clã permanecem como estão, pois não foram pedidos.
+
+---
+
+---
+
+## Differences from the source
+
+| Source shows | Product currently shows | Spec disposition | Confirmation |
+| --- | --- | --- | --- |
+| Menu: cada grupo com ícone, título, fio em degradê, recuo de 36px e ativo com sublinhado de 2,5px. | “Cartas”, “Decks”, “Inventário” e “Administração” são grupos sem ícones/fio; ativo mantém `aria-current` e sublinhado 2px. | Critérios LAY-01/02 aplicam o tratamento visual; estrutura semântica atual permanece por Q3 (“Só visual”). Decisão sobre autoridade do sistema e diferenças da referência confirmada em AD-053. | yes — usuário confirmou; AD-053. 
+| Precon: título com selo “Deck Pré-Construído”, data “Lançamento em”, clã, quatro badges, busca e atalhos “Ir para Cripta [N]”/“Ir para Biblioteca [N]”. | Título e badges compartilhados; expansão, código e totais disponíveis; lançamento aparece no resumo; não há selo, busca ou atalhos. | Cabeçalho, metadados, busca e atalhos especificados em LAY-04/22; dados atuais prevalecem conforme AD-053. | yes — usuário confirmou; AD-053. 
+| Precon/Cripta: descrição de grupos/clã e cartões “Total”, “Capacidade Média”, “Disciplinas Base”, média, mín./máx., grupos, disciplinas e cripta em 2 colunas. | A seção mostra título e lista simples; o modelo fornece cartas, capacidade, grupo, clã e disciplinas. | Composição/resumos em LAY-22; atributos e números são derivados dos registros existentes conforme AD-053. | yes — usuário confirmou; AD-053. 
+| Precon/Biblioteca: composição, foco principal, “Suporte & Economia”, barra proporcional, pílulas por tipo e conteúdo agrupado/flat. | A seção é uma lista do componente compartilhado, sem resumos nem gráfico; tipos persistem, inclusive tipo duplo. | Resumos/barra em LAY-23; tipos múltiplos preservados conforme LAY-38 e modo escolhido em LAY-23; dados existentes prevalecem conforme AD-053. | yes — usuário confirmou; AD-053. 
+| Precon/TWDA: busca geral, alternador de linha, alternador agrupado/flat, prévia flutuante de carta. | Não há busca, alternadores ou prévia; as listas mostram linhas e links. | Busca, alternadores e prévia em LAY-22/23/38/39. | yes — usuário confirmou; AD-053. 
+| TWDA: badge “Vencedor”, evento/jogador/resultado/estratégia no topo, filtros de arquétipo/clã/disciplina e link “Archon VEKN”. | Resultado/evento/jogador e filtros já existem em badges/resumo; cópia do deck é a ação da barra; URL VEKN do evento, não mapeamento Archon, é conhecida. | Reordenar e manter ação “Copiar deck” conforme LAY-09/24; URL armazenada e rótulo “Evento” conforme LAY-24. | yes — usuário confirmou; AD-053. 
+| TWDA: cinco cartões de metadados, lista de cripta com capacidade/grupo/clã/disciplinas, biblioteca agrupada com contagens e percentuais. | Metadados aparecem em resumo; cripta/biblioteca compartilham lista simples, com tipos/comentários quando informados. | Layout em LAY-24/25/38; totais e atributos vêm dos dados atuais conforme AD-053. | yes — usuário confirmou; AD-053. 
+| TWDA admin: “Correção da estratégia”, “Salvar correção”, “Identificar estratégia”, “Histórico” recolhível. | O painel autorizado já oferece seleção, salvar, reclassificar, remover correção e tabela de auditoria aberta. | Preservar capacidades e auditoria real; histórico começa recolhido conforme LAY-26 e AD-053. | yes — usuário confirmou; AD-053. 
+| Coleção: cabeçalho com badge total/descrição, CTAs, vazio estruturado, KPIs da coleção, cartões preenchidos em duas colunas, modal CSV e steppers. | Cabeçalho com título/Importar/Exportar; vazio com links; preenchida em tabela de seis colunas, edição/remoção e paginação; importação em página própria com prévia/confirmação. | Cabeçalho/vazio LAY-10/11/28; agregados LAY-40; cartões LAY-27/34 preservam condição, idioma, editar, remover e paginação; steppers de quantidade conforme Q24 = B; rota de importação LAY-31/32. | yes — usuário confirmou; AD-053. 
+| Coleção: texto afirma compatibilidade VDB/LackeyCCG e mostra colunas Count, Name, Set; protótipo oferece simulação de 18 cartas. | CSV real usa `set_abbrev, card_name, quantity, condition, language`, `card_id` opcional, envio, prévia, confirmação e relatório. | Compatibilidade e simulação ficam fora de escopo; fluxo/contrato real em LAY-12/13, conforme AD-053. | yes — usuário confirmou; AD-053. 
+| `/decks`: título, subtítulo, badge, CTA “Novo deck”, CTA “Meu Estilo”, quatro cartões de métricas. | Título, botões “Novo deck” e “Meu estilo”, estado vazio ou tabela com “Nome”, “Visibilidade”, “Cripta”, “Biblioteca”, “Legalidade”. | Cabeçalho e quatro métricas LAY-14/15; “Públicos”, “Mín. 12”, legalidade e denominador definidos em LAY-15; “Meu estilo” fora de escopo e tabela mantida em LAY-36, conforme AD-053. | yes — usuário confirmou; AD-053. 
+| `/decks/new`: “Voltar aos decks”, título, descrição, nome/placeholder, sugestões, visibilidade Privado/Público e “Salvar”/“Cancelar”. | Breadcrumb, h1, link “Voltar aos decks”, campo nome e “Salvar”; visibilidade só existe na edição. | Hierarquia e rótulos em LAY-17/18/29; visibilidade selecionável em LAY-18/20/21; cancelar conforme LAY-19; escolhas confirmadas em AD-053. | yes — usuário confirmou; AD-053. 
+| As telas de detalhe usam a área principal sem a sidebar do produto. | Precon/TWDA atuais usam a moldura com sidebar. | AD-049 mantém a moldura; a decisão de referência visual/sistema fonte da verdade é registrada em AD-053. | yes — usuário confirmou; AD-053. 
+
+## Sources
+
+- Pedido original do usuário transcrito em `.demand/inputs/` e handoff do Designer incluído nesta demanda - estabelece as seis telas e opções visuais.
+- `.specs/STATE.md` AD-014 - proíbe testes de sistema em navegador; AD-028 - fixa Bootstrap 5.3, ViewComponent e `app/shared`.
+- `.specs/features/layout-refinements/spec.md` LRF-21 - define aumento tipográfico dos títulos de grupo acima de 600 e `--text-xs`, usando tokens existentes.
+- KRCG Static Files: `https://static.krcg.org/` documenta SVGs em `svg/disc/inf`, `svg/disc/sup` e `svg/icon`, inclusive tipos de carta; index de tipos: `https://static.krcg.org/svg/icon/`. O app já vende as fontes localmente conforme AD-022.
+- Código consultado: `app/shared/partials/_sidebar.html.erb`, `app/shared/components/deck_detail_component.*`, `app/views/precons/show.html.erb`, `app/views/twda_decks/show.html.erb`, `app/views/collections/show.html.erb`, `app/models/collection/csv_import.rb`, `app/controllers/decks_controller.rb`, `app/views/decks/index.html.erb` e `app/views/decks/_form.html.erb`.
+- ![Referência dos grupos de menu](captures/menu.html) - binding - hierarquia e tratamento visual do título, linha, ícone, links e estado ativo.
+- ![Referência do detalhe do precon](captures/precons.html) - binding - composição do detalhe `/precons/sw-pb`, resumo e listas de cartas.
+- ![Referência do detalhe TWDA](captures/twda.html) - binding - composição do detalhe `/twda/10109`, listas, metadados e controles.
+- ![Referência da coleção](captures/collection.html) - binding - cabeçalho, estados vazio/preenchido, ações CSV e tabela.
+- ![Referência do cabeçalho de decks](captures/decks-header.png) - binding - título, resumo visual e indicadores da listagem.
+- ![Referência da criação de deck](captures/decks-new.png) - binding - formulário, sugestões, visibilidade e ações.
+

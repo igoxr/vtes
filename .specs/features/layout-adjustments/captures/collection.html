@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minha Coleção — Inventário de Cartas (VTES)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-app: #0d0305;
+      --bg-ambient-1: rgba(139, 18, 38, 0.28);
+      --bg-ambient-2: rgba(59, 4, 12, 0.36);
+      --bg-surface: rgba(24, 7, 10, 0.86);
+      --bg-surface-inner: rgba(14, 4, 6, 0.78);
+      --bg-row: rgba(32, 9, 14, 0.72);
+      --bg-row-hover: rgba(59, 4, 12, 0.66);
+      --bg-wine: #3b040c;
+      --bg-wine-strong: #8b1226;
+      --accent-crimson: #ff4d6d;
+      --accent-rose: #ff758f;
+      --accent-amber: #f59e0b;
+      --text-primary: #f7ecea;
+      --text-secondary: #b89b96;
+      --text-muted: rgba(247, 236, 234, 0.48);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-wine: rgba(255, 77, 109, 0.32);
+    }
+
+    /* Harmonia com o fundo verde-esmeralda escuro visto na captura atual */
+    body.theme-emerald {
+      --bg-app: #033831;
+      --bg-ambient-1: rgba(6, 95, 83, 0.55);
+      --bg-ambient-2: rgba(2, 36, 31, 0.7);
+      --bg-surface: rgba(18, 7, 10, 0.88);
+      --bg-surface-inner: rgba(12, 5, 7, 0.82);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-app);
+      background-image:
+        radial-gradient(circle at 16% 0%, var(--bg-ambient-1) 0%, transparent 48%),
+        radial-gradient(circle at 86% 12%, var(--bg-ambient-2) 0%, transparent 44%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: background-color 0.25s ease;
+    }
+
+    /* Superfícies principais */
+    .vtes-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 22px 44px -18px rgba(0, 0, 0, 0.82);
+    }
+
+    .vdb-section-header {
+      padding: 14px 18px;
+      background: linear-gradient(90deg, rgba(59, 4, 12, 0.72) 0%, rgba(29, 9, 13, 0.58) 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      border-radius: 15px 15px 0 0;
+    }
+
+    .vdb-count-bracket {
+      color: var(--accent-rose);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Botões utilitários do cabeçalho */
+    .btn-utility {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 0.7rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      background-color: rgba(14, 4, 6, 0.76);
+      border: 1px solid rgba(255, 77, 109, 0.34);
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
+    }
+
+    .btn-utility:hover:not(:disabled) {
+      background-color: rgba(59, 4, 12, 0.75);
+      border-color: rgba(255, 117, 143, 0.65);
+      transform: translateY(-1px);
+    }
+
+    .btn-utility:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Botões CTA principais do Empty State */
+    .btn-cta-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.2rem;
+      border-radius: 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: linear-gradient(135deg, #a6162e 0%, #7a0d1f 100%);
+      border: 1px solid rgba(255, 117, 143, 0.48);
+      box-shadow: 0 10px 24px -8px rgba(255, 77, 109, 0.45);
+      text-decoration: none;
+      cursor: pointer;
+      transition: filter 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+    }
+
+    .btn-cta-primary:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px -8px rgba(255, 77, 109, 0.6);
+    }
+
+    .btn-cta-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.15rem;
+      border-radius: 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      background-color: rgba(14, 4, 6, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+    }
+
+    .btn-cta-secondary:hover {
+      background-color: rgba(59, 4, 12, 0.68);
+      border-color: rgba(255, 77, 109, 0.4);
+      transform: translateY(-1px);
+    }
+
+    /* Emblema central do estado vazio */
+    .empty-emblem {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      border-radius: 20px;
+      background: radial-gradient(circle at 30% 25%, rgba(139, 18, 38, 0.55) 0%, rgba(24, 7, 10, 0.95) 75%);
+      border: 1px solid rgba(255, 77, 109, 0.35);
+      box-shadow:
+        0 18px 36px -12px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-rose);
+    }
+
+    /* KPI Pills integrados */
+    .vtes-kpi-pill {
+      padding: 8px 13px;
+      border-radius: 11px;
+      background-color: rgba(13, 3, 5, 0.74);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .vtes-kpi-pill--accent {
+      border-color: rgba(255, 77, 109, 0.3);
+      background-color: rgba(38, 7, 13, 0.78);
+    }
+
+    /* Linhas da coleção preenchida */
+    .collection-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background-color: var(--bg-row);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .collection-row:hover {
+      background-color: var(--bg-row-hover);
+      border-color: var(--border-wine);
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 8px;
+      background-color: rgba(13, 3, 5, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .qty-stepper button {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .qty-stepper button:hover {
+      background-color: rgba(255, 77, 109, 0.18);
+      color: #fff;
+    }
+
+    .qty-stepper span {
+      min-width: 28px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    /* Controles segmentados da barra superior */
+    .segmented-control {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background-color: rgba(13, 3, 5, 0.9);
+      border: 1px solid var(--border-subtle);
+      gap: 2px;
+    }
+
+    .segmented-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .segmented-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .segmented-btn.is-active {
+      background-color: var(--bg-wine);
+      color: var(--text-primary);
+      border: 1px solid rgba(255, 77, 109, 0.34);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Modal de Importação CSV */
+    .csv-dropzone {
+      border: 1.5px dashed rgba(255, 77, 109, 0.4);
+      background-color: rgba(13, 3, 5, 0.75);
+      border-radius: 14px;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .csv-dropzone:hover {
+      border-color: var(--accent-rose);
+      background-color: rgba(59, 4, 12, 0.38);
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <!-- Barra Superior de Controle do Protótipo -->
+  <div class="border-b border-white/10 bg-[#0d0305]/95 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs text-[#b89b96]">
+        <span class="inline-block w-2 h-2 rounded-full bg-[#ff4d6d]"></span>
+        <span class="font-medium text-[#f7ecea]">Minha Coleção</span>
+        <span class="hidden sm:inline text-white/20">·</span>
+        <span class="hidden sm:inline">Empty State &amp; Inventário</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Alternador de Estado (Vazio vs. Preenchido) -->
+        <div class="segmented-control" role="group" aria-label="Simular estado da coleção">
+          <button type="button" class="segmented-btn is-active" data-collection-state="empty">
+            Estado Vazio (0 cartas)
+          </button>
+          <button type="button" class="segmented-btn" data-collection-state="populated">
+            Coleção Preenchida
+          </button>
+        </div>
+
+        <!-- Alternador de Fundo (Carmesim Padrão vs. Verde-Esmeralda da Captura) -->
+        <div class="segmented-control" role="group" aria-label="Fundo da página">
+          <button type="button" class="segmented-btn is-active" data-bg-theme="crimson">
+            Fundo Carmesim
+          </button>
+          <button type="button" class="segmented-btn" data-bg-theme="emerald">
+            Fundo Esmeralda
+          </button>
+        </div>
+
+        <!-- Botão Copiar ERB + CSS -->
+        <button
+          id="btnCopyErb"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#3b040c] hover:bg-[#540612] text-[#f7ecea] border border-[#ff4d6d]/35 transition cursor-pointer"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copiar ERB + CSS</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTEÚDO PRINCIPAL DA PÁGINA (app/views/collections/show.html.erb) -->
+  <main id="conteudo" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    <div class="collection-page space-y-6">
+      <!-- =========================================================
+           1. CABEÇALHO DA PÁGINA (Título à esquerda + Ações CSV à direita)
+           ========================================================= -->
+      <header class="vtes-card p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2.5">
+              <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#f7ecea] m-0">
+                Minha coleção
+              </h1>
+              <span id="headerTotalBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#3b040c] text-[#ff758f] border border-[#ff4d6d]/30 tabular-nums">
+                0 cartas
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-[#b89b96] m-0">
+              Gerencie suas cópias físicas, edições e disponibilidade para montagem de decks.
+            </p>
+          </div>
+
+          <!-- Ações utilitárias alinhadas à direita -->
+          <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-center">
+            <button
+              id="btnOpenImportModal"
+              type="button"
+              class="btn-utility"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#ff758f]" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>Importar CSV</span>
+            </button>
+
+            <button
+              id="btnExportCsv"
+              type="button"
+              class="btn-utility"
+              disabled
+              title="Adicione cartas à coleção para habilitar a exportação"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#b89b96]" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Exportar CSV</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- =========================================================
+           2A. ESTADO VAZIO (Empty State Hero Card)
+           ========================================================= -->
+      <section id="emptyStateSection" class="vtes-card p-6 sm:p-10 text-center" aria-labelledby="empty-collection-heading">
+        <div class="max-w-lg mx-auto flex flex-col items-center">
+          <!-- Emblema ilustrativo de baralho VTES -->
+          <div class="empty-emblem mb-5" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="7" y="3" width="11" height="15" rx="2"></rect>
+              <path d="M5 7v11a2 2 0 0 0 2 2h9"></path>
+              <path d="M12.5 8.5l1.6 2-1.6 2-1.6-2 1.6-2z" fill="currentColor" fill-opacity="0.25"></path>
+            </svg>
+          </div>
+
+          <h2 id="empty-collection-heading" class="text-lg sm:text-xl font-bold text-[#f7ecea] m-0">
+            Sua coleção está vazia
+          </h2>
+
+          <p class="text-xs sm:text-sm text-[#b89b96] mt-2 mb-6 leading-relaxed">
+            Você ainda não registrou nenhuma carta no seu inventário. Adicione impressões diretamente pelo catálogo de cartas ou importe sua planilha em formato CSV.
+          </p>
+
+          <!-- CTAs hierarquizados: Ação primária + Ação secundária -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto">
+            <a
+              href="/cards"
+              onclick="return false;"
+              class="btn-cta-primary"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <span>Explorar catálogo de cartas</span>
+            </a>
+
+            <button
+              id="btnHeroImportCsv"
+              type="button"
+              class="btn-cta-secondary"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#ff758f]" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>Importar arquivo CSV</span>
+            </button>
+          </div>
+
+          <!-- Dica discreta sobre formatos compatíveis -->
+          <div class="mt-7 pt-5 border-t border-white/10 w-full flex flex-col sm:flex-row items-center justify-center gap-2 text-[11px] text-[#b89b96]/80">
+            <span class="inline-flex items-center gap-1.5">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-[#ff758f]" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <span>Compatível com exportações CSV do VDB, LackeyCCG e planilhas padrão (<code class="text-[#f7ecea]">quantidade,nome,edicao</code>).</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           2B. ESTADO PREENCHIDO (Escala com o mesmo Design System)
+           ========================================================= -->
+      <section id="populatedStateSection" class="hidden space-y-5" aria-label="Itens da coleção">
+        <!-- Box principal com KPIs integrados no cabeçalho -->
+        <div class="vtes-card">
+          <div class="vdb-section-header">
+            <div class="flex flex-wrap items-center justify-between gap-3 w-full">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-[#3b040c] border border-[#ff4d6d]/30 flex items-center justify-center text-[#ff758f] flex-shrink-0">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="6" y="3" width="12" height="16" rx="2"></rect>
+                    <path d="M4 7v12a2 2 0 0 0 2 2h10"></path>
+                  </svg>
+                </span>
+                <div>
+                  <h2 class="text-base sm:text-lg font-bold tracking-tight text-[#f7ecea] m-0 flex items-center gap-2">
+                    <span>Inventário</span>
+                    <span id="inventoryBracketCount" class="vdb-count-bracket">[18]</span>
+                  </h2>
+                  <span class="block text-[11px] text-[#b89b96]">
+                    Impressões catalogadas por edição e categoria
+                  </span>
+                </div>
+              </div>
+
+              <!-- KPIs integrados no cabeçalho -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full lg:w-auto">
+                <div class="vtes-kpi-pill vtes-kpi-pill--accent">
+                  <div>
+                    <span class="block text-[10px] uppercase tracking-wider text-[#b89b96]">Total de Cópias</span>
+                    <span id="kpiTotalCopies" class="text-sm font-bold text-[#f7ecea] tabular-nums">18 cartas</span>
+                  </div>
+                  <span id="kpiUniqueCards" class="text-[11px] px-2 py-0.5 rounded bg-[#3b040c] text-[#ff758f] tabular-nums">6 únicas</span>
+                </div>
+
+                <div class="vtes-kpi-pill">
+                  <div>
+                    <span class="block text-[10px] uppercase tracking-wider text-[#b89b96]">Cripta / Biblioteca</span>
+                    <span class="text-sm font-bold text-[#f7ecea] tabular-nums">3 · 15</span>
+                  </div>
+                  <span class="text-[11px] px-2 py-0.5 rounded bg-white/5 text-[#b89b96]">17% / 83%</span>
+                </div>
+
+                <div class="vtes-kpi-pill">
+                  <div>
+                    <span class="block text-[10px] uppercase tracking-wider text-[#b89b96]">Edições</span>
+                    <span class="text-sm font-bold text-[#f7ecea]">3 sets</span>
+                  </div>
+                  <span class="text-[11px] px-2 py-0.5 rounded bg-white/5 text-[#b89b96]">SW · KoT · V5</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista de cartas da coleção -->
+          <div class="p-4 sm:p-5">
+            <ul id="collectionItemsList" class="list-unstyled m-0 p-0 grid grid-cols-1 md:grid-cols-2 gap-2.5"></ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal / Drawer de Importação CSV -->
+  <div
+    id="importModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="importModalTitle"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+  >
+    <div class="vtes-card w-full max-w-md p-5 sm:p-6 space-y-4 border-[#ff4d6d]/35">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="importModalTitle" class="text-base font-bold text-[#f7ecea] m-0">
+            Importar coleção via CSV
+          </h3>
+          <p class="text-xs text-[#b89b96] mt-1 mb-0">
+            Envie um arquivo <code class="text-[#f7ecea]">.csv</code> para adicionar ou atualizar quantidades.
+          </p>
+        </div>
+        <button
+          id="btnCloseImportModal"
+          type="button"
+          aria-label="Fechar modal"
+          class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 text-[#b89b96] hover:text-white flex items-center justify-center border-0 cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="csv-dropzone p-6 text-center space-y-2">
+        <div class="w-10 h-10 rounded-xl bg-[#3b040c] border border-[#ff4d6d]/30 text-[#ff758f] mx-auto flex items-center justify-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+        </div>
+        <p class="text-xs font-medium text-[#f7ecea] m-0">
+          Arraste seu arquivo CSV aqui ou selecione do computador
+        </p>
+        <p class="text-[11px] text-[#b89b96] m-0">
+          Colunas aceitas: <code class="text-[#f7ecea]">Count, Name, Set</code>
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button
+          id="btnSimulateCsvImport"
+          type="button"
+          class="btn-cta-primary w-full sm:w-auto text-xs"
+        >
+          Simular importação de exemplo (18 cartas)
+        </button>
+        <button
+          id="btnCancelImport"
+          type="button"
+          class="btn-cta-secondary w-full sm:w-auto text-xs"
+        >
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de confirmação -->
+  <div
+    id="copyToast"
+    role="status"
+    class="fixed bottom-5 right-5 px-4 py-2.5 rounded-xl bg-[#3b040c] border border-[#ff4d6d]/50 text-xs font-medium text-[#f7ecea] shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200 z-50"
+  >
+    Código ERB + CSS da página Minha Coleção copiado!
+  </div>
+
+  <script>
+    // Dados de exemplo para o estado preenchido
+    const SAMPLE_COLLECTION = [
+      { id: 1, qty: 2, name: 'Amelia', set: 'Sabbat War (SW)', category: 'Cripta · Vampire' },
+      { id: 2, qty: 1, name: 'Bronwen', set: 'Sabbat War (SW)', category: 'Cripta · Vampire' },
+      { id: 3, qty: 5, name: 'Ambush', set: 'Sabbat War (SW)', category: 'Biblioteca · Action' },
+      { id: 4, qty: 4, name: 'Govern the Unaligned', set: 'Keepers of Tradition (KoT)', category: 'Biblioteca · Action' },
+      { id: 5, qty: 3, name: 'Villein', set: 'V5 Fifth Edition', category: 'Biblioteca · Master' },
+      { id: 6, qty: 3, name: 'Eyes of Argus', set: 'V5 Fifth Edition', category: 'Biblioteca · Reaction' }
+    ];
+
+    let collectionState = 'empty'; // 'empty' | 'populated'
+
+    const emptyStateSection = document.getElementById('emptyStateSection');
+    const populatedStateSection = document.getElementById('populatedStateSection');
+    const btnExportCsv = document.getElementById('btnExportCsv');
+    const headerTotalBadge = document.getElementById('headerTotalBadge');
+    const importModal = document.getElementById('importModal');
+
+    function setCollectionState(nextState) {
+      collectionState = nextState;
+
+      document.querySelectorAll('[data-collection-state]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.collectionState === nextState);
+      });
+
+      if (nextState === 'empty') {
+        emptyStateSection.classList.remove('hidden');
+        populatedStateSection.classList.add('hidden');
+        btnExportCsv.disabled = true;
+        btnExportCsv.title = 'Adicione cartas à coleção para habilitar a exportação';
+        headerTotalBadge.textContent = '0 cartas';
+      } else {
+        emptyStateSection.classList.add('hidden');
+        populatedStateSection.classList.remove('hidden');
+        btnExportCsv.disabled = false;
+        btnExportCsv.title = 'Baixar coleção atual em formato CSV';
+        renderPopulatedList();
+      }
+    }
+
+    function renderPopulatedList() {
+      const totalCopies = SAMPLE_COLLECTION.reduce((sum, item) => sum + item.qty, 0);
+      headerTotalBadge.textContent = `${totalCopies} cartas`;
+      document.getElementById('inventoryBracketCount').textContent = `[${totalCopies}]`;
+      document.getElementById('kpiTotalCopies').textContent = `${totalCopies} cartas`;
+      document.getElementById('kpiUniqueCards').textContent = `${SAMPLE_COLLECTION.length} únicas`;
+
+      const listEl = document.getElementById('collectionItemsList');
+      listEl.innerHTML = SAMPLE_COLLECTION.map((item) => `
+        <li class="collection-row">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold text-[#f7ecea] truncate">${item.name}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#0e0406]/85 border border-white/10 text-[#b89b96] flex-shrink-0">
+                ${item.set}
+              </span>
+            </div>
+            <span class="block text-[11px] text-[#b89b96]/80 mt-0.5">${item.category}</span>
+          </div>
+
+          <div class="qty-stepper flex-shrink-0" aria-label="Quantidade de ${item.name}">
+            <button type="button" data-qty-delta="-1" data-item-id="${item.id}" aria-label="Diminuir quantidade">−</button>
+            <span>${item.qty}x</span>
+            <button type="button" data-qty-delta="1" data-item-id="${item.id}" aria-label="Aumentar quantidade">+</button>
+          </div>
+        </li>
+      `).join('');
+
+      document.querySelectorAll('[data-qty-delta]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.itemId);
+          const delta = Number(btn.dataset.qtyDelta);
+          const target = SAMPLE_COLLECTION.find((c) => c.id === id);
+          if (!target) return;
+          target.qty = Math.max(1, target.qty + delta);
+          renderPopulatedList();
+        });
+      });
+    }
+
+    // Alternadores da barra superior
+    document.querySelectorAll('[data-collection-state]').forEach((btn) => {
+      btn.addEventListener('click', () => setCollectionState(btn.dataset.collectionState));
+    });
+
+    document.querySelectorAll('[data-bg-theme]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const theme = btn.dataset.bgTheme;
+        document.body.classList.toggle('theme-emerald', theme === 'emerald');
+        document.querySelectorAll('[data-bg-theme]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      });
+    });
+
+    // Modal de Importação CSV
+    function openModal() {
+      importModal.classList.remove('hidden');
+      importModal.classList.add('flex');
+    }
+
+    function closeModal() {
+      importModal.classList.add('hidden');
+      importModal.classList.remove('flex');
+    }
+
+    document.getElementById('btnOpenImportModal').addEventListener('click', openModal);
+    document.getElementById('btnHeroImportCsv').addEventListener('click', openModal);
+    document.getElementById('btnCloseImportModal').addEventListener('click', closeModal);
+    document.getElementById('btnCancelImport').addEventListener('click', closeModal);
+
+    importModal.addEventListener('click', (e) => {
+      if (e.target === importModal) closeModal();
+    });
+
+    document.getElementById('btnSimulateCsvImport').addEventListener('click', () => {
+      closeModal();
+      setCollectionState('populated');
+    });
+
+    // Copiar código ERB + CSS pronto para Rails / Bootstrap 5
+    document.getElementById('btnCopyErb').addEventListener('click', () => {
+      const erbSnippet = `<%# app/views/collections/show.html.erb %>
+<div class="collection-page">
+  <%# 1. Cabeçalho com título à esquerda e ações CSV alinhadas à direita %>
+  <header class="vtes-card p-4 mb-4">
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <h1 class="h3 fw-bold mb-0 text-light">Minha coleção</h1>
+          <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis border border-danger-subtle">
+            <%= @collection_total %> <%= "carta".pluralize(@collection_total) %>
+          </span>
+        </div>
+        <p class="small text-body-secondary mb-0">
+          Gerencie suas cópias físicas, edições e disponibilidade para montagem de decks.
+        </p>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <%= link_to new_collection_import_path, class: "btn btn-utility" do %>
+          <%= render IconComponent.new(name: "upload", size: 16) %>
+          <span>Importar CSV</span>
+        <% end %>
+
+        <% if @collection_entries.any? %>
+          <%= link_to collection_path(format: :csv), class: "btn btn-utility" do %>
+            <%= render IconComponent.new(name: "download", size: 16) %>
+            <span>Exportar CSV</span>
+          <% end %>
+        <% else %>
+          <button type="button" class="btn btn-utility" disabled title="Adicione cartas à coleção para habilitar a exportação">
+            <%= render IconComponent.new(name: "download", size: 16) %>
+            <span>Exportar CSV</span>
+          </button>
+        <% end %>
+      </div>
+    </div>
+  </header>
+
+  <% if @collection_entries.empty? %>
+    <%# 2. Estado Vazio Estruturado %>
+    <section class="vtes-card p-4 p-md-5 text-center" aria-labelledby="empty-collection-heading">
+      <div class="mx-auto" style="max-width: 32rem;">
+        <div class="empty-emblem mx-auto mb-3" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65">
+            <rect x="7" y="3" width="11" height="15" rx="2"></rect>
+            <path d="M5 7v11a2 2 0 0 0 2 2h9"></path>
+          </svg>
+        </div>
+
+        <h2 id="empty-collection-heading" class="h5 fw-bold text-light mb-2">
+          Sua coleção está vazia
+        </h2>
+        <p class="small text-body-secondary mb-4">
+          Você ainda não registrou nenhuma carta no seu inventário. Adicione impressões diretamente pelo catálogo de cartas ou importe sua planilha em formato CSV.
+        </p>
+
+        <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+          <%= link_to cards_path, class: "btn btn-cta-primary" do %>
+            <span>Explorar catálogo de cartas</span>
+          <% end %>
+
+          <%= link_to new_collection_import_path, class: "btn btn-cta-secondary" do %>
+            <span>Importar arquivo CSV</span>
+          <% end %>
+        </div>
+
+        <p class="small text-body-secondary mt-4 pt-3 border-top border-secondary border-opacity-25 mb-0">
+          Compatível com exportações CSV do VDB, LackeyCCG e planilhas padrão (<code>quantidade,nome,edicao</code>).
+        </p>
+      </div>
+    </section>
+  <% else %>
+    <%# 3. Lista da Coleção Preenchida %>
+    <%= render "collections/entries_list", entries: @collection_entries %>
+  <% end %>
+</div>`;
+
+      const textarea = document.createElement('textarea');
+      textarea.value = erbSnippet;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+
+      const toast = document.getElementById('copyToast');
+      toast.style.opacity = '1';
+      setTimeout(() => {
+        toast.style.opacity = '0';
+      }, 2300);
+    });
+
+    // Inicializar no Estado Vazio
+    setCollectionState('empty');
+  </script>
+</body>
+</html>
