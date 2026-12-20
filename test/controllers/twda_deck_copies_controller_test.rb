@@ -143,4 +143,21 @@ class TwdaDeckCopiesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "a[href=?]", new_twda_deck_copy_path("10009"), text: "Copiar para meus decks"
   end
+
+  test "STRAT-27 copying a TWDA deck classifies the new user deck" do
+    reset_strategy_config!
+    strategy_deck_cards
+    bleeder = Twda::Deck.create!(external_id: "20001", name: "Bleeder", event: @twda.event)
+    bleed_deck_quantities.each_with_index do |(card_id, count), position|
+      card = Card.find(card_id)
+      bleeder.deck_cards.create!(card:, external_card_id: card_id, kind: card.kind, count:, position:, printed_name: card.name)
+    end
+    sign_in_as @user
+
+    post twda_deck_copy_path("20001")
+
+    deck = @user.decks.order(:id).last
+    assert_equal bleed_deck_quantities.sort, deck.deck_cards.order(:card_id).pluck(:card_id, :quantity)
+    assert_equal [ "classified", strategy("bleed").id ], deck.values_at(:strategy_state, :auto_strategy_id)
+  end
 end

@@ -257,4 +257,38 @@ class DeckCardsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
     assert_equal 4, line.reload.quantity
   end
+
+  test "STRAT-27 adding, changing and removing a line on the deck pages recomputes the strategy category" do
+    reset_strategy_config!
+    cards = strategy_deck_cards
+    @deck.replace_lines!(bleed_deck_quantities.except(cards[:bleed].id))
+    sign_in_as @one
+
+    add(cards[:bleed], quantity: 20)
+    assert_equal [ "classified", strategy("bleed").id ], @deck.reload.values_at(:strategy_state, :auto_strategy_id)
+
+    line = @deck.deck_cards.find_by!(card: cards[:filler])
+    patch deck_card_path(@deck, line), params: { deck_card: { quantity: 30 } }
+    assert_equal [ "ineligible", nil ], @deck.reload.values_at(:strategy_state, :auto_strategy_id)
+
+    patch deck_card_path(@deck, line), params: { deck_card: { quantity: 40 } }
+    assert_equal [ "classified", strategy("bleed").id ], @deck.reload.values_at(:strategy_state, :auto_strategy_id)
+
+    delete deck_card_path(@deck, @deck.deck_cards.find_by!(card: cards[:vampire]))
+    assert_equal [ "ineligible", nil ], @deck.reload.values_at(:strategy_state, :auto_strategy_id)
+  end
+
+  test "STRAT-31 a classifier failure while adding a card writes neither the line nor the category" do
+    reset_strategy_config!
+    @deck.replace_lines!(bleed_deck_quantities)
+    before = @deck.deck_cards.order(:card_id).pluck(:card_id, :quantity)
+    sign_in_as @one
+
+    with_failing_strategy_config do
+      assert_raises(RuntimeError) { add(strategy_deck_cards[:bleed], quantity: 1) }
+    end
+
+    assert_equal before, @deck.deck_cards.order(:card_id).pluck(:card_id, :quantity)
+    assert_equal [ "classified", strategy("bleed").id ], @deck.reload.values_at(:strategy_state, :auto_strategy_id)
+  end
 end

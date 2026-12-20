@@ -8,6 +8,11 @@ class DeckCard < ApplicationRecord
   validates :quantity, numericality: { only_integer: true, in: QUANTITY_RANGE }
   validates :card_id, uniqueness: { scope: :deck_id }
 
+  # Inside the save/destroy transaction: a classifier failure undoes the line
+  # write too (STRAT-27, STRAT-31).
+  after_save { deck.reclassify_strategy! }
+  after_destroy { deck.reclassify_strategy! }
+
   # The uniqueness validation can pass in two concurrent requests; the unique
   # index then rejects the second write, reported as the same validation error.
   def save(**)

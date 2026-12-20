@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_120500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_120600) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -187,7 +187,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120500) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_collection_imports_on_user_id", unique: true
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'applied'::character varying::text])", name: "collection_imports_status"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'applied'::character varying]::text[])", name: "collection_imports_status"
   end
 
   create_table "collection_items", force: :cascade do |t|
@@ -200,8 +200,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120500) do
     t.datetime "updated_at", null: false
     t.index ["printing_id"], name: "index_collection_items_on_printing_id"
     t.index ["user_id", "printing_id", "condition", "language"], name: "index_collection_items_on_key", unique: true
-    t.check_constraint "condition::text = ANY (ARRAY[''::character varying::text, 'near_mint'::character varying::text, 'lightly_played'::character varying::text, 'moderately_played'::character varying::text, 'heavily_played'::character varying::text, 'damaged'::character varying::text])", name: "collection_items_condition"
-    t.check_constraint "language::text = ANY (ARRAY[''::character varying::text, 'en'::character varying::text, 'pt'::character varying::text, 'es'::character varying::text, 'fr'::character varying::text, 'de'::character varying::text, 'it'::character varying::text])", name: "collection_items_language"
+    t.check_constraint "condition::text = ANY (ARRAY[''::character varying, 'near_mint'::character varying, 'lightly_played'::character varying, 'moderately_played'::character varying, 'heavily_played'::character varying, 'damaged'::character varying]::text[])", name: "collection_items_condition"
+    t.check_constraint "language::text = ANY (ARRAY[''::character varying, 'en'::character varying, 'pt'::character varying, 'es'::character varying, 'fr'::character varying, 'de'::character varying, 'it'::character varying]::text[])", name: "collection_items_language"
     t.check_constraint "quantity >= 1 AND quantity <= 9999", name: "collection_items_quantity"
   end
 
@@ -236,8 +236,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120500) do
     t.boolean "public", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "auto_strategy_id"
+    t.string "strategy_state", default: "pending", null: false
+    t.boolean "strategy_corrected", default: false, null: false
+    t.bigint "corrected_strategy_id"
+    t.index ["auto_strategy_id"], name: "index_decks_on_auto_strategy_id"
+    t.index ["corrected_strategy_id"], name: "index_decks_on_corrected_strategy_id"
     t.index ["user_id", "updated_at"], name: "index_decks_on_user_id_and_updated_at"
     t.check_constraint "char_length(name::text) >= 1 AND char_length(name::text) <= 100", name: "decks_name_length"
+    t.check_constraint "strategy_corrected OR corrected_strategy_id IS NULL", name: "decks_strategy_correction"
+    t.check_constraint "strategy_state::text = ANY (ARRAY['pending'::character varying, 'classified'::character varying, 'ineligible'::character varying]::text[])", name: "decks_strategy_state"
   end
 
   create_table "disciplines", force: :cascade do |t|
@@ -479,7 +487,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120500) do
     t.index ["card_id", "twda_deck_id"], name: "index_twda_deck_cards_on_card_and_deck"
     t.index ["twda_deck_id", "external_card_id"], name: "index_twda_deck_cards_on_deck_and_external_card", unique: true
     t.check_constraint "count >= 1 AND count <= 999", name: "twda_deck_cards_count"
-    t.check_constraint "kind::text = ANY (ARRAY['crypt'::character varying::text, 'library'::character varying::text])", name: "twda_deck_cards_kind"
+    t.check_constraint "kind::text = ANY (ARRAY['crypt'::character varying, 'library'::character varying]::text[])", name: "twda_deck_cards_kind"
   end
 
   create_table "twda_decks", force: :cascade do |t|
@@ -583,6 +591,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120500) do
   add_foreign_key "deck_cards", "decks", on_delete: :cascade
   add_foreign_key "deck_twda_origins", "decks", on_delete: :cascade
   add_foreign_key "deck_twda_origins", "twda_decks", on_delete: :nullify
+  add_foreign_key "decks", "strategies", column: "auto_strategy_id", on_delete: :restrict
+  add_foreign_key "decks", "strategies", column: "corrected_strategy_id", on_delete: :restrict
   add_foreign_key "decks", "users", on_delete: :cascade
   add_foreign_key "import_run_counts", "import_runs", on_delete: :cascade
   add_foreign_key "import_runs", "users"

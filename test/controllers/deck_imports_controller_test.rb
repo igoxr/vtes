@@ -258,4 +258,34 @@ class DeckImportsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
     assert_equal [ [ @blood_doll.id, 7 ] ], deck_lines
   end
+
+  BLEED_TEXT = "Crypt (12 cards)\n12x Strategy Vampire\nLibrary (60 cards)\n20x Strategy Bleed\n40x Strategy Filler\n".freeze
+
+  test "STRAT-27 confirming a text import recomputes the strategy category" do
+    reset_strategy_config!
+    strategy_deck_cards
+    Card.update_all("name_search = unaccent(name)")
+    sign_in_as @one
+
+    post confirm_deck_import_path(@deck), params: { text: BLEED_TEXT }
+    assert_redirected_to deck_path(@deck)
+    assert_equal [ "classified", strategy("bleed").id ], @deck.reload.values_at(:strategy_state, :auto_strategy_id)
+
+    post confirm_deck_import_path(@deck), params: { text: BLEED_TEXT.sub("12x Strategy", "11x Strategy") }
+    assert_equal [ "ineligible", nil ], @deck.reload.values_at(:strategy_state, :auto_strategy_id)
+  end
+
+  test "STRAT-31 a classifier failure on import confirm keeps the previous lines and category" do
+    reset_strategy_config!
+    strategy_deck_cards
+    Card.update_all("name_search = unaccent(name)")
+    sign_in_as @one
+
+    with_failing_strategy_config do
+      assert_raises(RuntimeError) { post confirm_deck_import_path(@deck), params: { text: BLEED_TEXT } }
+    end
+
+    assert_equal [ [ @blood_doll.id, 7 ] ], deck_lines
+    assert_equal [ "ineligible", nil ], @deck.reload.values_at(:strategy_state, :auto_strategy_id)
+  end
 end
