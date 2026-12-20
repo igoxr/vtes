@@ -9,7 +9,11 @@ class DeckCard < ApplicationRecord
   validates :card_id, uniqueness: { scope: :deck_id }
 
   # Inside the save/destroy transaction: a classifier failure undoes the line
-  # write too (STRAT-27, STRAT-31).
+  # write too (STRAT-27, STRAT-31). The deck row is locked before the line is
+  # written, so concurrent writes to the same deck run one after the other and
+  # each classification reads every line committed before it.
+  before_save :lock_deck
+  before_destroy :lock_deck
   after_save { deck.reclassify_strategy! }
   after_destroy { deck.reclassify_strategy! }
 
@@ -44,4 +48,10 @@ class DeckCard < ApplicationRecord
       line
     end
   end
+
+  private
+    # SELECT ... FOR UPDATE on the deck row, held until the transaction ends.
+    def lock_deck
+      Deck.where(id: deck_id).lock.pluck(:id)
+    end
 end

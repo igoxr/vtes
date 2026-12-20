@@ -127,3 +127,77 @@ class Deck::StrategyClassificationTest < ActiveSupport::TestCase
     assert_equal [ "classified", "bleed" ], state
   end
 end
+
+# Real commits from two threads: each write must classify every line committed
+# before it, so no write leaves a stale category (STRAT-27, STRAT-31).
+class Deck::StrategyClassificationConcurrencyTest < ActiveSupport::TestCase
+  self.use_transactional_tests = false
+
+  CARD_IDS = [ 990_101, 990_102, 990_103 ].freeze
+
+  setup do
+    @vampire = Card.create!(id: CARD_IDS[0], kind: :crypt, name: "Race Vampire", card_type: "Vampire", crypt_group: "3", capacity: 5)
+    @bleed = Card.create!(id: CARD_IDS[1], kind: :library, name: "Race Bleed", card_type: "Action", text: "+1 bleed.")
+    @filler = Card.create!(id: CARD_IDS[2], kind: :library, name: "Race Filler", card_type: "Master", text: "Unique.")
+  end
+
+  teardown do
+    Deck.where(name: "Race deck").delete_all
+    Card.where(id: CARD_IDS).delete_all
+  end
+
+  # Runs both writes at once. Each classification first reads the lines, then
+  # waits until the other write has reached the same point or 1 s has passed
+  # (it is blocked on the deck lock), so without the lock both read before
+  # either commits.
+  def race(*writes)
+    arrived = Queue.new
+    go = Queue.new
+    original = Deck::StrategyClassification.instance_method(:call)
+    Deck::StrategyClassification.define_method(:call) do
+      send(:lines)
+      arrived << true
+      go.pop
+      original.bind_call(self)
+    end
+    threads = writes.map { |write| Thread.new { ActiveRecord::Base.connection_pool.with_connection { write.call } } }
+    arrived.pop(timeout: 10)
+    arrived.pop(timeout: 1)
+    writes.size.times { go << true }
+    threads.each { _1.join(10) }
+  ensure
+    Deck::StrategyClassification.define_method(:call, original)
+  end
+
+  def library58_deck
+    deck = Deck.create!(user: users(:one), name: "Race deck")
+    deck.replace_lines!(@vampire.id => 12, @bleed.id => 20, @filler.id => 38)
+    assert_equal "ineligible", deck.reload.strategy_state
+    deck
+  end
+
+  test "STRAT-27 two concurrent line updates of the same deck leave the category of the final lines" do
+    deck = library58_deck
+
+    race(-> { DeckCard.find_by!(deck:, card: @filler).update!(quantity: 39) },
+         -> { DeckCard.find_by!(deck:, card: @bleed).update!(quantity: 21) })
+
+    assert_equal 60, DeckCard.where(deck:, card: [ @bleed, @filler ]).sum(:quantity)
+    assert_equal "classified", deck.reload.strategy_state
+  end
+
+  test "STRAT-27 a concurrent add and line removal of the same deck leave the category of the final lines" do
+    deck = library58_deck
+    extra = DeckCard.create!(deck:, card: Card.create!(id: 990_104, kind: :library, name: "Race Extra", card_type: "Master"), quantity: 1)
+    assert_equal "ineligible", deck.reload.strategy_state
+
+    race(-> { DeckCard.add(deck: Deck.find(deck.id), card: @filler, quantity: 2) },
+         -> { DeckCard.find(extra.id).destroy! })
+
+    assert_equal 60, DeckCard.where(deck:).joins(:card).where(cards: { kind: "library" }).sum(:quantity)
+    assert_equal "classified", deck.reload.strategy_state
+  ensure
+    Deck.where(name: "Race deck").delete_all
+    Card.where(id: 990_104).delete_all
+  end
+end
