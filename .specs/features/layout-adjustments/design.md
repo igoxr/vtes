@@ -49,7 +49,7 @@ Ordem de construção: renderizador de SVG e créditos primeiro (Fase 1), para q
 
 | System | Integration Method |
 | --- | --- |
-| Arquivos KRCG (`static.krcg.org/svg/disc/inf`, `disc/sup`, `icon`) | Copiados uma vez para `app/assets/krcg/` na Fase 1 com `curl`, sem chamada em runtime (AD-054). Verificado em 2026-12-20: 40 em `disc/inf`, 31 em `disc/sup`, 34 em `icon`; todos com `fill="currentColor"`, prólogo `<?xml …?>` e `<!DOCTYPE …>`. |
+| Arquivos KRCG (`static.krcg.org/svg/disc/inf`, `disc/sup`, `icon`) | Copiados uma vez para `app/assets/krcg/` na Fase 1 com `curl`, sem chamada em runtime (AD-054). Conferido em 2026-12-20 arquivo por arquivo (104 SVGs nas três pastas): todos os de disciplina e os 13 de tipo usam `currentColor`, nenhum contém `none`; só os quatro `*-badge.svg` de `icon/`, que não são usados, não têm `currentColor`. Os arquivos trazem prólogo `<?xml …?>` e `<!DOCTYPE …>`. |
 | Imagens de carta (LAY-39) | Nenhuma no app hoje (sem `image_tag` de carta, sem coluna). Origem pendente: pergunta P1 em `## Open Decisions`. |
 | Rotas | Uma rota nova: `PATCH /collection/items/:item_id/quantity` (LAY-37); atualiza `test/fixtures/files/routes_snapshot.txt`. |
 | Banco | Sem migração. `decks.public` já existe com padrão `false`. |
@@ -66,7 +66,7 @@ Ordem de construção: renderizador de SVG e créditos primeiro (Fase 1), para q
   - `Components::KrcgIconComponent.discipline(abbrev, level: :inferior | :superior, label: nil)` → componente ou `nil` quando não há SVG (a view mostra só o texto, LAY-38).
   - `Components::KrcgIconComponent.card_type(name, label: nil)` → componente ou `nil` (`Vampire`, `Imbued` e tipo desconhecido não têm SVG).
   - `call` → `<svg class="icon icon-krcg icon-krcg--<kind>" width=… height=…>`; sem `label`: `aria-hidden="true" focusable="false"`; com `label` (ícone sem texto visível): `role="img" aria-label="<label>"`.
-- **Mapa** (constantes no componente): disciplina do catálogo → arquivo KRCG, igual à abreviação exceto `fli` → `flight`, `jud` → `jus`, `viz` → `vin`; `disc/sup` não existe para `def`, `inn`, `jud`, `mar`, `red`, `ven`, `viz`, `fli` (catálogo não tem nível superior para elas; consultado em `vtes_development`), e superior sem arquivo cai no texto. Tipo → arquivo: `Master`→`master`, `Action`→`action`, `Action Modifier`→`modifier`, `Political Action`→`political`, `Ally`→`ally`, `Combat`→`combat`, `Equipment`→`equipment`, `Reaction`→`reaction`, `Reflex`→`reflex`, `Retainer`→`retainer`, `Power`→`power`, `Conviction`→`conviction`, `Event`→`event`.
+- **Mapa** (constantes no componente): disciplina do catálogo → arquivo KRCG, igual à abreviação exceto `fli` → `flight`, `jud` → `jus`, `viz` → `vin` (inferido pelos nomes dos arquivos KRCG, que não trazem título; a KRCG em `data/vtes.json` usa `jud`/`viz`; confirmado visualmente pelo Check C10 — a regra literal `disc/inf/<abbrev>.svg` de LAY-38 falha para essas três); `disc/sup` não existe para `def`, `inn`, `jud`, `mar`, `red`, `ven`, `viz`, `fli` (catálogo não tem nível superior para elas; consultado em `vtes_development`), e superior sem arquivo cai no texto. Tipo → arquivo: `Master`→`master`, `Action`→`action`, `Action Modifier`→`modifier`, `Political Action`→`political`, `Ally`→`ally`, `Combat`→`combat`, `Equipment`→`equipment`, `Reaction`→`reaction`, `Reflex`→`reflex`, `Retainer`→`retainer`, `Power`→`power`, `Conviction`→`conviction`, `Event`→`event`.
 - **Leitura do arquivo**: uma vez por arquivo, em cache, removendo `<?xml…?>`, `<!DOCTYPE…>` e espaço entre tags; a cópia no repositório já sai sem o prólogo. Nenhum arquivo pode conter a palavra `none` (STY-08 em `deck_suggestions_controller_test.rb:408`); o teste LAY-38 varre a pasta.
 - **Reuses**: padrão de `IconComponent` (cache, `option!`).
 
@@ -114,11 +114,11 @@ Ordem de construção: renderizador de SVG e créditos primeiro (Fase 1), para q
 
 ### Detalhe TWDA (`twda_decks_controller.rb`, `twda_decks/show.html.erb`, `_strategy_admin.html.erb`)
 
-- `DETAIL_INCLUDES` ganha `deck_cards: { card: [:clans, :card_types, { card_disciplines: :discipline }, { printings: :card_set }] }`.
+- `DETAIL_INCLUDES` ganha `deck_cards: { card: [:clans, :card_types, { card_disciplines: :discipline }] }` (mais `printings: :card_set` só se P6 = B).
 - Cabeçalho LAY-24; cartões “Evento & Data”, “Localização”, “Formato & Modalidade”, “Escala do Torneio”, “Desempenho” agrupam exatamente as linhas de hoje (`rows`) e o link “Evento” usa `event.url` com a mesma checagem `https?://` (LAY-33).
 - Ordem: cabeçalho → painel admin (só `@strategy_admin`) → Cripta → Biblioteca → “Comentário do deck” (hoje o comentário vem antes das listas: muda para depois, LAY-33).
 - Painel admin: formulário, “Identificar estratégia”, “Remover” como hoje; a tabela de auditoria vai dentro de `<details>` com `<summary>Histórico</summary>`, fechado por padrão (LAY-26), sem JS.
-- Linhas: cripta com capacidade, grupo, clã e disciplinas (SVG); biblioteca agrupada por tipo com contagem e percentual do grupo; linha híbrida aparece uma vez por grupo de cada tipo no modo agrupado, sem somar duas vezes o total (LAY-25); código da expansão só quando a carta tem uma única impressão (`printings.size == 1`), senão omitido (o TWDA não guarda a impressão).
+- Linhas: cripta com capacidade, grupo, clã e disciplinas (SVG); biblioteca agrupada por tipo com contagem e percentual do grupo; linha híbrida aparece uma vez por grupo de cada tipo no modo agrupado, sem somar duas vezes o total (LAY-25); código da expansão conforme P6 (o TWDA não guarda a impressão; pela recomendação, omitido).
 
 ### Collection::Summary (novo, PORO)
 
@@ -189,6 +189,7 @@ Não decididas pelo Arquiteto; registradas no inbox da orquestração. As fatias
 | P3 | “Disciplinas Base” da cripta (LAY-22), sem regra na spec. | A) Disciplinas presentes em ao menos metade das cópias da cripta (qualquer nível), por frequência. B) As três mais frequentes. C) Todas, por frequência. | A |
 | P4 | `twda_decks/index.html.erb` (LAY-38) mostra disciplina num `<select>` nativo; `<option>` não aceita SVG. | A) Select continua texto; os SVGs entram na coluna “Arquétipo” (ícone de cada disciplina de `archetype_disciplines`, decorativo, ao lado do rótulo atual). B) Trocar o select por pílulas de rádio com ícone (muda o controle de filtro). C) Excluir o índice de LAY-38. | A |
 | P5 | Tamanho: 42 requisitos em 16 fatias passam de uma janela de executor. | A) Três fases sequenciais, cada uma uma janela (1: ícones, créditos e sidebar; 2: detalhes de precon e TWDA; 3: coleção e decks), mesma spec e `tasks.md`. B) Dividir em três features com specs próprias. | A |
+| P6 | Código da expansão nas linhas de biblioteca TWDA (LAY-25 “quando disponível”); o TWDA não guarda a impressão usada. | A) Omitir sempre no TWDA (sem dado de origem, AD-053/LAY-05). B) Mostrar quando a carta tem uma única impressão no catálogo (inferência). | A |
 
 ---
 
@@ -196,7 +197,7 @@ Não decididas pelo Arquiteto; registradas no inbox da orquestração. As fatias
 
 | Concern | Location (file:line) | Impact | Mitigation |
 | --- | --- | --- | --- |
-| Testes atuais afirmam o glifo da fonte | `test/controllers/cards_controller_test.rb:222`, `:706`; `test/components/discipline_chip_component_test.rb:37`, `:73`; `test/integration/design_system_markup_test.rb:614`; `test/helpers/cards_helper_test.rb:19` | A troca para SVG quebra essas asserções; `check_commit.py` recusa perda de asserção | S2 reescreve cada uma no lugar para afirmar o SVG (mesmo número de asserções ou mais), por exigência de LAY-38/AD-054. |
+| Testes atuais afirmam o glifo da fonte | `test/controllers/cards_controller_test.rb:222`, `:706`; `test/components/discipline_chip_component_test.rb:37`, `:73`; `test/integration/design_system_markup_test.rb:614` | A troca para SVG quebra essas asserções; `check_commit.py` recusa perda de asserção | S2 reescreve cada uma no lugar para afirmar o SVG (mesmo número de asserções ou mais), por exigência de LAY-38/AD-054. As asserções de clã (`cards_controller_test.rb:704`, `design_system_markup_test.rb:613`, `cards_helper_test.rb:19`) ficam intactas: clã continua na fonte. |
 | Palavra `none` proibida no corpo autenticado | `test/controllers/deck_suggestions_controller_test.rb:408` | SVG com `fill="none"` na sidebar quebra STY-08 em toda página logada | `inventory.svg` com `fill="transparent"`; teste LAY-38 varre `app/assets/krcg` e `app/assets/icons` atrás de `none`. |
 | Nomes KRCG divergentes | `fli`/`jud`/`viz` no catálogo × `flight`/`jus`/`vin` na KRCG | Ícone errado ou ausente para Flight, Judgment e Vision | Mapa explícito no componente; S1 confere visualmente as três (Check C10). |
 | N+1 nos detalhes | `precons_controller.rb:17`, `twda_decks_controller.rb:10` | Capacidade, clã, disciplinas e impressões por linha | Includes ampliados (Components); teste de consultas não exigido, medir no walk. |
@@ -204,7 +205,7 @@ Não decididas pelo Arquiteto; registradas no inbox da orquestração. As fatias
 | Comentário TWDA hoje antes das listas | `app/views/twda_decks/show.html.erb:64` | LAY-33 exige depois | S6 move e testa a ordem. |
 | Prévia, sugestão e chip dependem de JS sem teste (AD-014) | `card_preview_controller.js`, `name_suggestion_controller.js`, `discipline_chip_controller.js` | Comportamento só verificado manualmente | Dados e marcação testados no servidor; comportamento em `## Checks` com walk. |
 | Hotlink de imagem (se P1 = A) | — | Sem rede a prévia fica sem imagem | `alt` com o nome e atributos em texto continuam (LAY-39). |
-| `ankha2.otf` órfã | `app/assets/stylesheets/_icons.scss:2` | Fonte servida sem uso | Removida com o mapa de glifos em S2 (órfão criado por esta mudança). |
+| `ankha2.otf` órfã | `app/assets/stylesheets/_icons.scss:2`, `_components.scss:512` (`.icon--discipline`) | Fonte servida sem uso | Removida com o mapa de glifos em S2 (órfão criado por esta mudança). |
 
 ---
 
