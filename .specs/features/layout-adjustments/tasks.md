@@ -14,7 +14,7 @@ Decisões do design respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answe
 
 ### Fase 1 - ícones KRCG, créditos e sidebar
 
-- [ ] **S1** Renderizador KRCG e créditos: SVGs copiados, componente, aviso legal - LAY-42 **[Desenvolvedor]**
+- [x] **S1** Renderizador KRCG e créditos: SVGs copiados, componente, aviso legal - LAY-42 **[Desenvolvedor]**
   Where: `app/assets/krcg/{disc/inf,disc/sup,icon}/*.svg` baixados de `https://static.krcg.org/svg/...` com `curl` (sem prólogo XML/DOCTYPE), `app/assets/krcg/NOTICE.md`; `app/shared/components/krcg_icon_component.rb`; `app/shared/partials/_legal.html.erb`, `config/locales/pt-BR.yml` (`icons_notice`). Testes do componente (nome acessível com e sem rótulo, mapa `fli`/`jud`/`viz`, superior sem arquivo → `nil`, tipo sem SVG → `nil`, nenhum arquivo com `none`) nomeados LAY-38; teste LAY-42 no rodapé (Dark Pack, `copyright`, novo `icons_notice`).
   Gate: `test/components/krcg_icon_component_test.rb test/integration/shared_paths_test.rb test/integration/design_system_markup_test.rb test/integration/legacy_references_test.rb test/integration/design_docs_test.rb`
   Commit: `feat(icones): copiar os SVGs da KRCG e creditar sob o Dark Pack`

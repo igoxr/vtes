@@ -257,6 +257,7 @@ Os componentes são ViewComponents em `app/shared/components` (namespace `Compon
 | --- | --- | --- |
 | `ButtonComponent` | `.btn` + `primary`, `secondary`, `outline`, `ghost`, `destructive`; `sm`, `default`, `lg` | botão ou link com cara de botão; `icon:` põe o ícone de ação antes do texto, que segue como nome acessível, e o botão só com ícone exige `aria-label` e `title` (senão `ArgumentError`) |
 | `IconComponent` | `svg.icon.icon-<nome>` inline em `currentColor` | ícone de ação decorativo (`aria-hidden`, `focusable="false"`) dos arquivos de `app/assets/icons`; nome fora da pasta levanta `ArgumentError`; fora do `ButtonComponent`, `action_label(ícone, texto)` monta ícone + texto de `button_to` e botões de formulário |
+| `KrcgIconComponent` | `svg.icon.icon-krcg.icon-krcg--<kind>` inline em `currentColor` | ícone KRCG de disciplina (`discipline`) ou tipo de carta (`card_type`) dos arquivos de `app/assets/krcg`; decorativo ao lado do texto, `role="img"` com `aria-label` quando recebe rótulo; sem arquivo devolve `nil` e a view mostra só o texto |
 | `BadgeComponent` | `.badge`, `tone: :library`/`:crypt` | rótulo curto, nunca controle |
 | `CardComponent` | `.card` com `with_header`, `with_body`, `with_footer` | atalhos da landing, caixas |
 | `FormFieldComponent` | `.form-label` + `.form-control` | campo com rótulo, descrição e erro |

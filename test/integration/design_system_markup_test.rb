@@ -40,6 +40,15 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "html[lang=pt-BR]"
   end
 
+  test "LAY-42 the footer credits the KRCG svg icons under Dark Pack and keeps the copyright" do
+    get root_path
+
+    assert_select ".rd-legal a[href=?]", "https://www.paradoxinteractive.com/games/world-of-darkness/community/dark-pack-agreement"
+    assert_select ".rd-legal__panel p", text: /SVGs da KRCG \(static\.krcg\.org\).*Dark Pack.*clã: fonte do KRCG/
+    assert_select ".rd-legal__panel p[lang=en]", text: t("partials.legal.copyright")
+    assert_select ".rd-legal__notice", text: t("partials.legal.fan_notice")
+  end
+
   test "the main nav is a labeled direct child of body, with VTES first and the links in order (DSY-19, DSY-29)" do
     get root_path
 
@@ -848,7 +857,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
       assert_select "p", text: t("partials.legal.fan_notice")
       assert_select "p", text: /\AFan made, gratuito e sem fins comerciais\. O VTES não é material oficial/
       assert_select "p", text: /não tem vínculo com a Paradox Interactive nem com a Black Chantry Productions\. Imagens das cartas e ícones de clã: KRCG\./
-      assert_select "p", text: /Ícones de disciplinas e clãs: fontes do KRCG/
+      assert_select "p", text: /Ícones de disciplinas e tipos de carta: SVGs da KRCG.*Ícones de clã: fonte do KRCG/
       assert_select "p[translate=no][lang=en]", text: /\APortions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission\. All rights reserved\./
     end
     assert_predicate Rails.root.join("public/img/dark-pack.png"), :file?
