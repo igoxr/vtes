@@ -21,9 +21,10 @@ module Components
       def initialize(title:, rows:, action: nil) = super(title:, rows: rows.select { _2.present? || _2 == false }, action:)
     end
     # One line: count and label; href when the card resolves; note for an unresolved line;
-    # types (strings) and the source comment, when the source has them.
-    Line = Data.define(:count, :name, :href, :note, :types, :comment) do
-      def initialize(count:, name:, href: nil, note: nil, types: [], comment: nil) = super
+    # types (strings) and the source comment, when the source has them; `card` to show a
+    # vampire's capacity, group, clans and disciplines (LAY-25).
+    Line = Data.define(:count, :name, :href, :note, :types, :comment, :card) do
+      def initialize(count:, name:, href: nil, note: nil, types: [], comment: nil, card: nil) = super
     end
     # The GET form of the header: where it goes, the text it was sent with and the page's modes
     # ([value, label]). Nothing is remembered between visits (Q18).

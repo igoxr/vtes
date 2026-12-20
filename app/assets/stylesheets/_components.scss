@@ -1402,6 +1402,25 @@
     padding-block: 0.125rem;
   }
 
+  .deck-detail-attributes {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-inline-start: var(--space-2);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  /* "Faixas Ilustradas": each line as a band, with no card image (LAY-25). */
+  .deck-detail--banner .deck-detail-list li {
+    margin-block-end: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    background: var(--bg-surface-elevated);
+    border-inline-start: 4px solid var(--accent-primary);
+    border-radius: var(--radius-md);
+  }
+
   .deck-detail-list .badge {
     margin-inline-start: var(--space-1);
     font-size: var(--text-xs);

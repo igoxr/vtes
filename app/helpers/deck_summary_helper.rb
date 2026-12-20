@@ -51,11 +51,49 @@ module DeckSummaryHelper
     ].compact
   end
 
-  def deck_groups(summary, lines, type: nil, &line)
-    summary.groups(lines, type:).map do |group|
-      Components::DeckDetailComponent::Group.new(
-        title: group.type, lines: group.lines.map(&line),
-        detail: [ t("deck_detail.cards", count: group.copies), (deck_percent(group.share) if group.share) ].compact.join(" · "))
+  # The crypt and library of a detail page, summaries over every line and the lines the filter
+  # left, drawn by the block. `grouped` puts the library in one box per type.
+  def deck_sections(summary, lines, id:, type:, grouped:, &line)
+    %w[crypt library].map do |kind|
+      count = summary.section(kind).sum(&:quantity)
+      shown = lines.fetch(kind)
+      extras = if count.zero?
+        {}
+      elsif kind == "crypt"
+        { description: crypt_description(summary.crypt), summary: crypt_summary_cards(summary.crypt) }
+      else
+        library_extras(summary, shown, type:, grouped:, &line)
+      end
+
+      Components::DeckDetailComponent::Section.new(id: "#{id}-#{kind}", kind:, count:, title: t("deck_detail.sections.#{kind}", count:),
+                                                   lines: shown.map(&line), **extras)
     end
   end
+
+  def crypt_line_disciplines(card)
+    safe_join(card.card_disciplines.sort_by { _1.discipline.abbrev }.map { |entry|
+      discipline = entry.discipline
+      label = t("deck_detail.line.discipline", name: discipline.name, level: t("deck_detail.line.levels.#{entry.level}"))
+
+      discipline_icon(discipline.abbrev, level: entry.level.to_sym, label:) ||
+        tag.abbr(entry.level == "superior" ? discipline.abbrev.upcase : discipline.abbrev, title: label)
+    }, " ")
+  end
+
+  private
+    def library_extras(summary, shown, type:, grouped:, &line)
+      library = summary.library
+
+      { description: library_description(library), summary: library_summary_cards(library),
+        distribution: Components::DeckDetailComponent::Distribution.new(rows: library.distribution, total: library.total, selected: type),
+        groups: (deck_groups(summary, shown, type:, &line) if grouped) }
+    end
+
+    def deck_groups(summary, lines, type:, &line)
+      summary.groups(lines, type:).map do |group|
+        Components::DeckDetailComponent::Group.new(
+          title: group.type, lines: group.lines.map(&line),
+          detail: [ t("deck_detail.cards", count: group.copies), (deck_percent(group.share) if group.share) ].compact.join(" · "))
+      end
+    end
 end

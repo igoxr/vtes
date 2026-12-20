@@ -1,4 +1,4 @@
-<div class="deck-detail" data-controller="auto-submit">
+<div class="<%= class_names("deck-detail", ("deck-detail--#{@search.view}" if @search&.view)) %>" data-controller="auto-submit">
   <div class="card-detail-heading">
     <% if @kicker.any? %>
       <p class="deck-detail-kicker">
@@ -117,6 +117,14 @@
                 <%= line.count %>x
                 <% if line.href %><%= link_to line.name, line.href %><% else %><%= line.name %><% end %>
                 <% if line.note %><em><%= line.note %></em><% end %>
+                <% if card = line.card %>
+                  <span class="deck-detail-attributes">
+                    <% if card.capacity %><span><%= t("deck_detail.line.capacity", capacity: card.capacity) %></span><% end %>
+                    <% if card.crypt_group.present? %><span><%= t("deck_detail.crypt.group", group: card.crypt_group) %></span><% end %>
+                    <% if card.clans.any? %><span><%= card.clans.map(&:name).join(", ") %></span><% end %>
+                    <span><%= helpers.crypt_line_disciplines(card) %></span>
+                  </span>
+                <% end %>
                 <% line.types.each do |type| %>
                   <% icon = Components::KrcgIconComponent.card_type(type) %>
                   <%= render Components::BadgeComponent.new(safe_join([ (render(icon) if icon), type ]), variant: :outline, class: "deck-detail-type") %>

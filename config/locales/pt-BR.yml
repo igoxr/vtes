@@ -322,6 +322,15 @@ pt-BR:
         other: "Deck criado com %{lines} linhas; %{count} linhas omitidas por não estarem no catálogo."
   deck_detail:
     empty: "Nenhuma carta encontrada."
+    sections:
+      crypt: "Cripta [%{count}]"
+      library: "Biblioteca [%{count}]"
+    line:
+      capacity: "Cap. %{capacity}"
+      discipline: "%{name} %{level}"
+      levels:
+        inferior: "inferior"
+        superior: "superior"
     cards:
       one: "1 carta"
       other: "%{count} cartas"
@@ -408,9 +417,9 @@ pt-BR:
       totals:
         crypt: "Cripta %{count}"
         library: "Biblioteca %{count}"
-      sections:
-        crypt: "Cripta (%{count} cartas)"
-        library: "Biblioteca (%{count} cartas)"
+      views:
+        tactical: "Lista Tática (VDB)"
+        banner: "Faixas Ilustradas (VTES)"
     not_found:
       title: "Deck não encontrado"
       message: "Não existe um deck vencedor com esse identificador."
@@ -497,9 +506,6 @@ pt-BR:
       totals:
         crypt: "Cripta"
         library: "Biblioteca"
-      sections:
-        crypt: "Cripta [%{count}]"
-        library: "Biblioteca [%{count}]"
       views:
         grouped: "Agrupada por Tipo"
         flat: "Lista Única Original"

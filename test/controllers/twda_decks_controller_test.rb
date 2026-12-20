@@ -270,7 +270,7 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     get twda_deck_path("l1")
 
     assert_response :success
-    assert_equal [ "Cripta (3 cartas)", "Biblioteca (3 cartas)" ], cells("h2")
+    assert_equal [ "Cripta [3]", "Biblioteca [3]" ], cells(".deck-detail-section > h2")
     items = cells(".deck-detail-list li")
     assert_includes items, "2x Abactor (Adv) Action Reaction — boa"
     assert_equal [ "Action", "Reaction" ], cells(".deck-detail-list li .badge")
@@ -557,5 +557,91 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "details.twda-strategy-history:not([open]) > summary", "Histórico"
     assert_select "details.twda-strategy-history table tbody tr", 1
     assert_select ".twda-strategy-admin table", 1
+  end
+
+  def detailed_deck
+    clan = Clan.find_or_create_by!(name: "Salubri")
+    aus = Discipline.find_or_create_by!(abbrev: "aus") { _1.name = "Auspex" }
+    dom = Discipline.find_or_create_by!(abbrev: "dom") { _1.name = "Dominate" }
+    vampire = Card.create!(id: 200_800, kind: :crypt, name: "Abaddon", card_type: "Vampire", capacity: 8, crypt_group: "7")
+    vampire.clans << clan
+    vampire.card_disciplines.create!(discipline: aus, level: "superior")
+    vampire.card_disciplines.create!(discipline: dom, level: "inferior")
+    hybrid = Card.create!(id: 100_800, kind: :library, name: "Touch", card_type: "Action/Combat")
+    master = Card.create!(id: 100_801, kind: :library, name: "Vessel", card_type: "Master")
+    %w[Action Combat].each { hybrid.card_types << CardType.find_or_create_by!(name: _1) }
+    master.card_types << CardType.find_or_create_by!(name: "Master")
+
+    make_deck("det").tap do |deck|
+      add_line(deck, 0, 200_800, card: vampire, count: 2, kind: "crypt", printed_name: "Abaddon", card_types: "Vampire")
+      add_line(deck, 1, 100_800, card: hybrid, count: 2, printed_name: "Touch", card_types: "Action/Combat", comment: "boa", suffix: "(Adv)")
+      add_line(deck, 2, 100_801, card: master, count: 1, printed_name: "Vessel", card_types: "Master")
+      add_line(deck, 3, 999_999, count: 1, printed_name: "Ghost", card_types: "Reaction", comment: "sumiu")
+    end
+  end
+
+  def lines(kind) = cells(".deck-detail-section--#{kind} .deck-detail-list li")
+
+  test "LAY-07 every persisted type of a line is shown, double types included" do
+    detailed_deck
+
+    get twda_deck_path("det")
+
+    hybrid = css_select(".deck-detail-section--library .deck-detail-list li").find { _1.text.include?("Touch") }
+    assert_equal %w[Action Combat], hybrid.css(".deck-detail-type").map { _1.text.strip }
+  end
+
+  test "LAY-25 a crypt line carries capacity, group, clan and disciplines, and the library boxes count each card once" do
+    detailed_deck
+
+    get twda_deck_path("det")
+
+    assert_equal [ "2x Abaddon Cap. 8 G7 Salubri Vampire" ], lines("crypt")
+    assert_select ".deck-detail-attributes svg[role=img][aria-label=?][data-krcg=?]", "Auspex superior", "disc/sup/aus"
+    assert_select ".deck-detail-attributes svg[role=img][aria-label=?][data-krcg=?]", "Dominate inferior", "disc/inf/dom"
+    assert_equal [ "Action 2 cartas · 50%", "Master 1 carta · 25%", "Reaction 1 carta · 25%" ], cells(".deck-detail-group")
+    assert_equal [ "2x Touch (Adv) Action Combat — boa", "1x Vessel Master", "1x Ghost não resolvida Reaction — sumiu" ], lines("library")
+    assert_no_match(/\b(Jyhad|KoT|V5)\b/, css_select(".deck-detail-list").map(&:text).join)
+  end
+
+  test "LAY-25 the two modes are chosen by the address and nothing is remembered" do
+    detailed_deck
+
+    get twda_deck_path("det", view: "banner")
+
+    assert_select ".deck-detail.deck-detail--banner"
+    assert_select "input[name=view][value=banner][checked]"
+    assert_equal [ "Lista Tática (VDB)", "Faixas Ilustradas (VTES)" ], cells("label[for^=deck-view-]")
+
+    get twda_deck_path("det")
+
+    assert_select ".deck-detail.deck-detail--tactical"
+    assert_select "input[name=view][value=tactical][checked]"
+  end
+
+  test "LAY-35 an unresolved line keeps quantity, source name, type and comment, with no card link" do
+    detailed_deck
+
+    get twda_deck_path("det", q: "ghost")
+
+    assert_equal [ "1x Ghost não resolvida Reaction — sumiu" ], lines("library")
+    assert_select ".deck-detail-list a", 0
+  end
+
+  test "LAY-43 both sections carry the precon's summaries, counting unresolved lines in totals and types only" do
+    detailed_deck
+
+    get twda_deck_path("det")
+
+    assert_equal [ "Total", "Capacidade Média", "Disciplinas Base" ], cells(".deck-detail-section--crypt dt")
+    assert_select ".deck-detail-section--crypt .deck-detail-description", "1 vampiro único · Grupos G7 · Salubri"
+    assert_equal [ "Composição", "Foco Principal", "Suporte & Economia" ], cells(".deck-detail-section--library dt")
+    assert_select ".deck-detail-section--library .deck-detail-description", "4 cópias totais · 3 cartas distintas · 4 categorias"
+    assert_equal [ "Todos 4", "Action 2 50%", "Combat 2 50%", "Master 1 25%", "Reaction 1 25%" ], cells(".deck-detail-distribution label")
+
+    get twda_deck_path("det", type: "Combat")
+
+    assert_equal [ "Combat 2 cartas · 50%" ], cells(".deck-detail-group")
+    assert_equal [ "2x Abaddon Cap. 8 G7 Salubri Vampire" ], lines("crypt")
   end
 end

@@ -6,21 +6,7 @@
 <% detail = Components::DeckDetailComponent %>
 <% crypt = @summary.crypt %>
 <% line = ->(entry) { detail::Line.new(count: entry.quantity, name: entry.name, href: card_path(entry.card), types: entry.types) } %>
-<% sections = %w[crypt library].map do |kind|
-     count = @summary.section(kind).sum(&:quantity)
-     lines = @lines.fetch(kind)
-     extras = if count.zero?
-       {}
-     elsif kind == "crypt"
-       { description: crypt_description(crypt), summary: crypt_summary_cards(crypt) }
-     else
-       library = @summary.library
-       { description: library_description(library), summary: library_summary_cards(library),
-         distribution: detail::Distribution.new(rows: library.distribution, total: library.total, selected: @type),
-         groups: (deck_groups(@summary, lines, type: @type, &line) if @view == "grouped") }
-     end
-     detail::Section.new(id: "precon-#{kind}", kind:, count:, title: t(".sections.#{kind}", count:), lines: lines.map(&line), **extras)
-   end %>
+<% sections = deck_sections(@summary, @lines, id: "precon", type: @type, grouped: @view == "grouped", &line) %>
 <%= render detail.new(
       title: @precon.label,
       kicker: t(".kicker"),

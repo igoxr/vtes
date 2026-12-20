@@ -80,7 +80,7 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Expansão", "Código", "Cripta", "Biblioteca" ], precon[:badges]
     assert_equal [], twda[:badges]
     assert_select ".deck-detail-subtitle", "Pilotado por Ana · Cripta 2 · Biblioteca 3"
-    assert_select ".deck-detail h2 ~ ul.deck-detail-list li", text: "2x Nameless Wanderer Vampire"
+    assert_select ".deck-detail h2 ~ ul.deck-detail-list li", text: "2x Nameless Wanderer Cap. 2 G3 Hecata Vampire"
   end
 
   test "a precon header shows Expansão, Código and the crypt and library totals; date, back and card links stay (LRF-15)" do
@@ -114,10 +114,12 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
     get twda_deck_path(twda_deck)
 
     lines = css_select(".deck-detail-list li").map { _1.text.squish }
-    assert_equal [ "2x Nameless Wanderer Vampire", "3x Ghost Card não resolvida Action Modifier Reaction — boa" ], lines
+    assert_equal [ "2x Nameless Wanderer Cap. 2 G3 Hecata Vampire", "3x Ghost Card não resolvida Action Modifier Reaction — boa" ], lines
     assert_equal [ "Vampire", "Action Modifier", "Reaction" ], css_select(".deck-detail-list .badge").map { _1.text.strip }
     assert_select ".deck-detail-list a", 1
-    assert_no_match(/Hecata|Independent|Camarilla/, css_select(".deck-detail-list").map(&:text).join)
+    assert_no_match(/Independent|Camarilla/, css_select(".deck-detail-list").map(&:text).join)
+    # LAY-25 brought the clan to the resolved crypt lines, and only to them.
+    assert_no_match(/Hecata/, css_select(".deck-detail-section--library .deck-detail-list").map(&:text).join)
   end
 
   test "a field the source did not give leaves no badge and no value (LRF-18)" do

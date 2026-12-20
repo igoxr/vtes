@@ -1,13 +1,13 @@
 # Public, read-only TWDA listing and detail (TWDA-11..18, 21). Nothing here
 # writes: the archive is loaded only by the twda:import task.
 class TwdaDecksController < ApplicationController
+  include TwdaDeckDetail
+
   allow_unauthenticated_access
   # Resumes the session so a signed-in user gets the authenticated layout and the copy button.
   before_action :authenticated?
 
   rescue_from ActiveRecord::RecordNotFound, with: :deck_not_found
-
-  DETAIL_INCLUDES = [ :archetype_disciplines, :auto_strategy, { strategy_correction: :strategy, event: :country, deck_cards: :card } ].freeze
 
   def index
     @search = Twda::DeckSearch.new(search_params)
@@ -16,8 +16,7 @@ class TwdaDecksController < ApplicationController
   end
 
   def show
-    @deck = Twda::Deck.includes(DETAIL_INCLUDES).find_by!(external_id: params[:id])
-    @sections = @deck.deck_cards.group_by(&:kind)
+    load_detail(external_id: params[:id])
     @strategy_admin = Current.user&.role?(:admin)
   end
 

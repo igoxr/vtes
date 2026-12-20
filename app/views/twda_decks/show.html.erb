@@ -44,7 +44,9 @@
 <%# Non-admins see a badge that never names the admin nor shows the history (STRAT-14); the admin has the form and history. %>
 <% kicker = [ result, t(".kicker", event: event.name), @deck.effective_strategy&.name || t("strategies.none"),
               (t(".corrected") if @deck.strategy_corrected? && !@strategy_admin) ] %>
-<% totals = %w[crypt library].filter_map { t(".totals.#{_1}", count: @sections[_1].sum(&:count)) if @sections.key?(_1) } %>
+<% totals = %w[crypt library].filter_map do |kind|
+     t(".totals.#{kind}", count: @summary.section(kind).sum(&:quantity)) if @summary.section(kind).any?
+   end %>
 <% detail = Components::DeckDetailComponent %>
 <% labelled = rows.to_h %>
 <% event_link = if safe_url
@@ -57,19 +59,19 @@
      detail::InfoCard.new(title: t(".cards.#{name}"), action: (event_link if name == :event_date),
                           rows: keys.filter_map { [ t(".#{_1}"), labelled[_1] ] if labelled.key?(_1) })
    end %>
-<% sections = %w[crypt library].map do |kind|
-     lines = @sections.fetch(kind, [])
-     detail::Section.new(id: "twda-#{kind}", kind:, title: t(".sections.#{kind}", count: lines.sum(&:count)), lines: lines.map do |line|
-       detail::Line.new(count: line.count, name: [ line.printed_name, line.suffix.presence, line.unicity_suffix.presence ].compact.join(" "),
-                        href: (card_path(line.card) if line.resolved?), note: (t(".unresolved") unless line.resolved?),
-                        types: line.card_types.to_s.split("/").map(&:strip).compact_blank, comment: line.comment)
-     end)
+<% line = ->(entry) do
+     detail::Line.new(count: entry.quantity, name: entry.name, href: (card_path(entry.card) if entry.card),
+                      note: (t(".unresolved") unless entry.card), types: entry.types, comment: entry.comment,
+                      card: (entry.card if entry.kind == "crypt"))
    end %>
+<% sections = deck_sections(@summary, @lines, id: "twda", type: @type, grouped: true, &line) %>
 <%= render detail.new(
       title: @deck.display_name,
       kicker:,
       subtitle: [ (t(".piloted_by", player: @deck.player) if @deck.player.present?), *totals ].compact.join(" · "),
       summary_cards:,
+      search: detail::Search.new(url: twda_deck_path(@deck), q: @q, view: @view,
+                                 views: TwdaDeckDetail::VIEWS.map { [ _1, t(".views.#{_1}") ] }),
       sections:) do |component| %>
   <% component.with_meta do %>
     <dl class="card-attributes deck-detail-summary deck-detail-archetype">
