@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 2,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "weak_test::test concurrent writes with real threads and commits whenever derived state is computed from several rows of the same parent and lock the parent before reading them",
+      "text": "Test concurrent writes with real threads and commits whenever derived state is computed from several rows of the same parent, and lock the parent before reading them.",
+      "signal": "weak_test",
+      "scope": "models/deck",
+      "status": "candidate",
+      "features": [
+        "strategy-user-decks"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "app/models/deck_card.rb (verification.md: corrida update x update) (models/deck)"
+      ],
+      "created": "2026-12-20T00:50:58Z",
+      "last_seen": "2026-12-20T00:50:58Z"
+    }
+  ]
+}

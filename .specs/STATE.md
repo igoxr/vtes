@@ -234,6 +234,11 @@
 - **Motivo:** item 12 da emenda pós-aprovação `layout-refinements`, 2026-12-16. O usuário supera a decisão da rodada 2 que acompanhava os rótulos em caixa de frase da captura. O estilo anterior está identificado em `_base.scss` antes de `c3707f5`; `efcb987` introduz a regra de caixa de frase.
 - **Status:** AD-051 active; decisão registrada pela instrução do usuário em 2026-12-16; aplica-se à LRF-28 e à diferença aprovada da captura.
 
+### AD-052 — Categoria de estratégia: correção TWDA por `external_id` e leitura única
+- **Decisão:** a correção e a auditoria de estratégia dos decks TWDA são chaveadas por `external_id`, sem chave estrangeira para `twda_decks`, e as análises (I6/I7) leem a categoria efetiva só por `Twda::Deck.with_effective_strategy`.
+- **Motivo:** a correção manual precisa sobreviver à saída e à volta do deck na fonte (STRAT-12), e a categoria efetiva tem uma única definição.
+- **Status:** ativa.
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").
