@@ -510,4 +510,52 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".page-bar nav[aria-label=Trilha] a[href=?]", twda_decks_path, text: "Decks Vencedores"
     assert_select ".page-bar a.btn[href=?]", new_twda_deck_copy_path("full")
   end
+
+  def corrected_deck
+    reset_strategy_config!
+    admin = users(:one)
+    admin.grant_role!("admin")
+    deck = make_deck("adm", auto_strategy: strategy("bleed"))
+    add_line(deck, 0, 1, kind: "crypt")
+    [ admin, deck ]
+  end
+
+  test "LAY-08 the admin keeps the strategy panel between the header and the crypt; other people get none of it" do
+    admin, deck = corrected_deck
+    Strategy::Correction.set!(deck, "vote", actor: admin)
+
+    [ nil, users(:two) ].each do |viewer|
+      sign_in_as viewer if viewer
+      get twda_deck_path("adm")
+
+      assert_response :success
+      assert_select ".twda-strategy-admin, .twda-strategy-history, #twda-strategy-audits", 0
+      assert_select "select[name=strategy]", 0
+      assert_not_includes response.body, admin.username
+    end
+
+    sign_in_as admin
+    get twda_deck_path("adm")
+
+    blocks = css_select(".deck-detail > div.card-detail-heading, .deck-detail > section").map { _1["class"] }
+    assert_equal [ "card-detail-heading", "twda-strategy-admin", "deck-detail-section deck-detail-section--crypt" ], blocks
+  end
+
+  test "LAY-26 the panel keeps save, identify and remove, and the history starts closed" do
+    admin, deck = corrected_deck
+    sign_in_as admin
+    get twda_deck_path("adm")
+
+    assert_select ".twda-strategy-admin button", text: "Salvar correção"
+    assert_select ".twda-strategy-admin button", text: "Identificar estratégia"
+    assert_select ".twda-strategy-admin button", text: "Remover correção", count: 0
+
+    Strategy::Correction.set!(deck, "vote", actor: admin)
+    get twda_deck_path("adm")
+
+    assert_select ".twda-strategy-admin button", text: "Remover correção"
+    assert_select "details.twda-strategy-history:not([open]) > summary", "Histórico"
+    assert_select "details.twda-strategy-history table tbody tr", 1
+    assert_select ".twda-strategy-admin table", 1
+  end
 end

@@ -1366,6 +1366,10 @@
     flex-basis: 100%;
   }
 
+  .twda-strategy-history {
+    margin-block: var(--space-3) var(--space-4);
+  }
+
   .deck-detail-choices {
     display: flex;
     flex-wrap: wrap;

@@ -459,6 +459,7 @@ pt-BR:
       strategy: "Estratégia efetiva"
       save: "Salvar correção"
       remove: "Remover correção"
+      history: "Histórico"
       audits: "Histórico de correções"
       no_audits: "Nenhuma correção registrada."
       classify: "Identificar estratégia"

@@ -41,7 +41,7 @@ Decisões do design respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answe
   Where: `twda_decks_controller.rb` (`DETAIL_INCLUDES`), `twda_decks/show.html.erb`, `DeckDetailComponent`, `app/assets/icons/box-arrow-up-right.svg`. Testes: ordem cabeçalho → Cripta → Biblioteca → Comentário (slot `footer`); badges de resultado; “Pilotado por”; cinco cartões na ordem e todos os valores de LAY-33 (campo ausente omitido); link “Evento” só para `https?://`; destinos de carta, arquétipo, clã, disciplina e retorno.
   Gate: `test/controllers/twda_decks_controller_test.rb test/controllers/precons_controller_test.rb test/components/deck_detail_component_test.rb test/components/previews_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
   Commit: `feat(twda): reorganizar o cabeçalho e o resumo do detalhe`
-- [ ] **S7** Painel administrativo preservado com histórico recolhido - LAY-08, LAY-26 **[Desenvolvedor]**
+- [x] **S7** Painel administrativo preservado com histórico recolhido - LAY-08, LAY-26 **[Desenvolvedor]**
   Where: `twda_decks/_strategy_admin.html.erb` (`<details>`/`<summary>Histórico</summary>` sem `open`), `twda_decks/show.html.erb` (painel entre cabeçalho e Cripta). Testes com admin (formulário, “Identificar estratégia”, “Remover” só com correção, histórico fechado), usuário comum e visitante (nada do painel nem da auditoria no HTML).
   Gate: `test/controllers/twda_decks_controller_test.rb test/controllers/twda_deck_strategies_controller_test.rb test/integration/design_system_markup_test.rb`
   Commit: `feat(twda): recolher o histórico de correções do painel administrativo`

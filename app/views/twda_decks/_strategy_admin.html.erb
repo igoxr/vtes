@@ -21,14 +21,18 @@
     <%= button_to(twda_deck_strategy_path(deck), method: :delete, class: "btn btn-outline-danger") { action_label(:"x-lg", t(".remove")) } %>
   <% end %>
 
-  <h2 id="twda-strategy-audits"><%= t(".audits") %></h2>
-  <% if audits.empty? %>
-    <p><%= t(".no_audits") %></p>
-  <% else %>
-    <%= render "partials/table", headers: t(".columns").values_at(:date, :actor, :action, :prior_automatic, :prior_effective, :resulting_effective),
-                                 rows: audits.map { |audit|
-                                   [ l(audit.created_at, format: :short), actors.fetch(audit.actor_id, "##{audit.actor_id}"), t(".actions.#{audit.action}"),
-                                     label.(audit.prior_automatic), label.(audit.prior_effective), label.(audit.resulting_effective) ]
-                                 } %>
-  <% end %>
+  <%# Closed until asked (LAY-26), without script. %>
+  <details class="twda-strategy-history">
+    <summary><%= t(".history") %></summary>
+    <h2 id="twda-strategy-audits"><%= t(".audits") %></h2>
+    <% if audits.empty? %>
+      <p><%= t(".no_audits") %></p>
+    <% else %>
+      <%= render "partials/table", headers: t(".columns").values_at(:date, :actor, :action, :prior_automatic, :prior_effective, :resulting_effective),
+                                   rows: audits.map { |audit|
+                                     [ l(audit.created_at, format: :short), actors.fetch(audit.actor_id, "##{audit.actor_id}"), t(".actions.#{audit.action}"),
+                                       label.(audit.prior_automatic), label.(audit.prior_effective), label.(audit.resulting_effective) ]
+                                   } %>
+    <% end %>
+  </details>
 </section>
