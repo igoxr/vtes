@@ -1367,31 +1367,34 @@
     gap: var(--space-2);
   }
 
-  /* Wide: the search and the shortcuts sit beside the header. */
+  /* Wide: the search and the shortcuts sit beside the header, the summary cards below both. */
   @media (min-width: 62rem) {
-    .deck-detail {
+    .deck-detail-header {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
+      align-content: start;
       column-gap: var(--space-4);
     }
 
-    .deck-detail > * {
+    .deck-detail-header > * {
       grid-column: 1 / -1;
     }
 
-    .deck-detail > .card-detail-heading:has(+ .deck-detail-tools) {
+    .deck-detail-header > .card-detail-heading:has(+ .deck-detail-tools) {
       grid-column: 1;
     }
 
-    .deck-detail > .deck-detail-tools {
+    .deck-detail-header > .deck-detail-tools {
       grid-column: 2;
-      max-inline-size: 22rem;
+      align-self: center;
+      max-inline-size: 16rem;
+      margin: 0;
     }
 
     .deck-detail-section--crypt .deck-detail-list {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--space-4);
+      column-gap: var(--space-2);
     }
   }
 
@@ -1470,8 +1473,416 @@
     color: var(--accent-primary);
   }
 
-  .deck-detail-list li {
-    padding-block: 0.125rem;
+  /* Page titles of the redesigned screens (screens of LAY-06, LAY-10, LAY-14, LAY-17, LAY-22). */
+  .page-title {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+  }
+
+  /* The approved crimson mark: accent ink on the selected fill. */
+  .badge.deck-badge,
+  .badge.deck-badge--deck,
+  .badge.deck-badge--event {
+    border: 1px solid var(--selected-border);
+    background: var(--selected-bg);
+    color: var(--accent-primary);
+  }
+
+  .badge.deck-badge--result {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    border: 1px solid var(--warning);
+    color: var(--warning) !important;
+  }
+
+  .badge.deck-badge--strategy::before {
+    content: "\2022";
+    margin-inline-end: var(--space-1);
+  }
+
+  .deck-bracket {
+    color: var(--accent-primary);
+  }
+
+  /* The square tile around a section's icon. */
+  .deck-tile {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border: 1px solid var(--selected-border);
+    border-radius: var(--radius-md);
+    background: var(--selected-bg);
+    color: var(--accent-primary);
+  }
+
+  .deck-detail-header,
+  .deck-detail-section,
+  .twda-strategy-admin {
+    padding: var(--space-4);
+    margin-block-end: var(--space-4);
+  }
+
+  .deck-detail-header .card-detail-heading {
+    margin: 0;
+  }
+
+  .deck-detail-subtitle--chip {
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xs);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    text-transform: uppercase;
+  }
+
+  /* Header badges: square chips, plain label and bold value. */
+  .deck-detail .card-detail-badges .badge {
+    border-radius: var(--radius-xs);
+    font-weight: 700;
+  }
+
+  .deck-detail .card-detail-badges .deck-detail-badge-label {
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 400;
+  }
+
+  /* The search: compact, its button being the magnifier inside the field. */
+  .deck-detail-search {
+    position: relative;
+  }
+
+  .deck-detail-search .form-control {
+    min-block-size: 0;
+    padding-inline-start: 2.5rem;
+  }
+
+  .deck-detail-search .deck-detail-search-button {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+    color: var(--text-secondary);
+  }
+
+  .deck-section-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-block: 0 var(--space-1);
+  }
+
+  /* Archetype, clan and disciplines as chips. */
+  .deck-detail-archetype dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .deck-detail-archetype dd a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xs);
+    text-decoration: none;
+  }
+
+  /* The five summary cards: label, bold value, detail. */
+  .deck-detail-card .card-header {
+    padding-block-end: 0;
+    border: 0;
+    background: none;
+  }
+
+  .deck-detail-card .card-title {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .deck-detail-card .card-body {
+    padding-block-start: var(--space-1);
+  }
+
+  .deck-detail-card .card-attributes {
+    gap: 0;
+  }
+
+  .deck-detail-card .card-attribute {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  .deck-detail-card .card-attribute dd {
+    margin: 0;
+  }
+
+  .deck-detail-card .card-attribute:first-child dd {
+    color: var(--text-primary);
+    font-size: var(--text-base);
+    font-weight: 700;
+  }
+
+  .deck-detail-card--event_date .card-attribute:first-child dt,
+  .deck-detail-card--location .card-attribute:first-child dt,
+  .deck-detail-card--format .card-attribute:first-child dt {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    white-space: nowrap;
+  }
+
+  .deck-detail-card--performance {
+    border-color: var(--warning);
+  }
+
+  .deck-detail-card--performance .card-title,
+  .deck-detail-card--performance .card-attribute:first-child dd {
+    color: var(--warning);
+  }
+
+  /* Admin panel: heading, controls in one row, history collapsed below. */
+  .twda-strategy-admin {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .twda-strategy-heading {
+    display: flex;
+    flex-basis: 100%;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .twda-strategy-heading h2 {
+    margin: 0;
+    font-size: var(--text-md);
+  }
+
+  .twda-strategy-heading p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  .twda-strategy-admin .filter-actions {
+    margin: 0;
+  }
+
+  .twda-strategy-admin > .twda-strategy-history {
+    flex-basis: 100%;
+    margin: 0;
+  }
+
+  /* One colour per card type, for the bar, the pill and panel icons and the line chips. */
+  .deck-type--master { --deck-type: var(--type-master); }
+  .deck-type--action { --deck-type: var(--type-action); }
+  .deck-type--political-action { --deck-type: var(--type-political); }
+  .deck-type--action-modifier { --deck-type: var(--type-modifier); }
+  .deck-type--combat { --deck-type: var(--type-combat); }
+  .deck-type--reaction { --deck-type: var(--type-reaction); }
+  .deck-type--equipment { --deck-type: var(--type-equipment); }
+  .deck-type--retainer { --deck-type: var(--type-retainer); }
+  .deck-type--ally { --deck-type: var(--type-ally); }
+
+  .deck-type-icon,
+  .deck-line-icon,
+  .deck-detail-bar rect {
+    color: var(--deck-type, var(--text-secondary));
+  }
+
+  .deck-detail-distribution {
+    padding: var(--space-3);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+  }
+
+  .deck-detail-distribution h3 {
+    margin-block: 0 var(--space-2);
+  }
+
+  .deck-detail-share::before { content: "("; }
+  .deck-detail-share::after { content: ")"; }
+
+  .deck-detail-share {
+    color: var(--text-muted);
+  }
+
+  /* The grouped library: one panel per type, two columns when there is room. */
+  .deck-detail-boxes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    align-items: start;
+    gap: var(--space-3);
+  }
+
+  .deck-detail-box {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-2);
+  }
+
+  .deck-detail-group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block: 0 var(--space-2);
+  }
+
+  .deck-detail-group .deck-bracket {
+    color: var(--accent-primary);
+  }
+
+  .deck-detail-group .deck-detail-group-share {
+    margin-inline-start: auto;
+    font-size: var(--text-xs);
+  }
+
+  /* One card per line, in its own box: quantity, icon or capacity, name, chips. */
+  .deck-detail-list {
+    margin: 0;
+  }
+
+  .deck-detail-list .deck-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block-end: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+  }
+
+  .deck-line-count {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-xs);
+    background: var(--bg-surface-elevated);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    order: -3;
+  }
+
+  .deck-line-count--many {
+    background: var(--selected-bg);
+    color: var(--accent-primary);
+  }
+
+  .deck-line-icon {
+    display: inline-flex;
+    order: -2;
+  }
+
+  .deck-line-name {
+    display: inline-flex;
+    flex: 1 1 8rem;
+    align-items: center;
+    gap: var(--space-1);
+    min-inline-size: 0;
+    font-weight: 600;
+  }
+
+  .deck-line-name a {
+    text-decoration: none;
+  }
+
+  .deck-detail-list .deck-detail-attributes {
+    display: contents;
+  }
+
+  .deck-line-capacity {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--action-primary);
+    color: var(--text-on-action);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    order: -2;
+  }
+
+  .deck-line-disciplines {
+    display: inline-flex;
+    gap: 2px;
+  }
+
+  .deck-chip {
+    display: inline-flex;
+    padding: 2px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xs);
+    color: var(--text-secondary);
+  }
+
+  .deck-chip--superior {
+    border-color: var(--selected-border);
+    background: var(--selected-bg);
+    color: var(--accent-primary);
+  }
+
+  .deck-line-group,
+  .deck-line-code {
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+  }
+
+  .deck-line-group {
+    padding: 0 var(--space-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xs);
+  }
+
+  .deck-line-clan,
+  .deck-line-comment {
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+  }
+
+  /* TWDA crypt: clan and type go to a second line of the same box (LAY-25 keeps them). */
+  .deck-detail-section--crypt .deck-line-clan {
+    order: 2;
+  }
+
+  .deck-detail-section--crypt .deck-detail-type {
+    order: 3;
+  }
+
+  .deck-detail-section--crypt .deck-line-clan::before {
+    content: "";
+    display: block;
+  }
+
+  .deck-detail-list .deck-detail-type--single {
+    border: 0 !important;
+    color: var(--text-muted) !important;
+    font-weight: 400;
+  }
+
+  .deck-detail-list .deck-detail-type--single svg {
+    display: none;
   }
 
   /* The card preview floats in the corner, over the list (LAY-39). */

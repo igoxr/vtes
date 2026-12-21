@@ -33,9 +33,9 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Heirs to the Blood · PSal"
     assert_select "h2#precon-crypt", "Cripta [1]"
     assert_select "h2#precon-library", "Biblioteca [2]"
-    crypt, library = %w[crypt library].map { |kind| css_select("h2#precon-#{kind} ~ ul.deck-detail-list li").map { _1.text.squish } }
-    assert_equal [ "1x Nameless Wanderer Vampire" ], crypt
-    assert_equal [ "2x Abbot Action Modifier Reaction" ], library
+    crypt, library = %w[crypt library].map { |kind| css_select("section[aria-labelledby=precon-#{kind}] ul.deck-detail-list li").map { _1.text.squish } }
+    assert_equal [ "1x Nameless Wanderer Cap. 2 G3 Vampire" ], crypt
+    assert_equal [ "2x Abbot Action Modifier Reaction PSal" ], library
     assert_select "a[href='#{card_path(Card.find(100002))}']", "Abbot"
   end
 
@@ -59,10 +59,10 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
 
   # The structure the shared deck detail renders: heading, badges' labels, summary labels, list headings.
   def detail_structure
-    { heading: css_select(".deck-detail > .card-detail-heading > h1").size,
+    { heading: css_select(".deck-detail > .deck-detail-header > .card-detail-heading > h1").size,
       badges: css_select(".deck-detail .card-detail-badges > .badge .deck-detail-badge-label").map(&:text),
-      summary: css_select(".deck-detail > .deck-detail-cards dl.deck-detail-summary > .card-attribute > dt").any?,
-      lists: css_select(".deck-detail > section > h2 ~ ul.deck-detail-list").size }
+      summary: css_select(".deck-detail > .deck-detail-header > .deck-detail-cards dl.deck-detail-summary > .card-attribute > dt").any?,
+      lists: css_select(".deck-detail > section ul.deck-detail-list").size }
   end
 
   test "TWDA and precon details render through the same deck detail component (LRF-14)" do
@@ -166,7 +166,7 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
   test "LAY-03 the precon detail shows the header, then the crypt and then the library" do
     get precon_path("httb-psal")
 
-    blocks = css_select(".deck-detail > div.card-detail-heading, .deck-detail > section > h2").map { _1["id"] || _1["class"] }
+    blocks = css_select(".deck-detail > .deck-detail-header > div.card-detail-heading, .deck-detail > section > h2").map { _1["id"] || _1["class"] }
     assert_equal [ "card-detail-heading", "precon-crypt", "precon-library" ], blocks
   end
 
@@ -220,7 +220,7 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
 
     get precon_path("httb-psal", q: "zelda")
 
-    assert_equal [ "2x Zelda Zed Vampire" ], css_select(".deck-detail-list li").map { _1.text.squish }
+    assert_equal [ "2x Zelda Zed Cap. 8 G6 Vampire" ], css_select(".deck-detail-list li").map { _1.text.squish }
     assert_select "input[name=q][value=?]", "zelda"
 
     get precon_path("httb-psal", q: "nada disso")
@@ -248,14 +248,14 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
     get precon_path("httb-psal")
 
     assert_select "input[name=view][value=grouped][checked]"
-    assert_select ".deck-detail-group", text: "Action Modifier 2 cartas · 100%"
+    assert_select ".deck-detail-group", text: "Action Modifier [2] 100% da biblioteca"
 
     get precon_path("httb-psal", view: "flat", type: "Reaction")
 
     assert_select "input[name=view][value=flat][checked]"
     assert_select "input[name=type][value=Reaction][checked]"
     assert_select ".deck-detail-group", 0
-    assert_equal [ "1x Nameless Wanderer Vampire", "2x Abbot Action Modifier Reaction" ], css_select(".deck-detail-list li").map { _1.text.squish }
+    assert_equal [ "1x Nameless Wanderer Cap. 2 G3 Vampire", "2x Abbot Action Modifier Reaction PSal" ], css_select(".deck-detail-list li").map { _1.text.squish }
 
     get precon_path("httb-psal", type: "Master")
 
@@ -274,5 +274,39 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
     assert_select "template[id^=card-preview-template-]", 2
     assert_select ".deck-detail-list img", 0
     assert_select "[src*='krcg.org'], [href*='krcg.org']", 0
+  end
+
+  test "LAY-22 a precon crypt line shows the capacity, the disciplines as KRCG chips and the group, without the clan" do
+    card = Card.find(200006)
+    card.card_disciplines.destroy_all
+    card.card_disciplines.create!(discipline: Discipline.find_or_create_by!(abbrev: "pot") { _1.name = "Potence" }, level: "superior")
+
+    get precon_path("httb-psal")
+
+    assert_select ".deck-detail-section--crypt .deck-line-capacity", "Cap. 2"
+    assert_select ".deck-detail-section--crypt .deck-line-group", "G3"
+    assert_select ".deck-detail-section--crypt .deck-chip.deck-chip--superior svg[data-krcg='disc/sup/pot'][aria-label]", 1
+    assert_select ".deck-detail-section--crypt .deck-line-clan", 0
+  end
+
+  test "LAY-23 the grouped library has one panel per type with its share, the set code per line and a colour per type" do
+    get precon_path("httb-psal")
+
+    assert_select ".deck-detail-boxes .deck-detail-box h3.deck-detail-group .deck-type-icon.deck-type--action-modifier svg"
+    assert_select ".deck-detail-box .deck-detail-group-share", "100% da biblioteca"
+    assert_select ".deck-detail-section--library .deck-line-code", "PSal"
+    assert_select "svg.deck-detail-bar rect.deck-type--action-modifier:not([style])"
+    assert_select "svg.deck-detail-bar rect.deck-type--reaction"
+
+    get precon_path("httb-psal", view: "flat")
+
+    assert_select ".deck-detail-boxes", 0
+  end
+
+  test "LAY-23 a single type stays for screen readers only on a precon line, its icon chip standing for it" do
+    get precon_path("httb-psal")
+
+    assert_select ".deck-detail-section--crypt .badge.deck-detail-type.visually-hidden", "Vampire"
+    assert_select ".deck-detail-section--library .badge.deck-detail-type:not(.visually-hidden)", 2
   end
 end

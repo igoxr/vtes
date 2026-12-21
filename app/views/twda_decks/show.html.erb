@@ -42,7 +42,7 @@
        (t(".result.win") if @deck.score_win) ].compact.join(" · ").presence
    end %>
 <%# Non-admins see a badge that never names the admin nor shows the history (STRAT-14); the admin has the form and history. %>
-<% kicker = [ result, t(".kicker", event: event.name), @deck.effective_strategy&.name || t("strategies.none"),
+<% kicker = [ [ result, :result ], [ t(".kicker", event: event.name), :event ], [ @deck.effective_strategy&.name || t("strategies.none"), :strategy ],
               (t(".corrected") if @deck.strategy_corrected? && !@strategy_admin) ] %>
 <% totals = %w[crypt library].filter_map do |kind|
      t(".totals.#{kind}", count: @summary.section(kind).sum(&:quantity)) if @summary.section(kind).any?
@@ -56,7 +56,7 @@
      event_date: %i[event date url], location: %i[place country], format: %i[format online finals],
      scale: %i[players_count rounds], performance: %i[player author score_round_gw score_round_vp score_finals_vp score_win]
    }.map do |name, keys|
-     detail::InfoCard.new(title: t(".cards.#{name}"), action: (event_link if name == :event_date),
+     detail::InfoCard.new(title: t(".cards.#{name}"), action: (event_link if name == :event_date), tone: name,
                           rows: keys.filter_map { [ t(".#{_1}"), labelled[_1] ] if labelled.key?(_1) })
    end %>
 <% line = ->(entry) do

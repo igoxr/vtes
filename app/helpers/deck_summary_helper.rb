@@ -53,7 +53,9 @@ module DeckSummaryHelper
 
   # The crypt and library of a detail page, summaries over every line and the lines the filter
   # left, drawn by the block. `grouped` puts the library in one box per type.
-  def deck_sections(summary, lines, id:, type:, grouped:, &line)
+  # `type_order` fixes the order of the library's types (pills, bar and panels) instead of the
+  # distribution's; a type outside it follows, in the distribution's order.
+  def deck_sections(summary, lines, id:, type:, grouped:, type_order: [], &line)
     %w[crypt library].map do |kind|
       count = summary.section(kind).sum(&:quantity)
       shown = lines.fetch(kind)
@@ -62,7 +64,7 @@ module DeckSummaryHelper
       elsif kind == "crypt"
         { description: crypt_description(summary.crypt), summary: crypt_summary_cards(summary.crypt) }
       else
-        library_extras(summary, shown, type:, grouped:, &line)
+        library_extras(summary, shown, type:, grouped:, type_order:, &line)
       end
 
       Components::DeckDetailComponent::Section.new(id: "#{id}-#{kind}", kind:, count:, title: t("deck_detail.sections.#{kind}", count:),
@@ -75,25 +77,28 @@ module DeckSummaryHelper
       discipline = entry.discipline
       label = t("deck_detail.line.discipline", name: discipline.name, level: t("deck_detail.line.levels.#{entry.level}"))
 
-      discipline_icon(discipline.abbrev, level: entry.level.to_sym, label:) ||
+      icon = discipline_icon(discipline.abbrev, level: entry.level.to_sym, label:) ||
         tag.abbr(entry.level == "superior" ? discipline.abbrev.upcase : discipline.abbrev, title: label)
+      tag.span(icon, class: [ "deck-chip", ("deck-chip--superior" if entry.level == "superior") ])
     }, " ")
   end
 
   private
-    def library_extras(summary, shown, type:, grouped:, &line)
+    def library_extras(summary, shown, type:, grouped:, type_order:, &line)
       library = summary.library
 
       { description: library_description(library), summary: library_summary_cards(library),
-        distribution: Components::DeckDetailComponent::Distribution.new(rows: library.distribution, total: library.total, selected: type),
-        groups: (deck_groups(summary, shown, type:, &line) if grouped) }
+        distribution: Components::DeckDetailComponent::Distribution.new(rows: in_order(library.distribution, type_order, &:first), total: library.total, selected: type),
+        groups: (in_order(deck_groups(summary, shown, type:, &line), type_order, &:title) if grouped) }
     end
 
     def deck_groups(summary, lines, type:, &line)
       summary.groups(lines, type:).map do |group|
-        Components::DeckDetailComponent::Group.new(
-          title: group.type, lines: group.lines.map(&line),
-          detail: [ t("deck_detail.cards", count: group.copies), (deck_percent(group.share) if group.share) ].compact.join(" · "))
+        Components::DeckDetailComponent::Group.new(title: group.type, copies: group.copies, share: group.share, lines: group.lines.map(&line))
       end
+    end
+
+    def in_order(items, order)
+      items.each_with_index.sort_by { |item, index| [ order.index(yield(item)) || order.size, index ] }.map(&:first)
     end
 end

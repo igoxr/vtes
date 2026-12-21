@@ -4,8 +4,14 @@
 <% names = Strategy.pluck(:key, :name).to_h %>
 <% actors = User.where(id: audits.map(&:actor_id)).pluck(:id, :username).to_h %>
 <% label = ->(key) { key ? names.fetch(key, key) : t("strategies.none") } %>
-<section class="twda-strategy-admin" aria-labelledby="twda-strategy-correction">
-  <h2 id="twda-strategy-correction"><%= t(".title") %></h2>
+<section class="card twda-strategy-admin" aria-labelledby="twda-strategy-correction">
+  <div class="twda-strategy-heading">
+    <span class="deck-tile"><%= render Components::IconComponent.new(:pencil, size: 18) %></span>
+    <div>
+      <h2 id="twda-strategy-correction"><%= t(".title") %></h2>
+      <p><%= t(".subtitle") %></p>
+    </div>
+  </div>
   <%= tag.p(error, role: "alert", class: "alert alert-danger") if error %>
   <%= form_with url: twda_deck_strategy_path(deck), method: :patch, class: "filter-actions" do %>
     <div>
@@ -23,7 +29,7 @@
 
   <%# Closed until asked (LAY-26), without script. %>
   <details class="twda-strategy-history">
-    <summary><%= t(".history") %></summary>
+    <summary><%= t(".history") %> <span class="badge deck-badge"><%= audits.size %></span></summary>
     <h2 id="twda-strategy-audits"><%= t(".audits") %></h2>
     <% if audits.empty? %>
       <p><%= t(".no_audits") %></p>

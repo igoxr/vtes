@@ -339,7 +339,7 @@ pt-BR:
       crypt: "Cripta [%{count}]"
       library: "Biblioteca [%{count}]"
     line:
-      capacity: "Cap. %{capacity}"
+      capacity: "Cap."
       discipline: "%{name} %{level}"
       levels:
         inferior: "inferior"
@@ -354,6 +354,7 @@ pt-BR:
       jump: "Ir para %{section}"
       view: "Modo de exibição"
     library:
+      of_library: "%{share} da biblioteca"
       composition: "Composição"
       main_focus: "Foco Principal"
       support: "Suporte & Economia"
@@ -482,6 +483,7 @@ pt-BR:
       save: "Salvar correção"
       remove: "Remover correção"
       history: "Histórico"
+      subtitle: "Classificação tática do arquétipo e registro de auditoria"
       audits: "Histórico de correções"
       no_audits: "Nenhuma correção registrada."
       classify: "Identificar estratégia"

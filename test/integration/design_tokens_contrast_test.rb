@@ -379,4 +379,12 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
     assert_equal ground, full.(declaration.("content", "background-color")), "the content cell sits on the same ground"
     assert_match(/\.email-link\{[^}]*text-decoration:underline/, compiled)
   end
+
+  test "LAY-23 each library type colour keeps 3:1 on both surfaces the bar and icons sit on" do
+    %w[master action political modifier combat reaction equipment retainer ally].each do |type|
+      %w[bg-surface bg-surface-elevated].each do |surface|
+        assert_operator ratio(@tokens["type-#{type}"], @tokens[surface]), :>=, 3.0, "--type-#{type} on --#{surface}"
+      end
+    end
+  end
 end

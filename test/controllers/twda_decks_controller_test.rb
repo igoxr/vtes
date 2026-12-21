@@ -458,7 +458,7 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
 
     get twda_deck_path("full")
 
-    blocks = css_select(".deck-detail > div.card-detail-heading, .deck-detail > section > h2, .deck-detail > h2").map { _1["id"] || _1["class"] || _1.text }
+    blocks = css_select(".deck-detail > .deck-detail-header > div.card-detail-heading, .deck-detail > section > h2, .deck-detail > h2").map { _1["id"] || _1["class"] || _1.text }
     assert_equal [ "card-detail-heading", "twda-crypt", "twda-library", "Comentário do deck" ], blocks
   end
 
@@ -537,8 +537,8 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     sign_in_as admin
     get twda_deck_path("adm")
 
-    blocks = css_select(".deck-detail > div.card-detail-heading, .deck-detail > section").map { _1["class"] }
-    assert_equal [ "card-detail-heading", "twda-strategy-admin", "deck-detail-section deck-detail-section--crypt" ], blocks
+    blocks = css_select(".deck-detail > .deck-detail-header > div.card-detail-heading, .deck-detail > section").map { _1["class"] }
+    assert_equal [ "card-detail-heading", "card twda-strategy-admin", "card deck-detail-section deck-detail-section--crypt" ], blocks
   end
 
   test "LAY-26 the panel keeps save, identify and remove, and the history starts closed" do
@@ -554,7 +554,7 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     get twda_deck_path("adm")
 
     assert_select ".twda-strategy-admin button", text: "Remover correção"
-    assert_select "details.twda-strategy-history:not([open]) > summary", "Histórico"
+    assert_select "details.twda-strategy-history:not([open]) > summary", "Histórico 1"
     assert_select "details.twda-strategy-history table tbody tr", 1
     assert_select ".twda-strategy-admin table", 1
   end
@@ -599,7 +599,7 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "2x Abaddon Cap. 8 G7 Salubri Vampire" ], lines("crypt")
     assert_select ".deck-detail-attributes svg[role=img][aria-label=?][data-krcg=?]", "Auspex superior", "disc/sup/aus"
     assert_select ".deck-detail-attributes svg[role=img][aria-label=?][data-krcg=?]", "Dominate inferior", "disc/inf/dom"
-    assert_equal [ "Action 2 cartas · 50%", "Master 1 carta · 25%", "Reaction 1 carta · 25%" ], cells(".deck-detail-group")
+    assert_equal [ "Action [2] 50% da biblioteca", "Master [1] 25% da biblioteca", "Reaction [1] 25% da biblioteca" ], cells(".deck-detail-group")
     assert_equal [ "2x Touch (Adv) Action Combat — boa", "1x Vessel Master", "1x Ghost não resolvida Reaction — sumiu" ], lines("library")
     assert_no_match(/\b(Jyhad|KoT|V5)\b/, css_select(".deck-detail-list").map(&:text).join)
   end
@@ -641,7 +641,7 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
 
     get twda_deck_path("det", type: "Combat")
 
-    assert_equal [ "Combat 2 cartas · 50%" ], cells(".deck-detail-group")
+    assert_equal [ "Combat [2] 50% da biblioteca" ], cells(".deck-detail-group")
     assert_equal [ "2x Abaddon Cap. 8 G7 Salubri Vampire" ], lines("crypt")
   end
 end

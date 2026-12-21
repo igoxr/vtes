@@ -5,11 +5,18 @@
 
 <% detail = Components::DeckDetailComponent %>
 <% crypt = @summary.crypt %>
-<% line = ->(entry) { detail::Line.new(count: entry.quantity, name: entry.name, href: card_path(entry.card), types: entry.types, preview: entry.card) } %>
-<% sections = deck_sections(@summary, @lines, id: "precon", type: @type, grouped: @view == "grouped", &line) %>
+<% line = ->(entry) do
+     detail::Line.new(count: entry.quantity, name: entry.name, href: card_path(entry.card), types: entry.types, preview: entry.card,
+                      card: (entry.card if entry.kind == "crypt"), clan: false, quiet_types: true,
+                      code: (@precon.code if entry.kind == "library"))
+   end %>
+<%# The order of the types in the approved capture of this page. %>
+<% type_order = [ "Master", "Action", "Political Action", "Action Modifier", "Combat", "Reaction", "Equipment", "Retainer", "Ally" ] %>
+<% sections = deck_sections(@summary, @lines, id: "precon", type: @type, grouped: @view == "grouped", type_order:, &line) %>
 <%= render detail.new(
       title: @precon.label,
-      kicker: t(".kicker"),
+      kicker: [ [ t(".kicker"), :deck ] ],
+      subtitle_chip: true,
       note: (t(".released_on", date: l(set.release_date)) if set.release_date),
       subtitle: crypt.clans.join(", "),
       badges: [ [ t(".set"), set.full_name.presence || set.abbrev ], [ t(".code"), @precon.code ],

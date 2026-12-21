@@ -48,6 +48,16 @@
   --crypt-dark: #3d2d22;
   --crypt-mid: #89612e;
   --crypt-light: #c4a984;
+  /* One hue per library card type: the deck bar, its icons and panels (LAY-23). */
+  --type-master: #a78bfa;
+  --type-action: #38bdf8;
+  --type-political: #34d399;
+  --type-modifier: #fb7185;
+  --type-combat: #ff4d6d;
+  --type-reaction: #f59e0b;
+  --type-equipment: #94a3b8;
+  --type-retainer: #f472b6;
+  --type-ally: #60a5fa;
 
   /* Diagonal from the library (light, top left) to the crypt (dark, bottom right) */
   --gradient-brand: linear-gradient(135deg, var(--library-light) 0%, var(--library-mid) 32%, var(--crypt-mid) 68%, var(--crypt-dark) 100%);
@@ -105,6 +115,7 @@
   --text-md: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.375rem;
+  --text-2xl: 1.875rem;
 
   /* Controls */
   --control-height: 2.5rem;
