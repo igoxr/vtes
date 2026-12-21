@@ -37,4 +37,26 @@ class CollectionCsvRoundTripTest < ActionDispatch::IntegrationTest
     assert_equal original, CollectionItem.where(user:).pluck(:printing_id, :condition, :language, :quantity).sort
     assert_equal 0, CollectionImport.find_by!(user:).rejected_rows.count
   end
+
+  test "LAY-12 the exported CSV carries the real columns and is accepted back, card_id optional" do
+    user = users(:one)
+    v5 = CardSet.create!(abbrev: "V5", vekn_id: 1, release_date: Date.new(2020, 11, 30))
+    printing = Printing.create!(card: Card.create!(id: 100_001, kind: :library, name: "Abactor", card_type: "Action"), card_set: v5)
+    CollectionItem.create!(user:, printing:, quantity: 2)
+    sign_in_as user
+
+    get collection_export_path(format: :csv)
+    assert_equal "set_abbrev,card_name,quantity,condition,language,card_id", response.body.lines.first.chomp
+
+    Tempfile.create([ "no_card_id", ".csv" ]) do |file|
+      file.write("set_abbrev,card_name,quantity,condition,language\nV5,Abactor,3,,\n")
+      file.flush
+      post collection_import_path, params: { file: Rack::Test::UploadedFile.new(file.path, "text/csv") }
+    end
+    assert_redirected_to collection_import_path
+    assert_equal 2, CollectionItem.find_by!(user:).quantity, "nothing changes before the confirmation"
+    post confirm_collection_import_path
+
+    assert_equal 3, CollectionItem.find_by!(user:).quantity
+  end
 end

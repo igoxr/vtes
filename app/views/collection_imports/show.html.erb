@@ -1,34 +1,38 @@
 <% breadcrumb([ t("breadcrumbs.collection"), collection_path ], [ t("breadcrumbs.import_collection"), nil ]) %>
 <% if @import.applied? %>
   <h1><%= t(".report_title") %></h1>
-  <p><%= t(".file", name: @import.filename) %></p>
-  <p><%= t(".report_counts", applied: @valid_count, rejected: @rejected_count) %></p>
-  <p><%= t(".current", count: @current_count) %></p>
-  <p>
-    <%= render Components::ButtonComponent.new(t(".download_rejected"), href: collection_import_path(format: :csv), variant: :outline, icon: :download) if @rejected_count.positive? %>
-    <%= link_to t(".back"), collection_path %>
-  </p>
+  <%= render Components::CardComponent.new(class: "collection-import-summary mb-3") do %>
+    <p class="collection-description"><%= t(".file", name: @import.filename) %></p>
+    <p><%= t(".report_counts", applied: @valid_count, rejected: @rejected_count) %></p>
+    <p><%= t(".current", count: @current_count) %></p>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <%= render Components::ButtonComponent.new(t(".download_rejected"), href: collection_import_path(format: :csv), variant: :outline, icon: :download) if @rejected_count.positive? %>
+      <%= link_to t(".back"), collection_path %>
+    </div>
+  <% end %>
   <h2><%= t(".rejected_rows") %></h2>
   <%= render "rows", page: @page %>
 <% else %>
   <h1><%= t(".title") %></h1>
-  <p><%= t(".file", name: @import.filename) %></p>
+  <%= render Components::CardComponent.new(class: "collection-import-summary mb-3") do %>
+    <p class="collection-description"><%= t(".file", name: @import.filename) %></p>
 
-  <% @import.warnings_text.lines(chomp: true).each do |column| %>
-    <p><%= t("catalog.import.problems.extra_column", file: Collection::CsvImport::FILE_NAME, value: column) %></p>
+    <% @import.warnings_text.lines(chomp: true).each do |column| %>
+      <p><%= t("catalog.import.problems.extra_column", file: Collection::CsvImport::FILE_NAME, value: column) %></p>
+    <% end %>
+
+    <p><%= t(".counts", valid: @valid_count, rejected: @rejected_count) %></p>
+    <p><%= t(".current", count: @current_count) %></p>
+    <p><strong><%= t(".replace_warning") %></strong></p>
+    <% if @valid_count.zero? %>
+      <p class="error"><%= t(".empties_collection") %></p>
+    <% end %>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <%= button_to(confirm_collection_import_path, class: "btn btn-primary") { action_label(:"check2-circle", t(".confirm")) } %>
+      <%= button_to(collection_import_path, method: :delete, class: "btn btn-danger") { action_label(:"x-lg", t(".cancel")) } %>
+    </div>
   <% end %>
-
-  <p><%= t(".counts", valid: @valid_count, rejected: @rejected_count) %></p>
-  <p><%= t(".current", count: @current_count) %></p>
-  <p><strong><%= t(".replace_warning") %></strong></p>
-  <% if @valid_count.zero? %>
-    <p class="error"><%= t(".empties_collection") %></p>
-  <% end %>
-
-  <div class="d-flex flex-wrap align-items-center gap-2 my-3">
-    <%= button_to(confirm_collection_import_path, class: "btn btn-primary") { action_label(:"check2-circle", t(".confirm")) } %>
-    <%= button_to(collection_import_path, method: :delete, class: "btn btn-danger") { action_label(:"x-lg", t(".cancel")) } %>
-  </div>
 
   <%= render Components::NavTabsComponent.new(CollectionImportsController::STATUSES.map { [ t(".filter.#{_1}"), collection_import_path(status: _1), @status == _1 ] }, label: t(".filter_label")) %>
 

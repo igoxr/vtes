@@ -378,4 +378,53 @@ class CollectionImportsControllerTest < ActionDispatch::IntegrationTest
     assert mine.reload.pending?
     assert_equal [ [ @abactor_v5.id, "", "", 7 ] ], collection_of(@one)
   end
+
+  test "LAY-31 the import page keeps the title, the CSV instructions, the contract, the file field and both actions" do
+    sign_in_as @one
+
+    get new_collection_import_path
+
+    assert_select "h1", "Importar coleção"
+    assert_select ".card p", "Envie um arquivo CSV em UTF-8 com uma linha por item da coleção."
+    assert_select ".card li", "Colunas obrigatórias: set_abbrev,card_name,quantity,condition,language"
+    assert_select ".card li", /Coluna opcional.*card_id/m
+    assert_select ".card li", /Condições aceitas.*near_mint, lightly_played, moderately_played, heavily_played, damaged/m
+    assert_select ".card li", /Idiomas aceitos.*en, pt, es, fr, de, it/m
+    assert_select ".card li", "Limites: 5 MiB e 10000 linhas de dados."
+    assert_select ".card p strong", "Ao confirmar, a importação substitui toda a sua coleção atual pelas linhas válidas do arquivo."
+    assert_select ".card label", "Arquivo CSV"
+    assert_select ".card input[type=file][name=file]"
+    assert_select ".card button[type=submit]", "Enviar e ver prévia"
+    assert_select ".card a[href=?]", collection_path, "Voltar à coleção"
+  end
+
+  test "LAY-32 the preview shows file, counts, warning, filters, columns, actions and pagination" do
+    sign_in_as @one
+    upload_csv "mixed.csv"
+
+    stub_const(CollectionImportsController, :PER_PAGE, 1) { get collection_import_path }
+
+    assert_select ".collection-import-summary p", "Arquivo: mixed.csv"
+    assert_select ".collection-import-summary p", /\d+ linhas importáveis e \d+ rejeitadas\./
+    assert_select ".collection-import-summary p", "Sua coleção atual tem 1 itens."
+    assert_select ".collection-import-summary p strong", /sua coleção atual será substituída/
+    assert_equal [ "Todas", "Importáveis", "Rejeitadas" ], css_select(".nav-tabs a.nav-link").map { _1.text.strip }
+    assert_equal [ "Linha", "Expansão", "Carta", "Quantidade", "Condição", "Idioma", "ID da carta", "Resultado" ], css_select("thead th").map { _1.text.strip }
+    assert_select ".collection-import-summary button", "Confirmar importação"
+    assert_select ".collection-import-summary button", "Cancelar importação"
+    assert_select "ul.pagination a.page-link", "Próxima"
+  end
+
+  test "LAY-32 an applied import shows the report with counts and the download of the rejected rows" do
+    sign_in_as @one
+    upload_csv "mixed.csv"
+    post confirm_collection_import_path
+
+    get collection_import_path
+
+    assert_select "h1", "Relatório da importação"
+    assert_select ".collection-import-summary p", /\d+ .*rejeitadas/
+    assert_select ".collection-import-summary a[href=?]", collection_import_path(format: :csv)
+    assert_select "button", { text: "Confirmar importação", count: 0 }
+  end
 end

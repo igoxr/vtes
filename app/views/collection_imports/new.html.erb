@@ -9,23 +9,25 @@
   </ul>
 <% end %>
 
-<p><%= t(".intro") %></p>
-<ul>
-  <li><%= t(".required_columns") %> <code><%= Collection::CsvImport::HEADERS.join(",") %></code></li>
-  <li><%= t(".optional_columns") %> <code><%= Collection::CsvImport::OPTIONAL_HEADERS.join(",") %></code></li>
-  <li><%= t(".condition_codes") %> <code><%= CollectionItem::CONDITIONS.join(", ") %></code></li>
-  <li><%= t(".language_codes") %> <code><%= CollectionItem::LANGUAGES.join(", ") %></code></li>
-  <li><%= t(".limits", size: Collection::CsvImport::MAX_BYTES / 1.megabyte, rows: Collection::CsvImport::MAX_ROWS) %></li>
-</ul>
-<p><strong><%= t(".replace_warning") %></strong></p>
+<%= render Components::CardComponent.new do %>
+  <p class="collection-description"><%= t(".intro") %></p>
+  <ul>
+    <li><%= t(".required_columns") %> <code><%= Collection::CsvImport::HEADERS.join(",") %></code></li>
+    <li><%= t(".optional_columns") %> <code><%= Collection::CsvImport::OPTIONAL_HEADERS.join(",") %></code></li>
+    <li><%= t(".condition_codes") %> <code><%= CollectionItem::CONDITIONS.join(", ") %></code></li>
+    <li><%= t(".language_codes") %> <code><%= CollectionItem::LANGUAGES.join(", ") %></code></li>
+    <li><%= t(".limits", size: Collection::CsvImport::MAX_BYTES / 1.megabyte, rows: Collection::CsvImport::MAX_ROWS) %></li>
+  </ul>
+  <p><strong><%= t(".replace_warning") %></strong></p>
 
-<%= form_with url: collection_import_path, multipart: true do |form| %>
-  <div class="mb-3">
-    <%= form.label :file, t(".file"), class: "form-label" %>
-    <%= form.file_field :file, accept: ".csv,text/csv", class: "form-control w-auto mw-100" %>
-  </div>
-  <div class="d-flex flex-wrap align-items-center gap-2">
-    <%= form.button(type: :submit, name: nil, class: "btn btn-primary") { action_label(:upload, t(".submit")) } %>
-    <%= render Components::ButtonComponent.new(t(".back"), href: collection_path, variant: :ghost, icon: :"arrow-left") %>
-  </div>
+  <%= form_with url: collection_import_path, multipart: true do |form| %>
+    <div class="mb-3">
+      <%= form.label :file, t(".file"), class: "form-label" %>
+      <%= form.file_field :file, accept: ".csv,text/csv", class: "form-control w-auto mw-100" %>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <%= form.button(type: :submit, name: nil, class: "btn btn-primary") { action_label(:upload, t(".submit")) } %>
+      <%= render Components::ButtonComponent.new(t(".back"), href: collection_path, variant: :ghost, icon: :"arrow-left") %>
+    </div>
+  <% end %>
 <% end %>
