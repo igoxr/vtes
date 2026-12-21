@@ -7,12 +7,17 @@ Rodada 2, no HEAD `0d29700`: este subagente refez as oito fotos e reabriu só as
 
 Aplicado de `## Differences from the source` (AD-053 e as linhas AD-056, resposta do usuário “Q11. A; Q12. A; Q13. A” em `## Answers`): dados do sistema no lugar dos números de exemplo; ferramentas de protótipo fora; “Meu estilo” fora; compatibilidade CSV fora; moldura com navbar, sidebar e breadcrumb mantida; mapeamento de cores de LAY-01; rótulos de LAY-15 e “Standard” no cartão “Legalidade”; “Exportar CSV” ativo com coleção vazia (LAY-10); pílula “Todos”; botões sem primário por DSY-16; cartão da coleção mais alto; clã e tipo da cripta TWDA numa segunda linha; resumo TWDA em duas colunas com valores rotulados; quebras de linha pela coluna estreitada; disciplinas em SVG; ícones em “Cancelar” e “Ir para …”; ícones dos ladrilhos; grupos da TWDA por quantidade. Uma linha que só difere por esses itens é `same`.
 
+
+Reavaliação de `twda` e `twda-admin` no HEAD `24db1ba` (depois de `d1fd830`, resposta do usuário “Q14. A”): refeitas só essas duas fotos, a 1024px, e reabertas só as duas linhas que ainda divergiam; continua a rodada 2, sem linhas novas.
+
+Nota (não reabre linha): os selos “18 cartas” em `/collection` e “7 decks” em `/decks` têm fundo carmim-escuro (`rgb(58, 11, 18)`), mas texto creme (`rgb(243, 232, 212)`) e borda escura (`rgb(42, 20, 24)`); a captura desenha texto rosa e borda carmim. As linhas de cabeçalho dessas telas foram marcadas `same` na rodada 2 e ficam como estão.
+
 | Screen | Compared with | Verdict | Finding |
 | --- | --- | --- | --- |
 | `captures/menu.running.png` | `captures/menu.html` | matches | |
 | `captures/precons.running.png` | `captures/precons.html` | matches | |
-| `captures/twda.running.png` | `captures/twda.html` | diverges | 1 row differs: cores dos três badges do cabeçalho |
-| `captures/twda-admin.running.png` | `captures/twda.html` | diverges | 1 row differs: “Histórico” sem desenho de botão; mais a linha dos badges de `twda.running.png` |
+| `captures/twda.running.png` | `captures/twda.html` | matches | badges corrigidos em `d1fd830` (Q14 = A), refotografados no HEAD `24db1ba` |
+| `captures/twda-admin.running.png` | `captures/twda.html` | matches | “Histórico” corrigido em `d1fd830` (Q14 = A), refotografado no HEAD `24db1ba` |
 | `captures/collection.running.png` | `captures/collection.html` (Coleção Preenchida) | matches | |
 | `captures/collection-empty.running.png` | `captures/collection.html` (Estado Vazio) | matches | |
 | `captures/decks-header.running.png` | `captures/decks-header.png` | matches | |
@@ -57,7 +62,7 @@ Aplicado de `## Differences from the source` (AD-053 e as linhas AD-056, respost
 | Element | Result | Picture draws |
 | --- | --- | --- |
 | cabeçalho em painel com borda, contendo também os cartões de resumo | same | |
-| badges: resultado (dourado, troféu), “TWDA · evento” (carmim), estratégia (neutro com ponto) | differs | os três com o mesmo fundo e borda carmim-escuros: resultado só com o texto dourado (sem fundo/borda dourados); “TWDA · evento” com texto claro em vez de rosa; estratégia carmim em vez de cinza neutro |
+| badges: resultado (dourado, troféu), “TWDA · evento” (carmim), estratégia (neutro com ponto) | same | resultado com fundo, borda e texto dourados e troféu; “TWDA · evento” carmim com texto rosa; estratégia cinza neutra com ponto (reavaliado no HEAD `24db1ba`) |
 | título grande em negrito; “Pilotado por … · Cripta N · Biblioteca N” | same | |
 | linha de arquétipo, clã e disciplinas em chips (“Arquétipo: …”, clã com sigla, disciplinas em chips) | same | chips; quebram em três linhas na coluna estreitada: diferença aceita em `## Differences from the source` (AD-056) |
 | à direita do cabeçalho: busca, modos “Lista Tática (VDB)”/“Faixas Ilustradas (VTES)”, atalhos “Ir para …”; link “Evento” em “Evento & Data” | same | aprovados pela linha “Precon/TWDA: busca geral, alternador…” de `## Differences from the source` (LAY-22/23/25) e por LAY-24 |
@@ -76,7 +81,7 @@ Mesmo layout de `twda.running.png` (as linhas acima valem aqui), com o painel ad
 | Element | Result | Picture draws |
 | --- | --- | --- |
 | painel “Correção da estratégia” com borda, ícone em ladrilho e subtítulo “Classificação tática do arquétipo e registro de auditoria” | same | |
-| controles numa linha: select, “Salvar correção” (primário), “Identificar estratégia” (contorno); abaixo, botão “Histórico [0]” recolhido | differs | os três controles numa linha, como a captura; “Histórico” continua um `details` com triângulo e contagem “0”, sem a borda de botão nem o chevron da captura |
+| controles numa linha: select, “Salvar correção” (primário), “Identificar estratégia” (contorno); abaixo, botão “Histórico [0]” recolhido | same | três controles numa linha; “Histórico” como botão com borda, contagem “0” e chevron para baixo, recolhido (reavaliado no HEAD `24db1ba`) |
 
 ### `captures/collection.running.png`
 
