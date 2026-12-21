@@ -1821,7 +1821,8 @@
     font-size: var(--text-sm);
   }
 
-  .twda-strategy-admin .filter-actions {
+  .twda-strategy-admin > form {
+    align-self: flex-end;
     margin: 0;
   }
 
