@@ -9,8 +9,8 @@
   <% end %>
   <% if deck.new_record? %>
     <div class="mb-3" data-controller="name-suggestion">
-      <%= form.label :name, class: "form-label text-uppercase" %>
-      <%= form.text_field :name, maxlength: Deck::NAME_LENGTH.end, class: "form-control", placeholder: t("decks.form.name_placeholder"),
+      <%= form.label :name, class: "form-label deck-field-label text-uppercase" %>
+      <%= form.text_field :name, maxlength: Deck::NAME_LENGTH.end, class: "form-control form-control-lg", placeholder: t("decks.form.name_placeholder"),
                           data: { name_suggestion_target: "input" } %>
       <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
         <span class="decks-description"><%= t("decks.form.suggestions") %></span>
@@ -20,7 +20,7 @@
       </div>
     </div>
     <fieldset class="border-0 p-0 mb-3">
-      <legend class="form-label text-uppercase"><%= t("decks.form.visibility") %></legend>
+      <legend class="form-label deck-field-label text-uppercase"><%= t("decks.form.visibility") %></legend>
       <div class="row row-cols-1 row-cols-md-2 g-2">
         <% [ [ false, "private" ], [ true, "public" ] ].each do |value, key| %>
           <div class="col">

@@ -1415,19 +1415,39 @@
     font-weight: 700;
   }
 
+  .deck-metric--legal strong {
+    color: var(--success);
+  }
+
+  /* The new deck form: small pink back link and bold field labels (LAY-17, LAY-18). */
+  .deck-back {
+    color: var(--accent-primary);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .deck-new-form .deck-field-label {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  .deck-new-form .form-control-lg {
+    min-block-size: 3.25rem;
+  }
+
   /* Name suggestions of the new deck form (LAY-29): chips, not action buttons. */
   .name-suggestion {
     padding: var(--space-1) var(--space-3);
-    border: 1px solid var(--border-control);
-    border-radius: var(--radius-lg);
-    background: transparent;
+    border: 1px solid var(--selected-border);
+    border-radius: var(--radius-xs);
+    background: var(--selected-bg);
     color: var(--text-primary);
     font-size: var(--text-sm);
   }
 
   .name-suggestion:hover,
   .name-suggestion:focus-visible {
-    background: var(--selected-bg);
+    border-color: var(--accent-primary);
   }
 
   /* The two visibility options of the new deck form (LAY-18), side by side when there is room. */
@@ -1439,7 +1459,14 @@
   }
 
   .deck-visibility:has(:checked) {
-    background: var(--selected-bg);
+    border-color: var(--accent-primary);
+    background: var(--accent-subtle);
+  }
+
+  /* The unchecked radio stands out on the dark box. */
+  .deck-visibility .form-check-input:not(:checked) {
+    border-color: var(--text-primary);
+    background-color: var(--text-primary);
   }
 
   /* Deck detail (DeckDetailComponent, LRF-14): the badge's label is a micro-label (the global

@@ -786,4 +786,30 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
       assert_select "svg", 0
     end
   end
+
+  test "LAY-14 the total card is highlighted and a fully legal list shows the legality in the success colour" do
+    deck = Deck.create!(user: @one, name: "Legal")
+    deck.deck_cards.create!(card: @vampire, quantity: 12)
+    deck.deck_cards.create!(card: @action, quantity: 60)
+    sign_in_as @one
+
+    get decks_path
+
+    assert_select ".deck-metric.deck-metric--accent dt", "Total de decks"
+    assert_select ".deck-metric.deck-metric--legal dt", "Legalidade"
+
+    deck.deck_cards.destroy_all
+    get decks_path
+
+    assert_select ".deck-metric--legal", 0
+  end
+
+  test "LAY-17 the back link carries a chevron and the name field is the large one" do
+    sign_in_as @one
+
+    get new_deck_path
+
+    assert_select "a.deck-back[href=?] > svg.icon-chevron-left", decks_path
+    assert_select "input.form-control.form-control-lg[name='deck[name]']"
+  end
 end
