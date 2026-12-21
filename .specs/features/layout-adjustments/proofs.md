@@ -1,18 +1,18 @@
 # layout-adjustments proofs
 
-**HEAD**: 34a3bc2
+**HEAD**: 7e3cb49
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 52 pass, 6 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
-| C1 | `browser captures/menu.running.png` | **not judged** (screens.md) |
-| C2 | `browser captures/precons.running.png` | **not judged** (screens.md) |
-| C3 | `browser captures/twda.running.png` | **not judged** (screens.md) |
-| C4 | `browser captures/collection.running.png` | **not judged** (screens.md) |
-| C5 | `browser captures/decks-header.running.png` | **not judged** (screens.md) |
-| C6 | `browser captures/decks-new.running.png` | **not judged** (screens.md) |
+| C1 | `browser captures/menu.running.png` | **diverges** (screens.md) |
+| C2 | `browser captures/precons.running.png` | **diverges** (screens.md) |
+| C3 | `browser captures/twda.running.png` | **diverges** (screens.md) |
+| C4 | `browser captures/collection.running.png` | **diverges** (screens.md) |
+| C5 | `browser captures/decks-header.running.png` | **diverges** (screens.md) |
+| C6 | `browser captures/decks-new.running.png` | **diverges** (screens.md) |
 | C7 | `walk - /precons/sw-pb e /twda/10109, ponteiro, Tab e emulação de toque` | pass (Walked) |
 | C8 | `walk - /decks/new, clicar em cada chip e conferir que a URL e a lista de decks não mudam` | pass (Walked) |
 | C9 | `walk - /cards?kind=crypt, ciclar Animalism e Auspex` | pass (Walked) |
@@ -71,19 +71,19 @@
 `Run all` - exit 0
 
 ```
-CollectionItemTest# add_rejects_a_sum_past_9999_and_keeps_the_stored_quantity = 0.01 s = .
-CollectionItemTest# LAY-37_step_quantity_writes_only_inside_1..9999_and_leaves_the_record_otherwise = 0.02 s = .
-CollectionItemTest# rejects_a_quantity_out_of_range_or_not_an_integer = 0.01 s = .
-CollectionItemTest# add_creates_a_new_key = 0.01 s = .
-StyleProfilesControllerTest# a_visitor_goes_to_the_login_(STY-06) = 0.00 s = .
-StyleProfilesControllerTest# the_profile_request_writes_nothing_(STY-13) = 0.03 s = .
-StyleProfilesControllerTest# the_owner_sees_totals,_the_2-decimal_average_and_the_buckets_with_copies_and_percentage_(STY-01,_STY-02,_STY-03) = 0.08 s = .
-StyleProfilesControllerTest# another_user_sees_only_their_own_profile,_with_no_name_or_number_of_someone_else's_decks_(STY-06) = 0.06 s = .
-StyleProfilesControllerTest# clan,_type_and_discipline_names_are_escaped,_never_rendered_as_markup_(G-02) = 0.04 s = .
-StyleProfilesControllerTest# LAY-38_the_style_profile_buckets_draw_the_svgs_of_types_and_disciplines = 0.07 s = .
-StyleProfilesControllerTest# an_owner_without_cards_sees_the_pt-BR_empty_state_(STY-04) = 0.03 s = .
-StyleProfilesControllerTest# forged_user_id_and_id_parameters_never_reveal_another_user's_profile_(STY-06,_G-01) = 0.05 s = .
+CollectionImportsControllerTest# LAY-32_the_preview_shows_file,_counts,_warning,_filters,_columns,_actions_and_pagination = 0.05 s = .
+CollectionImportsControllerTest# invalid_UTF-8_and_a_missing_file_are_rejected_with_422_(COL-08) = 0.05 s = .
+CollectionImportsControllerTest# status=rejected_shows_only_rejected_rows;_status=valid_only_importable_ones = 0.06 s = .
+CollectionImportsControllerTest# confirming_twice_applies_once = 0.04 s = .
+CollectionImportsControllerTest# bad_header:_422_with_the_pt-BR_error,_collection_and_staging_unchanged_(COL-08) = 0.03 s = .
+CollectionImportsControllerTest# GET_import.csv_returns_the_rejected_rows_after_applying_(COL-13) = 0.04 s = .
+CollectionImportsControllerTest# no_session:_new,_create_and_show_redirect_to_sign-in_and_store_nothing_(COL-11) = 0.03 s = .
+CollectionImportsControllerTest# confirm_or_cancel_without_a_pending_import_redirects_with_a_notice_and_changes_nothing = 0.03 s = .
+CollectionImportsControllerTest# another_user_without_an_import_cannot_confirm_or_cancel_someone_else's_pending_import = 0.03 s = .
+CollectionImportsControllerTest# LAY-32_an_applied_import_shows_the_report_with_counts_and_the_download_of_the_rejected_rows = 0.06 s = .
+CollectionCsvRoundTripTest# LAY-12_the_exported_CSV_carries_the_real_columns_and_is_accepted_back,_card_id_optional = 0.03 s = .
+CollectionCsvRoundTripTest# export,_empty,_import_and_confirm_restores_the_same_collection_(COL-09,_D1:B) = 0.06 s = .
 
-Finished in 16.317792s, 27.1483 runs/s, 320.4478 assertions/s.
-443 runs, 5229 assertions, 0 failures, 0 errors, 0 skips
+Finished in 17.019517s, 26.4402 runs/s, 310.4671 assertions/s.
+450 runs, 5284 assertions, 0 failures, 0 errors, 0 skips
 ```
