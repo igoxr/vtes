@@ -27,7 +27,22 @@ colors:
   amber-notice: "#fbbf24"
   library-green: "#4f9f7c"
   crypt-brown: "#89612e"
+  type-master: "#a78bfa"
+  type-action: "#38bdf8"
+  type-political: "#34d399"
+  type-modifier: "#fb7185"
+  type-combat: "#ff4d6d"
+  type-reaction: "#f59e0b"
+  type-equipment: "#94a3b8"
+  type-retainer: "#f472b6"
+  type-ally: "#60a5fa"
 typography:
+  display:
+    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+    fontSize: "1.875rem"
+    fontWeight: 700
+    lineHeight: 1.25
+    letterSpacing: "-0.01em"
   headline:
     fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
     fontSize: "1.375rem"
@@ -205,6 +220,8 @@ Tokens sem equivalente no Bootstrap (`--selected-*`, `--action-primary-hover`, `
 ### Named Rules
 **The Decision Rule.** O carmesim marca só decisão: a única ação principal da página, o foco e o lugar atual. Se um elemento carmesim não for nenhum dos três, ele está errado. Exceção do tema por tipo (decisão do usuário de 2026-12-14): no catálogo e na página da carta (`body[data-kind]`), o lugar atual na sidebar, os chips marcados, as bordas e legendas das caixas de filtro e o cabeçalho e o hover da tabela usam o verde da biblioteca ou o marrom da cripta (`--kind-dark`, `--kind-light`); a ação principal e o contorno de foco continuam carmesim.
 
+**The Card Type Rule.** As nove cores `--type-*` marcam só o tipo da carta de biblioteca (barra de distribuição, ícones das pílulas, dos painéis e das linhas do detalhe de deck); o texto ao lado continua dizendo o tipo (LAY-23).
+
 **The Separate States Rule.** Estado nunca usa o acento: erro é coral, sucesso é menta, aviso é âmbar.
 
 ## Typography
@@ -215,7 +232,8 @@ Tokens sem equivalente no Bootstrap (`--selected-*`, `--action-primary-hover`, `
 A tipografia é a do sistema operacional, por decisão do usuário (sem Inter ou Geist). O caráter vem da escala curta, do peso 600 nos títulos e dos micro-rótulos espaçados. O corpo do Bootstrap é `$font-size-base` 0.875rem e o pequeno, `$font-size-sm` 0.75rem. Os títulos herdam a cor do contexto (`$headings-color-dark: inherit`): Tinta de Lavagem sobre o gradiente, Pergaminho dentro de caixas.
 
 ### Hierarchy
-- **Headline** (600, 1.375rem, 1.25, -0.01em): o `h1` de cada página, com `text-wrap: balance`.
+- **Display** (700, 1.875rem, 1.25, -0.01em): o `h1` das telas redesenhadas (`.page-title`, `--text-2xl`): precon, TWDA, coleção, decks e novo deck.
+- **Headline** (600, 1.375rem, 1.25, -0.01em): o `h1` das demais páginas, com `text-wrap: balance`.
 - **Title** (600, 1.125rem, 1.25, -0.01em): `h2`, as seções (Cripta, Biblioteca, Impressões).
 - **Subtitle** (600, 1rem, 1.25, -0.01em): `h3`.
 - **Body** (400, 0.875rem, 1.5): o corpo da aplicação; parágrafos e listas limitados a 72ch.

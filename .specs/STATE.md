@@ -256,6 +256,11 @@
 - **Motivo:** resposta do usuário em 2026-12-20: "B1. B; Q3. C; Q4. B; Q5. A; Q6. A; Q7. A; Q8. A; Q9. A", com B1 B relayed como “copiar as imagens das cartas (~340 MB, ~4200 JPG) para o repositório; prévia sem hotlink”. Custo aceito: ~340 MB no histórico, no clone e em cada imagem de deploy.
 - **Status:** AD-055 active; aplica-se a LAY-39, LAY-44 e LAY-45 da spec `layout-adjustments`.
 
+### AD-056 — Diferenças aceitas das telas e formato no resumo de decks
+- **Decisão:** em `layout-adjustments`, manter a pílula “Todos” no filtro por tipo, exibir “Standard” (nome do formato já usado nos dados TWDA) no cartão “Legalidade” de `/decks` e aceitar as diferenças restantes entre as telas e as capturas listadas em `## Differences from the source` da spec.
+- **Motivo:** resposta do usuário em 2026-12-20, relayed pelo Orquestrador: “Q11. A; Q12. A; Q13. A” (inbox da demanda, Q11–Q13).
+- **Status:** AD-056 active; aplica-se a LAY-15, LAY-23 e às linhas AD-056 da tabela de diferenças.
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").

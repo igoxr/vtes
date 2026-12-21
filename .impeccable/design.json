@@ -403,9 +403,67 @@
           "#dfc4a5",
           "#feebd5"
         ]
+      },
+      "type-master": {
+        "role": "tertiary",
+        "displayName": "Tipo Master",
+        "canonical": "#a78bfa",
+        "token": "--type-master"
+      },
+      "type-action": {
+        "role": "tertiary",
+        "displayName": "Tipo Action",
+        "canonical": "#38bdf8",
+        "token": "--type-action"
+      },
+      "type-political": {
+        "role": "tertiary",
+        "displayName": "Tipo Political Action",
+        "canonical": "#34d399",
+        "token": "--type-political"
+      },
+      "type-modifier": {
+        "role": "tertiary",
+        "displayName": "Tipo Action Modifier",
+        "canonical": "#fb7185",
+        "token": "--type-modifier"
+      },
+      "type-combat": {
+        "role": "tertiary",
+        "displayName": "Tipo Combat",
+        "canonical": "#ff4d6d",
+        "token": "--type-combat"
+      },
+      "type-reaction": {
+        "role": "tertiary",
+        "displayName": "Tipo Reaction",
+        "canonical": "#f59e0b",
+        "token": "--type-reaction"
+      },
+      "type-equipment": {
+        "role": "tertiary",
+        "displayName": "Tipo Equipment",
+        "canonical": "#94a3b8",
+        "token": "--type-equipment"
+      },
+      "type-retainer": {
+        "role": "tertiary",
+        "displayName": "Tipo Retainer",
+        "canonical": "#f472b6",
+        "token": "--type-retainer"
+      },
+      "type-ally": {
+        "role": "tertiary",
+        "displayName": "Tipo Ally",
+        "canonical": "#60a5fa",
+        "token": "--type-ally"
       }
     },
     "typographyMeta": {
+      "display": {
+        "displayName": "Título das telas redesenhadas",
+        "purpose": "h1 com .page-title."
+      },
       "headline": {
         "displayName": "Título da página",
         "purpose": "h1 de cada página."
