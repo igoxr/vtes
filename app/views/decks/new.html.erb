@@ -1,7 +1,7 @@
 <% breadcrumb([ t("breadcrumbs.decks"), decks_path ], [ t("breadcrumbs.new_deck"), nil ]) %>
 <%= render Components::CardComponent.new(class: "deck-new-header mb-3") do %>
-  <p class="mb-2"><%= link_to(decks_path) { action_label(:"arrow-left", t(".back")) } %></p>
-  <h1 class="mb-1"><%= t(".title") %></h1>
+  <p class="mb-2"><%= link_to(decks_path, class: "d-inline-flex align-items-center gap-2") { action_label(:"arrow-left", t(".back")) } %></p>
+  <h1 class="mt-0 mb-1"><%= t(".title") %></h1>
   <p class="decks-description mb-0"><%= t(".description") %></p>
 <% end %>
 

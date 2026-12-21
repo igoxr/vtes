@@ -2,7 +2,7 @@
 <% average = ->(value) { value ? number_with_precision(value, precision: 1, separator: ",", strip_insignificant_zeros: true) : "—" } %>
 <%= render Components::CardComponent.new(class: "decks-header mb-4") do %>
   <div class="d-flex flex-wrap align-items-center gap-2">
-    <h1 class="mb-0"><%= t(".title") %></h1>
+    <h1 class="m-0"><%= t(".title") %></h1>
     <%= render Components::BadgeComponent.new(t(".count", count: @overview.total), variant: :outline, class: "decks-total") %>
   </div>
   <p class="decks-description"><%= t(".description") %></p>
