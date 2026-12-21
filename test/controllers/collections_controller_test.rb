@@ -238,13 +238,13 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".collection-item-category", "Biblioteca · Action"
   end
 
-  test "LAY-11 the empty state leads with the catalog as the page's one primary action" do
+  test "LAY-11 the empty state keeps both actions non-primary under its emblem (DSY-16)" do
     sign_in_as @one
 
     get collection_path
 
-    assert_select "main .btn-primary", 1
+    assert_select "main .btn-primary", 0
     assert_select ".collection-emblem[aria-hidden=true] svg"
-    assert_select "a.btn.btn-primary[href=?]", cards_path, "Explorar catálogo de cartas"
+    assert_select "a.btn.btn-secondary[href=?]", cards_path, "Explorar catálogo de cartas"
   end
 end

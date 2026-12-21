@@ -21,7 +21,7 @@
     <h2><%= t(".empty_title") %></h2>
     <p class="collection-description mx-auto"><%= t(".empty_text") %></p>
     <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
-      <%= render Components::ButtonComponent.new(t(".explore"), href: cards_path, variant: :primary, icon: :search) %>
+      <%= render Components::ButtonComponent.new(t(".explore"), href: cards_path, variant: :secondary, icon: :search) %>
       <%= render Components::ButtonComponent.new(t(".import_file"), href: new_collection_import_path, variant: :outline, icon: :upload) %>
     </div>
   <% end %>

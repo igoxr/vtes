@@ -309,4 +309,21 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-detail-section--crypt .badge.deck-detail-type.visually-hidden", "Vampire"
     assert_select ".deck-detail-section--library .badge.deck-detail-type:not(.visually-hidden)", 2
   end
+
+  test "LAY-23 the panels, pills and bar follow the capture's type order, not the copies" do
+    precon = Precon.find_by!(slug: "httb-psal")
+    [ [ 900_601, "Zulu Combat", "Combat", 9 ], [ 900_602, "Alfa Master", "Master", 1 ] ].each do |id, name, type, quantity|
+      card = Card.create!(id:, kind: :library, name:, card_type: type)
+      card.card_types << CardType.find_or_create_by!(name: type)
+      precon.precon_cards.create!(card:, quantity:)
+    end
+
+    get precon_path("httb-psal")
+
+    # Abbot's two types: one panel (its first type), a pill and a segment for each.
+    assert_equal [ "Master", "Action Modifier", "Combat" ], css_select(".deck-detail-group").map { _1.text.squish[/\A\D+?(?= \[)/] }
+    order = [ "Master", "Action Modifier", "Combat", "Reaction" ]
+    assert_equal order, css_select(".deck-detail-distribution input[name=type]:not([value=''])").map { _1["value"] }
+    assert_equal order.map { "deck-type--#{_1.parameterize}" }, css_select("svg.deck-detail-bar rect").map { _1["class"] }
+  end
 end
