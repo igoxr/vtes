@@ -701,6 +701,10 @@ pt-BR:
       edit: "Editar"
       remove: "Remover"
       confirm_remove: "Remover este item da coleção?"
+      quantity_of: "Quantidade de %{card}"
+      kinds:
+        crypt: "Cripta"
+        library: "Biblioteca"
       decrease: "Diminuir quantidade"
       increase: "Aumentar quantidade"
   collection_item_quantities:

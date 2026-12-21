@@ -1279,13 +1279,18 @@
     max-inline-size: 32rem;
   }
 
+  /* The 76px crimson tile over the empty state. */
   .collection-emblem {
     display: inline-flex;
-    margin-block-end: var(--space-4);
-    padding: var(--space-4);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    color: var(--accent-primary);
+    align-items: center;
+    justify-content: center;
+    inline-size: 4.75rem;
+    block-size: 4.75rem;
+    margin-block-end: var(--space-2);
+    border: 1px solid var(--selected-border);
+    border-radius: var(--radius-xl);
+    background: linear-gradient(135deg, var(--selected-bg), var(--selected-border));
+    color: var(--text-on-action);
   }
 
   .collection-kpi,
@@ -1295,14 +1300,119 @@
     border-radius: var(--radius-lg);
   }
 
-  .collection-item-name {
-    font-weight: 600;
-    margin-block-end: var(--space-2);
+  .collection-kpi--accent,
+  .deck-metric--accent {
+    border-color: var(--selected-border);
+    background: var(--selected-bg);
   }
 
-  .collection-item-name span {
+  .collection-kpi .collection-kpi-detail,
+  .deck-metric--accent span {
+    color: var(--accent-primary);
+  }
+
+  .collection-kpi-detail {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-xs);
+    background: var(--bg-surface-elevated);
+    font-size: var(--text-sm);
+  }
+
+  .collection-inventory-header {
+    padding: var(--space-4);
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .collection-inventory > :not(.collection-inventory-header) {
+    margin-inline: var(--space-4);
+  }
+
+  .collection-inventory > p {
+    margin-block: var(--space-3) var(--space-2);
+  }
+
+  /* One compact card per item: name and set, category, stepper; condition and actions below. */
+  .collection-item .card-body {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .collection-item-info {
+    min-inline-size: 0;
+  }
+
+  .collection-item-name,
+  .collection-item-meta {
+    margin: 0;
+  }
+
+  .collection-item-name {
+    font-weight: 600;
+  }
+
+  .collection-item-name span,
+  .collection-item-category,
+  .collection-item-details {
     color: var(--text-secondary);
     font-weight: 400;
+  }
+
+  .collection-item-set {
+    display: inline-block;
+    padding: 0 var(--space-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xs);
+    font-size: var(--text-xs);
+  }
+
+  .collection-item-category,
+  .collection-item-details {
+    font-size: var(--text-sm);
+  }
+
+  .collection-item-details {
+    margin: 0;
+  }
+
+  .collection-item-details div {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .collection-item-details dt,
+  .collection-item-details dd {
+    margin: 0;
+    font-size: var(--text-xs);
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  /* The − n + pill. */
+  .collection-stepper {
+    display: flex;
+    flex: none;
+    align-items: center;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface-elevated);
+  }
+
+  .collection-stepper form {
+    margin: 0;
+  }
+
+  .collection-stepper .btn {
+    color: var(--text-primary);
+  }
+
+  .collection-stepper .btn:disabled {
+    color: var(--text-muted);
+    opacity: 0.6;
+  }
+
+  .collection-stepper-value {
+    min-inline-size: 2rem;
+    text-align: center;
+    font-weight: 700;
   }
 
   /* Name suggestions of the new deck form (LAY-29): chips, not action buttons. */

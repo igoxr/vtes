@@ -192,8 +192,12 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "ul.collection-items.row-cols-1.row-cols-lg-2 > li", 1
     assert_select ".collection-item .collection-item-name", /Anson\s+\(Grupo 3, Avançada\)/
-    assert_equal [ "Expansão", "Quantidade", "Condição", "Idioma" ], css_select(".collection-item dt").map { _1.text.strip }
-    assert_equal [ "KoT", "2", "Praticamente nova", "Português" ], css_select(".collection-item dd").map { _1.text.strip }
+    assert_select ".collection-item .visually-hidden", "Expansão:"
+    assert_select ".collection-stepper[aria-label=?]", "Quantidade de Anson"
+    assert_equal [ "Condição:", "Idioma:" ], css_select(".collection-item dt").map { _1.text.strip }
+    assert_equal [ "Praticamente nova", "Português" ], css_select(".collection-item dd").map { _1.text.strip }
+    assert_equal [ "KoT", "2" ], %w[set quantity].map { css_select(".collection-item-#{_1}").text.strip }
+    assert_select ".collection-item-category", "Cripta · Vampire"
     assert_select ".collection-item-actions a[href=?]", edit_collection_item_path(item), "Editar"
     assert_select ".collection-item-actions form[action=?][data-turbo-confirm=?] button", collection_item_path(item), "Remover este item da coleção?", /Remover/
   end
@@ -221,5 +225,26 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", collection_export_path(format: :csv), "Exportar CSV"
     assert_select "a[href=?]", edit_collection_item_path(item), "Editar"
     assert_select "form[action=?][data-turbo-confirm=?] input[name=_method][value=delete]", collection_item_path(item), "Remover este item da coleção?"
+  end
+
+  test "LAY-27 the set chip names the set in full when the catalog has its name" do
+    @kot.update!(full_name: "Keepers of Tradition")
+    CollectionItem.create!(user: @one, printing: printing(@abactor, @kot), quantity: 1)
+    sign_in_as @one
+
+    get collection_path
+
+    assert_select ".collection-item-set", "Keepers of Tradition (KoT)"
+    assert_select ".collection-item-category", "Biblioteca · Action"
+  end
+
+  test "LAY-11 the empty state leads with the catalog as the page's one primary action" do
+    sign_in_as @one
+
+    get collection_path
+
+    assert_select "main .btn-primary", 1
+    assert_select ".collection-emblem[aria-hidden=true] svg"
+    assert_select "a.btn.btn-primary[href=?]", cards_path, "Explorar catálogo de cartas"
   end
 end

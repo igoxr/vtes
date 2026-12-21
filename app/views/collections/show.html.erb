@@ -3,8 +3,8 @@
   <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
     <div>
       <div class="d-flex flex-wrap align-items-center gap-2">
-        <h1 class="m-0"><%= t(".title") %></h1>
-        <%= render Components::BadgeComponent.new(t(".copies", count: @summary.total_copies), variant: :outline, class: "collection-total") %>
+        <h1 class="page-title m-0"><%= t(".title") %></h1>
+        <%= render Components::BadgeComponent.new(t(".copies", count: @summary.total_copies), variant: :outline, class: "collection-total deck-badge") %>
       </div>
       <p class="collection-description mb-0"><%= t(".description") %></p>
     </div>
@@ -21,24 +21,26 @@
     <h2><%= t(".empty_title") %></h2>
     <p class="collection-description mx-auto"><%= t(".empty_text") %></p>
     <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
-      <%= render Components::ButtonComponent.new(t(".explore"), href: cards_path, variant: :secondary, icon: :search) %>
+      <%= render Components::ButtonComponent.new(t(".explore"), href: cards_path, variant: :primary, icon: :search) %>
       <%= render Components::ButtonComponent.new(t(".import_file"), href: new_collection_import_path, variant: :outline, icon: :upload) %>
     </div>
   <% end %>
 <% else %>
-  <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 mb-3">
-    <div>
-      <h2 class="m-0"><%= t(".inventory") %> <span class="collection-bracket">[<%= @summary.total_copies %>]</span></h2>
-      <p class="collection-description mb-0"><%= t(".inventory_description") %></p>
-    </div>
+  <section class="card collection-inventory" aria-labelledby="collection-inventory">
+  <div class="collection-inventory-header">
+    <h2 class="deck-section-title" id="collection-inventory">
+      <span class="deck-tile"><%= render Components::IconComponent.new(:copy, size: 18) %></span>
+      <%= t(".inventory") %> <span class="deck-bracket">[<%= @summary.total_copies %>]</span>
+    </h2>
+    <p class="collection-description"><%= t(".inventory_description") %></p>
     <dl class="collection-kpis row row-cols-1 row-cols-sm-3 g-2 mb-0">
       <% [ [ t(".total_copies"), t(".copies", count: @summary.total_copies), t(".unique", count: @summary.unique_cards) ],
            [ t(".crypt_library"), "#{@summary.crypt_copies} · #{@summary.library_copies}", "#{@summary.crypt_share}% / #{@summary.library_share}%" ],
-           [ t(".sets"), t(".set_count", count: @summary.sets.size), @summary.sets.join(" · ") ] ].each do |label, value, detail| %>
+           [ t(".sets"), t(".set_count", count: @summary.sets.size), @summary.sets.join(" · ") ] ].each_with_index do |(label, value, detail), index| %>
         <div class="col">
-          <div class="collection-kpi h-100">
+          <div class="<%= [ "collection-kpi h-100", ("collection-kpi--accent" if index.zero?) ].compact.join(" ") %>">
             <dt><%= label %></dt>
-            <dd class="mb-0"><strong><%= value %></strong> <span><%= detail %></span></dd>
+            <dd class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-0"><strong><%= value %></strong> <span class="collection-kpi-detail"><%= detail %></span></dd>
           </div>
         </div>
       <% end %>
@@ -55,39 +57,44 @@
         <% card = item.printing.card %>
         <li class="col">
           <%= render Components::CardComponent.new(class: "collection-item h-100") do %>
-            <p class="collection-item-name">
-              <%= link_to card.name, card_path(card) %>
-              <% if card.crypt? %>
-                <% details = [ (t(".group", group: card.crypt_group) if card.crypt_group.present?), (t(".advanced") if card.advanced) ].compact.join(", ") %>
-                <span>(<%= details %>)</span>
-              <% end %>
-            </p>
-            <dl class="card-attributes">
-              <div class="card-attribute">
-                <dt><%= t(".set") %></dt>
-                <dd class="collection-item-set"><%= item.printing.card_set.abbrev %></dd>
+            <div class="d-flex justify-content-between align-items-center gap-2">
+              <div class="collection-item-info">
+                <p class="collection-item-name">
+                  <%= link_to card.name, card_path(card) %>
+                  <% if card.crypt? %>
+                    <% details = [ (t(".group", group: card.crypt_group) if card.crypt_group.present?), (t(".advanced") if card.advanced) ].compact.join(", ") %>
+                    <span>(<%= details %>)</span>
+                  <% end %>
+                </p>
+                <% set = item.printing.card_set %>
+                <p class="collection-item-meta">
+                  <span class="visually-hidden"><%= t(".set") %>:</span>
+                  <span class="collection-item-set"><%= set.full_name.present? ? "#{set.full_name} (#{set.abbrev})" : set.abbrev %></span>
+                </p>
+                <p class="collection-item-meta collection-item-category"><%= t(".kinds.#{card.kind}") %> · <%= card.card_type %></p>
               </div>
-              <div class="card-attribute">
-                <dt><%= t(".quantity") %></dt>
-                <dd class="d-flex align-items-center gap-2">
-                  <%= button_to(collection_item_quantity_path(item), method: :patch, params: { step: -1, page: @page.page }, class: "btn btn-outline-secondary btn-sm",
-                                disabled: item.quantity <= CollectionItem::QUANTITY_RANGE.begin, aria: { label: t(".decrease") }, title: t(".decrease")) { render Components::IconComponent.new(:"dash-lg") } %>
-                  <span class="collection-item-quantity"><%= item.quantity %></span>
-                  <%= button_to(collection_item_quantity_path(item), method: :patch, params: { step: 1, page: @page.page }, class: "btn btn-outline-secondary btn-sm",
-                                aria: { label: t(".increase") }, title: t(".increase")) { render Components::IconComponent.new(:"plus-lg") } %>
-                </dd>
+              <div class="collection-stepper" role="group" aria-label="<%= t(".quantity_of", card: card.name) %>">
+                <%= button_to(collection_item_quantity_path(item), method: :patch, params: { step: -1, page: @page.page }, class: "btn btn-link btn-sm",
+                              disabled: item.quantity <= CollectionItem::QUANTITY_RANGE.begin, aria: { label: t(".decrease") }, title: t(".decrease")) { render Components::IconComponent.new(:"dash-lg") } %>
+                <span class="collection-stepper-value"><span class="collection-item-quantity"><%= item.quantity %></span>x</span>
+                <%= button_to(collection_item_quantity_path(item), method: :patch, params: { step: 1, page: @page.page }, class: "btn btn-link btn-sm",
+                              aria: { label: t(".increase") }, title: t(".increase")) { render Components::IconComponent.new(:"plus-lg") } %>
               </div>
-              <% [ [ "condition", t(".condition"), item.condition.present? ? t("collection_items.conditions.#{item.condition}") : t(".not_informed") ],
-                   [ "language", t(".language"), item.language.present? ? t("collection_items.languages.#{item.language}") : t(".not_informed") ] ].each do |field, label, value| %>
-                <div class="card-attribute">
-                  <dt><%= label %></dt>
-                  <dd class="collection-item-<%= field %>"><%= value %></dd>
-                </div>
-              <% end %>
-            </dl>
-            <div class="collection-item-actions d-flex flex-wrap gap-2">
-              <%= render Components::ButtonComponent.new(t(".edit"), href: edit_collection_item_path(item), variant: :outline, size: :sm, icon: :pencil) %>
-              <%= button_to(collection_item_path(item), method: :delete, form: { data: { turbo_confirm: t(".confirm_remove") } }, class: "btn btn-danger btn-sm") { action_label(:trash, t(".remove")) } %>
+            </div>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <dl class="collection-item-details">
+                <% [ [ "condition", t(".condition"), item.condition.present? ? t("collection_items.conditions.#{item.condition}") : t(".not_informed") ],
+                     [ "language", t(".language"), item.language.present? ? t("collection_items.languages.#{item.language}") : t(".not_informed") ] ].each do |field, label, value| %>
+                  <div>
+                    <dt><%= label %>:</dt>
+                    <dd class="collection-item-<%= field %>"><%= value %></dd>
+                  </div>
+                <% end %>
+              </dl>
+              <div class="collection-item-actions d-flex flex-wrap gap-2">
+                <%= render Components::ButtonComponent.new(t(".edit"), href: edit_collection_item_path(item), variant: :outline, size: :sm, icon: :pencil) %>
+                <%= button_to(collection_item_path(item), method: :delete, form: { data: { turbo_confirm: t(".confirm_remove") } }, class: "btn btn-danger btn-sm") { action_label(:trash, t(".remove")) } %>
+              </div>
             </div>
           <% end %>
         </li>
@@ -100,4 +107,5 @@
                                                    previous_url: (collection_path(page: @page.page - 1) if @page.page > 1 && @page.page <= @page.total_pages),
                                                    next_url: (collection_path(page: @page.page + 1) if @page.page < @page.total_pages)) %>
   <% end %>
+  </section>
 <% end %>
