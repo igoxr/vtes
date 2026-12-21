@@ -236,7 +236,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".decks-header a[href=?]", style_profile_path, "Meu estilo"
     assert_select ".decks-header dl.row-cols-1.row-cols-md-2"
     assert_equal [ "Total de decks", "Cripta média", "Biblioteca média", "Legalidade" ], css_select(".deck-metric dt").map { _1.text.strip }
-    assert_equal [ "2 Públicos 1", "12,5 Mín. 12", "— 60–90", "0 de 2 legais" ], css_select(".deck-metric dd").map { _1.text.squish }
+    assert_equal [ "2 Públicos 1", "12,5 Mín. 12", "— 60–90", "0 de 2 legais Standard" ], css_select(".deck-metric dd").map { _1.text.squish }
     assert_select ".decks-header table", 0
     assert_select "table", 1
   end
@@ -246,9 +246,18 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     get decks_path
 
-    assert_equal [ "0 Públicos 0", "— Mín. 12", "— 60–90", "Nenhum deck" ], css_select(".deck-metric dd").map { _1.text.squish }
+    assert_equal [ "0 Públicos 0", "— Mín. 12", "— 60–90", "Nenhum deck Standard" ], css_select(".deck-metric dd").map { _1.text.squish }
     assert_select "a[href=?]", new_deck_path, text: "Crie seu primeiro deck"
     assert_select "table", 0
+  end
+
+  test "LAY-15 the legality card names the format at its right" do
+    sign_in_as @one
+
+    get decks_path
+
+    assert_select ".deck-metric.h-100 dt", "Legalidade"
+    assert_select ".deck-metric dd > span", "Standard"
   end
 
   test "LAY-36 the table keeps the five columns and the TWDA badge next to the name" do

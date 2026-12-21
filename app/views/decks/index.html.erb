@@ -14,7 +14,7 @@
     <% [ [ t(".total_decks"), @overview.total, t(".public_count", count: @overview.public_count) ],
          [ t(".crypt_average"), average.(@overview.crypt_average), t(".crypt_minimum", minimum: Deck::Legality::CRYPT_MIN) ],
          [ t(".library_average"), average.(@overview.library_average), "#{Deck::Legality::LIBRARY_RANGE.min}–#{Deck::Legality::LIBRARY_RANGE.max}" ],
-         [ t(".legality"), (@overview.total.zero? ? t(".no_decks") : t(".legal_count", count: @overview.legal_count, total: @overview.total)), nil ] ].each_with_index do |(label, value, detail), index| %>
+         [ t(".legality"), (@overview.total.zero? ? t(".no_decks") : t(".legal_count", count: @overview.legal_count, total: @overview.total)), t(".format_name") ] ].each_with_index do |(label, value, detail), index| %>
       <div class="col">
         <div class="<%= [ "deck-metric h-100", ("deck-metric--accent" if index.zero?),
                      ("deck-metric--legal" if index == 3 && @overview.total.positive? && @overview.legal_count == @overview.total) ].compact.join(" ") %>">

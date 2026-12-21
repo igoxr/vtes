@@ -977,6 +977,7 @@ pt-BR:
       library_average: "Biblioteca média"
       legal_count: "%{count} de %{total} legais"
       no_decks: "Nenhum deck"
+      format_name: "Standard"
       empty: "Você ainda não tem decks."
       empty_create: "Crie seu primeiro deck"
       name: "Nome"
