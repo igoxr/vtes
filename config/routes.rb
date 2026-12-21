@@ -28,7 +28,9 @@ Rails.application.routes.draw do
   end
   resources :deck_cards, only: :create
   resource :collection, only: :show do
-    resources :items, only: %i[create edit update destroy], controller: "collection_items"
+    resources :items, only: %i[create edit update destroy], controller: "collection_items" do
+      resource :quantity, only: :update, controller: "collection_item_quantities"
+    end
     resource :export, only: :show, controller: "collection_exports"
     resource :import, only: %i[new create show destroy], controller: "collection_imports" do
       post :confirm

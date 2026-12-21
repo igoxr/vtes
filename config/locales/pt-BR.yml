@@ -698,6 +698,13 @@ pt-BR:
       edit: "Editar"
       remove: "Remover"
       confirm_remove: "Remover este item da coleção?"
+      decrease: "Diminuir quantidade"
+      increase: "Aumentar quantidade"
+  collection_item_quantities:
+    update:
+      updated: "Quantidade atualizada."
+      minimum: "%{card}: a quantidade mínima é 1."
+      maximum: "%{card}: a quantidade máxima é 9999."
   collection_items:
     create:
       added: "Impressão adicionada à coleção."

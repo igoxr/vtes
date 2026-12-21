@@ -29,6 +29,13 @@ class CollectionItem < ApplicationRecord
     false
   end
 
+  # One step up or down, written only while the result stays in QUANTITY_RANGE (LAY-37): a single
+  # conditional UPDATE, so two concurrent clicks cannot leave the range. false writes nothing.
+  def step_quantity(step)
+    self.class.where(id:).where("quantity + ? BETWEEN ? AND ?", step, QUANTITY_RANGE.begin, QUANTITY_RANGE.end)
+        .update_all([ "quantity = quantity + ?, updated_at = ?", step, Time.current ]) == 1
+  end
+
   # Adds to the user's item with the same key or builds a new one. Returns the
   # record, persisted or carrying errors (a sum past the maximum is rejected).
   def self.add(user:, printing:, quantity:, condition: "", language: "")

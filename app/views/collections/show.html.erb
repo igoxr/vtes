@@ -63,9 +63,21 @@
               <% end %>
             </p>
             <dl class="card-attributes">
-              <% [ [ "set", t(".set"), item.printing.card_set.abbrev ],
-                   [ "quantity", t(".quantity"), item.quantity ],
-                   [ "condition", t(".condition"), item.condition.present? ? t("collection_items.conditions.#{item.condition}") : t(".not_informed") ],
+              <div class="card-attribute">
+                <dt><%= t(".set") %></dt>
+                <dd class="collection-item-set"><%= item.printing.card_set.abbrev %></dd>
+              </div>
+              <div class="card-attribute">
+                <dt><%= t(".quantity") %></dt>
+                <dd class="d-flex align-items-center gap-2">
+                  <%= button_to(collection_item_quantity_path(item), method: :patch, params: { step: -1, page: @page.page }, class: "btn btn-outline-secondary btn-sm",
+                                disabled: item.quantity <= CollectionItem::QUANTITY_RANGE.begin, aria: { label: t(".decrease") }, title: t(".decrease")) { render Components::IconComponent.new(:"dash-lg") } %>
+                  <span class="collection-item-quantity"><%= item.quantity %></span>
+                  <%= button_to(collection_item_quantity_path(item), method: :patch, params: { step: 1, page: @page.page }, class: "btn btn-outline-secondary btn-sm",
+                                aria: { label: t(".increase") }, title: t(".increase")) { render Components::IconComponent.new(:"plus-lg") } %>
+                </dd>
+              </div>
+              <% [ [ "condition", t(".condition"), item.condition.present? ? t("collection_items.conditions.#{item.condition}") : t(".not_informed") ],
                    [ "language", t(".language"), item.language.present? ? t("collection_items.languages.#{item.language}") : t(".not_informed") ] ].each do |field, label, value| %>
                 <div class="card-attribute">
                   <dt><%= label %></dt>

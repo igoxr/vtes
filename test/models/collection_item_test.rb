@@ -188,4 +188,19 @@ class CollectionItemTest < ActiveSupport::TestCase
     assert item.errors.of_kind?(:printing_id, :taken)
     assert_equal [ [ "damaged", 3 ] ], CollectionItem.where(user: @user).pluck(:condition, :quantity)
   end
+
+  test "LAY-37 step_quantity writes only inside 1..9999 and leaves the record otherwise" do
+    card = Card.create!(id: 100_777, kind: :library, name: "Stepper", card_type: "Action")
+    printing = Printing.create!(card:, card_set: CardSet.create!(abbrev: "STP", vekn_id: 77))
+    item = CollectionItem.create!(user: users(:one), printing:, quantity: 1)
+
+    assert_not item.step_quantity(-1)
+    assert_equal 1, item.reload.quantity
+    assert item.step_quantity(1)
+    assert_equal 2, item.reload.quantity
+
+    item.update!(quantity: 9999)
+    assert_not item.step_quantity(1)
+    assert_equal 9999, item.reload.quantity
+  end
 end

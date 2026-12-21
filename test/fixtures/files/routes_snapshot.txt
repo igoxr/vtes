@@ -57,6 +57,8 @@ PATCH /decks/:id(.:format) decks#update
 PUT /decks/:id(.:format) decks#update
 DELETE /decks/:id(.:format) decks#destroy
 POST /deck_cards(.:format) deck_cards#create
+PATCH /collection/items/:item_id/quantity(.:format) collection_item_quantities#update
+PUT /collection/items/:item_id/quantity(.:format) collection_item_quantities#update
 POST /collection/items(.:format) collection_items#create
 GET /collection/items/:id/edit(.:format) collection_items#edit
 PATCH /collection/items/:id(.:format) collection_items#update
