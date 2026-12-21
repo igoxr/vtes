@@ -1264,7 +1264,9 @@
      three figures over the whole collection. */
   .collection-description,
   .collection-bracket,
-  .collection-kpi span {
+  .collection-kpi span,
+  .decks-description,
+  .deck-metric span {
     color: var(--text-secondary);
   }
 
@@ -1281,7 +1283,8 @@
     color: var(--accent-primary);
   }
 
-  .collection-kpi {
+  .collection-kpi,
+  .deck-metric {
     padding: var(--space-2) var(--space-3);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);

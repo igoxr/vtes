@@ -959,6 +959,17 @@ pt-BR:
     index:
       title: "Meus decks"
       new: "Novo deck"
+      count:
+        one: "1 deck"
+        other: "%{count} decks"
+      description: "Gerencie suas listas pessoais, visibilidade e legalidade no formato padrão."
+      total_decks: "Total de decks"
+      public_count: "Públicos %{count}"
+      crypt_average: "Cripta média"
+      crypt_minimum: "Mín. %{minimum}"
+      library_average: "Biblioteca média"
+      legal_count: "%{count} de %{total} legais"
+      no_decks: "Nenhum deck"
       empty: "Você ainda não tem decks."
       empty_create: "Crie seu primeiro deck"
       name: "Nome"

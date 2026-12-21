@@ -5,6 +5,7 @@ class DecksController < ApplicationController
 
   def index
     @decks = Current.user.decks.includes(:twda_origin, deck_cards: :card).order(updated_at: :desc)
+    @overview = Deck::ListOverview.new(@decks)
   end
 
   def show

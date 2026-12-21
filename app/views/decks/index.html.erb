@@ -1,9 +1,29 @@
 <% breadcrumb([ t("breadcrumbs.decks"), nil ]) %>
-<h1><%= t(".title") %></h1>
-<div class="d-flex flex-wrap align-items-center gap-2 my-3">
-  <%= render Components::ButtonComponent.new(t(".new"), href: new_deck_path, variant: :outline, icon: :"plus-lg") %>
-  <%= render Components::ButtonComponent.new(t(".style_profile"), href: style_profile_path, variant: :ghost, icon: :"style-profile") %>
-</div>
+<% average = ->(value) { value ? number_with_precision(value, precision: 1, separator: ",", strip_insignificant_zeros: true) : "—" } %>
+<%= render Components::CardComponent.new(class: "decks-header mb-4") do %>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <h1 class="mb-0"><%= t(".title") %></h1>
+    <%= render Components::BadgeComponent.new(t(".count", count: @overview.total), variant: :outline, class: "decks-total") %>
+  </div>
+  <p class="decks-description"><%= t(".description") %></p>
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <%= render Components::ButtonComponent.new(t(".new"), href: new_deck_path, variant: :outline, icon: :"plus-lg") %>
+    <%= render Components::ButtonComponent.new(t(".style_profile"), href: style_profile_path, variant: :ghost, icon: :"style-profile") %>
+  </div>
+  <dl class="row row-cols-1 row-cols-md-2 g-2 mb-0">
+    <% [ [ t(".total_decks"), @overview.total, t(".public_count", count: @overview.public_count) ],
+         [ t(".crypt_average"), average.(@overview.crypt_average), t(".crypt_minimum", minimum: Deck::Legality::CRYPT_MIN) ],
+         [ t(".library_average"), average.(@overview.library_average), "#{Deck::Legality::LIBRARY_RANGE.min}–#{Deck::Legality::LIBRARY_RANGE.max}" ],
+         [ t(".legality"), (@overview.total.zero? ? t(".no_decks") : t(".legal_count", count: @overview.legal_count, total: @overview.total)), nil ] ].each do |label, value, detail| %>
+      <div class="col">
+        <div class="deck-metric h-100">
+          <dt><%= label %></dt>
+          <dd class="d-flex justify-content-between align-items-baseline gap-2 mb-0"><strong><%= value %></strong> <%= tag.span(detail) if detail %></dd>
+        </div>
+      </div>
+    <% end %>
+  </dl>
+<% end %>
 
 <% if @decks.empty? %>
   <p><%= t(".empty") %> <%= link_to t(".empty_create"), new_deck_path %></p>

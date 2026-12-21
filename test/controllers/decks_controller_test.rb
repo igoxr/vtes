@@ -173,6 +173,45 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody", 0
   end
 
+  test "LAY-14 the header has the title, badge, description, new deck button and the four metrics in order" do
+    Deck.create!(user: @one, name: "A", public: true).deck_cards.create!(card: @vampire, quantity: 12)
+    Deck.create!(user: @one, name: "B").deck_cards.create!(card: @vampire, quantity: 13)
+    sign_in_as @one
+
+    get decks_path
+
+    assert_select ".decks-header h1", "Meus decks"
+    assert_select ".decks-header .decks-total", "2 decks"
+    assert_select ".decks-header p", "Gerencie suas listas pessoais, visibilidade e legalidade no formato padrão."
+    assert_select ".decks-header a[href=?]", new_deck_path, "Novo deck"
+    assert_select ".decks-header a[href=?]", style_profile_path, "Meu estilo"
+    assert_select ".decks-header dl.row-cols-1.row-cols-md-2"
+    assert_equal [ "Total de decks", "Cripta média", "Biblioteca média", "Legalidade" ], css_select(".deck-metric dt").map { _1.text.strip }
+    assert_equal [ "2 Públicos 1", "12,5 Mín. 12", "— 60–90", "0 de 2 legais" ], css_select(".deck-metric dd").map { _1.text.squish }
+    assert_select ".decks-header table", 0
+    assert_select "table", 1
+  end
+
+  test "LAY-16 without decks shows no average, no legality count and the action to create one" do
+    sign_in_as @one
+
+    get decks_path
+
+    assert_equal [ "0 Públicos 0", "— Mín. 12", "— 60–90", "Nenhum deck" ], css_select(".deck-metric dd").map { _1.text.squish }
+    assert_select "a[href=?]", new_deck_path, text: "Crie seu primeiro deck"
+    assert_select "table", 0
+  end
+
+  test "LAY-36 the table keeps the five columns and the TWDA badge next to the name" do
+    sign_in_as @one
+    copy = copy_twda_deck("10009", name: "With missing", missing: [ 1 ])
+
+    get decks_path
+
+    assert_equal [ "Nome", "Visibilidade", "Cripta", "Biblioteca", "Legalidade" ], css_select("thead th").map { _1.text.strip }
+    assert_select "#{name_cell(copy)} .twda-origin-badge", 1
+  end
+
   test "shows section totals and the legal or illegal badge" do
     legal = Deck.create!(user: @one, name: "Legal deck")
     legal.deck_cards.create!(card: @vampire, quantity: 12)

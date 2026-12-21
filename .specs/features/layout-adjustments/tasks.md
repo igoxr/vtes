@@ -81,7 +81,7 @@ Decisões do design respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answe
   Where: `collection_imports/new.html.erb`, `show.html.erb`, `_rows.html.erb` (só classes e tokens). Testes: textos e contrato de `new`; prévia com filtros, colunas, ações e paginação; relatório aplicado com download de rejeitadas; CSV exportado reimportável com as colunas reais.
   Gate: `test/controllers/collection_imports_controller_test.rb test/integration/collection_csv_round_trip_test.rb test/models/collection/csv_import_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
   Commit: `style(colecao): alinhar a importação ao visual da coleção`
-- [ ] **S16** Cabeçalho de `/decks` com quatro métricas e tabela mantida - LAY-14, LAY-15, LAY-16, LAY-36 **[Desenvolvedor]**
+- [x] **S16** Cabeçalho de `/decks` com quatro métricas e tabela mantida - LAY-14, LAY-15, LAY-16, LAY-36 **[Desenvolvedor]**
   Where: `app/models/deck/list_overview.rb`, `decks/index.html.erb`, `pt-BR.yml`, `_components.scss`. Testes de modelo LAY-15 (média só com decks com cartas na seção, `nil` sem nenhum, públicos, legais); controller LAY-14 (título, badge, descrição, “Novo deck”, ordem das métricas), LAY-16 (sem decks: “Nenhum deck”, “—”, ação de criar), LAY-36 (colunas e badge TWDA).
   Gate: `test/models/deck/list_overview_test.rb test/models/deck/legality_test.rb test/controllers/decks_controller_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
   Commit: `feat(decks): resumir os decks no cabeçalho da listagem`
