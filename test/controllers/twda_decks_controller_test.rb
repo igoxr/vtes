@@ -559,6 +559,26 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".twda-strategy-admin table", 1
   end
 
+  test "LAY-24 each header badge takes its own colors, with no utility that overrides them" do
+    admin, = corrected_deck
+    sign_in_as admin
+    get twda_deck_path("adm")
+
+    %w[event strategy].each do |style|
+      assert_select ".deck-detail-kicker .badge.deck-badge--#{style}", 1
+      assert_select ".deck-detail-kicker .badge.deck-badge--#{style}.text-body", 0
+      assert_select ".deck-detail-kicker .badge.deck-badge--#{style}.border-secondary", 0
+    end
+  end
+
+  test "LAY-26 the history control is a closed native details whose summary carries a down arrow" do
+    admin, = corrected_deck
+    sign_in_as admin
+    get twda_deck_path("adm")
+
+    assert_select "details.twda-strategy-history:not([open]) > summary:not(.btn) > svg.icon-chevron-down[aria-hidden=true]", 1
+  end
+
   def detailed_deck
     clan = Clan.find_or_create_by!(name: "Salubri")
     aus = Discipline.find_or_create_by!(abbrev: "aus") { _1.name = "Auspex" }

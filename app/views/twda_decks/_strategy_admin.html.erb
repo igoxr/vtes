@@ -29,7 +29,7 @@
 
   <%# Closed until asked (LAY-26), without script. %>
   <details class="twda-strategy-history">
-    <summary><%= t(".history") %> <span class="badge deck-badge"><%= audits.size %></span></summary>
+    <summary><%= t(".history") %> <span class="badge deck-badge"><%= audits.size %></span> <%= render Components::IconComponent.new(:"chevron-down", size: 12) %></summary>
     <h2 id="twda-strategy-audits"><%= t(".audits") %></h2>
     <% if audits.empty? %>
       <p><%= t(".no_audits") %></p>

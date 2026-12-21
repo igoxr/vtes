@@ -4,7 +4,8 @@ module Components
     VARIANTS = {
       default: "text-bg-primary",
       secondary: "text-bg-secondary",
-      outline: "border border-secondary text-body"
+      outline: "border border-secondary text-body",
+      bare: nil # the caller's class colors it: no utility with !important in the way
     }.freeze
     TONES = { library: "text-bg-library", crypt: "text-bg-crypt" }.freeze
 

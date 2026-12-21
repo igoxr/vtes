@@ -1630,7 +1630,14 @@
     align-items: center;
     gap: var(--space-1);
     border: 1px solid var(--warning);
-    color: var(--warning) !important;
+    background: color-mix(in srgb, var(--warning) 14%, var(--bg-surface));
+    color: var(--warning);
+  }
+
+  .badge.deck-badge--strategy {
+    border: 1px solid var(--border-control);
+    background: var(--bg-surface-elevated);
+    color: var(--text-secondary);
   }
 
   .badge.deck-badge--strategy::before {
@@ -1829,6 +1836,27 @@
   .twda-strategy-admin > .twda-strategy-history {
     flex-basis: 100%;
     margin: 0;
+  }
+
+  /* "Histórico" reads as a bordered button with a down arrow; still a native details (LAY-26). */
+  .twda-strategy-history > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .twda-strategy-history > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .twda-strategy-history[open] > summary .icon {
+    transform: rotate(180deg);
   }
 
   /* One colour per card type, for the bar, the pill and panel icons and the line chips. */

@@ -387,4 +387,10 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
       end
     end
   end
+
+  test "LAY-24 the gold result badge and the grey strategy badge keep AA" do
+    gold = blend(@tokens["warning"], 0.14, @tokens["bg-surface"])
+    assert_operator ratio(@tokens["warning"], gold), :>=, 4.5
+    assert_operator ratio(@tokens["text-secondary"], @tokens["bg-surface-elevated"]), :>=, 4.5
+  end
 end

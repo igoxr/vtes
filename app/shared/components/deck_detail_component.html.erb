@@ -6,7 +6,7 @@
         <p class="deck-detail-kicker">
           <% @kicker.each do |text, style| %>
             <%= render Components::BadgeComponent.new(safe_join([ (render(Components::IconComponent.new(:trophy, size: 12)) if style == :result), text ].compact, " "),
-                  variant: :outline, class: ("deck-badge deck-badge--#{style}" if style)) %>
+                  variant: (style ? :bare : :outline), class: ("deck-badge deck-badge--#{style}" if style)) %>
           <% end %>
           <%= tag.span(@note) if @note.present? %>
         </p>
