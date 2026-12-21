@@ -1,6 +1,6 @@
 # layout-adjustments proofs
 
-**HEAD**: 1bb4f5a
+**HEAD**: 591c5db
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 52 pass, 6 fail
@@ -71,19 +71,19 @@
 `Run all` - exit 0
 
 ```
-CardsControllerTest# the_catalog_is_public_and_needs_no_session_(CAT-15) = 0.05 s = .
-CardsControllerTest# LAY-38_the_library_filters_draw_a_svg_on_each_type_and_discipline_chip = 0.05 s = .
-CardsControllerTest# the_card-level_artists_are_listed_in_source_order_(CAT-17) = 0.06 s = .
-CardsControllerTest# a_NUL_byte_in_the_term_does_not_break_the_public_page = 0.06 s = .
-CardsControllerTest# the_breadcrumb_is_a_full-width_sticky_bar_right_below_the_top_bar,_its_items_centred_with_the_house_(LRF-24) = 0.11 s = .
-CardsControllerTest# card,_precon_and_TWDA_details_share_the_detail_frame:_sidebar,_navbar,_centred_page_bar;_listings_do_not_(LRF-19) = 0.18 s = .
-CardsControllerTest# the_card_page_links_to_the_winning_decks_that_hold_it,_resolved_lines_only_(TWDA-18) = 0.07 s = .
-CardsControllerTest# the_official_text_keeps_its_line_breaks_and_is_escaped = 0.06 s = .
-CardsControllerTest# the_breadcrumb_replaces_the_way_back_on_the_details;_the_card_bar_holds_only_the_trail_(LRF-23) = 0.10 s = .
-CardsControllerTest# the_expansion_control_lists_the_55_CAT-27_labels_in_order_with_the_canonical_key_as_value,_ANY_selected_(CAT-27) = 0.07 s = .
-CardsControllerTest# an_unknown_kind_falls_back_to_crypt = 0.06 s = .
-CardsControllerTest# NUL_bytes_in_a_regex_term_or_in_an_array_filter_do_not_break_the_page = 0.08 s = .
+DeckSuggestionsControllerTest# is_read-only:_the_GET_changes_neither_the_cards_nor_updated_at_(SUG-10) = 0.04 s = .
+DeckSuggestionsControllerTest# LAY-38_the_affinity_explanation_draws_the_svg_of_a_matched_card_type = 0.05 s = .
+DeckSuggestionsControllerTest# the_legal_groups_filter_starts_checked_and_the_illegal_crypt_notice_shows_only_when_it_hides_the_crypt_(USA-05,_USA-07) = 0.18 s = .
+DeckSuggestionsControllerTest# PATCH_saves_the_preference_and_redirects_303_keeping_section,_filters_and_page_(USA-04,_USA-51) = 0.16 s = .
+DeckSuggestionsControllerTest# style=1_with_a_non-empty_profile_still_honors_legal_groups_and_owned_(G-03) = 0.05 s = .
+DeckSuggestionsControllerTest# a_clan_match_is_explained_over_the_crypt_(STY-08,_STY-12) = 0.05 s = .
+DeckSuggestionsControllerTest# candidate_links_break_out_of_the_frame_to_the_card_page_(SUG-10) = 0.04 s = .
+DeckSuggestionsControllerTest# ownership_shows_only_with_owned=1_and_never_for_a_candidate_with_no_copies_(SUG-08) = 0.07 s = .
+DeckSuggestionsControllerTest# the_main_seed_is_a_bold_link_out_of_the_frame_and_the_other_pairs_sit_in_a_closed_section_(USA-39,_USA-40,_USA-54) = 0.06 s = .
+DeckSuggestionsControllerTest# the_style_checkbox_reflects_the_saved_preference_and_submits_its_own_PATCH_form_(USA-04) = 0.06 s = .
+DeckSuggestionsControllerTest# seeds_that_appear_in_no_TWDA_deck_show_the_no-suggestions_state_(SUG-09) = 0.04 s = .
+DeckSuggestionsControllerTest# a_candidate_that_is_itself_the_only_seed_has_no_pair_to_show_(SUG-04) = 0.04 s = .
 
-Finished in 16.123571s, 27.9715 runs/s, 327.9670 assertions/s.
-451 runs, 5288 assertions, 0 failures, 0 errors, 0 skips
+Finished in 13.917364s, 32.4774 runs/s, 380.2444 assertions/s.
+452 runs, 5292 assertions, 0 failures, 0 errors, 0 skips
 ```
