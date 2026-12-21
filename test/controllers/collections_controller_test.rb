@@ -27,12 +27,12 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Minha coleção"
-    assert_select "tbody tr", 1
-    assert_select "tbody tr td:nth-child(1) a[href=?]", card_path(@abactor), "Abactor"
-    assert_select "tbody tr td:nth-child(2)", "V5"
-    assert_select "tbody tr td:nth-child(3)", "3"
-    assert_select "tbody tr td:nth-child(4)", "Praticamente nova"
-    assert_select "tbody tr td:nth-child(5)", "Português"
+    assert_select ".collection-item", 1
+    assert_select ".collection-item-name a[href=?]", card_path(@abactor), "Abactor"
+    assert_select ".collection-item-set", "V5"
+    assert_select ".collection-item-quantity", "3"
+    assert_select ".collection-item-condition", "Praticamente nova"
+    assert_select ".collection-item-language", "Português"
     assert_no_match "Anson", response.body
     assert_no_match "Danificada", response.body
   end
@@ -44,8 +44,8 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
 
     get collection_path
 
-    assert_select "tbody tr", 1
-    assert_select "tbody tr td:nth-child(3)", "7"
+    assert_select ".collection-item", 1
+    assert_select ".collection-item-quantity", "7"
     assert_no_match "Abactor", response.body
   end
 
@@ -115,10 +115,10 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
 
     get collection_path
 
-    assert_select "tbody tr", 2
-    assert_select "tbody tr:nth-child(1) td:nth-child(1)", /\(Grupo 3\)/
-    assert_select "tbody tr:nth-child(1) td:nth-child(1)", { text: /Avançada/, count: 0 }
-    assert_select "tbody tr:nth-child(2) td:nth-child(1)", /\(Grupo 3, Avançada\)/
+    assert_select ".collection-item", 2
+    assert_select ".collection-items > li:nth-child(1) .collection-item-name", /\(Grupo 3\)/
+    assert_select ".collection-items > li:nth-child(1) .collection-item-name", { text: /Avançada/, count: 0 }
+    assert_select ".collection-items > li:nth-child(2) .collection-item-name", /\(Grupo 3, Avançada\)/
   end
 
   test "empty condition and language show the not informed label" do
@@ -127,8 +127,8 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
 
     get collection_path
 
-    assert_select "tbody tr td:nth-child(4)", "Não informado"
-    assert_select "tbody tr td:nth-child(5)", "Não informado"
+    assert_select ".collection-item-condition", "Não informado"
+    assert_select ".collection-item-language", "Não informado"
   end
 
   test "orders by card name, set release date, condition and language" do
@@ -141,7 +141,7 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
 
     get collection_path
 
-    assert_equal %w[5 4 3 2 1], css_select("tbody tr td:nth-child(3)").map { _1.text.strip }
+    assert_equal %w[5 4 3 2 1], css_select(".collection-item-quantity").map { _1.text.strip }
   end
 
   test "paginates at 50 per page" do
@@ -152,13 +152,13 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as @one
 
     get collection_path
-    assert_select "tbody tr", 50
+    assert_select ".collection-item", 50
     assert_no_match "Card 51", response.body
     assert_select "a[href=?]", collection_path(page: 2), "Próxima"
 
     get collection_path(page: 2)
-    assert_select "tbody tr", 1
-    assert_select "tbody tr td:nth-child(1) a", "Card 51"
+    assert_select ".collection-item", 1
+    assert_select ".collection-item-name a", "Card 51"
     assert_select "a[href=?]", collection_path(page: 1), "Anterior"
   end
 
@@ -182,5 +182,44 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav a[href=?]", collection_path, "Minha coleção"
     assert_select "#sidebar [aria-labelledby=sidebar-inventory] a[href=?]", collection_path, "Minha coleção"
     assert_select "body > nav #account-menu a.dropdown-item[href=?]", collection_path, "Minha coleção"
+  end
+
+  test "LAY-27 each item is a card with card, set, quantity, condition, language, group, advanced and actions" do
+    item = CollectionItem.create!(user: @one, printing: printing(@anson_adv, @kot), quantity: 2, condition: "near_mint", language: "pt")
+    sign_in_as @one
+
+    get collection_path
+
+    assert_select "ul.collection-items.row-cols-1.row-cols-lg-2 > li", 1
+    assert_select ".collection-item .collection-item-name", /Anson\s+\(Grupo 3, Avançada\)/
+    assert_equal [ "Expansão", "Quantidade", "Condição", "Idioma" ], css_select(".collection-item dt").map { _1.text.strip }
+    assert_equal [ "KoT", "2", "Praticamente nova", "Português" ], css_select(".collection-item dd").map { _1.text.strip }
+    assert_select ".collection-item-actions a[href=?]", edit_collection_item_path(item), "Editar"
+    assert_select ".collection-item-actions form[action=?][data-turbo-confirm=?] button", collection_item_path(item), "Remover este item da coleção?", /Remover/
+  end
+
+  test "LAY-27 the list shows the total, the page and both directions of the pagination" do
+    CollectionItem.create!(user: @one, printing: printing(@abactor, @v5), quantity: 1)
+    CollectionItem.create!(user: @one, printing: printing(@abactor, @kot), quantity: 1)
+    CollectionItem.create!(user: @one, printing: printing(@anson_base, @v5), quantity: 1)
+    sign_in_as @one
+
+    stub_const(CollectionsController, :PER_PAGE, 1) { get collection_path(page: 2) }
+
+    assert_select "p", "3 itens na coleção (Página 2 de 3)"
+    assert_select "a[href=?]", collection_path(page: 1), "Anterior"
+    assert_select "a[href=?]", collection_path(page: 3), "Próxima"
+  end
+
+  test "LAY-13 import, export, edit and remove keep their destinations and the removal confirmation" do
+    item = CollectionItem.create!(user: @one, printing: printing(@abactor, @v5), quantity: 1)
+    sign_in_as @one
+
+    get collection_path
+
+    assert_select "a[href=?]", new_collection_import_path, "Importar CSV"
+    assert_select "a[href=?]", collection_export_path(format: :csv), "Exportar CSV"
+    assert_select "a[href=?]", edit_collection_item_path(item), "Editar"
+    assert_select "form[action=?][data-turbo-confirm=?] input[name=_method][value=delete]", collection_item_path(item), "Remover este item da coleção?"
   end
 end

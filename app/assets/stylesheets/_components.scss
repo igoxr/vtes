@@ -1287,6 +1287,16 @@
     border-radius: var(--radius-lg);
   }
 
+  .collection-item-name {
+    font-weight: 600;
+    margin-block-end: var(--space-2);
+  }
+
+  .collection-item-name span {
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+
   /* Deck detail (DeckDetailComponent, LRF-14): the badge's label is a micro-label (the global
      dt rule, LRF-28); the TWDA-format lists carry each card type as a small outline badge. */
   /* The header's own lines: the kind and release above the title, the badges below it. */

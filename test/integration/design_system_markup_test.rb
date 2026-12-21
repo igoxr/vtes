@@ -660,8 +660,8 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr form.button_to[data-turbo-confirm=?] button.btn.btn-danger", t("decks.section.confirm_remove"), text: t("decks.section.remove")
 
     pages["collections#show"].call
-    assert_select "tbody tr td:last-child a.btn.btn-outline-secondary.btn-sm", text: t("collections.show.edit")
-    assert_select "tbody tr td:last-child form.button_to[data-turbo-confirm=?] button.btn.btn-danger.btn-sm", t("collections.show.confirm_remove"), text: t("collections.show.remove")
+    assert_select ".collection-item-actions a.btn.btn-outline-secondary.btn-sm", text: t("collections.show.edit")
+    assert_select ".collection-item-actions form.button_to[data-turbo-confirm=?] button.btn.btn-danger.btn-sm", t("collections.show.confirm_remove"), text: t("collections.show.remove")
 
     pages["collection_imports#show"].call
     assert_select "nav[aria-label=?] > .nav.nav-tabs > a.nav-link", t("collection_imports.show.filter_label"), CollectionImportsController::STATUSES.size

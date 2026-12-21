@@ -50,19 +50,37 @@
   <% if @page.records.empty? %>
     <p><%= t(".out_of_range") %> <%= link_to t(".last_page"), collection_path(page: @page.total_pages) %></p>
   <% else %>
-    <% headers = [ t(".card"), t(".set"), t(".quantity"), t(".condition"), t(".language"), t(".actions") ] %>
-    <% rows = @page.records.map do |item|
-         card = item.printing.card
-         details = [ (t(".group", group: card.crypt_group) if card.crypt_group.present?), (t(".advanced") if card.advanced) ].compact.join(", ") if card.crypt?
-         [ safe_join([ link_to(card.name, card_path(card)), ("(#{details})" if card.crypt?) ].compact, " "),
-           item.printing.card_set.abbrev,
-           item.quantity,
-           item.condition.present? ? t("collection_items.conditions.#{item.condition}") : t(".not_informed"),
-           item.language.present? ? t("collection_items.languages.#{item.language}") : t(".not_informed"),
-           safe_join([ render(Components::ButtonComponent.new(t(".edit"), href: edit_collection_item_path(item), variant: :outline, size: :sm, icon: :pencil)),
-                       button_to(collection_item_path(item), method: :delete, form: { data: { turbo_confirm: t(".confirm_remove") } }, class: "btn btn-danger btn-sm") { action_label(:trash, t(".remove")) } ], " ") ]
-       end %>
-    <%= render "partials/table", headers:, rows: %>
+    <ul class="collection-items row row-cols-1 row-cols-lg-2 g-3 list-unstyled">
+      <% @page.records.each do |item| %>
+        <% card = item.printing.card %>
+        <li class="col">
+          <%= render Components::CardComponent.new(class: "collection-item h-100") do %>
+            <p class="collection-item-name">
+              <%= link_to card.name, card_path(card) %>
+              <% if card.crypt? %>
+                <% details = [ (t(".group", group: card.crypt_group) if card.crypt_group.present?), (t(".advanced") if card.advanced) ].compact.join(", ") %>
+                <span>(<%= details %>)</span>
+              <% end %>
+            </p>
+            <dl class="card-attributes">
+              <% [ [ "set", t(".set"), item.printing.card_set.abbrev ],
+                   [ "quantity", t(".quantity"), item.quantity ],
+                   [ "condition", t(".condition"), item.condition.present? ? t("collection_items.conditions.#{item.condition}") : t(".not_informed") ],
+                   [ "language", t(".language"), item.language.present? ? t("collection_items.languages.#{item.language}") : t(".not_informed") ] ].each do |field, label, value| %>
+                <div class="card-attribute">
+                  <dt><%= label %></dt>
+                  <dd class="collection-item-<%= field %>"><%= value %></dd>
+                </div>
+              <% end %>
+            </dl>
+            <div class="collection-item-actions d-flex flex-wrap gap-2">
+              <%= render Components::ButtonComponent.new(t(".edit"), href: edit_collection_item_path(item), variant: :outline, size: :sm, icon: :pencil) %>
+              <%= button_to(collection_item_path(item), method: :delete, form: { data: { turbo_confirm: t(".confirm_remove") } }, class: "btn btn-danger btn-sm") { action_label(:trash, t(".remove")) } %>
+            </div>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
   <% end %>
 
   <% if @page.total_pages > 1 %>

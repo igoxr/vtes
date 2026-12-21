@@ -131,6 +131,23 @@ class CollectionItemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "select[name='collection_item[language]'] option[selected][value='es']"
   end
 
+  test "LAY-34 editing from a card shows the set, the card, the fields, both buttons and the current errors" do
+    item = item_of(@one, quantity: 4)
+    sign_in_as @one
+
+    get edit_collection_item_path(item)
+
+    assert_select "p", /Abactor\s+\(Expansão: V5\)/
+    assert_equal [ "Quantidade", "Condição", "Idioma" ], css_select("label.form-label").map { _1.text.strip }
+    assert_select "button[type=submit]", "Salvar"
+    assert_select "a[href=?]", collection_path, "Cancelar"
+
+    patch collection_item_path(item), params: { collection_item: { quantity: "0", condition: "", language: "" } }
+
+    assert_response :unprocessable_content
+    assert_select "ul.error li", /Quantidade/
+  end
+
   test "owner updates quantity, condition and language and the other user's item is untouched (COL-04)" do
     mine = item_of(@one)
     theirs = item_of(@two, quantity: 9, condition: "damaged", language: "fr")

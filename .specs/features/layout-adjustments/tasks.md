@@ -69,7 +69,7 @@ Decisões do design respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answe
   Where: `app/models/collection/summary.rb`, `collections_controller.rb`, `collections/show.html.erb`, `pt-BR.yml`. Testes de modelo LAY-40 (cópias, cripta/biblioteca e %, edições e cartas únicas com itens em mais de uma página); controller LAY-10 (ações com coleção vazia), LAY-11 (textos e ações), LAY-28 (link de importação real, sem “VDB”/“LackeyCCG”).
   Gate: `test/models/collection/summary_test.rb test/controllers/collections_controller_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
   Commit: `feat(colecao): resumir a coleção e redesenhar o estado vazio`
-- [ ] **S13** Cartões da coleção com dados, edição, remoção e paginação - LAY-13, LAY-27, LAY-34 **[Desenvolvedor]**
+- [x] **S13** Cartões da coleção com dados, edição, remoção e paginação - LAY-13, LAY-27, LAY-34 **[Desenvolvedor]**
   Where: `collections/show.html.erb` (grade de `CardComponent`), `collection_items/edit.html.erb`. Testes: cada cartão com carta, expansão, quantidade, condição, idioma, grupo/avançada, “Editar”, “Remover” com `turbo_confirm`; total, página e “Anterior”/“Próxima”; editar abre o formulário com os campos e erros atuais.
   Gate: `test/controllers/collections_controller_test.rb test/controllers/collection_items_controller_test.rb test/components/card_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
   Commit: `feat(colecao): listar os itens em cartões responsivos`
