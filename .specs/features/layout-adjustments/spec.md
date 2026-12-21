@@ -37,6 +37,7 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 | N1 | A apresentação da coleção perder ou alterar os dados de posse existentes. | LAY-12 |
 | N2 | Um usuário ganhar acesso a deck privado por causa do formulário de criação. | LAY-20 |
 | N3 | A apresentação esconder a correção de estratégia disponível ao administrador na TWDA. | LAY-08 |
+| N4 | Retirar o contorno dos botões levar junto o contorno de foco de teclado ou o limite visível em `forced-colors`. | LAY-52 |
 
 ## External behavior
 
@@ -105,6 +106,15 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 - Resposta verbatim às perguntas do design (2026-12-20): "B1. B; Q3. C; Q4. B; Q5. A; Q6. A; Q7. A; Q8. A; Q9. A" - interpretação relayed pelo Orquestrador: B1 B = copiar as imagens das cartas (~340 MB, ~4200 JPG) para o repositório, prévia sem hotlink (LAY-39, LAY-44, LAY-45); Q3 C = listar todos os clãs, por cópias (LAY-04, LAY-22); Q4 B = as três disciplinas mais frequentes (LAY-22, LAY-43); Q5 A = select em texto, SVGs na coluna Arquétipo (LAY-38); Q6 A = três fases, mesma spec/tasks (tasks.md); Q7 A = omitir expansão na TWDA (LAY-25); Q8 A = resumos de cripta e biblioteca na TWDA como no precon (LAY-43); Q9 A = LAY-38 com o mapa explícito fli/jud/viz -> flight/jus/vin (LAY-38). Interpretação indicada pelo usuário: Q27 B = "trocar tudo por SVGs copiados para o repositório" (sem hotlink, sem usar as fontes para disciplina e tipo); Q28 B = "todas as páginas do app que mostram disciplina ou tipo".
 - Respostas às verificações (2026-12-20, apresentadas como Q11–Q13 e relayed pelo Orquestrador), verbatim: "Q11. A; Q12. A; Q13. A" - Q11 A = manter a pílula “Todos” (LAY-23, AD-056); Q12 A = exibir o formato no cartão “Legalidade” (LAY-15, AD-056); Q13 A = aceitar as diferenças restantes das telas, listadas em `## Differences from the source` (AD-056).
 - Resposta à segunda rodada das telas (2026-12-21, Q14, relayed pelo Orquestrador), verbatim: "Q14. A" - corrigir as cores dos três selos do cabeçalho da TWDA (LAY-24) e o “Histórico” como botão com borda e seta para baixo, ainda recolhido e sem JS (LAY-26).
+- Ajuste 7 (2026-12-21, relayed pelo Orquestrador), pedido verbatim: "Todos os botões devem ser filled (retire o outline dos atuais)" - vale para o app inteiro; critérios LAY-46–LAY-57 e AD-057.
+- Q29 (F1) O que conta como botão - botões, links com cara de botão, chips e filtros, seletores de modo, steppers −/+ e paginação; links de texto, navbar e sidebar continuam links. Resposta verbatim: "recomendadas" - critérios LAY-46, LAY-48, LAY-54.
+- Q30 (F2) Ghosts que são ações ganham preenchimento neutro. Resposta verbatim: "recomendadas" - critérios LAY-47, LAY-50.
+- Q31 (F3) Carmim só na ação principal (uma por página, DSY-16); demais cinza preenchido. Resposta verbatim: "recomendadas" - critério LAY-49; “cinza” é o preenchimento neutro do `.btn-secondary` do design system (AD-057).
+- Q32 (F4) Destrutivas com preenchimento de perigo próprio, contraste testado. Resposta verbatim: "recomendadas" - critério LAY-51.
+- Q33 (F5) Manter o contorno de foco de teclado (2px e forced-colors); sai só o contorno em repouso. Resposta verbatim: "recomendadas" - critérios LAY-48, LAY-52 e Must never N4.
+- Q34 (F6) Chips/filtros/modos preenchidos, selecionado claramente diferente; bordas de caixas e campos permanecem. Resposta verbatim: "recomendadas" - critérios LAY-53, LAY-57.
+- Q35 (F7) Botões que as capturas mostram com contorno (Cancelar, Meu estilo) preenchidos mesmo assim. Resposta verbatim: "recomendadas" - critério LAY-55 e AD-057.
+- Q36 (F8) Selos "N cartas" (/collection) e "N decks" (/decks) com texto rosa e borda carmim da captura. Resposta verbatim: "recomendadas" - critério LAY-56 e AD-057.
 
 ## User Stories
 
@@ -230,6 +240,31 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 
 **Independent Test**: Navegar à tela de envio, inspecionar a prévia nos filtros e páginas e conferir os controles de confirmação/cancelamento/relatório.
 
+### P1: Botões preenchidos (ajuste 7)
+
+**User Story**: Como pessoa que usa qualquer tela do app, quero que todo botão tenha preenchimento, sem contorno em repouso, para reconhecer controles de um jeito só.
+
+**Why P1**: Pedido do usuário para o app inteiro (“Todos os botões devem ser filled”), com as escolhas Q29–Q36.
+
+**Acceptance Criteria**:
+
+1. **LAY-46** The system SHALL não renderizar nenhuma classe `btn-outline-*` no markup de `app/views`, `app/shared`, `app/helpers` e `app/javascript`, e usar `btn-link` somente no gatilho do menu de conta da navbar (`btn btn-link nav-link` de `_account_menu.html.erb`), que continua link (Q29).
+2. **LAY-47** WHEN `Components::ButtonComponent` é renderizado THEN the system SHALL emitir `btn-primary` para `primary`, `btn-danger` para `destructive` e o botão neutro preenchido `btn-secondary` para `secondary`, `outline` e `ghost`, mantendo `size`, `icon` e a exigência de `aria-label`/`title` do botão só com ícone (TAI-29).
+3. **LAY-48** WHEN um controle com cara de botão é renderizado — `.btn` de qualquer variante, inclusive o `label.btn` depois de `.btn-check`; `.page-link` de `PaginationComponent`; os `.nav-link` de `NavTabsComponent` no filtro “Todas/Importáveis/Rejeitadas” da prévia de importação; os chips `button.name-suggestion` de `/decks/new`; os steppers −/+ da coleção; o `summary` “Histórico” da TWDA; o gatilho da sidebar na navbar, o “Fechar menu” da sidebar e o “Sair” do cartão de conta — THEN the system SHALL dar-lhe em repouso um preenchimento opaco e uma borda de 1px cuja cor é `transparent` ou igual ao preenchimento, sem contorno visível; isto substitui a borda do “Histórico” (Q14, LAY-26) e o fundo transparente em repouso do “Sair” (TAI-30), e mantém a seta, o recolhimento e o nome acessível de cada um.
+4. **LAY-49** The system SHALL pintar com o carmim de ação (`.btn-primary`) só a ação principal da página, no máximo um por página e nenhum em página sem formulário principal (DSY-16), e todo outro botão não destrutivo com o preenchimento neutro do `.btn-secondary` (`--bg-surface-hover` em repouso, texto `--text-primary`), com hover num preenchimento diferente do de repouso e texto com contraste ≥ 4,5:1 sobre os dois, provado no teste de contraste dos tokens.
+5. **LAY-50** WHEN um botão antes “ghost” ou transparente é uma ação — “Cancelar” dos formulários admin de estratégia, combos e configurações, “Limpar” de `/cards` e `/twda`, “Meu estilo” de `/decks`, “Cancelar” de `/collection/items/:id/edit`, “Voltar à coleção” da importação, os botões só com ícone da busca, da prévia e do fechar prévia em `DeckDetailComponent`, “Fechar menu” e “Sair” — THEN the system SHALL renderizá-lo com o preenchimento neutro de LAY-49, preservando destino, ícone e nome acessível (Q30).
+6. **LAY-51** WHEN uma ação destrutiva é renderizada (`.btn-danger`: “Remover” de deck, de linha de deck e de item da coleção, “Cancelar importação”, “Remover” da correção de estratégia em `decks/_strategy` e `twda_decks/_strategy_admin`, antes `btn-outline-danger`) THEN the system SHALL preenchê-la com um fundo de perigo próprio, diferente do neutro e do carmim de ação, sem contorno em repouso, com texto ≥ 4,5:1 sobre o fundo em repouso e no hover, provado no teste de contraste dos tokens, e manter a confirmação `turbo_confirm` atual (Q32).
+7. **LAY-52** WHILE um controle de LAY-48 tem foco de teclado the system SHALL mostrar o contorno de 2px `--border-focus` com afastamento de 2px, o halo `--bg-canvas` dentro de `main` e `Highlight` sob `forced-colors: active`; sob `forced-colors: active` cada botão SHALL manter um limite visível (a borda de 1px de LAY-48), e o chip marcado a borda `Highlight` de 2px (Q33).
+8. **LAY-53** WHEN um chip, filtro ou seletor de modo é renderizado (`ToggleChipComponent`, `DisciplineChipComponent`, pílulas de tipo e alternadores de modo de `DeckDetailComponent`, `NavTabsComponent`) THEN the system SHALL preencher o não selecionado com o neutro de LAY-49 e o selecionado com `--selected-bg`, texto `--accent-primary` e peso 600 (ou a cor do lado em `[data-kind]`), nunca com o carmim de ação, ambos sem contorno em repouso (Q34).
+9. **LAY-54** The system SHALL manter sem preenchimento os links de texto, os links da navbar (inclusive o gatilho do menu de conta) e os links de navegação da sidebar, com o estado `aria-current` atual (Q29).
+10. **LAY-55** WHEN `/decks` e `/decks/new` são exibidas THEN the system SHALL mostrar “Meu estilo” e “Cancelar” com o preenchimento neutro de LAY-49, embora `.specs/features/layout-adjustments/captures/decks-header.png` e `.specs/features/layout-adjustments/captures/decks-new.png` os desenhem com contorno (Q35, AD-057).
+11. **LAY-56** WHEN `/collection` e `/decks` mostram os selos “N cartas” e “N decks” THEN the system SHALL renderizá-los sem as utilidades `border-secondary` e `text-body`, com fundo `--selected-bg`, texto rosa `--accent-primary` e borda carmim `--selected-border` de 1px, tokens mapeados das cores da captura `.specs/features/layout-adjustments/captures/collection.html` e de `decks-header.png` (AD-053), com texto ≥ 4,5:1 sobre o fundo, provado no teste de contraste dos tokens (Q36).
+12. **LAY-57** The system SHALL manter as bordas das caixas e dos campos — `.card`, `.filter-group`, `.form-control`, `.form-select`, `.form-check-input` e cabeçalhos de tabela — como estão; a retirada do contorno vale só para controles com cara de botão (Q34).
+
+**Testes cujas expectativas mudam por estes critérios** (são reescritos para LAY-46–LAY-57, não enfraquecidos): `test/components/button_component_test.rb` (variantes `outline`/`ghost`), `test/components/toggle_chip_component_test.rb` (classe do `label.btn`), `test/integration/design_system_markup_test.rb` (seletores `btn-outline-secondary`/`btn-link` de `/cards`, `/twda`, `/decks/:id`, coleção, importação de deck, sugestões e impressões), `test/integration/account_nav_test.rb` (botões do menu de conta e do cartão), `test/integration/bootstrap_integration_test.rb` (“the outline button reads in --text-secondary” e `main .btn-link`) e `test/integration/design_tokens_contrast_test.rb` (texto de outline/chip, BSD-23).
+
+**Independent Test**: Renderizar as páginas do app e os componentes, conferir que nenhum botão tem `btn-outline-*`, que repouso tem fundo opaco e borda transparente no CSS compilado, que o foco continua com 2px e `Highlight`, e que os contrastes neutro, perigo e selo passam.
+
 ### Inventário de atributos visuais existentes
 
 As disciplinas e os tipos aparecem em `app/views/cards/show.html.erb`, `app/views/cards/_search_form.html.erb`, `app/views/cards/_results.html.erb`, `app/views/precons/show.html.erb`, `app/views/twda_decks/show.html.erb`, `app/views/twda_decks/index.html.erb`, `app/views/decks/_statistics.html.erb`, `app/views/style_profiles/show.html.erb`, `app/views/style_profiles/_buckets.html.erb` e `app/views/deck_suggestions/show.html.erb`. A apresentação compartilhada passa por `app/shared/components/deck_detail_component.html.erb` e `app/shared/components/discipline_chip_component.html.erb`; os mapas/métodos atuais estão em `app/helpers/cards_helper.rb`, e o ciclo do filtro de nível usa `app/javascript/controllers/discipline_chip_controller.js`. LAY-38 cobre todos esses pontos.
@@ -267,10 +302,16 @@ O catálogo armazena níveis `inferior`/`superior` em `card_discipline.level`; r
 | “Cancelar” e atalhos “Ir para …” sem ícone. | “Cancelar” com × e atalhos com seta. | Todo botão de ação leva ícone (TAI-29) (Q13 = A). | yes — usuário confirmou; AD-056. |
 | Ícones próprios nos ladrilhos das seções e do estado vazio. | Ícones já existentes no app. | Aceito como diferença visual (Q13 = A). | yes — usuário confirmou; AD-056. |
 | TWDA: grupos da biblioteca na ordem desenhada. | Grupos da TWDA por quantidade de cópias; só o precon segue a ordem da captura. | Ordem da TWDA mantida (Q13 = A). | yes — usuário confirmou; AD-056. |
+| `/decks`: “Meu estilo” com contorno carmim e sem preenchimento. | “Meu estilo” com o preenchimento neutro, sem contorno. | LAY-55 (Q35). | yes — usuário confirmou; AD-057. |
+| `/decks/new`: “Cancelar” com contorno. | “Cancelar” com o preenchimento neutro, sem contorno. | LAY-55 (Q35). | yes — usuário confirmou; AD-057. |
+| TWDA admin: “Histórico” com borda clara. | “Histórico” preenchido, sem borda, com a mesma seta e recolhimento. | LAY-48 substitui a borda pedida em Q14 (Q29/Q33). | yes — usuário confirmou; AD-057. |
+| Coleção: “Importar CSV”/“Exportar CSV” e “Importar arquivo CSV” com contorno carmim translúcido. | Os três com o preenchimento neutro, sem contorno. | LAY-49 (Q31). | yes — usuário confirmou; AD-057. |
+| Selos “N cartas”/“N decks” em `#3b040c`, `#ff758f` e borda `#ff4d6d` a 30%. | Os mesmos papéis nos tokens `--selected-bg`, `--accent-primary` e `--selected-border`. | LAY-56 (Q36, AD-053). | yes — usuário confirmou; AD-057. |
 
 ## Sources
 
 - Pedido original do usuário transcrito em `.demand/inputs/` e handoff do Designer incluído nesta demanda - estabelece as seis telas e opções visuais.
+- Ajuste 7 (2026-12-21): “Todos os botões devem ser filled (retire o outline dos atuais)” e respostas F1–F8 (Q29–Q36) - estabelece LAY-46–LAY-57 e AD-057; `DESIGN.md` §Buttons/§Chips e `.specs/features/design-system/spec.md` DSY-16 consultados.
 - `.specs/STATE.md` AD-014 - proíbe testes de sistema em navegador; AD-028 - fixa Bootstrap 5.3, ViewComponent e `app/shared`.
 - `.specs/features/layout-refinements/spec.md` LRF-21 - define aumento tipográfico dos títulos de grupo acima de 600 e `--text-xs`, usando tokens existentes.
 - KRCG Static Files: `https://static.krcg.org/` documenta SVGs em `svg/disc/inf`, `svg/disc/sup` e `svg/icon`, inclusive tipos de carta; index de tipos: `https://static.krcg.org/svg/icon/`. O app já vende as fontes localmente conforme AD-022.
