@@ -1,6 +1,6 @@
 # layout-adjustments proofs
 
-**HEAD**: 7e3cb49
+**HEAD**: 1bb4f5a
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 52 pass, 6 fail
@@ -71,19 +71,19 @@
 `Run all` - exit 0
 
 ```
-CollectionImportsControllerTest# LAY-32_the_preview_shows_file,_counts,_warning,_filters,_columns,_actions_and_pagination = 0.05 s = .
-CollectionImportsControllerTest# invalid_UTF-8_and_a_missing_file_are_rejected_with_422_(COL-08) = 0.05 s = .
-CollectionImportsControllerTest# status=rejected_shows_only_rejected_rows;_status=valid_only_importable_ones = 0.06 s = .
-CollectionImportsControllerTest# confirming_twice_applies_once = 0.04 s = .
-CollectionImportsControllerTest# bad_header:_422_with_the_pt-BR_error,_collection_and_staging_unchanged_(COL-08) = 0.03 s = .
-CollectionImportsControllerTest# GET_import.csv_returns_the_rejected_rows_after_applying_(COL-13) = 0.04 s = .
-CollectionImportsControllerTest# no_session:_new,_create_and_show_redirect_to_sign-in_and_store_nothing_(COL-11) = 0.03 s = .
-CollectionImportsControllerTest# confirm_or_cancel_without_a_pending_import_redirects_with_a_notice_and_changes_nothing = 0.03 s = .
-CollectionImportsControllerTest# another_user_without_an_import_cannot_confirm_or_cancel_someone_else's_pending_import = 0.03 s = .
-CollectionImportsControllerTest# LAY-32_an_applied_import_shows_the_report_with_counts_and_the_download_of_the_rejected_rows = 0.06 s = .
-CollectionCsvRoundTripTest# LAY-12_the_exported_CSV_carries_the_real_columns_and_is_accepted_back,_card_id_optional = 0.03 s = .
-CollectionCsvRoundTripTest# export,_empty,_import_and_confirm_restores_the_same_collection_(COL-09,_D1:B) = 0.06 s = .
+CardsControllerTest# the_catalog_is_public_and_needs_no_session_(CAT-15) = 0.05 s = .
+CardsControllerTest# LAY-38_the_library_filters_draw_a_svg_on_each_type_and_discipline_chip = 0.05 s = .
+CardsControllerTest# the_card-level_artists_are_listed_in_source_order_(CAT-17) = 0.06 s = .
+CardsControllerTest# a_NUL_byte_in_the_term_does_not_break_the_public_page = 0.06 s = .
+CardsControllerTest# the_breadcrumb_is_a_full-width_sticky_bar_right_below_the_top_bar,_its_items_centred_with_the_house_(LRF-24) = 0.11 s = .
+CardsControllerTest# card,_precon_and_TWDA_details_share_the_detail_frame:_sidebar,_navbar,_centred_page_bar;_listings_do_not_(LRF-19) = 0.18 s = .
+CardsControllerTest# the_card_page_links_to_the_winning_decks_that_hold_it,_resolved_lines_only_(TWDA-18) = 0.07 s = .
+CardsControllerTest# the_official_text_keeps_its_line_breaks_and_is_escaped = 0.06 s = .
+CardsControllerTest# the_breadcrumb_replaces_the_way_back_on_the_details;_the_card_bar_holds_only_the_trail_(LRF-23) = 0.10 s = .
+CardsControllerTest# the_expansion_control_lists_the_55_CAT-27_labels_in_order_with_the_canonical_key_as_value,_ANY_selected_(CAT-27) = 0.07 s = .
+CardsControllerTest# an_unknown_kind_falls_back_to_crypt = 0.06 s = .
+CardsControllerTest# NUL_bytes_in_a_regex_term_or_in_an_array_filter_do_not_break_the_page = 0.08 s = .
 
-Finished in 17.019517s, 26.4402 runs/s, 310.4671 assertions/s.
-450 runs, 5284 assertions, 0 failures, 0 errors, 0 skips
+Finished in 16.123571s, 27.9715 runs/s, 327.9670 assertions/s.
+451 runs, 5288 assertions, 0 failures, 0 errors, 0 skips
 ```
