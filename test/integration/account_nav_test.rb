@@ -502,6 +502,7 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     assert_match(/\.sidebar\.nav-link\[aria-current\]\{background:var\(--selected-bg\);color:var\(--text-primary\);font-weight:600;?\}/, compiled_css)
     assert_match(/\.sidebar\.nav-link\[aria-current\]\.sidebar-link-label::?after\{[^}]*inset-block-end:-4px;block-size:2\.5px;border-radius:var\(--radius-pill\);background:var\(--accent-primary\)/, compiled_css)
     assert_no_match(/\.sidebar\.nav-link\[aria-current\]\{[^}]*text-decoration:underline/, compiled_css)
+    assert_match(/\.sidebar\.nav-link\[aria-current\]\{text-decoration:none;?\}/, compiled_css, "the page's global underline is undone in the sidebar")
   end
 
   test "LAY-30 the six redesigned screens keep the top bar, the sidebar and the breadcrumb" do

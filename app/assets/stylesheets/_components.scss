@@ -324,6 +324,11 @@
     font-weight: 600;
   }
 
+  /* The rounded line below is the only mark: not the underline of the current page too (LAY-02). */
+  .sidebar .nav-link[aria-current] {
+    text-decoration: none;
+  }
+
   .sidebar-link-label {
     position: relative;
   }
