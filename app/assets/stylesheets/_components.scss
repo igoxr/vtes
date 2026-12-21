@@ -1260,6 +1260,33 @@
     max-inline-size: 100%;
   }
 
+  /* My collection (LAY-10, LAY-11, LAY-40): the header's description, the empty state and the
+     three figures over the whole collection. */
+  .collection-description,
+  .collection-bracket,
+  .collection-kpi span {
+    color: var(--text-secondary);
+  }
+
+  .collection-empty .collection-description {
+    max-inline-size: 32rem;
+  }
+
+  .collection-emblem {
+    display: inline-flex;
+    margin-block-end: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    color: var(--accent-primary);
+  }
+
+  .collection-kpi {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+  }
+
   /* Deck detail (DeckDetailComponent, LRF-14): the badge's label is a micro-label (the global
      dt rule, LRF-28); the TWDA-format lists carry each card type as a small outline badge. */
   /* The header's own lines: the kind and release above the title, the badges below it. */

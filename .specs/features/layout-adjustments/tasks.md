@@ -65,7 +65,7 @@ Decisões do design respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answe
 
 ### Fase 3 - coleção e decks
 
-- [ ] **S12** Cabeçalho, estado vazio e resumos da coleção inteira - LAY-10, LAY-11, LAY-28, LAY-40 **[Desenvolvedor]**
+- [x] **S12** Cabeçalho, estado vazio e resumos da coleção inteira - LAY-10, LAY-11, LAY-28, LAY-40 **[Desenvolvedor]**
   Where: `app/models/collection/summary.rb`, `collections_controller.rb`, `collections/show.html.erb`, `pt-BR.yml`. Testes de modelo LAY-40 (cópias, cripta/biblioteca e %, edições e cartas únicas com itens em mais de uma página); controller LAY-10 (ações com coleção vazia), LAY-11 (textos e ações), LAY-28 (link de importação real, sem “VDB”/“LackeyCCG”).
   Gate: `test/models/collection/summary_test.rb test/controllers/collections_controller_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
   Commit: `feat(colecao): resumir a coleção e redesenhar o estado vazio`

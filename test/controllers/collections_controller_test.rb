@@ -56,9 +56,56 @@ class CollectionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "table", 0
-    assert_select "p", /Sua coleção está vazia\./
+    assert_select "h2", "Sua coleção está vazia"
     assert_select "a[href=?]", "/cards"
     assert_select "a[href=?]", "/collection/import/new"
+  end
+
+  test "LAY-10 the header shows the title, the total, the description and both CSV actions even when empty" do
+    sign_in_as @one
+
+    get collection_path
+
+    assert_select "h1", "Minha coleção"
+    assert_select ".collection-total", "0 cartas"
+    assert_select "p", "Gerencie suas cópias físicas, edições e disponibilidade para montagem de decks."
+    assert_select "a[href=?]", new_collection_import_path, "Importar CSV"
+    assert_select "a[href=?]", collection_export_path(format: :csv), "Exportar CSV"
+    assert_select ".collection-kpi", 0
+  end
+
+  test "LAY-11 the empty block has the capture's title, text and two actions" do
+    sign_in_as @one
+
+    get collection_path
+
+    assert_select ".collection-empty h2", "Sua coleção está vazia"
+    assert_select ".collection-empty p", "Você ainda não registrou nenhuma carta no seu inventário. Adicione impressões diretamente pelo catálogo de cartas ou importe sua planilha em formato CSV."
+    assert_select ".collection-empty a.btn[href=?]", cards_path, "Explorar catálogo de cartas"
+    assert_select ".collection-empty a.btn[href=?]", new_collection_import_path, "Importar arquivo CSV"
+  end
+
+  test "LAY-28 the empty state imports through the real flow and claims no VDB or LackeyCCG compatibility" do
+    sign_in_as @one
+
+    get collection_path
+    assert_select ".collection-empty a[href=?]", new_collection_import_path, "Importar arquivo CSV"
+    assert_no_match(/VDB|LackeyCCG/i, response.body)
+
+    get new_collection_import_path
+    assert_select "input[type=file]"
+  end
+
+  test "LAY-40 the figures cover the whole collection, not the current page" do
+    CollectionItem.create!(user: @one, printing: printing(@anson_base, @v5), quantity: 3)
+    CollectionItem.create!(user: @one, printing: printing(@abactor, @kot), quantity: 15)
+    sign_in_as @one
+
+    stub_const(CollectionsController, :PER_PAGE, 1) { get collection_path(page: 2) }
+
+    assert_select ".collection-total", "18 cartas"
+    assert_equal [ "Total de Cópias", "Cripta / Biblioteca", "Edições" ], css_select(".collection-kpi dt").map { _1.text.strip }
+    assert_equal [ "18 cartas 2 únicas", "3 · 15 17% / 83%", "2 edições KoT · V5" ], css_select(".collection-kpi dd").map { _1.text.squish }
   end
 
   test "base and advanced printings of a same-set homonym pair show distinct markers" do
