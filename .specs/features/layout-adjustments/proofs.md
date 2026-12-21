@@ -1,6 +1,6 @@
 # layout-adjustments proofs
 
-**HEAD**: 591c5db
+**HEAD**: be4d677
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 52 pass, 6 fail
@@ -71,19 +71,19 @@
 `Run all` - exit 0
 
 ```
-DeckSuggestionsControllerTest# is_read-only:_the_GET_changes_neither_the_cards_nor_updated_at_(SUG-10) = 0.04 s = .
-DeckSuggestionsControllerTest# LAY-38_the_affinity_explanation_draws_the_svg_of_a_matched_card_type = 0.05 s = .
-DeckSuggestionsControllerTest# the_legal_groups_filter_starts_checked_and_the_illegal_crypt_notice_shows_only_when_it_hides_the_crypt_(USA-05,_USA-07) = 0.18 s = .
-DeckSuggestionsControllerTest# PATCH_saves_the_preference_and_redirects_303_keeping_section,_filters_and_page_(USA-04,_USA-51) = 0.16 s = .
-DeckSuggestionsControllerTest# style=1_with_a_non-empty_profile_still_honors_legal_groups_and_owned_(G-03) = 0.05 s = .
-DeckSuggestionsControllerTest# a_clan_match_is_explained_over_the_crypt_(STY-08,_STY-12) = 0.05 s = .
-DeckSuggestionsControllerTest# candidate_links_break_out_of_the_frame_to_the_card_page_(SUG-10) = 0.04 s = .
-DeckSuggestionsControllerTest# ownership_shows_only_with_owned=1_and_never_for_a_candidate_with_no_copies_(SUG-08) = 0.07 s = .
-DeckSuggestionsControllerTest# the_main_seed_is_a_bold_link_out_of_the_frame_and_the_other_pairs_sit_in_a_closed_section_(USA-39,_USA-40,_USA-54) = 0.06 s = .
-DeckSuggestionsControllerTest# the_style_checkbox_reflects_the_saved_preference_and_submits_its_own_PATCH_form_(USA-04) = 0.06 s = .
-DeckSuggestionsControllerTest# seeds_that_appear_in_no_TWDA_deck_show_the_no-suggestions_state_(SUG-09) = 0.04 s = .
-DeckSuggestionsControllerTest# a_candidate_that_is_itself_the_only_seed_has_no_pair_to_show_(SUG-04) = 0.04 s = .
+TwdaDecksControllerTest# STRAT-14_a_non-admin_sees_the_corrected_category_with_the_corrigida_badge,_without_the_admin_or_the_history = 0.09 s = .
+TwdaDecksControllerTest# the_number_of_queries_does_not_grow_with_the_number_of_decks = 0.09 s = .
+TwdaDecksControllerTest# a_deck_with_null_country,_score,_end_date,_url,_author_and_comment_renders_without_those_labels_(TWDA-05) = 0.01 s = .
+TwdaDecksControllerTest# an_empty_name_shows_the_fallback_title = 0.01 s = .
+TwdaDecksControllerTest# LAY-07_every_persisted_type_of_a_line_is_shown,_double_types_included = 0.04 s = .
+TwdaDecksControllerTest# a_deck_without_clan_shows_Sem_clã_and_every_label_comes_from_the_locale_(TWDA-17,_TWDA-20) = 0.01 s = .
+TwdaDecksControllerTest# LAY-24_the_header_gives_the_result,_event_and_strategy,_the_pilot_and_totals,_and_five_summary_cards_in_order = 0.02 s = .
+TwdaDecksControllerTest# STRAT-06_the_list_shows_the_strategy_apart_from_the_archetype_and_filters_by_it = 0.08 s = .
+TwdaDecksControllerTest# LAY-09_card,_archetype,_clan,_discipline_and_return_links_keep_their_destinations = 0.03 s = .
+TwdaDecksControllerTest# LAY-25_a_crypt_line_carries_capacity,_group,_clan_and_disciplines,_and_the_library_boxes_count_each_card_once = 0.04 s = .
+TwdaDecksControllerTest# no_results_show_the_pt-BR_empty_state = 0.01 s = .
+TwdaDecksControllerTest# the_page_shows_each_line_with_quantity,_source_label,_comment_and_status_(TWDA-16,_18) = 0.04 s = .
 
-Finished in 13.917364s, 32.4774 runs/s, 380.2444 assertions/s.
+Finished in 13.623722s, 33.1774 runs/s, 388.4401 assertions/s.
 452 runs, 5292 assertions, 0 failures, 0 errors, 0 skips
 ```
