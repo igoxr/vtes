@@ -38,6 +38,8 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 | N2 | Um usuário ganhar acesso a deck privado por causa do formulário de criação. | LAY-20 |
 | N3 | A apresentação esconder a correção de estratégia disponível ao administrador na TWDA. | LAY-08 |
 | N4 | Retirar o contorno dos botões levar junto o contorno de foco de teclado ou o limite visível em `forced-colors`. | LAY-52 |
+| N5 | Um visitante de deck público ver controles do dono, sugestões ou o perfil de estilo, ou alterar cartas de deck alheio. | LAY-60, LAY-64, LAY-73 |
+| N6 | Um deck ser removido sem a confirmação do dono no modal. | LAY-61 |
 
 ## External behavior
 
@@ -115,6 +117,8 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 - Q34 (F6) Chips/filtros/modos preenchidos, selecionado claramente diferente; bordas de caixas e campos permanecem. Resposta verbatim: "recomendadas" - critérios LAY-53, LAY-57.
 - Q35 (F7) Botões que as capturas mostram com contorno (Cancelar, Meu estilo) preenchidos mesmo assim. Resposta verbatim: "recomendadas" - critério LAY-55 e AD-057.
 - Q36 (F8) Selos "N cartas" (/collection) e "N decks" (/decks) com texto rosa e borda carmim da captura. Resposta verbatim: "recomendadas" - critério LAY-56 e AD-057.
+- Ajuste 8 (2026-12-21, relayed pelo Orquestrador), pedido verbatim: "Melhore também o layout da página de visualização do deck a exemplo, /decks/8-nosferatu-primogens" - proposta `captures/deck.html`; critérios LAY-58–LAY-78 e AD-058.
+- Respostas às perguntas D1–D5 do ajuste 8, verbatim: "D1. A; D2. B; D3. B; D4. B; D5. B" - D1 A = steppers −/+ que salvam pela rota atual e recarregam, mínimo 1 (LAY-63, LAY-64); D2 B = lista compacta da proposta com abas Todas/Cripta/Biblioteca e “+ Adicionar”, no lugar do painel atual (LAY-68–LAY-72, AD-058); D3 B = resumos iguais aos do precon/TWDA, LAY-22/23 (LAY-65, LAY-66); D4 B = modal de remoção como na proposta (LAY-61); D5 B = `/decks/:id/edit` com o visual de `/decks/new` (LAY-76–LAY-78).
 
 ## User Stories
 
@@ -265,6 +269,38 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 
 **Independent Test**: Renderizar as páginas do app e os componentes, conferir que nenhum botão tem `btn-outline-*`, que repouso tem fundo opaco e borda transparente no CSS compilado, que o foco continua com 2px e `Highlight`, e que os contrastes neutro, perigo e selo passam.
 
+### P1: Página do deck e edição (ajuste 8)
+
+**User Story**: Como dono de um deck, quero ler e ajustar meu deck numa página organizada em cripta, biblioteca e sugestões; como visitante de um deck público, quero lê-lo sem controles que não posso usar.
+
+**Why P1**: Pedido do usuário com a proposta `captures/deck.html` e as escolhas D1–D5.
+
+**Acceptance Criteria**:
+
+1. **LAY-58** WHEN uma pessoa abre `/decks/:id` que pode ver THEN the system SHALL exibir a composição de `.specs/features/layout-adjustments/captures/deck.html`: cabeçalho com título, selos e barra de ações; depois “Cripta [N]” e “Biblioteca [N]” lado a lado em viewport largo e empilhadas em estreito; depois, para o dono, “Sugestões da TWDA” e “Meu estilo”; sem overflow a 320px, 768px e 1024px, com Bootstrap e tokens do app e a moldura de LAY-30.
+2. **LAY-59** WHEN o cabeçalho do deck é exibido THEN the system SHALL mostrar o nome, o selo “Deck privado” ou “Deck público”, o selo “Deck legal” ou “Fora da faixa legal” e a linha “Clã <clãs da cripta, por cópias> · Grupos <mín>–<máx> (ou “Grupo N”) · Cripta N · Biblioteca N” calculada das linhas do deck, omitindo a parte sem dado; IF o deck é ilegal THEN SHALL listar as mensagens atuais de `Deck::Legality`; para o dono, SHALL mostrar “Voltar aos decks” e o texto “Ajuste quantidades inline ou adicione cartas sugeridas pela TWDA”.
+3. **LAY-60** WHEN a barra de ações é exibida THEN the system SHALL mostrar “Exportar texto” a quem vê o deck, “Comparar com minha coleção” só a pessoa autenticada, e “Editar”, “Importar texto” e “Remover deck” (este separado à direita) só ao dono, com os destinos atuais; um visitante SHALL não ver nenhum controle do dono.
+4. **LAY-61** WHEN o dono aciona “Remover deck” THEN the system SHALL abrir o modal “Remover este deck?” com o texto “A ação excluirá permanentemente <nome do deck> e todas as suas cartas vinculadas.” e os botões “Cancelar”, que fecha o modal sem remover nada, e “Confirmar remoção”, que envia o `DELETE /decks/:id` atual e leva a `/decks` com o aviso atual; o modal SHALL receber o foco ao abrir, fechar com Esc e devolver o foco ao botão que o abriu.
+5. **LAY-62** WHEN as linhas de “Cripta” e “Biblioteca” são exibidas THEN the system SHALL mostrar em cada uma a quantidade, o link da carta com a marca de avançada e, na cripta, a capacidade em selo, grupo, clã e disciplinas com os SVGs de LAY-38; a biblioteca SHALL agrupar as linhas por tipo com contagem e percentual do grupo, contando cartas de tipo múltiplo em cada tipo sem duplicar a linha (LAY-23); ao visitante a quantidade aparece como selo “Nx”, sem controles.
+6. **LAY-63** WHILE o dono vê uma linha do deck the system SHALL mostrar “−” (`aria-label` “Diminuir quantidade”), o campo “Quantidade” (1–999, enviado com Enter), “+” (`aria-label` “Aumentar quantidade”) e “×” (`aria-label` e `title` “Remover <nome da carta>”); WHEN o dono aciona “−” ou “+” THEN the system SHALL gravar a quantidade −1 ou +1 pela rota atual `PATCH /decks/:deck_id/cards/:id` e recarregar a página com “Quantidade atualizada.”; “−” SHALL ficar desabilitado em 1 e “+” em 999; “×” mantém a confirmação atual de remoção; IF a gravação falha THEN SHALL manter a quantidade anterior e mostrar o erro da linha (D1 = A).
+7. **LAY-64** IF uma alteração, remoção ou adição de carta visa deck de outra pessoa THEN the system SHALL responder “não encontrado” sem alterar o deck nem revelar seus dados (DECK-06).
+8. **LAY-65** WHEN a seção “Cripta” do deck é exibida THEN the system SHALL mostrar a descrição de vampiros únicos, grupos e clãs e os resumos “Total”, “Capacidade Média” e “Disciplinas Base” como em LAY-22, calculados das linhas do deck (D3 = B).
+9. **LAY-66** WHEN a seção “Biblioteca” do deck é exibida THEN the system SHALL mostrar a descrição de cópias, cartas distintas e categorias, os resumos “Composição”, “Foco Principal” e “Suporte & Economia” e a faixa “Distribuição por Tipo de Carta” com barra proporcional e pílulas “Todos” e uma por tipo que filtram os grupos na página, sem persistência, como em LAY-23, calculados das linhas do deck (D3 = B).
+10. **LAY-67** WHEN a página do deck é exibida THEN the system SHALL manter visíveis todos os valores hoje em `decks/_statistics.html.erb` — total, capacidade mínima, máxima e média, clãs e grupos com contagem, total da biblioteca, tipos e disciplinas com contagem e a nota de sobreposição — nos resumos de LAY-65/66 ou num bloco próprio.
+11. **LAY-68** WHILE o dono vê um deck com cartas the system SHALL mostrar “Sugestões da TWDA [N]” com o texto de contexto atual (decks da TWDA que têm cartas do deck), as abas “Todas”, “Cripta” e “Biblioteca” e as 6 primeiras candidatas da ordem atual de `Deck::Suggestions` (apoio, ponderado pela preferência salva de estilo, AD-016) na seção da aba; cada linha SHALL mostrar a capacidade (cripta) ou o ícone do tipo (biblioteca), o link da carta, “Nx no deck” quando a carta já está no deck, tipo ou clã · grupo, “em N% dos TWDA” (frequência atual arredondada) e “+ Adicionar” (D2 = B).
+12. **LAY-69** WHEN o dono escolhe uma aba das sugestões THEN the system SHALL mostrar as 6 primeiras candidatas daquela seção (“Todas” = ambas) e atualizar o número entre colchetes, sem gravar a escolha.
+13. **LAY-70** WHEN o dono aciona “+ Adicionar” numa sugestão THEN the system SHALL adicionar 1 cópia pela rota atual de criação de linha (somando à linha existente) e recarregar a página do deck com “Carta adicionada ao deck.”; IF a adição falha THEN SHALL não alterar o deck e mostrar o erro.
+14. **LAY-71** WHILE o dono vê as sugestões the system SHALL mostrar o link “Ver todas as sugestões” para `/decks/:id/suggestions`, que mantém filtros, paginação, “Priorizar meu estilo”, pares, afinidade e cópias possuídas (AD-058).
+15. **LAY-72** IF o deck não tem cartas THEN the system SHALL mostrar na seção de sugestões o texto atual “Adicione cartas ao deck para ver sugestões baseadas nos decks vencedores.”; IF nenhuma candidata existe para a aba THEN SHALL mostrar “Nenhuma sugestão disponível ainda.”.
+16. **LAY-73** WHILE quem vê o deck não é o dono the system SHALL omitir as sugestões, o “Meu estilo” e os controles das linhas (SUG-11).
+17. **LAY-74** WHEN a pessoa passa o ponteiro ou foca uma carta das linhas do deck ou das sugestões THEN the system SHALL abrir a prévia de LAY-39 com a imagem local, com o rodapé “Cópias no deck” e a quantidade nas linhas do deck, e “Presença TWDA” e a frequência nas sugestões.
+18. **LAY-75** WHEN o bloco de estratégia do deck é exibido THEN the system SHALL mostrar a estratégia como pílula no cabeçalho e manter ao dono “Identificar estratégia”, o formulário de correção com “Salvar”, “Remover” quando há correção e o selo “corrigida”, e ao visitante só a estratégia visível, como hoje (STRAT-28..32, AD-053).
+19. **LAY-76** WHEN o dono abre `/decks/:id/edit` THEN the system SHALL exibir a composição de `.specs/features/layout-adjustments/captures/decks-new.png` adaptada à edição: “Voltar ao deck”, título “Editar deck”, painel com “NOME” preenchido com o nome atual, “VISIBILIDADE” com “Privado”/“Público” e suas descrições, marcada a visibilidade atual, e ações “Salvar”/“Cancelar”, sem os chips de sugestão de nome (D5 = B).
+20. **LAY-77** WHEN o dono aciona “Cancelar” na edição THEN the system SHALL voltar a `/decks/:id` sem gravar nada.
+21. **LAY-78** IF o envio da edição falha na validação THEN the system SHALL reapresentar o painel com os valores informados, a visibilidade escolhida e os erros, sem gravar.
+
+**Independent Test**: Abrir um deck como dono e como visitante, usar −/+ e ×, adicionar uma sugestão, trocar abas, abrir e cancelar o modal de remoção, e editar nome e visibilidade com e sem erro.
+
 ### Inventário de atributos visuais existentes
 
 As disciplinas e os tipos aparecem em `app/views/cards/show.html.erb`, `app/views/cards/_search_form.html.erb`, `app/views/cards/_results.html.erb`, `app/views/precons/show.html.erb`, `app/views/twda_decks/show.html.erb`, `app/views/twda_decks/index.html.erb`, `app/views/decks/_statistics.html.erb`, `app/views/style_profiles/show.html.erb`, `app/views/style_profiles/_buckets.html.erb` e `app/views/deck_suggestions/show.html.erb`. A apresentação compartilhada passa por `app/shared/components/deck_detail_component.html.erb` e `app/shared/components/discipline_chip_component.html.erb`; os mapas/métodos atuais estão em `app/helpers/cards_helper.rb`, e o ciclo do filtro de nível usa `app/javascript/controllers/discipline_chip_controller.js`. LAY-38 cobre todos esses pontos.
@@ -306,6 +342,18 @@ O catálogo armazena níveis `inferior`/`superior` em `card_discipline.level`; r
 | `/decks/new`: “Cancelar” com contorno. | “Cancelar” com o preenchimento neutro, sem contorno. | LAY-55 (Q35). | yes — usuário confirmou; AD-057. |
 | TWDA admin: “Histórico” com borda clara. | “Histórico” preenchido, sem borda, com a mesma seta e recolhimento. | LAY-48 substitui a borda pedida em Q14 (Q29/Q33). | yes — usuário confirmou; AD-057. |
 | Coleção: “Importar CSV”/“Exportar CSV” e “Importar arquivo CSV” com contorno carmim translúcido. | Os três com o preenchimento neutro, sem contorno. | LAY-49 (Q31). | yes — usuário confirmou; AD-057. |
+| Deck: barra do protótipo (“Modo Edição”/“Modo Leitura”, “Fundo Carmesim”/“Gradiente Esmeralda/Vinho”, “Copiar ERB + CSS”) e dados de exemplo. | Nada disso; dono e visitante veem a página pela permissão real e os dados do deck. | Ferramentas de autoria fora de escopo; dados reais por AD-053 (LAY-58, LAY-60). | yes — usuário confirmou; AD-058. |
+| Deck: breadcrumb dentro do cabeçalho e “Voltar aos decks” para todos. | Breadcrumb da moldura; “Voltar aos decks” só ao dono. | LAY-30 e LAY-59. | yes — preservação do sistema confirmada pelo usuário em AD-053; AD-058. |
+| Deck: “Comparar com minha coleção” para todos. | Só para pessoa autenticada. | LAY-60. | yes — preservação do sistema confirmada pelo usuário em AD-053; AD-058. |
+| Deck: botões de ação com borda (`btn-toolbar`, `btn-toolbar--danger`). | Botões preenchidos neutros e “Remover deck” com o fundo de perigo. | LAY-49 e LAY-51. | yes — usuário confirmou; AD-057. |
+| Deck: estratégia só com “Identificar estratégia” e “Reclassificar”. | Pílula no cabeçalho mais o formulário de correção, “Remover” e o selo “corrigida”. | LAY-75 (AD-053). | yes — preservação do sistema confirmada pelo usuário em AD-053; AD-058. |
+| Deck: legalidade só como selo. | Selo e, se ilegal, a lista de mensagens. | LAY-59 (AD-053). | yes — preservação do sistema confirmada pelo usuário em AD-053; AD-058. |
+| Deck: resumos “Total X/12”, “Capacidade média” com faixa “Mid-Cap”, “Grupo”; “Total X/90 · 60–90 legal”, “Foco principal”, “Distribuído em N categorias”. | Os resumos do precon/TWDA: “Total”, “Capacidade Média”, “Disciplinas Base”; “Composição”, “Foco Principal”, “Suporte & Economia”, sem “Mid-Cap”. | LAY-65 e LAY-66 (D3 = B). | yes — usuário confirmou; AD-058. |
+| Deck: disciplinas em texto (“ANI OBF POT”) e prévia sem imagem. | SVGs KRCG e prévia com imagem local. | LAY-38, LAY-62, LAY-74. | yes — usuário confirmou; AD-058. |
+| Deck: quantidade salva sem recarga, com sinal “Quantidade salva” e toast. | Cada −/+ grava e recarrega a página com o aviso “Quantidade atualizada.”. | LAY-63 (D1 = A). | yes — usuário confirmou; AD-058. |
+| Deck: “+ Adicionar” sem recarga, com toast. | Adiciona 1 cópia e recarrega com “Carta adicionada ao deck.”. | LAY-70. | yes — usuário confirmou; AD-058. |
+| Deck: sugestões sem caminho para a lista completa. | Link “Ver todas as sugestões” para a página atual de sugestões. | LAY-71. | yes — preservação do sistema confirmada pelo usuário em AD-053; AD-058. |
+| Deck: estatísticas e “Meu estilo” ausentes. | Valores das estatísticas mantidos e “Meu estilo” do dono abaixo das sugestões. | LAY-58 e LAY-67 (AD-053). | yes — preservação do sistema confirmada pelo usuário em AD-053; AD-058. |
 | Selos “N cartas”/“N decks” em `#3b040c`, `#ff758f` e borda `#ff4d6d` a 30%. | Os mesmos papéis nos tokens `--selected-bg`, `--accent-primary` e `--selected-border`. | LAY-56 (Q36, AD-053). | yes — usuário confirmou; AD-057. |
 
 ## Sources
@@ -321,5 +369,7 @@ O catálogo armazena níveis `inferior`/`superior` em `card_discipline.level`; r
 - ![Referência do detalhe TWDA](captures/twda.html) - binding - composição do detalhe `/twda/10109`, listas, metadados e controles.
 - ![Referência da coleção](captures/collection.html) - binding - cabeçalho, estados vazio/preenchido, ações CSV e tabela.
 - ![Referência do cabeçalho de decks](captures/decks-header.png) - binding - título, resumo visual e indicadores da listagem.
-- ![Referência da criação de deck](captures/decks-new.png) - binding - formulário, sugestões, visibilidade e ações.
+- ![Referência da criação de deck](captures/decks-new.png) - binding - formulário, sugestões, visibilidade e ações; também o visual de `/decks/:id/edit` (D5 = B, LAY-76).
+- ![Referência da página do deck](captures/deck.html) - binding - cópia de `.demand/inputs/7-deck-show.html`: cabeçalho, barra de ações, cripta e biblioteca com linhas e steppers, sugestões da TWDA com abas e “+ Adicionar”, prévia e modal de remoção.
+- Código consultado para o ajuste 8: `app/views/decks/{show,edit,_form,_section,_strategy,_legality,_statistics}.html.erb`, `app/controllers/{decks,deck_cards,deck_suggestions}_controller.rb`, `app/controllers/concerns/deck_page.rb`, `app/models/deck/suggestions.rb`, `app/models/deck_card.rb` e `app/views/deck_suggestions/show.html.erb`.
 
