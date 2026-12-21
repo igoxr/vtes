@@ -89,7 +89,7 @@ Decisões do design respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answe
   Where: `decks/new.html.erb`, `decks/_form.html.erb` (ramo `new_record?`), `app/javascript/controllers/name_suggestion_controller.js`, `pt-BR.yml`. Testes: textos da captura, placeholder, quatro chips `button.name-suggestion[type=button]` (sem `.btn`) com o nome, “Cancelar” com `IconComponent` `x-lg` (TAI-29), “Cancelar” para `/decks` sem criar, nome inválido 422 com valor e erro sem criar; edição continua com o checkbox atual.
   Gate: `test/controllers/decks_controller_test.rb test/controllers/style_profiles_controller_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
   Commit: `feat(decks): redesenhar o formulário de novo deck com sugestões`
-- [ ] **S18** Visibilidade escolhida na criação, privado por padrão - LAY-18, LAY-20 **[Desenvolvedor]**
+- [x] **S18** Visibilidade escolhida na criação, privado por padrão - LAY-18, LAY-20 **[Desenvolvedor]**
   Where: `decks_controller.rb` (`deck_params` com `public`), `decks/_form.html.erb` (rádios com descrições). Testes: “Privado” marcado por padrão; criar público grava `public: true`; sem escolha fica privado; erro reapresenta a escolha sem criar; `user_id` alheio ignorado e deck privado continua invisível a outro usuário.
   Gate: `test/controllers/decks_controller_test.rb test/controllers/style_profiles_controller_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
   Fim de fase: N3 (`Build`).

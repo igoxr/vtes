@@ -996,6 +996,11 @@ pt-BR:
         - "Toreador Bleed"
         - "Malkavian Stealth & Bleed"
         - "Ventrue Lawfirm Vote"
+      visibility: "Visibilidade"
+      private: "Privado"
+      private_description: "Visível apenas para você enquanto monta."
+      public: "Público"
+      public_description: "Pode ser compartilhado por link direto."
     show:
       back: "Voltar aos decks"
       public: "Deck público"

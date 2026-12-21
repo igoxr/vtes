@@ -27,7 +27,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     sign_in_as @one
 
     assert_difference -> { @one.decks.count }, 1 do
-      post decks_path, params: { deck: { name: "My Deck", public: "1", user_id: @two.id } }
+      post decks_path, params: { deck: { name: "My Deck", user_id: @two.id } }
     end
 
     deck = @one.decks.sole
@@ -597,12 +597,63 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "label", "Público"
   end
 
-  test "the new deck form has no visibility field (DECK-01)" do
+  test "LAY-18 the form offers Privado and Público with their descriptions, Privado checked (DECK-01)" do
     sign_in_as @one
 
     get new_deck_path
 
-    assert_select "input[name='deck[public]']", 0
+    assert_select "legend", "Visibilidade"
+    assert_select "input[type=radio][name='deck[public]']", 2
+    assert_select "input#deck_public_false[value=false][checked]"
+    assert_select "input#deck_public_true[value=true]:not([checked])"
+    assert_select "label[for=deck_public_false]", "Privado"
+    assert_select "label[for=deck_public_true]", "Público"
+    assert_select "#deck_visibility_private", "Visível apenas para você enquanto monta."
+    assert_select "#deck_visibility_public", "Pode ser compartilhado por link direto."
+    assert_select "label.text-uppercase[for=deck_name]", "Nome"
+  end
+
+  test "LAY-18 saving persists the chosen visibility for the signed-in user" do
+    sign_in_as @one
+
+    post decks_path, params: { deck: { name: "Open", public: "true" } }
+    post decks_path, params: { deck: { name: "Closed", public: "false" } }
+
+    assert_equal [ [ "Closed", false ], [ "Open", true ] ], @one.decks.order(:name).pluck(:name, :public)
+  end
+
+  test "LAY-18 a rejected name keeps the chosen visibility and creates nothing" do
+    sign_in_as @one
+
+    assert_no_difference -> { Deck.count } do
+      post decks_path, params: { deck: { name: "", public: "true" } }
+    end
+
+    assert_response :unprocessable_content
+    assert_select "input#deck_public_true[checked]"
+    assert_select "input#deck_public_false:not([checked])"
+  end
+
+  test "LAY-20 without a choice the deck is private, another user_id is ignored and nobody else sees it" do
+    sign_in_as @one
+
+    post decks_path, params: { deck: { name: "Mine", user_id: @two.id } }
+
+    deck = @one.decks.sole
+    assert_equal [ false, @one.id ], [ deck.public, deck.user_id ]
+    assert_equal 0, @two.decks.count
+
+    delete session_path
+    sign_in_as @two
+    env_config = Rails.application.env_config
+    previous = env_config["action_dispatch.show_detailed_exceptions"]
+    env_config["action_dispatch.show_detailed_exceptions"] = false
+    get deck_path(deck)
+
+    assert_response :not_found
+    assert_no_match "Mine", response.body
+  ensure
+    env_config["action_dispatch.show_detailed_exceptions"] = previous if env_config
   end
 
   test "the owner renames the deck and toggles public on and off (DECK-18, DECK-19)" do

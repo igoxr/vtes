@@ -54,6 +54,6 @@ class DecksController < ApplicationController
     end
 
     def deck_params
-      params.expect(deck: %i[name])
+      params.expect(deck: %i[name public])
     end
 end
