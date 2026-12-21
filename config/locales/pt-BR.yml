@@ -985,8 +985,17 @@ pt-BR:
     new:
       title: "Novo deck"
       back: "Voltar aos decks"
+      description: "Crie um rascunho de deck para montar cripta e biblioteca no editor."
     form:
       submit: "Salvar"
+      cancel: "Cancelar"
+      name_placeholder: "Ex.: Tzimisce Wall Bleed"
+      suggestions: "Sugestões:"
+      suggestion_names:
+        - "Brujah Rush V5"
+        - "Toreador Bleed"
+        - "Malkavian Stealth & Bleed"
+        - "Ventrue Lawfirm Vote"
     show:
       back: "Voltar aos decks"
       public: "Deck público"

@@ -1,5 +1,10 @@
 <% breadcrumb([ t("breadcrumbs.decks"), decks_path ], [ t("breadcrumbs.new_deck"), nil ]) %>
-<h1><%= t(".title") %></h1>
-<p><%= link_to t(".back"), decks_path %></p>
+<%= render Components::CardComponent.new(class: "deck-new-header mb-3") do %>
+  <p class="mb-2"><%= link_to(decks_path) { action_label(:"arrow-left", t(".back")) } %></p>
+  <h1 class="mb-1"><%= t(".title") %></h1>
+  <p class="decks-description mb-0"><%= t(".description") %></p>
+<% end %>
 
-<%= render "form", deck: @deck %>
+<%= render Components::CardComponent.new(class: "deck-new-form") do %>
+  <%= render "form", deck: @deck %>
+<% end %>

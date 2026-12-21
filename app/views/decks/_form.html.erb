@@ -7,15 +7,31 @@
       <% end %>
     </ul>
   <% end %>
-  <div class="mb-3">
-    <%= form.label :name, class: "form-label" %>
-    <%= form.text_field :name, maxlength: Deck::NAME_LENGTH.end, class: "form-control w-auto" %>
-  </div>
-  <% if deck.persisted? %>
+  <% if deck.new_record? %>
+    <div class="mb-3" data-controller="name-suggestion">
+      <%= form.label :name, class: "form-label text-uppercase" %>
+      <%= form.text_field :name, maxlength: Deck::NAME_LENGTH.end, class: "form-control", placeholder: t("decks.form.name_placeholder"),
+                          data: { name_suggestion_target: "input" } %>
+      <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+        <span class="decks-description"><%= t("decks.form.suggestions") %></span>
+        <% t("decks.form.suggestion_names").each do |name| %>
+          <button type="button" class="name-suggestion" data-action="name-suggestion#fill"><%= name %></button>
+        <% end %>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2 border-top pt-3">
+      <%= form.button(type: :submit, name: nil, class: "btn btn-primary") { action_label(:"check-lg", t("decks.form.submit")) } %>
+      <%= render Components::ButtonComponent.new(t("decks.form.cancel"), href: decks_path, variant: :outline, icon: :"x-lg") %>
+    </div>
+  <% else %>
+    <div class="mb-3">
+      <%= form.label :name, class: "form-label" %>
+      <%= form.text_field :name, maxlength: Deck::NAME_LENGTH.end, class: "form-control w-auto" %>
+    </div>
     <div class="form-check mb-3">
       <%= form.check_box :public, class: "form-check-input" %>
       <%= form.label :public, class: "form-check-label" %>
     </div>
+    <%= form.button(type: :submit, name: nil, class: "btn btn-primary") { action_label(:"check-lg", t("decks.form.submit")) } %>
   <% end %>
-  <%= form.button(type: :submit, name: nil, class: "btn btn-primary") { action_label(:"check-lg", t("decks.form.submit")) } %>
 <% end %>

@@ -60,6 +60,55 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?] input[name='deck[name]']", decks_path
   end
 
+  test "LAY-17 the new deck page has the back link, title, description and a separate form panel" do
+    sign_in_as @one
+
+    get new_deck_path
+
+    assert_select ".deck-new-header a[href=?]", decks_path, "Voltar aos decks"
+    assert_select ".deck-new-header h1", "Novo deck"
+    assert_select ".deck-new-header p", "Crie um rascunho de deck para montar cripta e biblioteca no editor."
+    assert_select ".deck-new-header + .deck-new-form form[action=?]", decks_path
+  end
+
+  test "LAY-29 four suggestion chips are plain buttons with the names, inside the field's controller and never submit" do
+    sign_in_as @one
+
+    get new_deck_path
+
+    assert_select "[data-controller=name-suggestion] input[name='deck[name]'][placeholder=?][data-name-suggestion-target=input]", "Ex.: Tzimisce Wall Bleed"
+    assert_select "[data-controller=name-suggestion] span", "Sugestões:"
+    assert_select "button.name-suggestion[type=button][data-action='name-suggestion#fill']:not(.btn)", 4
+    assert_equal [ "Brujah Rush V5", "Toreador Bleed", "Malkavian Stealth & Bleed", "Ventrue Lawfirm Vote" ], css_select("button.name-suggestion").map { _1.text.strip }
+  end
+
+  test "LAY-19 cancel goes back to the list and creates nothing" do
+    sign_in_as @one
+
+    assert_no_difference -> { Deck.count } do
+      get new_deck_path
+      assert_select "a.btn[href=?]", decks_path, "Cancelar"
+      assert_select "a.btn[href=?] > svg.icon-x-lg:first-child", decks_path
+      get decks_path
+    end
+
+    assert_response :success
+  end
+
+  test "LAY-21 an invalid name is a 422 that keeps the value, shows the error and creates nothing" do
+    sign_in_as @one
+    name = "x" * 101
+
+    assert_no_difference -> { Deck.count } do
+      post decks_path, params: { deck: { name: } }
+    end
+
+    assert_response :unprocessable_content
+    assert_select "input[name='deck[name]'][value=?]", name
+    assert_select "ul.error li", /Nome/
+    assert_select "button.name-suggestion", 4
+  end
+
   test "lists only the signed-in user's decks, most recently updated first (DECK-03)" do
     old = Deck.create!(user: @one, name: "Old deck", updated_at: 2.days.ago)
     recent = Deck.create!(user: @one, name: "Recent deck", public: true, updated_at: 1.hour.ago)
