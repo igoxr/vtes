@@ -327,6 +327,7 @@ pt-BR:
   deck_detail:
     empty: "Nenhuma carta encontrada."
     preview:
+      close: "Fechar prévia"
       button: "Prévia"
       label: "Prévia de %{name}"
       capacity: "Capacidade"

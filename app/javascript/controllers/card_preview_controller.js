@@ -1,10 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 
 // The card preview of a deck list (LAY-39): pointer and focus show it while they last; the
-// "Prévia" button opens and closes it, for touch. Each card is a <template>, so its image is
+// "Prévia" button opens and closes it, for touch, and so does the panel's own close button, since
+// on a phone the panel covers the button that opened it. Each card is a <template>, so its image is
 // only asked for when the preview opens.
 export default class extends Controller {
-  static targets = ["panel"]
+  static targets = ["panel", "content"]
 
   show({ params: { template } }) {
     if (this.pinned) return
@@ -29,7 +30,7 @@ export default class extends Controller {
   }
 
   fill(template) {
-    this.panelTarget.replaceChildren(document.getElementById(template).content.cloneNode(true))
+    this.contentTarget.replaceChildren(document.getElementById(template).content.cloneNode(true))
     this.panelTarget.hidden = false
   }
 

@@ -58,6 +58,8 @@ class Components::DeckDetailComponentTest < ViewComponent::TestCase
     assert_equal [ [ "/card-images/ameliag2.jpg", "Amelia" ] ], template.css("img").map { [ _1["src"], _1["alt"] ] }
     assert_selector "button[type=button][aria-label='Prévia de Amelia'][aria-expanded=false][aria-controls=card-preview] > svg.icon-eye:first-child"
     assert_selector "#card-preview[hidden]", visible: :all
+    assert_selector "#card-preview button[type=button][aria-label='Fechar prévia'][data-action='card-preview#close'] > svg.icon-x-lg:first-child", visible: :all
+    assert_selector "#card-preview [data-card-preview-target=content]", visible: :all
     assert_selector "a[href='/cards/920001'][data-card-preview-template-param=#{template['id']}]"
     assert_no_selector "li img"
     assert_no_selector "[src*='krcg.org'], [href*='krcg.org']", visible: :all
