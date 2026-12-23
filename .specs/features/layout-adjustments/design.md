@@ -168,6 +168,59 @@ Ordem de construção: renderizador de SVG e créditos primeiro (Fase 1), para q
 
 - `icons_notice` passa a: SVGs de disciplinas e tipos de carta da KRCG (static.krcg.org), copiados localmente, sob o acordo Dark Pack; ícones de clã pela fonte KRCG. Link Dark Pack, `fan_notice` e `copyright` intactos (LAY-42).
 
+### Incremento: botões preenchidos (ajuste 7, LAY-46–LAY-57, AD-057)
+
+Só apresentação: nenhuma rota, regra ou dado muda. O que pode ser testado sem navegador é o markup renderizado (classes) e o CSS compilado (`app/assets/builds/application.css`, depois de `bin/rails dartsass:build`), como `bootstrap_integration_test.rb` já faz.
+
+- **`Components::ButtonComponent`**: `VARIANTS` passa a `primary: "btn-primary"`, `secondary`/`outline`/`ghost: "btn-secondary"`, `destructive: "btn-danger"` (LAY-47). As chaves `outline` e `ghost` ficam (os chamadores não mudam); o preview do componente mostra as cinco.
+- **Tema (`_bootstrap_theme.scss`)**:
+  - `.btn` em repouso: `--bs-btn-border-color` igual ao fundo ou `transparent`, borda de 1px mantida (LAY-48).
+  - `.btn-secondary`: fundo `--bg-surface-hover`, texto `--text-primary`, hover num fundo diferente (`--border-subtle`, a confirmar pelo teste de contraste ≥ 4,5:1) e borda transparente (LAY-49).
+  - `.btn-danger`: fundo de perigo próprio num token novo de `tokens.css` (nome e valor escolhidos na S19, distintos de `--bg-surface-hover` e `--action-primary`), texto com ≥ 4,5:1 em repouso e hover (LAY-51). Hoje `.btn-danger` é texto `--danger` sobre `--bg-surface` com borda: muda.
+  - Saem as regras `.btn-outline-secondary` (`:48-59`) e `main .btn-link` (`:149-153`), sem uso depois da S20; o gatilho do menu de conta (`btn btn-link nav-link`) é estilizado pelas regras de navbar, não por `main .btn-link` (fora de `main`).
+  - Foco e `forced-colors` intactos (Must never N4).
+- **Token novo**: entra em `tokens.css`, em `COLORS` de `design_tokens_contrast_test.rb` (o teste fixa todo token), em `DESIGN.md` e em `.impeccable/design.json`, que `design_docs_test.rb` (BSD-25) confere contra `tokens.css`. O token não exige literal em `_bootstrap_variables.scss`: a paridade (`bootstrap_integration_test.rb:85`) confere literal contra token, não o contrário. `DESIGN.md` §Buttons/§Chips é reescrito conforme AD-057 nas S19, S21 e S22.
+- **Carmim (LAY-49)**: três botões primários hoje ficam em página sem formulário principal e passam ao neutro: “Salvar” da correção em `decks/_strategy.html.erb:33` e em `twda_decks/_strategy_admin.html.erb:23` (o tour DSY-16 já lista as duas páginas em `WITHOUT_PRIMARY`, mas seu deck não está classificado e não os renderiza) e “Nova estratégia” de `admin/strategies/index.html.erb:4`.
+- **Classes literais (LAY-46)**: `btn-outline-*` sai de `deck_detail_component.html.erb` (3), `discipline_chip_component.html.erb`, `toggle_chip_component.html.erb`, `_account_menu.html.erb`, `cards/_printings.html.erb`, `deck_imports/preview.html.erb`, `decks/_section.html.erb`, `decks/_strategy.html.erb` (2), `deck_suggestions/show.html.erb` (2), `twda_decks/_strategy_admin.html.erb` (2); os steppers da coleção (`collections/show.html.erb:77,80`) trocam `btn-link` por `btn-secondary`. `btn-link` fica só em `_account_menu.html.erb:15` (LAY-54). `decks/_section.html.erb` muda na S20 mesmo sendo substituído na S25: a varredura LAY-46 roda desde a S20.
+- **Outros controles (LAY-48)**: `.page-link`, `.nav-tabs .nav-link`, `.name-suggestion`, o `summary` “Histórico”, o gatilho e o “Fechar menu” da sidebar e `.account-card__logout-btn` ganham as mesmas propriedades de repouso no SCSS (`_bootstrap_theme.scss`, `_components.scss`), mantendo seta, recolhimento e nome acessível.
+- **Chips, filtros e modos (LAY-53)**: `.btn-check + .btn` não marcado com o neutro; marcado com `--selected-bg`, `--accent-primary`, peso 600 (cores já em `_bootstrap_theme.scss:110-114`); as bordas visíveis do marcado (`--selected-border`, `:113`) e do hover (`:120`, `:124`) passam à cor do preenchimento, e a de `[data-kind]` (`_components.scss:951-954`) também, mantendo ali fundo e texto do lado; a borda `Highlight` de 2px em `forced-colors` fica; `NavTabsComponent` ativo com o mesmo par. Nunca `.btn-primary`.
+- **Selos (LAY-56)**: “N cartas” (`collections/show`) e “N decks” (`decks/index`) trocam `border-secondary text-body` por uma classe própria em `_components.scss` com `--selected-bg`, `--accent-primary` e borda `--selected-border`.
+- **Páginas de erro**: `errors.scss` importa `bootstrap/buttons` com os literais de `_bootstrap_variables.scss`, não o tema; as páginas usam só `.btn-primary`. Nada muda em `public/bootstrap-errors.css` desde que `_bootstrap_variables.scss` não mude (BSD-38).
+
+### Incremento: página do deck e edição (ajuste 8, LAY-58–LAY-78, AD-058)
+
+```mermaid
+flowchart TD
+  G[GET /decks/:id ?type=] --> DC[DecksController#show]
+  U[PATCH /decks/:deck_id/cards/:id com erro] --> DCC[DeckCardsController#update]
+  DC --> DP[DeckPage#load_deck_page<br/>linhas, Legality, Statistics,<br/>ListEntry + ListSummary, @owner]
+  DCC --> DP
+  ST[DeckStrategiesController com erro] --> DP
+  DP --> V[decks/show<br/>DeckDetailComponent columns: true<br/>slot actions, Line#actions]
+  V --> M[.modal Bootstrap<br/>DELETE /decks/:id]
+  V -->|só @owner, lazy| F[turbo-frame deck_suggestions<br/>GET /decks/:id/suggestions?panel=compact&section=]
+  F --> S[Deck::Suggestions#results per_page: 6]
+  F -->|+ Adicionar, _top| A[POST /deck_cards quantity 1]
+  F -->|Ver todas, _top| P[GET /decks/:id/suggestions]
+  V -->|só @owner, lazy| SP[turbo-frame style_profile]
+```
+
+- **Arquitetura proposta (pendente, D6)**: a página do deck reutiliza `Components::DeckDetailComponent` + `deck_sections` + `Deck::ListSummary`, como precon e TWDA (AD-048). Alternativas em “Open Decisions”.
+- **`DeckPage#load_deck_page(deck, type: nil)`** (`app/controllers/concerns/deck_page.rb`): além do que já calcula, monta `@entries` (`Deck::ListEntry.new(kind: card.kind, quantity:, card:, name:, types: card.card_type.split("/"), comment: nil)`, como `precons_controller.rb:31`) sobre `deck.lines` (já inclui `clans`, `card_types`, `card_discipline_requirements`; acrescentar `card_disciplines: :discipline` para as disciplinas da cripta), `@summary = Deck::ListSummary.new(@entries)` e `@type`. `DeckCardsController#update` e `DeckStrategiesController#render_deck` renderizam `decks/show` com 422 e passam pelo mesmo método, então a página nunca depende de variável que só `DecksController#show` define.
+- **`decks/show.html.erb`**: `DeckDetailComponent` com `title` (nome), `badges`/selos (“Deck privado|público”, “Deck legal|Fora da faixa legal”, pílula de estratégia), `subtitle` com a linha “Clã … · Grupos … · Cripta N · Biblioteca N” (de `Statistics#crypt.clans`/`groups` e dos totais, parte sem dado omitida), `sections:` de `deck_sections(@summary, …, grouped: true, type: @type)` e:
+  - slot novo **`actions`** no cabeçalho: “Voltar aos decks” e o texto do dono, a barra (LAY-60) com `ButtonComponent` e o gatilho do modal à direita;
+  - slot `admin` existente: mensagens de `Deck::Legality` quando ilegal e o formulário de estratégia do dono (`decks/_strategy`, LAY-75);
+  - opção nova **`columns: true`**: Cripta (`col-lg-5`) e Biblioteca (`col-lg-7`) numa `row`, empilhadas abaixo de `lg` (LAY-58);
+  - campo novo **`Line#actions`** (HTML, `nil` por padrão): no dono, o partial novo `decks/_line_controls.html.erb` (−, campo “Quantidade”, +, ×) no lugar da contagem; no visitante, a contagem vira selo “Nx” (LAY-62/63). `decks/_section.html.erb` fica órfão e sai na S25. `decks/_legality` continua em uso por `deck_imports/preview.html.erb:63`.
+  - `decks/_statistics.html.erb` continua como bloco próprio depois das duas colunas (LAY-67), restilizado com `CardComponent`; nenhum valor sai.
+  - depois do componente, os frames lazy do dono: a lista compacta de sugestões primeiro e “Meu estilo” depois (hoje é o inverso; LAY-58).
+  - **Pílulas sem busca**: os rádios de tipo usam `form="deck-filter"`, formulário que hoje só existe com `search:`. A página do deck não tem busca, então o componente passa a emitir o formulário GET `deck-filter` (sem `q`) também quando há distribuição sem `search:`, com `url` explícita `deck_path(@deck)` (na resposta 422 a URL corrente é a de escrita) e um botão de envio em `<noscript>`.
+- **Steppers (LAY-63)**: dois `button_to deck_card_path(deck, line), method: :patch, params: { deck_card: { quantity: q ∓ 1 } }` com `IconComponent` `dash-lg`/`plus-lg`, `disabled` em 1/999; o campo atual com Enter; × = `button_to … method: :delete` com o `turbo_confirm` atual e `aria-label`/`title` “Remover <nome>”. Rota e controller não mudam; a validação `DeckCard::QUANTITY_RANGE` é a guarda.
+- **Modal (LAY-61)**: markup Bootstrap 5.3 `.modal.fade#delete-deck-modal` (`tabindex="-1"`, `aria-labelledby`, `aria-modal` via JS do Bootstrap); “Cancelar” com `data-bs-dismiss="modal"`; “Confirmar remoção” = `button_to deck_path(@deck), method: :delete` (`.btn-danger`). JS e SCSS do modal já carregados (`config/importmap.rb`, `application.scss:40`). Foco ao abrir, Esc e foco de volta ao gatilho são do `Modal` do Bootstrap (data API); verificados por walk (AD-014).
+- **Lista compacta de sugestões (LAY-68–LAY-72)**: `DeckSuggestionsController#show` com `panel=compact` renderiza `deck_suggestions/compact.html.erb` no frame `deck_suggestions`, com o mesmo `Current.user.decks.find` (SUG-11). `Deck::Suggestions#results(page: 1, per_page: PER_PAGE)` ganha `per_page:` (padrão 50 inalterado); a lista pede 6 com `section` = aba. Abas = links dentro do frame (`section=all|crypt|library`), recarregam só o frame e não gravam nada. Os valores de `exclude_present` e do `[N]` dependem de D7/D8. Linha: capacidade ou ícone do tipo (`KrcgIconComponent`), link da carta (`_top`), “Nx no deck”, tipo ou clã · grupo, “em N% dos TWDA” (`(frequency * 100).round`), “+ Adicionar” = `button_to deck_cards_path, params: { deck_card: { deck_id:, card_id:, quantity: 1 } }`, `form: { data: { turbo_frame: "_top" } }` (LAY-70, falha conforme D9). “Ver todas as sugestões” → `deck_suggestions_path(deck)` com `_top`. Textos vazios reutilizam `deck_suggestions.show.no_seeds` e `.empty`.
+- **Prévia (LAY-74)**: o `<template>` da prévia sai de `deck_detail_component.html.erb:186-203` para `Components::CardPreviewComponent` (`card:`, `types:`, `footer_label:`, `footer_value:`), usado pelo `DeckDetailComponent` (rodapé “Cópias no deck”, que já existe em `pt-BR.yml`) e pela lista compacta (“Presença TWDA” + frequência). A lista compacta tem seu próprio elemento `data-controller="card-preview"` com painel, porque o controller atual vive na raiz do `DeckDetailComponent`; o painel `#card-preview` e os `card-preview-template-N` do `DeckDetailComponent` ficam como estão, e só a lista compacta usa ids com prefixo próprio, senão os ids se repetem na página e `getElementById` abre a carta errada.
+- **Edição (LAY-76–LAY-78)**: `_form` deixa de ramificar o painel inteiro por `new_record?`: nome em `form-control-lg`, rádios de visibilidade com descrições e “Salvar”/“Cancelar” valem para os dois; só os chips de nome ficam em `new_record?`. “Cancelar” vai a `deck_path(deck)` na edição e a `decks_path` na criação. `edit.html.erb` ganha “Voltar ao deck” e o título “Editar deck” no lugar do `<h1>` atual. `DecksController#update` já permite `public` e reapresenta com 422.
+
 ---
 
 ## Data Models
@@ -191,12 +244,22 @@ Sem tabela nova nem migração. Estruturas em memória: `Deck::ListEntry`, `Deck
 | N1 | As views da coleção só leem; `Collection::Summary` é consulta agregada sem escrita; a única escrita nova é `CollectionItem#step_quantity`, um `UPDATE` condicional preso ao item do dono e a `1..9999`; `Collection::CsvImport::HEADERS`, `CsvExport` e o fluxo de importação não mudam, guardados por `collection_csv_round_trip_test.rb` e pelos testes LAY-12/37/41. |
 | N2 | `DecksController#create` constrói só por `Current.user.decks` e `deck_params` permite apenas `name` e `public` (nunca `user_id`); `decks.public` tem padrão `false`; leitura continua por `Deck.visible_to` e `owned_deck`. Testes LAY-18/20 enviam `user_id` alheio e conferem dono e privacidade. |
 | N3 | O painel continua renderizado só sob `@strategy_admin = Current.user&.role?(:admin)` em `twda_decks/show`; o `<details>` do histórico só existe dentro dele; as rotas de correção mantêm sua autorização. Testes LAY-08/26 com admin, usuário comum e visitante. |
+| N4 | As regras de foco de `_bootstrap_theme.scss:170-178` (`:focus-visible` com 2px `--border-focus`, afastamento 2px, halo `--bg-canvas` em `main`) e o bloco `forced-colors: active` com `Highlight` não mudam; o repouso troca só o preenchimento e a cor da borda de 1px para `transparent`, que o modo `forced-colors` repinta com a cor do sistema, então o limite continua visível. Testes LAY-52 leem o CSS compilado (`app/assets/builds/application.css`) e afirmam as duas regras e a borda de 1px. |
+| N5 | A view do deck mostra controles do dono, sugestões e “Meu estilo” só sob `@owner` (`DeckPage#load_deck_page`); no servidor, `DeckCardsController#create/update/destroy` acham o deck por `Current.user.decks.find` (deck alheio → 404, DECK-06), `DeckSuggestionsController` (página e lista compacta) por `Current.user.decks.find` (SUG-11) e `StyleProfilesController` só lê o usuário logado. Testes LAY-60/64/73 com dono, outro usuário autenticado e visitante, incluindo POST/PATCH/DELETE e GET do frame compacto contra deck alheio público. |
+| N6 | O único formulário `DELETE /decks/:id` da página fica dentro do `.modal` de remoção; o gatilho “Remover deck” é `button type="button"` com `data-bs-toggle="modal"`, sem formulário nem `turbo_confirm`. É uma guarda de marcação (o servidor não sabe se houve confirmação): teste LAY-61 conta os formulários `DELETE` da página (um, dentro do modal) e o walk C13 confere o modal. Sem JS o gatilho não abre nada e o deck não é removido (ver Risks). |
 
 ---
 
 ## Open Decisions
 
 Todas respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answers`): P1 = B (imagens copiadas para o repositório: “Imagens das cartas”), P2 = C (todos os clãs, por cópias), P3 = B (três disciplinas mais frequentes), P4 = A (select em texto, SVGs na coluna Arquétipo), P5 = A (três fases, mesma spec e `tasks.md`), P6 = A (sem código da expansão na TWDA), Q8 = A (resumos de seção na TWDA, LAY-43), Q9 = A (mapa explícito `fli`/`jud`/`viz`). Nenhuma decisão aberta.
+
+**Incremento (ajustes 7 e 8) - abertas, a responder antes da aprovação das fatias S19-S29:**
+
+- **D6 - Como a página do deck reutiliza o detalhe compartilhado (S23-S28).** A (recomendada): estender `DeckDetailComponent` com `columns:`, slot `actions` e `Line#actions`; resumos, distribuição, pílulas, grupos e prévia vêm prontos e os testes de precon/TWDA guardam a regressão; custo: o componente compartilhado cresce. B: extrair `DeckSectionComponent` e `CardPreviewComponent` do `DeckDetailComponent` e compor a página do deck com eles; mais limpo, refatoração maior do componente que serve precon e TWDA. C: markup próprio em `decks/show` só com `Deck::ListSummary`; duplica resumos e prévia (contra “escrever cada fato uma vez”).
+- **D7 - “Nx no deck” na lista compacta (LAY-68).** `Deck::Suggestions::DEFAULTS` tem `exclude_present: "1"`: com o padrão, nenhuma candidata está no deck e “Nx no deck” nunca aparece. A (recomendada, é o que `captures/deck.html` desenha e o que LAY-70 “somando à linha existente” supõe): a lista compacta passa `exclude_present=0`; a página completa mantém o padrão. B: manter o padrão; o selo nunca aparece.
+- **D8 - O `[N]` de “Sugestões da TWDA [N]” (LAY-68/69).** A (recomendada, `captures/deck.html` faz `[${filtered.length}]`): quantas candidatas a aba mostra (≤ 6). B: o total de candidatas da aba (`total_count`).
+- **D9 - Falha do “+ Adicionar” (LAY-70).** `DeckCardsController#create` hoje renderiza `cards/show` com 422 e o erro na página da carta. A (recomendada, “rota atual”): manter. B: redirecionar à página do deck com `alert`; muda o comportamento da rota para o formulário da página da carta também.
 
 ---
 
@@ -215,6 +278,14 @@ Todas respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answers`): P1 = B (
 | ~340 MB de imagens no repositório e na imagem Docker | `public/card-images/`, `Dockerfile:48`, `:70` | Clone, push e deploy mais pesados; histórico não encolhe depois do push | Commit isolado S10, descartável antes do push; app degrada para prévia sem imagem; nenhuma imagem é baixada antes de S9 aprovada. |
 | Imagem trocada na KRCG com nome igual | `config/environments/production.rb:19` | Navegador guarda a versão antiga até 1 ano | `FORCE=1` repõe o arquivo; para invalidar o cache seria preciso versionar o nome (fora do escopo). |
 | `ankha2.otf` órfã | `app/assets/stylesheets/_icons.scss:2`, `_components.scss:512` (`.icon--discipline`) | Fonte servida sem uso | Removida com o mapa de glifos em S2 (órfão criado por esta mudança). |
+| Testes que fixam contorno | `button_component_test.rb`, `toggle_chip_component_test.rb`, `design_system_markup_test.rb`, `account_nav_test.rb`, `bootstrap_integration_test.rb`, `design_tokens_contrast_test.rb` (BSD-23), lista em spec LAY-57 | Asserções de `btn-outline-*`/`btn-link` quebram; `check_commit.py` recusa perda de asserção | Cada uma reescrita no lugar, mesmo número ou mais, na fatia que a quebra (S19-S22), como S2 fez. |
+| `ButtonComponent` e tema são globais | `app/shared/components/button_component.rb:7-13`, `_bootstrap_theme.scss` | Toda página muda; regressão em qualquer tela | Gate N3 (`Build`) nas S19 e S20; as fotos aprovadas (C1-C6) são refeitas no fim (C18). |
+| Remover deck depende de JS | gatilho do modal em `decks/show` | Sem JS não há como remover o deck (antes o envio saía direto, sem confirmação) | Falha para o lado seguro (N6); D4 = B pede o modal. |
+| Steppers enviam quantidade absoluta | `DeckCardsController#update` (rota atual, D1 = A) | Dois cliques rápidos antes da recarga enviam o mesmo `q+1`: grava +1 em vez de +2 (nunca fora de `1..999`) | Aceito pela escolha “rota atual”; o stepper da coleção usa passo relativo, este não. |
+| Sugestões caras | `Deck::Suggestions#results` (430-640 ms com estilo, STATE Handoff “Medição (T5)”) | Calcular as três abas no `decks#show` (31-35 ms hoje) somaria até ~2 s | Frame lazy com uma aba por requisição (Tech Decisions); `per_page: 6` reduz pares e linhas, não a ordenação. |
+| `decks/show` renderizado por três controllers | `deck_cards_controller.rb:25-26`, `deck_strategies_controller.rb:39-40` | Variável nova definida só em `DecksController#show` quebra o 422 da linha e o da estratégia | Tudo em `DeckPage#load_deck_page`; os testes de 422 dos dois controllers entram no gate da S23 à S26. |
+| Primário escondido do tour DSY-16 | `design_system_markup_test.rb:525-543` | O tour não classifica o deck: o “Salvar” carmim da correção passa sem ser visto | S19 testa LAY-49 com deck classificado e com admin na TWDA. |
+| Teste da edição com checkbox | `decks_controller_test.rb:593-605` | LAY-76 troca o checkbox por rádios | Reescrito na S29 para os rádios, mesmo número ou mais de asserções. |
 
 ---
 
@@ -227,3 +298,9 @@ Todas respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answers`): P1 = B (
 | Tipos múltiplos | Cada cópia conta em cada tipo nos gráficos e pílulas, uma linha por carta | Q17; mesma regra de `Deck::Statistics`. |
 | Histórico TWDA recolhido | `<details>` nativo | Q26 sem JS, testável no HTML. |
 | Stepper | Rota própria com `step` relativo e `UPDATE` condicional | Dois cliques concorrentes não gravam valor fora de `1..9999` (LAY-37). |
+| Botões preenchidos | `outline`/`ghost` do `ButtonComponent` viram `btn-secondary`; chaves mantidas | Um ponto muda todas as telas sem tocar os chamadores (LAY-47). |
+| Prova dos botões | Classes no markup + regras no CSS compilado | Sem navegador (AD-014); o CSS compilado é o que a página recebe. |
+| Sugestões na página do deck | Frame lazy `deck_suggestions` com `panel=compact`, uma aba por requisição | Mantém `decks#show` em ~35 ms e a seleção no servidor (regra 7); AD-058 troca o conteúdo do painel, não o carregamento. |
+| Abas das sugestões | Links `section=` dentro do frame | Filtrar é regra: testável por controller; nada persiste (LAY-69). |
+| Modal de remoção | Modal do Bootstrap 5.3 pela data API | Já carregado; foco, Esc e retorno do foco vêm prontos. |
+| Estatísticas da página do deck | `decks/_statistics` como bloco próprio depois das colunas | LAY-67 permite; nenhum valor some e nada é recalculado. |
