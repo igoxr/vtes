@@ -31,4 +31,10 @@ class Components::CardPreviewComponentTest < ViewComponent::TestCase
 
     assert_empty rendered_content.strip
   end
+
+  test "LAY-89 the panel keeps the preview open on pointer and focus and schedules the closing when both leave" do
+    render_inline Components::CardPreviewComponent.new(entries: [ Entry.new(id: "t-0", card:, types: [ "Combat" ], footer_label: "Cópias no deck", footer_value: 3) ])
+
+    assert_selector "#card-preview[data-action='mouseenter->card-preview#keep focusin->card-preview#keep mouseleave->card-preview#hide focusout->card-preview#hide']", visible: :all
+  end
 end

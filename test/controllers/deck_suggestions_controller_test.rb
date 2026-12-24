@@ -749,4 +749,14 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
       assert_nil Nokogiri::HTML.fragment(css_select("template#suggestion-preview-template-#{index}").first.inner_html).at_css("img"), "no local file, no img"
     end
   end
+
+  test "LAY-89 the preview of the suggestions stays open from the link to the panel" do
+    @one.update!(prioritize_style: false)
+    sign_in_as @one
+
+    compact
+
+    assert_select "turbo-frame#deck_suggestions li.deck-suggestion a[data-action='mouseenter->card-preview#show focus->card-preview#show mouseleave->card-preview#hide blur->card-preview#hide']", minimum: 1
+    assert_select "#suggestion-preview[data-card-preview-target=panel][data-action='mouseenter->card-preview#keep focusin->card-preview#keep mouseleave->card-preview#hide focusout->card-preview#hide']", 1
+  end
 end

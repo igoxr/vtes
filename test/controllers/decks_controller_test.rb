@@ -1242,4 +1242,13 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[type=radio][name='deck[public]'][value='true'][checked]"
     assert_equal [ "My Deck", false ], [ deck.reload.name, deck.public ]
   end
+
+  test "LAY-89 the deck page links open the preview and its panel keeps it open" do
+    sign_in_as @one
+
+    get deck_path(public_deck)
+
+    assert_select ".deck-page a[data-action='mouseenter->card-preview#show focus->card-preview#show mouseleave->card-preview#hide blur->card-preview#hide'][data-card-preview-template-param]", minimum: 1
+    assert_select "#card-preview[data-card-preview-target=panel][data-action='mouseenter->card-preview#keep focusin->card-preview#keep mouseleave->card-preview#hide focusout->card-preview#hide']", 1
+  end
 end

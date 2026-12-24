@@ -1,4 +1,5 @@
-<div id="<%= @id %>" class="card deck-card-preview" data-card-preview-target="panel" hidden>
+<div id="<%= @id %>" class="card deck-card-preview" data-card-preview-target="panel"
+     data-action="mouseenter->card-preview#keep focusin->card-preview#keep mouseleave->card-preview#hide focusout->card-preview#hide" hidden>
   <%= render Components::ButtonComponent.new(variant: :ghost, size: :sm, icon: :"x-lg", class: "deck-card-preview-close align-self-end",
         title: t("deck_detail.preview.close"), aria: { label: t("deck_detail.preview.close") }, data: { action: "card-preview#close" }) %>
   <div data-card-preview-target="content"></div>

@@ -326,4 +326,11 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
     assert_equal order, css_select(".deck-detail-distribution input[name=type]:not([value=''])").map { _1["value"] }
     assert_equal order.map { "deck-type--#{_1.parameterize}" }, css_select("svg.deck-detail-bar rect").map { _1["class"] }
   end
+
+  test "LAY-89 the preview of a precon line stays open from the link to the panel" do
+    get precon_path("httb-psal")
+
+    assert_select ".deck-detail-list a[data-action='mouseenter->card-preview#show focus->card-preview#show mouseleave->card-preview#hide blur->card-preview#hide']", minimum: 1
+    assert_select "#card-preview[data-card-preview-target=panel][data-action='mouseenter->card-preview#keep focusin->card-preview#keep mouseleave->card-preview#hide focusout->card-preview#hide']", 1
+  end
 end

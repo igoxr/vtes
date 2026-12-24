@@ -69,4 +69,10 @@ class Components::DeckSectionComponentTest < ViewComponent::TestCase
     render_inline Components::DeckSectionComponent.new(section: Section.new(id: "deck-crypt", kind: "crypt", count: 3, title: "Cripta [3]", lines: []))
     assert_selector "p.deck-detail-empty", text: "Nenhuma carta encontrada."
   end
+
+  test "LAY-89 the card link opens the preview on pointer and focus and schedules its closing when they leave" do
+    render_inline Components::DeckSectionComponent.new(section: section([ Line.new(count: 2, name: "Aid from Bats", href: "/cards/1", types: [ "Combat" ], preview: card(920_304, "Aid from Bats")) ]))
+
+    assert_selector "a[data-action='mouseenter->card-preview#show focus->card-preview#show mouseleave->card-preview#hide blur->card-preview#hide'][data-card-preview-template-param]"
+  end
 end

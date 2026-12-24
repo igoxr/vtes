@@ -664,4 +664,14 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Combat [2] 50% da biblioteca" ], cells(".deck-detail-group")
     assert_equal [ "2x Abaddon Cap. 8 G7 Salubri Vampire" ], lines("crypt")
   end
+
+  test "LAY-89 the preview of a TWDA line stays open from the link to the panel" do
+    deck = make_deck("l89")
+    add_line(deck, 0, 100_089, card: Card.create!(id: 100_089, kind: :library, name: "Abactor", card_type: "Action"), count: 1, printed_name: "Abactor")
+
+    get twda_deck_path("l89")
+
+    assert_select ".deck-detail-list a[data-action='mouseenter->card-preview#show focus->card-preview#show mouseleave->card-preview#hide blur->card-preview#hide']", minimum: 1
+    assert_select "#card-preview[data-card-preview-target=panel][data-action='mouseenter->card-preview#keep focusin->card-preview#keep mouseleave->card-preview#hide focusout->card-preview#hide']", 1
+  end
 end
