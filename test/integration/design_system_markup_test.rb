@@ -655,7 +655,8 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
     pages["decks#show"].call
     assert_select "div.d-flex.flex-wrap.gap-2 a.btn.btn-secondary.btn-sm", text: t("decks.show.edit")
-    assert_select "div.d-flex.flex-wrap.gap-2 form.button_to[data-turbo-confirm=?] button.btn.btn-danger", t("decks.show.confirm_delete"), text: t("decks.show.delete")
+    assert_select "div.d-flex.flex-wrap.gap-2 button.btn.btn-danger.btn-sm[type=button][data-bs-toggle=modal][data-bs-target='#delete-deck-modal']", text: t("decks.show.delete")
+    assert_select "#delete-deck-modal.modal form.button_to button.btn.btn-danger", text: t("decks.delete_modal.confirm")
     assert_select "tbody tr form button.btn.btn-secondary.btn-sm[type=submit]", text: t("decks.section.change")
     assert_select "tbody tr form.button_to[data-turbo-confirm=?] button.btn.btn-danger", t("decks.section.confirm_remove"), text: t("decks.section.remove")
 

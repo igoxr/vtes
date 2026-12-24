@@ -40,7 +40,8 @@
     <% if owner %>
       <%= render Components::ButtonComponent.new(t("decks.show.edit"), href: edit_deck_path(deck), variant: :outline, size: :sm, icon: :pencil) %>
       <%= render Components::ButtonComponent.new(t("decks.show.import"), href: new_deck_import_path(deck), variant: :outline, size: :sm, icon: :upload) %>
-      <%= button_to(deck_path(deck), method: :delete, form: { class: "button_to ms-auto", data: { turbo_confirm: t("decks.show.confirm_delete") } }, class: "btn btn-danger btn-sm") { action_label(:trash, t("decks.show.delete")) } %>
+      <%= render Components::ButtonComponent.new(t("decks.show.delete"), variant: :destructive, size: :sm, icon: :trash, class: "ms-auto",
+            data: { bs_toggle: "modal", bs_target: "#delete-deck-modal" }) %>
     <% end %>
   </div>
 <% end %>

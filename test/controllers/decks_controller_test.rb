@@ -885,7 +885,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-page-actions a[href=?]", deck_comparison_path(deck)
     assert_select ".deck-page-actions a[href=?]", edit_deck_path(deck)
     assert_select ".deck-page-actions a[href=?]", new_deck_import_path(deck)
-    assert_select ".deck-page-actions > form.ms-auto[action=?]", deck_path(deck)
+    assert_select ".deck-page-actions > button.ms-auto.btn-danger[data-bs-target='#delete-deck-modal']"
   end
 
   test "LAY-60 another signed-in user has export and comparison only, and a visitor export only" do
@@ -900,5 +900,45 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Exportar texto", "Comparar com minha coleção" ], css_select(".deck-page-actions .btn").map { _1.text.squish }
     assert_select "a[href=?]", edit_deck_path(deck), 0
     assert_select "form[action=?]", deck_path(deck), 0
+  end
+
+  test "LAY-61 the owner's Remover deck opens a modal with the title, the escaped name, Cancelar and the one DELETE form" do
+    deck = Deck.create!(user: @one, name: "<b>Bad</b> & Deck")
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select "button[data-bs-toggle=modal][data-bs-target='#delete-deck-modal']", text: "Remover deck"
+    assert_select "#delete-deck-modal.modal[tabindex='-1'][aria-labelledby='delete-deck-modal-title']" do
+      assert_select "#delete-deck-modal-title", "Remover este deck?"
+      assert_select ".modal-body p", "A ação excluirá permanentemente <b>Bad</b> & Deck e todas as suas cartas vinculadas."
+      assert_select ".modal-body p strong", "<b>Bad</b> & Deck"
+      assert_select ".modal-body b", count: 0
+      assert_select "button[data-bs-dismiss=modal]", text: "Cancelar"
+      assert_select "form[method=post][action=?]", deck_path(deck), 1
+      assert_select "form[action=?] input[name=_method][value=delete]", deck_path(deck)
+      assert_select "form[action=?] button", deck_path(deck), text: "Confirmar remoção"
+    end
+    assert_select "form[action=?]", deck_path(deck), 1
+    assert_select "[data-turbo-confirm]", text: /Remover este deck/, count: 0
+  end
+
+  test "LAY-61 Confirmar remoção sends the DELETE and goes to the list with the notice, and a visitor or another user has no modal" do
+    deck = Deck.create!(user: @one, name: "Doomed", public: true)
+
+    get deck_path(deck)
+    assert_select "#delete-deck-modal", count: 0
+    assert_select "[data-bs-toggle=modal]", count: 0
+    sign_in_as @two
+    get deck_path(deck)
+    assert_select "#delete-deck-modal", count: 0
+
+    delete session_path
+    sign_in_as @one
+    assert_difference "Deck.count", -1 do
+      delete deck_path(deck)
+    end
+    assert_redirected_to decks_path
+    assert_equal "Deck removido.", flash[:notice]
   end
 end

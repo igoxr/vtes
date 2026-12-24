@@ -1,6 +1,7 @@
 <% content_for :title, @deck.name %>
 <% breadcrumb([ t("breadcrumbs.decks"), decks_path ], [ @deck.name, nil ]) %>
 <%= render "decks/header", deck: @deck, owner: @owner, statistics: @statistics, legality: @legality, problems: @strategy_problems %>
+<%= render "decks/delete_modal", deck: @deck if @owner %>
 
 <% if @line_errors.present? %>
   <ul class="error">
