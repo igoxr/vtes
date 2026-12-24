@@ -26,7 +26,7 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     deck
   end
 
-  test "the owner sees totals, the 2-decimal average and the buckets with copies and percentage (STY-01, STY-02, STY-03)" do
+  test "the owner sees totals, the 2-decimal average and the buckets with copies and percentage (LAY-82, STY-01, STY-02, STY-03)" do
     tremere = vampire("Alan Tremere", clan: "Tremere", capacity: 3)
     ventrue = vampire("Beto Ventrue", clan: "Ventrue", capacity: 10)
     action = library_card("Abactor", type: "Action", discipline: "Dominate")
@@ -38,31 +38,35 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     get style_profile_path
 
     assert_response :success
-    assert_select "turbo-frame#style_profile h2", "Meu estilo"
-    assert_select "li", "Total de cartas: 4"
-    assert_select "li", "Total de cartas: 3"
-    assert_select "li", "Capacidade média: 4,75"
-    assert_select "li", "#{CardsHelper::CLAN_ICONS["Tremere"]}Tremere: 3 cópias (75,0%)"
-    assert_select "li", "#{CardsHelper::CLAN_ICONS["Ventrue"]}Ventrue: 1 cópia (25,0%)"
-    assert_select "li", "Action: 1 cópia (33,3%)"
-    assert_select "li", "Master: 2 cópias (66,7%)"
-    assert_select "li", "Dominate: 1 cópia (33,3%)"
-    assert_select "li", "Sem disciplina: 2 cópias (66,7%)"
+    assert_select "turbo-frame#style_profile", 0
+    assert_select "h2", "Meu estilo"
+    totals = css_select("dl.card-attributes .card-attribute").map { [ _1.at_css("dt").text.squish, _1.at_css("dd").text.squish ] }
+    assert_equal [ [ "Total de cartas", "4" ], [ "Capacidade média", "4,75" ], [ "Total de cartas", "3" ] ], totals
+    assert_equal [ "Cartas por clã", "Cartas por tipo", "Cartas por disciplina" ], css_select("h4").map { _1.text.squish }
+    assert_select ".deck-detail-distribution svg.deck-detail-bar", 3
+    assert_select "li", "#{CardsHelper::CLAN_ICONS["Tremere"]} Tremere 3 cópias 75%"
+    assert_select "li", "#{CardsHelper::CLAN_ICONS["Ventrue"]} Ventrue 1 cópia 25%"
+    assert_select "li", "Action 1 cópia 33,3%"
+    assert_select "li", "Master 2 cópias 66,7%"
+    assert_select "li", "Dominate 1 cópia 33,3%"
+    assert_select "li", "Sem disciplina 2 cópias 66,7%"
     assert_select "small", /conta em cada um/
+    assert_select ".deck-distribution a, .deck-distribution button, .deck-distribution input, .deck-distribution label", 0
   end
 
-  test "an owner without cards sees the pt-BR empty state (STY-04)" do
+  test "an owner without cards sees the pt-BR empty state, with no bar (LAY-82, STY-04)" do
     deck(@one, "Vazio")
     sign_in_as @one
 
     get style_profile_path
 
     assert_response :success
-    assert_select "turbo-frame#style_profile p", /Você ainda não tem cartas em decks/
+    assert_select "p", /Você ainda não tem cartas em decks/
     assert_select "ul", 0
+    assert_select "svg.deck-detail-bar", 0
   end
 
-  test "another user sees only their own profile, with no name or number of someone else's decks (STY-06)" do
+  test "another user sees only their own profile, with no name or number of someone else's decks (LAY-82, STY-06)" do
     deck(@one, "Segredo de A", [ vampire("Vampiro Secreto", clan: "Gangrel", capacity: 9), 7 ])
     deck(@two, "Deck de B", [ vampire("Vampiro de B", clan: "Brujah", capacity: 4), 2 ])
     sign_in_as @two
@@ -70,12 +74,12 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     get style_profile_path
 
     assert_response :success
-    assert_select "li", "#{CardsHelper::CLAN_ICONS["Brujah"]}Brujah: 2 cópias (100,0%)"
+    assert_select "li", "#{CardsHelper::CLAN_ICONS["Brujah"]} Brujah 2 cópias 100%"
     assert_no_match(/Gangrel|Secreto|Segredo/, response.body)
     assert_no_match "7 cópias", response.body
   end
 
-  test "forged user_id and id parameters never reveal another user's profile (STY-06, G-01)" do
+  test "forged user_id and id parameters never reveal another user's profile (LAY-82, STY-06, G-01)" do
     deck(@one, "Segredo de A", [ vampire("Vampiro Secreto", clan: "Gangrel", capacity: 9), 7 ])
     deck(@two, "Deck de B", [ vampire("Vampiro de B", clan: "Brujah", capacity: 4), 2 ])
     sign_in_as @two
@@ -83,12 +87,12 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     get style_profile_path(user_id: @one.id, id: @one.id, owner_id: @one.id)
 
     assert_response :success
-    assert_select "li", "#{CardsHelper::CLAN_ICONS["Brujah"]}Brujah: 2 cópias (100,0%)"
+    assert_select "li", "#{CardsHelper::CLAN_ICONS["Brujah"]} Brujah 2 cópias 100%"
     assert_no_match(/Gangrel|Secreto|Segredo/, response.body)
     assert_no_match "7 cópias", response.body
   end
 
-  test "clan, type and discipline names are escaped, never rendered as markup (G-02)" do
+  test "clan, type and discipline names are escaped, never rendered as markup (LAY-82, G-02)" do
     evil = vampire("Alan Tremere", clan: "<script>c</script>", capacity: 3)
     action = library_card("Abactor", type: "<b>t</b>", discipline: "<i>d</i>")
     deck(@one, "Escape", [ evil, 1 ], [ action, 1 ])
@@ -101,7 +105,7 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "li script, li b, li i", 0
   end
 
-  test "a visitor goes to the login (STY-06)" do
+  test "a visitor goes to the login (LAY-82, STY-06)" do
     get style_profile_path
 
     assert_redirected_to new_session_path
@@ -117,18 +121,18 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "LAY-38 the style profile buckets draw the svgs of types and disciplines" do
+  test "LAY-82 and LAY-38 the style profile bars draw the svgs of types and disciplines" do
     deck(@one, "Icons", [ library_card("Abactor", type: "Action", discipline: "Dominate"), 1 ], [ library_card("Blood Doll", type: "Master"), 2 ])
     sign_in_as @one
 
     get style_profile_path
 
-    { /\AAction:/ => "icon/action", /\AMaster:/ => "icon/master", /\ADominate:/ => "disc/inf/dom" }.each do |text, file|
+    { /\AAction 1/ => "icon/action", /\AMaster 2/ => "icon/master", /\ADominate 1/ => "disc/inf/dom" }.each do |text, file|
       assert_select "li", text: text do
         assert_select "svg[data-krcg=?][aria-hidden=true]", file, 1
       end
     end
-    assert_select "li", text: /\ASem disciplina:/ do
+    assert_select "li", text: /\ASem disciplina 2/ do
       assert_select "svg", 0
     end
   end

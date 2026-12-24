@@ -1,30 +1,31 @@
 <% content_for :title, t(".title") %>
 <% breadcrumb([ t("breadcrumbs.profile"), nil ], [ t("breadcrumbs.style_profile"), nil ]) %>
-<%= turbo_frame_tag "style_profile" do %>
-  <h2><%= t(".title") %></h2>
+<%# The profile of the signed-in user (LAY-82): the totals of the crypt and of the library and one distribution bar per dimension (LAY-83), read only. %>
+<%
+  distribution = ->(title, bar, dimension, total) do
+    render Components::DistributionComponent.new(title:, rows: distribution_rows(dimension, @profile.dimensions.fetch(dimension, {}), total), bar_label: bar, empty: t(".none"), heading: :h4)
+  end
+%>
+<h2><%= t(".title") %></h2>
 
-  <% if @profile.empty? %>
-    <p><%= t(".empty") %></p>
-  <% else %>
-    <p><small><%= t(".scope") %></small></p>
+<% if @profile.empty? %>
+  <p><%= t(".empty") %></p>
+<% else %>
+  <p><small><%= t(".scope") %></small></p>
 
-    <h3><%= t(".crypt") %></h3>
-    <ul>
-      <li><%= t(".total", count: @profile.crypt_total) %></li>
-      <li><%= t(".capacity_average", value: (number_with_precision(@profile.capacity_average, precision: 2) if @profile.capacity_average) || t(".not_informed")) %></li>
-    </ul>
-    <h4><%= t(".clans") %></h4>
-    <%= render "style_profiles/buckets", profile: @profile, dimension: "clan" %>
+  <h3><%= t(".crypt") %></h3>
+  <dl class="card-attributes">
+    <div class="card-attribute"><dt><%= t(".total") %></dt><dd><%= @profile.crypt_total %></dd></div>
+    <div class="card-attribute"><dt><%= t(".capacity_average") %></dt><dd><%= (number_with_precision(@profile.capacity_average, precision: 2) if @profile.capacity_average) || t(".not_informed") %></dd></div>
+  </dl>
+  <%= distribution.call(t(".clans"), t(".bar_clans"), "clan", @profile.crypt_total) %>
 
-    <h3><%= t(".library") %></h3>
-    <ul>
-      <li><%= t(".total", count: @profile.library_total) %></li>
-    </ul>
-    <h4><%= t(".types") %></h4>
-    <%= render "style_profiles/buckets", profile: @profile, dimension: "type" %>
-    <h4><%= t(".disciplines") %></h4>
-    <%= render "style_profiles/buckets", profile: @profile, dimension: "discipline" %>
+  <h3><%= t(".library") %></h3>
+  <dl class="card-attributes">
+    <div class="card-attribute"><dt><%= t(".total") %></dt><dd><%= @profile.library_total %></dd></div>
+  </dl>
+  <%= distribution.call(t(".types"), t(".bar_types"), "type", @profile.library_total) %>
+  <%= distribution.call(t(".disciplines"), t(".bar_disciplines"), "discipline", @profile.library_total) %>
 
-    <p><small><%= t(".overlap_note") %></small></p>
-  <% end %>
+  <p><small><%= t(".overlap_note") %></small></p>
 <% end %>
