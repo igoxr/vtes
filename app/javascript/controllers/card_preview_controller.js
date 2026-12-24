@@ -5,9 +5,10 @@ import { Controller } from "@hotwired/stimulus"
 // on a phone the panel covers the button that opened it. Each card is a <template>, so its image is
 // only asked for when the preview opens. Leaving the link or the panel only schedules the closing
 // (LAY-89): the pointer or the focus that goes from the card to the panel finds it still open, and
-// Esc closes it at once.
+// Esc closes it at once. A preview opens on the card's image; the flip button swaps it for the text
+// and back (LAY-85, LAY-86). Each opening clones the template anew, so the mode is never kept (LAY-87).
 export default class extends Controller {
-  static targets = ["panel", "content"]
+  static targets = ["panel", "content", "image", "text"]
   static delay = 250
 
   disconnect() {
@@ -31,6 +32,14 @@ export default class extends Controller {
 
   keep() {
     this.cancel()
+  }
+
+  flip(event) {
+    const toText = this.textTarget.hidden
+
+    this.textTarget.hidden = !toText
+    this.imageTarget.hidden = toText
+    event.currentTarget.setAttribute("aria-pressed", String(toText))
   }
 
   toggle(event) {

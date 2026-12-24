@@ -336,6 +336,7 @@ pt-BR:
       group: "Grupo"
       disciplines: "Disciplinas"
       copies: "Cópias no deck"
+      flip: "Mostrar texto da carta"
     sections:
       crypt: "Cripta [%{count}]"
       library: "Biblioteca [%{count}]"

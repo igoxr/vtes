@@ -759,4 +759,18 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#deck_suggestions li.deck-suggestion a[data-action='mouseenter->card-preview#show focus->card-preview#show mouseleave->card-preview#hide blur->card-preview#hide']", minimum: 1
     assert_select "#suggestion-preview[data-card-preview-target=panel][data-action='mouseenter->card-preview#keep focusin->card-preview#keep mouseleave->card-preview#hide focusout->card-preview#hide']", 1
   end
+
+  test "LAY-85 a suggestion opens on the image, with the text hidden and the flip button" do
+    @one.update!(prioritize_style: false)
+    sign_in_as @one
+
+    compact
+
+    template = Nokogiri::HTML.fragment(css_select("template[id^=suggestion-preview-template-]").find { _1.inner_html.include?("<img") }.inner_html)
+    assert_equal 1, template.css("[data-card-preview-target=image] img[src^='/card-images/']").size
+    assert_not_nil template.at_css("[data-card-preview-target=text][hidden]")
+    button = template.at_css("button[data-action='card-preview#flip']")
+    assert_equal [ "Mostrar texto da carta", "Mostrar texto da carta", "false" ], [ button["aria-label"], button["title"], button["aria-pressed"] ]
+    assert_not_nil button.at_css("svg.icon-arrow-repeat")
+  end
 end

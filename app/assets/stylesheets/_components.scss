@@ -2339,6 +2339,20 @@
     margin: 0;
   }
 
+  .deck-card-preview-card-text {
+    margin-block: var(--space-2) 0;
+    font-size: var(--text-sm);
+  }
+
+  .deck-card-preview-footer {
+    margin-block: var(--space-2) 0;
+  }
+
+  .deck-card-preview-flip {
+    display: flex;
+    justify-content: flex-end;
+  }
+
   .deck-card-preview-image {
     display: block;
     inline-size: 100%;

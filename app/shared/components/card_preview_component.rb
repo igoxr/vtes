@@ -15,9 +15,28 @@ module Components
     def render? = @entries.any?
 
     private
-      # Disciplines a vampire has, or the ones a library card asks for.
+      # [label, value] of what the text mode tells of a card, leaving out what it has not: the clans with their
+      # icons, the group as "G7" ("ANY" stays), the capacity and the disciplines, with their icons (LAY-86).
+      def attributes(card)
+        group = card.crypt_group.presence
+        [
+          [ t("deck_detail.preview.capacity"), card.capacity ],
+          [ t("deck_detail.preview.clan"), clans(card) ],
+          [ t("deck_detail.preview.group"), (group.match?(/\A\d+\z/) ? "G#{group}" : group if group) ],
+          [ t("deck_detail.preview.disciplines"), disciplines(card) ]
+        ].reject { |_, value| value.blank? }
+      end
+
+      def clans(card)
+        safe_join(card.clans.map { |clan| safe_join([ helpers.dimension_icon("clan", clan.name), clan.name ]) }, ", ")
+      end
+
+      # Disciplines a vampire has, at its level, or the ones a library card asks for.
       def disciplines(card)
-        card.crypt? ? card.card_disciplines.map { _1.discipline.name }.sort : card.card_discipline_requirements.map { _1.discipline.name }.uniq.sort
+        return helpers.crypt_line_disciplines(card) if card.crypt?
+
+        names = card.card_discipline_requirements.map { _1.discipline.name }.uniq.sort
+        safe_join(names.map { |name| safe_join([ helpers.discipline_name_icon(name), name ]) }, ", ")
       end
   end
 end

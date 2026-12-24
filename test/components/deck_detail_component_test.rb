@@ -52,10 +52,15 @@ class Components::DeckDetailComponentTest < ViewComponent::TestCase
     end
 
     template = Nokogiri::HTML4.fragment(rendered_content).at_css("template")
-    assert_equal [ "Vampire", "Amelia" ], template.css("p").map { _1.text.strip }
-    assert_equal [ "Capacidade", "Clã", "Grupo", "Disciplinas", "Cópias no deck" ], template.css("dt").map(&:text)
-    assert_equal [ "7", "Brujah antitribu", "2", "Potence", "2" ], template.css("dd").map(&:text)
-    assert_equal [ [ "/card-images/ameliag2.jpg", "Amelia" ] ], template.css("img").map { [ _1["src"], _1["alt"] ] }
+    text = template.at_css("[data-card-preview-target=text]")
+    assert_equal [ "Vampire", "Amelia" ], text.css("p").map { _1.text.strip }
+    assert_equal [ "Capacidade", "Clã", "Grupo", "Disciplinas" ], text.css("dt").map(&:text)
+    assert_equal [ "7", "#{CardsHelper::CLAN_ICONS["Brujah antitribu"]}Brujah antitribu", "G2", "" ], text.css("dd").map(&:text)
+    assert_not_nil text.at_css("dd .deck-chip svg[data-krcg='disc/sup/pot']")
+    assert_equal [ "Cópias no deck" ], template.css(".deck-card-preview-footer dt").map(&:text)
+    assert_equal [ "2" ], template.css(".deck-card-preview-footer dd").map(&:text)
+    assert_equal [ [ "/card-images/ameliag2.jpg", "Amelia" ] ], template.css("[data-card-preview-target=image] img").map { [ _1["src"], _1["alt"] ] }
+    assert_equal [ "Mostrar texto da carta" ], template.css("button[data-action='card-preview#flip'][aria-pressed=false]").map { _1["aria-label"] }
     assert_selector "button[type=button][aria-label='Prévia de Amelia'][aria-expanded=false][aria-controls=card-preview] > svg.icon-eye:first-child"
     assert_selector "#card-preview[hidden]", visible: :all
     assert_selector "#card-preview button[type=button][aria-label='Fechar prévia'][data-action='card-preview#close'] > svg.icon-x-lg:first-child", visible: :all

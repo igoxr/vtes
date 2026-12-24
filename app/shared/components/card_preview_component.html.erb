@@ -6,19 +6,34 @@
 </div>
 <% @entries.each do |entry| %>
   <% card = entry.card %>
+  <% local = Catalog::CardImage.available?(card) %>
   <template id="<%= entry.id %>">
     <div class="card-body">
-      <p class="deck-card-preview-type"><%= entry.types.join(" / ") %></p>
-      <p class="deck-card-preview-name"><%= card.name %></p>
-      <dl class="deck-card-preview-attributes">
-        <% if card.capacity %><dt><%= t("deck_detail.preview.capacity") %></dt><dd><%= card.capacity %></dd><% end %>
-        <% if card.clans.any? %><dt><%= t("deck_detail.preview.clan") %></dt><dd><%= card.clans.map(&:name).join(", ") %></dd><% end %>
-        <% if card.crypt_group.present? %><dt><%= t("deck_detail.preview.group") %></dt><dd><%= card.crypt_group %></dd><% end %>
-        <% if (list = disciplines(card)).any? %><dt><%= t("deck_detail.preview.disciplines") %></dt><dd><%= list.join(", ") %></dd><% end %>
+      <%# With a local file the preview opens on the image and the button swaps it for the text; without one it is the text alone (LAY-85, LAY-88). %>
+      <% if local %>
+        <div data-card-preview-target="image">
+          <img class="deck-card-preview-image" src="<%= Catalog::CardImage.path(card) %>" alt="<%= card.name %>" loading="lazy">
+        </div>
+      <% end %>
+      <%= tag.div class: "deck-card-preview-text", data: { card_preview_target: "text" }, hidden: local do %>
+        <p class="deck-card-preview-type"><%= entry.types.join(" / ") %></p>
+        <p class="deck-card-preview-name"><%= card.name %></p>
+        <% attributes = attributes(card) %>
+        <% if attributes.any? %>
+          <dl class="deck-card-preview-attributes">
+            <% attributes.each do |label, value| %><dt><%= label %></dt><dd><%= value %></dd><% end %>
+          </dl>
+        <% end %>
+        <% if card.text.present? %><p class="deck-card-preview-card-text"><%= helpers.card_text(card) %></p><% end %>
+      <% end %>
+      <dl class="deck-card-preview-attributes deck-card-preview-footer">
         <dt><%= entry.footer_label %></dt><dd><%= entry.footer_value %></dd>
       </dl>
-      <% if Catalog::CardImage.available?(card) %>
-        <img class="deck-card-preview-image" src="<%= Catalog::CardImage.path(card) %>" alt="<%= card.name %>" loading="lazy">
+      <% if local %>
+        <div class="deck-card-preview-flip">
+          <%= render Components::ButtonComponent.new(variant: :ghost, size: :sm, icon: :"arrow-repeat", title: t("deck_detail.preview.flip"),
+                aria: { label: t("deck_detail.preview.flip"), pressed: "false" }, data: { action: "card-preview#flip" }) %>
+        </div>
       <% end %>
     </div>
   </template>

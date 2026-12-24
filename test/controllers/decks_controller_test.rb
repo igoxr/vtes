@@ -1251,4 +1251,17 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-page a[data-action='mouseenter->card-preview#show focus->card-preview#show mouseleave->card-preview#hide blur->card-preview#hide'][data-card-preview-template-param]", minimum: 1
     assert_select "#card-preview[data-card-preview-target=panel][data-action='mouseenter->card-preview#keep focusin->card-preview#keep mouseleave->card-preview#hide focusout->card-preview#hide']", 1
   end
+
+  test "LAY-85 a line of the deck page opens on the image, with the text hidden and the flip button" do
+    sign_in_as @one
+
+    get deck_path(public_deck)
+
+    template = Nokogiri::HTML.fragment(css_select("template[id^=card-preview-template-]").find { _1.inner_html.include?("<img") }.inner_html)
+    assert_equal 1, template.css("[data-card-preview-target=image] img[src^='/card-images/']").size
+    assert_not_nil template.at_css("[data-card-preview-target=text][hidden]")
+    button = template.at_css("button[data-action='card-preview#flip']")
+    assert_equal [ "Mostrar texto da carta", "Mostrar texto da carta", "false" ], [ button["aria-label"], button["title"], button["aria-pressed"] ]
+    assert_not_nil button.at_css("svg.icon-arrow-repeat")
+  end
 end
