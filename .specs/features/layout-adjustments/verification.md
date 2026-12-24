@@ -1,36 +1,42 @@
 # Layout Adjustments verification
 
-verified_sha: 04d23641a2165afaf7063ee3cc02aed803344e25
-**Verdict**: FAIL
-**Proofs**: `proofs.md` at 34a3bc2
+verified_sha: 8a502289e8b7e148adc54f3fe81c258e30cd844a
+**Verdict**: PASS
+**Proofs**: `proofs.md` at aac2db1
 **Verifier**: independent sub-agent (author != verifier)
+
+Scope: the increment LAY-46..LAY-89 (slices S19-S34, AD-057..AD-059), over the LAY-01..LAY-45 already judged at 04d2364. That round's two findings are closed (user: "Q11. A; Q12. A; Q13. A"; 4f60953; AD-056); its report is in git at 8a50228. This second report was asked for by the orchestrator for the increment.
 
 ## Findings
 
-| Finding | Probe | Fix | Closed |
-| --- | --- | --- | --- |
-| The library type filter drops the capture's "Limpar filtro de tipo" control and adds a "Todos" pill the capture does not draw; LAY-23 (and LAY-43 by reference) prescribes "pílulas 'Todos' e uma por tipo" and no `## Differences from the source` row records the departure. | Capture comparison: `captures/precons.html:539-545` draws `button#btnClearTypeFilter` "Limpar filtro de tipo" beside "Distribuição por Tipo de Carta", shown only while a type is selected (script at :807, :972), and its pills (:784) are one per type with no "Todos"; `app/shared/components/deck_detail_component.html.erb:92-93` renders the radio `deck-type-all` labelled `deck_detail.library.all` ("Todos") and no clear control. | Needs the user. Recommended: accept "Todos" as the clear control (works without JS, same result: no type filter) by a `## Differences from the source` row with their words; otherwise add "Limpar filtro de tipo" as a link to the address without `type`, shown only with a type selected, with a test named after a new requirement ID. | user: "Q11. A; Q12. A; Q13. A" (Q11 = A: manter “Todos”; spec Differences, AD-056) |
-| The `/decks` header drops the "Standard" mark the capture draws on the "Legalidade" card; no criterion builds it and no `## Differences from the source` row records its removal (LAY-14 binds `decks-header.png`). | Capture comparison: `captures/decks-header.png` shows "Standard" at the right of "LEGALIDADE" (as "Ativos", "/ 12" and "60–90" on the other three cards); `app/views/decks/index.html.erb:17` passes `nil` as the Legalidade detail, so the card has no right-hand mark, while the other three render theirs ("Públicos", "Mín. 12", "60–90"). | Needs the user. Recommended: render the format name in the Legalidade detail (e.g. "Padrão"/"Standard", matching "formato padrão" in the description) through a new requirement with its test; or record the omission as an approved difference in their words. | 4f60953; user: "Q11. A; Q12. A; Q13. A" (Q12 = A: exibir o formato; LAY-15, AD-056) |
+None - throwaway integration probes at 8a50228 on a disposable database, outside the repo: authorization on every deck route, line quantities at the bounds, suggestions, edit failure, type filter, style profile and preview markup; the preview controller's timing in Node with stubbed targets.
 
-Behavior probes at 04d2364 (throwaway integration tests outside the repo, removed; none showed wrong behavior): stepper with steps `2`, `-2`, `+1`, `1.0`, `abc` -> 422 and quantity unchanged; `+1` keeps every other column of the item; `+1` on another user's item -> 404 and its quantity unchanged (LAY-37, LAY-41, N1); `POST /decks` without `public` -> private, with `public=true` -> public and owned by the signer, invalid name -> 422 with "Público" still checked and no deck; another user on that private deck -> 404 (LAY-18, LAY-20, LAY-21, N2); admin on `/twda/:id` with `{}`, `view=banner`, `q=zzzz`, `type=Master` and all three together -> "Salvar correção" and the history present every time, non-admin with filters -> absent (LAY-08, LAY-26, N3). Read-only query on `vtes_development`: the 312 resolved TWDA lines carry the same types as the catalog and every `cards.card_type` equals its `card_types` names, so the type pills, boxes and filter agree (LAY-07, LAY-23, LAY-25, LAY-43).
+## Probes
+
+- Foreign deck (LAY-60, LAY-64, LAY-73, N2, N5): as another signed-in user, line PATCH and DELETE, card add, compact suggestions, edit, update and destroy all answer 404 with nothing changed; a private deck is 404 to others and to a visitor, and the body another user gets does not carry its name; an anonymous PATCH redirects and changes nothing. On a public deck, visitor and other user get no stepper, modal, strategy controls, "Editar" or suggestions; "Comparar com minha coleção" shows only when signed in; "Meu estilo" shows to nobody, owner included (LAY-81).
+- Lines (LAY-63, LAY-84): "−" disabled at 1 and "+" at 999; 0, 1000 and `abc` give 422 with the line's error and the old quantity both saved and shown; 2 saves with "Quantidade atualizada."; every danger button carries an icon, a trash can on the deck and line removals.
+- Removal (LAY-61, N6): the page's only DELETE form for the deck is inside the modal; it leads to `/decks`.
+- Suggestions (LAY-68..LAY-72): with 10 candidates, `[10]` with 6 shown, `[1]` crypt, `[9]` library; "2x no deck" on a card already there; "+ Adicionar" sums one copy; past 999 it answers 422 on the card page and the line stays at 999; a deck without cards shows its text.
+- Edit (LAY-76..LAY-78): no name chips, "Cancelar" goes to the deck; an empty name gives 422, keeps the chosen visibility and saves nothing.
+- Bars (LAY-66, LAY-80, LAY-82, LAY-83): a two-type card counts in both (75% + 75% + 25%), segments fill 100 of the bar, the legend has no controls; `?type=Combat` narrows the library and checks its pill.
+- Preview (LAY-85..LAY-89): image first with the flip button; without a local file, text only with no `<img>` and no button. In Node: card to panel in 150 ms stays open, flip and flip back with `aria-pressed`, reopening starts on the image, leaving both closes, Esc closes, the "Prévia" button's preview stays.
+- Buttons (LAY-46, LAY-49): no `btn-outline-*` in `app`; the only `btn-link` is the account menu; at most one `.btn-primary` in `main` on `/`, `/cards`, `/cards/:id`, `/twda`, `/twda/:id`, `/precons`, `/decks`, `/decks/new`, the deck page, suggestions, deck and collection import, `/collection`, `/account` and `/style_profile`.
 
 ## Gate
 
-Gate: fim de fase / antes do merge | base 6475a86 | HEAD 04d2364 | nível exigido N3 | executado N3 (sem modo dual)
-Seleção manual: o projeto não tem skill de testes nem `bin/testes-afetados`; rodada a suíte completa por `bin/ci`.
+Gate: fim do incremento / antes do merge | HEAD 8a50228 | nível exigido N3 | executado N3 (sem modo dual; seleção manual, o projeto não tem `bin/testes-afetados`)
 `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci` -> EXIT=0
-- Setup, RuboCop (369 files, no offenses), bundler-audit, importmap audit, Brakeman (no warnings), Sass, seeds replant: pass
-- Tests: Rails: 1468 runs, 12015 assertions, 0 failures, 0 errors, 0 skips
-- sha and `git status --short` identical before and after (clean).
-Cobertura: sem medição no projeto (nenhum SimpleCov). Not covered: pixels and the walk (screens.md, `**Walked:**`), browser behavior of the Stimulus controllers (AD-014 forbids system tests). Veredito do gate: PASS.
+- Setup, RuboCop (379 files, no offenses), gem audit, importmap audit, Brakeman (0 warnings), Sass, seeds: pass
+- Tests: Rails: 1585 runs, 13170 assertions, 0 failures, 0 errors, 0 skips
+- HEAD identical before and after; the tree was clean at the start and the only later changes are screenshots under `captures/`, from the screens sub-agent.
+Não coberto: navegador (AD-014), pixels e `forced-colors`; cobertura sem medição no projeto. Veredito do gate: PASS.
 
 ## Notes
 
-- `validate_verification.py` at 04d2364 exits 1 on orchestration items besides the findings: tasks.md changed after `proofs.md` (04d2364, `**Dispatched:**` line) so `check_proofs.py` must run again; C1-C6 not judged and no screens.md yet. At `HEAD`, `decks-new.running.png` is 1013x572 against the capture's 1009x572 (`decks-header.running.png` matches, 999x354); the working tree held retakes by the screens sub-agent while this ran.
-- Captures checked against the criteria: `menu.html`, `precons.html`, `twda.html`, `collection.html`, `decks-header.png`, `decks-new.png`. Other departures are covered by approved rows or answers: TWDA library labels "Tipo Principal"/"Suporte & Defesa"/"Distribuição por Categoria" -> precon labels (Q8 = A); "Archon VEKN" -> "Evento" (Q20); "Ativos" -> "Públicos" (Q9); "/ 12" -> "Mín. 12" (verified); "100% Legal" -> "N de M legais" (Q11); collection CSV modal -> own route (Q21); the precon row toggle "Lista Tática/Faixas Ilustradas" sits in the capture's "Protótipo Interativo" toolbar (out of scope).
-- In grouped mode a multi-type card sits only in its first type's box (Q17, one line per card), so a box's copies/share can be lower than the pill of the same type.
-- `CollectionItemQuantitiesController` answers a step other than `-1`/`1` with a bare 422 and no message; only a crafted request sends one.
-- `Catalog::CardImage` lists `public/card-images` once per process (`LISTINGS`): images added by `catalog:card_images` while the app runs show in the preview only after a restart.
-- `app/assets/fonts/ankha2.otf` and its `@font-face` were removed in df6d3f0; nothing references "Ankha VTES" any more, and the clan font stays (AD-054).
-- `public/card-images` holds 4212 JPEGs (all start with `FFD8FF`, all named `[a-z0-9]+.jpg`) plus `NOTICE.md`, 311 MB in the repository, as chosen in B1 = B.
-- `auto_submit_controller.js` now submits `event.target.form` when present; the one older use (`deck_suggestions/show`, controller on the form itself) submits the same form.
+- LAY-89, limit of the 250 ms delay: the panel is fixed at the window's bottom right corner while the card names sit in the centred column. In Node, a pointer that takes 400 ms finds the preview closed, and crossing another card's link on the way swaps the preview by the code of `show`. By keyboard, Tab from the link goes to the "Prévia" button beside it, not to the panel. The "Prévia" button keeps the preview open and is the sure way to the flip button. Not measured in a browser; check C21 by hand from a card at the left edge at 1440px, and raise the delay or place the panel near the card if it fails.
+- C13-C22 read "pass (Walked)" in `proofs.md`, but the one `**Walked:**` line in tasks.md is from 2026-12-20, before this increment, and describes none of them. The modal's focus, the frame reloads, the bars at each width, the preview's flip and LAY-89 still need a walk on this code.
+- `validate_verification.py` items that belong to the orchestrator: `proofs.md` is at aac2db1 and tasks.md changed after it, so `check_proofs.py` must run again; C12 has no judged picture until the screens sub-agent delivers `deck.running.png`.
+- `arrow-repeat.svg` has the same paths as `bootstrap-icons` 1.11.3 (local yarn cache); only `width`, `height`, `class` and white space differ.
+- The deck's lists and the suggestions each have their own preview panel in the same corner: one held open by "Prévia" in one list can overlap the one that opens in the other.
+- The admin pages were not opened by the probes (404 for a non-admin); there the button rules rest on the search of the templates and on the suite.
+- `captures/deck.html` against the criteria: every label it draws is built or has a confirmed row in `## Differences from the source`.
