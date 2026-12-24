@@ -1,9 +1,9 @@
 # layout-adjustments proofs
 
-**HEAD**: a8d433d
+**HEAD**: aac2db1
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
-**Result**: 58 pass, 0 fail
+**Result**: 112 pass, 1 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -18,6 +18,17 @@
 | C9 | `walk - /cards?kind=crypt, ciclar Animalism e Auspex` | pass (Walked) |
 | C10 | `walk - página de uma carta com cada uma e comparação com static.krcg.org/svg/disc/inf/{flight,jus,vin}.svg` | pass (Walked) |
 | C11 | `walk - /precons/sw-pb com a aba de rede aberta, depois da S10` | pass (Walked) |
+| C12 | `browser captures/deck.running.png` | **no picture** |
+| C13 | `walk - /decks/:id como dono, teclado e ponteiro, incluindo voltar no navegador` | pass (Walked) |
+| C14 | `walk - /decks/:id como dono` | pass (Walked) |
+| C15 | `walk - /decks/:id como dono, uma carta de cada lista` | pass (Walked) |
+| C16 | `walk - /decks/:id/edit a 1024px e a 320px` | pass (Walked) |
+| C17 | `walk - /cards, /decks e /decks/:id, Tab e emulação de forced-colors: active` | pass (Walked) |
+| C18 | `walk - páginas de C1 a C6, /cards, /account, /admin/strategies e a prévia da importação` | pass (Walked) |
+| C19 | `walk - /decks/:id e /twda/10109 lado a lado, a 320, 768, 1024 e 1440px` | pass (Walked) |
+| C20 | `walk - /style_profile com e sem cartas, a 320 e 1024px` | pass (Walked) |
+| C21 | `walk - /decks/:id, sugestões, /precons/sw-pb e /twda/10109, por ponteiro, Tab e toque` | pass (Walked) |
+| C22 | `walk - uma carta de cripta e uma de biblioteca em cada tela de C21, e uma carta sem imagem local` | pass (Walked) |
 | LAY-01 | `run all` | pass |
 | LAY-02 | `run all` | pass |
 | LAY-03 | `run all` | pass |
@@ -63,6 +74,50 @@
 | LAY-41 | `run all` | pass |
 | LAY-44 | `run all` | pass |
 | LAY-45 | `run all` | pass |
+| LAY-46 | `run all` | pass |
+| LAY-47 | `run all` | pass |
+| LAY-48 | `run all` | pass |
+| LAY-49 | `run all` | pass |
+| LAY-50 | `run all` | pass |
+| LAY-51 | `run all` | pass |
+| LAY-52 | `run all` | pass |
+| LAY-53 | `run all` | pass |
+| LAY-54 | `run all` | pass |
+| LAY-55 | `run all` | pass |
+| LAY-56 | `run all` | pass |
+| LAY-57 | `run all` | pass |
+| LAY-58 | `run all` | pass |
+| LAY-59 | `run all` | pass |
+| LAY-60 | `run all` | pass |
+| LAY-61 | `run all` | pass |
+| LAY-62 | `run all` | pass |
+| LAY-63 | `run all` | pass |
+| LAY-64 | `run all` | pass |
+| LAY-65 | `run all` | pass |
+| LAY-66 | `run all` | pass |
+| LAY-67 | `run all` | pass |
+| LAY-68 | `run all` | pass |
+| LAY-69 | `run all` | pass |
+| LAY-70 | `run all` | pass |
+| LAY-71 | `run all` | pass |
+| LAY-72 | `run all` | pass |
+| LAY-73 | `run all` | pass |
+| LAY-74 | `run all` | pass |
+| LAY-75 | `run all` | pass |
+| LAY-76 | `run all` | pass |
+| LAY-77 | `run all` | pass |
+| LAY-78 | `run all` | pass |
+| LAY-79 | `run all` | pass |
+| LAY-80 | `run all` | pass |
+| LAY-81 | `run all` | pass |
+| LAY-82 | `run all` | pass |
+| LAY-83 | `run all` | pass |
+| LAY-84 | `run all` | pass |
+| LAY-85 | `run all` | pass |
+| LAY-86 | `run all` | pass |
+| LAY-87 | `run all` | pass |
+| LAY-88 | `run all` | pass |
+| LAY-89 | `run all` | pass |
 | Build | `env RAILS_ENV=test bin/rails zeitwerk:check` | pass |
 | Build | `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PAR` | pass |
 
@@ -71,19 +126,19 @@
 `Run all` - exit 0
 
 ```
-PreconsControllerTest# an_unknown_product_answers_not_found = 0.05 s = .
-PreconsControllerTest# LAY-03_the_precon_detail_shows_the_header,_then_the_crypt_and_then_the_library = 0.06 s = .
-PreconsControllerTest# TWDA_and_precon_details_render_through_the_same_deck_detail_component_(LRF-14) = 0.06 s = .
-PreconsControllerTest# LAY-22_a_search_narrows_the_lists_by_name,_and_one_without_results_keeps_both_sections_and_their_totals = 0.07 s = .
-PreconsControllerTest# the_listing_and_the_main_nav_link_to_the_precons_page_(LRF-08) = 0.04 s = .
-PreconsControllerTest# LAY-39_each_card_line_of_the_detail_opens_a_preview,_with_no_image_request_outside_the_app = 0.05 s = .
-PreconsControllerTest# list_lines_keep_count,_name,_links,_unresolved_names,_comments_and_types_as_badges,_with_no_clan_or_sect_(LRF-17) = 0.06 s = .
-PreconsControllerTest# LAY-22_a_precon_crypt_line_shows_the_capacity,_the_disciplines_as_KRCG_chips_and_the_group,_without_the_clan = 0.06 s = .
-PreconsControllerTest# LAY-05_card_links_and_the_breadcrumb_keep_their_destinations,_and_a_missing_release_date_leaves_nothing = 0.07 s = .
-PreconsControllerTest# LAY-22_the_crypt_has_its_description_and_summaries,_and_the_header_searches_and_jumps_to_the_sections = 0.09 s = .
-PreconsControllerTest# a_field_the_source_did_not_give_leaves_no_badge_and_no_value_(LRF-18) = 0.07 s = .
-PreconsControllerTest# a_product_with_only_one_kind_of_card_omits_the_other_section_(LRF-09) = 0.03 s = .
+AccountNavTest# the_dropdown_toggle_announces_aria-expanded,_controls_the_menu_and_needs_no_Bootstrap_JS_(TAI-19) = 0.02 s = .
+AccountNavTest# the_sidebar_card_shows_the_40x40_photo_when_attached_and_the_initials_otherwise_(TAI-25) = 0.18 s = .
+AccountNavTest# Sair_in_the_card_and_in_the_dropdown_sends_a_CSRF-protected_DELETE_and_ends_the_session_(TAI-18) = 0.31 s = .
+AccountNavTest# a_visitor_sees_no_account_card_and_no_Entrar_or_Cadastrar_in_the_sidebar,_only_in_the_top_bar_(TAI-17) = 0.01 s = .
+AccountNavTest# signed_in,_Minha_coleção_then_Meus_decks_are_top_bar_links_and_stay_in_the_dropdown_(TAI-28) = 0.03 s = .
+AccountNavTest# LAY-02_the_current_sidebar_link_keeps_aria-current_and_fill,_marked_by_a_rounded_2.5px_line_under_its_label = 0.03 s = .
+AccountNavTest# the_sidebar_card_follows_the_project_design_system,_with_no_AdminLTE_classes,_inline_style_or_adornments_(TAI-23) = 0.02 s = .
+AccountNavTest# the_dropdown_header_shows_the_64x64_photo_when_attached_and_has_no_Followers,_Sales,_Friends,_star,_message_or_relative_time_(TAI-23) = 0.10 s = .
+AccountNavTest# a_signed-in_user_sees_the_account_dropdown_in_the_top_bar_and,_above_Início,_the_sidebar_card_with_initials,_name,_role_and_Membro_desde_(TAI-17) = 0.06 s = .
+AccountNavTest# the_toggle_keeps_an_accessible_name_and_hides_the_visible_name_below_xl_(TAI-22) = 0.02 s = .
+AccountNavTest# Inventário_lists_Minha_coleção_then_Meus_decks_between_Decks_and_Administração,_only_signed_in_(TAI-20) = 0.05 s = .
+AccountNavTest# STRAT-23_the_Administração_group_shows_Estratégias_only_to_admins,_after_Importar_TWDA = 0.10 s = .
 
-Finished in 16.619001s, 27.3181 runs/s, 318.8519 assertions/s.
-454 runs, 5299 assertions, 0 failures, 0 errors, 0 skips
+Finished in 29.835072s, 24.4008 runs/s, 282.6874 assertions/s.
+728 runs, 8434 assertions, 0 failures, 0 errors, 0 skips
 ```
