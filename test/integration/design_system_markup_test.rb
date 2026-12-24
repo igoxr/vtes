@@ -657,8 +657,8 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "div.d-flex.flex-wrap.gap-2 a.btn.btn-secondary.btn-sm", text: t("decks.show.edit")
     assert_select "div.d-flex.flex-wrap.gap-2 button.btn.btn-danger.btn-sm[type=button][data-bs-toggle=modal][data-bs-target='#delete-deck-modal']", text: t("decks.show.delete")
     assert_select "#delete-deck-modal.modal form.button_to button.btn.btn-danger", text: t("decks.delete_modal.confirm")
-    assert_select "tbody tr form button.btn.btn-secondary.btn-sm[type=submit]", text: t("decks.section.change")
-    assert_select "tbody tr form.button_to[data-turbo-confirm=?] button.btn.btn-danger", t("decks.section.confirm_remove"), text: t("decks.section.remove")
+    assert_select "li.deck-line form button.btn.btn-secondary.btn-sm[type=submit]", text: t("decks.line_controls.change")
+    assert_select "li.deck-line form.button_to[data-turbo-confirm=?] button.btn.btn-danger", t("decks.line_controls.confirm_remove"), text: t("decks.line_controls.remove")
 
     pages["collections#show"].call
     assert_select ".collection-item-actions a.btn.btn-secondary.btn-sm", text: t("collections.show.edit")
@@ -799,11 +799,15 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
       assert_select OLD_KIT, { count: 0 }, name
     end
 
-    { "decks#index" => 1, "decks#show" => 1, "deck_imports#preview" => 2, "deck_comparisons#show" => 1, "deck_suggestions#show" => 1 }.each do |name, tables|
+    { "decks#index" => 1, "deck_imports#preview" => 2, "deck_comparisons#show" => 1, "deck_suggestions#show" => 1 }.each do |name, tables|
       pages.fetch(name).call
       assert_select "main table", tables, name
       assert_select "main table.table.table-hover", tables, name
     end
+
+    pages.fetch("decks#show").call
+    assert_select "main table", 0
+    assert_select "main li.deck-line", minimum: 1
   end
 
   test "the winning decks and the deck suggestions paginate with a labelled ul.pagination (BSD-11)" do

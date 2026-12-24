@@ -326,6 +326,7 @@ pt-BR:
         other: "Deck criado com %{lines} linhas; %{count} linhas omitidas por não estarem no catálogo."
   deck_detail:
     empty: "Nenhuma carta encontrada."
+    empty_section: "Nenhuma carta nesta seção."
     preview:
       close: "Fechar prévia"
       button: "Prévia"
@@ -1018,6 +1019,7 @@ pt-BR:
       compare: "Comparar com minha coleção"
       import: "Importar texto"
       delete: "Remover deck"
+      advanced: "Avançada"
       suggestions: "Sugestões da TWDA"
       suggestions_loading: "Carregando sugestões..."
       style_profile: "Meu estilo"
@@ -1043,17 +1045,8 @@ pt-BR:
       updated: "Deck atualizado."
     destroy:
       destroyed: "Deck removido."
-    section:
-      crypt: "Cripta"
-      library: "Biblioteca"
-      empty: "Nenhuma carta nesta seção."
-      card: "Carta"
+    line_controls:
       quantity: "Quantidade"
-      group: "Grupo"
-      capacity: "Capacidade"
-      clans: "Clã"
-      advanced: "Avançada"
-      actions: "Ações"
       change: "Alterar"
       remove: "Remover"
       confirm_remove: "Remover esta carta do deck?"

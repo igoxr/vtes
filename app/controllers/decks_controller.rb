@@ -10,7 +10,7 @@ class DecksController < ApplicationController
 
   def show
     authenticated?
-    load_deck_page(Deck.visible_to(Current.user).find(params[:id]))
+    load_deck_page(Deck.visible_to(Current.user).find(params[:id]), type: params[:type].to_s)
   end
 
   def new

@@ -5,6 +5,8 @@
 %>
 <h2><%= t(".title") %></h2>
 
+<div class="deck-statistics-columns">
+<div>
 <h3><%= t(".crypt") %></h3>
 <ul>
   <li><%= t(".total", count: crypt.total) %></li>
@@ -32,7 +34,9 @@
     <% end %>
   </ul>
 <% end %>
+</div>
 
+<div>
 <h3><%= t(".library") %></h3>
 <ul>
   <li><%= t(".total", count: library.total) %></li>
@@ -57,4 +61,6 @@
     <% end %>
   </ul>
 <% end %>
-<p><small><%= t(".overlap_note") %></small></p>
+</div>
+</div>
+<p class="mb-0"><small><%= t(".overlap_note") %></small></p>

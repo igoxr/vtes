@@ -1,0 +1,24 @@
+<div id="<%= @id %>" class="card deck-card-preview" data-card-preview-target="panel" hidden>
+  <%= render Components::ButtonComponent.new(variant: :ghost, size: :sm, icon: :"x-lg", class: "deck-card-preview-close align-self-end",
+        title: t("deck_detail.preview.close"), aria: { label: t("deck_detail.preview.close") }, data: { action: "card-preview#close" }) %>
+  <div data-card-preview-target="content"></div>
+</div>
+<% @entries.each do |entry| %>
+  <% card = entry.card %>
+  <template id="<%= entry.id %>">
+    <div class="card-body">
+      <p class="deck-card-preview-type"><%= entry.types.join(" / ") %></p>
+      <p class="deck-card-preview-name"><%= card.name %></p>
+      <dl class="deck-card-preview-attributes">
+        <% if card.capacity %><dt><%= t("deck_detail.preview.capacity") %></dt><dd><%= card.capacity %></dd><% end %>
+        <% if card.clans.any? %><dt><%= t("deck_detail.preview.clan") %></dt><dd><%= card.clans.map(&:name).join(", ") %></dd><% end %>
+        <% if card.crypt_group.present? %><dt><%= t("deck_detail.preview.group") %></dt><dd><%= card.crypt_group %></dd><% end %>
+        <% if (list = disciplines(card)).any? %><dt><%= t("deck_detail.preview.disciplines") %></dt><dd><%= list.join(", ") %></dd><% end %>
+        <dt><%= entry.footer_label %></dt><dd><%= entry.footer_value %></dd>
+      </dl>
+      <% if Catalog::CardImage.available?(card) %>
+        <img class="deck-card-preview-image" src="<%= Catalog::CardImage.path(card) %>" alt="<%= card.name %>" loading="lazy">
+      <% end %>
+    </div>
+  </template>
+<% end %>

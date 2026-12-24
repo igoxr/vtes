@@ -40,8 +40,8 @@ class DeckCardsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 9, @deck.deck_cards.find_by!(card: @action).quantity
 
     get deck_path(@deck)
-    assert_select "table:nth-of-type(1) tbody tr", 1
-    assert_select "table:nth-of-type(2) tbody tr td:nth-child(1)", "9"
+    assert_select "section[aria-labelledby=deck-crypt] li.deck-line", 1
+    assert_select "section[aria-labelledby=deck-library] li.deck-line input[name='deck_card[quantity]'][value='9']", 1
   end
 
   test "rejects an invalid quantity with 422, pt-BR message and no change (DECK-02)" do

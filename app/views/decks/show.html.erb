@@ -1,19 +1,42 @@
 <% content_for :title, @deck.name %>
 <% breadcrumb([ t("breadcrumbs.decks"), decks_path ], [ @deck.name, nil ]) %>
-<%= render "decks/header", deck: @deck, owner: @owner, statistics: @statistics, legality: @legality, problems: @strategy_problems %>
-<%= render "decks/delete_modal", deck: @deck if @owner %>
+<%# The controls of a card are drawn once, though the grouped library asks for its line twice. %>
+<% controls = {} %>
+<% line = ->(entry) do
+     Components::DeckSectionComponent::Line.new(
+       count: entry.quantity, name: entry.name, href: card_path(entry.card), types: entry.types, preview: entry.card,
+       card: (entry.card if entry.kind == "crypt"), note: (t(".advanced") if entry.card.advanced?), quiet_types: true,
+       actions: (controls[entry.card.id] ||= render("decks/line_controls", deck: @deck, line: @deck_cards.fetch(entry.card.id)) if @owner))
+   end %>
+<% crypt, library = deck_sections(@summary, @shown, id: "deck", type: @type, grouped: true, &line) %>
 
-<% if @line_errors.present? %>
-  <ul class="error">
-    <% @line_errors.each do |message| %>
-      <li><%= message %></li>
-    <% end %>
-  </ul>
-<% end %>
+<div class="deck-detail deck-page" data-controller="auto-submit card-preview" data-action="keydown.esc@window->card-preview#hide">
+  <%= render "decks/header", deck: @deck, owner: @owner, statistics: @statistics, legality: @legality, problems: @strategy_problems %>
+  <%= render "decks/delete_modal", deck: @deck if @owner %>
 
-<%= render "decks/section", section: :crypt, lines: @crypt_lines, deck: @deck, editable: @owner %>
-<%= render "decks/section", section: :library, lines: @library_lines, deck: @deck, editable: @owner %>
-<%= render "decks/statistics", statistics: @statistics %>
+  <% if @line_errors.present? %>
+    <ul class="error">
+      <% @line_errors.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%# The library's type pills belong to this form, which the pill radios name by `form`; it goes to the deck's own address, which the 422 of a line does not have. %>
+  <form id="deck-filter" action="<%= deck_path(@deck) %>" method="get">
+    <noscript><%= render Components::ButtonComponent.new(t("deck_detail.search.submit"), variant: :secondary, size: :sm, type: "submit", icon: :search) %></noscript>
+  </form>
+  <div class="row g-3 align-items-start deck-page-lists">
+    <div class="col-12 col-lg-5"><%= render Components::DeckSectionComponent.new(section: crypt) %></div>
+    <div class="col-12 col-lg-7"><%= render Components::DeckSectionComponent.new(section: library) %></div>
+  </div>
+
+  <%= render Components::CardComponent.new(class: "deck-page-statistics") do %>
+    <%= render "decks/statistics", statistics: @statistics %>
+  <% end %>
+
+  <%= render Components::CardPreviewComponent.new(entries: [ crypt, library ].flat_map { Components::DeckSectionComponent.new(section: _1).previews }) %>
+</div>
 
 <% if @owner %>
   <%= turbo_frame_tag "style_profile", src: style_profile_path, loading: :lazy do %>

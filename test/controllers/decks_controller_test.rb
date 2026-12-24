@@ -338,14 +338,14 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "My Deck"
-    assert_select "h2", "Cripta"
-    assert_select "h2", "Biblioteca"
-    assert_select "table:nth-of-type(1) tbody tr", 1
-    assert_select "table:nth-of-type(1) tbody tr td:nth-child(1)", "2"
-    assert_select "table:nth-of-type(1) tbody tr td:nth-child(2) a[href=?]", card_path(@vampire), "Alan Sovereign"
-    assert_select "table:nth-of-type(2) tbody tr", 1
-    assert_select "table:nth-of-type(2) tbody tr td:nth-child(1)", "4"
-    assert_select "table:nth-of-type(2) tbody tr td:nth-child(2) a[href=?]", card_path(@action), "Abactor"
+    assert_select "h2#deck-crypt", "Cripta [2]"
+    assert_select "h2#deck-library", "Biblioteca [4]"
+    assert_select "section[aria-labelledby=deck-crypt] li.deck-line", 1
+    assert_select "section[aria-labelledby=deck-crypt] li.deck-line input[name='deck_card[quantity]'][value='2']", 1
+    assert_select "section[aria-labelledby=deck-crypt] li.deck-line a[href=?]", card_path(@vampire), "Alan Sovereign"
+    assert_select "section[aria-labelledby=deck-library] li.deck-line", 1
+    assert_select "section[aria-labelledby=deck-library] li.deck-line input[name='deck_card[quantity]'][value='4']", 1
+    assert_select "section[aria-labelledby=deck-library] li.deck-line a[href=?]", card_path(@action), "Abactor"
     assert_no_match "Blood Doll", response.body
   end
 
@@ -369,12 +369,13 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
   def assert_read_only_page(deck)
     assert_response :success
     assert_select "h1", "Secret Sauce"
-    assert_select "table tbody tr", 2
+    assert_select "main li.deck-line", 2
+    assert_select "main li.deck-line .deck-line-count", 2
     assert_select "a[href=?]", deck_export_path(deck, format: :txt)
     assert_select "a[href=?]", edit_deck_path(deck), 0
     assert_select "a[href=?]", new_deck_import_path(deck), 0
     assert_select "a", text: "Voltar aos decks", count: 0
-    assert_select "form[action=?]", deck_path(deck), 0
+    assert_select "main form[method=post]", 0
     assert_select "form[action*='/cards/']", 0
     assert_select "input[name='deck_card[quantity]']", 0
   end
@@ -421,7 +422,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "a[href=?]", edit_deck_path(deck)
     assert_select "a[href=?]", new_deck_import_path(deck)
-    assert_select "form[action=?]", deck_path(deck)
+    assert_select "form[method=post][action=?] input[name=_method][value=delete]", deck_path(deck)
   end
 
   test "the owner sees the lazy suggestions frame with pt-BR loading text and no suggestion query (SUG-10, SUG-11)" do
@@ -899,7 +900,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     get deck_path(deck)
     assert_equal [ "Exportar texto", "Comparar com minha coleção" ], css_select(".deck-page-actions .btn").map { _1.text.squish }
     assert_select "a[href=?]", edit_deck_path(deck), 0
-    assert_select "form[action=?]", deck_path(deck), 0
+    assert_select "form[method=post][action=?]", deck_path(deck), 0
   end
 
   test "LAY-61 the owner's Remover deck opens a modal with the title, the escaped name, Cancelar and the one DELETE form" do
@@ -919,7 +920,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
       assert_select "form[action=?] input[name=_method][value=delete]", deck_path(deck)
       assert_select "form[action=?] button", deck_path(deck), text: "Confirmar remoção"
     end
-    assert_select "form[action=?]", deck_path(deck), 1
+    assert_select "form[method=post][action=?]", deck_path(deck), 1
     assert_select "[data-turbo-confirm]", text: /Remover este deck/, count: 0
   end
 
@@ -940,5 +941,151 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to decks_path
     assert_equal "Deck removido.", flash[:notice]
+  end
+
+  def lists_deck
+    deck = Deck.create!(user: @one, name: "Lists", public: true)
+    anson = vampire(id: 200_030, name: "Anson", group: "3", capacity: 8, clan: "Ventrue", advanced: true)
+    anson.card_disciplines.create!(discipline: Discipline.find_or_create_by!(abbrev: "dom", name: "Dominate"), level: "superior")
+    deck.deck_cards.create!(card: anson, quantity: 3)
+    deck.deck_cards.create!(card: vampire(id: 200_031, name: "Brujah Rebel", group: "4", capacity: 5, clan: "Brujah"), quantity: 2)
+    both = library_card(id: 100_030, name: "Both Types", type: "Action")
+    both.update!(card_type: "Action/Combat")
+    both.card_card_types.create!(card_type: CardType.find_or_create_by!(name: "Combat"))
+    deck.deck_cards.create!(card: both, quantity: 4)
+    deck.deck_cards.create!(card: library_card(id: 100_031, name: "Blood Doll", type: "Master"), quantity: 6)
+    deck
+  end
+
+  def crypt_line(name) = css_select("section[aria-labelledby=deck-crypt] li.deck-line").find { _1.at_css(".deck-line-name").text.strip == name }
+
+  test "LAY-62 a crypt line shows the quantity, the card link with the advanced mark, the capacity, group, clan and disciplines" do
+    deck = lists_deck
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    anson = crypt_line("Anson")
+    assert_equal "3", anson.at_css("input[name='deck_card[quantity]']")["value"]
+    assert_equal card_path(Card.find(200_030)), anson.at_css(".deck-line-name a")["href"]
+    assert_equal "Avançada", anson.at_css("em").text
+    assert_equal "Cap. 8", anson.at_css(".deck-line-capacity").text.squish
+    assert_equal "G3", anson.at_css(".deck-line-group").text
+    assert_equal "Ventrue", anson.at_css(".deck-line-clan").text
+    assert_equal "Dominate superior", anson.at_css(".deck-line-disciplines svg[data-krcg='disc/sup/dom']")["aria-label"]
+    assert_nil crypt_line("Brujah Rebel").at_css("em")
+  end
+
+  test "LAY-62 the library groups each card once under its first type, with the group's copies and share" do
+    deck = lists_deck
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    titles = css_select("section[aria-labelledby=deck-library] .deck-detail-group").map { _1.text.squish }
+    assert_equal [ "Master [6] 60% da biblioteca", "Action [4] 40% da biblioteca" ], titles
+    assert_select "section[aria-labelledby=deck-library] li.deck-line", 2
+    assert_select "section[aria-labelledby=deck-library] li.deck-line a", text: "Both Types", count: 1
+    assert_select "section[aria-labelledby=deck-library] .deck-detail-box:last-child li.deck-line .deck-detail-type", text: "Combat"
+  end
+
+  test "LAY-62 a visitor sees the quantity as Nx and no control, an owner the controls instead" do
+    deck = lists_deck
+
+    get deck_path(deck)
+
+    assert_equal [ "3x", "2x" ], css_select("section[aria-labelledby=deck-crypt] .deck-line-count").map { _1.text.strip }.sort.reverse
+    assert_select "li.deck-line input, li.deck-line form, li.deck-line .deck-line-controls", 0
+    assert_select "li.deck-line .deck-line-count", 4
+  end
+
+  test "LAY-65 the crypt shows the description of unique vampires, groups and clans and the Total, capacity and base disciplines" do
+    deck = lists_deck
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select "section[aria-labelledby=deck-crypt] .deck-detail-description", "2 vampiros únicos · Grupos G3 / G4 · Ventrue, Brujah"
+    summary = css_select("section[aria-labelledby=deck-crypt] .deck-detail-section-summary .card-attribute").to_h { [ _1.at_css("dt").text, _1.at_css("dd").text.squish ] }
+    assert_equal [ "Total", "Capacidade Média", "Disciplinas Base" ], summary.keys
+    assert_equal "5 cartas2 únicas · 40%", summary["Total"]
+    assert_equal "6,80Min 5 · Máx 8", summary["Capacidade Média"]
+    assert_match(/Dominate|DOM/, summary["Disciplinas Base"])
+  end
+
+  test "LAY-66 the library shows the description, the three summaries and the distribution with a pill per type" do
+    deck = lists_deck
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select "section[aria-labelledby=deck-library] .deck-detail-description", "10 cópias totais · 2 cartas distintas · 3 categorias"
+    summary = css_select("section[aria-labelledby=deck-library] .deck-detail-section-summary .card-attribute").map { _1.at_css("dt").text }
+    assert_equal [ "Composição", "Foco Principal", "Suporte & Economia" ], summary
+    assert_select "section[aria-labelledby=deck-library] .deck-detail-distribution svg.deck-detail-bar rect", 3
+    assert_equal [ "Todos", "Master", "Action", "Combat" ], css_select("label[for^=deck-type-]").map { _1.text.squish.split.first }
+    assert_select "input[type=radio][name=type][form=deck-filter]", 4
+    assert_select "input#deck-type-all[checked]"
+  end
+
+  test "LAY-66 ?type= narrows the library only for that request, an unknown type empties it, and the form is the deck's own" do
+    deck = lists_deck
+    sign_in_as @one
+
+    get deck_path(deck, type: "Master")
+    assert_select "input#deck-type-master[checked]"
+    assert_select "section[aria-labelledby=deck-library] li.deck-line", 1
+    assert_select "section[aria-labelledby=deck-library] li.deck-line a", "Blood Doll"
+    assert_select "section[aria-labelledby=deck-crypt] li.deck-line", 2
+    assert_select "form#deck-filter[method=get][action=?]", deck_path(deck)
+
+    get deck_path(deck)
+    assert_select "section[aria-labelledby=deck-library] li.deck-line", 2
+    assert_select "input#deck-type-all[checked]"
+
+    get deck_path(deck, type: "Nope")
+    assert_response :success
+    assert_select "section[aria-labelledby=deck-library] .deck-detail-empty", "Nenhuma carta encontrada."
+    assert_select "section[aria-labelledby=deck-library] .deck-detail-distribution"
+  end
+
+  test "LAY-66 the 422 of a line keeps the filter form at the address of the deck, not of the write" do
+    deck = lists_deck
+    sign_in_as @one
+
+    patch deck_card_path(deck, deck.deck_cards.first), params: { deck_card: { quantity: 0 } }
+
+    assert_response :unprocessable_content
+    assert_select "form#deck-filter[method=get][action=?]", deck_path(deck)
+    assert_select "section[aria-labelledby=deck-library] .deck-detail-distribution"
+  end
+
+  test "LAY-67 the statistics keep every value they showed, in a card of the page, with the overlap note" do
+    deck = Deck.create!(user: @one, name: "Stats")
+    deck.deck_cards.create!(card: vampire(id: 200_002, name: "Anson", group: "3", capacity: 4, clan: "Ventrue"), quantity: 2)
+    deck.deck_cards.create!(card: vampire(id: 200_003, name: "Brujah Rebel", group: "3", capacity: 10, clan: "Brujah"), quantity: 1)
+    deck.deck_cards.create!(card: library_card(id: 100_002, name: "Blood Doll", type: "Master"), quantity: 5)
+    deck.deck_cards.create!(card: library_card(id: 100_003, name: "Forced Awakening", type: "Action", discipline: [ "AUS", "Auspex" ]), quantity: 3)
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select ".deck-page-statistics.card h2", "Estatísticas"
+    values = css_select(".deck-page-statistics li").map { _1.text.squish }
+    assert_equal [ "Total de cartas: 3", "Capacidade mínima: 4", "Capacidade máxima: 10", "Capacidade média: 6,00", "Ventrue: 2", "Brujah: 1", "Grupo 3: 3",
+                   "Total de cartas: 8", "Master: 5", "Action: 3", "Sem disciplina: 5", "Auspex: 3" ], values
+    assert_select ".deck-page-statistics small", "Uma carta com mais de um clã, tipo ou disciplina conta em cada um; a soma pode passar do total."
+  end
+
+  test "LAY-62 an empty deck shows both sections empty, without summaries or distribution" do
+    deck = Deck.create!(user: @one, name: "Empty")
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select "h2#deck-crypt", "Cripta [0]"
+    assert_select "h2#deck-library", "Biblioteca [0]"
+    assert_select ".deck-detail-empty", text: "Nenhuma carta nesta seção.", count: 2
+    assert_select ".deck-detail-section-summary, .deck-detail-distribution", 0
   end
 end

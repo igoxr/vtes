@@ -1,5 +1,4 @@
 <div class="<%= class_names("deck-detail", ("deck-detail--#{@search.view}" if @search&.view)) %>" data-controller="auto-submit card-preview" data-action="keydown.esc@window->card-preview#hide">
-  <% previews = [] %>
   <div class="card deck-detail-header">
     <div class="card-detail-heading">
       <% if @kicker.any? %>
@@ -70,137 +69,10 @@
   <%= admin %>
 
   <% @sections.each do |section| %>
-    <%= tag.section class: class_names("card deck-detail-section", ("deck-detail-section--#{section.kind}" if section.kind)), aria: { labelledby: section.id } do %>
-      <%= tag.h2 id: section.id, class: "deck-section-title" do %>
-        <% if icon = SECTION_ICONS[section.kind] %><span class="deck-tile"><%= render Components::IconComponent.new(icon, size: 18) %></span><% end %>
-        <%= heading(section.title) %>
-      <% end %>
-      <%= tag.p(section.description, class: "deck-detail-description") if section.description.present? %>
-      <% if section.summary.any? %>
-        <dl class="card-attributes deck-detail-summary deck-detail-section-summary">
-          <% section.summary.each do |card| %>
-            <div class="card-attribute">
-              <dt><%= card.title %></dt>
-              <dd><%= card.value %><%= tag.span(card.detail, class: "deck-detail-figure-detail") if card.detail.present? %></dd>
-            </div>
-          <% end %>
-        </dl>
-      <% end %>
-
-      <% if distribution = section.distribution %>
-        <div class="deck-detail-distribution">
-          <h3><%= t("deck_detail.library.distribution") %></h3>
-          <svg class="deck-detail-bar" viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label="<%= t("deck_detail.library.bar") %>">
-            <% segments(distribution.rows).each_with_index do |(x, width), index| %>
-              <rect x="<%= x %>" y="0" width="<%= width %>" height="4" class="<%= type_class(distribution.rows[index].first) %>" fill="currentColor"></rect>
-            <% end %>
-          </svg>
-          <div class="deck-detail-choices" role="radiogroup" aria-label="<%= t("deck_detail.library.distribution") %>">
-            <input type="radio" class="btn-check" form="deck-filter" name="type" id="deck-type-all" value=""<%= " checked" if distribution.selected.blank? %> data-action="change->auto-submit#submit">
-            <label class="btn btn-secondary btn-sm" for="deck-type-all"><%= t("deck_detail.library.all") %> <strong><%= distribution.total %></strong></label>
-            <% distribution.rows.each do |type, copies, share| %>
-              <% id = "deck-type-#{type.parameterize}" %>
-              <input type="radio" class="btn-check" form="deck-filter" name="type" id="<%= id %>" value="<%= type %>"<%= " checked" if distribution.selected == type %> data-action="change->auto-submit#submit">
-              <label class="btn btn-secondary btn-sm" for="<%= id %>">
-                <span><%= type %></span>
-                <% if icon = Components::KrcgIconComponent.card_type(type) %><span class="deck-type-icon <%= type_class(type) %>"><%= render icon %></span><% end %>
-                <strong><%= copies %></strong>
-                <% if share %><span class="deck-detail-share"><%= helpers.deck_percent(share) %></span><% end %>
-              </label>
-            <% end %>
-          </div>
-        </div>
-      <% end %>
-
-      <% if section.lines.empty? %>
-        <p class="deck-detail-empty"><%= t("deck_detail.empty") %></p>
-      <% else %>
-        <%# The grouped library sits in panels, one per type; a flat list stays bare. %>
-        <% grouped = section.groups.present? %>
-        <% if grouped %><div class="deck-detail-boxes"><% end %>
-        <% boxes(section).each do |box| %>
-          <% if grouped %><div class="deck-detail-box"><% end %>
-          <% if box.title %>
-            <h3 class="deck-detail-group">
-              <% if icon = Components::KrcgIconComponent.card_type(box.title) %><span class="deck-type-icon <%= type_class(box.title) %>"><%= render icon %></span><% end %>
-              <%= box.title %> <span class="deck-bracket">[<%= box.copies %>]</span>
-              <% if box.share %> <span class="deck-detail-group-share"><%= t("deck_detail.library.of_library", share: helpers.deck_percent(box.share)) %></span><% end %>
-            </h3>
-          <% end %>
-          <ul class="list-unstyled deck-detail-list">
-            <% box.lines.each do |line| %>
-              <li class="deck-line">
-                <span class="<%= class_names("deck-line-count", ("deck-line-count--many" if line.count.to_i > 1)) %>"><%= line.count %>x</span>
-                <% if icon = (Components::KrcgIconComponent.card_type(line.types.first) unless line.card) %>
-                  <span class="deck-line-icon <%= type_class(line.types.first) %>" aria-hidden="true"><%= render icon %></span>
-                <% end %>
-                <span class="deck-line-name">
-                  <% if line.preview %>
-                    <% template = "card-preview-template-#{previews.size}" %>
-                    <% previews << [ template, line ] %>
-                    <%= link_to line.name, line.href, data: { action: "mouseenter->card-preview#show focus->card-preview#show mouseleave->card-preview#hide blur->card-preview#hide", card_preview_template_param: template } %>
-                    <%= render Components::ButtonComponent.new(variant: :ghost, size: :sm, icon: :eye, class: "deck-card-preview-toggle", title: t("deck_detail.preview.button"),
-                          aria: { label: t("deck_detail.preview.label", name: line.name), expanded: false, controls: "card-preview" },
-                          data: { action: "card-preview#toggle", card_preview_template_param: template }) %>
-                  <% elsif line.href %>
-                    <%= link_to line.name, line.href %>
-                  <% else %>
-                    <%= line.name %>
-                  <% end %>
-                </span>
-                <% if line.note %><em><%= line.note %></em><% end %>
-                <% if card = line.card %>
-                  <span class="deck-detail-attributes">
-                    <% if card.capacity %><span class="deck-line-capacity"><span class="visually-hidden"><%= t("deck_detail.line.capacity") %></span> <%= card.capacity %></span><% end %>
-                    <span class="deck-line-disciplines"><%= helpers.crypt_line_disciplines(card) %></span>
-                    <% if card.crypt_group.present? %><span class="deck-line-group"><%= t("deck_detail.crypt.group", group: card.crypt_group) %></span><% end %>
-                    <% if line.clan && card.clans.any? %><span class="deck-line-clan"><%= card.clans.map(&:name).join(", ") %></span><% end %>
-                  </span>
-                <% end %>
-                <% quiet = line.quiet_types && line.types.size == 1 %>
-                <% line.types.each do |type| %>
-                  <% icon = Components::KrcgIconComponent.card_type(type) %>
-                  <%= render Components::BadgeComponent.new(safe_join([ (render(icon) if icon), type ]), variant: :outline,
-                        class: class_names("deck-detail-type", type_class(type), ("visually-hidden" if quiet), ("deck-detail-type--single" if line.types.size == 1))) %>
-                <% end %>
-                <% if line.code %><span class="deck-line-code"><%= line.code %></span><% end %>
-                <%= tag.span("— #{line.comment}", class: "deck-line-comment") if line.comment.present? %>
-              </li>
-            <% end %>
-          </ul>
-          <% if grouped %></div><% end %>
-        <% end %>
-        <% if grouped %></div><% end %>
-      <% end %>
-    <% end %>
+    <%= render Components::DeckSectionComponent.new(section:) %>
   <% end %>
 
   <%= footer %>
 
-  <% if previews.any? %>
-    <div id="card-preview" class="card deck-card-preview" data-card-preview-target="panel" hidden>
-      <%= render Components::ButtonComponent.new(variant: :ghost, size: :sm, icon: :"x-lg", class: "deck-card-preview-close align-self-end",
-            title: t("deck_detail.preview.close"), aria: { label: t("deck_detail.preview.close") }, data: { action: "card-preview#close" }) %>
-      <div data-card-preview-target="content"></div>
-    </div>
-    <% previews.each do |id, line| %>
-      <% card = line.preview %>
-      <template id="<%= id %>">
-        <div class="card-body">
-          <p class="deck-card-preview-type"><%= line.types.join(" / ") %></p>
-          <p class="deck-card-preview-name"><%= card.name %></p>
-          <dl class="deck-card-preview-attributes">
-            <% if card.capacity %><dt><%= t("deck_detail.preview.capacity") %></dt><dd><%= card.capacity %></dd><% end %>
-            <% if card.clans.any? %><dt><%= t("deck_detail.preview.clan") %></dt><dd><%= card.clans.map(&:name).join(", ") %></dd><% end %>
-            <% if card.crypt_group.present? %><dt><%= t("deck_detail.preview.group") %></dt><dd><%= card.crypt_group %></dd><% end %>
-            <% if (disciplines = preview_disciplines(card)).any? %><dt><%= t("deck_detail.preview.disciplines") %></dt><dd><%= disciplines.join(", ") %></dd><% end %>
-            <dt><%= t("deck_detail.preview.copies") %></dt><dd><%= line.count %></dd>
-          </dl>
-          <% if Catalog::CardImage.available?(card) %>
-            <img class="deck-card-preview-image" src="<%= Catalog::CardImage.path(card) %>" alt="<%= card.name %>" loading="lazy">
-          <% end %>
-        </div>
-      </template>
-    <% end %>
-  <% end %>
+  <%= render Components::CardPreviewComponent.new(entries: @sections.flat_map { Components::DeckSectionComponent.new(section: _1).previews }) %>
 </div>

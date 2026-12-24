@@ -1725,6 +1725,61 @@
     border-top: 1px solid var(--border-subtle);
   }
 
+  /* The deck's lists side by side from lg; the crypt's two-column list is for the full width of a precon. */
+  @media (min-width: 62rem) {
+    .deck-page .deck-detail-section--crypt .deck-detail-list {
+      display: block;
+    }
+  }
+
+  .deck-page .deck-detail-section {
+    margin-block-end: 0;
+  }
+
+  /* The counts the page has always shown, in a card of two columns: the crypt's and the library's (LAY-67). */
+  .deck-page-statistics {
+    margin-block-start: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .deck-page-statistics h2 {
+    font-size: var(--text-lg);
+  }
+
+  .deck-page-statistics h3 {
+    font-size: var(--text-base);
+  }
+
+  .deck-page-statistics h4 {
+    margin-block-start: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .deck-statistics-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-4);
+  }
+
+  .deck-line-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .deck-line-controls form {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0;
+  }
+
+  .deck-line-controls .form-control {
+    inline-size: 5rem;
+  }
+
   .deck-strategy {
     padding-block: var(--space-3);
     border-block: 1px solid var(--border-subtle);
