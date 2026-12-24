@@ -29,6 +29,10 @@
   --action-primary: #d60f35;
   --action-primary-hover: #c40025;
 
+  /* Destructive button fill, apart from the neutral and from the action crimson (white text, 10.6:1 and 8.8:1) */
+  --danger-fill: #7a1a14;
+  --danger-fill-hover: #8f2018;
+
   /* Text */
   --text-primary: #f3e8d4;
   --text-secondary: #cdbca5;

@@ -29,7 +29,9 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
     "action-primary-hover" => "#c40025",
     "danger" => "#ff9a7a",
     "success" => "#4ade80",
-    "warning" => "#fbbf24"
+    "warning" => "#fbbf24",
+    "danger-fill" => "#7a1a14",
+    "danger-fill-hover" => "#8f2018"
   }.freeze
 
   BACKGROUNDS = %w[bg-canvas bg-surface bg-surface-elevated bg-surface-hover].freeze
@@ -392,5 +394,26 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
     gold = blend(@tokens["warning"], 0.14, @tokens["bg-surface"])
     assert_operator ratio(@tokens["warning"], gold), :>=, 4.5
     assert_operator ratio(@tokens["text-secondary"], @tokens["bg-surface-elevated"]), :>=, 4.5
+  end
+
+  test "LAY-49 the neutral button text keeps AA at rest and on hover, and the two fills differ" do
+    rest, hover = @tokens.fetch("bg-surface-hover"), @tokens.fetch("border-subtle")
+    refute_equal rest, hover
+    %w[text-primary text-on-wash].each do |ink|
+      ink_value = @tokens[ink] || "#ffffff"
+      assert_operator ratio(ink_value, rest), :>=, 4.5, "#{ink} on rest"
+      assert_operator ratio(ink_value, hover), :>=, 4.5, "#{ink} on hover"
+    end
+    theme = Rails.root.join("app/assets/stylesheets/_bootstrap_theme.scss").read
+    assert_match(/\.btn-secondary \{[^}]*--bs-btn-bg: var\(--bg-surface-hover\);[^}]*--bs-btn-hover-bg: var\(--border-subtle\)/m, theme)
+  end
+
+  test "LAY-51 the danger fill differs from the neutral and the action fills and keeps AA with white" do
+    fill, hover = @tokens.fetch("danger-fill"), @tokens.fetch("danger-fill-hover")
+    [ fill, hover ].each do |bg|
+      assert_operator ratio(@tokens.fetch("text-on-action"), bg), :>=, 4.5, bg
+      refute_includes [ @tokens.fetch("bg-surface-hover"), @tokens.fetch("action-primary"), @tokens.fetch("action-primary-hover") ], bg
+    end
+    refute_equal fill, hover
   end
 end

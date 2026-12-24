@@ -340,6 +340,38 @@
           "#ffe6dc"
         ]
       },
+      "brick-danger": {
+        "role": "state",
+        "displayName": "Tijolo de Perigo",
+        "canonical": "#7a1a14",
+        "token": "--danger-fill",
+        "tonalRamp": [
+          "#1a0604",
+          "#3d0d0a",
+          "#601510",
+          "#8c1e17",
+          "#c52a20",
+          "#e46158",
+          "#f1aca7",
+          "#fae2e0"
+        ]
+      },
+      "brick-danger-lit": {
+        "role": "state",
+        "displayName": "Tijolo Aceso",
+        "canonical": "#8f2018",
+        "token": "--danger-fill-hover",
+        "tonalRamp": [
+          "#1a0604",
+          "#3d0e0a",
+          "#601510",
+          "#8c1f17",
+          "#c52c21",
+          "#e36259",
+          "#f0ada8",
+          "#fae2e0"
+        ]
+      },
       "mint-confirm": {
         "role": "state",
         "displayName": "Menta de Confirmação",
@@ -578,17 +610,17 @@
       "name": "Outline Button",
       "kind": "button",
       "refersTo": "button-outline",
-      "description": "ButtonComponent variant: :outline (.btn-outline-secondary); ações secundárias e o gatilho da sidebar.",
+      "description": "ButtonComponent variants :secondary, :outline e :ghost (.btn-secondary); preenchimento neutro, sem contorno em repouso; ações secundárias e o gatilho da sidebar.",
       "html": "<button class=\"ds-btn-outline\" type=\"button\">Editar</button>",
-      "css": ".ds-btn-outline { min-height: 2.5rem; padding: 8px 16px; background: transparent; color: #cdbca5; border: 1px solid #8a6a71; border-radius: 10px; font: 500 0.875rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-btn-outline:hover { background: #2a1418; color: #f3e8d4; } .ds-btn-outline:focus-visible { outline: 2px solid #ff5e6f; outline-offset: 2px; } .ds-btn-outline:active { background: #2a1418; color: #f3e8d4; }"
+      "css": ".ds-btn-outline { min-height: 2.5rem; padding: 8px 16px; background: #2a1418; color: #f3e8d4; border: 1px solid transparent; border-radius: 10px; font: 500 0.875rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-btn-outline:hover { background: #38080f; color: #f3e8d4; } .ds-btn-outline:focus-visible { outline: 2px solid #ff5e6f; outline-offset: 2px; } .ds-btn-outline:active { background: #38080f; color: #f3e8d4; }"
     },
     {
       "name": "Destructive Button",
       "kind": "button",
       "refersTo": "button-destructive",
-      "description": "ButtonComponent variant: :destructive (.btn-danger); texto e borda coral sobre o vinho, sem preenchimento coral.",
+      "description": "ButtonComponent variant: :destructive (.btn-danger); preenchimento Tijolo de Perigo com texto branco, sem contorno em repouso; nunca o carmim de ação.",
       "html": "<button class=\"ds-btn-danger\" type=\"button\">Remover</button>",
-      "css": ".ds-btn-danger { min-height: 2.5rem; padding: 8px 16px; background: #150a0d; color: #ff9a7a; border: 1px solid #ff9a7a; border-radius: 10px; font: 500 0.875rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-danger:hover { background: #2a1418; } .ds-btn-danger:focus-visible { outline: 2px solid #ff5e6f; outline-offset: 2px; } .ds-btn-danger:active { background: #2a1418; }"
+      "css": ".ds-btn-danger { min-height: 2.5rem; padding: 8px 16px; background: #7a1a14; color: #ffffff; border: 1px solid transparent; border-radius: 10px; font: 500 0.875rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-danger:hover { background: #8f2018; } .ds-btn-danger:focus-visible { outline: 2px solid #ff5e6f; outline-offset: 2px; } .ds-btn-danger:active { background: #8f2018; }"
     },
     {
       "name": "Text Field",

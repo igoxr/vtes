@@ -56,18 +56,39 @@ main .table th {
   --bs-btn-active-border-color: var(--border-control);
 }
 
-// Destructive (coral is the error state, never the accent): coral ink and border on the
-// wine surface, as the v2 kit, instead of a coral fill.
+// Neutral fill: every action that is not the page's one main action (LAY-49, AD-057). The
+// border is transparent at rest, so the button has no outline; the hover fill differs from the
+// rest one and both keep AA with --text-primary (design_tokens_contrast_test.rb).
+.btn-secondary {
+  --bs-btn-color: var(--text-primary);
+  --bs-btn-bg: var(--bg-surface-hover);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: var(--text-primary);
+  --bs-btn-hover-bg: var(--border-subtle);
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: var(--text-primary);
+  --bs-btn-active-bg: var(--border-subtle);
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-color: var(--text-primary);
+  --bs-btn-disabled-bg: var(--bg-surface-hover);
+  --bs-btn-disabled-border-color: transparent;
+}
+
+// Destructive (coral is the error state, never the accent): its own brick fill with white text,
+// apart from the neutral fill and from the action crimson (LAY-51).
 .btn-danger {
-  --bs-btn-color: var(--danger);
-  --bs-btn-bg: var(--bg-surface);
-  --bs-btn-border-color: var(--danger);
-  --bs-btn-hover-color: var(--danger);
-  --bs-btn-hover-bg: var(--bg-surface-hover);
-  --bs-btn-hover-border-color: var(--danger);
-  --bs-btn-active-color: var(--danger);
-  --bs-btn-active-bg: var(--bg-surface-hover);
-  --bs-btn-active-border-color: var(--danger);
+  --bs-btn-color: var(--text-on-action);
+  --bs-btn-bg: var(--danger-fill);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: var(--text-on-action);
+  --bs-btn-hover-bg: var(--danger-fill-hover);
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: var(--text-on-action);
+  --bs-btn-active-bg: var(--danger-fill-hover);
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-color: var(--text-on-action);
+  --bs-btn-disabled-bg: var(--danger-fill);
+  --bs-btn-disabled-border-color: transparent;
 }
 
 // Pagination: the v2 outline look (secondary ink, control border, no fill over the gradient).

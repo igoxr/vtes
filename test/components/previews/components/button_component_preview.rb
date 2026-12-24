@@ -6,6 +6,18 @@ module Components
       render ButtonComponent.new("Buscar", type: "submit")
     end
 
+    def secondary
+      render ButtonComponent.new("Cancelar", variant: :secondary)
+    end
+
+    def outline
+      render ButtonComponent.new("Importar CSV", variant: :outline)
+    end
+
+    def ghost
+      render ButtonComponent.new("Limpar", variant: :ghost)
+    end
+
     def destructive
       render ButtonComponent.new("Excluir", variant: :destructive)
     end

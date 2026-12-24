@@ -23,6 +23,8 @@ colors:
   wash-ink: "#ffffff"
   wash-ink-secondary: "#fbf4e8"
   coral-alert: "#ff9a7a"
+  brick-danger: "#7a1a14"
+  brick-danger-lit: "#8f2018"
   mint-confirm: "#4ade80"
   amber-notice: "#fbbf24"
   library-green: "#4f9f7c"
@@ -106,17 +108,17 @@ components:
     backgroundColor: "{colors.action-crimson-deep}"
     textColor: "{colors.white-on-action}"
   button-outline:
-    backgroundColor: "transparent"
-    textColor: "{colors.pencil}"
+    backgroundColor: "{colors.wine-lit}"
+    textColor: "{colors.parchment}"
     rounded: "{rounded.md}"
     padding: "8px 16px"
     height: "2.5rem"
   button-outline-hover:
-    backgroundColor: "{colors.wine-lit}"
+    backgroundColor: "{colors.hairline}"
     textColor: "{colors.parchment}"
   button-destructive:
-    backgroundColor: "{colors.wine-surface}"
-    textColor: "{colors.coral-alert}"
+    backgroundColor: "{colors.brick-danger}"
+    textColor: "{colors.white-on-action}"
     rounded: "{rounded.md}"
     padding: "8px 16px"
     height: "2.5rem"
@@ -185,7 +187,7 @@ Paleta contida: quatro degraus de vinho, pergaminho para o texto, um acento carm
 | `--action-primary` | `$primary` | `.btn-primary` |
 | `--text-primary` / `--text-secondary` / `--text-muted` | `$body-color-dark` / `$body-secondary-color-dark` / `$body-tertiary-color-dark` | `--bs-body-color` / `--bs-secondary-color` / `--bs-tertiary-color` |
 | `--text-on-action` / `--text-on-accent` | `$color-contrast-light` / `$color-contrast-dark` | texto calculado sobre as cores do tema |
-| `--danger` / `--success` / `--warning` | `$danger` / `$success` / `$warning` | `.btn-danger`, `.alert-*`, `.text-*` |
+| `--danger` / `--success` / `--warning` | `$danger` / `$success` / `$warning` | `.alert-*`, `.text-*` |
 | `--library-mid` / `--crypt-mid` | `$library-mid` / `$crypt-mid` (em `$theme-colors`) | `.text-bg-library`, `.border-crypt`, `--bs-library` |
 
 Tokens sem equivalente no Bootstrap (`--selected-*`, `--action-primary-hover`, `--page-*`, `--panel-*`, `--text-on-wash*`, `--kind-*`) ficam como custom properties e entram nos componentes do Bootstrap por `--bs-*` em `_bootstrap_theme.scss`.
@@ -210,7 +212,7 @@ Tokens sem equivalente no Bootstrap (`--selected-*`, `--action-primary-hover`, `
 - **Ardósia de Rótulo** (#9a8a79): cabeçalhos de tabela, `dt`, `legend` e placeholder (5,19:1 ou mais).
 
 ### Estado
-- **Coral de Alerta** (#ff9a7a): `.alert-danger`, `.error` e o `.btn-danger` (texto e borda coral sobre Vinho de Bancada, sem preenchimento coral).
+- **Coral de Alerta** (#ff9a7a): `.alert-danger`, `.error` (o `.btn-danger` não usa o coral: tem o Tijolo de Perigo).
 - **Menta de Confirmação** (#4ade80): `.alert-success`.
 - **Âmbar de Aviso** (#fbbf24): o selo ⚠ de origem TWDA (`.twda-origin-badge`).
 
@@ -287,11 +289,10 @@ Os componentes são ViewComponents em `app/shared/components` (namespace `Compon
 | `DisciplineChipComponent` | `.btn-check` + `.btn` | um chip por disciplina que alterna não selecionado → básico → superior (`discipline_chip_controller.js`); um checkbox nativo por nível que os dados têm, só o atual visível; o estado vai em texto oculto. Sem `param`, pílula só de leitura de um nível (página da carta) |
 
 ### Buttons
-Discretos por padrão; só um por página fala alto. Altura de 2.5rem (32px no `sm`), recuo de 16px, canto de 10px, peso 500.
-- **Primário** (`.btn-primary`): Ação Carmesim com Branco de Ação, peso 600. Hover e ativo em Ação Profunda. No máximo um por página, e nenhum em página sem formulário principal.
-- **Outline** (`.btn-outline-secondary`): texto Lápis, borda Contorno de Controle, sem fundo. No hover, fundo Vinho Aceso e texto Pergaminho. É o gatilho da sidebar e as ações secundárias.
-- **Ghost** (`.btn-link`): link sublinhado em Tinta de Lavagem dentro de `main` ("Limpar critérios"); na sidebar, o "Fechar menu" da folha.
-- **Destrutivo** (`.btn-danger`): texto e borda Coral sobre Vinho de Bancada; hover em Vinho Aceso. Inclui o "Cancelar" da importação da coleção, porque ele descarta o rascunho.
+Todos os botões são preenchidos, sem contorno em repouso (a borda de 1px é `transparent`; o contorno de foco de teclado fica). Altura de 2.5rem (32px no `sm`), recuo de 16px, canto de 10px, peso 500. Só um por página fala alto.
+- **Primário** (`.btn-primary`): Ação Carmesim com Branco de Ação, peso 600. Hover e ativo em Ação Profunda. É só a ação principal da página, no máximo um, e nenhum em página sem formulário principal.
+- **Neutro** (`.btn-secondary`): Vinho Aceso com texto Pergaminho; hover em Fio Discreto. É toda outra ação não destrutiva; as variantes `secondary`, `outline` e `ghost` do `ButtonComponent` usam este preenchimento (a ação "ghost" não é mais transparente). `.btn-link` fica só no gatilho do menu de conta da navbar, que continua link.
+- **Destrutivo** (`.btn-danger`): Tijolo de Perigo (`--danger-fill`) com texto Branco de Ação (10,6:1; hover `--danger-fill-hover`, 8,8:1), diferente do neutro e do carmim de ação. Inclui o "Cancelar" da importação da coleção, porque ele descarta o rascunho, e o "Remover" da correção de estratégia.
 
 ### Inputs
 `.form-control` e `.form-select` em Vinho Elevado, borda de 1px em Contorno de Controle, altura de 2.5rem, recuo de 8px × 12px e canto de 8px. No foco, a borda vira Carmesim e o indicador é o contorno de foco de 2px. `.form-label` fica acima do campo, em Lápis 0.75rem peso 500. Placeholder em Ardósia de Rótulo. E-mail e senha têm 20rem de largura. O checkbox (`.form-check-input`) tem 20px. Sem JS, todo controle continua um `input` nativo.

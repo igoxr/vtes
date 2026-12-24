@@ -20,11 +20,11 @@
                                                    deck.strategy_corrected? ? (deck.strategy_correction.strategy&.key || Strategy::Correction::NONE) : nil),
                      class: "form-select" %>
     </div>
-    <%= button_tag(type: "submit", name: nil, class: "btn btn-primary") { action_label(:"check2-circle", t(".save")) } %>
+    <%= button_tag(type: "submit", name: nil, class: "btn btn-secondary") { action_label(:"check2-circle", t(".save")) } %>
   <% end %>
   <%= button_to(classify_twda_deck_strategy_path(deck), class: "btn btn-outline-secondary") { action_label(:"arrow-clockwise", t(".classify")) } %>
   <% if deck.strategy_corrected? %>
-    <%= button_to(twda_deck_strategy_path(deck), method: :delete, class: "btn btn-outline-danger") { action_label(:"x-lg", t(".remove")) } %>
+    <%= button_to(twda_deck_strategy_path(deck), method: :delete, class: "btn btn-danger") { action_label(:"x-lg", t(".remove")) } %>
   <% end %>
 
   <%# Closed until asked (LAY-26), without script. %>

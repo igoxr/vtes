@@ -1,14 +1,15 @@
 module Components
   # A <button> (type="button" unless given), or a link styled as one when href is given.
-  # `primary` is the page's one main action. `icon:` (a name of IconComponent) puts the
+  # `primary` is the page's one main action; `secondary`, `outline` and `ghost` all wear the neutral
+  # fill (LAY-47, AD-057), the keys stay for the callers. `icon:` (a name of IconComponent) puts the
   # aria-hidden icon before the text, which stays the accessible name; with no text the button is
   # icon-only and must carry aria: { label: } and title:, or rendering raises (TAI-29).
   class ButtonComponent < ApplicationComponent
     VARIANTS = {
       primary: "btn-primary",
       secondary: "btn-secondary",
-      outline: "btn-outline-secondary",
-      ghost: "btn-link",
+      outline: "btn-secondary",
+      ghost: "btn-secondary",
       destructive: "btn-danger"
     }.freeze
     SIZES = { sm: "btn-sm", default: nil, lg: "btn-lg" }.freeze

@@ -272,7 +272,7 @@ class AccountNavTest < ActionDispatch::IntegrationTest
                  panel.css("> .user-menu-body > a.dropdown-item").map { [ _1.text, _1["href"] ] }
     footer = panel.css("> .user-menu-footer").sole
     assert_equal [ [ t("layouts.application.profile"), account_path ] ], footer.css("a").map { [ _1.text, _1["href"] ] }
-    assert_equal %w[btn btn-outline-secondary btn-sm], footer.at_css("a").classes
+    assert_equal %w[btn btn-secondary btn-sm], footer.at_css("a").classes
     assert_equal [ t("layouts.application.sign_out") ], footer.css("form.button_to[action='#{session_path}'] button").map(&:text)
     # Minha coleção and Meus decks are back in the bar (TAI-28, which revokes their removal by
     # TAI-21): the top bar links each twice, once in the bar and once in the dropdown.

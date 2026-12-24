@@ -639,7 +639,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "label.form-label[for=q] + input.form-control#q[type=search][name=q]"
     assert_select "label.form-label[for=scope] + select.form-select#scope[name=scope]"
     assert_select "button.btn.btn-primary[type=submit]", text: t("cards.search_form.submit")
-    assert_select "a.btn.btn-link[href=?]", cards_path(kind: "crypt"), text: t("cards.search_form.clear")
+    assert_select "a.btn.btn-secondary[href=?]", cards_path(kind: "crypt"), text: t("cards.search_form.clear")
     assert_select "nav[aria-label=?] ul.pagination li.page-item a.page-link", t("cards.results.pagination_label"), text: t("cards.results.next")
   end
 
@@ -651,16 +651,16 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "label.form-label[for=q] + input.form-control#q[type=search][name=q]"
     assert_select "label.form-label[for=year] + select.form-select#year[name=year]"
     assert_select "button.btn.btn-primary[type=submit]", text: t("twda_decks.index.submit")
-    assert_select "a.btn.btn-link[href=?]", twda_decks_path, text: t("twda_decks.index.clear")
+    assert_select "a.btn.btn-secondary[href=?]", twda_decks_path, text: t("twda_decks.index.clear")
 
     pages["decks#show"].call
-    assert_select "div.d-flex.flex-wrap.gap-2 a.btn.btn-outline-secondary.btn-sm", text: t("decks.show.edit")
+    assert_select "div.d-flex.flex-wrap.gap-2 a.btn.btn-secondary.btn-sm", text: t("decks.show.edit")
     assert_select "div.d-flex.flex-wrap.gap-2 form.button_to[data-turbo-confirm=?] button.btn.btn-danger", t("decks.show.confirm_delete"), text: t("decks.show.delete")
     assert_select "tbody tr form button.btn.btn-outline-secondary.btn-sm[type=submit]", text: t("decks.section.change")
     assert_select "tbody tr form.button_to[data-turbo-confirm=?] button.btn.btn-danger", t("decks.section.confirm_remove"), text: t("decks.section.remove")
 
     pages["collections#show"].call
-    assert_select ".collection-item-actions a.btn.btn-outline-secondary.btn-sm", text: t("collections.show.edit")
+    assert_select ".collection-item-actions a.btn.btn-secondary.btn-sm", text: t("collections.show.edit")
     assert_select ".collection-item-actions form.button_to[data-turbo-confirm=?] button.btn.btn-danger.btn-sm", t("collections.show.confirm_remove"), text: t("collections.show.remove")
 
     pages["collection_imports#show"].call
@@ -864,5 +864,38 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
       assert_select "p[translate=no][lang=en]", text: /\APortions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission\. All rights reserved\./
     end
     assert_predicate Rails.root.join("public/img/dark-pack.png"), :file?
+  end
+
+  # --- LAY-49 / LAY-51: no crimson on corrections, own fill on destructive strategy buttons ----
+
+  def corrected_pages
+    reset_strategy_config!
+    deck = Deck.create!(user: @one, name: "Bleeder")
+    deck.replace_lines!(bleed_deck_quantities)
+    deck.update_columns(strategy_state: "classified", auto_strategy_id: strategy("bleed").id)
+    Strategy::Correction.set!(deck, "vote", actor: @one)
+    @one.grant_role!("admin")
+    twda_deck("d1")
+    twda = Twda::Deck.find_by!(external_id: "d1")
+    Strategy::Correction.set!(twda, "vote", actor: @one)
+    sign_in_as @one
+    [ deck_path(deck), twda_deck_path("d1"), admin_strategies_path ]
+  end
+
+  test "LAY-49 a classified deck, a TWDA deck as admin and the strategies index render no .btn-primary" do
+    corrected_pages.each do |path|
+      get path
+      assert_response :success
+      assert_select ".btn-primary", 0, path
+    end
+  end
+
+  test "LAY-51 both strategy corrections use .btn-danger for Remover and keep no outline classes" do
+    deck_path_, twda_path, _ = corrected_pages
+    [ deck_path_, twda_path ].each do |path|
+      get path
+      assert_select "form[method=post] button.btn.btn-danger", { minimum: 1 }, path
+      assert_select ".btn-outline-danger", 0, path
+    end
   end
 end

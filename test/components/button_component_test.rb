@@ -25,11 +25,11 @@ class Components::ButtonComponentTest < ViewComponent::TestCase
   test "block content replaces the label (BSD-03)" do
     render_inline(Components::ButtonComponent.new(variant: :outline)) { "Conteúdo" }
 
-    assert_selector "button.btn.btn-outline-secondary", text: "Conteúdo"
+    assert_selector "button.btn.btn-secondary", text: "Conteúdo"
   end
 
   test "each variant maps to its Bootstrap class (BSD-03)" do
-    { primary: "btn-primary", secondary: "btn-secondary", outline: "btn-outline-secondary", ghost: "btn-link", destructive: "btn-danger" }.each do |variant, css|
+    { primary: "btn-primary", secondary: "btn-secondary", outline: "btn-secondary", ghost: "btn-secondary", destructive: "btn-danger" }.each do |variant, css|
       render_inline Components::ButtonComponent.new("x", variant:)
 
       assert_selector "button.btn.#{css}", count: 1
@@ -65,7 +65,7 @@ class Components::ButtonComponentTest < ViewComponent::TestCase
     render_inline Components::ButtonComponent.new("Perfil", href: "/account", variant: :outline, size: :sm, icon: :person)
 
     link = page.native.at_css("a[href='/account']")
-    assert_equal %w[btn btn-outline-secondary btn-sm], link.classes
+    assert_equal %w[btn btn-secondary btn-sm], link.classes
     assert_equal [ "svg", "span" ], link.element_children.map(&:name)
     assert_equal "Perfil", link.text
   end
@@ -91,5 +91,15 @@ class Components::ButtonComponentTest < ViewComponent::TestCase
     assert_raises(ArgumentError) { Components::ButtonComponent.new("x", variant: :default) }
     assert_raises(ArgumentError) { Components::ButtonComponent.new("x", size: :huge) }
     assert_nothing_raised { Components::ButtonComponent.new("x", variant: :primary, size: :lg) }
+  end
+
+  test "LAY-47 each variant emits its class, with size and icon kept, and an icon-only button still needs a label" do
+    { primary: "btn-primary", secondary: "btn-secondary", outline: "btn-secondary", ghost: "btn-secondary", destructive: "btn-danger" }.each do |variant, css|
+      render_inline Components::ButtonComponent.new("x", variant:, size: :sm, icon: :upload)
+
+      assert_selector "button.btn.#{css}.btn-sm svg[aria-hidden=true]", count: 1
+      assert_no_selector "[class*=btn-outline], .btn-link"
+    end
+    assert_raises(ArgumentError) { render_inline Components::ButtonComponent.new(icon: :upload, variant: :ghost) }
   end
 end
