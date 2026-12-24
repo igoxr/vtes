@@ -42,8 +42,8 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "li", "Total de cartas: 4"
     assert_select "li", "Total de cartas: 3"
     assert_select "li", "Capacidade média: 4,75"
-    assert_select "li", "Tremere: 3 cópias (75,0%)"
-    assert_select "li", "Ventrue: 1 cópia (25,0%)"
+    assert_select "li", "#{CardsHelper::CLAN_ICONS["Tremere"]}Tremere: 3 cópias (75,0%)"
+    assert_select "li", "#{CardsHelper::CLAN_ICONS["Ventrue"]}Ventrue: 1 cópia (25,0%)"
     assert_select "li", "Action: 1 cópia (33,3%)"
     assert_select "li", "Master: 2 cópias (66,7%)"
     assert_select "li", "Dominate: 1 cópia (33,3%)"
@@ -70,7 +70,7 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     get style_profile_path
 
     assert_response :success
-    assert_select "li", "Brujah: 2 cópias (100,0%)"
+    assert_select "li", "#{CardsHelper::CLAN_ICONS["Brujah"]}Brujah: 2 cópias (100,0%)"
     assert_no_match(/Gangrel|Secreto|Segredo/, response.body)
     assert_no_match "7 cópias", response.body
   end
@@ -83,7 +83,7 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     get style_profile_path(user_id: @one.id, id: @one.id, owner_id: @one.id)
 
     assert_response :success
-    assert_select "li", "Brujah: 2 cópias (100,0%)"
+    assert_select "li", "#{CardsHelper::CLAN_ICONS["Brujah"]}Brujah: 2 cópias (100,0%)"
     assert_no_match(/Gangrel|Secreto|Segredo/, response.body)
     assert_no_match "7 cópias", response.body
   end

@@ -565,18 +565,18 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     get deck_path(deck)
 
     assert_select "h2", "Estatísticas"
-    assert_select "li", "Total de cartas: 3"
-    assert_select "li", "Capacidade mínima: 4"
-    assert_select "li", "Capacidade máxima: 10"
-    assert_select "li", "Capacidade média: 6,00"
-    assert_select "li", "Ventrue: 2"
-    assert_select "li", "Brujah: 1"
-    assert_select "li", "Grupo 3: 3"
-    assert_select "li", "Total de cartas: 8"
-    assert_select "li", "Master: 5"
-    assert_select "li", "Action: 3"
-    assert_select "li", "Sem disciplina: 5"
-    assert_select "li", "Auspex: 3"
+    assert_select ".deck-page-statistics dl.card-attributes .card-attribute", text: /Total de cartas\s*3/
+    assert_select ".deck-page-statistics .card-attribute", text: /Capacidade mínima\s*4/
+    assert_select ".deck-page-statistics .card-attribute", text: /Capacidade máxima\s*10/
+    assert_select ".deck-page-statistics .card-attribute", text: /Capacidade média\s*6,00/
+    assert_select ".deck-page-statistics li", text: /\A\S Ventrue 2 cópias 66,7%\z/
+    assert_select ".deck-page-statistics li", text: /\A\S Brujah 1 cópia 33,3%\z/
+    assert_select ".deck-page-statistics li", text: /\AGrupo 3 3 cópias 100%\z/
+    assert_select ".deck-page-statistics .card-attribute", text: /Total de cartas\s*8/
+    assert_select ".deck-page-statistics li", text: /\AMaster 5 cópias 62,5%\z/
+    assert_select ".deck-page-statistics li", text: /\AAction 3 cópias 37,5%\z/
+    assert_select ".deck-page-statistics li", text: /\ASem disciplina 5 cópias 62,5%\z/
+    assert_select ".deck-page-statistics li", text: /\AAuspex 3 cópias 37,5%\z/
   end
 
   test "the deck page query count does not grow with the number of lines" do
@@ -791,12 +791,12 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     get deck_path(deck)
 
-    { "Action: 3" => "icon/action", "Master: 5" => "icon/master", "Auspex: 3" => "disc/inf/aus" }.each do |text, file|
-      assert_select "li", text: text do
+    { "Action 3 cópias 37,5%" => "icon/action", "Master 5 cópias 62,5%" => "icon/master", "Auspex 3 cópias 37,5%" => "disc/inf/aus" }.each do |text, file|
+      assert_select ".deck-page-statistics li", text: text do
         assert_select "svg[data-krcg=?][aria-hidden=true]", file, 1
       end
     end
-    assert_select "li", text: "Sem disciplina: 5" do
+    assert_select ".deck-page-statistics li", text: "Sem disciplina 5 cópias 62,5%" do
       assert_select "svg", 0
     end
   end
@@ -1074,10 +1074,65 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     get deck_path(deck)
 
     assert_select ".deck-page-statistics.card h2", "Estatísticas"
+    totals = css_select(".deck-page-statistics .card-attribute").map { [ _1.at_css("dt").text.squish, _1.at_css("dd").text.squish ] }
+    assert_equal [ [ "Total de cartas", "3" ], [ "Capacidade mínima", "4" ], [ "Capacidade máxima", "10" ], [ "Capacidade média", "6,00" ], [ "Total de cartas", "8" ] ], totals
     values = css_select(".deck-page-statistics li").map { _1.text.squish }
-    assert_equal [ "Total de cartas: 3", "Capacidade mínima: 4", "Capacidade máxima: 10", "Capacidade média: 6,00", "Ventrue: 2", "Brujah: 1", "Grupo 3: 3",
-                   "Total de cartas: 8", "Master: 5", "Action: 3", "Sem disciplina: 5", "Auspex: 3" ], values
+    assert_equal [ "#{CardsHelper::CLAN_ICONS["Ventrue"]} Ventrue 2 cópias 66,7%", "#{CardsHelper::CLAN_ICONS["Brujah"]} Brujah 1 cópia 33,3%", "Grupo 3 3 cópias 100%",
+                   "Master 5 cópias 62,5%", "Action 3 cópias 37,5%", "Sem disciplina 5 cópias 62,5%", "Auspex 3 cópias 37,5%" ], values
     assert_select ".deck-page-statistics small", "Uma carta com mais de um clã, tipo ou disciplina conta em cada um; a soma pode passar do total."
+  end
+
+  test "LAY-80 the statistics draw one bar per dimension, with no control in them" do
+    deck = Deck.create!(user: @one, name: "Stats")
+    deck.deck_cards.create!(card: vampire(id: 200_002, name: "Anson", group: "3", capacity: 4, clan: "Ventrue"), quantity: 2)
+    deck.deck_cards.create!(card: library_card(id: 100_003, name: "Forced Awakening", type: "Action", discipline: [ "AUS", "Auspex" ]), quantity: 3)
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select ".deck-page-statistics .deck-detail-distribution svg.deck-detail-bar", 4
+    assert_equal [ "Cartas por clã", "Cartas por grupo", "Cartas por tipo", "Cartas por disciplina" ], css_select(".deck-page-statistics h4").map { _1.text.squish }
+    assert_select ".deck-page-statistics input, .deck-page-statistics button, .deck-page-statistics a, .deck-page-statistics label", 0
+    assert_select ".deck-page-statistics li .icon--clan", 1
+    assert_select ".deck-page-statistics li .deck-distribution-swatch", 4
+  end
+
+  test "LAY-80 a visitor sees the statistics of a public deck and a deck without capacity says Não informada" do
+    deck = Deck.create!(user: @one, name: "Visible", public: true)
+    deck.deck_cards.create!(card: vampire(id: 200_002, name: "Nameless", group: "3", capacity: nil, clan: "Ventrue"), quantity: 1)
+
+    get deck_path(deck)
+
+    assert_select ".deck-page-statistics h2", "Estatísticas"
+    assert_select ".deck-page-statistics .card-attribute", text: /Capacidade mínima\s*Não informada/
+    assert_select ".deck-page-statistics .card-attribute", text: /Capacidade média\s*Não informada/
+    assert_select ".deck-page-statistics li", text: /\A\S Ventrue 1 cópia 100%\z/
+  end
+
+  test "LAY-80 an empty deck shows Nenhuma in each dimension and no bar in the statistics" do
+    deck = Deck.create!(user: @one, name: "Empty")
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select ".deck-page-statistics .deck-distribution-empty", text: "Nenhuma", count: 4
+    assert_select ".deck-page-statistics svg", 0
+  end
+
+  test "LAY-83 the statistics escape the names of the buckets and a card of two types counts in both" do
+    deck = Deck.create!(user: @one, name: "Escape")
+    deck.deck_cards.create!(card: vampire(id: 200_002, name: "Anson", group: "3", capacity: 4, clan: "<b>Odd</b> Clan"), quantity: 2)
+    both = library_card(id: 100_004, name: "Both", type: "Action")
+    both.card_card_types.create!(card_type: CardType.find_or_create_by!(name: "Combat"))
+    deck.deck_cards.create!(card: both, quantity: 4)
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select ".deck-page-statistics li b", 0
+    assert_select ".deck-page-statistics li", text: /\A<b>Odd<\/b> Clan 2 cópias 100%\z/
+    assert_select ".deck-page-statistics li", text: /\AAction 4 cópias 100%\z/
+    assert_select ".deck-page-statistics li", text: /\ACombat 4 cópias 100%\z/
   end
 
   test "LAY-62 an empty deck shows both sections empty, without summaries or distribution" do
@@ -1114,7 +1169,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "body[data-page-frame=lean]"
     assert_select ".deck-page [class*=col-lg-]", 0
-    assert_select 'turbo-frame#deck_suggestions', 0
+    assert_select "turbo-frame#deck_suggestions", 0
   end
 
   test "LAY-84 Remover deck carries the trash icon" do

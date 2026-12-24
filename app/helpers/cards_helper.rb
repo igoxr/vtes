@@ -80,11 +80,13 @@ module CardsHelper
     discipline_icon(abbrev) if abbrev
   end
 
-  # The svg of a profile bucket ("type" or "discipline"); other dimensions have none.
+  # The icon of a profile bucket: the svg of a "type" or "discipline", the font glyph of a "clan" that has
+  # one; other dimensions, and a clan without a glyph, have none.
   def dimension_icon(dimension, bucket)
     case dimension.to_s
     when "type" then card_type_icon(bucket)
     when "discipline" then discipline_name_icon(bucket)
+    when "clan" then (glyph = CLAN_ICONS[bucket]) && tag.span(glyph, class: "icon icon--clan", aria: { hidden: true })
     end
   end
 

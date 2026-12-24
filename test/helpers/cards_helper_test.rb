@@ -53,4 +53,13 @@ class CardsHelperTest < ActionView::TestCase
     assert_equal [ "Ally", "Imbued" ], types.css("label").map { _1.text.strip }
     assert_equal [ "icon/ally" ], types.css("label svg[aria-hidden=true]").map { _1["data-krcg"] }
   end
+
+  test "dimension_icon gives a clan its font glyph, decorative, and a clan without one nothing (LAY-83)" do
+    html = Nokogiri::HTML.fragment(dimension_icon("clan", "Ventrue"))
+
+    assert_equal 1, html.css("span.icon.icon--clan[aria-hidden=true]").size
+    assert_equal CardsHelper::CLAN_ICONS["Ventrue"], html.text
+    assert_nil dimension_icon("clan", "Clan Without Glyph")
+    assert_nil dimension_icon("group", "3")
+  end
 end

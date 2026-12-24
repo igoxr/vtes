@@ -16,13 +16,7 @@
   <% end %>
 
   <% if distribution = section.distribution %>
-    <div class="deck-detail-distribution">
-      <h3><%= t("deck_detail.library.distribution") %></h3>
-      <svg class="deck-detail-bar" viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label="<%= t("deck_detail.library.bar") %>">
-        <% segments(distribution.rows).each_with_index do |(x, width), index| %>
-          <rect x="<%= x %>" y="0" width="<%= width %>" height="4" class="<%= type_class(distribution.rows[index].first) %>" fill="currentColor"></rect>
-        <% end %>
-      </svg>
+    <%= render Components::DistributionComponent.new(title: t("deck_detail.library.distribution"), rows: distribution_rows(distribution), bar_label: t("deck_detail.library.bar")) do %>
       <div class="deck-detail-choices" role="radiogroup" aria-label="<%= t("deck_detail.library.distribution") %>">
         <input type="radio" class="btn-check" form="deck-filter" name="type" id="deck-type-all" value=""<%= " checked" if distribution.selected.blank? %> data-action="change->auto-submit#submit">
         <label class="btn btn-secondary btn-sm" for="deck-type-all"><%= t("deck_detail.library.all") %> <strong><%= distribution.total %></strong></label>
@@ -37,7 +31,7 @@
           </label>
         <% end %>
       </div>
-    </div>
+    <% end %>
   <% end %>
 
   <% if section.lines.empty? %>

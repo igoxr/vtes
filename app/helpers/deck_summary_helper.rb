@@ -7,6 +7,25 @@ module DeckSummaryHelper
 
   def deck_percent(value) = "#{deck_number(value, precision: 1, strip: true)}%"
 
+  # The rows of a distribution bar (LAY-83) from { bucket => copies }, in the order given: the percentage is of the
+  # section's `total`, so the rows of a card with several buckets may sum past 100. A type keeps its own colour;
+  # the other dimensions take one of the nine by position, and "no discipline" the neutral one.
+  def distribution_rows(dimension, buckets, total)
+    buckets.each_with_index.map do |(bucket, copies), index|
+      none = bucket == :none
+      label = if none then t("deck_detail.distribution.no_discipline")
+      elsif dimension.to_s == "group" then t("deck_detail.distribution.group", group: bucket)
+      else bucket.to_s
+      end
+      tone = if dimension.to_s == "type" then "deck-type--#{bucket.to_s.parameterize}"
+      elsif none then "deck-tone--none"
+      else "deck-tone--#{index % 9 + 1}"
+      end
+      Components::DistributionComponent::Row.new(label:, copies:, share: (copies * 100.0 / total).round(1),
+                                                 icon: (dimension_icon(dimension, bucket) unless none), tone:)
+    end
+  end
+
   def crypt_description(crypt)
     groups = crypt.groups.map { t("deck_detail.crypt.group", group: _1) }.join(" / ")
 

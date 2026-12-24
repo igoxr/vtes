@@ -67,13 +67,9 @@ module Components
         safe_join([ name, (tag.span(bracket, class: "deck-bracket") if bracket) ].compact)
       end
 
-      # [x, width] of each segment on a 100-wide bar, by the copies of each type.
-      def segments(rows)
-        sum = rows.sum { _2 }.to_f
-        rows.reduce([ [], 0 ]) do |(segments, x), (_, copies, _)|
-          width = (copies * 100 / sum).round(2)
-          [ segments << [ x.round(2), width ], x + width ]
-        end.first
+      # The bar of the type distribution: one row per type, coloured as its pill.
+      def distribution_rows(distribution)
+        distribution.rows.map { |type, copies, share| DistributionComponent::Row.new(label: type, copies:, share:, tone: type_class(type)) }
       end
   end
 end

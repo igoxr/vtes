@@ -479,7 +479,8 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     get deck_suggestions_path(@deck, exclude_present: "0")
 
     ezra = rows.find { _1.first == "Ezra" }
-    assert_equal "1,25 clã Tremere: 100,0% da sua cripta", ezra.last
+    assert_equal "1,25 #{CardsHelper::CLAN_ICONS["Tremere"]}clã Tremere: 100,0% da sua cripta", ezra.last
+    assert_select "small .icon--clan[aria-hidden=true]", text: CardsHelper::CLAN_ICONS["Tremere"]
   end
 
   test "the affinity explanation escapes the profile bucket names (G-02)" do

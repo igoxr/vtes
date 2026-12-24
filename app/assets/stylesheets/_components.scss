@@ -2085,6 +2085,48 @@
   .deck-type--retainer { --deck-type: var(--type-retainer); }
   .deck-type--ally { --deck-type: var(--type-ally); }
 
+  /* The colour of a bar segment of clans, groups and disciplines (LAY-83): the nine type colours by position,
+     from the tenth item on again from the first; "no discipline" is neutral. The legend names every value. */
+  .deck-tone--1 { --deck-type: var(--type-master); }
+  .deck-tone--2 { --deck-type: var(--type-action); }
+  .deck-tone--3 { --deck-type: var(--type-political); }
+  .deck-tone--4 { --deck-type: var(--type-modifier); }
+  .deck-tone--5 { --deck-type: var(--type-combat); }
+  .deck-tone--6 { --deck-type: var(--type-reaction); }
+  .deck-tone--7 { --deck-type: var(--type-equipment); }
+  .deck-tone--8 { --deck-type: var(--type-retainer); }
+  .deck-tone--9 { --deck-type: var(--type-ally); }
+  .deck-tone--none { --deck-type: var(--text-muted); }
+
+  .deck-distribution-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+
+  .deck-distribution-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .deck-distribution-swatch {
+    display: inline-block;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--deck-type, var(--text-secondary));
+  }
+
+  .deck-distribution-empty {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
   .deck-type-icon,
   .deck-line-icon,
   .deck-detail-bar rect {

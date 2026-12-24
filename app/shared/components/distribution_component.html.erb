@@ -1,0 +1,30 @@
+<% if rows.empty? %>
+  <%= tag.div class: "deck-distribution" do %>
+    <%= content_tag heading, title %>
+    <p class="deck-distribution-empty"><%= empty %></p>
+  <% end %>
+<% else %>
+  <%= tag.div class: "deck-distribution deck-detail-distribution" do %>
+    <%= content_tag heading, title %>
+    <svg class="deck-detail-bar" viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label="<%= bar_label %>">
+      <% segments.each_with_index do |(x, width), index| %>
+        <rect x="<%= x %>" y="0" width="<%= width %>" height="4" class="<%= rows[index].tone %>" fill="currentColor"></rect>
+      <% end %>
+    </svg>
+    <% if content? %>
+      <%= content %>
+    <% else %>
+      <ul class="deck-distribution-legend">
+        <% rows.each do |row| %>
+          <li class="deck-distribution-item">
+            <span class="deck-distribution-swatch <%= row.tone %>" aria-hidden="true"></span>
+            <%= row.icon %>
+            <span class="deck-distribution-name"><%= row.label %></span>
+            <strong><%= row.copies %></strong><span class="visually-hidden"> <%= t("deck_detail.distribution.copies", count: row.copies) %></span>
+            <% if row.share %><span class="deck-detail-share"><%= helpers.deck_percent(row.share) %></span><% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+<% end %>
