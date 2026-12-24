@@ -446,12 +446,13 @@ class AccountNavTest < ActionDispatch::IntegrationTest
 
     rule = compiled_css[/\.account-card__logout-btn\{[^}]*\}/]
     assert_match(/inline-size:2rem;block-size:2rem/, rule)
-    assert_match(/border:0/, rule)
-    assert_match(/--bs-btn-border-width:0/, rule)
+    assert_match(/border:1pxsolidvar\(--bs-btn-border-color\)/, rule)
+    assert_match(/--bs-btn-border-color:transparent/, rule)
+    assert_match(/--bs-btn-border-width:1px/, rule)
     assert_match(/--bs-btn-border-radius:var\(--radius-sm\)/, rule)
-    assert_match(/--bs-btn-hover-color:var\(--text-primary\);--bs-btn-hover-bg:var\(--bg-surface-hover\)/, rule)
+    assert_match(/--bs-btn-hover-color:var\(--text-primary\);--bs-btn-hover-bg:var\(--border-subtle\)/, rule)
     focus = compiled_css[/\.account-card__logout-btn:focus-visible\{[^}]*\}/]
-    assert_equal ".account-card__logout-btn:focus-visible{color:var(--text-primary);background-color:var(--bg-surface-hover)}", focus
+    assert_equal ".account-card__logout-btn:focus-visible{color:var(--text-primary);background-color:var(--border-subtle)}", focus
     assert_match(/\.account-card__logout-form\{flex:none;margin-inline-start:auto;?\}/, compiled_css)
     # One line, as in the reference: the identity spans keep nowrap and no rule lets Desde wrap.
     assert_match(/\.account-card-identity>span\{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;?\}/, compiled_css)

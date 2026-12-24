@@ -185,4 +185,47 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_includes tabs, "--bs-nav-tabs-link-active-border-color: var(--selected-bg)"
     assert_empty selectors_with("border-color: var(--text-secondary)").grep(/btn-check/)
   end
+
+  # All declarations of the compiled rules with exactly this selector, `transparent` normalized.
+  def declared(selector) = blocks(selector).join(";").gsub("rgba(0,0,0,0)", "transparent").gsub(/:\s+/, ":")
+
+  test "LAY-48 each button-like control has an opaque fill and a 1px transparent or fill-colored border at rest" do
+    {
+      ".btn-secondary" => %w[--bs-btn-bg:var(--bg-surface-hover) --bs-btn-border-color:transparent],
+      ".btn-danger" => %w[--bs-btn-bg:var(--danger-fill) --bs-btn-border-color:transparent],
+      ".btn-primary" => nil,
+      ".pagination" => %w[--bs-pagination-bg:var(--bg-surface-hover) --bs-pagination-border-color:transparent],
+      ".nav-tabs .nav-link" => %w[background:var(--bg-surface-hover) --bs-nav-tabs-link-hover-border-color:transparent],
+      ".name-suggestion" => %w[background:var(--selected-bg) border:1px\ solid\ transparent],
+      ".twda-strategy-history>summary" => %w[background:var(--bg-surface-hover) border:1px\ solid\ transparent],
+      ".account-card__logout-btn" => %w[--bs-btn-bg:var(--bg-surface-hover) --bs-btn-border-width:1px --bs-btn-border-color:transparent border:1px\ solid\ var(--bs-btn-border-color)],
+      ".btn-check:checked+.btn" => %w[--bs-btn-active-bg:var(--selected-bg) --bs-btn-active-border-color:var(--selected-bg)]
+    }.each do |selector, expected|
+      next unless expected
+
+      css = declared(selector)
+      expected.each { assert_includes css, _1.delete("\\"), "#{selector} #{_1}" }
+    end
+    assert_includes declared(".btn-primary"), "--bs-btn-hover-border-color:var(--action-primary-hover)"
+    assert_no_match(/background:\s*transparent/, declared(".account-card__logout-btn"))
+  end
+
+  test "LAY-52 the keyboard focus keeps the 2px outline, the canvas halo in main and Highlight under forced-colors" do
+    focus = selectors_with("outline:2px solid var(--border-focus)")
+    %w[.btn .nav-link .page-link].each { assert_includes focus, "#{_1}:focus-visible" }
+    assert_includes focus, ".btn-check:focus-visible+.btn"
+    assert_includes selectors_with("box-shadow:0 0 0 6px var(--bg-canvas)"), "main .btn:focus-visible"
+    assert_includes compiled.gsub(/:\s+/, ":"), "forced-colors:active){.btn-check:checked+.btn{border-color:Highlight;border-width:2px}}"
+    assert_includes compiled.gsub(/:\s+/, ":"), "forced-colors:active){:focus-visible{outline-color:Highlight}}"
+  end
+
+  test "LAY-57 boxes and fields keep the borders they have today" do
+    assert_includes declared(".form-control"), "border:var(--bs-border-width) solid #8a6a71"
+    assert_includes declared(".form-select"), "border:var(--bs-border-width) solid #8a6a71"
+    assert_includes declared(".form-check-input"), "border:var(--bs-border-width) solid var(--bs-border-color)"
+    card = declared(".card")
+    assert_includes card, "--bs-card-border-width:var(--bs-border-width)"
+    assert_includes card, "--bs-card-border-color:var(--bs-border-color-translucent)"
+    assert_match(/\$input-border-color:\s*#8a6a71/, Rails.root.join("app/assets/stylesheets/_bootstrap_variables.scss").read)
+  end
 end

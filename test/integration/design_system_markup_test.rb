@@ -961,4 +961,13 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     css = compiled_css
     assert_match(/\.badge\.deck-badge[^{]*\{[^}]*border:1px solid var\(--selected-border\)[^}]*background:var\(--selected-bg\)[^}]*color:var\(--accent-primary\)/, css)
   end
+
+  test "LAY-48 the Histórico summary keeps its down arrow and stays closed, and the card Sair keeps its accessible name" do
+    _, twda_path, = corrected_pages
+    get twda_path
+    assert_select "details.twda-strategy-history:not([open]) > summary svg.icon-chevron-down[aria-hidden=true]", 1
+    assert_select "details.twda-strategy-history[open]", 0
+    get decks_path
+    assert_select "button.account-card__logout-btn", minimum: 1
+  end
 end

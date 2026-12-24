@@ -203,12 +203,12 @@ Tokens sem equivalente no Bootstrap (`--selected-*`, `--action-primary-hover`, `
 - **Vinho Noturno** (#0a0708): o fundo chapado da página em `forced-colors` e `prefers-contrast: more`, e o halo de 6px do foco em `main`. Fora deles, o `body` pinta o gradiente do usuário (`--page-gradient`, verde-água no canto superior esquerdo até marrom no inferior direito, sobre `#161914`). O texto de `main` sobre o gradiente usa **Tinta de Lavagem** (#ffffff) e **Tinta de Lavagem Secundária** (#fbf4e8), nunca o mudo; as caixas de filtro levam o vidro do usuário (`--panel-tint` sobre `--panel-floor` preto 0,78).
 - **Vinho de Bancada** (#150a0d): a barra de navegação, a sidebar, o rodapé e o fundo dos alertas e do botão destrutivo.
 - **Vinho Elevado** (#1e1012): campos, selects e chips.
-- **Vinho Aceso** (#2a1418): o hover de botões, chips, links da paginação e linhas de tabela; o `.btn-secondary`.
+- **Vinho Aceso** (#2a1418): o preenchimento neutro de botões, chips, links da paginação, abas e do "Histórico" (`.btn-secondary`), e o hover de linhas de tabela.
 - **Fio Discreto** (#38080f): divisores de linha de tabela, bordas da navegação e das abas.
 - **Fio Firme** (#5b0714): a borda sob o cabeçalho da tabela, a borda da coluna fixada em telas estreitas e a sombra que indica rolagem.
-- **Contorno de Controle** (#8a6a71): a borda de campos, selects, checkbox, botões outline e paginação (3:1 ou mais sobre os fundos).
+- **Contorno de Controle** (#8a6a71): a borda de campos, selects e checkbox (3:1 ou mais sobre os fundos); as caixas (`.card`, `.filter-group`) e os cabeçalhos de tabela mantêm as bordas, só controles com cara de botão ficam sem contorno em repouso.
 - **Pergaminho** (#f3e8d4): texto principal dentro de caixas e o texto do hover.
-- **Lápis** (#cdbca5): texto secundário, `.form-label`, `small`, links da barra e da sidebar, botões outline, chips e a borda das caixas de filtro.
+- **Lápis** (#cdbca5): texto secundário, `.form-label`, `small`, links da barra e da sidebar, e a borda das caixas de filtro.
 - **Ardósia de Rótulo** (#9a8a79): cabeçalhos de tabela, `dt`, `legend` e placeholder (5,19:1 ou mais).
 
 ### Estado
@@ -282,7 +282,7 @@ Os componentes são ViewComponents em `app/shared/components` (namespace `Compon
 | `CardComponent` | `.card` com `with_header`, `with_body`, `with_footer` | atalhos da landing, caixas |
 | `FormFieldComponent` | `.form-label` + `.form-control` | campo com rótulo, descrição e erro |
 | `NavTabsComponent` | `.nav-tabs` ou `.nav-pills` | filtro de status da importação |
-| `PaginationComponent` | `.pagination` | anterior e próxima |
+| `PaginationComponent` | `.pagination` | anterior e próxima, preenchidos como os botões; a página atual em Vinho Selecionado com texto Carmesim |
 | `ToggleChipComponent`, `ToggleGroupComponent`, `FilterGroupComponent` | `.btn-check` + `.btn`, `.btn-group`, `fieldset.card` | chips de filtro sobre inputs nativos |
 | `BreadcrumbComponent` | `.breadcrumb` em `nav[aria-label=Trilha]` | trilha de toda página do app, chamada por `breadcrumb(...)` e mostrada pelo layout em `.page-bar`: casa ("Início") ligada à home, ancestrais com link e o item atual com `aria-current="page"`; substitui o "Voltar" dos detalhes |
 | `DeckDetailComponent` | `.badge` + `dl` + `ul` | detalhe de uma lista de deck (deck vencedor e precon): título, badges no estilo da carta, resumo em cartões de atributo e listas de cripta e biblioteca no formato da TWDA, com o tipo de cada carta em badge |
