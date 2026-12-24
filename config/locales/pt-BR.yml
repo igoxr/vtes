@@ -1031,8 +1031,6 @@ pt-BR:
       advanced: "Avançada"
       suggestions: "Sugestões da TWDA"
       suggestions_loading: "Carregando sugestões..."
-      style_profile: "Meu estilo"
-      style_profile_loading: "Carregando seu estilo..."
     delete_modal:
       title: "Remover este deck?"
       text_html: "A ação excluirá permanentemente <strong>%{name}</strong> e todas as suas cartas vinculadas."

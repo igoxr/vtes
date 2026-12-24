@@ -442,7 +442,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_empty queries.grep(/twda_deck_cards/)
   end
 
-  test "the owner sees the lazy style profile frame with pt-BR loading text (STY-06, STY-12)" do
+  test "LAY-81 the owner does not get the style profile frame, link or loading text on the deck page (STY-06, STY-12)" do
     deck = Deck.create!(user: @one, name: "My Deck")
     deck.deck_cards.create!(card: @action, quantity: 4)
     sign_in_as @one
@@ -450,24 +450,26 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     get deck_path(deck)
 
     assert_response :success
-    assert_select "turbo-frame#style_profile[src=?][loading=lazy]", style_profile_path do
-      assert_select "h2", "Meu estilo"
-      assert_select "p", "Carregando seu estilo..."
-    end
+    assert_select "turbo-frame#style_profile", 0
+    assert_select "a[href=?]", style_profile_path, 0
+    assert_select "p", text: "Carregando seu estilo...", count: 0
+    assert_select "h2", text: "Meu estilo", count: 0
   end
 
-  test "a visitor and another user on a public deck do not get the style profile frame (STY-06)" do
+  test "LAY-81 a visitor and another user on a public deck do not get the style profile frame or link (STY-06)" do
     deck = public_deck
 
     get deck_path(deck)
     assert_select "turbo-frame#style_profile", 0
+    assert_select "a[href=?]", style_profile_path, 0
 
     sign_in_as @two
     get deck_path(deck)
     assert_select "turbo-frame#style_profile", 0
+    assert_select "a[href=?]", style_profile_path, 0
   end
 
-  test "the deck list links to the style profile (STY-01)" do
+  test "LAY-81 the deck list links to the style profile (STY-01)" do
     sign_in_as @one
 
     get decks_path
@@ -1090,19 +1092,37 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-detail-section-summary, .deck-detail-distribution", 0
   end
 
-  test "LAY-58 the page puts the header, the crypt and library side by side, then the suggestions and the style, on the app's frame" do
+  test "LAY-79 the page is one centred column: header, crypt, library, statistics, then the suggestions, on the lean frame" do
     deck = public_deck
     sign_in_as @one
 
     get deck_path(deck)
 
     assert_response :success
+    assert_select "body[data-page-frame=lean]"
     assert_select "nav[aria-label=?]", "Trilha"
-    assert_select ".deck-page .deck-page-lists > .col-12.col-lg-5 > section.deck-detail-section.deck-detail-section--crypt h2#deck-crypt"
-    assert_select ".deck-page .deck-page-lists > .col-12.col-lg-7 > section.deck-detail-section.deck-detail-section--library h2#deck-library"
-    order = [ "deck-page-header", "deck-page-lists", 'id="deck_suggestions"', 'id="style_profile"' ].map { response.body.index(_1) }
+    assert_select ".deck-page > section.deck-detail-section.deck-detail-section--crypt h2#deck-crypt"
+    assert_select ".deck-page > section.deck-detail-section.deck-detail-section--library h2#deck-library"
+    assert_select ".deck-page [class*=col-lg-], .deck-page-lists", 0
+    order = [ "deck-page-header", 'id="deck-crypt"', 'id="deck-library"', "deck-page-statistics", 'id="deck_suggestions"' ].map { response.body.index(_1) }
     assert_not_includes order, nil
     assert_equal order.sort, order
+  end
+
+  test "LAY-79 a visitor sees the same column without the suggestions" do
+    get deck_path(public_deck)
+
+    assert_select "body[data-page-frame=lean]"
+    assert_select ".deck-page [class*=col-lg-]", 0
+    assert_select 'turbo-frame#deck_suggestions', 0
+  end
+
+  test "LAY-84 Remover deck carries the trash icon" do
+    sign_in_as @one
+
+    get deck_path(header_deck)
+
+    assert_select ".deck-page-actions > button.btn-danger[data-bs-target='#delete-deck-modal'] > svg.icon-trash"
   end
 
   test "LAY-73 a visitor and another user see no suggestions, no style and no line controls on a public deck" do
@@ -1113,7 +1133,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
       get deck_path(deck)
 
       assert_response :success
-      assert_select "turbo-frame#deck_suggestions, turbo-frame#style_profile, .deck-line-controls, .deck-suggestions", 0
+      assert_select "turbo-frame#deck_suggestions, turbo-frame#style_profile, a[href='/style_profile'], .deck-line-controls, .deck-suggestions", 0
       assert_select "li.deck-line .deck-line-count", text: "4x"
     end
   end

@@ -292,7 +292,7 @@ class DeckCardsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "classified", strategy("bleed").id ], @deck.reload.values_at(:strategy_state, :auto_strategy_id)
   end
 
-  test "LAY-63 the owner's line has the labelled steppers, the quantity field, and a remove button named for the card" do
+  test "LAY-63 and LAY-84 the owner's line has the labelled steppers, the quantity field, and a remove button named for the card" do
     line = @deck.deck_cards.create!(card: @action, quantity: 4)
     sign_in_as @one
 
@@ -305,8 +305,9 @@ class DeckCardsControllerTest < ActionDispatch::IntegrationTest
                  [ decrease.at_css("button")["aria-label"], decrease.at_css("input[name='deck_card[quantity]']")["value"], decrease.at_css("input[name=_method]")["value"], decrease["action"] ]
     assert_equal [ "Aumentar quantidade", "5" ], [ increase.at_css("button")["aria-label"], increase.at_css("input[name='deck_card[quantity]']")["value"] ]
     assert_select "li.deck-line .deck-line-controls form input[type=number][aria-label=Quantidade][min='1'][max='999'][value='4']"
-    assert_select "li.deck-line .deck-line-controls form.button_to[data-turbo-confirm=?] button[aria-label=?][title=?] > svg.icon-x-lg",
+    assert_select "li.deck-line .deck-line-controls form.button_to[data-turbo-confirm=?] button[aria-label=?][title=?] > svg.icon-trash",
                   "Remover esta carta do deck?", "Remover Abactor", "Remover Abactor"
+    assert_select "li.deck-line .deck-line-controls svg.icon-x-lg", 0
     assert_select "li.deck-line .deck-line-controls button[disabled]", 0
   end
 
