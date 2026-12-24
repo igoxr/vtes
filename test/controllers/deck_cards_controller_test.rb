@@ -41,7 +41,7 @@ class DeckCardsControllerTest < ActionDispatch::IntegrationTest
 
     get deck_path(@deck)
     assert_select "section[aria-labelledby=deck-crypt] li.deck-line", 1
-    assert_select "section[aria-labelledby=deck-library] li.deck-line input[name='deck_card[quantity]'][value='9']", 1
+    assert_select "section[aria-labelledby=deck-library] li.deck-line input[type=number][name='deck_card[quantity]'][value='9']", 1
   end
 
   test "rejects an invalid quantity with 422, pt-BR message and no change (DECK-02)" do
@@ -290,5 +290,81 @@ class DeckCardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal before, @deck.deck_cards.order(:card_id).pluck(:card_id, :quantity)
     assert_equal [ "classified", strategy("bleed").id ], @deck.reload.values_at(:strategy_state, :auto_strategy_id)
+  end
+
+  test "LAY-63 the owner's line has the labelled steppers, the quantity field, and a remove button named for the card" do
+    line = @deck.deck_cards.create!(card: @action, quantity: 4)
+    sign_in_as @one
+
+    get deck_path(@deck)
+
+    controls = css_select("li.deck-line .deck-line-controls").sole
+    assert_equal "Quantidade de Abactor", controls["aria-label"]
+    decrease, increase = controls.css("form.button_to").first(2)
+    assert_equal [ "Diminuir quantidade", "3", "patch", deck_card_path(@deck, line) ],
+                 [ decrease.at_css("button")["aria-label"], decrease.at_css("input[name='deck_card[quantity]']")["value"], decrease.at_css("input[name=_method]")["value"], decrease["action"] ]
+    assert_equal [ "Aumentar quantidade", "5" ], [ increase.at_css("button")["aria-label"], increase.at_css("input[name='deck_card[quantity]']")["value"] ]
+    assert_select "li.deck-line .deck-line-controls form input[type=number][aria-label=Quantidade][min='1'][max='999'][value='4']"
+    assert_select "li.deck-line .deck-line-controls form.button_to[data-turbo-confirm=?] button[aria-label=?][title=?] > svg.icon-x-lg",
+                  "Remover esta carta do deck?", "Remover Abactor", "Remover Abactor"
+    assert_select "li.deck-line .deck-line-controls button[disabled]", 0
+  end
+
+  test "LAY-63 the decrease is disabled at 1 and the increase at 999" do
+    low = @deck.deck_cards.create!(card: @action, quantity: 1)
+    high = @deck.deck_cards.create!(card: @vampire, quantity: 999)
+    sign_in_as @one
+
+    get deck_path(@deck)
+
+    assert_select "form[action=?] button[aria-label='Diminuir quantidade'][disabled]", deck_card_path(@deck, low)
+    assert_select "form[action=?] button[aria-label='Aumentar quantidade']:not([disabled])", deck_card_path(@deck, low)
+    assert_select "form[action=?] button[aria-label='Aumentar quantidade'][disabled]", deck_card_path(@deck, high)
+    assert_select "form[action=?] button[aria-label='Diminuir quantidade']:not([disabled])", deck_card_path(@deck, high)
+  end
+
+  test "LAY-63 the sent step saves the quantity and the page reloads with Quantidade atualizada" do
+    line = @deck.deck_cards.create!(card: @action, quantity: 4)
+    sign_in_as @one
+
+    patch deck_card_path(@deck, line), params: { deck_card: { quantity: 3 } }
+    assert_redirected_to deck_path(@deck)
+    follow_redirect!
+    assert_equal 3, line.reload.quantity
+    assert_equal "Quantidade atualizada.", flash[:notice]
+    assert_select "form[action=?] input[type=number][name='deck_card[quantity]'][value='3']", deck_card_path(@deck, line)
+  end
+
+  test "LAY-63 an invalid value is a 422 that keeps the previous quantity on the page and shows the line's error" do
+    line = @deck.deck_cards.create!(card: @action, quantity: 4)
+    sign_in_as @one
+
+    patch deck_card_path(@deck, line), params: { deck_card: { quantity: 1000 } }
+
+    assert_response :unprocessable_content
+    assert_equal 4, line.reload.quantity
+    assert_select "ul.error li", /Quantidade/
+    assert_select "form[action=?] input[type=number][name='deck_card[quantity]'][value='4']", deck_card_path(@deck, line)
+    assert_select "form[action=?] button[aria-label='Aumentar quantidade']", deck_card_path(@deck, line)
+  end
+
+  test "LAY-64 adding, changing and removing a card of another person's deck, public or private, is not found and changes nothing" do
+    [ false, true ].each do |visibility|
+      deck = Deck.create!(user: @one, name: "Theirs #{visibility}", public: visibility)
+      line = deck.deck_cards.create!(card: @action, quantity: 4)
+      sign_in_as @two
+
+      assert_no_difference -> { DeckCard.count } do
+        add(@vampire, quantity: 2, deck:)
+        assert_response :not_found
+        patch deck_card_path(deck, line), params: { deck_card: { quantity: 9 } }
+        assert_response :not_found
+        delete deck_card_path(deck, line)
+        assert_response :not_found
+      end
+      assert_equal 4, line.reload.quantity
+      assert_equal [ @action.id ], deck.deck_cards.pluck(:card_id)
+      assert_select "a[href=?]", card_path(@action), 0
+    end
   end
 end

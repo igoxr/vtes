@@ -341,10 +341,10 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2#deck-crypt", "Cripta [2]"
     assert_select "h2#deck-library", "Biblioteca [4]"
     assert_select "section[aria-labelledby=deck-crypt] li.deck-line", 1
-    assert_select "section[aria-labelledby=deck-crypt] li.deck-line input[name='deck_card[quantity]'][value='2']", 1
+    assert_select "section[aria-labelledby=deck-crypt] li.deck-line input[type=number][name='deck_card[quantity]'][value='2']", 1
     assert_select "section[aria-labelledby=deck-crypt] li.deck-line a[href=?]", card_path(@vampire), "Alan Sovereign"
     assert_select "section[aria-labelledby=deck-library] li.deck-line", 1
-    assert_select "section[aria-labelledby=deck-library] li.deck-line input[name='deck_card[quantity]'][value='4']", 1
+    assert_select "section[aria-labelledby=deck-library] li.deck-line input[type=number][name='deck_card[quantity]'][value='4']", 1
     assert_select "section[aria-labelledby=deck-library] li.deck-line a[href=?]", card_path(@action), "Abactor"
     assert_no_match "Blood Doll", response.body
   end
@@ -966,7 +966,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     get deck_path(deck)
 
     anson = crypt_line("Anson")
-    assert_equal "3", anson.at_css("input[name='deck_card[quantity]']")["value"]
+    assert_equal "3", anson.at_css("input[type=number][name='deck_card[quantity]']")["value"]
     assert_equal card_path(Card.find(200_030)), anson.at_css(".deck-line-name a")["href"]
     assert_equal "Avançada", anson.at_css("em").text
     assert_equal "Cap. 8", anson.at_css(".deck-line-capacity").text.squish

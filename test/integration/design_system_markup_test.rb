@@ -657,8 +657,9 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "div.d-flex.flex-wrap.gap-2 a.btn.btn-secondary.btn-sm", text: t("decks.show.edit")
     assert_select "div.d-flex.flex-wrap.gap-2 button.btn.btn-danger.btn-sm[type=button][data-bs-toggle=modal][data-bs-target='#delete-deck-modal']", text: t("decks.show.delete")
     assert_select "#delete-deck-modal.modal form.button_to button.btn.btn-danger", text: t("decks.delete_modal.confirm")
-    assert_select "li.deck-line form button.btn.btn-secondary.btn-sm[type=submit]", text: t("decks.line_controls.change")
-    assert_select "li.deck-line form.button_to[data-turbo-confirm=?] button.btn.btn-danger", t("decks.line_controls.confirm_remove"), text: t("decks.line_controls.remove")
+    assert_select "li.deck-line form.button_to button.btn.btn-secondary.btn-sm[type=submit][aria-label=?]", t("decks.line_controls.decrease")
+    assert_select "li.deck-line form.button_to button.btn.btn-secondary.btn-sm[type=submit][aria-label=?]", t("decks.line_controls.increase")
+    assert_select "li.deck-line form.button_to[data-turbo-confirm=?] button.btn.btn-danger", t("decks.line_controls.confirm_remove")
 
     pages["collections#show"].call
     assert_select ".collection-item-actions a.btn.btn-secondary.btn-sm", text: t("collections.show.edit")

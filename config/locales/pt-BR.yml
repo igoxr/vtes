@@ -1047,8 +1047,10 @@ pt-BR:
       destroyed: "Deck removido."
     line_controls:
       quantity: "Quantidade"
-      change: "Alterar"
-      remove: "Remover"
+      quantity_of: "Quantidade de %{name}"
+      decrease: "Diminuir quantidade"
+      increase: "Aumentar quantidade"
+      remove: "Remover %{name}"
       confirm_remove: "Remover esta carta do deck?"
     statistics:
       title: "Estatísticas"
