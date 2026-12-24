@@ -12,4 +12,11 @@ class Components::ToggleChipComponentTest < ViewComponent::TestCase
 
     assert_selector "input.btn-check[type=radio][name=set_mode][value=''][id=set_mode-0]:not([checked]) + label.btn[for=set_mode-0]", text: "Qualquer"
   end
+
+  test "LAY-53 the chip is a neutral .btn-secondary label, never the action crimson" do
+    render_inline Components::ToggleChipComponent.new(name: "a[]", value: "x", id: "a-0")
+
+    assert_selector "input.btn-check + label.btn.btn-secondary.btn-sm"
+    assert_no_selector ".btn-primary, [class*=btn-outline]"
+  end
 end

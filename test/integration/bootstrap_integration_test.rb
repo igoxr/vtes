@@ -169,4 +169,20 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_match(/^    sass-embedded \(1\.\d+\.\d+-x86_64-linux-gnu\)$/, lockfile)
     assert_match(/^    sass-embedded \(1\.\d+\.\d+-aarch64-linux-gnu\)$/, lockfile)
   end
+
+  test "LAY-53 chips rest neutral and the selected one takes the wine fill, accent text, weight 600 and no own outline" do
+    selected = blocks(".btn-check:checked+.btn").join(";")
+    assert_includes selected, "--bs-btn-active-color: var(--accent-primary)"
+    assert_includes selected, "--bs-btn-active-bg: var(--selected-bg)"
+    assert_includes selected, "--bs-btn-active-border-color: var(--selected-bg)"
+    assert_includes selected, "font-weight:600"
+    assert_includes blocks(".btn-check:not(:checked)+.btn:hover").join(";"), "border-color:rgba(0,0,0,0)"
+    assert_includes blocks(".btn-check:checked+.btn:hover").join(";"), "border-color:var(--selected-bg)"
+    assert_includes blocks("[data-kind] .btn-check:checked+.btn").join(";"), "--bs-btn-active-border-color: var(--kind-dark)"
+    assert_includes blocks("[data-kind] .btn-check:checked+.btn:hover").join(";"), "border-color:var(--kind-dark)"
+    tabs = blocks(".nav-tabs").join(";")
+    assert_includes tabs, "--bs-nav-tabs-link-active-color: var(--accent-primary)"
+    assert_includes tabs, "--bs-nav-tabs-link-active-border-color: var(--selected-bg)"
+    assert_empty selectors_with("border-color: var(--text-secondary)").grep(/btn-check/)
+  end
 end

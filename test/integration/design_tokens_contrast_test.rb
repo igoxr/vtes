@@ -416,4 +416,9 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
     end
     refute_equal fill, hover
   end
+
+  test "LAY-56 the totals badge text keeps AA on the selected fill and the selected chip text too" do
+    assert_operator ratio(@tokens.fetch("accent-primary"), @tokens.fetch("selected-bg")), :>=, 4.5
+    assert_in_delta 5.73, ratio(@tokens.fetch("accent-primary"), @tokens.fetch("selected-bg")), TOLERANCE
+  end
 end

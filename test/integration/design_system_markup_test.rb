@@ -950,4 +950,15 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select "a.btn.btn-secondary[href=?]", decks_path, text: t("decks.form.cancel")
     assert_select ".btn-outline-secondary, .btn-outline-danger", 0
   end
+
+  test "LAY-56 the totals of /collection and /decks carry no border-secondary or text-body and use the badge tokens" do
+    sign_in_as @one
+    [ [ collection_path, ".collection-total" ], [ decks_path, ".decks-total" ] ].each do |path, selector|
+      get path
+      assert_select "#{selector}.badge.deck-badge", 1, path
+      assert_select "#{selector}.border-secondary, #{selector}.text-body", 0, path
+    end
+    css = compiled_css
+    assert_match(/\.badge\.deck-badge[^{]*\{[^}]*border:1px solid var\(--selected-border\)[^}]*background:var\(--selected-bg\)[^}]*color:var\(--accent-primary\)/, css)
+  end
 end

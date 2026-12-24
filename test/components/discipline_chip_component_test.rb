@@ -94,4 +94,11 @@ class Components::DisciplineChipComponentTest < ViewComponent::TestCase
     assert_selector "span.discipline-chip", text: "Defense"
     assert_no_selector "svg", visible: :all
   end
+
+  test "LAY-53 the chip is a neutral .btn-secondary label, never the action crimson" do
+    render_inline Components::DisciplineChipComponent.new(name: "Obfuscate", abbrev: "obf", param: "d")
+
+    assert_selector "label.btn.btn-secondary.btn-sm"
+    assert_no_selector ".btn-primary, [class*=btn-outline]"
+  end
 end

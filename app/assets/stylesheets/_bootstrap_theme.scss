@@ -98,15 +98,15 @@ main .table th {
 }
 
 // Link tabs (status filter of the collection import): secondary ink, the current tab in the
-// selected wine with the crimson-wine border (the v2 tab), never a crimson fill.
+// selected wine with the accent text and no outline (LAY-53), never a crimson fill.
 .nav-tabs {
   --bs-nav-link-color: var(--text-secondary);
   --bs-nav-link-hover-color: var(--text-primary);
   --bs-nav-tabs-border-color: var(--border-subtle);
   --bs-nav-tabs-link-hover-border-color: var(--border-subtle) var(--border-subtle) var(--border-subtle);
-  --bs-nav-tabs-link-active-color: var(--text-primary);
+  --bs-nav-tabs-link-active-color: var(--accent-primary);
   --bs-nav-tabs-link-active-bg: var(--selected-bg);
-  --bs-nav-tabs-link-active-border-color: var(--selected-border) var(--selected-border) var(--selected-bg);
+  --bs-nav-tabs-link-active-border-color: var(--selected-bg);
   margin-block: var(--space-3);
   font-weight: 500;
 }
@@ -115,22 +115,25 @@ main .table th {
   font-weight: 600;
 }
 
-// Selected chip.
+// Chips, filters and modes (LAY-53, AD-057): unselected is the neutral fill of .btn-secondary,
+// selected is the wine fill with the accent text, weight 600, never the action crimson. The
+// border is the fill's own color at rest and on hover (no outline); the Highlight border under
+// forced-colors below stays.
 .btn-check:checked + .btn {
   --bs-btn-active-color: var(--accent-primary);
   --bs-btn-active-bg: var(--selected-bg);
-  --bs-btn-active-border-color: var(--selected-border);
+  --bs-btn-active-border-color: var(--selected-bg);
   font-weight: 600;
 }
 
 // Bootstrap keeps a check button still on hover; the v2 chips light up as the other buttons.
 .btn-check:not(:checked) + .btn:hover {
-  background-color: var(--bg-surface-hover);
-  border-color: var(--text-secondary);
+  background-color: var(--border-subtle);
+  border-color: transparent;
 }
 
 .btn-check:checked + .btn:hover {
-  border-color: var(--accent-primary);
+  border-color: var(--selected-bg);
 }
 
 @media (forced-colors: active) {

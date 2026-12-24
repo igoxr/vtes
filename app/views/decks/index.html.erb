@@ -3,7 +3,7 @@
 <%= render Components::CardComponent.new(class: "decks-header mb-4") do %>
   <div class="d-flex flex-wrap align-items-center gap-2">
     <h1 class="page-title m-0"><%= t(".title") %></h1>
-    <%= render Components::BadgeComponent.new(t(".count", count: @overview.total), variant: :outline, class: "decks-total deck-badge") %>
+    <%= render Components::BadgeComponent.new(t(".count", count: @overview.total), variant: :bare, class: "decks-total deck-badge") %>
   </div>
   <p class="decks-description"><%= t(".description") %></p>
   <div class="d-flex flex-wrap align-items-center gap-2 mb-3">

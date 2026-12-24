@@ -527,10 +527,9 @@
     padding: var(--space-1);
   }
 
-  /* Chips: v2 pills over the native inputs (.btn-check), body-size text, elevated fill. On the
+  /* Chips: v2 pills over the native inputs (.btn-check), body-size text, the neutral fill. On the
      landing the two sides stay one segmented group (btn-group), rounded at its ends. */
   :is(.filter-group, .landing-search) .btn-check + .btn {
-    --bs-btn-bg: var(--bg-surface-elevated);
     --bs-btn-border-radius: var(--radius-pill);
     --bs-btn-font-size: var(--text-base);
     --bs-btn-padding-y: 0.25rem;
@@ -950,12 +949,12 @@
 
   [data-kind] .btn-check:checked + .btn {
     --bs-btn-active-bg: var(--kind-dark);
-    --bs-btn-active-border-color: var(--kind-light);
+    --bs-btn-active-border-color: var(--kind-dark);
     --bs-btn-active-color: var(--kind-light);
   }
 
   [data-kind] .btn-check:checked + .btn:hover {
-    border-color: var(--kind-light);
+    border-color: var(--kind-dark);
   }
 
   /* The muted ink drops below AA on the dark fills (3.94:1 on the crypt's): headers take the secondary. */
