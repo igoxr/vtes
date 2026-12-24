@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estatísticas do Deck — app/views/decks/_statistics.html.erb</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS VTES (Carmesim / Vinho + Gradiente Esmeralda)
+       ========================================================= */
+    :root {
+      --bg-canvas: #0d0305;
+      --bg-surface: #160609;
+      --bg-elevated: #220a0f;
+      --bg-hover: #2d0d14;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-crimson: rgba(255, 77, 109, 0.28);
+      --text-primary: #f7ecea;
+      --text-secondary: rgba(247, 236, 234, 0.72);
+      --text-muted: rgba(247, 236, 234, 0.50);
+      --accent: #ff4d6d;
+      --accent-soft: rgba(255, 77, 109, 0.14);
+      --bg-ambient-1: rgba(139, 18, 38, 0.26);
+      --bg-ambient-2: rgba(59, 4, 12, 0.36);
+
+      /* Tons de distribuição (clãs, grupos e disciplinas) */
+      --tone-1: #a855f7;
+      --tone-none: #8d827a;
+      --tone-3: #10b981;
+      --tone-4: #fb7185;
+      --tone-5: #f43f5e;
+      --tone-6: #f59e0b;
+      --tone-7: #94a3b8;
+
+      /* Tons de tipos de biblioteca */
+      --type-combat: #ff2a6d;
+      --type-reaction: #f59e0b;
+      --type-action: #0ea5e9;
+      --type-master: #a855f7;
+      --type-retainer: #ec4899;
+    }
+
+    body.theme-emerald {
+      --bg-canvas: #042420;
+      --bg-surface: rgba(16, 7, 10, 0.90);
+      --bg-elevated: rgba(29, 11, 16, 0.86);
+      --bg-hover: rgba(48, 15, 24, 0.94);
+      --bg-ambient-1: rgba(6, 112, 96, 0.58);
+      --bg-ambient-2: rgba(46, 8, 16, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 12% 0%, var(--bg-ambient-1) 0%, transparent 52%),
+        radial-gradient(circle at 90% 18%, var(--bg-ambient-2) 0%, transparent 50%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: background-color 0.25s ease;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Card principal */
+    .card.deck-page-statistics {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-crimson);
+      border-radius: 18px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.88);
+      overflow: hidden;
+    }
+
+    .card.deck-page-statistics .card-body {
+      padding: 1.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .card.deck-page-statistics .card-body {
+        padding: 1.75rem;
+      }
+    }
+
+    /* Grid de duas colunas (Cripta / Biblioteca) */
+    .deck-statistics-columns {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 1024px) {
+      .deck-statistics-columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem;
+      }
+    }
+
+    .stat-box {
+      background-color: rgba(13, 3, 5, 0.58);
+      border: 1px solid var(--border-subtle);
+      border-radius: 15px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .stat-box__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .vdb-bracket {
+      color: var(--accent);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Faixa de KPIs integrada dentro da caixa */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    .kpi-tile {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 0.62rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      min-width: 0;
+    }
+
+    .kpi-tile--accent {
+      background-color: var(--accent-soft);
+      border-color: var(--border-crimson);
+    }
+
+    .kpi-tile__label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-tile__value {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cap-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 0.42rem;
+      height: 20px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #ff4d6d 0%, #8b1226 75%, #3b040c 100%);
+      border: 1px solid rgba(255, 117, 143, 0.48);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* Blocos de distribuição */
+    .deck-distribution.deck-detail-distribution {
+      background-color: rgba(22, 6, 9, 0.76);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .deck-distribution.deck-detail-distribution.is-overlap-focus {
+      border-color: rgba(251, 191, 36, 0.55);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.25);
+    }
+
+    .deck-distribution h4 {
+      margin: 0 0 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .deck-detail-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      overflow: hidden;
+      background-color: rgba(255, 255, 255, 0.06);
+      display: block;
+      margin-bottom: 0.75rem;
+    }
+
+    .deck-detail-bar rect {
+      transition: opacity 0.16s ease, filter 0.16s ease;
+      cursor: pointer;
+    }
+
+    .deck-detail-bar.has-active rect:not(.is-active) {
+      opacity: 0.28;
+    }
+
+    .deck-detail-bar rect.is-active {
+      opacity: 1;
+      filter: brightness(1.18);
+    }
+
+    .deck-distribution-legend {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+    }
+
+    .deck-distribution-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.3rem 0.58rem;
+      border-radius: 8px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.75rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, transform 0.12s ease;
+    }
+
+    .deck-distribution-item:hover,
+    .deck-distribution-item.is-active {
+      background-color: var(--bg-hover);
+      border-color: var(--border-crimson);
+      transform: translateY(-1px);
+    }
+
+    .deck-distribution-legend.has-active .deck-distribution-item:not(.is-active) {
+      opacity: 0.45;
+    }
+
+    .deck-distribution-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .deck-detail-share {
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Classes de cor de tons e tipos */
+    .deck-tone--1 { color: var(--tone-1); background-color: var(--tone-1); }
+    .deck-tone--none { color: var(--tone-none); background-color: var(--tone-none); }
+    .deck-tone--3 { color: var(--tone-3); background-color: var(--tone-3); }
+    .deck-tone--4 { color: var(--tone-4); background-color: var(--tone-4); }
+    .deck-tone--5 { color: var(--tone-5); background-color: var(--tone-5); }
+    .deck-tone--6 { color: var(--tone-6); background-color: var(--tone-6); }
+    .deck-tone--7 { color: var(--tone-7); background-color: var(--tone-7); }
+
+    .deck-type--combat { color: var(--type-combat); background-color: var(--type-combat); }
+    .deck-type--reaction { color: var(--type-reaction); background-color: var(--type-reaction); }
+    .deck-type--action { color: var(--type-action); background-color: var(--type-action); }
+    .deck-type--master { color: var(--type-master); background-color: var(--type-master); }
+    .deck-type--retainer { color: var(--type-retainer); background-color: var(--type-retainer); }
+
+    .icon.icon--clan {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: normal;
+      font-weight: 700;
+      font-size: 0.78rem;
+      line-height: 1;
+      color: #ff8fa3;
+    }
+
+    .icon.icon-krcg {
+      display: inline-block;
+      vertical-align: -0.125em;
+      flex-shrink: 0;
+    }
+
+    /* Modo Compacto VDB */
+    body.view-compact .kpi-strip {
+      display: none;
+    }
+    body.view-compact .stat-box {
+      padding: 0.85rem;
+      gap: 0.7rem;
+    }
+    body.view-compact .deck-distribution-legend {
+      gap: 0.28rem;
+    }
+    body.view-compact .deck-distribution-item {
+      padding: 0.2rem 0.45rem;
+      font-size: 0.7rem;
+    }
+
+    /* Controles da barra superior */
+    .segmented-control {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background-color: rgba(13, 3, 5, 0.9);
+      border: 1px solid var(--border-subtle);
+      gap: 2px;
+    }
+
+    .segmented-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .segmented-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .segmented-btn.is-active {
+      background-color: #3b040c;
+      color: var(--text-primary);
+      border: 1px solid var(--border-crimson);
+    }
+
+    .btn-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.42rem 0.75rem;
+      border-radius: 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background-color: rgba(13, 3, 5, 0.86);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .btn-control:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--border-crimson);
+    }
+
+    .btn-control.is-active {
+      background-color: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+    }
+
+    /* Drawer / Modal ERB + CSS */
+    #erbDrawerBackdrop.is-open {
+      display: flex;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-4">
+    <!-- Barra superior de controle -->
+    <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#160609]/90 border border-white/10 backdrop-blur">
+      <div class="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+        <span class="w-2 h-2 rounded-full bg-[var(--accent)]"></span>
+        <span class="font-semibold text-[var(--text-primary)]">app/views/decks/_statistics.html.erb</span>
+        <span class="hidden sm:inline text-white/25">·</span>
+        <span id="hoverReadout" class="hidden sm:inline text-[var(--text-muted)] tabular-nums">
+          Passe o mouse sobre uma barra ou chip para destacar
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Alternar Modo de Visualização -->
+        <div class="segmented-control" role="group" aria-label="Modo de visualização">
+          <button type="button" class="segmented-btn is-active" data-view-mode="dashboard">
+            Dashboard + Chips
+          </button>
+          <button type="button" class="segmented-btn" data-view-mode="compact">
+            Compacto VDB
+          </button>
+        </div>
+
+        <!-- Alternar Fundo -->
+        <div class="segmented-control" role="group" aria-label="Fundo do preview">
+          <button type="button" class="segmented-btn is-active" data-bg-mode="crimson">
+            Carmesim Escuro
+          </button>
+          <button type="button" class="segmented-btn" data-bg-mode="emerald">
+            Esmeralda / Vinho
+          </button>
+        </div>
+
+        <!-- Destacar sobreposição -->
+        <button id="btnHighlightOverlap" type="button" class="btn-control" aria-pressed="false">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span>Sobreposição</span>
+        </button>
+
+        <!-- Copiar ERB + CSS -->
+        <button id="btnOpenErbDrawer" type="button" class="btn-control bg-[#3b040c] border-[var(--border-crimson)]">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copiar ERB + CSS</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         CARD PRINCIPAL: .card.deck-page-statistics
+         ========================================================= -->
+    <div class="card deck-page-statistics">
+      <div class="card-body space-y-6">
+        <!-- Cabeçalho da seção -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-white/10">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] m-0">
+              Estatísticas
+            </h2>
+            <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 mb-0">
+              Distribuição calculada a partir das cartas atuais do deck
+            </p>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-[var(--text-secondary)] tabular-nums">
+            <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10">
+              Cripta <strong class="text-[var(--text-primary)]">12</strong>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10">
+              Biblioteca <strong class="text-[var(--text-primary)]">90</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- Grid de duas colunas -->
+        <div class="deck-statistics-columns">
+          <!-- =====================================================
+               1) BOX CRIPTA [12]
+               ===================================================== -->
+          <section class="stat-box" aria-labelledby="stat-crypt-title">
+            <div class="stat-box__header">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-[#3b040c] border border-[var(--border-crimson)] flex items-center justify-center text-[#ff758f]">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                    <path d="M12 2L4 7v10l8 5 8-5V7l-8-5z"></path>
+                    <circle cx="12" cy="11" r="2.5"></circle>
+                  </svg>
+                </span>
+                <h3 id="stat-crypt-title" class="text-base font-bold text-[var(--text-primary)] m-0 flex items-center gap-2">
+                  <span>Cripta</span>
+                  <span class="vdb-bracket">[12]</span>
+                </h3>
+              </div>
+              <span class="text-[11px] text-[var(--text-muted)]">Grupos 6–7</span>
+            </div>
+
+            <!-- KPIs integrados dentro da caixa Cripta -->
+            <div class="kpi-strip">
+              <div class="kpi-tile">
+                <span class="kpi-tile__label">Total</span>
+                <span class="kpi-tile__value tabular-nums">12</span>
+              </div>
+              <div class="kpi-tile">
+                <span class="kpi-tile__label">Mín / Máx</span>
+                <span class="kpi-tile__value tabular-nums">2 / 8</span>
+              </div>
+              <div class="kpi-tile kpi-tile--accent">
+                <span class="kpi-tile__label">Média</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="cap-badge">6,42</span>
+                  <span class="text-[11px] font-semibold text-[var(--text-secondary)]">Mid-Cap</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cartas por clã -->
+            <div class="deck-distribution deck-detail-distribution" data-dist-group="clan">
+              <h4>
+                <span>Cartas por clã</span>
+                <span class="text-[11px] font-normal text-[var(--text-muted)] tabular-nums">Soma 100%</span>
+              </h4>
+              <svg class="deck-detail-bar" viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label="Proporção dos clãs na cripta">
+                <rect x="0" y="0" width="100.0" height="4" class="deck-tone--1" fill="currentColor" data-key="clan-nosferatu"></rect>
+              </svg>
+              <ul class="deck-distribution-legend">
+                <li class="deck-distribution-item" data-key="clan-nosferatu" data-readout="Clã Nosferatu: 12 cópias (100%)">
+                  <span class="deck-distribution-swatch deck-tone--1" aria-hidden="true"></span>
+                  <span class="icon icon--clan" aria-hidden="true">s</span>
+                  <span class="deck-distribution-name">Nosferatu</span>
+                  <strong>12</strong><span class="visually-hidden"> cópias</span>
+                  <span class="deck-detail-share">100%</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Cartas por grupo -->
+            <div class="deck-distribution deck-detail-distribution" data-dist-group="group">
+              <h4>
+                <span>Cartas por grupo</span>
+                <span class="text-[11px] font-normal text-[var(--text-muted)] tabular-nums">Soma 100%</span>
+              </h4>
+              <svg class="deck-detail-bar" viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label="Proporção dos grupos na cripta">
+                <rect x="0" y="0" width="100.0" height="4" class="deck-tone--1" fill="currentColor" data-key="group-6"></rect>
+              </svg>
+              <ul class="deck-distribution-legend">
+                <li class="deck-distribution-item" data-key="group-6" data-readout="Grupo 6: 12 cópias (100%)">
+                  <span class="deck-distribution-swatch deck-tone--1" aria-hidden="true"></span>
+                  <span class="deck-distribution-name">Grupo 6</span>
+                  <strong>12</strong><span class="visually-hidden"> cópias</span>
+                  <span class="deck-detail-share">100%</span>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- =====================================================
+               2) BOX BIBLIOTECA [90]
+               ===================================================== -->
+          <section class="stat-box" aria-labelledby="stat-library-title">
+            <div class="stat-box__header">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-[#3b040c] border border-[var(--border-crimson)] flex items-center justify-center text-[#ff758f]">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                    <rect x="6" y="3" width="12" height="16" rx="2"></rect>
+                    <path d="M4 7v12a2 2 0 0 0 2 2h10"></path>
+                  </svg>
+                </span>
+                <h3 id="stat-library-title" class="text-base font-bold text-[var(--text-primary)] m-0 flex items-center gap-2">
+                  <span>Biblioteca</span>
+                  <span class="vdb-bracket">[90]</span>
+                </h3>
+              </div>
+              <span class="text-[11px] text-emerald-300/90 font-medium">Faixa legal 60–90</span>
+            </div>
+
+            <!-- KPIs integrados dentro da caixa Biblioteca -->
+            <div class="kpi-strip">
+              <div class="kpi-tile">
+                <span class="kpi-tile__label">Total</span>
+                <span class="kpi-tile__value tabular-nums">90</span>
+              </div>
+              <div class="kpi-tile kpi-tile--accent">
+                <span class="kpi-tile__label">Tipo dominante</span>
+                <span class="kpi-tile__value tabular-nums">Combat 37 · 41,1%</span>
+              </div>
+              <div class="kpi-tile">
+                <span class="kpi-tile__label">Disciplina líder</span>
+                <span class="kpi-tile__value tabular-nums">Animalism 33 · 36,7%</span>
+              </div>
+            </div>
+
+            <!-- Cartas por tipo -->
+            <div class="deck-distribution deck-detail-distribution" data-dist-group="type">
+              <h4>
+                <span>Cartas por tipo</span>
+                <span class="text-[11px] font-normal text-[var(--text-muted)] tabular-nums">Soma 100%</span>
+              </h4>
+              <svg class="deck-detail-bar" viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label="Proporção dos tipos na biblioteca">
+                <rect x="0" y="0" width="41.11" height="4" class="deck-type--combat" fill="currentColor" data-key="type-combat"></rect>
+                <rect x="41.11" y="0" width="24.44" height="4" class="deck-type--reaction" fill="currentColor" data-key="type-reaction"></rect>
+                <rect x="65.55" y="0" width="20.0" height="4" class="deck-type--action" fill="currentColor" data-key="type-action"></rect>
+                <rect x="85.55" y="0" width="12.22" height="4" class="deck-type--master" fill="currentColor" data-key="type-master"></rect>
+                <rect x="97.77" y="0" width="2.22" height="4" class="deck-type--retainer" fill="currentColor" data-key="type-retainer"></rect>
+              </svg>
+              <ul class="deck-distribution-legend">
+                <li class="deck-distribution-item" data-key="type-combat" data-readout="Combat: 37 cópias (41,1%)">
+                  <span class="deck-distribution-swatch deck-type--combat" aria-hidden="true"></span>
+                  <svg class="icon icon-krcg icon-krcg--type" width="1em" height="1em" data-krcg="icon/combat" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="-10 0 1010 1000"><path fill="currentColor" d="M113.35 114.85h773.301v773.301h-773.301v-91.3008v-488.399v-193.601zM128.75 500.95v2.2002c0 60.1328 14.667 118.066 44 173.8c10.2666 20.5332 23.833 41.0664 40.7002 61.5996c21.2666 24.2002 38.8662 41.4336 52.7998 51.7002c16.1338 12.4668 30.7998 22.7334 44 30.7998c60.1338 35.2002 121.733 52.7998 184.8 52.7998h9.90039c64.5332 0 128.333 -18.6992 191.399 -56.0996c15.4004 -9.5332 30.4336 -20.5332 45.1006 -33c17.5996 -16.1338 32.2666 -30.7998 44 -44c57.9336 -71.8662 86.8994 -151.8 86.8994 -239.8c0 -83.6006 -27.1328 -160.233 -81.3994 -229.9c-6.60059 -10.2666 -20.9004 -25.666 -42.9004 -46.2002c-22.7334 -19.0664 -41.0664 -32.6328 -55 -40.6992c-60.1328 -35.9336 -123.566 -53.9004 -190.3 -53.9004h-4.40039c-74.7998 0 -144.833 22 -210.1 66c-14.667 11 -29.7002 23.4668 -45.0996 37.4004c-22.7334 22 -38.5 40.333 -47.3008 55c-13.9326 19.7998 -25.666 40.333 -35.1992 61.5996c-7.33398 16.1338 -14.667 37.0332 -22 62.7002c-5.86719 27.8662 -8.80078 48.3994 -8.80078 61.5996c0 5.86719 -0.366211 14.667 -1.09961 26.4004zM496.15 225.95h6.59961c41.0664 0 81.7666 9.89941 122.1 29.7002v1.09961h-1.09961c0 28.5996 -0.366211 86.167 -1.09961 172.7h50.5996l-110 110h-1.09961c-17.6006 -18.334 -53.9004 -55 -108.9 -110h50.5996v-92.4004h-4.39941c-46.2002 0 -86.9004 17.2334 -122.101 51.7002c-15.3994 18.333 -26.0332 35.2002 -31.8994 50.5996c-5.86719 12.4668 -9.90039 28.6006 -12.1006 48.4004h-111.1c0 -20.5332 5.5 -47.2998 16.5 -80.2998c24.2002 -62.334 64.167 -110.367 119.9 -144.101c44.7334 -24.9326 90.5664 -37.3994 137.5 -37.3994zM436.75 463.55h1.09961l110 110h-51.6992v93.5h3.2998c35.2002 0 67.833 -10.6328 97.8994 -31.8994c29.334 -22 49.5 -50.9668 60.5 -86.9004c0.733398 -3.66699 2.2002 -9.5332 4.40039 -17.5996h112.2c-2.2002 18.333 -5.13379 33.3662 -8.7998 45.0996c-5.13379 18.333 -11.7334 35.5664 -19.8008 51.7002c-2.19922 3.66602 -5.5 9.5332 -9.89941 17.5996c-8.06641 12.4668 -18.7002 26.7666 -31.9004 42.9004c-16.8662 17.5996 -29.7002 29.333 -38.5 35.2002c-13.9336 10.2666 -30.7998 20.166 -50.5996 29.6992c-38.1338 16.1338 -75.167 24.2002 -111.101 24.2002h-9.89941c-38.8672 0 -78.1006 -9.16602 -117.7 -27.5v-176h-49.5z"></path></svg>
+                  <span class="deck-distribution-name">Combat</span>
+                  <strong>37</strong><span class="visually-hidden"> cópias</span>
+                  <span class="deck-detail-share">41,1%</span>
+                </li>
+                <li class="deck-distribution-item" data-key="type-reaction" data-readout="Reaction: 22 cópias (24,4%)">
+                  <span class="deck-distribution-swatch deck-type--reaction" aria-hidden="true"></span>
+                  <svg class="icon icon-krcg icon-krcg--type" width="1em" height="1em" data-krcg="icon/reaction" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="-10 0 1010 1000"><path fill="currentColor" d="M113.35 114.85h773.301v773.301h-773.301v-91.3008v-488.399v-193.601zM128.75 500.95h-6.59961v1.09961c1.46582 0 3.66602 0.367188 6.59961 1.10059c0 60.1328 14.667 118.066 44 173.8c10.2666 20.5332 23.833 41.0664 40.7002 61.5996c21.2666 24.2002 38.8662 41.4336 52.7998 51.7002c16.1338 12.4668 30.7998 22.7334 44 30.7998c60.1338 35.2002 121.733 52.7998 184.8 52.7998h9.90039c64.5332 0 128.333 -18.6992 191.399 -56.0996c15.4004 -9.5332 30.4336 -20.5332 45.1006 -33c17.5996 -16.1338 32.2666 -30.7998 44 -44c57.9336 -71.8662 86.8994 -151.8 86.8994 -239.8c0 -83.6006 -27.1328 -160.233 -81.3994 -229.9c-6.60059 -10.2666 -20.9004 -25.666 -42.9004 -46.2002c-22.7334 -19.0664 -41.0664 -32.6328 -55 -40.6992c-60.1328 -35.9336 -123.566 -53.9004 -190.3 -53.9004h-4.40039c-74.7998 0 -144.833 22 -210.1 66c-14.667 11 -29.7002 23.4668 -45.0996 37.4004c-22.7334 22 -38.5 40.333 -47.3008 55c-13.9326 19.7998 -25.666 40.333 -35.1992 61.5996c-7.33398 16.1338 -14.667 37.0332 -22 62.7002c-5.86719 27.8662 -8.80078 48.3994 -8.80078 61.5996c0 5.86719 -0.366211 14.667 -1.09961 26.4004zM376.25 213.85v88h177.1h22h16.5h7.7002c0 1.4668 0.367188 2.2002 1.10059 2.2002c16.8662 2.2002 33 5.86719 48.3994 11c55 19.7998 97.167 52.0664 126.5 96.7998c27.1338 41.0674 40.7002 85.4336 40.7002 133.101c0 61.5996 -21.6338 116.967 -64.9004 166.1c-18.333 17.6006 -32.2666 29.334 -41.7998 35.2002c-14.666 10.2666 -28.5996 17.9668 -41.7998 23.0996c-12.4668 5.13379 -27.8662 10.2666 -46.2002 15.4004c-5.13281 0.733398 -13.2002 1.83301 -24.2002 3.2998v1.10059c-4.39941 0 -12.833 0.366211 -25.2998 1.09961c-4.39941 -0.733398 -13.5664 -1.09961 -27.5 -1.09961h-151.8v-181.5h172.7c0 -1.4668 1.83301 -2.2002 5.5 -2.2002c9.5332 -2.2002 19.0664 -7.7002 28.5996 -16.5c10.2666 -12.4668 15.4004 -25.2998 15.4004 -38.5v-2.2002c0 -20.5332 -8.7998 -37.0332 -26.4004 -49.5c-8.7998 -5.13379 -16.5 -7.7002 -23.0996 -7.7002v-1.09961h-189.2v116.6c-33 -33 -98.6338 -98.2666 -196.9 -195.8z"></path></svg>
+                  <span class="deck-distribution-name">Reaction</span>
+                  <strong>22</strong><span class="visually-hidden"> cópias</span>
+                  <span class="deck-detail-share">24,4%</span>
+                </li>
+                <li class="deck-distribution-item" data-key="type-action" data-readout="Action: 18 cópias (20,0%)">
+                  <span class="deck-distribution-swatch deck-type--action" aria-hidden="true"></span>
+                  <svg class="icon icon-krcg icon-krcg--type" width="1em" height="1em" data-krcg="icon/action" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="-10 0 1010 1000"><path fill="currentColor" d="M113.35 116.85h773.301v773.301h-773.301v-91.3008v-488.399v-193.601zM128.75 502.95v2.2002c0 60.1328 14.667 118.066 44 173.8c10.2666 20.5332 23.833 41.0664 40.7002 61.5996c21.2666 24.2002 38.8662 41.4336 52.7998 51.7002c16.1338 12.4668 30.7998 22.7334 44 30.7998c60.1338 35.2002 121.733 52.7998 184.8 52.7998h9.90039c64.5332 0 128.333 -18.6992 191.399 -56.0996c15.4004 -9.5332 30.4336 -20.5332 45.1006 -33c17.5996 -16.1338 32.2666 -30.7998 44 -44c57.9336 -71.8662 86.8994 -151.8 86.8994 -239.8c0 -83.6006 -27.1328 -160.233 -81.3994 -229.9c-6.60059 -10.2666 -20.9004 -25.666 -42.9004 -46.2002c-22.7334 -19.0664 -41.0664 -32.6328 -55 -40.6992c-60.1328 -35.9336 -123.566 -53.9004 -190.3 -53.9004h-4.40039c-74.7998 0 -144.833 22 -210.1 66c-14.667 11 -29.7002 23.4668 -45.0996 37.4004c-22.7334 22 -38.5 40.333 -47.3008 55c-13.9326 19.7998 -25.666 40.333 -35.1992 61.5996c-7.33398 16.1338 -14.667 37.0332 -22 62.7002c-5.86719 27.8662 -8.80078 48.3994 -8.80078 61.5996c0 5.86719 -0.366211 14.667 -1.09961 26.4004zM477.45 211.45v585.2c-49.1338 -49.1338 -147.033 -146.667 -293.7 -292.601c49.1338 -49.1328 147.033 -146.666 293.7 -292.6zM522.55 211.45c49.1338 48.3994 147.033 146.3 293.7 293.7c-48.4004 48.3994 -145.934 145.566 -292.6 291.5c0 -97.5342 -0.367188 -292.601 -1.10059 -585.2z"></path></svg>
+                  <span class="deck-distribution-name">Action</span>
+                  <strong>18</strong><span class="visually-hidden"> cópias</span>
+                  <span class="deck-detail-share">20%</span>
+                </li>
+                <li class="deck-distribution-item" data-key="type-master" data-readout="Master: 11 cópias (12,2%)">
+                  <span class="deck-distribution-swatch deck-type--master" aria-hidden="true"></span>
+                  <svg class="icon icon-krcg icon-krcg--type" width="1em" height="1em" data-krcg="icon/master" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="-10 0 1010 1000"><path fill="currentColor" d="M113.35 115.85h773.301v773.301h-773.301v-216.7v-363v-193.601zM124.35 500.85h-6.59961v1.10059c1.4668 0 3.66699 0.366211 6.59961 1.09961c0 60.1338 14.667 118.066 44 173.8c10.2666 20.5342 23.834 41.0674 40.7002 61.6006c21.2666 24.2002 38.8672 41.4336 52.7998 51.7002c16.1338 12.4658 30.8008 22.7334 44 30.7998c60.1338 35.2002 121.733 52.7998 184.801 52.7998h9.89941c64.5332 0 128.334 -18.7002 191.4 -56.0996c15.3994 -9.53418 30.4336 -20.5342 45.0996 -33c17.6006 -16.1338 32.2666 -30.8008 44 -44c57.9336 -71.8672 86.9004 -151.801 86.9004 -239.801c0 -83.5996 -27.1338 -160.233 -81.4004 -229.899c-6.59961 -10.2666 -20.8994 -25.667 -42.8994 -46.2002c-22.7334 -19.0664 -41.0674 -32.6338 -55 -40.7002c-60.1338 -35.9336 -123.567 -53.8994 -190.301 -53.8994h-4.39941c-74.7998 0 -144.834 22 -210.101 66c-14.666 11 -29.6992 23.4658 -45.0996 37.3994c-22.7334 22 -38.5 40.334 -47.2998 55c-13.9336 19.7998 -25.667 40.334 -35.2002 61.6006c-7.33301 16.1328 -14.667 37.0332 -22 62.6992c-5.86621 27.8672 -8.7998 48.4004 -8.7998 61.6006c0 5.86621 -0.367188 14.666 -1.10059 26.3994zM628.15 686.75c-8.80078 -2.2002 -8.80078 -2.2002 -17.6006 -4.40039c-5.86621 -0.733398 -12.0996 -1.83301 -18.7002 -3.2998v7.7002v6.59961c13.9336 15.4004 19.4336 31.9004 16.5 49.5c-2.93262 16.8672 -5.86621 38.1338 -8.7998 63.8008h-7.7002h-6.59961c-4.40039 -14.667 -9.5332 -24.9336 -15.4004 -30.8008c-6.59961 -5.13281 -13.1992 -13.5664 -19.7998 -25.2998c-5.86621 2.93359 -11.3662 7.33398 -16.5 13.2002c-4.39941 6.59961 -8.43359 6.9668 -12.0996 1.09961c-2.2002 -3.66602 -4.7666 -7.33301 -7.7002 -11l-6.59961 -11c-16.8672 13.2002 -32.6338 17.6006 -47.3008 13.2002c-15.3994 -5.13281 -28.2334 -4.7666 -38.5 1.10059c-8.06641 5.13281 -13.1992 11 -15.3994 17.5996c-2.2002 7.33301 -8.7998 13.5664 -19.7998 18.7002c-0.733398 -33 -5.13379 -59.7666 -13.2002 -80.2998c-8.06641 -21.2666 -13.9336 -42.5342 -17.6006 -63.8008c-2.19922 -11.7334 -3.2998 -24.1992 -3.2998 -37.3994c0 -13.9336 1.83398 -29.334 5.5 -46.2002h-24.2002h-25.2998c-5.13281 7.33301 -6.9668 10.2666 -5.5 8.7998c2.2002 -1.4668 -0.733398 0.367188 -8.7998 5.5c-2.2002 -13.2002 -2.2002 -19.0664 0 -17.5996c2.93359 1.4668 -1.83301 0 -14.2998 -4.40039l-11 4.40039c-2.93359 0.733398 -6.2334 1.83301 -9.90039 3.2998v-7.7002v-6.59961c-6.59961 -10.2666 -9.89941 -22.7334 -9.89941 -37.4004c0 -6.59961 0.733398 -13.5664 2.19922 -20.8994c3.66699 -24.9336 8.43359 -50.2334 14.3008 -75.9004c2.93262 -14.667 5.86621 -28.5996 8.7998 -41.7998s4.7666 -25.667 5.5 -37.4004c11 -1.4668 21.6328 -2.56641 31.8994 -3.2998c11 -1.4668 21.6338 -2.56641 31.9004 -3.2998c-3.66699 -13.2002 -6.9668 -26.4004 -9.90039 -39.6006l-11 -39.5996c27.1338 -12.4668 53.9004 -27.1338 80.3008 -44c25.666 -16.1338 60.5 -27.5 104.5 -34.0996c16.8662 13.9326 39.5996 24.5664 68.1992 31.8994c27.8672 7.33398 45.4668 22.7334 52.8008 46.2002c-8.80078 14.2998 -8.80078 14.2998 -17.6006 28.5996c-5.86621 9.53418 -12.0996 19.0674 -18.7002 28.6006h4.40039h3.2998c8.7998 -8.7998 17.9668 -16.1338 27.5 -22c9.5332 -5.86719 21.6338 -10.2666 36.2998 -13.2002c5.13379 17.5996 12.4668 28.9668 22 34.0996c9.53418 5.13379 16.5 15.0342 20.9004 29.7002c-2.2002 21.2666 -4.7666 42.5332 -7.7002 63.7998l-6.59961 63.8008c5.13281 22.7334 11.3662 39.2334 18.7002 49.5c6.59961 10.2666 9.89941 29.333 9.89941 57.1992c-8.06641 0.733398 -19.4336 7.33398 -34.0996 19.8008c-13.9336 11.7334 -26.0332 25.666 -36.2998 41.7998c-6.60059 8.7998 -11.7334 17.5996 -15.4004 26.3994c-3.66699 9.53418 -5.86621 18.334 -6.59961 26.4004zM613.85 430.45c-5.13281 1.4668 -9.89941 2.56641 -14.2998 3.2998c-5.13281 1.4668 -9.89941 2.56641 -14.2998 3.2998c-11 15.4004 -23.4668 26.4004 -37.4004 33c-13.9326 7.33398 -22.7334 17.9668 -26.3994 31.9004c13.9336 11.7334 30.4336 20.8994 49.5 27.5c19.7998 6.59961 41.0664 11.3662 63.7998 14.2998c7.33301 -10.2666 14.667 -20.9004 22 -31.9004c6.59961 -10.2666 13.5664 -20.8994 20.9004 -31.8994c-11 -13.9336 -18.334 -25.2998 -22 -34.1006c-2.93359 -8.06641 -16.8672 -13.1992 -41.8008 -15.3994zM328.95 437.05c-3.2998 23.1006 -3.2998 23.1006 -6.60059 46.2002c-2.19922 15.4004 -4.7666 30.7998 -7.69922 46.2002c11 2.2002 11 2.2002 22 4.39941c7.33301 0.733398 14.2998 1.83398 20.8994 3.30078c13.2002 -1.4668 26.4004 -2.56738 39.6006 -3.30078c13.1992 -1.46582 26.0332 -2.93262 38.5 -4.39941c2.93262 -6.60059 5.5 -13.5664 7.69922 -20.9004c2.2002 -7.33301 4.40039 -14.2998 6.60059 -20.8994c-6.60059 -6.60059 -11.7334 -13.2002 -15.4004 -19.8008c-4.39941 -6.59961 -8.7998 -14.2998 -13.2002 -23.0996c-15.3994 -1.4668 -30.7998 -2.56641 -46.1992 -3.2998c-23.1006 -2.2002 -23.1006 -2.2002 -46.2002 -4.40039zM478.55 565.75c-5.13281 11.7334 -12.0996 27.8662 -20.8994 48.4004c-5.86719 14.666 -8.80078 26.0332 -8.80078 34.0996c0 3.66699 0.367188 6.9668 1.10059 9.90039v3.2998v3.2998l28.5996 -17.5996c14.2998 -8.80078 14.2998 -8.80078 28.6006 -17.6006c4.39941 10.2666 8.06641 17.2334 11 20.9004c3.66602 3.66602 9.5332 8.43359 17.5996 14.2998v-6.59961v-7.7002c-5.5 -17.6006 -5.5 -17.6006 -11 -35.2002s-5.5 -17.5996 -11 -35.2002c-5.86621 -2.93359 -11.7334 -5.5 -17.5996 -7.7002c-8.80078 -3.2998 -8.80078 -3.2998 -17.6006 -6.59961z"></path></svg>
+                  <span class="deck-distribution-name">Master</span>
+                  <strong>11</strong><span class="visually-hidden"> cópias</span>
+                  <span class="deck-detail-share">12,2%</span>
+                </li>
+                <li class="deck-distribution-item" data-key="type-retainer" data-readout="Retainer: 2 cópias (2,2%)">
+                  <span class="deck-distribution-swatch deck-type--retainer" aria-hidden="true"></span>
+                  <svg class="icon icon-krcg icon-krcg--type" width="1em" height="1em" data-krcg="icon/retainer" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="-10 0 1010 1000"><path fill="currentColor" d="M113.35 114.85h773.301v773.301h-773.301v-91.3008v-488.399v-193.601zM128.75 500.95h-6.59961v1.09961c1.46582 0 3.66602 0.367188 6.59961 1.10059c0 63.0664 16.1338 123.566 48.4004 181.5c9.5332 16.8662 21.6328 34.4658 36.2998 52.7998c16.8662 20.5332 34.4668 38.1328 52.7998 52.7998s28.5996 22 30.7998 22h1.10059c0 -11.7334 4.0332 -19.4336 12.0996 -23.0996c5.86621 -2.2002 11.3662 -4.7666 16.5 -7.7002c3.66699 -5.13379 10.6338 -16.5 20.9004 -34.1006c10.2666 -15.3994 19.7998 -23.0996 28.5996 -23.0996c0.733398 0.733398 1.83301 1.09961 3.2998 1.09961h2.2002c6.59961 0 13.5664 -9.89941 20.9004 -29.6992c3.66602 -8.06738 8.06641 -12.1006 13.1992 -12.1006h4.40039c9.5332 0 16.1338 1.83398 19.7998 5.5c-1.4668 0.733398 -6.2334 3.66699 -14.2998 8.7998c-5.86621 3.66699 -8.7998 8.06738 -8.7998 13.2002v3.2998c0 5.86719 1.4668 8.80078 4.39941 8.80078c0 0.733398 4.40039 1.09961 13.2002 1.09961h15.4004c1.4668 -2.93359 4.7666 -6.2334 9.89941 -9.90039c11 -15.3994 18.334 -28.2334 22 -38.5c2.2002 -1.46582 4.7666 -3.66602 7.7002 -6.59961v-1.09961c0 -3.66699 -12.833 -15.4004 -38.5 -35.2002c-9.5332 -5.86719 -24.5664 -17.9668 -45.0996 -36.2998c-16.8672 -13.9336 -31.9004 -27.5 -45.1006 -40.7002c-15.3994 -18.334 -27.8662 -37.4004 -37.3994 -57.2002c-9.5332 -18.333 -19.4336 -41.7998 -29.7002 -70.4004c-10.2666 -17.5996 -15.4004 -30.0664 -15.4004 -37.3994v-2.2002c0.733398 -4.40039 1.83398 -13.5664 3.30078 -27.5c0 -0.733398 0.366211 -2.56641 1.09961 -5.5c0 -2.2002 -2.56641 -9.5332 -7.7002 -22v-5.5s2.56641 -8.7998 7.7002 -13.2002c1.4668 -6.59961 4.40039 -22.7334 8.7998 -48.3994c2.2002 -10.2666 4.7666 -17.6006 7.7002 -22c6.59961 -5.86719 12.4668 -12.4668 17.5996 -19.8008c7.33398 -8.7998 12.834 -13.9326 16.5 -15.3994c7.33398 -2.93359 16.5 -4.40039 27.5 -4.40039c24.9336 0 39.2334 1.10059 42.9004 3.2998c5.86621 2.2002 15.0332 6.9668 27.5 14.3008c12.4668 3.66602 23.0996 9.16602 31.9004 16.5c13.1992 10.2666 28.9658 26.3994 47.2998 48.3994c0.733398 0.733398 1.83301 1.4668 3.2998 2.2002c-1.4668 2.93359 -16.1338 4.7666 -44 5.5c-21.2666 0 -34.0996 5.13379 -38.5 15.4004c-1.4668 3.66602 -2.2002 6.96582 -2.2002 9.89941v14.2998c0 10.2666 4.40039 18.7002 13.2002 25.3008c11.7334 11 33.3662 21.2666 64.9004 30.7998c2.93262 0 13.5664 5.13281 31.8994 15.3994c7.33398 3.66699 16.1338 10.2666 26.4004 19.8008c14.666 15.3994 29.333 33.7334 44 55c11 16.8662 24.5664 33.7334 40.7002 50.5996c21.2666 20.5332 40.6992 37.4004 58.2998 50.5996c16.1328 11.7334 34.4668 27.5 55 47.3008c20.5332 16.1328 35.2002 24.1992 44 24.1992c-11.7334 11 -30.0664 16.5 -55 16.5h-5.5c-10.2666 0 -34.4668 -1.83301 -72.6006 -5.5c-31.5332 0 -55.7334 -2.93262 -72.5996 -8.7998c-2.93359 -2.2002 -5.86621 -3.2998 -8.7998 -3.2998c-3.66699 0.733398 -5.5 6.9668 -5.5 18.7002c0 8.06641 -2.56641 20.5332 -7.7002 37.3994c-1.4668 6.60059 -2.2002 11.3672 -2.2002 14.3008c19.0664 -0.733398 57.2002 -1.4668 114.4 -2.2002c11 0 17.2334 1.83301 18.7002 5.5c0.733398 1.4668 1.09961 3.2998 1.09961 5.5s-2.2002 3.2998 -6.59961 3.2998c-2.93359 0 -8.80078 5.13379 -17.6006 15.4004c-2.93359 2.19922 -6.9668 3.2998 -12.0996 3.2998c-10.2666 0 -26.0332 0.366211 -47.2998 1.09961h-51.7002c0 5.86719 -5.13379 10.6338 -15.4004 14.2998h-3.2998c-7.33301 0 -15.7666 -4.7666 -25.2998 -14.2998h-45.1006c0 9.5332 -1.46582 14.2998 -4.39941 14.2998c-3.66699 0.733398 -9.90039 1.4668 -18.7002 2.2002c-6.59961 0 -12.4668 -5.5 -17.5996 -16.5h-26.4004s-33.7334 13.2002 -48.4004 39.6006c-8.7998 11 -14.2998 21.2666 -16.5 30.7998c-3.66602 8.7998 -6.96582 13.2002 -9.89941 13.2002v1.09961c50.5996 22.7334 100.467 34.0996 149.6 34.0996h9.90039c64.5332 0 128.333 -18.6992 191.399 -56.0996c15.4004 -9.5332 30.4336 -20.5332 45.1006 -33c17.5996 -16.1338 32.2666 -30.7998 44 -44c57.9336 -71.8662 86.8994 -151.8 86.8994 -239.8c0 -83.6006 -27.1328 -160.233 -81.3994 -229.9c-6.60059 -10.2666 -20.9004 -25.666 -42.9004 -46.2002c-22.7334 -19.0664 -41.0664 -32.6328 -55 -40.6992c-60.1328 -35.9336 -123.566 -53.9004 -190.3 -53.9004h-4.40039c-74.7998 0 -144.833 22 -210.1 66c-14.667 11 -29.7002 23.4668 -45.0996 37.4004c-22.7334 22 -38.5 40.333 -47.3008 55c-13.9326 19.7998 -25.666 40.333 -35.1992 61.5996c-7.33398 16.1338 -14.667 37.0332 -22 62.7002c-5.86719 27.8662 -8.80078 48.3994 -8.80078 61.5996c0 5.86719 -0.366211 14.667 -1.09961 26.4004zM503.85 664.85c0.733398 3.66699 1.10059 10.2666 1.10059 19.8008c0 10.2666 -1.4668 23.0996 -4.40039 38.5h33c3.66699 -9.53418 8.43359 -20.9004 14.2998 -34.1006c4.40039 -8.06641 6.60059 -16.1328 6.60059 -24.2002v-2.19922c0 -5.86719 -8.06641 -8.80078 -24.2002 -8.80078c-0.733398 -0.733398 -1.83301 -1.09961 -3.2998 -1.09961c-9.5332 0 -16.5 1.83301 -20.9004 5.5c0 1.4668 -0.733398 3.66699 -2.2002 6.59961z"></path></svg>
+                  <span class="deck-distribution-name">Retainer</span>
+                  <strong>2</strong><span class="visually-hidden"> cópias</span>
+                  <span class="deck-detail-share">2,2%</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Cartas por disciplina (sobreposição normalizada na barra + % real no chip) -->
+            <div class="deck-distribution deck-detail-distribution" data-dist-group="discipline">
+              <h4>
+                <span>Cartas por disciplina</span>
+                <span class="text-[11px] font-normal text-amber-300/90 tabular-nums">Barra normalizada · % real</span>
+              </h4>
+              <svg class="deck-detail-bar" viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label="Proporção normalizada das disciplinas na biblioteca">
+                <rect x="0" y="0" width="25.0" height="4" class="deck-tone--1" fill="currentColor" data-key="disc-ani"></rect>
+                <rect x="25.0" y="0" width="22.73" height="4" class="deck-tone--none" fill="currentColor" data-key="disc-none"></rect>
+                <rect x="47.73" y="0" width="21.21" height="4" class="deck-tone--3" fill="currentColor" data-key="disc-tha"></rect>
+                <rect x="68.94" y="0" width="14.39" height="4" class="deck-tone--4" fill="currentColor" data-key="disc-pot"></rect>
+                <rect x="83.33" y="0" width="9.09" height="4" class="deck-tone--5" fill="currentColor" data-key="disc-cel"></rect>
+                <rect x="92.42" y="0" width="4.55" height="4" class="deck-tone--6" fill="currentColor" data-key="disc-pro"></rect>
+                <rect x="96.97" y="0" width="3.03" height="4" class="deck-tone--7" fill="currentColor" data-key="disc-obf"></rect>
+              </svg>
+              <ul class="deck-distribution-legend">
+                <li class="deck-distribution-item" data-key="disc-ani" data-readout="Animalism: 33 cópias (36,7% do deck · 25,0% da barra)">
+                  <span class="deck-distribution-swatch deck-tone--1" aria-hidden="true"></span>
+                  <svg class="icon icon-krcg icon-krcg--discipline" width="1em" height="1em" data-krcg="disc/inf/ani" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="-10 0 1010 1000"><path fill="currentColor" d="M113.35 114.85h773.301v773.301h-773.301v-91.3008v-488.399v-193.601zM116.65 502.05c0 54.2666 11.3662 106.334 34.0996 156.2c9.5332 21.2666 21.6338 42.5332 36.2998 63.7998c8.06641 12.4668 20.9004 27.8672 38.5 46.2002c24.2002 23.4668 42.167 39.2334 53.9004 47.2998c67.4668 46.9336 140.8 70.4004 220 70.4004h1.09961c91.667 0 174.533 -30.4336 248.601 -91.2998c24.1992 -22 40.6992 -39.2334 49.5 -51.7002c22 -27.8672 37.0332 -51.334 45.0996 -70.4004c27.1338 -53.5332 40.7002 -110.366 40.7002 -170.5v-1.09961c0 -85.7998 -27.1338 -164.267 -81.4004 -235.4c-7.33301 -10.2666 -22.3662 -26.7666 -45.0996 -49.5c-4.40039 -3.66602 -11.3672 -9.16602 -20.9004 -16.5c-71.1328 -55 -150.333 -82.5 -237.6 -82.5c-84.334 0 -162.066 26.4004 -233.2 79.2002c-11.7334 10.2666 -25.2998 23.0996 -40.7002 38.5c-24.2002 24.9336 -39.5996 44.3662 -46.2002 58.2998c-11 15.4004 -21.6328 34.1006 -31.8994 56.1006c-20.5332 49.8662 -30.7998 100.833 -30.7998 152.899zM569.85 219.35c5.13379 0 11 4.03418 17.6006 12.1006c0.733398 2.93359 1.83301 9.89941 3.2998 20.8994c0.733398 1.4668 3.66699 5.5 8.7998 12.1006c14.667 19.0664 22.7334 33 24.2002 41.7998c2.2002 2.93359 5.5 6.9668 9.90039 12.0996c5.13281 7.33398 9.89941 17.6006 14.2998 30.8008c5.86621 19.7998 8.7998 38.1328 8.7998 55v7.69922c-1.4668 44 -13.2002 71.5 -35.2002 82.5c-4.39941 0.733398 -8.43359 1.10059 -12.0996 1.10059c-15.4004 0 -34.1006 -11.7334 -56.1006 -35.2002c-12.4658 -13.9336 -19.0664 -23.833 -19.7998 -29.7002c-5.13281 -12.4668 -7.7002 -30.0664 -7.7002 -52.7998c0 -27.8662 3.30078 -56.4668 9.90039 -85.7998c4.40039 -8.7998 11.3662 -20.5332 20.9004 -35.2002c2.19922 -2.2002 3.66602 -9.16699 4.39941 -20.9004c0.733398 -9.5332 3.2998 -15.0332 7.7002 -16.5h1.09961zM411.45 246.85c6.59961 0 11 9.53418 13.2002 28.6006c0 0.733398 2.93262 7.7002 8.7998 20.8994c3.66602 8.06738 9.5332 20.167 17.5996 36.3008c4.40039 17.5996 6.60059 38.8662 6.60059 63.7998c0 37.3994 -5.13379 63.4336 -15.4004 78.0996c-2.2002 2.93359 -8.06641 7.33398 -17.5996 13.2002c-15.4004 11.7334 -27.8672 17.5996 -37.4004 17.5996h-2.2002c-5.13281 0 -12.4668 -2.19922 -22 -6.59961c-5.86621 -2.2002 -10.2666 -5.86621 -13.2002 -11c-2.93262 -6.59961 -4.39941 -16.8662 -4.39941 -30.7998c0.733398 -20.5332 1.09961 -49.5 1.09961 -86.9004c1.4668 -15.3994 2.93359 -28.2334 4.40039 -38.5c2.2002 -8.06641 4.7666 -14.2998 7.7002 -18.7002c8.7998 -12.4658 22 -31.8994 39.5996 -58.2998c2.93359 -5.13281 5.86621 -7.7002 8.7998 -7.7002h4.40039zM754.65 375.55c6.59961 0 11.3662 2.2002 14.2998 6.60059c1.4668 2.19922 2.2002 4.7666 2.2002 7.69922v4.40039c-0.733398 4.40039 -1.83398 13.2002 -3.30078 26.4004v4.39941c0.733398 4.40039 2.2002 13.5664 4.40039 27.5c0 1.4668 1.09961 4.0332 3.2998 7.7002c0.733398 0 1.4668 15.0332 2.2002 45.0996v22v4.40039c0 15.4004 -2.93359 31.167 -8.7998 47.2998c-2.2002 4.40039 -5.86719 12.834 -11 25.2998c-7.33398 10.2666 -18.334 15.4004 -33 15.4004c-15.4004 0 -28.9668 -11.3662 -40.7002 -34.0996c-2.93359 -3.66699 -6.59961 -10.2666 -11 -19.8008c-1.4668 -2.93262 -5.13379 -5.5 -11 -7.69922c-8.7998 -5.86719 -13.2002 -14.667 -13.2002 -26.4004c0 -17.5996 6.2334 -34.833 18.7002 -51.7002c16.1338 -18.333 24.2002 -30.4336 24.2002 -36.2998c3.66602 -15.4004 7.7002 -24.2002 12.0996 -26.4004c7.33398 -5.86621 15.7666 -8.7998 25.2998 -8.7998c4.40039 0 9.53418 -7.33301 15.4004 -22c0 -2.93359 1.83301 -6.2334 5.5 -9.89941c0.733398 0 2.2002 -0.367188 4.40039 -1.10059zM256.35 376.65h1.10059c5.13281 0 9.5332 6.59961 13.2002 19.7998c2.93262 4.39941 6.96582 6.59961 12.0996 6.59961c14.667 0 28.2334 23.1006 40.7002 69.2998c3.66602 18.334 5.5 33 5.5 44c0 4.40039 -3.2998 22 -9.90039 52.8008c-2.2002 8.7998 -5.5 13.1992 -9.89941 13.1992c-11 2.93359 -22.7334 8.06738 -35.2002 15.4004c-4.40039 1.4668 -8.06641 2.2002 -11 2.2002c-12.4668 0 -23.1006 -6.9668 -31.9004 -20.9004c-5.13281 -6.59961 -7.7002 -24.2002 -7.7002 -52.7998c0 -18.333 1.10059 -35.5664 3.30078 -51.7002c-2.93359 -6.59961 -4.40039 -11.3662 -4.40039 -14.2998c0 -12.4668 3.2998 -23.0996 9.90039 -31.9004c5.86621 -9.5332 9.89941 -17.9658 12.0996 -25.2998c2.2002 -15.3994 4.0332 -23.0996 5.5 -23.0996c1.4668 -2.2002 3.66699 -3.2998 6.59961 -3.2998zM490.65 483.35c27.1328 3.66699 40.6992 6.2334 40.6992 7.7002c1.4668 0 5.86719 4.0332 13.2002 12.1006c14.667 7.33301 23.4668 15.7666 26.4004 25.2998c0.733398 2.2002 1.83301 5.86621 3.2998 11c5.13379 5.86621 19.7998 13.2002 44 22c5.13379 2.2002 15.7666 9.89941 31.9004 23.0996c8.7998 7.33398 16.5 11.7334 23.0996 13.2002c5.86621 5.13379 8.7998 19.7998 8.7998 44c0 30.7998 -3.66602 58.667 -11 83.5996c-3.66602 9.53418 -14.666 23.834 -33 42.9004c-10.2666 8.7998 -18.7002 13.2002 -25.2998 13.2002c-5.13379 1.4668 -11 2.2002 -17.5996 2.2002c-24.9336 0 -41.0674 -6.9668 -48.4004 -20.9004c-2.2002 -6.59961 -3.2998 -12.4668 -3.2998 -17.5996c0 -14.667 3.2998 -30.0674 9.89941 -46.2002c2.2002 -6.60059 3.30078 -11.7334 3.30078 -15.4004v-3.2998c0 -11 -4.7666 -23.0996 -14.3008 -36.2998c-13.1992 -16.1338 -28.9658 -24.2002 -47.2998 -24.2002c-2.2002 0 -3.2998 2.2002 -3.2998 6.59961c0 2.93359 3.66699 8.80078 11 17.6006c2.2002 4.39941 3.2998 8.43359 3.2998 12.0996v3.2998c0 3.66699 -2.56641 13.5674 -7.7002 29.7002c-19.7998 19.7998 -34.0996 33.3672 -42.8994 40.7002c-11.7334 8.7998 -24.5664 16.8662 -38.5 24.2002c-7.33398 6.59961 -13.9336 10.2666 -19.7998 11c-5.13379 1.4668 -9.53418 2.2002 -13.2002 2.2002c-23.4668 0 -45.4668 -8.80078 -66 -26.4004c-5.13379 -5.13379 -12.1006 -17.9668 -20.9004 -38.5c-2.93359 -4.40039 -6.9668 -10.6338 -12.0996 -18.7002c-1.4668 -7.33301 -2.2002 -14.2998 -2.2002 -20.8994v-4.40039c0 -13.9336 4.40039 -25.667 13.2002 -35.2002c1.4668 -4.39941 10.6328 -14.2998 27.5 -29.7002c16.8662 -15.3994 31.166 -26.0332 42.8994 -31.8994c13.2002 -8.7998 37.0342 -23.4668 71.5 -44c14.667 -8.7998 31.9004 -20.167 51.7002 -34.1006h1.10059z"></path></svg>
+                  <span class="deck-distribution-name">Animalism</span>
+                  <strong>33</strong><span class="visually-hidden"> cópias</span>
+                  <span class="deck-detail-share">36,7%</span>
+                </li>
+                <li class="deck-distribution-item" data-key="disc-none" data-readout="Sem disciplina: 30 cópias (33,3% do deck · 22,7% da barra)">
+                  <span class="deck-distribution-swatch deck-tone--none" aria-hidden="true"></span>
+                  <span class="deck-distribution-name">Sem disciplina</span>
+                  <strong>30</strong><span class="visually-hidden"> cópias</span>
+                  <span class="deck-detail-share">33,3%</span>
+                </li>
+                <li class="deck-distribution-item" data-key="disc-tha" data-readout="Thaumaturgy: 28 cópias (31,1% do deck · 21,2% da barra)">
+                  <span class="deck-distribution-swatch deck-tone--3" aria-hidden="true"></span>
+                  <svg class="icon icon-krcg icon-krcg--discipline" width="1em" height="1em" data-krcg="disc/inf/tha" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="-10 0 1010 1000"><path fill="currentColor" d="M113.35 114.85h773.301v773.301h-773.301v-91.3008v-488.399v-193.601zM178.25 183.05v636.9h644.6v-636.9h-644.6zM508.25 222.65h1.09961c5.86719 35.1992 13.2002 68.9326 22 101.199c5.86719 25.667 15.0342 63.4336 27.5 113.301c24.9336 -19.8008 74.4336 -60.1338 148.5 -121c-15.3994 -16.1338 -25.666 -26.0342 -30.7998 -29.7002c-21.2666 -16.1338 -38.8662 -27.1338 -52.7998 -33c-15.4004 -8.06641 -30.4336 -14.2998 -45.0996 -18.7002c-24.9336 -6.59961 -44 -9.90039 -57.2002 -9.90039v-1.09961h259.6v554.4h-258.5c16.1338 0 39.2334 -4.7666 69.2998 -14.3008c11 -3.66602 21.6338 -8.06641 31.9004 -13.1992c-13.9336 -15.4004 -42.5332 -45.1006 -85.7998 -89.1006c-13.9336 -14.666 -41.4336 -44 -82.5 -88c-101.2 80.667 -152.167 121.733 -152.9 123.2c19.7998 18.333 34.4668 30.4336 44 36.2998c12.4668 8.7998 26.0332 16.1338 40.7002 22c18.333 8.7998 39.2334 15.0332 62.7002 18.7002c12.4668 2.93359 21.6328 4.40039 27.5 4.40039h-258.5v-138.601v-40.7002v-375.1h259.6v1.09961c-16.1328 0 -39.9668 4.7666 -71.5 14.3008c-20.5332 8.7998 -40.333 19.0664 -59.3994 30.7998"></path></svg>
+                  <span class="deck-distribution-name">Thaumaturgy</span>
+                  <strong>28</strong><span class="visually-hidden"> cópias</span>
+                  <span class="deck-detail-share">31,1%</span>
+                </li>
+                <li class="deck-distribution-item" data-key="disc-pot" data-readout="Potence: 19 cópias (21,1% do deck · 14,4% da barra)">
+                  <span class="deck-distribution-swatch deck-tone--4" aria-hidden="true"></span>
+                  <span class="deck-distribution-name">Potence</span>
+                  <strong>19</strong><span class="visually-hidden"> cópias</span>
+                  <span class="deck-detail-share">21,1%</span>
+                </li>
+                <li class="deck-distribution-item" data-key="disc-cel" data-readout="Celerity: 12 cópias (13,3% do deck · 9,1% da barra)">
+                  <span class="deck-distribution-swatch deck-tone--5" aria-hidden="true"></span>
+                  <span class="deck-distribution-name">Celerity</span>
+                  <strong>12</strong><span class="visually-hidden"> cópias</span>
+                  <span class="deck-detail-share">13,3%</span>
+                </li>
+                <li class="deck-distribution-item" data-key="disc-pro" data-readout="Protean: 6 cópias (6,7% do deck · 4,6% da barra)">
+                  <span class="deck-distribution-swatch deck-tone--6" aria-hidden="true"></span>
+                  <span class="deck-distribution-name">Protean</span>
+                  <strong>6</strong><span class="visually-hidden"> cópias</span>
+                  <span class="deck-detail-share">6,7%</span>
+                </li>
+                <li class="deck-distribution-item" data-key="disc-obf" data-readout="Obfuscate: 4 cópias (4,4% do deck · 3,0% da barra)">
+                  <span class="deck-distribution-swatch deck-tone--7" aria-hidden="true"></span>
+                  <span class="deck-distribution-name">Obfuscate</span>
+                  <strong>4</strong><span class="visually-hidden"> cópias</span>
+                  <span class="deck-detail-share">4,4%</span>
+                </li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <!-- Rodapé explicativo sobre sobreposição -->
+        <p id="overlapFooterNote" class="text-xs text-[var(--text-muted)] m-0 pt-3 border-t border-white/10">
+          Uma carta com mais de um clã, tipo ou disciplina conta em cada um; a soma pode passar de 100%.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer / Modal ERB + CSS -->
+  <div
+    id="erbDrawerBackdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="erbDrawerTitle"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+  >
+    <div class="w-full max-w-3xl rounded-2xl bg-[#160609] border border-[var(--border-crimson)] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-5 py-4 bg-[#220a0f] border-b border-white/10 flex items-center justify-between gap-3">
+        <div>
+          <h3 id="erbDrawerTitle" class="text-sm font-bold text-[var(--text-primary)] m-0">
+            Código ERB + CSS — app/views/decks/_statistics.html.erb
+          </h3>
+          <p class="text-[11px] text-[var(--text-secondary)] m-0 mt-0.5">
+            Pronto para copiar e colar no seu projeto Rails
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnCopyErbNow" type="button" class="btn-control bg-[#3b040c] border-[var(--border-crimson)]">
+            Copiar agora
+          </button>
+          <button id="btnCloseErbDrawer" type="button" class="btn-control" aria-label="Fechar modal">
+            Fechar
+          </button>
+        </div>
+      </div>
+      <pre id="erbCodeOutput" class="p-5 m-0 text-xs text-[#f7ecea]/90 overflow-auto font-mono leading-relaxed bg-[#0d0305]"></pre>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div
+    id="toastFeedback"
+    role="status"
+    class="fixed bottom-5 right-5 px-4 py-2.5 rounded-xl bg-[#3b040c] border border-[#ff4d6d]/60 text-xs font-medium text-[var(--text-primary)] shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200 z-50"
+  ></div>
+
+  <script>
+    const readout = document.getElementById('hoverReadout');
+    const toast = document.getElementById('toastFeedback');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+      }, 2200);
+    }
+
+    // Destaque cruzado entre segmentos SVG e chips da legenda
+    document.querySelectorAll('.deck-distribution.deck-detail-distribution').forEach((box) => {
+      const svg = box.querySelector('.deck-detail-bar');
+      const legend = box.querySelector('.deck-distribution-legend');
+      const rects = [...box.querySelectorAll('svg rect[data-key]')];
+      const items = [...box.querySelectorAll('.deck-distribution-item[data-key]')];
+
+      function activate(key, text) {
+        if (!key) return;
+        svg?.classList.add('has-active');
+        legend?.classList.add('has-active');
+        rects.forEach((r) => r.classList.toggle('is-active', r.dataset.key === key));
+        items.forEach((it) => it.classList.toggle('is-active', it.dataset.key === key));
+        if (text && readout) readout.textContent = text;
+      }
+
+      function clear() {
+        svg?.classList.remove('has-active');
+        legend?.classList.remove('has-active');
+        rects.forEach((r) => r.classList.remove('is-active'));
+        items.forEach((it) => it.classList.remove('is-active'));
+        if (readout) readout.textContent = 'Passe o mouse sobre uma barra ou chip para destacar';
+      }
+
+      items.forEach((item) => {
+        item.addEventListener('mouseenter', () => activate(item.dataset.key, item.dataset.readout));
+        item.addEventListener('mouseleave', clear);
+        item.addEventListener('click', () => {
+          const isAlready = item.classList.contains('is-active');
+          clear();
+          if (!isAlready) activate(item.dataset.key, item.dataset.readout);
+        });
+      });
+
+      rects.forEach((rect) => {
+        const key = rect.dataset.key;
+        const matchingItem = items.find((i) => i.dataset.key === key);
+        rect.addEventListener('mouseenter', () => activate(key, matchingItem?.dataset.readout));
+        rect.addEventListener('mouseleave', clear);
+      });
+    });
+
+    // Alternar modo de visualização
+    document.querySelectorAll('[data-view-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.viewMode;
+        document.body.classList.toggle('view-compact', mode === 'compact');
+        document.querySelectorAll('[data-view-mode]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      });
+    });
+
+    // Alternar fundo
+    document.querySelectorAll('[data-bg-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isEmerald = btn.dataset.bgMode === 'emerald';
+        document.body.classList.toggle('theme-emerald', isEmerald);
+        document.querySelectorAll('[data-bg-mode]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      });
+    });
+
+    // Destacar sobreposição
+    const btnOverlap = document.getElementById('btnHighlightOverlap');
+    const footerNote = document.getElementById('overlapFooterNote');
+    btnOverlap.addEventListener('click', () => {
+      const next = btnOverlap.getAttribute('aria-pressed') !== 'true';
+      btnOverlap.setAttribute('aria-pressed', String(next));
+      btnOverlap.classList.toggle('is-active', next);
+      document.querySelector('[data-dist-group="discipline"]')?.classList.toggle('is-overlap-focus', next);
+      footerNote.classList.toggle('text-amber-300', next);
+      footerNote.classList.toggle('font-medium', next);
+    });
+
+    // Drawer ERB + CSS
+    const drawer = document.getElementById('erbDrawerBackdrop');
+    const codeOutput = document.getElementById('erbCodeOutput');
+
+    const erbSnippet = `<div class="card deck-page-statistics">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+      <div>
+        <h2 class="mb-1">Estatísticas</h2>
+        <p class="text-body-secondary small mb-0">Distribuição calculada a partir das cartas atuais do deck</p>
+      </div>
+    </div>
+
+    <div class="deck-statistics-columns">
+      <section class="stat-box">
+        <h3>Cripta <span class="vdb-bracket">[<%= @crypt_stats.total %>]</span></h3>
+        <div class="kpi-strip">
+          <div class="kpi-tile"><span>Total</span><strong><%= @crypt_stats.total %></strong></div>
+          <div class="kpi-tile"><span>Mín / Máx</span><strong><%= @crypt_stats.min_cap %> / <%= @crypt_stats.max_cap %></strong></div>
+          <div class="kpi-tile kpi-tile--accent"><span>Média</span><span class="cap-badge"><%= number_with_precision(@crypt_stats.avg_cap, precision: 2) %></span></div>
+        </div>
+        <%= render "shared/components/distribution_component", title: "Cartas por clã", items: @crypt_stats.by_clan %>
+        <%= render "shared/components/distribution_component", title: "Cartas por grupo", items: @crypt_stats.by_group %>
+      </section>
+
+      <section class="stat-box">
+        <h3>Biblioteca <span class="vdb-bracket">[<%= @library_stats.total %>]</span></h3>
+        <div class="kpi-strip">
+          <div class="kpi-tile"><span>Total</span><strong><%= @library_stats.total %></strong></div>
+          <div class="kpi-tile kpi-tile--accent"><span>Tipo dominante</span><strong><%= @library_stats.top_type_label %></strong></div>
+          <div class="kpi-tile"><span>Disciplina líder</span><strong><%= @library_stats.top_discipline_label %></strong></div>
+        </div>
+        <%= render "shared/components/distribution_component", title: "Cartas por tipo", items: @library_stats.by_type %>
+        <%= render "shared/components/distribution_component", title: "Cartas por disciplina", items: @library_stats.by_discipline %>
+      </section>
+    </div>
+
+    <p class="small text-body-secondary mt-4 mb-0">
+      Uma carta com mais de um clã, tipo ou disciplina conta em cada um; a soma pode passar de 100%.
+    </p>
+  </div>
+</div>
+
+<style>
+  .deck-page-statistics { background: #160609; border: 1px solid rgba(255, 77, 109, 0.28); border-radius: 18px; color: #f7ecea; }
+  .deck-statistics-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+  .stat-box { background: rgba(13, 3, 5, 0.58); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 15px; padding: 1.15rem; }
+  .kpi-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 1rem; }
+  .kpi-tile { background: #220a0f; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 11px; padding: 0.6rem 0.75rem; }
+  .kpi-tile--accent { background: rgba(255, 77, 109, 0.14); border-color: rgba(255, 77, 109, 0.28); }
+  .cap-badge { display: inline-flex; align-items: center; padding: 0 0.45rem; height: 20px; border-radius: 9999px; background: #8b1226; color: #fff; font-size: 0.72rem; font-weight: 800; }
+</style>`;
+
+    codeOutput.textContent = erbSnippet;
+
+    document.getElementById('btnOpenErbDrawer').addEventListener('click', () => {
+      drawer.classList.remove('hidden');
+      drawer.classList.add('flex');
+    });
+
+    document.getElementById('btnCloseErbDrawer').addEventListener('click', () => {
+      drawer.classList.add('hidden');
+      drawer.classList.remove('flex');
+    });
+
+    drawer.addEventListener('click', (e) => {
+      if (e.target === drawer) {
+        drawer.classList.add('hidden');
+        drawer.classList.remove('flex');
+      }
+    });
+
+    document.getElementById('btnCopyErbNow').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = erbSnippet;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('ERB + CSS copiados para a área de transferência!');
+    });
+  </script>
+</body>
+</html>

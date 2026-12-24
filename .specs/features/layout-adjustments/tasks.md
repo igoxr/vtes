@@ -187,6 +187,32 @@ Um Desenvolvedor; depende das fases 4 a 6. As fatias seguem em ordem. Fatia que 
   Fim de fase: N3 (`Build`), `check_proofs.py`, Verifier e telas.
   Commit: `feat(decks): alternar a prévia da carta entre imagem e texto`
 
+### Fase 8 - “Meu estilo” e “Estatísticas” conforme as propostas (ajuste 11) - RASCUNHO, PENDENTE DE APROVAÇÃO
+
+Sem aprovação do usuário: nenhuma fatia desta fase começa antes dela, e `validate_tasks.py --execute` não barra isso, porque aceita as aprovações anteriores. Escrita com a opção A de E1–E5 (`spec.md`). Um Desenvolvedor, em sequência. Asserção da marcação atual é reescrita no lugar, com o mesmo número ou mais. SCSS alterado pede `bin/rails dartsass:build` antes do gate.
+
+- [ ] **S35** Trilha “Meu estilo” - LAY-90 **[Desenvolvedor]**
+  Where: `config/locales/pt-BR.yml` (`breadcrumbs.style_profile`), `test/controllers/cards_controller_test.rb` (tabela de trilhas, `:564`), `test/controllers/style_profiles_controller_test.rb` (teste LAY-90). Depende de: nenhuma.
+  Gate: `test/controllers/cards_controller_test.rb test/controllers/style_profiles_controller_test.rb test/components/breadcrumb_component_test.rb test/integration/design_system_markup_test.rb`
+  Commit: `fix(estilo): chamar a página de Meu estilo na trilha`
+- [ ] **S36** Caixa com badges e “Estatísticas” do deck - LAY-94, LAY-95, LAY-96 **[Desenvolvedor]**
+  Where: `stat_box_component` (novo, com teste e preview), `distribution_component` (`note:`), `deck_summary_helper.rb`, `decks/_statistics.html.erb`, `_components.scss`, `pt-BR.yml`, `DESIGN.md` e `.impeccable/design.json` (BSD-25). Depende de: S35, E1, E2. Testes: LAY-94 descrição, duas caixas, badge com o total e nenhum colchete na caixa; LAY-95 cada indicador, “Sem disciplina” à frente sem virar líder, grupo único, deck vazio, sem capacidade; LAY-96 soma acima de 100% e a caixa que filtra sem nota. Incluir `test/components/stat_box_component_test.rb` e `test/helpers/deck_summary_helper_test.rb` no `Run all`.
+  Gate: N3 (`Build`), porque `DistributionComponent` é compartilhado; antes, como N1 rápido: `test/components/stat_box_component_test.rb test/components/distribution_component_test.rb test/components/deck_section_component_test.rb test/components/deck_detail_component_test.rb test/helpers/deck_summary_helper_test.rb test/controllers/decks_controller_test.rb test/controllers/precons_controller_test.rb test/controllers/twda_decks_controller_test.rb test/controllers/style_profiles_controller_test.rb test/models/deck/statistics_test.rb test/models/deck/legality_test.rb test/integration/design_docs_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
+  Commit: `feat(decks): organizar as estatísticas do deck em caixas com badges`
+- [ ] **S37** Página “Meu estilo” conforme a proposta - LAY-91, LAY-92, LAY-98 **[Desenvolvedor]**
+  Where: `style_profiles/show.html.erb`, `_components.scss`, `pt-BR.yml`. Depende de: S36, E4. Testes: LAY-91 moldura, pílulas e ordem; LAY-92 badges com e sem dado; LAY-98 todo valor de LAY-80 e LAY-82 nas duas telas, estado vazio sem caixas, só o próprio perfil, nomes escapados, nenhum “Mid-Cap”.
+  Gate: `test/controllers/style_profiles_controller_test.rb test/controllers/decks_controller_test.rb test/components/stat_box_component_test.rb test/components/distribution_component_test.rb test/components/deck_section_component_test.rb test/components/deck_detail_component_test.rb test/helpers/deck_summary_helper_test.rb test/models/user/style_profile_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
+  Commit: `feat(estilo): redesenhar a página Meu estilo`
+- [ ] **S38** Assinatura do jogador - LAY-93 **[Desenvolvedor]**
+  Sai do plano com E3 = C. Where: `user/style_profile.rb` (`signature`), `style_profiles/show.html.erb`, `_components.scss`, `pt-BR.yml`. Depende de: S37, E3. Testes: modelo com empate de clãs, um só tipo, menos de três disciplinas, “Sem disciplina” fora e só cripta ou só biblioteca; controller com a faixa e com a parte omitida. Incluir `test/models/user/style_profile_test.rb` no `Run all`.
+  Gate: `test/models/user/style_profile_test.rb test/controllers/style_profiles_controller_test.rb test/models/deck/suggestions_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
+  Commit: `feat(estilo): resumir a assinatura do jogador`
+- [ ] **S39** Destaque do segmento e do item pelo ponteiro - LAY-97 **[Desenvolvedor]**
+  Sai do plano com E5 = B. Where: `distribution_highlight_controller.js` (novo), `distribution_component` (`highlight:`), `decks/_statistics.html.erb`, `style_profiles/show.html.erb`, `_components.scss`. Depende de: S37, E5. Testes de marcação: ações e índices iguais em barra e legenda, só nas duas telas, nenhum controle novo; o comportamento fica no Check C24.
+  Gate: `test/components/distribution_component_test.rb test/components/deck_section_component_test.rb test/components/deck_detail_component_test.rb test/helpers/deck_summary_helper_test.rb test/controllers/decks_controller_test.rb test/controllers/style_profiles_controller_test.rb test/controllers/precons_controller_test.rb test/controllers/twda_decks_controller_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
+  Fim de fase: N3 (`Build`), `check_proofs.py`, Verifier e telas.
+  Commit: `feat(decks): destacar a fatia da distribuição sob o ponteiro`
+
 ## Checks
 
 **C1** - Sidebar anônima e autenticada (admin) igual à captura (LAY-01)
@@ -254,6 +280,15 @@ Proof: walk - `/decks/:id`, sugestões, `/precons/sw-pb` e `/twda/10109`, por po
 
 **C22** - O botão alterna imagem e texto e a prévia reaberta volta à imagem (LAY-87)
 Proof: walk - uma carta de cripta e uma de biblioteca em cada tela de C21, e uma carta sem imagem local
+
+**C23** - “Meu estilo” igual à proposta, salvo as diferenças previstas, sem overflow a 320, 768 e 1024px (LAY-91)
+Proof: browser captures/meu-estilo.running.png
+
+**C24** - O ponteiro destaca segmento e item juntos e desfaz ao sair (LAY-97)
+Proof: walk - `/style_profile` e `/decks/:id`
+
+**C25** - “Estatísticas” igual à proposta, salvo as diferenças previstas (LAY-94)
+Proof: browser captures/estatisticas.running.png
 
 ## Handoff
 

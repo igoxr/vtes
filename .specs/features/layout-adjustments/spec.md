@@ -90,7 +90,7 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 | Ícones de clã | Manter o mapa, fonte e exibição KRCG atuais. | Não fazem parte da mudança de disciplina/tipo. | verified |
 | Lista da coleção em cartões | Usar cartões responsivos, em duas colunas quando houver espaço, como na captura, levando a cada cartão os dados/ações atuais. | A captura vinculante fixa esta composição; os campos e operações são preservados em LAY-27. | verified |
 
-**Open questions: none**.
+**Open questions: none** em LAY-01–LAY-89; o rascunho do ajuste 11 (LAY-90 em diante, pendente de aprovação) tem as perguntas E1–E5 na própria seção.
 
 ## Answers
 
@@ -330,6 +330,47 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 
 **Independent Test**: Abrir um deck como dono e como visitante, conferir a coluna única e as barras, remover uma linha pela lixeira, abrir `/style_profile`, e alternar a prévia para texto numa carta de cripta e numa de biblioteca nas quatro telas, reabrindo para ver a imagem.
 
+### P1: “Meu estilo” e “Estatísticas” conforme as propostas (ajuste 11) - RASCUNHO, PENDENTE DE APROVAÇÃO
+
+> Rascunho de 2026-12-24. As aprovações registradas até aqui valem só até LAY-89. Os critérios abaixo estão escritos com a opção recomendada de E1–E5 e mudam conforme a resposta do usuário.
+
+**User Story**: Como jogador, quero ver meu estilo e as estatísticas do deck em caixas com os números principais à vista, para entender a composição num relance.
+
+**Why P1**: Pedidos do usuário (relayed pelo Orquestrador), verbatim: "Melhore o layout da Página Meu Estilo conforme proposta"; "E atualize o breadcrumb da página /style_profile de Perfil de estilo para Meu estilo"; "Melhore o layout da box Estatisticas conforme proposta (considere retirar os valores entre cochetes e utilizar as badges conforme proposta de Meu Estilo".
+
+**Acceptance Criteria**:
+
+1. **LAY-90** WHEN `/style_profile` é exibida THEN the system SHALL mostrar a trilha “Perfil › Meu estilo”, com “Meu estilo” como página atual.
+2. **LAY-91** WHEN a pessoa autenticada abre `/style_profile` com cartas em decks THEN the system SHALL exibir a composição de `.specs/features/layout-adjustments/captures/meu-estilo.html` na moldura centralizada de `/decks/:id`: título e texto de escopo, com as pílulas “Total de cartas”, “Cripta”, “Biblioteca” e “Cap. média”; depois a caixa “Cripta”, com clãs, e a caixa “Biblioteca”, com tipos e disciplinas lado a lado quando houver espaço; sem overflow a 320px, 768px e 1024px.
+3. **LAY-92** WHEN as caixas de `/style_profile` são exibidas THEN the system SHALL mostrar no cabeçalho de cada uma o ladrilho com ícone, o título e badges: “Cripta: N” e “Capacidade média” na cripta, “Biblioteca: N” e “Top tipo <tipo> · P%” na biblioteca, omitindo a badge sem dado.
+4. **LAY-93** WHEN o perfil tem cartas THEN the system SHALL mostrar a faixa “Assinatura do jogador” com “Clã principal” (o clã com mais cópias, e todos os empatados nesse total), “Foco tático” (os dois tipos com mais cópias) e “Disciplinas-chave” (as três disciplinas com mais cópias, sem contar “Sem disciplina”), na ordem atual das distribuições, omitindo a parte sem dado (E3).
+5. **LAY-94** WHEN a caixa “Estatísticas” de `/decks/:id` é exibida THEN the system SHALL seguir a composição de `.specs/features/layout-adjustments/captures/estatisticas.html`: título, a descrição “Distribuição calculada a partir das cartas atuais do deck” e duas caixas, “Cripta” e “Biblioteca”, lado a lado quando houver espaço e empilhadas em estreito, cada uma com o ladrilho, o título e a badge “Cripta: N” ou “Biblioteca: N” no lugar do número entre colchetes (E1, E2).
+6. **LAY-95** WHEN essas duas caixas são exibidas THEN the system SHALL mostrar na cripta “Grupos <mín>–<máx>” (ou “Grupo N”), “Mín / Máx” e “Média” da capacidade; e na biblioteca “Faixa legal 60–90”, lida de `Deck::Legality`, “Tipo dominante” e “Disciplina líder” com cópias e percentual, sendo o primeiro de cada distribuição e nunca “Sem disciplina”; SHALL omitir o indicador sem dado, salvo a capacidade, que diz “Não informada”.
+7. **LAY-96** WHEN uma distribuição de “Meu estilo” ou de “Estatísticas” tem linhas THEN the system SHALL mostrar junto do título “<ocorrências> ocorrências · P%”, em que ocorrências é a soma das cópias das linhas e P é essa soma sobre o total da seção, de modo que passar de 100% fique visível; a distribuição da caixa “Biblioteca” que filtra (LAY-66) não muda.
+8. **LAY-97** WHEN o ponteiro passa por um segmento da barra ou por um item da legenda de “Meu estilo” ou de “Estatísticas” THEN the system SHALL destacar os dois e atenuar os demais, e desfazer ao sair, sem mudar nenhum valor nem acrescentar controle; os valores continuam todos em texto (E5).
+9. **LAY-98** The system SHALL manter nas duas telas todos os valores de LAY-80 e LAY-82, os percentuais e a ordem de LAY-83, a nota de sobreposição, os estados vazios, a autorização e a rota atuais; e SHALL não mostrar “Mid-Cap” nem outro rótulo de faixa de capacidade (E4).
+
+**Independent Test**: Abrir `/style_profile` com e sem cartas e um deck com carta de dois tipos, como dono e como visitante; conferir trilha, badges, assinatura, percentuais e destaque.
+
+**Diferenças previstas em relação às propostas** (a confirmar pelo usuário na aprovação; por AD-053 os dados e as regras do sistema prevalecem):
+
+| Proposta mostra | O sistema mostrará | Motivo |
+| --- | --- | --- |
+| Barra de protótipo: tema, “Layout Equilibrado”/“Empilhado Compacto”, “Dashboard + Chips”/“Compacto VDB”, “Destacar sobreposição”, “Copiar ERB + CSS”. | Nada disso; vale o modo inicial de cada proposta. | Ferramentas de autoria, como nas capturas anteriores. |
+| Números de exemplo: tipos somando 90 (“Soma 100%”), “Grupo 6” com todas as cartas e “Grupos 6–7”. | Contagem real: carta de dois tipos conta nos dois, e a soma passa de 100%. | AD-053, LAY-83. |
+| Notas diferentes ao lado de cada título: “7 clãs · 84 cópias (100%)”, “Soma 100%”, “Barra normalizada · % real”. | Uma só forma em todas: “N ocorrências · P%”. | Uma regra calculada para todos os casos (LAY-96). |
+| Total do deck três vezes: pílula, `[12]` e quadro “Total”. | Uma vez por caixa, na badge. | Pedido de trocar colchetes por badges; E2. |
+| “Mid-Cap” ao lado da média. | Sem o rótulo. | O sistema não tem essa regra, e D3 = B já o deixou fora; E4. |
+| Cores `#3b040c`, `#ff758f` e a borda carmim. | Tokens do app. | AD-053, LAY-56. |
+
+**Perguntas ao usuário** (a primeira opção de cada uma é a recomendada e a usada no rascunho):
+
+- **E1** - De onde sai o número entre colchetes? Hoje a caixa “Estatísticas” não os tem; eles estão na proposta dela e nos títulos “Cripta [12]”, “Biblioteca [90]”, “Sugestões da TWDA [N]” e nos grupos de tipo. A: só na caixa “Estatísticas”. B: também nesses títulos da página do deck. C: também em precon e TWDA.
+- **E2** - O que vira badge em “Estatísticas”? A: a badge com o total substitui o colchete, a pílula do topo e o quadro “Total”; “Mín / Máx”, “Média”, “Tipo dominante” e “Disciplina líder” continuam em quadros. B: tudo vira badge no cabeçalho, como em “Meu estilo”, sem quadros. C: só o colchete vira badge; pílulas e quadro “Total” ficam como na proposta.
+- **E3** - Como calcular a “Assinatura do jogador”? A: clã com mais cópias e seus empates, dois tipos, três disciplinas. B: sempre dois clãs, dois tipos e três disciplinas. C: sem a faixa.
+- **E4** - Mostrar “Mid-Cap” junto da capacidade média? A: não. B: sim, e o usuário informa as faixas (por exemplo, a partir de que média é baixa, média ou alta).
+- **E5** - Destacar segmento e item ao passar o ponteiro? A: sim, nas duas telas. B: não.
+
 ### Inventário de atributos visuais existentes
 
 As disciplinas e os tipos aparecem em `app/views/cards/show.html.erb`, `app/views/cards/_search_form.html.erb`, `app/views/cards/_results.html.erb`, `app/views/precons/show.html.erb`, `app/views/twda_decks/show.html.erb`, `app/views/twda_decks/index.html.erb`, `app/views/decks/_statistics.html.erb`, `app/views/style_profiles/show.html.erb`, `app/views/style_profiles/_buckets.html.erb` e `app/views/deck_suggestions/show.html.erb`. A apresentação compartilhada passa por `app/shared/components/deck_detail_component.html.erb` e `app/shared/components/discipline_chip_component.html.erb`; os mapas/métodos atuais estão em `app/helpers/cards_helper.rb`, e o ciclo do filtro de nível usa `app/javascript/controllers/discipline_chip_controller.js`. LAY-38 cobre todos esses pontos.
@@ -403,6 +444,8 @@ O catálogo armazena níveis `inferior`/`superior` em `card_discipline.level`; r
 - ![Referência do cabeçalho de decks](captures/decks-header.png) - binding - título, resumo visual e indicadores da listagem.
 - ![Referência da criação de deck](captures/decks-new.png) - binding - formulário, sugestões, visibilidade e ações; também o visual de `/decks/:id/edit` (D5 = B, LAY-76).
 - ![Referência da página do deck](captures/deck.html) - binding - cópia de `.demand/inputs/7-deck-show.html`: cabeçalho, barra de ações, cripta e biblioteca com linhas e steppers, sugestões da TWDA com abas e “+ Adicionar”, prévia e modal de remoção.
+- ![Proposta de Meu estilo](captures/meu-estilo.html) - binding - cópia de `.demand/inputs/8-meu-estilo.html`: cabeçalho, assinatura, badges e distribuições de `/style_profile` (rascunho do ajuste 11).
+- ![Proposta de Estatísticas](captures/estatisticas.html) - binding - cópia de `.demand/inputs/9-estatisticas.html`: caixa “Estatísticas” da página do deck (rascunho do ajuste 11).
 - Ajustes 9 e 10: pedidos e respostas do usuário em `## Answers`; o HTML de “Meu estilo” colado pelo usuário é a saída atual de `/style_profile` (conferida contra `style_profiles/show.html.erb`) e não traz desenho novo; o layout do vdb.im é inspiração, sem captura entregue. Código: `card_preview_component`, `deck_section_component`, `decks/{show,_statistics,_line_controls}.html.erb`, `user/style_profile.rb`, `card_preview_controller.js`.
 - Código consultado para o ajuste 8: `app/views/decks/{show,edit,_form,_section,_strategy,_legality,_statistics}.html.erb`, `app/controllers/{decks,deck_cards,deck_suggestions}_controller.rb`, `app/controllers/concerns/deck_page.rb`, `app/models/deck/suggestions.rb`, `app/models/deck_card.rb` e `app/views/deck_suggestions/show.html.erb`.
 
