@@ -1,7 +1,8 @@
 <%# locals: (deck:, owner:, problems: nil) %>
-<%# The strategy category, apart from any archetype and only on the detail (STRAT-30). A deck never classified or
-    ineligible shows none; its owner identifies it and, while it is eligible, corrects it (STRAT-28, STRAT-32). %>
-<% if deck.strategy_visible? || owner %>
+<%# The owner's strategy controls, apart from any archetype and only on the detail (STRAT-30): identify the
+    category and, while the deck is eligible, correct it (STRAT-28, STRAT-32). The category itself is the
+    pill of the header (LAY-75); a visitor sees only that. %>
+<% if owner %>
   <section class="deck-strategy" aria-labelledby="deck-strategy-title">
     <h2 id="deck-strategy-title"><%= t(".title") %></h2>
     <% if problems.present? %>
@@ -14,28 +15,22 @@
         </ul>
       </div>
     <% end %>
-    <% if deck.strategy_visible? %>
-      <p id="deck-strategy-value">
-        <%= deck.effective_strategy&.name || t("strategies.none") %>
-        <%= render(Components::BadgeComponent.new(t(".corrected"), variant: :secondary)) if deck.strategy_corrected? %>
-      </p>
-    <% end %>
-    <% if owner %>
+    <div class="deck-strategy-controls">
       <%= button_to(classify_deck_strategy_path(deck), class: "btn btn-secondary btn-sm") { action_label(:"arrow-clockwise", t(".classify")) } %>
       <% if deck.strategy_visible? %>
-        <%= form_with url: deck_strategy_path(deck), method: :patch, class: "filter-actions mt-3" do %>
+        <%= form_with url: deck_strategy_path(deck), method: :patch, class: "filter-actions" do %>
           <div>
             <%= label_tag :strategy, t(".correction"), class: "form-label" %>
             <%= select_tag :strategy, options_for_select([ [ t("strategies.none"), Strategy::Correction::NONE ] ] + Strategy.active.order(:name).pluck(:name, :key),
                                                          deck.strategy_corrected? ? (deck.corrected_strategy&.key || Strategy::Correction::NONE) : nil),
                            class: "form-select" %>
           </div>
-          <%= button_tag(type: "submit", name: nil, class: "btn btn-secondary") { action_label(:"check2-circle", t(".save")) } %>
+          <%= button_tag(type: "submit", name: nil, class: "btn btn-secondary", title: t(".save_title"), aria: { label: t(".save_title") }) { action_label(:"check2-circle", t(".save")) } %>
         <% end %>
         <% if deck.strategy_corrected? %>
-          <%= button_to(deck_strategy_path(deck), method: :delete, class: "btn btn-danger btn-sm mt-2") { action_label(:"x-lg", t(".remove")) } %>
+          <%= button_to(deck_strategy_path(deck), method: :delete, class: "btn btn-danger btn-sm", title: t(".remove_title"), aria: { label: t(".remove_title") }) { action_label(:"x-lg", t(".remove")) } %>
         <% end %>
       <% end %>
-    <% end %>
+    </div>
   </section>
 <% end %>

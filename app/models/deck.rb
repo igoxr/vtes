@@ -16,7 +16,7 @@ class Deck < ApplicationRecord
 
   # Lines with what legality, statistics and the listing read from each card.
   def lines
-    deck_cards.includes(card: [ :clans, :card_types, { card_discipline_requirements: :discipline } ])
+    deck_cards.includes(card: [ :clans, :card_types, { card_disciplines: :discipline }, { card_discipline_requirements: :discipline } ])
   end
 
   # Replaces every line by the given { card_id => quantity } under the deck lock

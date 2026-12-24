@@ -15,4 +15,17 @@ module DecksHelper
 
     tag.span("⚠", role: "img", **attributes)
   end
+
+  # "Clã X, Y · Grupos 6–7 · Cripta 12 · Biblioteca 90" (LAY-59), from the lines' statistics and
+  # legality; a part with no data is left out and so is the whole line when none remains.
+  def deck_header_summary(statistics, legality)
+    groups = legality.crypt_groups
+    parts = [ (t("decks.header.clans", clans: statistics.crypt.clans.keys.join(", ")) if statistics.crypt.clans.any?),
+              (if groups.any?
+                 groups.first == groups.last ? t("decks.header.group", group: groups.first) : t("decks.header.groups", min: groups.first, max: groups.last)
+               end),
+              (t("decks.header.crypt", count: statistics.crypt.total) if statistics.crypt.total.positive?),
+              (t("decks.header.library", count: statistics.library.total) if statistics.library.total.positive?) ].compact
+    parts.join(" · ").presence
+  end
 end

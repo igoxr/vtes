@@ -521,7 +521,8 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "li", "A cripta tem 0 cartas; o mínimo é 12."
     assert_select "li", "A biblioteca tem 0 cartas; o mínimo é 60."
-    assert_select "p", { text: "Deck legal", count: 0 }
+    assert_select ".deck-page-header .deck-badge--legal", count: 0
+    assert_select ".deck-page-header .deck-badge--illegal", "Fora da faixa legal"
     assert_select "p", "Nenhuma carta nesta seção.", 2
   end
 
@@ -533,8 +534,8 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     get deck_path(deck)
 
-    assert_select "p", "Deck legal"
-    assert_select "h2 + ul li", 0
+    assert_select ".deck-page-header .deck-badge--legal", "Deck legal"
+    assert_select ".deck-legality-messages", count: 0
   end
 
   test "a G2 and G4 crypt shows the group violation (DECK-09)" do
@@ -820,5 +821,84 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "a.deck-back[href=?] > svg.icon-chevron-left", decks_path
     assert_select "input.form-control.form-control-lg[name='deck[name]']"
+  end
+
+  def header_deck(public: false)
+    deck = Deck.create!(user: @one, name: "Header Deck", public:)
+    deck.deck_cards.create!(card: @vampire, quantity: 2)
+    deck.deck_cards.create!(card: vampire(id: 200_020, name: "Brujah Rebel", group: "4", capacity: 5, clan: "Brujah"), quantity: 5)
+    deck.deck_cards.create!(card: @action, quantity: 4)
+    deck
+  end
+
+  test "LAY-59 the header shows the name, the badges and the line of clans by copies, groups and totals" do
+    deck = header_deck(public: true)
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select ".deck-page-header h1", "Header Deck"
+    assert_select ".deck-page-header .deck-badge--visibility", "Deck público"
+    assert_select ".deck-page-header .deck-badge--illegal", "Fora da faixa legal"
+    assert_select ".deck-page-summary", "Clã Brujah · Grupos 3–4 · Cripta 7 · Biblioteca 4"
+    assert_select ".deck-legality-messages li", "A cripta tem 7 cartas; o mínimo é 12."
+    assert_select ".deck-page-hint", "Ajuste quantidades inline ou adicione cartas sugeridas pela TWDA"
+    assert_select "a.deck-back[href=?]", decks_path, text: "Voltar aos decks"
+  end
+
+  test "LAY-59 a single group reads Grupo N, a private deck says so, and a legal deck has no messages" do
+    deck = Deck.create!(user: @one, name: "Legal")
+    deck.deck_cards.create!(card: @vampire, quantity: 12)
+    deck.deck_cards.create!(card: @action, quantity: 60)
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select ".deck-page-header .deck-badge--visibility", "Deck privado"
+    assert_select ".deck-page-header .deck-badge--legal", "Deck legal"
+    assert_select ".deck-page-summary", "Grupo 3 · Cripta 12 · Biblioteca 60"
+    assert_select ".deck-page-summary", { text: /Grupos/, count: 0 }
+  end
+
+  test "LAY-59 a deck without cards omits the summary line and the parts without data" do
+    deck = Deck.create!(user: @one, name: "Empty")
+    deck.deck_cards.create!(card: @action, quantity: 3)
+    sign_in_as @one
+
+    get deck_path(deck)
+    assert_select ".deck-page-summary", "Biblioteca 3"
+
+    deck.deck_cards.destroy_all
+    get deck_path(deck)
+    assert_select ".deck-page-summary", count: 0
+  end
+
+  test "LAY-60 the owner has the whole action bar with Remover deck apart on the right" do
+    deck = header_deck
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_equal [ "Exportar texto", "Comparar com minha coleção", "Editar", "Importar texto", "Remover deck" ],
+                 css_select(".deck-page-actions .btn").map { _1.text.squish }
+    assert_select ".deck-page-actions a[href=?]", deck_export_path(deck, format: :txt)
+    assert_select ".deck-page-actions a[href=?]", deck_comparison_path(deck)
+    assert_select ".deck-page-actions a[href=?]", edit_deck_path(deck)
+    assert_select ".deck-page-actions a[href=?]", new_deck_import_path(deck)
+    assert_select ".deck-page-actions > form.ms-auto[action=?]", deck_path(deck)
+  end
+
+  test "LAY-60 another signed-in user has export and comparison only, and a visitor export only" do
+    deck = header_deck(public: true)
+
+    get deck_path(deck)
+    assert_equal [ "Exportar texto" ], css_select(".deck-page-actions .btn").map { _1.text.squish }
+    assert_select ".deck-page-hint", count: 0
+
+    sign_in_as @two
+    get deck_path(deck)
+    assert_equal [ "Exportar texto", "Comparar com minha coleção" ], css_select(".deck-page-actions .btn").map { _1.text.squish }
+    assert_select "a[href=?]", edit_deck_path(deck), 0
+    assert_select "form[action=?]", deck_path(deck), 0
   end
 end

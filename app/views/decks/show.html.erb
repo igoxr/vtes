@@ -1,21 +1,6 @@
 <% content_for :title, @deck.name %>
 <% breadcrumb([ t("breadcrumbs.decks"), decks_path ], [ @deck.name, nil ]) %>
-<h1><%= @deck.name %></h1>
-<p>
-  <% if @owner %>
-    <%= link_to t(".back"), decks_path %> ·
-  <% end %>
-  <%= @deck.public? ? t(".public") : t(".private") %>
-</p>
-<div class="d-flex flex-wrap align-items-center gap-2 my-3">
-  <%= render Components::ButtonComponent.new(t(".export"), href: deck_export_path(@deck, format: :txt), variant: :outline, size: :sm, icon: :download, data: { turbo: false }) %>
-  <%= render Components::ButtonComponent.new(t(".compare"), href: deck_comparison_path(@deck), variant: :outline, size: :sm, icon: :"arrow-left-right") if authenticated? %>
-  <% if @owner %>
-    <%= render Components::ButtonComponent.new(t(".edit"), href: edit_deck_path(@deck), variant: :outline, size: :sm, icon: :pencil) %>
-    <%= render Components::ButtonComponent.new(t(".import"), href: new_deck_import_path(@deck), variant: :outline, size: :sm, icon: :upload) %>
-    <%= button_to(deck_path(@deck), method: :delete, form: { data: { turbo_confirm: t(".confirm_delete") } }, class: "btn btn-danger btn-sm") { action_label(:trash, t(".delete")) } %>
-  <% end %>
-</div>
+<%= render "decks/header", deck: @deck, owner: @owner, statistics: @statistics, legality: @legality, problems: @strategy_problems %>
 
 <% if @line_errors.present? %>
   <ul class="error">
@@ -25,8 +10,6 @@
   </ul>
 <% end %>
 
-<%= render "decks/strategy", deck: @deck, owner: @owner, problems: @strategy_problems %>
-<%= render "decks/legality", legality: @legality %>
 <%= render "decks/section", section: :crypt, lines: @crypt_lines, deck: @deck, editable: @owner %>
 <%= render "decks/section", section: :library, lines: @library_lines, deck: @deck, editable: @owner %>
 <%= render "decks/statistics", statistics: @statistics %>

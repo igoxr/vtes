@@ -1023,6 +1023,15 @@ pt-BR:
       suggestions_loading: "Carregando sugestões..."
       style_profile: "Meu estilo"
       style_profile_loading: "Carregando seu estilo..."
+    header:
+      legal: "Deck legal"
+      illegal: "Fora da faixa legal"
+      owner_hint: "Ajuste quantidades inline ou adicione cartas sugeridas pela TWDA"
+      clans: "Clã %{clans}"
+      group: "Grupo %{group}"
+      groups: "Grupos %{min}–%{max}"
+      crypt: "Cripta %{count}"
+      library: "Biblioteca %{count}"
     edit:
       title: "Editar deck"
       back: "Voltar ao deck"
@@ -1066,8 +1075,10 @@ pt-BR:
       corrected: "corrigida"
       classify: "Identificar estratégia"
       correction: "Corrigir estratégia"
-      save: "Salvar correção"
-      remove: "Remover correção"
+      save: "Salvar"
+      save_title: "Salvar correção"
+      remove: "Remover"
+      remove_title: "Remover correção"
       problems: "A estratégia não foi identificada:"
       banned: "Cartas banidas: %{names}"
     legality:

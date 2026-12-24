@@ -214,4 +214,52 @@ class DeckStrategiesControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_equal [ "Vote corrigida" ], displayed_strategy
   end
+
+  # --- LAY-75 ----------------------------------------------------------------
+
+  test "LAY-75 the owner sees the strategy as a pill in the header and the controls with Salvar, with Remover only once corrected" do
+    sign_in_as @one
+
+    get deck_path(@deck)
+
+    assert_select ".deck-page-header .deck-page-title #deck-strategy-value.deck-badge--strategy", text: "Bleed"
+    assert_select ".deck-page-header section.deck-strategy form[action=?] select[name=strategy]", deck_strategy_path(@deck)
+    assert_select ".deck-page-header section.deck-strategy button[type=submit]", text: "Salvar"
+    assert_select ".deck-page-header section.deck-strategy form[action=?] button", deck_strategy_path(@deck), text: "Remover", count: 0
+    assert_select ".deck-page-header section.deck-strategy button", text: "Identificar estratégia"
+
+    Strategy::Correction.set!(@deck, "vote", actor: @one)
+    get deck_path(@deck)
+
+    assert_select "#deck-strategy-value", text: "Vote corrigida"
+    assert_select "#deck-strategy-value .badge", "corrigida"
+    assert_select ".deck-page-header section.deck-strategy button", text: "Remover"
+  end
+
+  test "LAY-75 a visitor and another user see only the strategy pill, without controls" do
+    Strategy::Correction.set!(@deck, "vote", actor: @one)
+    @deck.update!(public: true)
+
+    [ nil, @two ].each do |viewer|
+      sign_in_as viewer if viewer
+      get deck_path(@deck)
+
+      assert_select ".deck-page-header #deck-strategy-value", text: "Vote corrigida"
+      assert_select "section.deck-strategy", count: 0
+      assert_select "select[name=strategy]", count: 0
+      assert_not classify_button?
+    end
+  end
+
+  test "LAY-75 the 422 of the strategy still renders the whole page with the header and the problems" do
+    @deck.deck_cards.find_by!(card: @cards[:filler]).update!(quantity: 30)
+    sign_in_as @one
+
+    post classify_deck_strategy_path(@deck)
+
+    assert_response :unprocessable_content
+    assert_select ".deck-page-header h1", "Bleeder"
+    assert_select ".deck-page-actions a", text: "Editar"
+    assert_select "section.deck-strategy [role=alert] li", "A biblioteca tem 50 cartas; o mínimo é 60."
+  end
 end

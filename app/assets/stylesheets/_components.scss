@@ -1647,6 +1647,90 @@
     margin-inline-end: var(--space-1);
   }
 
+  /* The page of a deck (LAY-58..60, LAY-75): one header card with the name and its badges, the line
+     of what the cards are, the owner's strategy controls and the action bar, the delete button apart. */
+  .deck-page-header {
+    padding: var(--space-4);
+    margin-block-end: var(--space-4);
+    gap: var(--space-3);
+  }
+
+  .deck-page-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .deck-page-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .deck-page-summary,
+  .deck-page-hint {
+    margin: var(--space-1) 0 0;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  .deck-page-hint {
+    max-inline-size: 22rem;
+    color: var(--text-muted);
+  }
+
+  .badge.deck-badge--visibility {
+    border-color: var(--border-control);
+    background: var(--bg-surface-elevated);
+    color: var(--text-secondary);
+  }
+
+  .badge.deck-badge--legal {
+    border: 1px solid var(--success);
+    background: color-mix(in srgb, var(--success) 14%, var(--bg-surface));
+    color: var(--success);
+  }
+
+  .badge.deck-badge--illegal {
+    border: 1px solid var(--danger);
+    background: color-mix(in srgb, var(--danger) 14%, var(--bg-surface));
+    color: var(--danger);
+  }
+
+  .deck-legality-messages {
+    margin: 0;
+    padding-inline-start: var(--space-4);
+    color: var(--danger);
+    font-size: var(--text-sm);
+  }
+
+  .deck-strategy {
+    padding-block: var(--space-3);
+    border-block: 1px solid var(--border-subtle);
+  }
+
+  .deck-strategy h2 {
+    font-size: var(--text-base);
+  }
+
+  .deck-strategy-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-2);
+  }
+
+  .deck-strategy-controls .filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
   .deck-bracket {
     color: var(--accent-primary);
   }

@@ -1,0 +1,46 @@
+<%# locals: (deck:, owner:, statistics:, legality:, problems: nil) %>
+<%# The deck's header: name, status badges, the line of what its cards are, the legality messages and,
+    for the owner, the strategy controls and the action bar (LAY-59, LAY-60, LAY-75). %>
+<%= tag.header class: "card deck-page-header" do %>
+  <div class="deck-page-heading">
+    <div class="deck-page-title-block">
+      <%= link_to(decks_path, class: "deck-back d-inline-flex align-items-center gap-2") { action_label(:"chevron-left", t("decks.show.back")) } if owner %>
+      <div class="deck-page-title">
+        <h1 class="page-title m-0"><%= deck.name %></h1>
+        <%= render Components::BadgeComponent.new(deck.public? ? t("decks.show.public") : t("decks.show.private"), variant: :bare, class: "deck-badge deck-badge--visibility") %>
+        <%= render Components::BadgeComponent.new(legality.legal? ? t("decks.header.legal") : t("decks.header.illegal"), variant: :bare,
+              class: class_names("deck-badge", (legality.legal? ? "deck-badge--legal" : "deck-badge--illegal"))) %>
+        <% if deck.strategy_visible? %>
+          <%= tag.span id: "deck-strategy-value", class: "badge deck-badge deck-badge--strategy" do %>
+            <%= deck.effective_strategy&.name || t("strategies.none") %>
+            <%= render(Components::BadgeComponent.new(t("decks.strategy.corrected"), variant: :secondary)) if deck.strategy_corrected? %>
+          <% end %>
+        <% end %>
+      </div>
+      <% if (summary = deck_header_summary(statistics, legality)) %>
+        <p class="deck-page-summary"><%= summary %></p>
+      <% end %>
+    </div>
+    <%= tag.p(t("decks.header.owner_hint"), class: "deck-page-hint") if owner %>
+  </div>
+
+  <% unless legality.legal? %>
+    <ul class="deck-legality-messages">
+      <% legality.messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= render "decks/strategy", deck:, owner:, problems: %>
+
+  <div class="deck-page-actions d-flex flex-wrap align-items-center gap-2">
+    <%= render Components::ButtonComponent.new(t("decks.show.export"), href: deck_export_path(deck, format: :txt), variant: :outline, size: :sm, icon: :download, data: { turbo: false }) %>
+    <%= render Components::ButtonComponent.new(t("decks.show.compare"), href: deck_comparison_path(deck), variant: :outline, size: :sm, icon: :"arrow-left-right") if authenticated? %>
+    <% if owner %>
+      <%= render Components::ButtonComponent.new(t("decks.show.edit"), href: edit_deck_path(deck), variant: :outline, size: :sm, icon: :pencil) %>
+      <%= render Components::ButtonComponent.new(t("decks.show.import"), href: new_deck_import_path(deck), variant: :outline, size: :sm, icon: :upload) %>
+      <%= button_to(deck_path(deck), method: :delete, form: { class: "button_to ms-auto", data: { turbo_confirm: t("decks.show.confirm_delete") } }, class: "btn btn-danger btn-sm") { action_label(:trash, t("decks.show.delete")) } %>
+    <% end %>
+  </div>
+<% end %>
