@@ -7,45 +7,36 @@
       <% end %>
     </ul>
   <% end %>
-  <% if deck.new_record? %>
-    <div class="mb-3" data-controller="name-suggestion">
-      <%= form.label :name, class: "form-label deck-field-label text-uppercase" %>
-      <%= form.text_field :name, maxlength: Deck::NAME_LENGTH.end, class: "form-control form-control-lg", placeholder: t("decks.form.name_placeholder"),
-                          data: { name_suggestion_target: "input" } %>
+  <%# The edit form is the creation's, without the name chips (LAY-76); Cancelar leaves without saving (LAY-77). %>
+  <div class="mb-3" data-controller="name-suggestion">
+    <%= form.label :name, class: "form-label deck-field-label text-uppercase" %>
+    <%= form.text_field :name, maxlength: Deck::NAME_LENGTH.end, class: "form-control form-control-lg", placeholder: t("decks.form.name_placeholder"),
+                        data: { name_suggestion_target: "input" } %>
+    <% if deck.new_record? %>
       <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
         <span class="decks-description"><%= t("decks.form.suggestions") %></span>
         <% t("decks.form.suggestion_names").each do |name| %>
           <button type="button" class="name-suggestion" data-action="name-suggestion#fill"><%= name %></button>
         <% end %>
       </div>
-    </div>
-    <fieldset class="border-0 p-0 mb-3">
-      <legend class="form-label deck-field-label text-uppercase"><%= t("decks.form.visibility") %></legend>
-      <div class="row row-cols-1 row-cols-md-2 g-2">
-        <% [ [ false, "private" ], [ true, "public" ] ].each do |value, key| %>
-          <div class="col">
-            <div class="deck-visibility form-check h-100">
-              <%= form.radio_button :public, value, class: "form-check-input", aria: { describedby: "deck_visibility_#{key}" } %>
-              <%= form.label :public, t("decks.form.#{key}"), value: value, class: "form-check-label" %>
-              <p class="decks-description mb-0" id="deck_visibility_<%= key %>"><%= t("decks.form.#{key}_description") %></p>
-            </div>
+    <% end %>
+  </div>
+  <fieldset class="border-0 p-0 mb-3">
+    <legend class="form-label deck-field-label text-uppercase"><%= t("decks.form.visibility") %></legend>
+    <div class="row row-cols-1 row-cols-md-2 g-2">
+      <% [ [ false, "private" ], [ true, "public" ] ].each do |value, key| %>
+        <div class="col">
+          <div class="deck-visibility form-check h-100">
+            <%= form.radio_button :public, value, class: "form-check-input", aria: { describedby: "deck_visibility_#{key}" } %>
+            <%= form.label :public, t("decks.form.#{key}"), value: value, class: "form-check-label" %>
+            <p class="decks-description mb-0" id="deck_visibility_<%= key %>"><%= t("decks.form.#{key}_description") %></p>
           </div>
-        <% end %>
-      </div>
-    </fieldset>
-    <div class="d-flex flex-wrap align-items-center gap-2 border-top pt-3">
-      <%= form.button(type: :submit, name: nil, class: "btn btn-primary") { action_label(:"check-lg", t("decks.form.submit")) } %>
-      <%= render Components::ButtonComponent.new(t("decks.form.cancel"), href: decks_path, variant: :outline, icon: :"x-lg") %>
+        </div>
+      <% end %>
     </div>
-  <% else %>
-    <div class="mb-3">
-      <%= form.label :name, class: "form-label" %>
-      <%= form.text_field :name, maxlength: Deck::NAME_LENGTH.end, class: "form-control w-auto" %>
-    </div>
-    <div class="form-check mb-3">
-      <%= form.check_box :public, class: "form-check-input" %>
-      <%= form.label :public, class: "form-check-label" %>
-    </div>
+  </fieldset>
+  <div class="d-flex flex-wrap align-items-center gap-2 border-top pt-3">
     <%= form.button(type: :submit, name: nil, class: "btn btn-primary") { action_label(:"check-lg", t("decks.form.submit")) } %>
-  <% end %>
+    <%= render Components::ButtonComponent.new(t("decks.form.cancel"), href: (deck.new_record? ? decks_path : deck_path(deck)), variant: :outline, icon: :"x-lg") %>
+  </div>
 <% end %>

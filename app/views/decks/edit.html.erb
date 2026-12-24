@@ -1,5 +1,9 @@
 <% breadcrumb([ t("breadcrumbs.decks"), decks_path ], [ @deck.name_was || @deck.name, deck_path(@deck) ], [ t("breadcrumbs.edit"), nil ]) %>
-<h1><%= t(".title") %></h1>
-<p><%= link_to t(".back"), deck_path(@deck) %></p>
+<%= render Components::CardComponent.new(class: "deck-new-header mb-3") do %>
+  <p class="mb-2"><%= link_to(deck_path(@deck), class: "deck-back d-inline-flex align-items-center gap-2") { action_label(:"chevron-left", t(".back")) } %></p>
+  <h1 class="page-title mt-0 mb-1"><%= t(".title") %></h1>
+<% end %>
 
-<%= render "form", deck: @deck %>
+<%= render Components::CardComponent.new(class: "deck-new-form") do %>
+  <%= render "form", deck: @deck %>
+<% end %>

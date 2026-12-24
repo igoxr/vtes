@@ -592,7 +592,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal query_count { get deck_path(small) }, query_count { get deck_path(large) }
   end
 
-  test "the owner sees the edit form with the public checkbox and the page shows the controls" do
+  test "the owner sees the edit form with the visibility radios and the page shows the controls" do
     deck = Deck.create!(user: @one, name: "My Deck")
     sign_in_as @one
 
@@ -604,7 +604,8 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Editar deck"
     assert_select "input[name='deck[name]'][value='My Deck']"
-    assert_select "input[type=checkbox][name='deck[public]']"
+    assert_select "input[type=checkbox][name='deck[public]']", 0
+    assert_select "input[type=radio][name='deck[public]']", 2
     assert_select "label", "Público"
   end
 
@@ -1115,5 +1116,55 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
       assert_select "turbo-frame#deck_suggestions, turbo-frame#style_profile, .deck-line-controls, .deck-suggestions", 0
       assert_select "li.deck-line .deck-line-count", text: "4x"
     end
+  end
+
+  test "LAY-76 the edit page shows the creation's panel with the current name and visibility and no name chips" do
+    deck = Deck.create!(user: @one, name: "My Deck", public: true)
+    sign_in_as @one
+
+    get edit_deck_path(deck)
+
+    assert_response :success
+    assert_select ".deck-new-header a.deck-back[href=?]", deck_path(deck), text: "Voltar ao deck"
+    assert_select ".deck-new-header h1", "Editar deck"
+    assert_select ".deck-new-form form[action=?]", deck_path(deck) do
+      assert_select "label", "Nome"
+      assert_select "input[name='deck[name]'][value='My Deck'].form-control-lg"
+      assert_select "legend", "Visibilidade"
+      assert_select "input[type=radio][name='deck[public]'][value='true'][checked]"
+      assert_select "input[type=radio][name='deck[public]'][value='false'][checked]", 0
+      assert_select "p", "Visível apenas para você enquanto monta."
+      assert_select "p", "Pode ser compartilhado por link direto."
+      assert_select "button.name-suggestion", 0
+      assert_select "button[type=submit]", "Salvar"
+    end
+
+    patch deck_path(deck), params: { deck: { name: "Renamed", public: "false" } }
+    assert_redirected_to deck_path(deck.reload)
+    assert_equal [ "Renamed", false ], [ deck.name, deck.public ]
+  end
+
+  test "LAY-77 Cancelar on the edit page goes back to the deck and the creation's still goes to the list" do
+    deck = Deck.create!(user: @one, name: "My Deck")
+    sign_in_as @one
+
+    get edit_deck_path(deck)
+    assert_select ".deck-new-form a.btn[href=?]", deck_path(deck), text: "Cancelar"
+
+    get new_deck_path
+    assert_select ".deck-new-form a.btn[href=?]", decks_path, text: "Cancelar"
+  end
+
+  test "LAY-78 an invalid edit is a 422 that keeps the typed name, the chosen visibility and the errors and saves nothing" do
+    deck = Deck.create!(user: @one, name: "My Deck")
+    sign_in_as @one
+
+    patch deck_path(deck), params: { deck: { name: "", public: "true" } }
+
+    assert_response :unprocessable_content
+    assert_select ".deck-new-form ul.error li", /Nome/
+    assert_select "input[name='deck[name]'][value='']"
+    assert_select "input[type=radio][name='deck[public]'][value='true'][checked]"
+    assert_equal [ "My Deck", false ], [ deck.reload.name, deck.public ]
   end
 end
