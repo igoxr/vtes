@@ -435,7 +435,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     ActiveSupport::Notifications.subscribed(collector, "sql.active_record") { get deck_path(deck) }
 
     assert_response :success
-    assert_select "turbo-frame#deck_suggestions[src=?][loading=lazy]", deck_suggestions_path(deck) do
+    assert_select "turbo-frame#deck_suggestions[src=?][loading=lazy]", deck_suggestions_path(deck, panel: "compact") do
       assert_select "h2", "Sugestões da TWDA"
       assert_select "p", "Carregando sugestões..."
     end

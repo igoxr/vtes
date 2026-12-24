@@ -53,13 +53,14 @@ class Deck
     # One page of candidates by support, then normalized name, then id. With
     # style=1 and a profile to compare, by support × affinity factor first,
     # before the page is cut (STY-07). A page past the last one skips the
-    # records query.
-    def results(page: 1)
+    # records query. `per_page` is the size of the page: the compact list of the
+    # deck page asks for fewer (LAY-68).
+    def results(page: 1, per_page: PER_PAGE)
       page = [ Integer(page.to_s, 10, exception: false).to_i, 1 ].max
-      return Catalog::ResultPage.new(records: [], page:, per_page: PER_PAGE, total_count: 0) if base_total.zero?
+      return Catalog::ResultPage.new(records: [], page:, per_page:, total_count: 0) if base_total.zero?
 
       total_count = relation.count
-      offset = (page - 1) * PER_PAGE
+      offset = (page - 1) * per_page
       cards = if offset < total_count
         scope = relation.select("cards.*, candidates.support")
         scope = if weighted?
@@ -68,7 +69,7 @@ class Deck
         else
           scope.order(Arel.sql(F5_ORDER))
         end
-        scope.limit(PER_PAGE).offset(offset).to_a
+        scope.limit(per_page).offset(offset).to_a
       else
         []
       end
@@ -80,7 +81,7 @@ class Deck
         Row.new(card:, support: card.support, frequency: Rational(card.support, base_total), pair:, other_pairs:,
           owned: owned&.fetch(card.id, 0), affinity: affinities&.fetch(card.id))
       end
-      Catalog::ResultPage.new(records:, page:, per_page: PER_PAGE, total_count:)
+      Catalog::ResultPage.new(records:, page:, per_page:, total_count:)
     end
 
     # The legal groups filter is hiding every grouped crypt card because the

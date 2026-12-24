@@ -772,4 +772,16 @@ class Deck::SuggestionsTest < ActiveSupport::TestCase
       uncached_query_count { suggestions({}, deck).results.records }
     end
   end
+
+  test "LAY-68 per_page cuts the page after the current order and defaults to 50" do
+    full = suggestions.results
+    short = suggestions.results(per_page: 1)
+
+    assert_equal [ 50, 50 ], [ full.per_page, Deck::Suggestions::PER_PAGE ]
+    assert_operator full.records.size, :>, 1
+    assert_equal [ full.records.first.card ], short.records.map(&:card)
+    assert_equal [ 1, full.total_count ], [ short.per_page, short.total_count ]
+    assert_equal full.records.drop(1).first.card, suggestions.results(page: 2, per_page: 1).records.first.card
+    assert_equal full.total_count, short.total_pages
+  end
 end

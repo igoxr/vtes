@@ -1808,6 +1808,62 @@
     color: var(--accent-primary);
   }
 
+  /* The short list of the TWDA's suggestions on the deck page (LAY-68): a row per candidate, "Adicionar" at its end. */
+  .deck-suggestions {
+    padding: var(--space-4);
+    margin-block-start: var(--space-4);
+  }
+
+  .deck-suggestion-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+  }
+
+  .deck-suggestion {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface-elevated);
+  }
+
+  .deck-suggestion-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .deck-suggestion-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .deck-suggestion-copies {
+    color: var(--success);
+    font-size: var(--text-xs);
+    font-weight: 700;
+  }
+
+  .deck-suggestion-meta {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  .deck-suggestion-frequency {
+    color: var(--text-muted);
+  }
+
+  .deck-suggestions-all {
+    margin: var(--space-3) 0 0;
+  }
+
   /* The square tile around a section's icon. */
   .deck-tile {
     display: inline-flex;

@@ -553,4 +553,101 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
       assert_select "svg[data-krcg='icon/master'][aria-hidden=true]"
     end
   end
+
+  def compact(**params)
+    get deck_suggestions_path(@deck, panel: "compact", **params)
+  end
+
+  def compact_rows
+    css_select("turbo-frame#deck_suggestions li.deck-suggestion")
+  end
+
+  test "LAY-68 the compact list shows a library row and a crypt row with capacity, type or clan and group, and the rounded frequency" do
+    @one.update!(prioritize_style: false)
+    @ezra.update!(capacity: 7)
+    @ezra.card_clans.create!(clan: Clan.find_or_create_by!(name: "Nosferatu"))
+    sign_in_as @one
+
+    compact
+
+    assert_response :success
+    library = compact_rows.find { _1.at_css("a").text == "Abactor" }
+    assert_equal "Master em 67% dos TWDA", library.at_css(".deck-suggestion-meta").text.squish
+    assert library.at_css("svg[data-krcg='icon/master'][aria-hidden=true]")
+    crypt = compact_rows.find { _1.at_css("a").text == "Ezra" }
+    assert_equal "Nosferatu · G3 em 33% dos TWDA", crypt.at_css(".deck-suggestion-meta").text.squish
+    assert_match(/\b7\z/, crypt.at_css(".deck-line-capacity").text.squish)
+    assert_equal card_path(@ezra), crypt.at_css("a")["href"]
+    assert_equal "_top", crypt.at_css("a")["data-turbo-frame"]
+    assert_select "turbo-frame#deck_suggestions button", text: "Adicionar", count: 3
+  end
+
+  test "LAY-68 a card already in the deck stays in the list with its copies (D7 = A)" do
+    @one.update!(prioritize_style: false)
+    sign_in_as @one
+
+    compact
+
+    assert_equal [ "Seed One", "Abactor", "Ezra" ], compact_rows.map { _1.at_css("a").text }
+    assert_equal "2x no deck", compact_rows.first.at_css(".deck-suggestion-copies").text
+    assert_nil compact_rows.last.at_css(".deck-suggestion-copies")
+  end
+
+  test "LAY-68 the bracket is the candidates' total and only six rows are drawn (D8 = B)" do
+    @one.update!(prioritize_style: false)
+    extra = 8.times.map { library(110_000 + _1, "Extra #{_1}") }
+    twda("d4", [ @seed, 1 ], *extra.map { [ _1, 1 ] })
+    sign_in_as @one
+
+    compact
+
+    assert_equal 6, compact_rows.size
+    assert_select "turbo-frame#deck_suggestions h2 .deck-bracket", "[11]"
+  end
+
+  test "LAY-69 each tab shows the total of its section in the bracket, and an invalid tab is Todas, without saving" do
+    @one.update!(prioritize_style: false)
+    sign_in_as @one
+
+    { "crypt" => [ "[1]", [ "Ezra" ] ], "library" => [ "[2]", [ "Seed One", "Abactor" ] ], "all" => [ "[3]", [ "Seed One", "Abactor", "Ezra" ] ],
+      "nope" => [ "[3]", [ "Seed One", "Abactor", "Ezra" ] ] }.each do |tab, (bracket, names)|
+      assert_no_changes -> { [ @one.reload.attributes, @deck.deck_cards.pluck(:quantity), @deck.reload.updated_at ] } do
+        compact(section: tab)
+      end
+      assert_select "turbo-frame#deck_suggestions h2 .deck-bracket", bracket
+      assert_equal names, compact_rows.map { _1.at_css("a").text }, tab
+    end
+
+    compact(section: "crypt")
+    assert_select "nav[aria-label=?] a.nav-link.active[aria-current=page]", "Filtrar sugestões da TWDA", text: "Cripta"
+    assert_select "nav a.nav-link[href=?]", deck_suggestions_path(@deck, panel: "compact", section: "library"), text: "Biblioteca"
+  end
+
+  test "LAY-71 the compact list links to the full page in the whole window, which keeps its own filters" do
+    sign_in_as @one
+
+    compact
+
+    assert_select "turbo-frame#deck_suggestions a[href=?][data-turbo-frame=_top]", deck_suggestions_path(@deck), text: "Ver todas as sugestões"
+
+    get deck_suggestions_path(@deck)
+    assert_select "turbo-frame#deck_suggestions select[name=section]"
+    assert_select "turbo-frame#deck_suggestions table tbody tr", 2
+    assert_select "li.deck-suggestion", 0
+  end
+
+  test "LAY-72 a deck with no cards and a tab without candidates show their texts" do
+    empty = Deck.create!(user: @one, name: "Vazio")
+    sign_in_as @one
+
+    get deck_suggestions_path(empty, panel: "compact")
+    assert_select "turbo-frame#deck_suggestions p", "Adicione cartas ao deck para ver sugestões baseadas nos decks vencedores."
+    assert_select "li.deck-suggestion", 0
+
+    @ezra.destroy!
+    Twda::DeckCard.where(card_id: @ezra.id).delete_all
+    compact(section: "crypt")
+    assert_select "turbo-frame#deck_suggestions p", "Nenhuma sugestão disponível ainda."
+    assert_select "turbo-frame#deck_suggestions h2 .deck-bracket", "[0]"
+  end
 end
