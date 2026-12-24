@@ -1088,4 +1088,32 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-detail-empty", text: "Nenhuma carta nesta seção.", count: 2
     assert_select ".deck-detail-section-summary, .deck-detail-distribution", 0
   end
+
+  test "LAY-58 the page puts the header, the crypt and library side by side, then the suggestions and the style, on the app's frame" do
+    deck = public_deck
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_response :success
+    assert_select "nav[aria-label=?]", "Trilha"
+    assert_select ".deck-page .deck-page-lists > .col-12.col-lg-5 > section.deck-detail-section.deck-detail-section--crypt h2#deck-crypt"
+    assert_select ".deck-page .deck-page-lists > .col-12.col-lg-7 > section.deck-detail-section.deck-detail-section--library h2#deck-library"
+    order = [ "deck-page-header", "deck-page-lists", 'id="deck_suggestions"', 'id="style_profile"' ].map { response.body.index(_1) }
+    assert_not_includes order, nil
+    assert_equal order.sort, order
+  end
+
+  test "LAY-73 a visitor and another user see no suggestions, no style and no line controls on a public deck" do
+    deck = public_deck
+
+    [ nil, @two ].each do |viewer|
+      sign_in_as viewer if viewer
+      get deck_path(deck)
+
+      assert_response :success
+      assert_select "turbo-frame#deck_suggestions, turbo-frame#style_profile, .deck-line-controls, .deck-suggestions", 0
+      assert_select "li.deck-line .deck-line-count", text: "4x"
+    end
+  end
 end

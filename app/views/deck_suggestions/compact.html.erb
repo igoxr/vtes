@@ -1,8 +1,13 @@
 <%# The deck page's short list of the TWDA's suggestions (LAY-68..72): the tab's first candidates, the total in the bracket. %>
 <% deck = @deck %>
 <% section = @suggestions.criteria["section"] %>
+<%# The preview has its own root, templates and ids, apart from the ones of the deck's lists (LAY-74). %>
+<% previews = @page.records.each_with_index.map do |row, index|
+     Components::CardPreviewComponent::Entry.new(id: "suggestion-preview-template-#{index}", card: row.card, types: row.card.card_type.split("/"),
+       footer_label: t(".presence"), footer_value: "#{(row.frequency * 100).round}%")
+   end %>
 <%= turbo_frame_tag "deck_suggestions" do %>
-  <section class="card deck-suggestions" aria-labelledby="deck-suggestions-title">
+  <section class="card deck-suggestions" aria-labelledby="deck-suggestions-title" data-controller="card-preview" data-action="keydown.esc@window->card-preview#hide">
     <h2 id="deck-suggestions-title" class="deck-section-title">
       <%= t("deck_suggestions.show.title") %>
       <% if @suggestions.seeds? %><span class="deck-bracket">[<%= @page.total_count %>]</span><% end %>
@@ -20,8 +25,9 @@
         <p class="deck-detail-empty"><%= t(".empty") %></p>
       <% else %>
         <ul class="list-unstyled deck-suggestion-list">
-          <% @page.records.each do |row| %>
+          <% @page.records.each_with_index do |row, index| %>
             <% card = row.card %>
+            <% template = previews[index].id %>
             <% types = card.card_type.split("/") %>
             <li class="deck-suggestion">
               <% if card.crypt? %>
@@ -31,7 +37,10 @@
               <% end %>
               <span class="deck-suggestion-body">
                 <span class="deck-suggestion-name">
-                  <%= link_to card.name, card_path(card), data: { turbo_frame: "_top" } %>
+                  <%= link_to card.name, card_path(card), data: { turbo_frame: "_top", action: "mouseenter->card-preview#show focus->card-preview#show mouseleave->card-preview#hide blur->card-preview#hide", card_preview_template_param: template } %>
+                  <%= render Components::ButtonComponent.new(variant: :ghost, size: :sm, icon: :eye, class: "deck-card-preview-toggle", title: t("deck_detail.preview.button"),
+                        aria: { label: t("deck_detail.preview.label", name: card.name), expanded: false, controls: "suggestion-preview" },
+                        data: { action: "card-preview#toggle", card_preview_template_param: template }) %>
                   <% if (copies = @copies[card.id]) %><span class="deck-suggestion-copies"><%= t(".in_deck", count: copies) %></span><% end %>
                 </span>
                 <span class="deck-suggestion-meta">
@@ -49,6 +58,7 @@
           <% end %>
         </ul>
       <% end %>
+      <%= render Components::CardPreviewComponent.new(entries: previews, id: "suggestion-preview") %>
       <p class="deck-suggestions-all"><%= link_to t(".all"), deck_suggestions_path(deck), data: { turbo_frame: "_top" } %></p>
     <% end %>
   </section>

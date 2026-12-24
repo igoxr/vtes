@@ -936,6 +936,7 @@ pt-BR:
       add: "Adicionar"
       add_named: "Adicionar %{name} ao deck"
       all: "Ver todas as sugestões"
+      presence: "Presença TWDA"
   style_profiles:
     show:
       title: "Meu estilo"

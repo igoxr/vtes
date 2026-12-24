@@ -28,7 +28,8 @@ class DeckSuggestionsController < ApplicationController
     def compact
       @suggestions = Deck::Suggestions.new(@deck, Current.user, { "section" => params[:section], "exclude_present" => "0" })
       @page = @suggestions.results(per_page: COMPACT_PER_PAGE)
-      ActiveRecord::Associations::Preloader.new(records: @page.records.map(&:card), associations: :clans).call
+      ActiveRecord::Associations::Preloader.new(records: @page.records.map(&:card),
+        associations: [ :clans, { card_disciplines: :discipline, card_discipline_requirements: :discipline } ]).call
       @copies = @deck.deck_cards.where(card_id: @page.records.map { _1.card.id }).pluck(:card_id, :quantity).to_h
       render :compact
     end

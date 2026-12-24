@@ -650,4 +650,102 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#deck_suggestions p", "Nenhuma sugestão disponível ainda."
     assert_select "turbo-frame#deck_suggestions h2 .deck-bracket", "[0]"
   end
+
+  def submit_add(form)
+    post form["action"], params: form.css("input[name]").to_h { [ _1["name"], _1["value"] ] }.reject { |name, _| name == "authenticity_token" }
+  end
+
+  test "LAY-70 each row posts one copy of its card to the deck through a form that leaves the frame" do
+    sign_in_as @one
+
+    compact
+
+    form = css_select("li.deck-suggestion form").find { _1.at_css("input[name='deck_card[card_id]'][value='#{@abactor.id}']") }
+    assert_equal [ deck_cards_path, "post", "_top" ], [ form["action"], form["method"], form["data-turbo-frame"] ]
+    assert_equal [ @deck.id.to_s, "1" ], [ "deck_id", "quantity" ].map { form.at_css("input[name='deck_card[#{_1}]']")["value"] }
+    assert_equal "Adicionar", form.at_css("button").text.strip
+    assert form.at_css("button svg.icon-plus-lg")
+  end
+
+  test "LAY-70 adding a new card puts one copy in the deck and reloads the page with the notice" do
+    sign_in_as @one
+    compact
+
+    form = css_select("li.deck-suggestion form").find { _1.at_css("input[name='deck_card[card_id]'][value='#{@abactor.id}']") }
+    assert_difference -> { @deck.deck_cards.count }, 1 do
+      submit_add(form)
+    end
+
+    assert_redirected_to deck_path(@deck)
+    assert_equal "Carta adicionada ao deck.", flash[:notice]
+    assert_equal 1, @deck.deck_cards.find_by!(card: @abactor).quantity
+  end
+
+  test "LAY-70 adding a card already in the deck sums one copy to its line" do
+    sign_in_as @one
+    compact
+
+    form = css_select("li.deck-suggestion form").find { _1.at_css("input[name='deck_card[card_id]'][value='#{@seed.id}']") }
+    assert_no_difference -> { @deck.deck_cards.count } do
+      submit_add(form)
+    end
+
+    assert_redirected_to deck_path(@deck)
+    assert_equal 3, @deck.deck_cards.find_by!(card: @seed).quantity
+  end
+
+  test "LAY-70 a failed add at 999 changes nothing and shows the error on the card page (D9 = A)" do
+    @deck.deck_cards.find_by!(card: @seed).update!(quantity: 999)
+    sign_in_as @one
+    compact
+
+    form = css_select("li.deck-suggestion form").find { _1.at_css("input[name='deck_card[card_id]'][value='#{@seed.id}']") }
+    submit_add(form)
+
+    assert_response :unprocessable_content
+    assert_equal 999, @deck.deck_cards.find_by!(card: @seed).quantity
+    assert_select "h1", @seed.name
+    assert_select "ul.error li"
+  end
+
+  test "LAY-73 a deck that is another person's is not found in the compact frame, public or private, and a visitor goes to login" do
+    [ false, true ].each do |visibility|
+      deck = Deck.create!(user: @one, name: "Theirs #{visibility}", public: visibility)
+      deck.deck_cards.create!(card: @seed, quantity: 1)
+      sign_in_as @two
+      with_production_error_pages do
+        get deck_suggestions_path(deck, panel: "compact")
+        assert_response :not_found
+        assert_select "li.deck-suggestion", 0
+      end
+    end
+
+    delete session_path
+    compact
+    assert_redirected_to new_session_path
+  end
+
+  test "LAY-74 the previews of the suggestions open Presença TWDA with the frequency, the image only when it is local, with ids of their own" do
+    @one.update!(prioritize_style: false)
+    sign_in_as @one
+
+    compact
+
+    ids = css_select("[id]").map { _1["id"] }
+    assert_equal ids.uniq, ids
+    assert_select "turbo-frame#deck_suggestions [data-controller=card-preview] #suggestion-preview[data-card-preview-target=panel][hidden]"
+    assert_select "template[id^=suggestion-preview-template-]", 3
+    assert_empty ids.grep(/\Acard-preview/)
+    rows = compact_rows
+    assert_equal "suggestion-preview-template-0", rows.first.at_css("a")["data-card-preview-template-param"]
+    assert_equal "suggestion-preview-template-0", rows.first.at_css("button[data-action='card-preview#toggle']")["data-card-preview-template-param"]
+    assert_equal "suggestion-preview", rows.first.at_css("button[data-action='card-preview#toggle']")["aria-controls"]
+    template = Nokogiri::HTML.fragment(css_select("template#suggestion-preview-template-1").first.inner_html)
+    assert_equal [ "Presença TWDA", "67%" ], template.css("dl dt:last-of-type, dl dd:last-of-type").map(&:text)
+    assert_equal "Abactor", template.at_css(".deck-card-preview-name").text
+    assert_equal [ "/card-images/abactor.jpg" ], template.css("img").map { _1["src"] }
+    [ 0, 2 ].each do |index|
+      assert_nil Nokogiri::HTML.fragment(css_select("template#suggestion-preview-template-#{index}").first.inner_html).at_css("img"), "no local file, no img"
+    end
+  end
 end
