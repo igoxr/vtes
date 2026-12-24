@@ -2,6 +2,7 @@
 
 **Approved**: 2026-12-20 - user: "aprovo as tarefas"
 **Approved**: 2026-12-24 - user: "D6 B (extrair subcomponentes do componente do deck e reutilizar nas páginas), D7 A (a lista compacta inclui as cartas já presentes), D8 B (o N é o total de candidatas), D9 A (falha do + Adicionar na página da carta). Critérios e tarefas APROVADOS." - incremento S19-S29 (ajustes 7 e 8), relayed pelo Orquestrador; a linha acima vale para S1-S18.
+**Approved**: 2026-12-24 - user: "spec aprovada pode implementar." - incremento S30-S34 (ajustes 9 e 10), relayed pelo Orquestrador.
 
 **Slice gate**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test <arquivos do "Gate" da fatia> -v`
 **Run all**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/components/krcg_icon_component_test.rb test/helpers/cards_helper_test.rb test/components/discipline_chip_component_test.rb test/components/deck_detail_component_test.rb test/controllers/cards_controller_test.rb test/integration/design_system_markup_test.rb test/integration/account_nav_test.rb test/integration/shared_paths_test.rb test/models/deck/list_summary_test.rb test/models/catalog/card_image_test.rb test/models/catalog/card_image_download_test.rb test/integration/card_images_test.rb test/controllers/precons_controller_test.rb test/controllers/twda_decks_controller_test.rb test/controllers/style_profiles_controller_test.rb test/controllers/deck_suggestions_controller_test.rb test/models/collection/summary_test.rb test/controllers/collections_controller_test.rb test/controllers/collection_items_controller_test.rb test/controllers/collection_item_quantities_controller_test.rb test/models/collection_item_test.rb test/controllers/collection_imports_controller_test.rb test/integration/collection_csv_round_trip_test.rb test/models/deck/list_overview_test.rb test/controllers/decks_controller_test.rb test/integration/bootstrap_integration_test.rb test/components/button_component_test.rb test/components/toggle_chip_component_test.rb test/components/nav_tabs_component_test.rb test/components/pagination_component_test.rb test/components/icon_component_test.rb test/components/previews_test.rb test/integration/design_tokens_contrast_test.rb test/integration/design_docs_test.rb test/controllers/deck_cards_controller_test.rb test/controllers/deck_strategies_controller_test.rb test/models/deck/suggestions_test.rb test/controllers/admin/strategies_controller_test.rb test/controllers/twda_deck_strategies_controller_test.rb test/controllers/deck_imports_controller_test.rb test/components/deck_section_component_test.rb test/components/card_preview_component_test.rb -v | sed -E 's/#test_/# /'`
@@ -159,6 +160,33 @@ Um Desenvolvedor; depende da Fase 5. D7 = A, D8 = B, D9 = A.
   Fim de fase: N3 (`Build`), `check_proofs.py`, Verifier e telas.
   Commit: `feat(decks): editar o deck no visual da criação`
 
+### Fase 7 - coluna única, barras e prévia em texto (ajustes 9 e 10)
+
+Um Desenvolvedor; depende das fases 4 a 6. As fatias seguem em ordem. Fatia que muda SCSS roda `bin/rails dartsass:build` antes do gate. Asserção do layout anterior é reescrita no lugar, com o mesmo número ou mais.
+
+- [ ] **S30** Página do deck em coluna única centralizada, sem “Meu estilo”, com a lixeira na linha - LAY-79, LAY-81, LAY-84 **[Desenvolvedor]**
+  Where: `decks/show.html.erb`, `decks/_line_controls.html.erb`, `_components.scss`, `pt-BR.yml`. Depende de: S28. Testes: LAY-79 `data-page-frame="lean"`, nenhuma `col-lg-*` nas listas, ordem cabeçalho, Cripta, Biblioteca, Estatísticas e sugestões; LAY-81 nenhum frame nem link de `/style_profile` na página para dono, outro usuário e visitante, e o botão em `/decks`; LAY-84 `icon-trash` em “Remover deck” e na linha, com nome, `title` e confirmação. Os testes LAY-58 (lado a lado) e do frame do estilo são reescritos.
+  Gate: `test/controllers/decks_controller_test.rb test/controllers/deck_cards_controller_test.rb test/controllers/deck_strategies_controller_test.rb test/controllers/style_profiles_controller_test.rb test/integration/bootstrap_integration_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
+  Commit: `feat(decks): empilhar as listas do deck numa coluna central`
+- [ ] **S31** Componente de distribuição em barra e Estatísticas do deck - LAY-80, LAY-83 **[Desenvolvedor]**
+  Primeiro a extração de `DeckSectionComponent`, com os testes atuais dele, de precon e de TWDA sem edição; depois as estatísticas.
+  Where: `distribution_component` (novo, com teste e preview), `deck_section_component`, `deck_summary_helper.rb`, `cards_helper.rb` (`dimension_icon` com clã), `decks/_statistics.html.erb`, `_components.scss` (`deck-tone--*`), `pt-BR.yml`, `DESIGN.md` e `.impeccable/design.json` (componente novo, BSD-25). Depende de: S30. Testes: LAY-83 segmentos somam 100, percentual sobre a seção passando de 100% com carta de dois tipos, ícone por dimensão, clã sem glifo, décimo item, “Sem disciplina”, nomes escapados, nenhum controle na legenda; LAY-80 todos os valores que o teste LAY-67 fixa hoje, visitante, deck vazio e capacidade não informada. Incluir `test/components/distribution_component_test.rb` no `Run all`.
+  Gate: N3 (`Build`), porque a extração muda um componente compartilhado; antes, como N1 rápido: `test/components/distribution_component_test.rb test/components/deck_section_component_test.rb test/components/deck_detail_component_test.rb test/components/card_preview_component_test.rb test/controllers/precons_controller_test.rb test/controllers/twda_decks_controller_test.rb test/controllers/deck_suggestions_controller_test.rb test/controllers/decks_controller_test.rb test/controllers/deck_cards_controller_test.rb test/controllers/deck_strategies_controller_test.rb test/helpers/cards_helper_test.rb test/helpers/decks_helper_test.rb test/models/deck/statistics_test.rb test/integration/design_docs_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
+  Commit: `feat(decks): mostrar as estatísticas do deck em barras`
+- [ ] **S32** Perfil de estilo em barras - LAY-82 **[Desenvolvedor]**
+  Where: `style_profiles/show.html.erb`; sai `style_profiles/_buckets.html.erb`; `pt-BR.yml`. Depende de: S31. Testes: totais, média, cópias e percentuais que os testes STY fixam hoje, ícones, escopo, nota, vazio sem barra, nomes escapados, só o próprio perfil e visitante no login.
+  Gate: `test/controllers/style_profiles_controller_test.rb test/components/distribution_component_test.rb test/controllers/decks_controller_test.rb test/controllers/cards_controller_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
+  Commit: `feat(estilo): mostrar o perfil de estilo em barras`
+- [ ] **S33** Prévia que continua aberta ao passar para o painel - LAY-89 **[Desenvolvedor]**
+  Where: `card_preview_controller.js`, `card_preview_component.html.erb`. Depende de: S28. Testes de marcação: as ações de entrar e sair do painel por ponteiro e foco, e as atuais dos links, nas quatro telas; o comportamento fica no Check C21.
+  Gate: `test/components/deck_section_component_test.rb test/components/deck_detail_component_test.rb test/components/card_preview_component_test.rb test/controllers/precons_controller_test.rb test/controllers/twda_decks_controller_test.rb test/controllers/deck_suggestions_controller_test.rb test/controllers/decks_controller_test.rb test/integration/shared_paths_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
+  Commit: `feat(decks): manter a prévia aberta ao alcançar o painel`
+- [ ] **S34** Alternância entre imagem e texto na prévia - LAY-85, LAY-86, LAY-87, LAY-88 **[Desenvolvedor]**
+  Where: `card_preview_component.*` e preview, `card_preview_controller.js` (`flip`), `app/assets/icons/arrow-repeat.svg`, `icon_component_test.rb` (`CATALOG`), `_components.scss`, `pt-BR.yml`. Depende de: S33. Testes: LAY-85 imagem visível, texto com `hidden`, botão com ícone, rótulo e `aria-pressed="false"`, em deck, sugestões, precon e TWDA; LAY-86 cada campo em cripta e biblioteca, campo ausente omitido, grupo `ANY`, texto com quebras e escapado, nenhum link e um só botão no template; LAY-87 todo template nasce na imagem e o controller não cita `localStorage`, `sessionStorage` nem `cookie`; LAY-88 texto visível, sem `<img>` e sem botão. As asserções do `dl` em `card_preview_component_test.rb` e `deck_detail_component_test.rb` passam ao modo texto.
+  Gate: `test/components/deck_section_component_test.rb test/components/deck_detail_component_test.rb test/components/card_preview_component_test.rb test/controllers/precons_controller_test.rb test/controllers/twda_decks_controller_test.rb test/controllers/deck_suggestions_controller_test.rb test/controllers/decks_controller_test.rb test/controllers/deck_cards_controller_test.rb test/controllers/deck_strategies_controller_test.rb test/models/catalog/card_image_test.rb test/helpers/cards_helper_test.rb test/integration/shared_paths_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
+  Fim de fase: N3 (`Build`), `check_proofs.py`, Verifier e telas.
+  Commit: `feat(decks): alternar a prévia da carta entre imagem e texto`
+
 ## Checks
 
 **C1** - Sidebar anônima e autenticada (admin) igual à captura (LAY-01)
@@ -194,7 +222,7 @@ Proof: walk - página de uma carta com cada uma e comparação com `static.krcg.
 **C11** - Prévia mostra a imagem local da carta e nenhuma requisição sai para `krcg.org` (LAY-39)
 Proof: walk - `/precons/sw-pb` com a aba de rede aberta, depois da S10
 
-**C12** - `/decks/:id` como dono e como visitante igual à captura, sem overflow a 320, 768 e 1024px (LAY-58)
+**C12** - `/decks/:id` como dono e como visitante igual à captura, salvo as diferenças de AD-058 e AD-059, sem overflow a 320, 768 e 1024px (LAY-58)
 Proof: browser captures/deck.running.png
 
 **C13** - Modal de remoção recebe o foco, fecha com Esc e “Cancelar”, devolve o foco e só remove em “Confirmar remoção” (LAY-61)
@@ -214,6 +242,18 @@ Proof: walk - `/cards`, `/decks` e `/decks/:id`, Tab e emulação de `forced-col
 
 **C18** - Nenhum botão com contorno em repouso; as imagens de C1 a C6 são refeitas com os botões novos (LAY-48)
 Proof: walk - páginas de C1 a C6, `/cards`, `/account`, `/admin/strategies` e a prévia da importação
+
+**C19** - Listas empilhadas e centralizadas como em `/twda/:id`, barras legíveis com muitos clãs e disciplinas (LAY-79)
+Proof: walk - `/decks/:id` e `/twda/10109` lado a lado, a 320, 768, 1024 e 1440px
+
+**C20** - Perfil de estilo em barras, sem overflow (LAY-82)
+Proof: walk - `/style_profile` com e sem cartas, a 320 e 1024px
+
+**C21** - O ponteiro vai da carta ao painel sem a prévia fechar; ela fecha ao sair dos dois e com Esc (LAY-89)
+Proof: walk - `/decks/:id`, sugestões, `/precons/sw-pb` e `/twda/10109`, por ponteiro, Tab e toque
+
+**C22** - O botão alterna imagem e texto e a prévia reaberta volta à imagem (LAY-87)
+Proof: walk - uma carta de cripta e uma de biblioteca em cada tela de C21, e uma carta sem imagem local
 
 ## Handoff
 
