@@ -74,10 +74,10 @@
                 <p class="collection-item-meta collection-item-category"><%= t(".kinds.#{card.kind}") %> · <%= card.card_type %></p>
               </div>
               <div class="collection-stepper" role="group" aria-label="<%= t(".quantity_of", card: card.name) %>">
-                <%= button_to(collection_item_quantity_path(item), method: :patch, params: { step: -1, page: @page.page }, class: "btn btn-link btn-sm",
+                <%= button_to(collection_item_quantity_path(item), method: :patch, params: { step: -1, page: @page.page }, class: "btn btn-secondary btn-sm",
                               disabled: item.quantity <= CollectionItem::QUANTITY_RANGE.begin, aria: { label: t(".decrease") }, title: t(".decrease")) { render Components::IconComponent.new(:"dash-lg") } %>
                 <span class="collection-stepper-value"><span class="collection-item-quantity"><%= item.quantity %></span>x</span>
-                <%= button_to(collection_item_quantity_path(item), method: :patch, params: { step: 1, page: @page.page }, class: "btn btn-link btn-sm",
+                <%= button_to(collection_item_quantity_path(item), method: :patch, params: { step: 1, page: @page.page }, class: "btn btn-secondary btn-sm",
                               aria: { label: t(".increase") }, title: t(".increase")) { render Components::IconComponent.new(:"plus-lg") } %>
               </div>
             </div>

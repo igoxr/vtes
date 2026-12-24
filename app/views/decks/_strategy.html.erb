@@ -21,7 +21,7 @@
       </p>
     <% end %>
     <% if owner %>
-      <%= button_to(classify_deck_strategy_path(deck), class: "btn btn-outline-secondary btn-sm") { action_label(:"arrow-clockwise", t(".classify")) } %>
+      <%= button_to(classify_deck_strategy_path(deck), class: "btn btn-secondary btn-sm") { action_label(:"arrow-clockwise", t(".classify")) } %>
       <% if deck.strategy_visible? %>
         <%= form_with url: deck_strategy_path(deck), method: :patch, class: "filter-actions mt-3" do %>
           <div>

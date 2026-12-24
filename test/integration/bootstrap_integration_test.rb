@@ -122,10 +122,11 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_match(/outline-offset:2px/, compiled[/:is\(\.btn,[^{]*\{([^}]*outline:2px[^}]*)\}/, 1])
   end
 
-  test "the outline button reads in --text-secondary and #8a6a71 is only a border (BSD-23)" do
-    outline = blocks(".btn-outline-secondary").last.to_s
-    assert_includes outline, "--bs-btn-color: var(--text-secondary)"
-    assert_includes outline, "--bs-btn-border-color: var(--border-control)"
+  test "the neutral button reads in --text-primary on a filled border-less fill and #8a6a71 is only a border (BSD-23, LAY-49)" do
+    neutral = blocks(".btn-secondary").last.to_s
+    assert_includes neutral, "--bs-btn-color: var(--text-primary)"
+    assert_includes neutral, "--bs-btn-bg: var(--bg-surface-hover)"
+    assert_includes neutral, "--bs-btn-border-color: transparent"
 
     declarations = compiled.scan(/([\w-]+):\s*[^;{}]*#8a6a71/i).flatten
     assert_not_empty declarations
@@ -136,7 +137,7 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     main = blocks("main").join(";")
     assert_includes main, "--bs-link-color: var(--text-on-wash)"
     assert_includes main, "--bs-link-color-rgb: 255, 255, 255"
-    assert_includes blocks("main .btn-link").join(";"), "--bs-btn-color: var(--text-on-wash)"
+    assert_empty blocks("main .btn-link")
     assert_includes blocks(":is(body>nav,#sidebar)").join(";"), "--bs-nav-link-color: var(--text-secondary)"
   end
 

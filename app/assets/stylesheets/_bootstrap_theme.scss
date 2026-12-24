@@ -44,18 +44,6 @@ main .table th {
   color: var(--text-secondary);
 }
 
-// Outline button: text in --text-secondary, #8a6a71 (--border-control) only as border (R2).
-.btn-outline-secondary {
-  --bs-btn-color: var(--text-secondary);
-  --bs-btn-border-color: var(--border-control);
-  --bs-btn-hover-color: var(--text-primary);
-  --bs-btn-hover-bg: var(--bg-surface-hover);
-  --bs-btn-hover-border-color: var(--border-control);
-  --bs-btn-active-color: var(--text-primary);
-  --bs-btn-active-bg: var(--bg-surface-hover);
-  --bs-btn-active-border-color: var(--border-control);
-}
-
 // Neutral fill: every action that is not the page's one main action (LAY-49, AD-057). The
 // border is transparent at rest, so the button has no outline; the hover fill differs from the
 // rest one and both keep AA with --text-primary (design_tokens_contrast_test.rb).
@@ -165,12 +153,6 @@ main {
   --bs-link-color-rgb: #{to-rgb($text-on-wash)};
   --bs-link-hover-color: var(--text-on-wash);
   --bs-link-hover-color-rgb: #{to-rgb($text-on-wash)};
-}
-
-main .btn-link {
-  --bs-btn-color: var(--text-on-wash);
-  --bs-btn-hover-color: var(--text-on-wash);
-  --bs-btn-active-color: var(--text-on-wash);
 }
 
 // Top bar and sidebar links in the secondary ink. The id inside :is() outweighs .navbar.

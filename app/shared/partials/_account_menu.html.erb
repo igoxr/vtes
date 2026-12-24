@@ -31,7 +31,7 @@
       </div>
       <div class="user-menu-footer">
         <%= render Components::ButtonComponent.new(t("layouts.application.profile"), href: account_path, variant: :outline, size: :sm, icon: :person) %>
-        <%= button_to(session_path, method: :delete, class: "btn btn-outline-secondary btn-sm") { action_label(:"log-out", t("layouts.application.sign_out")) } %>
+        <%= button_to(session_path, method: :delete, class: "btn btn-secondary btn-sm") { action_label(:"log-out", t("layouts.application.sign_out")) } %>
       </div>
     </div>
   </div>

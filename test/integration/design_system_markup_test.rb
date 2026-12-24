@@ -656,7 +656,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     pages["decks#show"].call
     assert_select "div.d-flex.flex-wrap.gap-2 a.btn.btn-secondary.btn-sm", text: t("decks.show.edit")
     assert_select "div.d-flex.flex-wrap.gap-2 form.button_to[data-turbo-confirm=?] button.btn.btn-danger", t("decks.show.confirm_delete"), text: t("decks.show.delete")
-    assert_select "tbody tr form button.btn.btn-outline-secondary.btn-sm[type=submit]", text: t("decks.section.change")
+    assert_select "tbody tr form button.btn.btn-secondary.btn-sm[type=submit]", text: t("decks.section.change")
     assert_select "tbody tr form.button_to[data-turbo-confirm=?] button.btn.btn-danger", t("decks.section.confirm_remove"), text: t("decks.section.remove")
 
     pages["collections#show"].call
@@ -678,16 +678,16 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
     assert_select format(submit, "primary"), text: t("deck_imports.new.submit")
 
     pages["deck_imports#preview"].call
-    assert_select format(submit, "outline-secondary"), text: t("deck_imports.preview.refresh")
+    assert_select format(submit, "secondary"), text: t("deck_imports.preview.refresh")
     assert_select "#{format(submit, 'primary')}[formaction]", text: t("deck_imports.preview.confirm")
 
     pages["deck_suggestions#show"].call
-    assert_select "#{format(submit, 'outline-secondary')}:not([name])", text: t("deck_suggestions.show.submit")
-    assert_select "noscript #{format(submit, 'outline-secondary')}:not([name])", text: t("deck_suggestions.show.save_style")
+    assert_select "#{format(submit, 'secondary')}:not([name])", text: t("deck_suggestions.show.submit")
+    assert_select "noscript #{format(submit, 'secondary')}:not([name])", text: t("deck_suggestions.show.save_style")
 
     pages["cards#show"].call
     assert_select "form[action=?] button.btn.btn-primary[type=submit]", deck_cards_path, text: t("cards.deck_form.add")
-    assert_select "tbody tr form button.btn.btn-outline-secondary.btn-sm[type=submit]", text: t("cards.printings.add")
+    assert_select "tbody tr form button.btn.btn-secondary.btn-sm[type=submit]", text: t("cards.printings.add")
   end
 
   ICON_TOUR_PAGES = [ "cards#index crypt", "cards#index library", "cards#show", "decks#index", "decks#new", "decks#show",
@@ -897,5 +897,57 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
       assert_select "form[method=post] button.btn.btn-danger", { minimum: 1 }, path
       assert_select ".btn-outline-danger", 0, path
     end
+  end
+
+  # --- LAY-46 / LAY-50 / LAY-54 / LAY-55: filled buttons everywhere ----------
+
+  test "LAY-46 no btn-outline-* class in the markup sources and btn-link only on the account menu trigger" do
+    files = %w[app/views app/shared app/helpers app/javascript].flat_map { Dir[Rails.root.join(_1, "**/*").to_s] }.select { File.file?(_1) }
+    assert_operator files.size, :>, 50
+    outline = files.select { File.read(_1).match?(/btn-outline-/) }
+    assert_empty outline, "btn-outline-* in #{outline}"
+    links = files.select { File.read(_1).match?(/btn-link\b/) }.map { _1.delete_prefix("#{Rails.root}/") }
+    assert_equal [ "app/shared/partials/_account_menu.html.erb" ], links
+    assert_includes File.read(Rails.root.join("app/shared/partials/_account_menu.html.erb")), "btn btn-link nav-link"
+  end
+
+  test "LAY-50 the former ghost and transparent actions render .btn-secondary keeping destination, icon and name" do
+    sign_in_as @one
+    get cards_path
+    assert_select "a.btn.btn-secondary[href^=?]", cards_path, text: t("cards.search_form.clear")
+    assert_select "a.btn.btn-secondary svg[aria-hidden=true]", minimum: 1
+    get twda_decks_path
+    assert_select "a.btn.btn-secondary[href=?]", twda_decks_path, text: t("twda_decks.index.clear")
+    get decks_path
+    assert_select "a.btn.btn-secondary[href=?]", style_profile_path, text: t("decks.index.style_profile")
+    assert_select "a.btn.btn-secondary[href=?] svg[aria-hidden=true]", style_profile_path
+    get new_deck_path
+    assert_select "a.btn.btn-secondary[href=?]", decks_path, text: t("decks.form.cancel")
+    assert_select "a.btn.btn-secondary[href=?] svg[aria-hidden=true]", decks_path
+    get collection_path
+    assert_select "a.btn.btn-secondary[href=?]", new_collection_import_path
+    assert_select "button.btn.btn-secondary.sidebar-trigger[aria-label=?][title=?]", t("layouts.application.menu"), t("layouts.application.menu")
+    assert_select "form.button_to[action=?] button.btn.btn-secondary", session_path, text: t("layouts.application.sign_out")
+  end
+
+  test "LAY-54 navbar, sidebar and text links stay unfilled and keep aria-current" do
+    sign_in_as @one
+    get decks_path
+    assert_select "body > nav a.nav-link, #sidebar a.nav-link" do |links|
+      assert_operator links.size, :>, 0
+      links.each { assert_not_includes _1["class"].to_s.split, "btn-secondary" }
+    end
+    assert_select "#sidebar a.nav-link[aria-current=page]", minimum: 1
+    assert_select "body > nav .btn.btn-link.nav-link", 1
+    assert_select "body > nav .btn-link.btn-secondary", 0
+  end
+
+  test "LAY-55 Meu estilo and Cancelar are filled neutral buttons although the captures draw them outlined" do
+    sign_in_as @one
+    get decks_path
+    assert_select "a.btn.btn-secondary[href=?]", style_profile_path, text: t("decks.index.style_profile")
+    get new_deck_path
+    assert_select "a.btn.btn-secondary[href=?]", decks_path, text: t("decks.form.cancel")
+    assert_select ".btn-outline-secondary, .btn-outline-danger", 0
   end
 end

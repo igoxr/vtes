@@ -10,7 +10,7 @@
       <%= input(level) %>
     <% end %>
     <%= input(shown) %>
-    <%= tag.label class: "btn btn-outline-secondary btn-sm", for: input_id(shown), data: { discipline_chip_target: "label" } do %>
+    <%= tag.label class: "btn btn-secondary btn-sm", for: input_id(shown), data: { discipline_chip_target: "label" } do %>
       <% @levels.each do |level| %>
         <% if (svg = icon(level)) %>
           <%= tag.span render(svg), hidden: level != shown, data: { discipline_chip_target: "icon", level: value(level) } %>

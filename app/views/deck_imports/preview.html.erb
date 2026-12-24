@@ -65,6 +65,6 @@
   <% unless @result.applicable? %>
     <p><strong><%= t(".blocked") %></strong></p>
   <% end %>
-  <%= form.button(type: :submit, name: nil, class: "btn btn-outline-secondary") { action_label(:"arrow-clockwise", t(".refresh")) } %>
+  <%= form.button(type: :submit, name: nil, class: "btn btn-secondary") { action_label(:"arrow-clockwise", t(".refresh")) } %>
   <%= form.button(type: :submit, name: nil, class: "btn btn-primary", formaction: confirm_deck_import_path(@deck)) { action_label(:"check2-circle", t(".confirm")) } %>
 <% end %>

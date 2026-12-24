@@ -33,7 +33,7 @@
           <div class="deck-detail-choices" role="radiogroup" aria-label="<%= t("deck_detail.search.view") %>">
             <% @search.views.each do |value, label| %>
               <input type="radio" class="btn-check" name="view" id="deck-view-<%= value %>" value="<%= value %>"<%= " checked" if value == @search.view %> data-action="change->auto-submit#submit">
-              <label class="btn btn-outline-secondary btn-sm" for="deck-view-<%= value %>"><%= label %></label>
+              <label class="btn btn-secondary btn-sm" for="deck-view-<%= value %>"><%= label %></label>
             <% end %>
           </div>
         <% end %>
@@ -97,11 +97,11 @@
           </svg>
           <div class="deck-detail-choices" role="radiogroup" aria-label="<%= t("deck_detail.library.distribution") %>">
             <input type="radio" class="btn-check" form="deck-filter" name="type" id="deck-type-all" value=""<%= " checked" if distribution.selected.blank? %> data-action="change->auto-submit#submit">
-            <label class="btn btn-outline-secondary btn-sm" for="deck-type-all"><%= t("deck_detail.library.all") %> <strong><%= distribution.total %></strong></label>
+            <label class="btn btn-secondary btn-sm" for="deck-type-all"><%= t("deck_detail.library.all") %> <strong><%= distribution.total %></strong></label>
             <% distribution.rows.each do |type, copies, share| %>
               <% id = "deck-type-#{type.parameterize}" %>
               <input type="radio" class="btn-check" form="deck-filter" name="type" id="<%= id %>" value="<%= type %>"<%= " checked" if distribution.selected == type %> data-action="change->auto-submit#submit">
-              <label class="btn btn-outline-secondary btn-sm" for="<%= id %>">
+              <label class="btn btn-secondary btn-sm" for="<%= id %>">
                 <span><%= type %></span>
                 <% if icon = Components::KrcgIconComponent.card_type(type) %><span class="deck-type-icon <%= type_class(type) %>"><%= render icon %></span><% end %>
                 <strong><%= copies %></strong>

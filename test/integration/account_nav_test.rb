@@ -156,7 +156,7 @@ class AccountNavTest < ActionDispatch::IntegrationTest
       assert_equal "post", form["method"], place
       assert_equal "delete", form.at_css("input[name=_method]")["value"], place
       # The card's Sair is the icon-only button of TAI-30; the dropdown keeps the gray outline.
-      expected = place == CARD ? %w[btn account-card__logout-btn] : %w[btn btn-outline-secondary btn-sm]
+      expected = place == CARD ? %w[btn account-card__logout-btn] : %w[btn btn-secondary btn-sm]
       assert_equal expected, form.at_css("button").classes, place
       token = form.at_css("input[name=authenticity_token]")["value"]
       assert token.present?, place
@@ -380,7 +380,7 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     assert_no_match(/Followers|Sales|Friends|Seguidores|Vendas|Amigos/i, menu.text)
     assert_no_match(/\b(atrás|ago|horas?|minutos?)\b/i, menu.text)
     assert_equal %w[user-menu-header user-menu-body user-menu-footer], panel.element_children.map { _1.classes.first }
-    assert_equal %w[btn btn-outline-secondary btn-sm], panel.css(".user-menu-footer form.button_to button").sole.classes
+    assert_equal %w[btn btn-secondary btn-sm], panel.css(".user-menu-footer form.button_to button").sole.classes
 
     header = compiled_css[/\.user-menu-header\{[^}]*\}/]
     assert_match(/background:var\(--bg-canvas\)/, header)
