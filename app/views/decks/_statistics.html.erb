@@ -23,8 +23,10 @@
   type_leader = leading_text(library.types, library.total)
   discipline_leader = leading_text(library.disciplines, library.total)
 %>
-<h2><%= t(".title") %></h2>
-<p class="deck-detail-description"><%= t(".description") %></p>
+<header class="deck-statistics-header">
+  <h2 class="deck-statistics-title"><%= t(".title") %></h2>
+  <p class="deck-detail-description"><%= t(".description") %></p>
+</header>
 
 <div class="deck-statistics-columns">
   <%= render Components::StatBoxComponent.new(id: "deck-statistics-crypt", title: t(".crypt"), icon: icons.fetch("crypt"), aside: group_range(crypt.groups),
@@ -36,11 +38,11 @@
   <% end %>
 
   <%= render Components::StatBoxComponent.new(id: "deck-statistics-library", title: t(".library"), icon: icons.fetch("library"),
-                                              aside: t(".legal_range", min: legal_range.min, max: legal_range.max),
+                                              aside: tag.span(t(".legal_range", min: legal_range.min, max: legal_range.max), class: "stat-box-legal"),
                                               badges: [ badge.new(label: t(".library_badge"), value: library.total) ]) do %>
     <%= tiles.call((type_leader ? [ t(".top_type"), type_leader, true ] : nil), (discipline_leader ? [ t(".top_discipline"), discipline_leader ] : nil)) %>
     <%= distribution.call(t(".types"), t(".bar_types"), "type", library.types, library.total) %>
     <%= distribution.call(t(".disciplines"), t(".bar_disciplines"), "discipline", library.disciplines, library.total) %>
   <% end %>
 </div>
-<p class="mb-0"><small><%= t(".overlap_note") %></small></p>
+<p class="deck-statistics-note"><small><%= t(".overlap_note") %></small></p>

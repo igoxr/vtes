@@ -7,6 +7,14 @@ class Components::DistributionComponentTest < ViewComponent::TestCase
 
   def distribution(rows, **) = render_inline Components::DistributionComponent.new(title: "Cartas por clã", rows:, bar_label: "Proporção dos clãs", **)
 
+  test "LAY-117 each legend item is a plain list item with no control, so the chip is only a look" do
+    distribution(rows([ "Ventrue", 2, 66.7 ], [ "Brujah", 1, 33.3, "deck-tone--2" ]))
+
+    assert_selector "ul.deck-distribution-legend > li.deck-distribution-item", count: 2
+    %w[a button input select [tabindex] [role=button]].each { assert_no_selector "ul.deck-distribution-legend #{_1}" }
+    assert_selector "li.deck-distribution-item > .deck-detail-share", count: 2
+  end
+
   test "LAY-83 draws the title, the bar with one segment per row summing 100 and a legend line with name, copies and percentage" do
     distribution(rows([ "Ventrue", 2, 66.7 ], [ "Brujah", 1, 33.3, "deck-tone--2" ]))
 

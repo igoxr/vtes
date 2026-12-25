@@ -1764,8 +1764,36 @@
     padding: var(--space-4);
   }
 
-  .deck-page-statistics h2 {
-    font-size: var(--text-lg);
+  /* The card has its own padding, so the body's is dropped; the title opens the box (LAY-118). */
+  .deck-page-statistics > .card-body {
+    padding: 0;
+  }
+
+  .deck-statistics-header {
+    margin-block-end: var(--space-4);
+    padding-block-end: var(--space-3);
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .deck-page-statistics .deck-statistics-title {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  .deck-statistics-header .deck-detail-description {
+    margin: 0;
+  }
+
+  .deck-statistics-note {
+    margin: var(--space-4) 0 0;
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+  }
+
+  .deck-statistics-note small {
+    color: inherit;
   }
 
   .deck-page-statistics h3 {
@@ -1827,6 +1855,11 @@
   .stat-box-aside {
     font-size: var(--text-sm);
     color: var(--text-muted);
+  }
+
+  /* The legal range is a reference, not the state of the deck: the seal of the header keeps that (LAY-118). */
+  .stat-box-aside .stat-box-legal {
+    color: var(--success);
   }
 
   .stat-badge {
@@ -2476,6 +2509,27 @@
 
   .deck-detail-distribution h3 {
     margin-block: 0 var(--space-2);
+  }
+
+  /* The bars and legends of the boxes (LAY-117): a thin rounded bar, each legend item a chip, the share without
+     brackets and no margin of its own, so the items sit on one line. Only here; the library's box keeps its look. */
+  .stat-box .deck-detail-bar {
+    block-size: 0.5rem;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+  }
+
+  .stat-box .deck-distribution-item {
+    margin: 0;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface-elevated);
+  }
+
+  .stat-box .deck-detail-share::before,
+  .stat-box .deck-detail-share::after {
+    content: none;
   }
 
   .deck-detail-share::before { content: "("; }

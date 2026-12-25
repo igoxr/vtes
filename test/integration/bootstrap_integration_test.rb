@@ -346,4 +346,30 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_includes declared(".deck-suggestion-name a"), "text-decoration:none"
     assert_includes declared(".deck-suggestion-name a:hover"), "text-decoration:underline"
   end
+
+  test "LAY-117 the bar is 8px with round ends and the legend items are chips without brackets, only under .stat-box" do
+    bar = declared(".stat-box .deck-detail-bar")
+    assert_includes bar, "block-size:.5rem"
+    assert_includes bar, "border-radius:var(--radius-pill)"
+    assert_includes bar, "overflow:hidden"
+    chip = declared(".stat-box .deck-distribution-item")
+    %w[margin:0 border:1px\ solid\ var(--border-subtle) background:var(--bg-surface-elevated)].each { assert_includes chip, _1.delete("\\") }
+    assert_equal [ ".stat-box .deck-detail-share::before", ".stat-box .deck-detail-share::after" ], selectors_with("content:none").grep(/deck-detail-share/)
+    assert_includes declared(".deck-detail-share::before"), 'content:"("'
+    assert_equal [], selectors_with("block-size:.5rem").grep(/deck-detail-bar/).reject { _1.start_with?(".stat-box ") }
+  end
+
+  test "LAY-118 the statistics title is 22px bold, the rules sit in the header and the note, and the legal range is green" do
+    title = declared(".deck-page-statistics .deck-statistics-title")
+    assert_includes title, "font-size:var(--text-xl)"
+    assert_includes title, "font-weight:700"
+    assert_includes declared(".deck-page-statistics>.card-body"), "padding:0"
+    assert_includes declared(".deck-statistics-header"), "border-block-end:1px solid var(--border-subtle)"
+    note = declared(".deck-statistics-note")
+    assert_includes note, "border-block-start:1px solid var(--border-subtle)"
+    assert_match(/margin:var\(--space-4\) 0 0/, note)
+    assert_includes note, "color:var(--text-muted)"
+    assert_includes declared(".stat-box-aside .stat-box-legal"), "color:var(--success)"
+    assert_includes declared(".stat-box-aside"), "color:var(--text-muted)"
+  end
 end

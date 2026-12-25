@@ -429,4 +429,11 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
       assert_operator ratio(@tokens.fetch("text-secondary"), @tokens.fetch(background)), :>=, 4.5, "on --#{background}"
     end
   end
+
+  test "LAY-118 the legal range in --success keeps AA on the box surfaces and the note in --text-muted too" do
+    %w[bg-surface bg-surface-elevated].each do |background|
+      assert_operator ratio(@tokens.fetch("success"), @tokens.fetch(background)), :>=, 4.5, "success on --#{background}"
+      assert_operator ratio(@tokens.fetch("text-muted"), @tokens.fetch(background)), :>=, 4.5, "note on --#{background}"
+    end
+  end
 end

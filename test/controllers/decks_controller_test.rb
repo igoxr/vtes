@@ -1183,7 +1183,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     values = css_select(".deck-page-statistics li").map { _1.text.squish }
     assert_equal [ "#{CardsHelper::CLAN_ICONS["Ventrue"]} Ventrue 2 cópias 66,7%", "#{CardsHelper::CLAN_ICONS["Brujah"]} Brujah 1 cópia 33,3%", "Grupo 3 3 cópias 100%",
                    "Master 5 cópias 62,5%", "Action 3 cópias 37,5%", "Sem disciplina 5 cópias 62,5%", "Auspex 3 cópias 37,5%" ], values
-    assert_select ".deck-page-statistics small", "Uma carta com mais de um clã, tipo ou disciplina conta em cada um; a soma pode passar do total."
+    assert_select ".deck-page-statistics small", "Uma carta com mais de um clã, tipo ou disciplina conta em cada um; a soma pode passar de 100%."
   end
 
   test "LAY-80 the statistics draw one bar per dimension, with no control in them" do
@@ -1255,7 +1255,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     get deck_path(deck)
 
     assert_select ".deck-page-statistics h2", "Estatísticas"
-    assert_select ".deck-page-statistics > p, .deck-page-statistics .card-body > p", text: "Distribuição calculada a partir das cartas atuais do deck"
+    assert_select ".deck-page-statistics .deck-statistics-header > p", text: "Distribuição calculada a partir das cartas atuais do deck"
     assert_select ".deck-page-statistics .deck-statistics-columns > section.stat-box", 2
     assert_select ".deck-page-statistics section.stat-box h3", text: "Cripta"
     assert_select ".deck-page-statistics section.stat-box h3", text: "Biblioteca"
@@ -1274,6 +1274,32 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".deck-page-statistics p.deck-detail-description", text: "Distribuição calculada a partir das cartas atuais do deck"
     assert_select ".text-secondary", count: 0
+  end
+
+  test "LAY-118 the statistics have a header with a rule under it, a note with a rule over it and the legal range as a reference" do
+    deck = stats_deck
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select ".deck-page-statistics > .card-body > header.deck-statistics-header > h2.deck-statistics-title", "Estatísticas"
+    assert_select ".deck-page-statistics header.deck-statistics-header > p.deck-detail-description"
+    assert_select ".deck-page-statistics .deck-statistics-columns + p.deck-statistics-note > small",
+                  "Uma carta com mais de um clã, tipo ou disciplina conta em cada um; a soma pode passar de 100%."
+    assert_select ".deck-page-statistics .stat-box-aside > .stat-box-legal", "Faixa legal 60–90"
+    assert_select ".deck-page-statistics .stat-box-legal", 1
+    assert_no_match(/passar do total/, css_select(".deck-page-statistics").text)
+  end
+
+  test "LAY-117 no legend item of the statistics is a control and the shares carry no bracket in the markup" do
+    deck = stats_deck
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    %w[a button input select [tabindex]].each { assert_select ".deck-page-statistics .stat-box .deck-distribution-legend #{_1}", 0 }
+    assert_select ".deck-page-statistics .stat-box .deck-distribution-item .deck-detail-share", minimum: 4
+    css_select(".deck-page-statistics .deck-detail-share").each { assert_no_match(/[()]/, _1.text) }
   end
 
   test "LAY-95 the crypt shows groups, min and max and average, and the library the legal range and the leaders" do

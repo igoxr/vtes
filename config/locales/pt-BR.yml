@@ -1097,7 +1097,7 @@ pt-BR:
       bar_groups: "Proporção dos grupos na cripta"
       bar_types: "Proporção dos tipos na biblioteca"
       bar_disciplines: "Proporção das disciplinas na biblioteca"
-      overlap_note: "Uma carta com mais de um clã, tipo ou disciplina conta em cada um; a soma pode passar do total."
+      overlap_note: "Uma carta com mais de um clã, tipo ou disciplina conta em cada um; a soma pode passar de 100%."
       none: "Nenhuma"
     strategy:
       title: "Estratégia"
