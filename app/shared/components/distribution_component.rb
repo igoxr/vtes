@@ -9,14 +9,16 @@ module Components
       def initialize(label:, copies:, share: nil, icon: nil, tone: nil) = super
     end
 
-    attr_reader :title, :rows, :bar_label, :empty, :heading
+    attr_reader :title, :rows, :bar_label, :empty, :heading, :note
 
-    # `empty` is the text of a distribution without rows, which draws no bar.
-    def initialize(title:, rows:, bar_label:, empty: nil, heading: :h3)
+    # `empty` is the text of a distribution without rows, which draws no bar; `note` a short text beside the title
+    # (LAY-96), outside the heading, and nothing changes in the markup without it.
+    def initialize(title:, rows:, bar_label:, empty: nil, heading: :h3, note: nil)
       @title = title
       @rows = rows
       @bar_label = bar_label
       @empty = empty
+      @note = note
       @heading = option!(heading, %i[h2 h3 h4 h5])
     end
 

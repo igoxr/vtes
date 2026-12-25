@@ -26,6 +26,35 @@ module DeckSummaryHelper
     end
   end
 
+  # The first bucket that is not "no discipline" (LAY-95): a dominant type or the leading discipline.
+  def leading_bucket(buckets)
+    buckets.find { |bucket, _| bucket != :none }
+  end
+
+  # "Combat 37 · 41,1%": the leading bucket with its copies and share of the section, or nil without one (LAY-95).
+  def leading_text(buckets, total)
+    name, copies = leading_bucket(buckets)
+    t("decks.statistics.leader", name:, copies:, share: deck_percent(copies * 100.0 / total)) if name
+  end
+
+  # "<occurrences> ocorrências · P%" of a distribution (LAY-96): the sum of the copies of its rows over the total of
+  # the section, so a sum past 100% shows. Nil for a distribution without rows.
+  def distribution_note(buckets, total)
+    return if buckets.empty? || total.to_i.zero?
+
+    occurrences = buckets.values.sum
+    t("deck_detail.distribution.note", count: occurrences, share: deck_percent(occurrences * 100.0 / total))
+  end
+
+  # "Grupo 6" or "Grupos 6–7" from the concrete groups of a crypt (LAY-95); "ANY" is no group, so nil when there is none.
+  def group_range(groups)
+    numbers = groups.keys.map(&:to_s).grep(/\A\d+\z/).map(&:to_i)
+    return if numbers.empty?
+
+    min, max = numbers.minmax
+    min == max ? t("deck_detail.distribution.group", group: min) : t("decks.statistics.groups_range", min:, max:)
+  end
+
   def crypt_description(crypt)
     groups = crypt.groups.map { t("deck_detail.crypt.group", group: _1) }.join(" / ")
 

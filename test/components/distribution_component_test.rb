@@ -73,4 +73,16 @@ class Components::DistributionComponentTest < ViewComponent::TestCase
     assert_no_selector "ul.deck-distribution-legend"
     assert_raises(ArgumentError) { Components::DistributionComponent.new(title: "T", rows: [], bar_label: "B", heading: :h1) }
   end
+
+  test "LAY-96 a note stays beside the title, outside the heading, and without it the markup has no heading wrapper" do
+    distribution(rows([ "Ventrue", 2, 100.0 ]), note: "2 ocorrências · 100%")
+
+    assert_selector ".deck-distribution-heading h3", text: "Cartas por clã", exact_text: true
+    assert_selector ".deck-distribution-heading .deck-distribution-note", text: "2 ocorrências · 100%"
+
+    distribution(rows([ "Ventrue", 2, 100.0 ]))
+
+    assert_selector ".deck-distribution-heading", count: 0
+    assert_selector ".deck-distribution-note", count: 0
+  end
 end

@@ -1,0 +1,24 @@
+<section class="stat-box" aria-labelledby="<%= id %>-title">
+  <div class="stat-box-header">
+    <div class="stat-box-title">
+      <span class="deck-tile"><%= render Components::IconComponent.new(icon, size: 18) %></span>
+      <h3 id="<%= id %>-title"><%= title %></h3>
+    </div>
+    <% if badges.any? || aside.present? %>
+      <div class="stat-box-badges">
+        <% badges.each do |badge| %>
+          <span class="<%= class_names("stat-badge", ("stat-badge--accent" if badge.accent)) %>">
+            <span class="stat-badge-label"><%= badge.label %></span>
+            <% if badge.seal %>
+              <span class="deck-line-capacity stat-badge-seal"><%= badge.value %></span>
+            <% else %>
+              <strong class="stat-badge-value"><%= badge.value %></strong>
+            <% end %>
+          </span>
+        <% end %>
+        <% if aside.present? %><span class="stat-box-aside"><%= aside %></span><% end %>
+      </div>
+    <% end %>
+  </div>
+  <%= content %>
+</section>

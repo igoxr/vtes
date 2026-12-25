@@ -358,6 +358,9 @@ pt-BR:
     distribution:
       group: "Grupo %{group}"
       no_discipline: "Sem disciplina"
+      note:
+        one: "%{count} ocorrência · %{share}"
+        other: "%{count} ocorrências · %{share}"
       copies:
         one: "cópia"
         other: "cópias"
@@ -1066,12 +1069,18 @@ pt-BR:
       confirm_remove: "Remover esta carta do deck?"
     statistics:
       title: "Estatísticas"
+      description: "Distribuição calculada a partir das cartas atuais do deck"
       crypt: "Cripta"
       library: "Biblioteca"
-      total: "Total de cartas"
-      capacity_min: "Capacidade mínima"
-      capacity_max: "Capacidade máxima"
-      capacity_average: "Capacidade média"
+      crypt_badge: "Cripta:"
+      library_badge: "Biblioteca:"
+      groups_range: "Grupos %{min}–%{max}"
+      legal_range: "Faixa legal %{min}–%{max}"
+      capacity_range: "Mín / Máx"
+      capacity_average: "Média"
+      top_type: "Tipo dominante"
+      top_discipline: "Disciplina líder"
+      leader: "%{name} %{copies} · %{share}"
       not_informed: "Não informada"
       clans: "Cartas por clã"
       groups: "Cartas por grupo"

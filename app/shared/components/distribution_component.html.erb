@@ -5,7 +5,14 @@
   <% end %>
 <% else %>
   <%= tag.div class: "deck-distribution deck-detail-distribution" do %>
-    <%= content_tag heading, title %>
+    <% if note.present? %>
+      <div class="deck-distribution-heading">
+        <%= content_tag heading, title %>
+        <span class="deck-distribution-note"><%= note %></span>
+      </div>
+    <% else %>
+      <%= content_tag heading, title %>
+    <% end %>
     <svg class="deck-detail-bar" viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label="<%= bar_label %>">
       <% segments.each_with_index do |(x, width), index| %>
         <rect x="<%= x %>" y="0" width="<%= width %>" height="4" class="<%= rows[index].tone %>" fill="currentColor"></rect>

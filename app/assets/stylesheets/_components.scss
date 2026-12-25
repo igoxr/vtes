@@ -1778,6 +1778,139 @@
     gap: var(--space-4);
   }
 
+  /* The box of numbers of "Estatísticas" and "Meu estilo" (LAY-92, LAY-94): tile, title and badges, then the content. */
+  .stat-box {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-inline-size: 0;
+    padding: var(--space-4);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+  }
+
+  .stat-box-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    padding-block-end: var(--space-3);
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .stat-box-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .stat-box-title h3 {
+    margin: 0;
+    font-size: var(--text-lg);
+  }
+
+  .stat-box-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .stat-box-aside {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  .stat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface-elevated);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-badge--accent {
+    border-color: var(--selected-border);
+    background: var(--selected-bg);
+  }
+
+  .stat-badge-label {
+    color: var(--text-secondary);
+  }
+
+  .stat-badge-value {
+    color: var(--text-primary);
+  }
+
+  /* The capacity seal of a badge or tile: wider than the square one of a line, and not moved to the front. */
+  .stat-badge-seal.deck-line-capacity {
+    inline-size: auto;
+    min-inline-size: 1.5rem;
+    padding-inline: var(--space-2);
+    order: 0;
+  }
+
+  .stat-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .stat-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-inline-size: 0;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface-elevated);
+  }
+
+  .stat-tile--accent {
+    border-color: var(--selected-border);
+    background: var(--selected-bg);
+  }
+
+  .stat-tile dt {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .stat-tile dd {
+    margin: 0;
+    font-weight: 700;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .deck-distribution-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-2);
+    margin-block-end: var(--space-2);
+  }
+
+  .deck-distribution-heading > :is(h2, h3, h4, h5) {
+    margin: 0;
+  }
+
+  .deck-distribution-note {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
   .deck-line-controls {
     display: flex;
     flex-wrap: nowrap;

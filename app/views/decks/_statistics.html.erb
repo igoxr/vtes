@@ -1,35 +1,46 @@
 <%# locals: (statistics:) %>
-<%# The counts of the deck (LAY-80): the totals and capacities of each section and a distribution bar per dimension (LAY-83), read only: the library's type pills above are the filter. %>
+<%# The counts of the deck (LAY-80, LAY-94, LAY-95): a box for the crypt and one for the library, each with the total in a badge, the capacity or the legal range in tiles and a distribution bar per dimension (LAY-83), read only: the library's type pills above are the filter. %>
 <%
   crypt = statistics.crypt
   library = statistics.library
   not_informed = t(".not_informed")
-  distribution = ->(title, bar, dimension, buckets, total) do
-    render Components::DistributionComponent.new(title:, rows: distribution_rows(dimension, buckets, total), bar_label: bar, empty: t(".none"), heading: :h4)
+  badge = Components::StatBoxComponent::Badge
+  icons = Components::DeckSectionComponent::SECTION_ICONS
+  legal_range = Deck::Legality::LIBRARY_RANGE
+  average = (number_with_precision(crypt.capacity_average, precision: 2) if crypt.capacity_average)
+  tiles = ->(*pairs) do
+    pairs = pairs.compact
+    next if pairs.empty?
+
+    tag.dl(class: "stat-tiles") do
+      safe_join(pairs.map { |label, value, accent| tag.div(tag.dt(label) + tag.dd(value), class: [ "stat-tile", ("stat-tile--accent" if accent) ]) })
+    end
   end
+  distribution = ->(title, bar, dimension, buckets, total) do
+    render Components::DistributionComponent.new(title:, rows: distribution_rows(dimension, buckets, total), bar_label: bar, empty: t(".none"), heading: :h4,
+                                                 note: distribution_note(buckets, total))
+  end
+  type_leader = leading_text(library.types, library.total)
+  discipline_leader = leading_text(library.disciplines, library.total)
 %>
 <h2><%= t(".title") %></h2>
+<p class="text-secondary"><%= t(".description") %></p>
 
 <div class="deck-statistics-columns">
-<div>
-<h3><%= t(".crypt") %></h3>
-<dl class="card-attributes">
-  <% { t(".total") => crypt.total, t(".capacity_min") => crypt.capacity_min || not_informed, t(".capacity_max") => crypt.capacity_max || not_informed,
-       t(".capacity_average") => (number_with_precision(crypt.capacity_average, precision: 2) if crypt.capacity_average) || not_informed }.each do |label, value| %>
-    <div class="card-attribute"><dt><%= label %></dt><dd><%= value %></dd></div>
+  <%= render Components::StatBoxComponent.new(id: "deck-statistics-crypt", title: t(".crypt"), icon: icons.fetch("crypt"), aside: group_range(crypt.groups),
+                                              badges: [ badge.new(label: t(".crypt_badge"), value: crypt.total) ]) do %>
+    <%= tiles.call([ t(".capacity_range"), (crypt.capacity_min ? "#{crypt.capacity_min} / #{crypt.capacity_max}" : not_informed) ],
+                   [ t(".capacity_average"), (average ? tag.span(average, class: "deck-line-capacity stat-badge-seal") : not_informed), true ]) %>
+    <%= distribution.call(t(".clans"), t(".bar_clans"), "clan", crypt.clans, crypt.total) %>
+    <%= distribution.call(t(".groups"), t(".bar_groups"), "group", crypt.groups, crypt.total) %>
   <% end %>
-</dl>
-<%= distribution.call(t(".clans"), t(".bar_clans"), "clan", crypt.clans, crypt.total) %>
-<%= distribution.call(t(".groups"), t(".bar_groups"), "group", crypt.groups, crypt.total) %>
-</div>
 
-<div>
-<h3><%= t(".library") %></h3>
-<dl class="card-attributes">
-  <div class="card-attribute"><dt><%= t(".total") %></dt><dd><%= library.total %></dd></div>
-</dl>
-<%= distribution.call(t(".types"), t(".bar_types"), "type", library.types, library.total) %>
-<%= distribution.call(t(".disciplines"), t(".bar_disciplines"), "discipline", library.disciplines, library.total) %>
-</div>
+  <%= render Components::StatBoxComponent.new(id: "deck-statistics-library", title: t(".library"), icon: icons.fetch("library"),
+                                              aside: t(".legal_range", min: legal_range.min, max: legal_range.max),
+                                              badges: [ badge.new(label: t(".library_badge"), value: library.total) ]) do %>
+    <%= tiles.call((type_leader ? [ t(".top_type"), type_leader, true ] : nil), (discipline_leader ? [ t(".top_discipline"), discipline_leader ] : nil)) %>
+    <%= distribution.call(t(".types"), t(".bar_types"), "type", library.types, library.total) %>
+    <%= distribution.call(t(".disciplines"), t(".bar_disciplines"), "discipline", library.disciplines, library.total) %>
+  <% end %>
 </div>
 <p class="mb-0"><small><%= t(".overlap_note") %></small></p>

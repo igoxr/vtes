@@ -31,4 +31,28 @@ class DeckSummaryHelperTest < ActionView::TestCase
     assert_includes with.icon, "icon--clan"
     assert_nil without.icon
   end
+
+  test "LAY-95 leading_bucket is the first bucket and never Sem disciplina" do
+    assert_equal [ "Auspex", 3 ], leading_bucket({ none: 5, "Auspex" => 3 })
+    assert_nil leading_bucket({ none: 5 })
+    assert_nil leading_bucket({})
+  end
+
+  test "LAY-95 leading_text writes the name, the copies and the share, and nothing without a leader" do
+    assert_equal "Combat 37 · 41,1%", leading_text({ "Combat" => 37, "Action" => 10 }, 90)
+    assert_nil leading_text({ none: 4 }, 4)
+  end
+
+  test "LAY-95 group_range is one group, a range of the numbered ones, or nothing" do
+    assert_equal "Grupo 3", group_range({ "3" => 2 })
+    assert_equal "Grupos 3–4", group_range({ "4" => 5, "3" => 2, "ANY" => 1 })
+    assert_nil group_range({ "ANY" => 1 })
+    assert_nil group_range({})
+  end
+
+  test "LAY-96 distribution_note sums the copies of the rows over the total, past 100% when a card counts twice" do
+    assert_equal "12 ocorrências · 150%", distribution_note({ "Action" => 8, "Combat" => 4 }, 8)
+    assert_equal "1 ocorrência · 12,5%", distribution_note({ "Action" => 1 }, 8)
+    assert_nil distribution_note({}, 8)
+  end
 end

@@ -565,14 +565,13 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     get deck_path(deck)
 
     assert_select "h2", "Estatísticas"
-    assert_select ".deck-page-statistics dl.card-attributes .card-attribute", text: /Total de cartas\s*3/
-    assert_select ".deck-page-statistics .card-attribute", text: /Capacidade mínima\s*4/
-    assert_select ".deck-page-statistics .card-attribute", text: /Capacidade máxima\s*10/
-    assert_select ".deck-page-statistics .card-attribute", text: /Capacidade média\s*6,00/
+    assert_select ".deck-page-statistics .stat-badge", text: /Cripta:\s*3/
+    assert_select ".deck-page-statistics .stat-tile", text: /Mín \/ Máx\s*4 \/ 10/
+    assert_select ".deck-page-statistics .stat-tile", text: /Média\s*6,00/
     assert_select ".deck-page-statistics li", text: /\A\S Ventrue 2 cópias 66,7%\z/
     assert_select ".deck-page-statistics li", text: /\A\S Brujah 1 cópia 33,3%\z/
     assert_select ".deck-page-statistics li", text: /\AGrupo 3 3 cópias 100%\z/
-    assert_select ".deck-page-statistics .card-attribute", text: /Total de cartas\s*8/
+    assert_select ".deck-page-statistics .stat-badge", text: /Biblioteca:\s*8/
     assert_select ".deck-page-statistics li", text: /\AMaster 5 cópias 62,5%\z/
     assert_select ".deck-page-statistics li", text: /\AAction 3 cópias 37,5%\z/
     assert_select ".deck-page-statistics li", text: /\ASem disciplina 5 cópias 62,5%\z/
@@ -1177,8 +1176,9 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     get deck_path(deck)
 
     assert_select ".deck-page-statistics.card h2", "Estatísticas"
-    totals = css_select(".deck-page-statistics .card-attribute").map { [ _1.at_css("dt").text.squish, _1.at_css("dd").text.squish ] }
-    assert_equal [ [ "Total de cartas", "3" ], [ "Capacidade mínima", "4" ], [ "Capacidade máxima", "10" ], [ "Capacidade média", "6,00" ], [ "Total de cartas", "8" ] ], totals
+    totals = css_select(".deck-page-statistics .stat-badge").map { _1.text.squish } +
+             css_select(".deck-page-statistics .stat-tile").map { [ _1.at_css("dt").text.squish, _1.at_css("dd").text.squish ] }
+    assert_equal [ "Cripta: 3", "Biblioteca: 8", [ "Mín / Máx", "4 / 10" ], [ "Média", "6,00" ], [ "Tipo dominante", "Master 5 · 62,5%" ], [ "Disciplina líder", "Auspex 3 · 37,5%" ] ], totals
     values = css_select(".deck-page-statistics li").map { _1.text.squish }
     assert_equal [ "#{CardsHelper::CLAN_ICONS["Ventrue"]} Ventrue 2 cópias 66,7%", "#{CardsHelper::CLAN_ICONS["Brujah"]} Brujah 1 cópia 33,3%", "Grupo 3 3 cópias 100%",
                    "Master 5 cópias 62,5%", "Action 3 cópias 37,5%", "Sem disciplina 5 cópias 62,5%", "Auspex 3 cópias 37,5%" ], values
@@ -1207,8 +1207,8 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     get deck_path(deck)
 
     assert_select ".deck-page-statistics h2", "Estatísticas"
-    assert_select ".deck-page-statistics .card-attribute", text: /Capacidade mínima\s*Não informada/
-    assert_select ".deck-page-statistics .card-attribute", text: /Capacidade média\s*Não informada/
+    assert_select ".deck-page-statistics .stat-tile", text: /Mín \/ Máx\s*Não informada/
+    assert_select ".deck-page-statistics .stat-tile", text: /Média\s*Não informada/
     assert_select ".deck-page-statistics li", text: /\A\S Ventrue 1 cópia 100%\z/
   end
 
@@ -1219,7 +1219,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     get deck_path(deck)
 
     assert_select ".deck-page-statistics .deck-distribution-empty", text: "Nenhuma", count: 4
-    assert_select ".deck-page-statistics svg", 0
+    assert_select ".deck-page-statistics svg.deck-detail-bar", 0
   end
 
   test "LAY-83 the statistics escape the names of the buckets and a card of two types counts in both" do
@@ -1236,6 +1236,97 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-page-statistics li", text: /\A<b>Odd<\/b> Clan 2 cópias 100%\z/
     assert_select ".deck-page-statistics li", text: /\AAction 4 cópias 100%\z/
     assert_select ".deck-page-statistics li", text: /\ACombat 4 cópias 100%\z/
+  end
+
+  def stats_deck(user = @one)
+    deck = Deck.create!(user:, name: "Stats")
+    deck.deck_cards.create!(card: vampire(id: 200_002, name: "Anson", group: "3", capacity: 4, clan: "Ventrue"), quantity: 2)
+    deck.deck_cards.create!(card: vampire(id: 200_003, name: "Brujah Rebel", group: "4", capacity: 10, clan: "Brujah"), quantity: 1)
+    deck.deck_cards.create!(card: library_card(id: 100_002, name: "Blood Doll", type: "Master"), quantity: 5)
+    deck.deck_cards.create!(card: library_card(id: 100_003, name: "Forced Awakening", type: "Action", discipline: [ "AUS", "Auspex" ]), quantity: 3)
+    deck
+  end
+
+  test "LAY-94 the statistics have the description and two boxes with the total in a badge and no bracket" do
+    deck = stats_deck
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select ".deck-page-statistics h2", "Estatísticas"
+    assert_select ".deck-page-statistics > p, .deck-page-statistics .card-body > p", text: "Distribuição calculada a partir das cartas atuais do deck"
+    assert_select ".deck-page-statistics .deck-statistics-columns > section.stat-box", 2
+    assert_select ".deck-page-statistics section.stat-box h3", text: "Cripta"
+    assert_select ".deck-page-statistics section.stat-box h3", text: "Biblioteca"
+    assert_equal [ "Cripta: 3", "Biblioteca: 8" ], css_select(".deck-page-statistics .stat-badge").map { _1.text.squish }
+    assert_no_match(/\[\d+\]/, css_select(".deck-page-statistics").text)
+    assert_select ".deck-page-statistics .stat-tile dt", text: "Total", count: 0
+    assert_select "h2#deck-crypt", "Cripta [3]"
+    assert_select "h2#deck-library", "Biblioteca [8]"
+  end
+
+  test "LAY-95 the crypt shows groups, min and max and average, and the library the legal range and the leaders" do
+    deck = stats_deck
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select ".deck-page-statistics .stat-box-aside", text: "Grupos 3–4"
+    assert_select ".deck-page-statistics .stat-box-aside", text: "Faixa legal 60–90"
+    tiles = css_select(".deck-page-statistics .stat-tile").to_h { [ _1.at_css("dt").text.squish, _1.at_css("dd").text.squish ] }
+    assert_equal({ "Mín / Máx" => "4 / 10", "Média" => "6,00", "Tipo dominante" => "Master 5 · 62,5%", "Disciplina líder" => "Auspex 3 · 37,5%" }, tiles)
+    assert_select ".deck-page-statistics .stat-tile--accent dt", text: "Tipo dominante"
+  end
+
+  test "LAY-95 a deck with one group says Grupo, an empty one has no leader and the capacity is Não informada" do
+    deck = Deck.create!(user: @one, name: "One")
+    deck.deck_cards.create!(card: vampire(id: 200_002, name: "Nameless", group: "3", capacity: nil, clan: "Ventrue"), quantity: 1)
+    deck.deck_cards.create!(card: library_card(id: 100_002, name: "Blood Doll", type: "Master"), quantity: 2)
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select ".deck-page-statistics .stat-box-aside", text: "Grupo 3"
+    assert_select ".deck-page-statistics .stat-tile", text: /Mín \/ Máx\s*Não informada/
+    assert_select ".deck-page-statistics .stat-tile", text: /Tipo dominante\s*Master 2 · 100%/
+    assert_select ".deck-page-statistics .stat-tile dt", text: "Disciplina líder", count: 0
+
+    empty = Deck.create!(user: @one, name: "Empty")
+    get deck_path(empty)
+
+    assert_select ".deck-page-statistics .stat-box-aside", text: /Grupo/, count: 0
+    assert_select ".deck-page-statistics .stat-box-aside", text: "Faixa legal 60–90"
+    assert_select ".deck-page-statistics .stat-tile dt", text: /Tipo dominante|Disciplina líder/, count: 0
+  end
+
+  test "LAY-95 Sem disciplina comes first and is never the leading discipline" do
+    deck = Deck.create!(user: @one, name: "None")
+    deck.deck_cards.create!(card: library_card(id: 100_002, name: "Blood Doll", type: "Master"), quantity: 5)
+    deck.deck_cards.create!(card: library_card(id: 100_003, name: "Forced Awakening", type: "Action", discipline: [ "AUS", "Auspex" ]), quantity: 3)
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_equal "Sem disciplina 5 cópias 62,5%", css_select(".deck-page-statistics .deck-detail-distribution").last.css("li").first.text.squish
+    assert_select ".deck-page-statistics .stat-tile", text: /Disciplina líder\s*Auspex 3 · 37,5%/
+    assert_select ".deck-page-statistics .stat-tile", text: /Disciplina líder\s*Sem disciplina/, count: 0
+  end
+
+  test "LAY-96 each distribution shows its occurrences and the share past 100%, and the filtering box has no note" do
+    deck = Deck.create!(user: @one, name: "Both")
+    both = library_card(id: 100_004, name: "Both", type: "Action")
+    both.card_card_types.create!(card_type: CardType.find_or_create_by!(name: "Combat"))
+    deck.deck_cards.create!(card: both, quantity: 4)
+    deck.deck_cards.create!(card: library_card(id: 100_002, name: "Blood Doll", type: "Master"), quantity: 4)
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    notes = css_select(".deck-page-statistics .deck-distribution-note").map { _1.text.squish }
+    assert_includes notes, "12 ocorrências · 150%"
+    assert_includes notes, "8 ocorrências · 100%"
+    assert_select ".deck-page-statistics .deck-distribution-heading h4", text: "Cartas por tipo"
+    assert_select "section[aria-labelledby=deck-library] .deck-distribution-note", 0
   end
 
   test "LAY-62 an empty deck shows both sections empty, without summaries or distribution" do
