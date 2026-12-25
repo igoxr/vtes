@@ -24,7 +24,7 @@
   discipline_leader = leading_text(library.disciplines, library.total)
 %>
 <h2><%= t(".title") %></h2>
-<p class="text-secondary"><%= t(".description") %></p>
+<p class="deck-detail-description"><%= t(".description") %></p>
 
 <div class="deck-statistics-columns">
   <%= render Components::StatBoxComponent.new(id: "deck-statistics-crypt", title: t(".crypt"), icon: icons.fetch("crypt"), aside: group_range(crypt.groups),

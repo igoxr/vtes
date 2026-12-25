@@ -2199,9 +2199,10 @@
     position: relative;
   }
 
+  /* The text starts after the end of the button: 1px of inset plus its 2.5rem (LAY-110). */
   .deck-detail-search .form-control {
     min-block-size: 0;
-    padding-inline-start: 2.5rem;
+    padding-inline-start: 3rem;
   }
 
   /* The filled button sits 1px inside the field, so the field's border stays whole (LAY-99). */
@@ -2210,6 +2211,8 @@
     inset-block: 1px;
     inset-inline-start: 1px;
     z-index: 1;
+    inline-size: 2.5rem;
+    padding-inline: 0;
     border-radius: var(--radius-sm);
     color: var(--text-secondary);
   }

@@ -170,6 +170,16 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/\[\d+\]/, css_select("main").text)
   end
 
+  test "LAY-109 the scope text takes the context's secondary ink, not the Bootstrap utility" do
+    two_decks
+    sign_in_as @one
+
+    get style_profile_path
+
+    assert_select ".style-profile-header p.deck-detail-description", text: "Calculado com as cartas de todos os seus decks."
+    assert_select ".text-secondary", count: 0
+  end
+
   test "LAY-92 each box has its tile and its badges, and a badge without data is left out" do
     two_decks
     sign_in_as @one

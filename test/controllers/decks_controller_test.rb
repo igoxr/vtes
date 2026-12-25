@@ -1265,6 +1265,16 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2#deck-library", "Biblioteca [8]"
   end
 
+  test "LAY-109 the statistics description takes the context's secondary ink, not the Bootstrap utility" do
+    deck = stats_deck
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select ".deck-page-statistics p.deck-detail-description", text: "Distribuição calculada a partir das cartas atuais do deck"
+    assert_select ".text-secondary", count: 0
+  end
+
   test "LAY-95 the crypt shows groups, min and max and average, and the library the legal range and the leaders" do
     deck = stats_deck
     sign_in_as @one

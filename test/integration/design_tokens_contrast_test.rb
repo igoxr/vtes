@@ -421,4 +421,12 @@ class DesignTokensContrastTest < ActiveSupport::TestCase
     assert_operator ratio(@tokens.fetch("accent-primary"), @tokens.fetch("selected-bg")), :>=, 4.5
     assert_in_delta 5.73, ratio(@tokens.fetch("accent-primary"), @tokens.fetch("selected-bg")), TOLERANCE
   end
+
+  test "LAY-109 the description and scope texts keep AA in the page ink and in the surface ink" do
+    page = lightest(page_corners)
+    assert_operator ratio(@tokens.fetch("text-on-wash-secondary"), page), :>=, 4.5, "on the page gradient"
+    %w[bg-canvas bg-surface bg-surface-elevated].each do |background|
+      assert_operator ratio(@tokens.fetch("text-secondary"), @tokens.fetch(background)), :>=, 4.5, "on --#{background}"
+    end
+  end
 end

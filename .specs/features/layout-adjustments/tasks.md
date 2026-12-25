@@ -237,7 +237,7 @@ Um Desenvolvedor, em sequência; depois da Fase 8. E1–E4 = A, E5 = B. A S39 do
 
 Um Desenvolvedor, em sequência; depende da Fase 9. Capturas: `.specs/features/layout-adjustments/captures/{deck,meu-estilo,estatisticas}.html`. SCSS alterado pede `bin/rails dartsass:build` antes do gate. Asserção do desenho anterior é reescrita no lugar, com o mesmo número ou mais.
 
-- [ ] **S44** Textos legíveis e busca sem letra coberta - LAY-109, LAY-110 **[Desenvolvedor]**
+- [x] **S44** Textos legíveis e busca sem letra coberta - LAY-109, LAY-110 **[Desenvolvedor]**
   Where: `decks/_statistics.html.erb`, `style_profiles/show.html.erb`, `_components.scss` (`.deck-detail-search`). Depende de: S38. Testes: LAY-109 nenhuma classe `text-secondary` em `app/views`, `app/shared` e `app/helpers`, a classe nova nos dois textos e contraste ≥ 4,5:1; LAY-110 recuo do campo maior que o fim do botão no CSS compilado, com o teste LAY-99 mantido.
   Gate: `test/controllers/decks_controller_test.rb test/controllers/style_profiles_controller_test.rb test/controllers/precons_controller_test.rb test/controllers/twda_decks_controller_test.rb test/components/deck_detail_component_test.rb test/integration/bootstrap_integration_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
   Commit: `fix(decks): tornar legíveis as descrições e o texto da busca`

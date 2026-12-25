@@ -238,6 +238,23 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_no_match(/border(-\w+)*:\s*(0|none)/, declared(".deck-detail-search .form-control"))
   end
 
+  test "LAY-109 no view, component or helper uses the Bootstrap text-secondary utility, which paints the neutral fill" do
+    offenders = %w[app/views app/shared app/helpers].flat_map { Dir[Rails.root.join(_1, "**/*.{erb,rb}")] }.select do |path|
+      File.read(path).match?(/(?<![\w-])text-secondary(?![\w-])/)
+    end
+    assert_empty offenders.map { Pathname(_1).relative_path_from(Rails.root).to_s }
+    assert_includes declared(".deck-detail-description"), "color:var(--text-secondary)"
+  end
+
+  test "LAY-110 the field's text starts after the end of the search button, which is 1px inside the field" do
+    field = declared(".deck-detail-search .form-control")[/padding-inline-start:([\d.]+)rem/, 1].to_f
+    button = declared(".deck-detail-search .deck-detail-search-button")
+    width = button[/inline-size:([\d.]+)rem/, 1].to_f
+    assert_operator width, :>, 0, "the button has a fixed width"
+    assert_operator field * 16, :>, 1 + width * 16
+    assert_includes button, "inset-inline-start:1px"
+  end
+
   test "LAY-100 the preview button takes its own room: the name wraps, the button neither overlays nor shrinks" do
     assert_includes declared(".deck-line-name"), "display:flex"
     assert_includes declared(".deck-line-name a"), "overflow-wrap:anywhere"
