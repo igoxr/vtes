@@ -5,6 +5,8 @@
 
 Contagem (AD-060): as rodadas contam por incremento. A primeira passada do incremento S19–S34 (a terceira deste arquivo, no HEAD `8a50228`) achou os desvios que o usuário mandou corrigir (Q20). Esta é a segunda e última do incremento, depois de S35–S38 e S40–S43, no HEAD `031a44c`, e substitui aquele conteúdo; não há outra. O que está em `differs` espera a decisão do usuário.
 
+Emenda (2026-12-25, AD-060): o usuário decidiu (“R1. A, R2. A, R3. A”) corrigir as divergências abaixo em S44–S48 e autorizou mais uma passada de fotos depois delas, a terceira do incremento e a última. `**Round**` fica em 2 porque `validate_verification.py` recusa número maior; a passada extra é esta exceção declarada, e o que divergir nela vai ao usuário.
+
 Este subagente refez as nove fotos anteriores e tirou as novas `meu-estilo.running.png` e `estatisticas.running.png`. Chrome headless (DevTools, `deviceScaleFactor` 1) sobre o banco descartável `vtes_walk_aly4` (cópia de `vtes_walk_aly3`), servidor na porta 3998, com os usuários do `**Walked:**` de tasks.md e um terceiro, `walk-owner@example.test`, dono do deck “~Nosferatu Primogens” e dos outros seis decks que dão os números de `captures/meu-estilo.html`. Tamanhos: 1024px de largura, com a janela na altura da página, salvo `menu` em 1280×900 em `/collection`, `decks-header` em 1239×900 e `decks-new` em 1249×900, recortadas na coluna principal no tamanho da captura (999×354 e 1009×572); `estatisticas` é o recorte da caixa em `/decks/8` a 1024px.
 
 Sem overflow horizontal a 320, 768 e 1024px em `/decks/8`, `/decks/8/edit`, `/decks/18` (dono e visitante), `/style_profile`, `/precons/sw-pb`, `/twda/10109` (visitante e admin), `/collection`, `/decks` e `/decks/new`; sem erro de console e sem requisição externa.

@@ -129,6 +129,7 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 - Aprovação da spec e das fatias dos ajustes 9 e 10 (2026-12-24, relayed pelo Orquestrador), verbatim: "spec aprovada pode implementar." - critérios LAY-79–LAY-89 e fatias S30–S34.
 - Ajuste 11 e correção das telas (2026-12-25, Q20 e Q21, relayed pelo Orquestrador), verbatim: "aprovado, seguir com as recomendações." - aprova LAY-90–LAY-96, LAY-98 e LAY-99–LAY-108 e as fatias S35–S38 e S40–S43. Interpretação relayed pelo Orquestrador: Q21 = E1 A, badge só na caixa “Estatísticas” (LAY-94); E2 A, a badge substitui colchete, pílula do topo e quadro “Total” (LAY-94, LAY-95); E3 A, clã com mais cópias e empates, dois tipos, três disciplinas (LAY-93); E4 A, sem “Mid-Cap” (LAY-98); E5 B, o destaque ao passar o ponteiro não entra (LAY-97 retirado). Q20 = N1 A, corrigir todos os desvios da página do deck contra `captures/deck.html`, mantendo dados e regras do sistema (LAY-99–LAY-108); N2 A, “Salvar correção” fica neutro e a diferença é registrada (LAY-49). AD-060.
 - Pedidos do ajuste 11, verbatim: "Melhore o layout da Página Meu Estilo conforme proposta"; "E atualize o breadcrumb da página /style_profile de Perfil de estilo para Meu estilo"; "Melhore o layout da box Estatisticas conforme proposta (considere retirar os valores entre cochetes e utilizar as badges conforme proposta de Meu Estilo" - critérios LAY-90–LAY-96 e LAY-98.
+- Correção final das telas (2026-12-25, relayed pelo Orquestrador), verbatim: "R1. A, R2. A, R3. A" - aprova LAY-109–LAY-120 e as fatias S44–S48. Interpretação relayed pelo Orquestrador: R1 A, campo −/+ com botões de 24px e cerca de 78px de largura, e correção dos defeitos (LAY-105, LAY-109–LAY-114); R2 A, corrigir todas as divergências de estilo (LAY-112, LAY-115–LAY-120); R3 A, mais uma rodada final de fotos, e o que ainda divergir vai ao usuário (AD-060).
 
 ## User Stories
 
@@ -366,12 +367,35 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 4. **LAY-102** WHEN cartões da cripta, da biblioteca ou das sugestões dividem uma fileira THEN the system SHALL alinhá-los pelo topo, sem margem própria no primeiro.
 5. **LAY-103** WHEN uma linha da cripta de `/decks/:id` é exibida ao dono THEN the system SHALL seguir `.specs/features/layout-adjustments/captures/deck.html`: capacidade, nome com o grupo e, logo abaixo, clã e disciplinas; os controles à direita, com cerca de 50px de altura a 1024px quando o nome cabe numa linha; em viewport estreito e na ordem de leitura o nome SHALL vir antes dos controles.
 6. **LAY-104** WHEN uma linha da biblioteca de `/decks/:id` é exibida ao dono THEN the system SHALL mostrar nome à esquerda e controles à direita numa só linha, com cerca de 41px de altura a 1024px quando o nome cabe, e o nome antes dos controles na ordem de leitura.
-7. **LAY-105** WHEN o dono vê o ajuste de quantidade THEN the system SHALL desenhar “−”, o campo e “+” como uma pílula única, com cerca de 74px de largura, mantendo o campo editável, os rótulos, os limites e o foco visível de cada parte (LAY-52, LAY-63).
+7. **LAY-105** WHEN o dono vê o ajuste de quantidade THEN the system SHALL desenhar “−”, o campo e “+” como um controle único de cerca de 78px de largura, com “−” e “+” de 24px (R1 = A), contorno e cantos de LAY-112, mantendo o campo editável, os rótulos, os limites e o foco visível de cada parte (LAY-52, LAY-63).
 8. **LAY-106** WHEN a seção “Sugestões da TWDA” é exibida THEN the system SHALL mostrar o ladrilho com troféu ao lado do título, as abas à direita dele quando houver espaço, o tipo ou o clã em chip e um espaço entre o ícone e o texto de “+ Adicionar”.
 9. **LAY-107** WHEN o cabeçalho do deck é exibido THEN the system SHALL mostrar o cadeado em “Deck privado”, o ✓ em “Deck legal” e os clãs em negrito e, para o dono, a nota “Ajuste quantidades inline…” no canto superior direito quando houver espaço; “Deck público” e “Fora da faixa legal” ficam sem ícone, porque a captura não os desenha.
 10. **LAY-108** WHEN o modal “Remover este deck?” abre THEN the system SHALL mostrar o ladrilho com a lixeira à esquerda do título, com textos, botões e confirmação atuais (LAY-61).
 
 **Independent Test**: Abrir `/decks/:id` como dono e como visitante, `/precons/sw-pb` e `/twda/10109` a 320, 768 e 1024px, e comparar com as capturas.
+
+### P1: Correção final das telas (R1, R2)
+
+**User Story**: Como pessoa que usa a página do deck, “Meu estilo”, precons e TWDA, quero textos legíveis e o desenho das propostas, para ler sem esforço e sem palavras partidas.
+
+**Why P1**: Divergências da rodada final de fotos (`screens.md`, commit `ae31f9c`); o usuário mandou corrigir os defeitos e todas as divergências de estilo (R1 = A, R2 = A).
+
+**Acceptance Criteria**:
+
+1. **LAY-109** WHEN a descrição de “Estatísticas” e o texto de escopo de “Meu estilo” são exibidos THEN the system SHALL pintá-los com o token de texto secundário do contexto, com contraste ≥ 4,5:1 sobre o fundo, e nenhuma view SHALL usar a utilidade `text-secondary` do Bootstrap, que aqui resolve para o preenchimento neutro.
+2. **LAY-110** WHEN o campo de busca de `/precons/:id` e `/twda/:id` é exibido THEN the system SHALL começar o texto depois do fim do botão da lupa, sem cobrir nenhuma letra, a 320px, 768px e 1024px.
+3. **LAY-111** WHEN a cripta de `/decks/:id` é exibida THEN the system SHALL usar duas colunas só quando cada linha couber com nome e atributos em duas linhas de texto, e uma coluna nos demais casos, mantendo a altura de LAY-103 a 1024px.
+4. **LAY-112** WHEN o dono vê o ajuste de quantidade THEN the system SHALL desenhá-lo com contorno discreto de 1px no token de borda sutil e cantos de raio pequeno, sem pontas em semicírculo, com “−” e “+” de pelo menos 24px de lado, mantendo o foco visível e o limite em `forced-colors` (LAY-52).
+5. **LAY-113** WHEN uma carta de dois ou mais tipos aparece numa linha do dono THEN the system SHALL mostrar as badges dos tipos na largura do texto, lado a lado sob o nome, sem esticar nem encostar nos controles; precon e TWDA não mudam.
+6. **LAY-114** WHILE a largura não comporta nome e controles na mesma linha the system SHALL levar os controles para baixo do nome nas linhas do dono, sem partir uma palavra que caiba na linha.
+7. **LAY-115** WHEN as abas das sugestões são exibidas THEN the system SHALL agrupá-las numa caixa com borda, com a ativa preenchida (LAY-101) e em peso 600, sem sublinhado; sob `forced-colors: active` a ativa SHALL manter marca própria.
+8. **LAY-116** WHEN o nome de uma carta sugerida é exibido THEN the system SHALL mostrá-lo sem sublinhado em repouso, como nas linhas da cripta e da biblioteca, com sublinhado ao passar o ponteiro.
+9. **LAY-117** WHEN uma distribuição de “Meu estilo” ou “Estatísticas” é exibida THEN the system SHALL desenhar a barra com 8px de altura e pontas arredondadas, e cada item da legenda num chip com borda e fundo, percentual sem parênteses e todos alinhados entre si; os chips não são controles (LAY-83), e a distribuição que filtra não muda.
+10. **LAY-118** WHEN a caixa “Estatísticas” é exibida THEN the system SHALL mostrar o título em `--text-xl` e negrito, sem vazio acima dele, um fio entre o cabeçalho e as caixas, a nota de sobreposição em cinza com fio e espaço acima, terminando em “a soma pode passar de 100%.”, e “Faixa legal 60–90” em `--success`.
+11. **LAY-119** WHEN “Meu estilo” é exibida com cartas THEN the system SHALL envolver a página num painel único com borda e fundo escuro, com título de página (`--text-2xl`, negrito), as pílulas à direita do título quando houver espaço e alinhadas entre si, um fio entre o cabeçalho e as caixas e a nota em cinza com fio acima.
+12. **LAY-120** WHEN a faixa “Assinatura do jogador” é exibida THEN the system SHALL mostrar o título em maiúsculas por estilo, as partes na mesma linha de base e um “•” decorativo entre elas, oculto a leitores de tela.
+
+**Independent Test**: Abrir `/decks/:id` como dono, `/style_profile`, `/precons/sw-pb` e `/twda/10109` a 320, 768, 1024 e 1440px e comparar com as capturas.
 
 ### Inventário de atributos visuais existentes
 
@@ -440,6 +464,7 @@ O catálogo armazena níveis `inferior`/`superior` em `card_discipline.level`; r
 | Deck: o mesmo número na pílula e no grupo de cada tipo. | Podem diferir (por exemplo, pílula “Combat 34” e grupo “Combat [27]”): a pílula conta a carta em cada tipo dela, e o grupo mostra cada carta uma vez. | LAY-62, LAY-66. | yes — usuário confirmou; AD-060. |
 | Deck: descrições “4 vampiros únicos · Mínimo 12” e “18 cartas únicas · Faixa legal 60–90”, e contexto “Baseado em decks vencedores…”. | As descrições de precon/TWDA e o texto de contexto atual. | LAY-65, LAY-66, LAY-68. | yes — usuário confirmou; AD-060. |
 | Deck: prévia que segue o ponteiro, sem botão na linha. | Prévia no canto fixo e botão “Prévia” em cada linha. | LAY-39. | yes — usuário confirmou; AD-060. |
+| Deck: “−” e “+” com 22px e controle de cerca de 74px. | Botões de 24px e controle de cerca de 78px, pelo alvo de toque. | LAY-105 e LAY-112 (R1 = A). | yes — usuário confirmou; AD-060. |
 | Selos “N cartas”/“N decks” em `#3b040c`, `#ff758f` e borda `#ff4d6d` a 30%. | Os mesmos papéis nos tokens `--selected-bg`, `--accent-primary` e `--selected-border`. | LAY-56 (Q36, AD-053). | yes — usuário confirmou; AD-057. |
 
 ## Sources

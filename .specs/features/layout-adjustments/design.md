@@ -256,6 +256,22 @@ Quase tudo é CSS e ordem de marcação; nenhuma rota, regra ou dado muda. Altur
 - **Sugestões (LAY-101, LAY-106)**: `compact.html.erb` ganha um cabeçalho flex com `.deck-tile` e `trophy`, título e abas. A aba ativa usa os tokens do selecionado na regra de `.nav-pills`, que é a variante `:pills` de `NavTabsComponent`. Tipo e clã usam `BadgeComponent`. “+ Adicionar” passa a usar `action_label`, que envolve o texto e recebe o espaço já definido para os outros botões.
 - **Cabeçalho e modal (LAY-107, LAY-108)**: `deck_header_summary` devolve os clãs em `<strong>`, escapados com `safe_join`. O cadeado pede `lock.svg` novo (Bootstrap Icons 1.11.3, MIT), que entra em `CATALOG` de `icon_component_test.rb`; o ✓ é `check-lg`, e a lixeira do modal, `trash` em `.deck-tile`.
 
+### Incremento: correção final das telas (R1, R2, LAY-109–LAY-120, AD-060)
+
+CSS e marcação; nenhuma rota, regra ou dado muda. Como antes, os testes fixam classes, ordem e CSS compilado, e as medidas se provam por foto (AD-014).
+
+- **Causa do texto ilegível (LAY-109)**: a utilidade `.text-secondary` do Bootstrap usa `$secondary`, que é `--bg-surface-hover` (`_bootstrap_variables.scss:8`). As duas ocorrências são `decks/_statistics.html.erb:27` e `style_profiles/show.html.erb:21`; ambas passam a `.deck-detail-description`, que usa `var(--text-secondary)` do contexto. Um teste varre `app` atrás da classe, e o de contraste mede o texto sobre o fundo do painel.
+- **Busca (LAY-110)**: o recuo do texto (`2.5rem`, 40px) é menor que o fim do botão (43px); passa a `3rem`.
+- **Linhas do dono (LAY-111–LAY-114)**, sempre sob `.deck-page` ou `.deck-line--owner`, sem tocar precon e TWDA:
+  - as duas colunas da cripta vêm de `_components.scss:1533`; na página do deck a grade passa a `auto-fit` com mínimo de cerca de 26rem por coluna, o que dá uma coluna a 1024px, como na captura, e duas a 1440px;
+  - o stepper vai a `1.5rem` por botão, com `--border-subtle` e `--radius-sm` no lugar de `--text-muted` e `--radius-pill`;
+  - as badges de tipo ganham um contêiner `.deck-line-types` em `DeckSectionComponent`, com `display: contents` por padrão e flex só na linha do dono, onde hoje cada badge vira uma linha do grid;
+  - em largura estreita os controles vão para uma linha própria do grid; o nome troca `overflow-wrap: anywhere` por `break-word`.
+- **Sugestões (LAY-115, LAY-116)**: a caixa é a `.nav` do cabeçalho das sugestões; o sublinhado vem de `.nav-link[aria-current="page"]` (`_bootstrap_theme.scss:186`), que continua valendo na navbar e nas outras abas. O peso 600 é a marca além da cor, e `forced-colors` ganha borda `Highlight`.
+- **Distribuições (LAY-117)**: regras sob `.stat-box`, porque `.deck-detail-bar` e `.deck-detail-share` também servem à caixa da Biblioteca, a precon e a TWDA, cujas fotos já conferem. O desnível de 2px e 4px vem da margem geral `li + li` (`_base.scss:162`), zerada na legenda, nas pílulas e na assinatura.
+- **Estatísticas (LAY-118)**: `--text-xl` (22px) é o token mais próximo dos 24px da proposta. Fios com `--border-subtle`. O verde é da faixa como referência, não do deck: o estado legal ou ilegal continua no selo do cabeçalho. A nota muda só em `decks.statistics.overlap_note`; o teste LAY-67 que fixa o texto antigo é reescrito.
+- **Meu estilo (LAY-119, LAY-120)**: o conteúdo com cartas entra num `CardComponent`, que também devolve as cores de texto de superfície; o estado vazio não muda. O título fica no `h2` atual com `.page-title`. As maiúsculas são `text-transform`, e o “•” é um elemento `aria-hidden`, para o nome acessível não mudar.
+
 ---
 
 ## Data Models
@@ -300,6 +316,8 @@ Todas respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answers`): P1 = B (
 
 **Ajuste 11 e correção das telas**: E1–E5 e N1–N2 respondidas em 2026-12-25 (`spec.md` `## Answers`, AD-060). Nenhuma decisão aberta.
 
+**Correção final das telas**: R1–R3 respondidas em 2026-12-25 (`spec.md` `## Answers`, AD-060). Nenhuma decisão aberta.
+
 ---
 
 ## Risks & Concerns
@@ -337,6 +355,8 @@ Todas respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answers`): P1 = B (
 | Linha do deck compartilhada com precon e TWDA | `deck_section_component.html.erb` | A correção da página do deck muda telas já conferidas | Só `Line#actions` muda de lugar, e o grid fica sob `.deck-page`; precon e TWDA no gate e nas fotos. |
 | Alvos pequenos na pílula de ~74px | `_line_controls.html.erb` | Toque e foco mais difíceis | Cada parte com pelo menos 24px de lado e foco próprio (LAY-105); conferir no Check C26. |
 | Fotos refeitas uma só vez | `screens.md` | O que divergir depois da passada final não tem outra rodada | S40–S43 e S35–S38 prontas antes dela; o que sobrar vai ao usuário (AD-060). |
+| Utilidade do Bootstrap com cor trocada | `_bootstrap_variables.scss:8`, `.text-secondary` | O mesmo erro pode voltar em outra tela | Teste LAY-109 recusa a classe em `app`. |
+| Última passada de fotos | `screens.md` | O que divergir depois dela não é corrigido sem nova decisão | Conferir C26 a C28 no walk antes da passada. |
 
 ---
 
