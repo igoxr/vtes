@@ -1758,7 +1758,7 @@
 
   .deck-line-controls {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     gap: var(--space-2);
   }
@@ -1770,8 +1770,69 @@
     margin: 0;
   }
 
-  .deck-line-controls .form-control {
-    inline-size: 5rem;
+  /* "−", the field and "+" as one pill of about 74px (LAY-105): 2 x 1.375rem + 1.75rem + the 1px border. */
+  .deck-line-stepper {
+    display: inline-flex;
+    flex: none;
+    align-items: stretch;
+    block-size: 1.625rem;
+    overflow: hidden;
+    border: 1px solid var(--text-muted);
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface-hover);
+  }
+
+  .deck-line-stepper form {
+    gap: 0;
+    block-size: 100%;
+  }
+
+  .deck-line-stepper .btn {
+    --bs-btn-padding-x: 0;
+    --bs-btn-padding-y: 0;
+    --bs-btn-border-width: 0;
+    --bs-btn-border-radius: 0;
+    inline-size: 1.375rem;
+    block-size: 100%;
+    justify-content: center;
+  }
+
+  .deck-line-stepper .btn:focus-visible {
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+
+  .deck-line-stepper .deck-line-quantity {
+    border-inline: 1px solid var(--border-subtle);
+  }
+
+  .deck-line-stepper .form-control {
+    inline-size: 1.75rem;
+    block-size: 100%;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  .deck-line-stepper .form-control::-webkit-outer-spin-button,
+  .deck-line-stepper .form-control::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .deck-line-stepper .form-control:focus,
+  .deck-line-stepper .form-control:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: -2px;
+    box-shadow: none;
   }
 
   .deck-strategy {
@@ -2238,7 +2299,8 @@
     flex: none;
   }
 
-  .deck-detail-list .deck-detail-attributes {
+  .deck-detail-list .deck-detail-attributes,
+  .deck-detail-list .deck-line-meta {
     display: contents;
   }
 
@@ -2315,6 +2377,98 @@
 
   .deck-detail-list .deck-detail-type--single svg {
     display: none;
+  }
+
+  /* The owner's line (LAY-103, LAY-104): icon or capacity | name | note | controls, the name first in the
+     reading order and the controls last. The crypt puts the group, clan and disciplines under the name. A
+     bare `li + li` margin no longer lowers every card but the first (LAY-102). */
+  .deck-detail-list .deck-line,
+  .deck-suggestion {
+    margin-block-start: 0;
+  }
+
+  .deck-detail-list .deck-line--owner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: var(--space-2);
+    row-gap: 0;
+    padding-block: 0.4375rem;
+  }
+
+  .deck-line--owner > * {
+    grid-column: 2 / -1;
+  }
+
+  .deck-line--owner > .deck-line-icon,
+  .deck-line--owner .deck-line-capacity {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .deck-line--owner > .deck-line-name {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .deck-line--owner > em {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .deck-line--owner > .deck-line-controls {
+    grid-column: 4;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .deck-line--owner .deck-card-preview-toggle {
+    --bs-btn-padding-y: 0;
+    --bs-btn-padding-x: var(--space-1);
+  }
+
+  .deck-line--owner .deck-line-controls .btn-danger {
+    --bs-btn-padding-x: 0;
+    --bs-btn-padding-y: 0;
+    inline-size: 1.625rem;
+    block-size: 1.625rem;
+  }
+
+  .deck-detail-section--crypt .deck-line--owner {
+    padding-block: var(--space-1);
+  }
+
+  .deck-detail-section--crypt .deck-line--owner .deck-line-capacity {
+    grid-row: 1 / span 2;
+  }
+
+  .deck-detail-section--crypt .deck-line--owner > .deck-line-controls {
+    grid-row: 1 / span 2;
+  }
+
+  .deck-detail-section--crypt .deck-line--owner .deck-line-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    grid-column: 2 / span 2;
+    grid-row: 2;
+    gap: var(--space-2);
+  }
+
+  .deck-line--owner .deck-line-group {
+    order: 1;
+  }
+
+  .deck-line--owner .deck-line-clan {
+    order: 2;
+  }
+
+  .deck-line--owner .deck-line-disciplines {
+    order: 3;
+  }
+
+  .deck-detail-section--crypt .deck-line--owner .deck-line-clan::before {
+    content: none;
   }
 
   /* The card preview floats in the corner, over the list (LAY-39). */

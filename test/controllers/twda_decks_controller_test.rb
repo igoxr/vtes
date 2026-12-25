@@ -685,6 +685,16 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-detail-list li .deck-line-name > a + button.deck-card-preview-toggle", 1
   end
 
+  test "LAY-103 and LAY-104 a TWDA line keeps the Nx count first and no owner arrangement or stepper" do
+    deck = make_deck("l103")
+    add_line(deck, 0, 100_103, card: Card.create!(id: 100_103, kind: :library, name: "Abactor", card_type: "Action"), count: 1, printed_name: "Abactor")
+
+    get twda_deck_path("l103")
+
+    assert_select "li.deck-line--owner, .deck-line-stepper, .deck-line-controls", 0
+    css_select(".deck-detail-list li.deck-line").each { assert_equal "deck-line-count", _1.element_children.first["class"].split.first }
+  end
+
   test "LAY-85 a line of a TWDA deck opens on the image, with the text hidden and the flip button" do
     deck = make_deck("l85")
     add_line(deck, 0, 100_085, card: Card.create!(id: 100_085, kind: :library, name: "Abactor", card_type: "Action"), count: 1, printed_name: "Abactor")

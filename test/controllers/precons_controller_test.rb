@@ -292,6 +292,13 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-detail-list .deck-line-code", minimum: 1
   end
 
+  test "LAY-103 and LAY-104 a precon line keeps the Nx count first and no owner arrangement or stepper" do
+    get precon_path("httb-psal")
+
+    assert_select "li.deck-line--owner, .deck-line-stepper, .deck-line-controls", 0
+    css_select(".deck-detail-list li.deck-line").each { assert_equal "deck-line-count", _1.element_children.first["class"].split.first }
+  end
+
   test "LAY-22 a precon crypt line shows the capacity, the disciplines as KRCG chips and the group, without the clan" do
     card = Card.find(200006)
     card.card_disciplines.destroy_all

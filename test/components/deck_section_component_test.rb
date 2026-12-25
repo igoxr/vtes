@@ -43,6 +43,14 @@ class Components::DeckSectionComponentTest < ViewComponent::TestCase
     assert_selector "li.deck-line em", text: "(Avançada)"
   end
 
+  test "LAY-103 the actions come after the name and the line wears the owner modifier, while a line without them keeps the count first" do
+    owned = Line.new(count: 2, name: "Alan", href: "/cards/2", actions: '<div class="deck-line-controls">controls</div>'.html_safe)
+    render_inline Components::DeckSectionComponent.new(section: section([ owned, Line.new(count: 3, name: "Beta", href: "/cards/3") ]))
+
+    assert_equal %w[deck-line-name deck-line-controls], page.find("li.deck-line--owner").all("> *").map { _1[:class] }
+    assert_selector "li.deck-line:not(.deck-line--owner) > .deck-line-count:first-child", text: "3x"
+  end
+
   test "LAY-62 the groups put each line in the box of its type with the count and the share" do
     line = Line.new(count: 4, name: "Aid from Bats", href: "#", types: [ "Combat" ])
     group = Components::DeckSectionComponent::Group.new(title: "Combat", copies: 4, share: 100.0, lines: [ line ])

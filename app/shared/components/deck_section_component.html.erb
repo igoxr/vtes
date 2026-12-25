@@ -51,10 +51,8 @@
       <% end %>
       <ul class="list-unstyled deck-detail-list">
         <% box.lines.each do |line| %>
-          <li class="deck-line">
-            <% if line.actions %>
-              <%= line.actions %>
-            <% else %>
+          <li class="<%= class_names("deck-line", ("deck-line--owner" if line.actions)) %>">
+            <% unless line.actions %>
               <span class="<%= class_names("deck-line-count", ("deck-line-count--many" if line.count.to_i > 1)) %>"><%= line.count %>x</span>
             <% end %>
             <% if icon = (Components::KrcgIconComponent.card_type(line.types.first) unless line.card) %>
@@ -77,9 +75,11 @@
             <% if card = line.card %>
               <span class="deck-detail-attributes">
                 <% if card.capacity %><span class="deck-line-capacity"><span class="visually-hidden"><%= t("deck_detail.line.capacity") %></span> <%= card.capacity %></span><% end %>
-                <span class="deck-line-disciplines"><%= helpers.crypt_line_disciplines(card) %></span>
-                <% if card.crypt_group.present? %><span class="deck-line-group"><%= t("deck_detail.crypt.group", group: card.crypt_group) %></span><% end %>
-                <% if line.clan && card.clans.any? %><span class="deck-line-clan"><%= card.clans.map(&:name).join(", ") %></span><% end %>
+                <span class="deck-line-meta">
+                  <span class="deck-line-disciplines"><%= helpers.crypt_line_disciplines(card) %></span>
+                  <% if card.crypt_group.present? %><span class="deck-line-group"><%= t("deck_detail.crypt.group", group: card.crypt_group) %></span><% end %>
+                  <% if line.clan && card.clans.any? %><span class="deck-line-clan"><%= card.clans.map(&:name).join(", ") %></span><% end %>
+                </span>
               </span>
             <% end %>
             <% quiet = line.quiet_types && line.types.size == 1 %>
@@ -90,6 +90,7 @@
             <% end %>
             <% if line.code %><span class="deck-line-code"><%= line.code %></span><% end %>
             <%= tag.span("— #{line.comment}", class: "deck-line-comment") if line.comment.present? %>
+            <%= line.actions %>
           </li>
         <% end %>
       </ul>

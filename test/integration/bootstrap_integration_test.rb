@@ -246,4 +246,26 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_includes toggle, "flex:none"
     assert_no_match(/position:\s*(absolute|fixed)|margin[^;]*-/, toggle)
   end
+
+  test "LAY-102 neither the deck lines nor the suggestions carry the list margin that lowers all but the first card" do
+    assert_includes declared(".deck-detail-list .deck-line,.deck-suggestion"), "margin-block-start:0"
+  end
+
+  test "LAY-103 and LAY-104 the owner's line is a grid with the controls in their own last column" do
+    line = declared(".deck-detail-list .deck-line--owner")
+    assert_includes line, "display:grid"
+    assert_match(/grid-template-columns:auto minmax\(0, ?1fr\) auto auto/, line)
+    assert_includes declared(".deck-line--owner>.deck-line-controls"), "grid-column:4"
+    assert_includes declared(".deck-detail-section--crypt .deck-line--owner>.deck-line-controls"), "grid-row:1/span 2"
+  end
+
+  test "LAY-105 the three quantity controls are one pill of 1.375rem, 1.75rem and 1.375rem with a 1px border, focus kept inside" do
+    pill = declared(".deck-line-stepper")
+    assert_includes pill, "border-radius:var(--radius-pill)"
+    assert_includes pill, "overflow:hidden"
+    assert_includes declared(".deck-line-stepper .btn"), "inline-size:1.375rem"
+    assert_includes declared(".deck-line-stepper .form-control"), "inline-size:1.75rem"
+    assert_includes declared(".deck-line-stepper .btn:focus-visible"), "outline-offset:-2px"
+    assert_includes declared(".deck-line-stepper .form-control:focus,.deck-line-stepper .form-control:focus-visible"), "outline:2px solid var(--border-focus)"
+  end
 end

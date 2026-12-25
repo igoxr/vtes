@@ -1002,6 +1002,65 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "li.deck-line .deck-line-count", 4
   end
 
+  test "LAY-103 the owner's crypt line reads the name first, then the capacity and the group, clan and disciplines, and the controls last" do
+    deck = lists_deck
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    anson = crypt_line("Anson")
+    assert_includes anson["class"].split, "deck-line--owner"
+    assert_equal %w[deck-line-name deck-line-capacity deck-line-meta deck-line-controls],
+                 anson.css(".deck-line-name, .deck-line-capacity, .deck-line-meta, .deck-line-controls").map { _1["class"].split.first }
+    assert_equal "deck-line-controls", anson.element_children.last["class"]
+    assert_equal %w[deck-line-disciplines deck-line-group deck-line-clan], anson.at_css(".deck-line-meta").element_children.map { _1["class"] }
+    assert_empty anson.css(".deck-line-count")
+  end
+
+  test "LAY-103 and LAY-104 a visitor's line keeps the Nx count first and no owner arrangement" do
+    deck = lists_deck
+
+    get deck_path(deck)
+
+    assert_empty css_select("li.deck-line--owner")
+    css_select("li.deck-line").each do |line|
+      assert_equal "deck-line-count", line.element_children.first["class"].split.first
+    end
+  end
+
+  test "LAY-104 the owner's library line is the name and then the controls, with no count" do
+    deck = lists_deck
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    lines = css_select("section[aria-labelledby=deck-library] li.deck-line")
+    assert_equal 2, lines.size
+    lines.each do |line|
+      assert_includes line["class"].split, "deck-line--owner"
+      assert_equal %w[deck-line-name deck-line-controls], line.element_children.map { _1["class"].split.first } - %w[deck-line-icon badge]
+      assert_empty line.css(".deck-line-count")
+    end
+  end
+
+  test "LAY-105 the quantity adjust is one group of the decrease, the editable field and the increase, with labels and limits" do
+    deck = lists_deck
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    stepper = crypt_line("Anson").at_css(".deck-line-controls > .deck-line-stepper[role=group]")
+    assert_equal "Quantidade", stepper["aria-label"]
+    assert_equal [ "Diminuir quantidade", "Quantidade", "Aumentar quantidade" ],
+                 stepper.css("button[aria-label], input[aria-label]").map { _1["aria-label"] }
+    field = stepper.at_css("input[type=number][name='deck_card[quantity]']")
+    assert_equal %w[1 999 3], [ field["min"], field["max"], field["value"] ]
+    assert_nil field["readonly"]
+    assert_equal 2, stepper.css("form.button_to").size
+    assert_empty stepper.css(".btn-danger")
+    assert_equal 1, crypt_line("Anson").css(".deck-line-controls > form.button_to .btn-danger").size
+  end
+
   test "LAY-65 the crypt shows the description of unique vampires, groups and clans and the Total, capacity and base disciplines" do
     deck = lists_deck
     sign_in_as @one
