@@ -1081,8 +1081,9 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal 2, lines.size
     lines.each do |line|
       assert_includes line["class"].split, "deck-line--owner"
-      assert_equal %w[deck-line-name deck-line-controls], line.element_children.map { _1["class"].split.first } - %w[deck-line-icon badge]
+      assert_equal %w[deck-line-name deck-line-controls], line.element_children.map { _1["class"].split.first } - %w[deck-line-icon badge deck-line-types]
       assert_empty line.css(".deck-line-count")
+      assert_empty line.css(".deck-line-types").flat_map { _1.element_children.reject { |badge| badge["class"].split.include?("badge") } }
     end
   end
 

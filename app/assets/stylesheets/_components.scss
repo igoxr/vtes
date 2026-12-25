@@ -1535,6 +1535,12 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--space-2);
     }
+
+    /* On the deck page a column needs room for the name and for the clan and disciplines under it, so
+       the second one waits for a wide screen (LAY-111); the precon and the TWDA keep the two columns. */
+    .deck-page .deck-detail-section--crypt .deck-detail-list {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    }
   }
 
   .deck-detail-section {
@@ -1982,15 +1988,16 @@
     margin: 0;
   }
 
-  /* "−", the field and "+" as one pill of about 74px (LAY-105): 2 x 1.375rem + 1.75rem + the 1px border. */
+  /* "−", the field and "+" as one control of about 78px (LAY-105, LAY-112): 2 x 1.5rem + 1.75rem + the 1px
+     border, which is the subtle one with small corners, as in the proposal. */
   .deck-line-stepper {
     display: inline-flex;
     flex: none;
     align-items: stretch;
     block-size: 1.625rem;
     overflow: hidden;
-    border: 1px solid var(--text-muted);
-    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
     background: var(--bg-surface-hover);
   }
 
@@ -2004,7 +2011,7 @@
     --bs-btn-padding-y: 0;
     --bs-btn-border-width: 0;
     --bs-btn-border-radius: 0;
-    inline-size: 1.375rem;
+    inline-size: 1.5rem;
     block-size: 100%;
     justify-content: center;
   }
@@ -2045,6 +2052,17 @@
     outline: 2px solid var(--border-focus);
     outline-offset: -2px;
     box-shadow: none;
+  }
+
+  /* Under forced colours the box keeps its limit and the dividers of the field theirs (LAY-112, LAY-52). */
+  @media (forced-colors: active) {
+    .deck-line-stepper {
+      border-color: ButtonBorder;
+    }
+
+    .deck-line-stepper .deck-line-quantity {
+      border-inline-color: ButtonBorder;
+    }
   }
 
   .deck-strategy {
@@ -2701,6 +2719,52 @@
 
   .deck-detail-section--crypt .deck-line--owner .deck-line-clan::before {
     content: none;
+  }
+
+  /* The type badges as one row of their own width under the name, clear of the controls (LAY-113). */
+  .deck-line-types {
+    display: contents;
+  }
+
+  .deck-line--owner > .deck-line-types {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 2 / span 2;
+    justify-self: start;
+    gap: var(--space-1);
+  }
+
+  .deck-line--owner .deck-line-types .badge {
+    margin-inline-start: 0;
+  }
+
+  /* The name breaks only where it must, and the controls drop below it when the line cannot hold both (LAY-114). */
+  .deck-line--owner .deck-line-name a {
+    overflow-wrap: break-word;
+  }
+
+  @media (max-width: 36rem) {
+    .deck-detail-list .deck-line--owner {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .deck-detail-list .deck-line--owner > .deck-line-name,
+    .deck-detail-list .deck-line--owner > em,
+    .deck-detail-list .deck-line--owner > .deck-line-types,
+    .deck-detail-list .deck-line--owner .deck-line-meta {
+      grid-column: 2;
+    }
+
+    .deck-detail-list .deck-line--owner > em {
+      grid-row: auto;
+    }
+
+    .deck-detail-list .deck-line--owner > .deck-line-controls {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      justify-self: start;
+      margin-block-start: var(--space-1);
+    }
   }
 
   /* The card preview floats in the corner, over the list (LAY-39). */

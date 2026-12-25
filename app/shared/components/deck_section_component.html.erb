@@ -83,11 +83,14 @@
               </span>
             <% end %>
             <% quiet = line.quiet_types && line.types.size == 1 %>
-            <% line.types.each do |type| %>
-              <% icon = Components::KrcgIconComponent.card_type(type) %>
-              <%= render Components::BadgeComponent.new(safe_join([ (render(icon) if icon), type ]), variant: :outline,
-                    class: class_names("deck-detail-type", type_class(type), ("visually-hidden" if quiet), ("deck-detail-type--single" if line.types.size == 1))) %>
-            <% end %>
+            <%# The type badges share a box, which only the owner's line draws (LAY-113); elsewhere it is display: contents. %>
+            <% if line.types.any? %><%= tag.span class: "deck-line-types" do %>
+              <% line.types.each do |type| %>
+                <% icon = Components::KrcgIconComponent.card_type(type) %>
+                <%= render Components::BadgeComponent.new(safe_join([ (render(icon) if icon), type ]), variant: :outline,
+                      class: class_names("deck-detail-type", type_class(type), ("visually-hidden" if quiet), ("deck-detail-type--single" if line.types.size == 1))) %>
+              <% end %>
+            <% end %><% end %>
             <% if line.code %><span class="deck-line-code"><%= line.code %></span><% end %>
             <%= tag.span("— #{line.comment}", class: "deck-line-comment") if line.comment.present? %>
             <%= line.actions %>

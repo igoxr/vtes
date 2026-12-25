@@ -276,14 +276,49 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_includes declared(".deck-detail-section--crypt .deck-line--owner>.deck-line-controls"), "grid-row:1/span 2"
   end
 
-  test "LAY-105 the three quantity controls are one pill of 1.375rem, 1.75rem and 1.375rem with a 1px border, focus kept inside" do
-    pill = declared(".deck-line-stepper")
-    assert_includes pill, "border-radius:var(--radius-pill)"
-    assert_includes pill, "overflow:hidden"
-    assert_includes declared(".deck-line-stepper .btn"), "inline-size:1.375rem"
+  test "LAY-105 and LAY-112 the three quantity controls are one box of 1.5rem, 1.75rem and 1.5rem with a subtle 1px border and small corners, focus kept inside" do
+    box = declared(".deck-line-stepper")
+    assert_includes box, "border:1px solid var(--border-subtle)"
+    assert_includes box, "border-radius:var(--radius-sm)"
+    refute_includes box, "radius-pill"
+    assert_includes box, "overflow:hidden"
+    assert_includes declared(".deck-line-stepper .btn"), "inline-size:1.5rem"
     assert_includes declared(".deck-line-stepper .form-control"), "inline-size:1.75rem"
     assert_includes declared(".deck-line-stepper .btn:focus-visible"), "outline-offset:-2px"
     assert_includes declared(".deck-line-stepper .form-control:focus,.deck-line-stepper .form-control:focus-visible"), "outline:2px solid var(--border-focus)"
+  end
+
+  test "LAY-112 under forced-colors the stepper keeps its limit and its dividers" do
+    css = compiled.gsub(/:\s+/, ":")
+    assert_match(/forced-colors:active\)\{\.deck-line-stepper\{border-color:ButtonBorder\}\.deck-line-stepper \.deck-line-quantity\{border-inline-color:ButtonBorder\}\}/, css)
+    assert_includes declared(".deck-line-stepper .deck-line-quantity"), "border-inline:1px solid var(--border-subtle)"
+  end
+
+  test "LAY-111 the crypt of the deck page asks for a minimum per column, and the precon and the TWDA keep the two columns" do
+    assert_includes declared(".deck-detail-section--crypt .deck-detail-list"), "grid-template-columns:repeat(2, minmax(0, 1fr))"
+    page = declared(".deck-page .deck-detail-section--crypt .deck-detail-list")
+    assert_match(/grid-template-columns:repeat\(auto-fit, ?minmax\(min\(100%, ?26rem\), ?1fr\)\)/, page)
+    assert_equal [], selectors_with("min(100%, 26rem)").reject { _1.include?(".deck-page ") }
+  end
+
+  test "LAY-113 the type badges of the owner's line sit in a box of their own width, and elsewhere the box is display: contents" do
+    assert_includes declared(".deck-line-types"), "display:contents"
+    box = declared(".deck-line--owner>.deck-line-types")
+    assert_includes box, "display:flex"
+    assert_includes box, "flex-wrap:wrap"
+    assert_includes box, "justify-self:start"
+    assert_includes box, "grid-column:2/span 2"
+  end
+
+  test "LAY-114 the controls take a row under the name on a narrow line, and the name breaks only where it must" do
+    assert_includes declared(".deck-line--owner .deck-line-name a"), "overflow-wrap:break-word"
+    refute_includes declared(".deck-line--owner .deck-line-name a"), "anywhere"
+    css = compiled.gsub(/:\s+/, ":")
+    start = css.index("(max-width:36rem){") or flunk("the narrow rule")
+    narrow = css[start, 900][/\.deck-detail-list \.deck-line--owner>\.deck-line-controls\{[^{}]*\}/]
+    assert narrow, "the narrow rule of the controls"
+    assert_includes narrow, "grid-column:1/-1"
+    assert_includes narrow, "grid-row:auto"
   end
 
   test "LAY-101 the active pill takes the selected tokens and no action crimson is left in the pills" do

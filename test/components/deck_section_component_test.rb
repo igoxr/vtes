@@ -51,6 +51,15 @@ class Components::DeckSectionComponentTest < ViewComponent::TestCase
     assert_selector "li.deck-line:not(.deck-line--owner) > .deck-line-count:first-child", text: "3x"
   end
 
+  test "LAY-113 the type badges of a line share one box, and a line without types has none" do
+    typed = Line.new(count: 2, name: "Shadow Boxing", href: "#", types: [ "Action Modifier", "Combat" ], actions: '<div class="deck-line-controls">controls</div>'.html_safe)
+    render_inline Components::DeckSectionComponent.new(section: section([ typed, Line.new(count: 1, name: "Bare", href: "#") ]))
+
+    assert_selector "li.deck-line--owner > .deck-line-types > .deck-detail-type", count: 2
+    assert_equal %w[deck-line-icon deck-line-name deck-line-types deck-line-controls], page.find("li.deck-line--owner").all("> *").map { _1[:class].split.first }
+    assert_selector ".deck-line-types", count: 1
+  end
+
   test "LAY-62 the groups put each line in the box of its type with the count and the share" do
     line = Line.new(count: 4, name: "Aid from Bats", href: "#", types: [ "Combat" ])
     group = Components::DeckSectionComponent::Group.new(title: "Combat", copies: 4, share: 100.0, lines: [ line ])
