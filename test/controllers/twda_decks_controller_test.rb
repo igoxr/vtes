@@ -675,6 +675,16 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "#card-preview[data-card-preview-target=panel][data-action='mouseenter->card-preview#keep focusin->card-preview#keep mouseleave->card-preview#hide focusout->card-preview#hide']", 1
   end
 
+  test "LAY-99 and LAY-100 the TWDA detail has the filled magnifier inside the field and the preview button after the link" do
+    deck = make_deck("l99")
+    add_line(deck, 0, 100_099, card: Card.create!(id: 100_099, kind: :library, name: "Abactor", card_type: "Action"), count: 1, printed_name: "Abactor")
+
+    get twda_deck_path("l99")
+
+    assert_select ".deck-detail-search button.btn.btn-secondary.deck-detail-search-button[type=submit][aria-label] + input[type=search][name=q]", 1
+    assert_select ".deck-detail-list li .deck-line-name > a + button.deck-card-preview-toggle", 1
+  end
+
   test "LAY-85 a line of a TWDA deck opens on the image, with the text hidden and the flip button" do
     deck = make_deck("l85")
     add_line(deck, 0, 100_085, card: Card.create!(id: 100_085, kind: :library, name: "Abactor", card_type: "Action"), count: 1, printed_name: "Abactor")

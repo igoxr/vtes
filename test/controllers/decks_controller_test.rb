@@ -1252,6 +1252,15 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "#card-preview[data-card-preview-target=panel][data-action='mouseenter->card-preview#keep focusin->card-preview#keep mouseleave->card-preview#hide focusout->card-preview#hide']", 1
   end
 
+  test "LAY-100 the preview button of a deck line is its own flex item after the link, in the crypt and the library" do
+    sign_in_as @one
+
+    get deck_path(public_deck)
+
+    assert_select "section[aria-labelledby=deck-crypt] li.deck-line .deck-line-name > a + button.deck-card-preview-toggle", minimum: 1
+    assert_select "section[aria-labelledby=deck-library] li.deck-line .deck-line-name > a + button.deck-card-preview-toggle", minimum: 1
+  end
+
   test "LAY-85 a line of the deck page opens on the image, with the text hidden and the flip button" do
     sign_in_as @one
 

@@ -228,4 +228,22 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_includes card, "--bs-card-border-color:var(--bs-border-color-translucent)"
     assert_match(/\$input-border-color:\s*#8a6a71/, Rails.root.join("app/assets/stylesheets/_bootstrap_variables.scss").read)
   end
+
+  test "LAY-99 the search button sits 1px inside the field so the field's border stays whole" do
+    button = declared(".deck-detail-search .deck-detail-search-button")
+    assert_includes button, "position:absolute"
+    assert_includes button, "inset-block:1px"
+    assert_includes button, "inset-inline-start:1px"
+    refute_includes button, "inset-block:0"
+    assert_no_match(/border(-\w+)*:\s*(0|none)/, declared(".deck-detail-search .form-control"))
+  end
+
+  test "LAY-100 the preview button takes its own room: the name wraps, the button neither overlays nor shrinks" do
+    assert_includes declared(".deck-line-name"), "display:flex"
+    assert_includes declared(".deck-line-name a"), "overflow-wrap:anywhere"
+    assert_includes declared(".deck-line-name a"), "min-inline-size:0"
+    toggle = declared(".deck-line-name .deck-card-preview-toggle")
+    assert_includes toggle, "flex:none"
+    assert_no_match(/position:\s*(absolute|fixed)|margin[^;]*-/, toggle)
+  end
 end

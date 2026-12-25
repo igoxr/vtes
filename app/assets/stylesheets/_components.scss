@@ -1914,11 +1914,13 @@
     padding-inline-start: 2.5rem;
   }
 
+  /* The filled button sits 1px inside the field, so the field's border stays whole (LAY-99). */
   .deck-detail-search .deck-detail-search-button {
     position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
+    inset-block: 1px;
+    inset-inline-start: 1px;
     z-index: 1;
+    border-radius: var(--radius-sm);
     color: var(--text-secondary);
   }
 
@@ -2216,8 +2218,9 @@
     order: -2;
   }
 
+  /* The name wraps and the preview button keeps its own room beside it, covering nothing (LAY-100). */
   .deck-line-name {
-    display: inline-flex;
+    display: flex;
     flex: 1 1 8rem;
     align-items: center;
     gap: var(--space-1);
@@ -2226,7 +2229,13 @@
   }
 
   .deck-line-name a {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
     text-decoration: none;
+  }
+
+  .deck-line-name .deck-card-preview-toggle {
+    flex: none;
   }
 
   .deck-detail-list .deck-detail-attributes {

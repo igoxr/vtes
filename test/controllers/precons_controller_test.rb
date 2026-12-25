@@ -276,6 +276,22 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[src*='krcg.org'], [href*='krcg.org']", 0
   end
 
+  test "LAY-99 the magnifier is a filled submit button inside the search field, named and sending the form" do
+    get precon_path("httb-psal")
+
+    assert_select "form#deck-filter[role=search][method=get] .deck-detail-search" do
+      assert_select "button.btn.btn-secondary.deck-detail-search-button[type=submit][aria-label=?][title=?] > svg.icon-search", "Filtrar", "Filtrar"
+      assert_select "input[type=search][name=q].form-control", 1
+    end
+  end
+
+  test "LAY-100 the preview button of a precon line is its own flex item after the link, not an overlay" do
+    get precon_path("httb-psal")
+
+    assert_select ".deck-detail-list li .deck-line-name > a + button.deck-card-preview-toggle", 2
+    assert_select ".deck-detail-list .deck-line-code", minimum: 1
+  end
+
   test "LAY-22 a precon crypt line shows the capacity, the disciplines as KRCG chips and the group, without the clan" do
     card = Card.find(200006)
     card.card_disciplines.destroy_all
