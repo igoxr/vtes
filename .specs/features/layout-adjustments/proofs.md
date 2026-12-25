@@ -1,9 +1,9 @@
 # layout-adjustments proofs
 
-**HEAD**: df7411e
+**HEAD**: cf42613
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
-**Result**: 129 pass, 5 fail
+**Result**: 143 pass, 5 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -29,9 +29,11 @@
 | C20 | `walk - /style_profile com e sem cartas, a 320 e 1024px` | pass (Walked) |
 | C21 | `walk - /decks/:id, sugestões, /precons/sw-pb e /twda/10109, por ponteiro, Tab e toque` | pass (Walked) |
 | C22 | `walk - uma carta de cripta e uma de biblioteca em cada tela de C21, e uma carta sem imagem local` | pass (Walked) |
-| C23 | `browser captures/meu-estilo.running.png` | **no picture** |
-| C25 | `browser captures/estatisticas.running.png` | **no picture** |
+| C23 | `browser captures/meu-estilo.running.png` | **diverges** (screens.md) |
+| C25 | `browser captures/estatisticas.running.png` | **diverges** (screens.md) |
 | C26 | `walk - /decks/:id como dono e visitante, /precons/sw-pb e /twda/10109, por ponteiro e teclado` | pass (Walked) |
+| C27 | `walk - /decks/:id como dono e visitante, /style_profile, /precons/sw-pb e /twda/10109, a 320, 768 e 1024px` | pass (Walked) |
+| C28 | `walk - /decks/:id como dono, Tab e emulação de forced-colors: active` | pass (Walked) |
 | LAY-01 | `run all` | pass |
 | LAY-02 | `run all` | pass |
 | LAY-03 | `run all` | pass |
@@ -139,6 +141,18 @@
 | LAY-106 | `run all` | pass |
 | LAY-107 | `run all` | pass |
 | LAY-108 | `run all` | pass |
+| LAY-109 | `run all` | pass |
+| LAY-110 | `run all` | pass |
+| LAY-111 | `run all` | pass |
+| LAY-112 | `run all` | pass |
+| LAY-113 | `run all` | pass |
+| LAY-114 | `run all` | pass |
+| LAY-115 | `run all` | pass |
+| LAY-116 | `run all` | pass |
+| LAY-117 | `run all` | pass |
+| LAY-118 | `run all` | pass |
+| LAY-119 | `run all` | pass |
+| LAY-120 | `run all` | pass |
 | Build | `env RAILS_ENV=test bin/rails zeitwerk:check` | pass |
 | Build | `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PAR` | pass |
 
@@ -147,19 +161,19 @@
 `Run all` - exit 0
 
 ```
-DeckStrategiesControllerTest# STRAT-30_a_deck_never_classified_shows_no_category_and_offers_the_owner_Identificar_estratégia = 0.34 s = .
-DeckStrategiesControllerTest# STRAT-28_the_owner's_Identificar_estratégia_classifies_an_eligible_deck_with_the_active_configuration = 0.45 s = .
-DeckStrategiesControllerTest# STRAT-32_a_card_banned_after_the_last_classification_blocks_the_correction = 0.30 s = .
-DeckStrategiesControllerTest# STRAT-30_a_visitor_and_another_user_read_the_category_of_a_public_deck_without_owner_controls;_a_private_deck_is_not_found = 0.53 s = .
-DeckStrategiesControllerTest# STRAT-32_an_ineligible_deck_refuses_correction_and_removal_with_422_and_the_violations,_writing_nothing = 0.41 s = .
-DeckStrategiesControllerTest# LAY-75_the_422_of_the_strategy_still_renders_the_whole_page_with_the_header_and_the_problems = 0.27 s = .
-DeckStrategiesControllerTest# LAY-75_the_owner_sees_the_strategy_as_a_pill_in_the_header_and_the_controls_with_Salvar,_with_Remover_only_once_corrected = 0.33 s = .
-DeckStrategiesControllerTest# STRAT-28_another_user_gets_not_found_and_a_visitor_is_sent_to_sign_in,_with_nothing_written = 0.38 s = .
-DeckStrategiesControllerTest# STRAT-28_an_ineligible_deck_loses_its_automatic_category,_hides_a_kept_correction_and_lists_the_violations_and_banned_cards = 0.27 s = .
-Components::PaginationComponentTest# a_nil_previous_or_next_URL_omits_that_link_(BSD-11) = 0.00 s = .
-Components::PaginationComponentTest# both_links_render_in_a_labelled_nav_with_their_URLs_and_labels_(BSD-11) = 0.00 s = .
-Components::PreviewsTest# every_component_has_a_preview_and_every_example_renders_(BSD-02) = 0.21 s = .
+CollectionsControllerTest# a_page_past_the_last_offers_a_link_to_the_last_page = 0.03 s = .
+CollectionsControllerTest# the_other_user_sees_only_theirs = 0.04 s = .
+CollectionsControllerTest# LAY-11_the_empty_block_has_the_capture's_title,_text_and_two_actions = 0.03 s = .
+CollectionsControllerTest# an_empty_collection_shows_the_pt-BR_empty_state_with_links_to_the_catalog_and_the_import = 0.04 s = .
+CollectionsControllerTest# LAY-40_the_figures_cover_the_whole_collection,_not_the_current_page = 0.05 s = .
+CollectionsControllerTest# paginates_at_50_per_page = 0.34 s = .
+CollectionsControllerTest# empty_condition_and_language_show_the_not_informed_label = 0.04 s = .
+CollectionCsvRoundTripTest# LAY-12_the_exported_CSV_carries_the_real_columns_and_is_accepted_back,_card_id_optional = 0.04 s = .
+Components::ToggleChipComponentTest# multiple_renders_a_checkbox_named_x[]_followed_by_its_btn_label_(BSD-08) = 0.00 s = .
+Components::ToggleChipComponentTest# single_renders_a_radio_with_the_plain_name,_unchecked_by_default_(BSD-08) = 0.00 s = .
+Components::ToggleChipComponentTest# LAY-53_the_chip_is_a_neutral_.btn-secondary_label,_never_the_action_crimson = 0.00 s = .
+CollectionCsvRoundTripTest# export,_empty,_import_and_confirm_restores_the_same_collection_(COL-09,_D1:B) = 0.08 s = .
 
-Finished in 92.481215s, 8.2828 runs/s, 93.9867 assertions/s.
-766 runs, 8692 assertions, 0 failures, 0 errors, 0 skips
+Finished in 31.437471s, 26.1790 runs/s, 286.6961 assertions/s.
+823 runs, 9013 assertions, 0 failures, 0 errors, 0 skips
 ```

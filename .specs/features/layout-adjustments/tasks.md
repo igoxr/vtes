@@ -355,3 +355,5 @@ The feature's live state, written as it happens - a compaction gives no warning.
 **Dispatched:** 2026-12-24 - Verifier (verification.md) e subagente de telas (screens.md), claude-opus-5-5, em paralelo sobre o mesmo HEAD (incremento S19-S34)
 
 **Dispatched:** 2026-12-25 - Verifier (verification.md) e subagente de telas (screens.md, rodada 2 do incremento S19-S43), claude-opus-5-5, em paralelo sobre o mesmo HEAD
+
+**Dispatched:** 2026-12-25 - Verifier (verification.md) e subagente de telas (screens.md, última rodada do incremento, AD-060 emendada), claude-opus-5-5, em paralelo sobre o mesmo HEAD
