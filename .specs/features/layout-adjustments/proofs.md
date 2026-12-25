@@ -1,15 +1,15 @@
 # layout-adjustments proofs
 
-**HEAD**: cf42613
+**HEAD**: c3a725f
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
-**Result**: 143 pass, 5 fail
+**Result**: 148 pass, 3 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
 | C1 | `browser captures/menu.running.png` | pass |
-| C2 | `browser captures/precons.running.png` | **diverges** (screens.md) |
-| C3 | `browser captures/twda.running.png` | **diverges** (screens.md) |
+| C2 | `browser captures/precons.running.png` | pass |
+| C3 | `browser captures/twda.running.png` | pass |
 | C4 | `browser captures/collection.running.png` | pass |
 | C5 | `browser captures/decks-header.running.png` | pass |
 | C6 | `browser captures/decks-new.running.png` | pass |
@@ -153,6 +153,9 @@
 | LAY-118 | `run all` | pass |
 | LAY-119 | `run all` | pass |
 | LAY-120 | `run all` | pass |
+| LAY-121 | `run all` | pass |
+| LAY-122 | `run all` | pass |
+| LAY-123 | `run all` | pass |
 | Build | `env RAILS_ENV=test bin/rails zeitwerk:check` | pass |
 | Build | `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PAR` | pass |
 
@@ -161,19 +164,19 @@
 `Run all` - exit 0
 
 ```
-CollectionsControllerTest# a_page_past_the_last_offers_a_link_to_the_last_page = 0.03 s = .
-CollectionsControllerTest# the_other_user_sees_only_theirs = 0.04 s = .
-CollectionsControllerTest# LAY-11_the_empty_block_has_the_capture's_title,_text_and_two_actions = 0.03 s = .
-CollectionsControllerTest# an_empty_collection_shows_the_pt-BR_empty_state_with_links_to_the_catalog_and_the_import = 0.04 s = .
-CollectionsControllerTest# LAY-40_the_figures_cover_the_whole_collection,_not_the_current_page = 0.05 s = .
-CollectionsControllerTest# paginates_at_50_per_page = 0.34 s = .
-CollectionsControllerTest# empty_condition_and_language_show_the_not_informed_label = 0.04 s = .
-CollectionCsvRoundTripTest# LAY-12_the_exported_CSV_carries_the_real_columns_and_is_accepted_back,_card_id_optional = 0.04 s = .
-Components::ToggleChipComponentTest# multiple_renders_a_checkbox_named_x[]_followed_by_its_btn_label_(BSD-08) = 0.00 s = .
-Components::ToggleChipComponentTest# single_renders_a_radio_with_the_plain_name,_unchecked_by_default_(BSD-08) = 0.00 s = .
-Components::ToggleChipComponentTest# LAY-53_the_chip_is_a_neutral_.btn-secondary_label,_never_the_action_crimson = 0.00 s = .
-CollectionCsvRoundTripTest# export,_empty,_import_and_confirm_restores_the_same_collection_(COL-09,_D1:B) = 0.08 s = .
+DesignTokensContrastTest# application.scss_imports_variables,_bootstrap,_theme,_tokens_and_partials_in_that_order_(BSD-16) = 0.00 s = .
+DesignTokensContrastTest# LAY-56_the_totals_badge_text_keeps_AA_on_the_selected_fill_and_the_selected_chip_text_too = 0.00 s = .
+DesignTokensContrastTest# the_user's_box_alone,_the_tint_without_the_floor_and_a_thinner_floor_fail_AA_there_(DSV-16) = 0.00 s = .
+DesignTokensContrastTest# LAY-49_the_neutral_button_text_keeps_AA_at_rest_and_on_hover,_and_the_two_fills_differ = 0.00 s = .
+DesignTokensContrastTest# text_on_the_page_gradient_uses_the_on-wash_inks,_at_AA_over_its_lightest_point_(DSV-04,_DSV-16) = 0.00 s = .
+DesignTokensContrastTest# the_accent_text_meets_AA_on_the_selected_chip_fill = 0.00 s = .
+DesignTokensContrastTest# LAY-23_each_library_type_colour_keeps_3:1_on_both_surfaces_the_bar_and_icons_sit_on = 0.00 s = .
+DesignTokensContrastTest# LAY-51_the_danger_fill_differs_from_the_neutral_and_the_action_fills_and_keeps_AA_with_white = 0.00 s = .
+DesignTokensContrastTest# LAY-109_the_description_and_scope_texts_keep_AA_in_the_page_ink_and_in_the_surface_ink = 0.00 s = .
+DesignTokensContrastTest# the_surface_inks_and_the_crimson_fail_on_the_gradient,_so_they_never_sit_on_it_bare_(DSV-16) = 0.00 s = .
+DesignTokensContrastTest# declares_the_crypt_and_library_tokens_and_the_diagonal_brand_gradient_(DSV-01) = 0.00 s = .
+DeckStrategiesControllerTest# STRAT-32_another_user_and_a_visitor_cannot_correct_or_remove,_and_nothing_is_written = 0.30 s = .
 
-Finished in 31.437471s, 26.1790 runs/s, 286.6961 assertions/s.
-823 runs, 9013 assertions, 0 failures, 0 errors, 0 skips
+Finished in 28.233746s, 29.2558 runs/s, 320.0780 assertions/s.
+826 runs, 9037 assertions, 0 failures, 0 errors, 0 skips
 ```
