@@ -40,8 +40,8 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "turbo-frame#style_profile", 0
     assert_select "h2", "Meu estilo"
-    totals = css_select("dl.card-attributes .card-attribute").map { [ _1.at_css("dt").text.squish, _1.at_css("dd").text.squish ] }
-    assert_equal [ [ "Total de cartas", "4" ], [ "Capacidade média", "4,75" ], [ "Total de cartas", "3" ] ], totals
+    assert_equal [ "Total de cartas: 7", "Cripta: 4", "Biblioteca: 3", "Cap. média: 4,75" ], css_select(".style-profile-pills > li").map { _1.text.squish }
+    assert_equal [ "Cripta: 4", "Capacidade média 4,75", "Biblioteca: 3", "Top tipo Master · 66,7%" ], css_select(".stat-box .stat-badge").map { _1.text.squish }
     assert_equal [ "Cartas por clã", "Cartas por tipo", "Cartas por disciplina" ], css_select("h4").map { _1.text.squish }
     assert_select ".deck-detail-distribution svg.deck-detail-bar", 3
     assert_select "li", "#{CardsHelper::CLAN_ICONS["Tremere"]} Tremere 3 cópias 75%"
@@ -147,5 +147,79 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select "nav.breadcrumb-trail li[aria-current=page]", text: "Meu estilo"
     assert_select "nav", text: /Perfil de estilo/, count: 0
+  end
+
+  def two_decks
+    deck(@one, "Primeiro", [ vampire("Alan Tremere", clan: "Tremere", capacity: 3), 2 ], [ library_card("Abactor", type: "Action", discipline: "Dominate"), 1 ])
+    deck(@one, "Segundo", [ library_card("Blood Doll", type: "Master"), 2 ])
+  end
+
+  test "LAY-91 the page is on the lean frame with the title, the scope, the four pills, then the crypt box and the library box in that order" do
+    two_decks
+    sign_in_as @one
+
+    get style_profile_path
+
+    assert_select "body[data-page-frame=lean]"
+    assert_equal [ "Meu estilo", "Calculado com as cartas de todos os seus decks." ], [ css_select(".style-profile-header h2").text.squish, css_select(".style-profile-header p").text.squish ]
+    assert_select ".style-profile-pills > li", 4
+    assert_equal [ "Cripta", "Biblioteca" ], css_select(".style-profile-boxes > section.stat-box h3").map { _1.text.squish }
+    assert_select ".style-profile-header + .style-profile-pills + .style-profile-boxes"
+    assert_select "section.stat-box:first-child .deck-detail-distribution h4", text: "Cartas por clã"
+    assert_equal [ "Cartas por tipo", "Cartas por disciplina" ], css_select(".style-profile-subpanels h4").map { _1.text.squish }
+    assert_no_match(/\[\d+\]/, css_select("main").text)
+  end
+
+  test "LAY-92 each box has its tile and its badges, and a badge without data is left out" do
+    two_decks
+    sign_in_as @one
+
+    get style_profile_path
+
+    assert_select "section.stat-box .stat-box-header .deck-tile svg", 2
+    assert_select "section.stat-box:first-child .stat-badge--accent .deck-line-capacity", text: "3,00"
+    assert_select "section.stat-box:last-child .stat-badge--accent", text: /Top tipo\s*Master · 66,7%/
+
+    @one.decks.destroy_all
+    deck(@one, "Só biblioteca", [ library_card("Blood Doll 2", type: "Master"), 1 ])
+
+    get style_profile_path
+
+    assert_equal [ "Cripta: 0", "Biblioteca: 1", "Top tipo Master · 100%" ], css_select(".stat-box .stat-badge").map { _1.text.squish }
+    assert_select ".style-profile-pills > li", 3
+  end
+
+  test "LAY-98 every value of the profile stays in the new page, with no capacity band and no control" do
+    two_decks
+    sign_in_as @one
+
+    get style_profile_path
+
+    assert_select "li", "#{CardsHelper::CLAN_ICONS["Tremere"]} Tremere 2 cópias 100%"
+    assert_equal [ "2 ocorrências · 100%", "3 ocorrências · 100%", "3 ocorrências · 100%" ], css_select(".deck-distribution-note").map { _1.text.squish }
+    assert_select "small", /conta em cada um/
+    assert_no_match(/Mid-Cap|Low-Cap|High-Cap/i, response.body)
+    assert_select "main a[href], main button, main input", 0
+  end
+
+  test "LAY-98 the empty profile keeps its text with no box, pill or note" do
+    deck(@one, "Vazio")
+    sign_in_as @one
+
+    get style_profile_path
+
+    assert_select "p", /Você ainda não tem cartas em decks/
+    assert_select ".stat-box, .style-profile-pills, .deck-distribution-note", 0
+  end
+
+  test "LAY-98 the names of the clan and the type stay escaped in the pill and the badge" do
+    deck(@one, "Escape", [ vampire("Alan Tremere", clan: "<script>c</script>", capacity: 3), 1 ], [ library_card("Abactor", type: "<b>t</b>"), 1 ])
+    sign_in_as @one
+
+    get style_profile_path
+
+    assert_select ".stat-badge b, .stat-badge script", 0
+    assert_includes response.body, "Top tipo"
+    assert_includes response.body, "&lt;b&gt;t&lt;/b&gt; · 100%"
   end
 end

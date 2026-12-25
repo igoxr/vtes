@@ -1,31 +1,51 @@
 <% content_for :title, t(".title") %>
+<% content_for :page_frame, "lean" %>
 <% breadcrumb([ t("breadcrumbs.profile"), nil ], [ t("breadcrumbs.style_profile"), nil ]) %>
-<%# The profile of the signed-in user (LAY-82): the totals of the crypt and of the library and one distribution bar per dimension (LAY-83), read only. %>
+<%# The profile of the signed-in user (LAY-82, LAY-91, LAY-92): a header with the pills of the totals and a box for the crypt and one for the library, each with one distribution bar per dimension (LAY-83), read only. %>
 <%
+  badge = Components::StatBoxComponent::Badge
+  icons = Components::DeckSectionComponent::SECTION_ICONS
   distribution = ->(title, bar, dimension, total) do
-    render Components::DistributionComponent.new(title:, rows: distribution_rows(dimension, @profile.dimensions.fetch(dimension, {}), total), bar_label: bar, empty: t(".none"), heading: :h4)
+    buckets = @profile.dimensions.fetch(dimension, {})
+    render Components::DistributionComponent.new(title:, rows: distribution_rows(dimension, buckets, total), bar_label: bar, empty: t(".none"), heading: :h4,
+                                                 note: distribution_note(buckets, total))
   end
+  capacity = (number_with_precision(@profile.capacity_average, precision: 2) if @profile.capacity_average)
+  top_type, top_copies = leading_bucket(@profile.dimensions.fetch("type", {}))
 %>
-<h2><%= t(".title") %></h2>
+<header class="style-profile-header">
+  <h2><%= t(".title") %></h2>
+  <% unless @profile.empty? %><p class="text-secondary"><%= t(".scope") %></p><% end %>
+</header>
 
 <% if @profile.empty? %>
   <p><%= t(".empty") %></p>
 <% else %>
-  <p><small><%= t(".scope") %></small></p>
+  <ul class="style-profile-pills">
+    <li class="stat-badge"><span class="stat-badge-label"><%= t(".total") %>:</span> <strong class="stat-badge-value"><%= @profile.crypt_total + @profile.library_total %></strong></li>
+    <li class="stat-badge"><span class="stat-badge-label"><%= t(".crypt") %>:</span> <strong class="stat-badge-value"><%= @profile.crypt_total %></strong></li>
+    <li class="stat-badge"><span class="stat-badge-label"><%= t(".library") %>:</span> <strong class="stat-badge-value"><%= @profile.library_total %></strong></li>
+    <% if capacity %>
+      <li class="stat-badge stat-badge--accent"><span class="stat-badge-label"><%= t(".capacity_short") %>:</span> <span class="deck-line-capacity stat-badge-seal"><%= capacity %></span></li>
+    <% end %>
+  </ul>
 
-  <h3><%= t(".crypt") %></h3>
-  <dl class="card-attributes">
-    <div class="card-attribute"><dt><%= t(".total") %></dt><dd><%= @profile.crypt_total %></dd></div>
-    <div class="card-attribute"><dt><%= t(".capacity_average") %></dt><dd><%= (number_with_precision(@profile.capacity_average, precision: 2) if @profile.capacity_average) || t(".not_informed") %></dd></div>
-  </dl>
-  <%= distribution.call(t(".clans"), t(".bar_clans"), "clan", @profile.crypt_total) %>
+  <div class="style-profile-boxes">
+    <%= render Components::StatBoxComponent.new(id: "style-profile-crypt", title: t(".crypt"), icon: icons.fetch("crypt"),
+                                                badges: [ badge.new(label: t(".crypt_badge"), value: @profile.crypt_total),
+                                                          (badge.new(label: t(".capacity_average"), value: capacity, accent: true, seal: true) if capacity) ].compact) do %>
+      <%= distribution.call(t(".clans"), t(".bar_clans"), "clan", @profile.crypt_total) %>
+    <% end %>
 
-  <h3><%= t(".library") %></h3>
-  <dl class="card-attributes">
-    <div class="card-attribute"><dt><%= t(".total") %></dt><dd><%= @profile.library_total %></dd></div>
-  </dl>
-  <%= distribution.call(t(".types"), t(".bar_types"), "type", @profile.library_total) %>
-  <%= distribution.call(t(".disciplines"), t(".bar_disciplines"), "discipline", @profile.library_total) %>
+    <%= render Components::StatBoxComponent.new(id: "style-profile-library", title: t(".library"), icon: icons.fetch("library"),
+                                                badges: [ badge.new(label: t(".library_badge"), value: @profile.library_total),
+                                                          (badge.new(label: t(".top_type"), value: "#{top_type} · #{deck_percent(top_copies * 100.0 / @profile.library_total)}", accent: true) if top_type) ].compact) do %>
+      <div class="style-profile-subpanels">
+        <%= distribution.call(t(".types"), t(".bar_types"), "type", @profile.library_total) %>
+        <%= distribution.call(t(".disciplines"), t(".bar_disciplines"), "discipline", @profile.library_total) %>
+      </div>
+    <% end %>
+  </div>
 
-  <p><small><%= t(".overlap_note") %></small></p>
+  <p class="mb-0"><small><%= t(".overlap_note") %></small></p>
 <% end %>
