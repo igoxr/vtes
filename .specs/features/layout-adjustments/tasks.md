@@ -214,7 +214,7 @@ Um Desenvolvedor, em sequência; vem antes do ajuste 11. Captura: `.specs/featur
 
 Um Desenvolvedor, em sequência; depois da Fase 8. E1–E4 = A, E5 = B. A S39 do rascunho não existe mais. Asserção da marcação atual é reescrita no lugar, com o mesmo número ou mais. SCSS alterado pede `bin/rails dartsass:build` antes do gate.
 
-- [ ] **S35** Trilha “Meu estilo” - LAY-90 **[Desenvolvedor]**
+- [x] **S35** Trilha “Meu estilo” - LAY-90 **[Desenvolvedor]**
   Where: `config/locales/pt-BR.yml` (`breadcrumbs.style_profile`), `test/controllers/cards_controller_test.rb` (tabela de trilhas, `:564`), `test/controllers/style_profiles_controller_test.rb` (teste LAY-90). Depende de: nenhuma.
   Gate: `test/controllers/cards_controller_test.rb test/controllers/style_profiles_controller_test.rb test/components/breadcrumb_component_test.rb test/integration/design_system_markup_test.rb`
   Commit: `fix(estilo): chamar a página de Meu estilo na trilha`

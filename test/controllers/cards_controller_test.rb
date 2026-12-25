@@ -561,7 +561,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
       edit_collection_item_path(item) => [ [ "Minha coleção", collection_path, nil ], [ "Editar item", nil, "page" ] ],
       new_collection_import_path => [ [ "Coleção", collection_path, nil ], [ "Importar coleção", nil, "page" ] ],
       account_path => [ [ "Conta", nil, "page" ] ],
-      style_profile_path => [ [ "Perfil", nil, nil ], [ "Perfil de estilo", nil, "page" ] ]
+      style_profile_path => [ [ "Perfil", nil, nil ], [ "Meu estilo", nil, "page" ] ]
     }
     signed_in.each do |path, expected|
       get path

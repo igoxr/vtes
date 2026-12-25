@@ -136,4 +136,16 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
       assert_select "svg", 0
     end
   end
+
+  test "LAY-90 the trail reads Perfil > Meu estilo, with Meu estilo as the current page" do
+    sign_in_as @one
+
+    get style_profile_path
+
+    assert_select "nav.breadcrumb-trail li.breadcrumb-item" do |items|
+      assert_equal [ "Perfil", "Meu estilo" ], items.to_a.last(2).map { _1.text.squish }
+    end
+    assert_select "nav.breadcrumb-trail li[aria-current=page]", text: "Meu estilo"
+    assert_select "nav", text: /Perfil de estilo/, count: 0
+  end
 end
