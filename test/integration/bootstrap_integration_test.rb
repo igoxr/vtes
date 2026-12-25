@@ -257,7 +257,7 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
 
   test "LAY-100 the preview button takes its own room: the name wraps, the button neither overlays nor shrinks" do
     assert_includes declared(".deck-line-name"), "display:flex"
-    assert_includes declared(".deck-line-name a"), "overflow-wrap:anywhere"
+    assert_includes declared(".deck-line-name a"), "overflow-wrap:break-word"
     assert_includes declared(".deck-line-name a"), "min-inline-size:0"
     toggle = declared(".deck-line-name .deck-card-preview-toggle")
     assert_includes toggle, "flex:none"
@@ -271,7 +271,7 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
   test "LAY-103 and LAY-104 the owner's line is a grid with the controls in their own last column" do
     line = declared(".deck-detail-list .deck-line--owner")
     assert_includes line, "display:grid"
-    assert_match(/grid-template-columns:auto minmax\(0, ?1fr\) auto auto/, line)
+    assert_match(/grid-template-columns:auto minmax\(12rem, ?1fr\) auto auto/, line)
     assert_includes declared(".deck-line--owner>.deck-line-controls"), "grid-column:4"
     assert_includes declared(".deck-detail-section--crypt .deck-line--owner>.deck-line-controls"), "grid-row:1/span 2"
   end
@@ -305,9 +305,33 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_includes declared(".deck-line-types"), "display:contents"
     box = declared(".deck-line--owner>.deck-line-types")
     assert_includes box, "display:flex"
-    assert_includes box, "flex-wrap:wrap"
+    assert_includes box, "flex-wrap:nowrap"
     assert_includes box, "justify-self:start"
     assert_includes box, "grid-column:2/span 2"
+  end
+
+  test "LAY-121 the 72ch limit of p, li and dd does not reach the lines, notes and rules inside the deck, statistics and style boxes" do
+    assert_includes declared("p,li,dd"), "max-width:72ch"
+    assert_includes declared(":is(.deck-detail,.stat-box,.style-profile-panel) :is(p,li,dd)"), "max-width:none"
+    assert_operator compiled.index(":is(.deck-detail,.stat-box,.style-profile-panel) :is(p,li,dd)"), :>, compiled.index("p,li,dd{max-width:72ch}")
+  end
+
+  test "LAY-122 the name column of the owner's line asks for the room of two badges and the badges stay side by side down to 320px" do
+    columns = declared(".deck-detail-list .deck-line--owner")[/grid-template-columns:([^;]*)/, 1]
+    min = columns[/minmax\(([\d.]+)rem,/, 1].to_f
+    assert_operator min * 16, :>=, 192, "the name column minimum: #{columns}"
+    assert_includes declared(".deck-line--owner>.deck-line-types"), "flex-wrap:nowrap"
+    refute_includes declared(".deck-line--owner>.deck-line-types"), "flex-wrap:wrap"
+    assert_includes declared(".deck-detail-list .deck-line--owner>.deck-line-types"), "grid-column:1/-1"
+  end
+
+  test "LAY-123 the names of the lines break between words, and anywhere is not used for them nor is break-all" do
+    name = declared(".deck-line-name a")
+    assert_includes name, "overflow-wrap:break-word"
+    refute_includes name, "anywhere"
+    assert_includes declared(".deck-line-name"), "min-inline-size:min-content"
+    assert_includes declared(".deck-line-name"), "max-inline-size:100%"
+    refute_match(/word-break:\s*break-all/, compiled)
   end
 
   test "LAY-114 the controls take a row under the name on a narrow line, and the name breaks only where it must" do

@@ -263,7 +263,7 @@ Um Desenvolvedor, em sequência; depende da Fase 9. Capturas: `.specs/features/l
 
 Um Desenvolvedor, uma fatia. Depende da Fase 10. Sem nova rodada de fotos (Q23 = A): as correções são provadas por testes de CSS e registradas no `screens.md` como não refotografadas. SCSS alterado pede `bin/rails dartsass:build` antes do gate.
 
-- [ ] **S49** Larguras, badges lado a lado e palavras inteiras - LAY-121, LAY-122, LAY-123 **[Desenvolvedor]**
+- [x] **S49** Larguras, badges lado a lado e palavras inteiras - LAY-121, LAY-122, LAY-123 **[Desenvolvedor]**
   Where: `_base.scss` (limite `72ch` de `p, li, dd`), `_components.scss` (`.deck-line-types`, `.deck-line--owner`, linhas de TWDA e precon). Depende de: S48. Testes: LAY-121 o limite de `72ch` não alcança linhas, notas e fios dentro de `.deck-detail`, `.stat-box` e `.style-profile` no CSS compilado; LAY-122 a coluna do nome do dono tem mínimo que comporta as duas badges (≥ 192px) e `.deck-line-types` com `flex-wrap: nowrap` a partir de 320px, sem tirar LAY-111/LAY-114; LAY-123 `overflow-wrap` das linhas de TWDA e precon sem `word-break: break-all`. Incluir os testes no `Run all`.
   Gate: `test/controllers/decks_controller_test.rb test/controllers/style_profiles_controller_test.rb test/controllers/precons_controller_test.rb test/controllers/twda_decks_controller_test.rb test/components/deck_section_component_test.rb test/components/deck_detail_component_test.rb test/integration/bootstrap_integration_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
   Fim de fase: N3 (`Build`), `check_proofs.py` e Verifier (sem nova passada de fotos).

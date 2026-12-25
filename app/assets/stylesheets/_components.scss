@@ -2672,13 +2672,15 @@
     flex: 1 1 8rem;
     align-items: center;
     gap: var(--space-1);
-    min-inline-size: 0;
+    min-inline-size: min-content;
+    max-inline-size: 100%;
     font-weight: 600;
   }
 
+  /* The line breaks between words; a word is split only when it is wider than the box (LAY-123). */
   .deck-line-name a {
     min-inline-size: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     text-decoration: none;
   }
 
@@ -2776,7 +2778,7 @@
 
   .deck-detail-list .deck-line--owner {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-columns: auto minmax(12rem, 1fr) auto auto;
     align-items: center;
     column-gap: var(--space-2);
     row-gap: 0;
@@ -2863,9 +2865,10 @@
     display: contents;
   }
 
+  /* Side by side; the name column asks for the room the two badges take (LAY-122). */
   .deck-line--owner > .deck-line-types {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     grid-column: 2 / span 2;
     justify-self: start;
     gap: var(--space-1);
@@ -2890,6 +2893,10 @@
     .deck-detail-list .deck-line--owner > .deck-line-types,
     .deck-detail-list .deck-line--owner .deck-line-meta {
       grid-column: 2;
+    }
+
+    .deck-detail-list .deck-line--owner > .deck-line-types {
+      grid-column: 1 / -1;
     }
 
     .deck-detail-list .deck-line--owner > em {

@@ -101,6 +101,11 @@
     max-width: none;
   }
 
+  /* The boxes of the deck, statistics and style fill their width; the limit is for running text (LAY-121). */
+  :is(.deck-detail, .stat-box, .style-profile-panel) :is(p, li, dd) {
+    max-width: none;
+  }
+
   p {
     color: var(--text-primary);
   }
