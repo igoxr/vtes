@@ -5,7 +5,10 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-body">
-        <h2 class="modal-title" id="delete-deck-modal-title"><%= t("decks.delete_modal.title") %></h2>
+        <div class="deck-delete-heading">
+          <span class="deck-tile"><%= render Components::IconComponent.new(:trash, size: 18) %></span>
+          <h2 class="modal-title" id="delete-deck-modal-title"><%= t("decks.delete_modal.title") %></h2>
+        </div>
         <p class="mb-0"><%= t("decks.delete_modal.text_html", name: deck.name) %></p>
       </div>
       <div class="modal-footer">

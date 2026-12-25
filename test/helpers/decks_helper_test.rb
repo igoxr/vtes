@@ -41,4 +41,16 @@ class DecksHelperTest < ActionView::TestCase
                  [ element.name, element["role"], element["href"], element["tabindex"], element["title"],
                    element["aria-label"], element.text ]
   end
+
+  test "LAY-107 the header summary puts each clan in a strong, escaped, and leaves the other parts as text" do
+    side = Struct.new(:clans, :total)
+    statistics = Struct.new(:crypt, :library).new(side.new({ "Brujah" => 3, "<i>Fake</i> & Co" => 1 }, 4), side.new({}, 0))
+    legality = Struct.new(:crypt_groups).new([ 3, 4 ])
+
+    summary = deck_header_summary(statistics, legality)
+
+    assert_predicate summary, :html_safe?
+    assert_equal "Clã <strong>Brujah</strong>, <strong>&lt;i&gt;Fake&lt;/i&gt; &amp; Co</strong> · Grupos 3–4 · Cripta 4", summary
+    assert_nil deck_header_summary(Struct.new(:crypt, :library).new(side.new({}, 0), side.new({}, 0)), Struct.new(:crypt_groups).new([]))
+  end
 end

@@ -864,6 +864,40 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-page-summary", { text: /Grupos/, count: 0 }
   end
 
+  test "LAY-107 the lock is only on the private badge, the check only on the legal one, and the public and illegal ones have no icon" do
+    deck = Deck.create!(user: @one, name: "Legal")
+    deck.deck_cards.create!(card: @vampire, quantity: 12)
+    deck.deck_cards.create!(card: @action, quantity: 60)
+    sign_in_as @one
+
+    get deck_path(deck)
+    assert_select ".deck-badge--visibility > svg.icon-lock[aria-hidden=true]", 1
+    assert_select ".deck-badge--legal > svg.icon-check-lg[aria-hidden=true]", 1
+
+    deck.update!(public: true)
+    get deck_path(deck)
+    assert_select ".deck-badge--visibility svg", 0
+
+    deck.deck_cards.destroy_all
+    get deck_path(deck)
+    assert_select ".deck-badge--illegal", "Fora da faixa legal"
+    assert_select ".deck-badge--illegal svg, .deck-badge--legal", 0
+  end
+
+  test "LAY-107 the clans of the summary are in strong and the owner's note is only for the owner" do
+    deck = header_deck(public: true)
+    sign_in_as @one
+
+    get deck_path(deck)
+    assert_select ".deck-page-summary strong", "Brujah"
+    assert_select ".deck-page-heading > .deck-page-hint", 1
+
+    delete session_path
+    get deck_path(deck)
+    assert_select ".deck-page-summary strong", "Brujah"
+    assert_select ".deck-page-hint", 0
+  end
+
   test "LAY-59 a deck without cards omits the summary line and the parts without data" do
     deck = Deck.create!(user: @one, name: "Empty")
     deck.deck_cards.create!(card: @action, quantity: 3)
@@ -925,6 +959,16 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select "form[method=post][action=?]", deck_path(deck), 1
     assert_select "[data-turbo-confirm]", text: /Remover este deck/, count: 0
+  end
+
+  test "LAY-108 the modal title has the trash tile on its left" do
+    deck = Deck.create!(user: @one, name: "Doomed")
+    sign_in_as @one
+
+    get deck_path(deck)
+
+    assert_select "#delete-deck-modal .deck-delete-heading > .deck-tile:first-child svg.icon-trash", 1
+    assert_select "#delete-deck-modal .deck-delete-heading > .deck-tile + h2#delete-deck-modal-title", "Remover este deck?"
   end
 
   test "LAY-61 Confirmar remoção sends the DELETE and goes to the list with the notice, and a visitor or another user has no modal" do

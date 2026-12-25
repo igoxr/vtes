@@ -17,15 +17,16 @@ module DecksHelper
   end
 
   # "Clã X, Y · Grupos 6–7 · Cripta 12 · Biblioteca 90" (LAY-59), from the lines' statistics and
-  # legality; a part with no data is left out and so is the whole line when none remains.
+  # legality; a part with no data is left out and so is the whole line when none remains. The clans
+  # are bold (LAY-107) and escaped.
   def deck_header_summary(statistics, legality)
     groups = legality.crypt_groups
-    parts = [ (t("decks.header.clans", clans: statistics.crypt.clans.keys.join(", ")) if statistics.crypt.clans.any?),
+    parts = [ (t("decks.header.clans_html", clans: safe_join(statistics.crypt.clans.keys.map { tag.strong(_1) }, ", ")) if statistics.crypt.clans.any?),
               (if groups.any?
                  groups.first == groups.last ? t("decks.header.group", group: groups.first) : t("decks.header.groups", min: groups.first, max: groups.last)
                end),
               (t("decks.header.crypt", count: statistics.crypt.total) if statistics.crypt.total.positive?),
               (t("decks.header.library", count: statistics.library.total) if statistics.library.total.positive?) ].compact
-    parts.join(" · ").presence
+    safe_join(parts, " · ").presence
   end
 end

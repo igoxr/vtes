@@ -1682,6 +1682,21 @@
     color: var(--text-muted);
   }
 
+  /* Wide: the owner's note sits in the top right corner, aligned to the right (LAY-107). */
+  @media (min-width: 48rem) {
+    .deck-page-hint {
+      margin-inline-start: auto;
+      text-align: end;
+    }
+  }
+
+  .badge.deck-badge--visibility,
+  .badge.deck-badge--legal {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
   .badge.deck-badge--visibility {
     border-color: var(--border-control);
     background: var(--bg-surface-elevated);
@@ -1715,8 +1730,15 @@
     color: var(--text-primary);
   }
 
-  .deck-delete-modal .modal-title {
+  .deck-delete-heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
     margin-block-end: var(--space-2);
+  }
+
+  .deck-delete-modal .modal-title {
+    margin: 0;
     font-size: var(--text-lg);
     font-weight: 700;
   }

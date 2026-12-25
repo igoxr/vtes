@@ -1045,7 +1045,7 @@ pt-BR:
       legal: "Deck legal"
       illegal: "Fora da faixa legal"
       owner_hint: "Ajuste quantidades inline ou adicione cartas sugeridas pela TWDA"
-      clans: "Clã %{clans}"
+      clans_html: "Clã %{clans}"
       group: "Grupo %{group}"
       groups: "Grupos %{min}–%{max}"
       crypt: "Cripta %{count}"

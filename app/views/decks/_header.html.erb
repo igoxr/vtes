@@ -7,8 +7,10 @@
       <%= link_to(decks_path, class: "deck-back d-inline-flex align-items-center gap-2") { action_label(:"chevron-left", t("decks.show.back")) } if owner %>
       <div class="deck-page-title">
         <h1 class="page-title m-0"><%= deck.name %></h1>
-        <%= render Components::BadgeComponent.new(deck.public? ? t("decks.show.public") : t("decks.show.private"), variant: :bare, class: "deck-badge deck-badge--visibility") %>
-        <%= render Components::BadgeComponent.new(legality.legal? ? t("decks.header.legal") : t("decks.header.illegal"), variant: :bare,
+        <%# The lock marks the private deck and the check the legal one; the picture draws no icon on the other two (LAY-107). %>
+        <%= render Components::BadgeComponent.new(deck.public? ? t("decks.show.public") : safe_join([ render(Components::IconComponent.new(:lock, size: 12)), t("decks.show.private") ]), variant: :bare,
+              class: "deck-badge deck-badge--visibility") %>
+        <%= render Components::BadgeComponent.new(legality.legal? ? safe_join([ render(Components::IconComponent.new(:"check-lg", size: 12)), t("decks.header.legal") ]) : t("decks.header.illegal"), variant: :bare,
               class: class_names("deck-badge", (legality.legal? ? "deck-badge--legal" : "deck-badge--illegal"))) %>
         <% if deck.strategy_visible? %>
           <%= tag.span id: "deck-strategy-value", class: "badge deck-badge deck-badge--strategy" do %>
