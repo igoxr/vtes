@@ -148,10 +148,23 @@ main .table th {
   --bs-nav-pills-link-active-bg: var(--selected-bg);
 }
 
+// The fill and the weight mark the current pill, so it needs no underline (LAY-115); the tabs and the
+// navbar keep theirs. Under forced colors the fill is gone, so the current pill gets its own outline.
 .nav-pills .nav-link.active {
   background: var(--selected-bg);
   color: var(--accent-primary);
   font-weight: 600;
+}
+
+.nav-pills .nav-link[aria-current="page"] {
+  text-decoration: none;
+}
+
+@media (forced-colors: active) {
+  .nav-pills .nav-link.active {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
 
 // Chips, filters and modes (LAY-53, AD-057): unselected is the neutral fill of .btn-secondary,

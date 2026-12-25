@@ -330,4 +330,20 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_includes active, "color:var(--accent-primary)"
     assert_no_match(/action-primary|--bs-primary|#d60f35/i, pills + active)
   end
+
+  test "LAY-115 the suggestion tabs sit in a bordered box, the active one bold without underline and marked under forced-colors" do
+    box = declared(".deck-suggestions-header .nav-pills")
+    assert_includes box, "border:1px solid var(--border-subtle)"
+    assert_includes box, "border-radius:var(--radius-md)"
+    assert_includes declared(".nav-pills .nav-link.active"), "font-weight:600"
+    assert_includes declared(".nav-pills .nav-link[aria-current=page]"), "text-decoration:none"
+    assert_includes compiled.gsub(/:\s+/, ":"), "forced-colors:active){.nav-pills .nav-link.active{outline:2px solid Highlight;outline-offset:-2px}}"
+    # The navbar and the other tabs keep the underline of the current page.
+    assert_includes declared(".nav-link[aria-current=page]"), "text-decoration:underline"
+  end
+
+  test "LAY-116 the suggested name has no underline at rest and gets it under the pointer" do
+    assert_includes declared(".deck-suggestion-name a"), "text-decoration:none"
+    assert_includes declared(".deck-suggestion-name a:hover"), "text-decoration:underline"
+  end
 end

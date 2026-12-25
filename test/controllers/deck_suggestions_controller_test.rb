@@ -664,6 +664,28 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "LAY-115 the tabs are one group of links where only the current one is active and carries aria-current" do
+    @one.update!(prioritize_style: false)
+    sign_in_as @one
+
+    compact
+
+    assert_select ".deck-suggestions-header nav[aria-label=?] > .nav.nav-pills", "Filtrar sugestões da TWDA", 1
+    assert_select ".deck-suggestions-header .nav-pills a.nav-link.active[aria-current=page]", 1
+    assert_select ".deck-suggestions-header .nav-pills a.nav-link:not(.active):not([aria-current])", 2
+  end
+
+  test "LAY-116 the suggested name is a plain link to the card, with no inline underline" do
+    @one.update!(prioritize_style: false)
+    sign_in_as @one
+
+    compact
+
+    names = css_select("li.deck-suggestion .deck-suggestion-name > a")
+    assert_equal 3, names.size
+    names.each { assert_nil _1["style"] }
+  end
+
   test "LAY-106 the type or the clan is a chip, and + Adicionar keeps its text in a span after the icon" do
     @one.update!(prioritize_style: false)
     @ezra.card_clans.create!(clan: Clan.find_or_create_by!(name: "Nosferatu"))
