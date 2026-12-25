@@ -1,15 +1,15 @@
 # layout-adjustments proofs
 
-**HEAD**: aac2db1
+**HEAD**: df7411e
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
-**Result**: 112 pass, 1 fail
+**Result**: 129 pass, 5 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
 | C1 | `browser captures/menu.running.png` | pass |
-| C2 | `browser captures/precons.running.png` | pass |
-| C3 | `browser captures/twda.running.png` | pass |
+| C2 | `browser captures/precons.running.png` | **diverges** (screens.md) |
+| C3 | `browser captures/twda.running.png` | **diverges** (screens.md) |
 | C4 | `browser captures/collection.running.png` | pass |
 | C5 | `browser captures/decks-header.running.png` | pass |
 | C6 | `browser captures/decks-new.running.png` | pass |
@@ -18,7 +18,7 @@
 | C9 | `walk - /cards?kind=crypt, ciclar Animalism e Auspex` | pass (Walked) |
 | C10 | `walk - página de uma carta com cada uma e comparação com static.krcg.org/svg/disc/inf/{flight,jus,vin}.svg` | pass (Walked) |
 | C11 | `walk - /precons/sw-pb com a aba de rede aberta, depois da S10` | pass (Walked) |
-| C12 | `browser captures/deck.running.png` | **no picture** |
+| C12 | `browser captures/deck.running.png` | **diverges** (screens.md) |
 | C13 | `walk - /decks/:id como dono, teclado e ponteiro, incluindo voltar no navegador` | pass (Walked) |
 | C14 | `walk - /decks/:id como dono` | pass (Walked) |
 | C15 | `walk - /decks/:id como dono, uma carta de cada lista` | pass (Walked) |
@@ -29,6 +29,9 @@
 | C20 | `walk - /style_profile com e sem cartas, a 320 e 1024px` | pass (Walked) |
 | C21 | `walk - /decks/:id, sugestões, /precons/sw-pb e /twda/10109, por ponteiro, Tab e toque` | pass (Walked) |
 | C22 | `walk - uma carta de cripta e uma de biblioteca em cada tela de C21, e uma carta sem imagem local` | pass (Walked) |
+| C23 | `browser captures/meu-estilo.running.png` | **no picture** |
+| C25 | `browser captures/estatisticas.running.png` | **no picture** |
+| C26 | `walk - /decks/:id como dono e visitante, /precons/sw-pb e /twda/10109, por ponteiro e teclado` | pass (Walked) |
 | LAY-01 | `run all` | pass |
 | LAY-02 | `run all` | pass |
 | LAY-03 | `run all` | pass |
@@ -118,6 +121,24 @@
 | LAY-87 | `run all` | pass |
 | LAY-88 | `run all` | pass |
 | LAY-89 | `run all` | pass |
+| LAY-90 | `run all` | pass |
+| LAY-91 | `run all` | pass |
+| LAY-92 | `run all` | pass |
+| LAY-93 | `run all` | pass |
+| LAY-94 | `run all` | pass |
+| LAY-95 | `run all` | pass |
+| LAY-96 | `run all` | pass |
+| LAY-98 | `run all` | pass |
+| LAY-99 | `run all` | pass |
+| LAY-100 | `run all` | pass |
+| LAY-101 | `run all` | pass |
+| LAY-102 | `run all` | pass |
+| LAY-103 | `run all` | pass |
+| LAY-104 | `run all` | pass |
+| LAY-105 | `run all` | pass |
+| LAY-106 | `run all` | pass |
+| LAY-107 | `run all` | pass |
+| LAY-108 | `run all` | pass |
 | Build | `env RAILS_ENV=test bin/rails zeitwerk:check` | pass |
 | Build | `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PAR` | pass |
 
@@ -126,19 +147,19 @@
 `Run all` - exit 0
 
 ```
-AccountNavTest# the_dropdown_toggle_announces_aria-expanded,_controls_the_menu_and_needs_no_Bootstrap_JS_(TAI-19) = 0.02 s = .
-AccountNavTest# the_sidebar_card_shows_the_40x40_photo_when_attached_and_the_initials_otherwise_(TAI-25) = 0.18 s = .
-AccountNavTest# Sair_in_the_card_and_in_the_dropdown_sends_a_CSRF-protected_DELETE_and_ends_the_session_(TAI-18) = 0.31 s = .
-AccountNavTest# a_visitor_sees_no_account_card_and_no_Entrar_or_Cadastrar_in_the_sidebar,_only_in_the_top_bar_(TAI-17) = 0.01 s = .
-AccountNavTest# signed_in,_Minha_coleção_then_Meus_decks_are_top_bar_links_and_stay_in_the_dropdown_(TAI-28) = 0.03 s = .
-AccountNavTest# LAY-02_the_current_sidebar_link_keeps_aria-current_and_fill,_marked_by_a_rounded_2.5px_line_under_its_label = 0.03 s = .
-AccountNavTest# the_sidebar_card_follows_the_project_design_system,_with_no_AdminLTE_classes,_inline_style_or_adornments_(TAI-23) = 0.02 s = .
-AccountNavTest# the_dropdown_header_shows_the_64x64_photo_when_attached_and_has_no_Followers,_Sales,_Friends,_star,_message_or_relative_time_(TAI-23) = 0.10 s = .
-AccountNavTest# a_signed-in_user_sees_the_account_dropdown_in_the_top_bar_and,_above_Início,_the_sidebar_card_with_initials,_name,_role_and_Membro_desde_(TAI-17) = 0.06 s = .
-AccountNavTest# the_toggle_keeps_an_accessible_name_and_hides_the_visible_name_below_xl_(TAI-22) = 0.02 s = .
-AccountNavTest# Inventário_lists_Minha_coleção_then_Meus_decks_between_Decks_and_Administração,_only_signed_in_(TAI-20) = 0.05 s = .
-AccountNavTest# STRAT-23_the_Administração_group_shows_Estratégias_only_to_admins,_after_Importar_TWDA = 0.10 s = .
+DeckStrategiesControllerTest# STRAT-30_a_deck_never_classified_shows_no_category_and_offers_the_owner_Identificar_estratégia = 0.34 s = .
+DeckStrategiesControllerTest# STRAT-28_the_owner's_Identificar_estratégia_classifies_an_eligible_deck_with_the_active_configuration = 0.45 s = .
+DeckStrategiesControllerTest# STRAT-32_a_card_banned_after_the_last_classification_blocks_the_correction = 0.30 s = .
+DeckStrategiesControllerTest# STRAT-30_a_visitor_and_another_user_read_the_category_of_a_public_deck_without_owner_controls;_a_private_deck_is_not_found = 0.53 s = .
+DeckStrategiesControllerTest# STRAT-32_an_ineligible_deck_refuses_correction_and_removal_with_422_and_the_violations,_writing_nothing = 0.41 s = .
+DeckStrategiesControllerTest# LAY-75_the_422_of_the_strategy_still_renders_the_whole_page_with_the_header_and_the_problems = 0.27 s = .
+DeckStrategiesControllerTest# LAY-75_the_owner_sees_the_strategy_as_a_pill_in_the_header_and_the_controls_with_Salvar,_with_Remover_only_once_corrected = 0.33 s = .
+DeckStrategiesControllerTest# STRAT-28_another_user_gets_not_found_and_a_visitor_is_sent_to_sign_in,_with_nothing_written = 0.38 s = .
+DeckStrategiesControllerTest# STRAT-28_an_ineligible_deck_loses_its_automatic_category,_hides_a_kept_correction_and_lists_the_violations_and_banned_cards = 0.27 s = .
+Components::PaginationComponentTest# a_nil_previous_or_next_URL_omits_that_link_(BSD-11) = 0.00 s = .
+Components::PaginationComponentTest# both_links_render_in_a_labelled_nav_with_their_URLs_and_labels_(BSD-11) = 0.00 s = .
+Components::PreviewsTest# every_component_has_a_preview_and_every_example_renders_(BSD-02) = 0.21 s = .
 
-Finished in 29.835072s, 24.4008 runs/s, 282.6874 assertions/s.
-728 runs, 8434 assertions, 0 failures, 0 errors, 0 skips
+Finished in 92.481215s, 8.2828 runs/s, 93.9867 assertions/s.
+766 runs, 8692 assertions, 0 failures, 0 errors, 0 skips
 ```
