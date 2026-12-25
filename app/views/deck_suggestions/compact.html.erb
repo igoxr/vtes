@@ -8,18 +8,24 @@
    end %>
 <%= turbo_frame_tag "deck_suggestions" do %>
   <section class="card deck-suggestions" aria-labelledby="deck-suggestions-title" data-controller="card-preview" data-action="keydown.esc@window->card-preview#hide">
-    <h2 id="deck-suggestions-title" class="deck-section-title">
-      <%= t("deck_suggestions.show.title") %>
-      <% if @suggestions.seeds? %><span class="deck-bracket">[<%= @page.total_count %>]</span><% end %>
-    </h2>
+    <%# The tile and the title on the left, the tabs on the right when there is room (LAY-106). %>
+    <div class="deck-suggestions-header">
+      <h2 id="deck-suggestions-title" class="deck-section-title">
+        <span class="deck-tile"><%= render Components::IconComponent.new(:trophy, size: 18) %></span>
+        <%= t("deck_suggestions.show.title") %>
+        <% if @suggestions.seeds? %><span class="deck-bracket">[<%= @page.total_count %>]</span><% end %>
+      </h2>
+      <% if @suggestions.seeds? %>
+        <%= render Components::NavTabsComponent.new(
+              Deck::Suggestions::SECTIONS.map { [ t("deck_suggestions.show.sections.#{_1}"), deck_suggestions_path(deck, panel: "compact", section: _1), _1 == section ] },
+              label: t(".tabs"), style: :pills) %>
+      <% end %>
+    </div>
 
     <% if !@suggestions.seeds? %>
       <p class="deck-detail-empty"><%= t("deck_suggestions.show.no_seeds") %></p>
     <% else %>
       <p class="deck-detail-description"><%= t("deck_suggestions.show.context", count: @suggestions.base_total) %></p>
-      <%= render Components::NavTabsComponent.new(
-            Deck::Suggestions::SECTIONS.map { [ t("deck_suggestions.show.sections.#{_1}"), deck_suggestions_path(deck, panel: "compact", section: _1), _1 == section ] },
-            label: t(".tabs"), style: :pills) %>
 
       <% if @page.records.empty? %>
         <p class="deck-detail-empty"><%= t(".empty") %></p>
@@ -45,15 +51,18 @@
                 </span>
                 <span class="deck-suggestion-meta">
                   <% if card.crypt? %>
-                    <%= [ card.clans.map(&:name).join(", ").presence, (t("deck_detail.crypt.group", group: card.crypt_group) if card.crypt_group.present?) ].compact.join(" · ") %>
+                    <% clans = card.clans.map(&:name).join(", ").presence %>
+                    <% group = (t("deck_detail.crypt.group", group: card.crypt_group) if card.crypt_group.present?) %>
+                    <%= render Components::BadgeComponent.new(clans, variant: :outline, class: "deck-suggestion-chip") if clans %>
+                    <%= safe_join([ ((" · " if group) if clans), group ].compact) %>
                   <% else %>
-                    <%= types.join(" / ") %>
+                    <%= render Components::BadgeComponent.new(types.join(" / "), variant: :outline, class: "deck-suggestion-chip") %>
                   <% end %>
                   <span class="deck-suggestion-frequency"><%= t(".frequency", percent: (row.frequency * 100).round) %></span>
                 </span>
               </span>
               <%= button_to(deck_cards_path, params: { deck_card: { deck_id: deck.id, card_id: card.id, quantity: 1 } }, class: "btn btn-secondary btn-sm deck-suggestion-add",
-                            form: { data: { turbo_frame: "_top" } }, aria: { label: t(".add_named", name: card.name) }) { safe_join([ render(Components::IconComponent.new(:"plus-lg")), t(".add") ]) } %>
+                            form: { data: { turbo_frame: "_top" } }, aria: { label: t(".add_named", name: card.name) }) { action_label(:"plus-lg", t(".add")) } %>
             </li>
           <% end %>
         </ul>

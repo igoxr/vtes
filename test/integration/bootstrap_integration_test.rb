@@ -268,4 +268,14 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_includes declared(".deck-line-stepper .btn:focus-visible"), "outline-offset:-2px"
     assert_includes declared(".deck-line-stepper .form-control:focus,.deck-line-stepper .form-control:focus-visible"), "outline:2px solid var(--border-focus)"
   end
+
+  test "LAY-101 the active pill takes the selected tokens and no action crimson is left in the pills" do
+    pills = blocks(".nav-pills").last.gsub(/:\s+/, ":")
+    assert_includes pills, "--bs-nav-pills-link-active-color:var(--accent-primary)"
+    assert_includes pills, "--bs-nav-pills-link-active-bg:var(--selected-bg)"
+    active = declared(".nav-pills .nav-link.active")
+    assert_includes active, "background:var(--selected-bg)"
+    assert_includes active, "color:var(--accent-primary)"
+    assert_no_match(/action-primary|--bs-primary|#d60f35/i, pills + active)
+  end
 end

@@ -139,6 +139,21 @@ main .table th {
   font-weight: 600;
 }
 
+// Link pills (the deck page's suggestions): the current one wears the selected tokens, like the tabs and
+// the chips, never the action crimson (LAY-101).
+.nav-pills {
+  --bs-nav-link-color: var(--text-secondary);
+  --bs-nav-link-hover-color: var(--text-primary);
+  --bs-nav-pills-link-active-color: var(--accent-primary);
+  --bs-nav-pills-link-active-bg: var(--selected-bg);
+}
+
+.nav-pills .nav-link.active {
+  background: var(--selected-bg);
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
 // Chips, filters and modes (LAY-53, AD-057): unselected is the neutral fill of .btn-secondary,
 // selected is the wine fill with the accent text, weight 600, never the action crimson. The
 // border is the fill's own color at rest and on hover (no outline); the Highlight border under

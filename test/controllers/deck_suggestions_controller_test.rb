@@ -652,6 +652,49 @@ class DeckSuggestionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#deck_suggestions h2 .deck-bracket", "[0]"
   end
 
+  test "LAY-106 the header has the trophy tile beside the title and the tabs beside it, in the same row" do
+    @one.update!(prioritize_style: false)
+    sign_in_as @one
+
+    compact
+
+    assert_select "turbo-frame#deck_suggestions .deck-suggestions-header" do
+      assert_select "h2#deck-suggestions-title > .deck-tile > svg.icon-trophy", 1
+      assert_select "h2 + nav[aria-label=?] .nav.nav-pills a.nav-link", "Filtrar sugestões da TWDA", 3
+    end
+  end
+
+  test "LAY-106 the type or the clan is a chip, and + Adicionar keeps its text in a span after the icon" do
+    @one.update!(prioritize_style: false)
+    @ezra.card_clans.create!(clan: Clan.find_or_create_by!(name: "Nosferatu"))
+    sign_in_as @one
+
+    compact
+
+    library = compact_rows.find { _1.at_css("a").text == "Abactor" }
+    assert_equal [ "Master" ], library.css(".deck-suggestion-meta .badge.deck-suggestion-chip").map { _1.text.squish }
+    crypt = compact_rows.find { _1.at_css("a").text == "Ezra" }
+    assert_equal [ "Nosferatu" ], crypt.css(".deck-suggestion-meta .badge.deck-suggestion-chip").map { _1.text.squish }
+    assert_equal 3, css_select("li.deck-suggestion button.deck-suggestion-add > svg.icon-plus-lg + span").size
+    assert_equal [ "Adicionar" ], css_select("li.deck-suggestion button.deck-suggestion-add > span").map { _1.text.strip }.uniq
+  end
+
+  test "LAY-106 the empty states keep the tile and the title, with the tabs only when the deck has seeds" do
+    empty = Deck.create!(user: @one, name: "Vazio")
+    sign_in_as @one
+
+    get deck_suggestions_path(empty, panel: "compact")
+    assert_select ".deck-suggestions-header h2 .deck-tile svg.icon-trophy", 1
+    assert_select ".deck-suggestions-header nav", 0
+
+    @ezra.destroy!
+    Twda::DeckCard.where(card_id: @ezra.id).delete_all
+    compact(section: "crypt")
+    assert_select ".deck-suggestions-header .deck-tile svg.icon-trophy", 1
+    assert_select ".deck-suggestions-header nav a.nav-link.active", text: "Cripta"
+    assert_select "p.deck-detail-empty", "Nenhuma sugestão disponível ainda."
+  end
+
   def submit_add(form)
     post form["action"], params: form.css("input[name]").to_h { [ _1["name"], _1["value"] ] }.reject { |name, _| name == "authenticity_token" }
   end
