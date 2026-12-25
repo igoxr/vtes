@@ -258,13 +258,12 @@ Não entram na tabela de veredito.
 | sugestões a 320 e 768px | matches | uma coluna; as três abas carregam (35, 199 e 234 candidatas), a ativa muda; nada cortado, sobreposto ou fora do cartão |
 | modal “Remover este deck?” a 1024px | matches | recebe o foco, fecha com Esc e devolve o foco a “Remover deck” |
 | `/decks/18` como visitante | conforme LAY-60 e LAY-73 | sem controles do dono nem sugestões; quantidades em selo “Nx”; descrição de “Estatísticas” legível |
+| nomes nas linhas de `/twda/10109` e `/precons/sw-pb` | differs de C26 | palavras partidas no meio, embora caibam na linha: a coluna do nome fica estreita entre o botão “Prévia” e o tipo. TWDA: “Consanguin/eous Boon” a 320 e 1024px e “Codex of the Edenic Groundskeepe/rs” a 320, 1024 e 1440px; as duas aparecem em `twda.running.png` e `twda-admin.running.png`, cujo inventário não tem linha para isso. Precon: “Intervention”, “Connections”, “Manipulations” e “Excommunication” a 320px. Nenhuma a 768px |
 
 ## Notas para o usuário, fora do veredito
 
 Já existiam nas passadas anteriores e nenhuma linha do inventário as nomeava; a última rodada não acrescenta linhas.
 
-1. `/twda/10109`: nomes partidos no meio da palavra, visíveis em `twda.running.png`: “Consanguin/eous Boon” e “Codex of the Edenic Groundskeepe/rs” a 1024px. Os dois também a 320px, e o segundo a 1440px; nenhum a 768px. LAY-114 só cobre as linhas do dono.
-2. `/precons/sw-pb` a 320px: “Intervention”, “Connections”, “Manipulations” e “Excommunication” partidas do mesmo modo.
-3. `/twda/10109` a 1024px: os chips do arquétipo encostam no primeiro cartão de resumo; a 320px encostam no campo de busca.
-4. `/decks/new`: “VISIBILIDADE” começa 4px à direita de “NOME” e dos cartões.
-5. “Meu estilo” e “Estatísticas”: 28px entre caixas de distribuição empilhadas, contra cerca de 16px na captura.
+1. `/twda/10109` a 1024px: os chips do arquétipo encostam no primeiro cartão de resumo; a 320px encostam no campo de busca.
+2. `/decks/new`: “VISIBILIDADE” começa 4px à direita de “NOME” e dos cartões.
+3. “Meu estilo” e “Estatísticas”: 28px entre caixas de distribuição empilhadas, contra cerca de 16px na captura.
