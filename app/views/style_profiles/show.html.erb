@@ -12,6 +12,9 @@
   end
   capacity = (number_with_precision(@profile.capacity_average, precision: 2) if @profile.capacity_average)
   top_type, top_copies = leading_bucket(@profile.dimensions.fetch("type", {}))
+  signature = @profile.signature
+  signature_parts = [ [ t(".signature_clans"), signature.clans, " & " ], [ t(".signature_types"), signature.types, " & " ],
+                      [ t(".signature_disciplines"), signature.disciplines, ", " ] ].reject { |_, names, _| names.empty? }
 %>
 <header class="style-profile-header">
   <h2><%= t(".title") %></h2>
@@ -29,6 +32,17 @@
       <li class="stat-badge stat-badge--accent"><span class="stat-badge-label"><%= t(".capacity_short") %>:</span> <span class="deck-line-capacity stat-badge-seal"><%= capacity %></span></li>
     <% end %>
   </ul>
+
+  <% if signature_parts.any? %>
+    <div class="player-signature" role="group" aria-label="<%= t(".signature") %>">
+      <strong class="player-signature-title"><%= t(".signature") %></strong>
+      <ul class="player-signature-items">
+        <% signature_parts.each do |label, names, separator| %>
+          <li><%= label %>: <strong class="player-signature-value"><%= names.join(separator) %></strong></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
 
   <div class="style-profile-boxes">
     <%= render Components::StatBoxComponent.new(id: "style-profile-crypt", title: t(".crypt"), icon: icons.fetch("crypt"),

@@ -144,4 +144,54 @@ class User::StyleProfileTest < ActiveSupport::TestCase
 
     assert_queries_count(one) { assert_equal 3, profile.crypt_total }
   end
+
+  test "LAY-93 the signature lists every clan tied at the most copies, the two top types and the three top disciplines" do
+    nosferatu = vampire(clans: [ "Nosferatu" ])
+    ravnos = vampire(clans: [ "Ravnos" ])
+    lasombra = vampire(clans: [ "Lasombra" ])
+    combat = library_card(types: [ "Combat" ], disciplines: [ %w[pot Potence], %w[obf Obfuscate] ])
+    reaction = library_card(types: [ "Reaction" ], disciplines: [ %w[ani Animalism] ])
+    master = library_card(types: [ "Master" ], disciplines: [ %w[dom Dominate] ])
+    deck([ nosferatu, 2 ], [ ravnos, 2 ], [ lasombra, 1 ], [ combat, 4 ], [ reaction, 3 ], [ master, 1 ])
+
+    signature = profile.signature
+
+    assert_equal %w[Nosferatu Ravnos], signature.clans
+    assert_equal %w[Combat Reaction], signature.types
+    assert_equal %w[Obfuscate Potence Animalism], signature.disciplines
+  end
+
+  test "LAY-93 a single clan or type stands alone and fewer than three disciplines are all listed" do
+    deck([ vampire(clans: [ "Ventrue" ]), 3 ], [ library_card(types: [ "Action" ], disciplines: [ %w[dom Dominate] ]), 2 ])
+
+    signature = profile.signature
+
+    assert_equal [ "Ventrue" ], signature.clans
+    assert_equal [ "Action" ], signature.types
+    assert_equal [ "Dominate" ], signature.disciplines
+  end
+
+  test "LAY-93 Sem disciplina never counts, even as the bucket with the most copies" do
+    deck([ library_card(types: [ "Master" ]), 5 ], [ library_card(types: [ "Action" ], disciplines: [ %w[aus Auspex] ]), 1 ])
+
+    assert_equal [ "Auspex" ], profile.signature.disciplines
+
+    deck([ library_card(types: [ "Master" ]), 2 ], user: users(:two))
+
+    assert_empty profile(users(:two)).signature.disciplines
+    assert_equal [ "Master" ], profile(users(:two)).signature.types
+  end
+
+  test "LAY-93 only a crypt gives only the clans, only a library gives no clan, and no card gives an empty signature" do
+    deck([ vampire(clans: [ "Ventrue" ]), 1 ])
+
+    signature = profile.signature
+    assert_equal [ [ "Ventrue" ], [], [] ], [ signature.clans, signature.types, signature.disciplines ]
+
+    deck([ library_card(types: [ "Action" ]), 1 ], user: users(:two))
+
+    signature = profile(users(:two)).signature
+    assert_equal [ [], [ "Action" ], [] ], [ signature.clans, signature.types, signature.disciplines ]
+    assert_predicate profile(users(:unconfirmed)).signature, :empty?
+  end
 end

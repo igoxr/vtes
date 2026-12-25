@@ -4,6 +4,12 @@ class User
   # are crypt buckets, types and required disciplines are library buckets
   # (`:none` = no requirement). Nothing is cached or written (STY-05, STY-13).
   class StyleProfile
+    # The player's signature (LAY-93): the clans with the most copies (all that tie), the two types and the three
+    # disciplines with the most copies, never counting "no discipline"; a part without data is empty.
+    Signature = Data.define(:clans, :types, :disciplines) do
+      def empty? = clans.empty? && types.empty? && disciplines.empty?
+    end
+
     SECTIONS = { "clan" => :crypt, "type" => :library, "discipline" => :library }.freeze
 
     def initialize(user)
@@ -37,6 +43,15 @@ class User
         "type" => @statistics.library.types,
         "discipline" => @statistics.library.disciplines
       }.reject { |_, buckets| buckets.empty? }
+    end
+
+    def signature
+      clans = dimensions.fetch("clan", {})
+      top = clans.values.max
+
+      Signature.new(clans: clans.select { |_, copies| copies == top }.keys,
+                    types: dimensions.fetch("type", {}).keys.first(2),
+                    disciplines: dimensions.fetch("discipline", {}).keys.reject { _1 == :none }.first(3))
     end
 
     # Copies of the bucket over the total of its section (STY-02). A card with

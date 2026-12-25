@@ -164,7 +164,7 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Meu estilo", "Calculado com as cartas de todos os seus decks." ], [ css_select(".style-profile-header h2").text.squish, css_select(".style-profile-header p").text.squish ]
     assert_select ".style-profile-pills > li", 4
     assert_equal [ "Cripta", "Biblioteca" ], css_select(".style-profile-boxes > section.stat-box h3").map { _1.text.squish }
-    assert_select ".style-profile-header + .style-profile-pills + .style-profile-boxes"
+    assert_select ".style-profile-header + .style-profile-pills + .player-signature + .style-profile-boxes"
     assert_select "section.stat-box:first-child .deck-detail-distribution h4", text: "Cartas por clã"
     assert_equal [ "Cartas por tipo", "Cartas por disciplina" ], css_select(".style-profile-subpanels h4").map { _1.text.squish }
     assert_no_match(/\[\d+\]/, css_select("main").text)
@@ -221,5 +221,36 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".stat-badge b, .stat-badge script", 0
     assert_includes response.body, "Top tipo"
     assert_includes response.body, "&lt;b&gt;t&lt;/b&gt; · 100%"
+  end
+
+  test "LAY-93 the signature strip shows the clans, the two types and the disciplines, in the order of the distributions" do
+    deck(@one, "A", [ vampire("Alan", clan: "Nosferatu", capacity: 3), 2 ], [ vampire("Beto", clan: "Ravnos", capacity: 4), 2 ],
+         [ library_card("Abactor", type: "Combat", discipline: "Potence"), 3 ], [ library_card("Blood Doll", type: "Reaction"), 2 ], [ library_card("Carlitos", type: "Master"), 1 ])
+    sign_in_as @one
+
+    get style_profile_path
+
+    assert_select ".player-signature[role=group][aria-label=?]", "Assinatura do jogador"
+    assert_equal [ "Clã principal: Nosferatu & Ravnos", "Foco tático: Combat & Reaction", "Disciplinas-chave: Potence" ], css_select(".player-signature-items li").map { _1.text.squish }
+  end
+
+  test "LAY-93 the strip leaves out the part without data and the names are escaped" do
+    deck(@one, "A", [ vampire("Alan", clan: "<i>c</i>", capacity: 3), 1 ])
+    sign_in_as @one
+
+    get style_profile_path
+
+    assert_equal [ "Clã principal: <i>c</i>" ], css_select(".player-signature-items li").map { _1.text.squish }
+    assert_select ".player-signature i", 0
+    assert_no_match(/Foco tático|Disciplinas-chave/, response.body)
+  end
+
+  test "LAY-93 an empty profile has no signature strip" do
+    deck(@one, "Vazio")
+    sign_in_as @one
+
+    get style_profile_path
+
+    assert_select ".player-signature", 0
   end
 end
