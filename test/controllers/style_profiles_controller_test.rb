@@ -164,7 +164,9 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Meu estilo", "Calculado com as cartas de todos os seus decks." ], [ css_select(".style-profile-header h2").text.squish, css_select(".style-profile-header p").text.squish ]
     assert_select ".style-profile-pills > li", 4
     assert_equal [ "Cripta", "Biblioteca" ], css_select(".style-profile-boxes > section.stat-box h3").map { _1.text.squish }
-    assert_select ".style-profile-header + .style-profile-pills + .player-signature + .style-profile-boxes"
+    assert_select ".style-profile-panel > .card-body > .style-profile-header + .style-profile-boxes + .style-profile-note"
+    assert_select ".style-profile-header > .style-profile-heading > ul.style-profile-pills"
+    assert_select ".style-profile-header > .player-signature"
     assert_select "section.stat-box:first-child .deck-detail-distribution h4", text: "Cartas por clã"
     assert_equal [ "Cartas por tipo", "Cartas por disciplina" ], css_select(".style-profile-subpanels h4").map { _1.text.squish }
     assert_no_match(/\[\d+\]/, css_select("main").text)
@@ -241,7 +243,7 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
     get style_profile_path
 
     assert_select ".player-signature[role=group][aria-label=?]", "Assinatura do jogador"
-    assert_equal [ "Clã principal: Nosferatu & Ravnos", "Foco tático: Combat & Reaction", "Disciplinas-chave: Potence" ], css_select(".player-signature-items li").map { _1.text.squish }
+    assert_equal [ "Clã principal: Nosferatu & Ravnos", "Foco tático: Combat & Reaction", "Disciplinas-chave: Potence" ], css_select(".player-signature-items li:not(.player-signature-sep)").map { _1.text.squish }
   end
 
   test "LAY-93 the strip leaves out the part without data and the names are escaped" do
@@ -250,9 +252,61 @@ class StyleProfilesControllerTest < ActionDispatch::IntegrationTest
 
     get style_profile_path
 
-    assert_equal [ "Clã principal: <i>c</i>" ], css_select(".player-signature-items li").map { _1.text.squish }
+    assert_equal [ "Clã principal: <i>c</i>" ], css_select(".player-signature-items li:not(.player-signature-sep)").map { _1.text.squish }
     assert_select ".player-signature i", 0
     assert_no_match(/Foco tático|Disciplinas-chave/, response.body)
+  end
+
+  test "LAY-119 the page is one panel with the title and the pills in the header, the boxes, and the note under them" do
+    two_decks
+    sign_in_as @one
+
+    get style_profile_path
+
+    assert_select ".style-profile-panel", 1
+    assert_select ".style-profile-panel.card", 1
+    assert_select ".style-profile-panel h2.page-title", "Meu estilo"
+    assert_select ".style-profile-panel .style-profile-heading > div > .deck-detail-description", "Calculado com as cartas de todos os seus decks."
+    assert_equal [ "Total de cartas: 5", "Cripta: 2", "Biblioteca: 3", "Cap. média: 3,00" ], css_select(".style-profile-panel .style-profile-pills > li").map { _1.text.squish }
+    assert_select ".style-profile-panel .style-profile-boxes > section.stat-box", 2
+    assert_select ".style-profile-panel > .card-body > .style-profile-note > small", /conta em cada um; a soma pode passar de 100%/
+    assert_select "section.stat-box .style-profile-panel", 0
+  end
+
+  test "LAY-119 the empty profile has no panel, only the title and its text" do
+    deck(@one, "Vazio")
+    sign_in_as @one
+
+    get style_profile_path
+
+    assert_select ".style-profile-panel, .style-profile-note, .style-profile-pills", 0
+    assert_select "h2", "Meu estilo"
+    assert_select "p", /Você ainda não tem cartas em decks/
+  end
+
+  test "LAY-120 the bullet is decorative, hidden from assistive technology and only between two parts" do
+    deck(@one, "A", [ vampire("Alan", clan: "Nosferatu", capacity: 3), 2 ], [ vampire("Beto", clan: "Ravnos", capacity: 4), 2 ],
+         [ library_card("Abactor", type: "Combat", discipline: "Potence"), 3 ], [ library_card("Blood Doll", type: "Reaction"), 2 ])
+    sign_in_as @one
+
+    get style_profile_path
+
+    assert_select ".player-signature-items > li.player-signature-sep[aria-hidden=true]", text: "•", count: 2
+    assert_equal [ "li" ], css_select(".player-signature-items > *").map(&:name).uniq
+    assert_equal [ false, true, false, true, false ], css_select(".player-signature-items > li").map { _1["class"].to_s.include?("player-signature-sep") }
+    assert_select ".player-signature-title", "Assinatura do jogador"
+    assert_equal [ "Clã principal: Nosferatu & Ravnos", "Foco tático: Combat & Reaction", "Disciplinas-chave: Potence" ],
+                 css_select(".player-signature-items li:not(.player-signature-sep)").map { _1.text.squish }
+  end
+
+  test "LAY-120 a signature with one part has no bullet" do
+    deck(@one, "A", [ vampire("Alan", clan: "Nosferatu", capacity: 3), 1 ])
+    sign_in_as @one
+
+    get style_profile_path
+
+    assert_select ".player-signature-items > li", 1
+    assert_select ".player-signature-sep", 0
   end
 
   test "LAY-93 an empty profile has no signature strip" do

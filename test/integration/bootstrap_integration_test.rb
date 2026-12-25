@@ -372,4 +372,25 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_includes declared(".stat-box-aside .stat-box-legal"), "color:var(--success)"
     assert_includes declared(".stat-box-aside"), "color:var(--text-muted)"
   end
+
+  test "LAY-119 the panel has its own padding, a rule under the header and over the note, the title in 2xl bold and the pills beside it" do
+    assert_includes declared(".style-profile-panel"), "padding:var(--space-4)"
+    assert_includes declared(".style-profile-panel>.card-body"), "padding:0"
+    assert_includes declared(".style-profile-panel .style-profile-header"), "border-block-end:1px solid var(--border-subtle)"
+    assert_includes declared(".style-profile-note"), "border-block-start:1px solid var(--border-subtle)"
+    assert_includes declared(".style-profile-note"), "color:var(--text-muted)"
+    heading = declared(".style-profile-heading")
+    assert_includes heading, "display:flex"
+    assert_includes heading, "justify-content:space-between"
+    assert_includes declared(".page-title"), "font-size:var(--text-2xl)"
+    assert_includes declared(".page-title"), "font-weight:700"
+    assert_includes declared(".style-profile-pills>li"), "margin:0"
+    assert_includes declared(".style-profile-pills"), "align-items:center"
+  end
+
+  test "LAY-120 the signature title is in capitals by style, the parts share a baseline and no item carries the list margin" do
+    assert_includes declared(".player-signature-title"), "text-transform:uppercase"
+    assert_includes declared(".player-signature-items"), "align-items:baseline"
+    assert_includes declared(".player-signature-items>li"), "margin:0"
+  end
 end

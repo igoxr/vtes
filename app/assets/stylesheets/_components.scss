@@ -1931,26 +1931,75 @@
     overflow-wrap: anywhere;
   }
 
-  /* "Meu estilo" (LAY-91): the header with the pills, then the two boxes, the library's two panels side by side. */
+  /* "Meu estilo" (LAY-91, LAY-119): one panel, the header with the title and the pills, a rule, then the two boxes
+     and the note under a rule. The empty profile has no panel, only the title and its text. */
   .style-profile-header h2 {
     margin-block-end: var(--space-1);
+  }
+
+  .style-profile-panel {
+    padding: var(--space-4);
+  }
+
+  .style-profile-panel > .card-body {
+    padding: 0;
+  }
+
+  .style-profile-panel .style-profile-header {
+    margin-block-end: var(--space-4);
+    padding-block-end: var(--space-4);
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .style-profile-panel .style-profile-header h2 {
+    margin: 0;
+  }
+
+  .style-profile-panel .style-profile-header .deck-detail-description {
+    margin: var(--space-1) 0 0;
+  }
+
+  /* The pills sit to the right of the title when there is room, on one line, with no margin of their own. */
+  .style-profile-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-4);
   }
 
   .style-profile-pills {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-2);
-    margin: 0 0 var(--space-4);
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* The player's signature (LAY-93): a strip under the pills. */
+  .style-profile-pills > li {
+    margin: 0;
+  }
+
+  .style-profile-note {
+    margin: var(--space-4) 0 0;
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+  }
+
+  .style-profile-note small {
+    color: inherit;
+  }
+
+  /* The player's signature (LAY-93, LAY-120): a strip in the header, the title in capitals, the parts on one
+     baseline with a decorative bullet between them. */
   .player-signature {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    margin: 0 0 var(--space-4);
+    margin: var(--space-3) 0 0;
     padding: var(--space-3) var(--space-4);
     border: 1px solid var(--selected-border);
     border-radius: var(--radius-md);
@@ -1960,16 +2009,28 @@
   }
 
   .player-signature-title {
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--accent-primary);
   }
 
   .player-signature-items {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .player-signature-items > li {
+    margin: 0;
+  }
+
+  .player-signature-sep {
+    color: var(--text-muted);
   }
 
   .player-signature-value {

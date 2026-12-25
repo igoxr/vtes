@@ -1,7 +1,7 @@
 <% content_for :title, t(".title") %>
 <% content_for :page_frame, "lean" %>
 <% breadcrumb([ t("breadcrumbs.profile"), nil ], [ t("breadcrumbs.style_profile"), nil ]) %>
-<%# The profile of the signed-in user (LAY-82, LAY-91, LAY-92): a header with the pills of the totals and a box for the crypt and one for the library, each with one distribution bar per dimension (LAY-83), read only. %>
+<%# The profile of the signed-in user (LAY-82, LAY-91, LAY-92, LAY-119): one panel with the title and the pills of the totals in the header, the signature, a box for the crypt and one for the library, each with one distribution bar per dimension (LAY-83), and the note, read only. The empty profile has no panel. %>
 <%
   badge = Components::StatBoxComponent::Badge
   icons = Components::DeckSectionComponent::SECTION_ICONS
@@ -16,50 +16,59 @@
   signature_parts = [ [ t(".signature_clans"), signature.clans, " & " ], [ t(".signature_types"), signature.types, " & " ],
                       [ t(".signature_disciplines"), signature.disciplines, ", " ] ].reject { |_, names, _| names.empty? }
 %>
-<header class="style-profile-header">
-  <h2><%= t(".title") %></h2>
-  <% unless @profile.empty? %><p class="deck-detail-description"><%= t(".scope") %></p><% end %>
-</header>
-
 <% if @profile.empty? %>
+  <header class="style-profile-header">
+    <h2><%= t(".title") %></h2>
+  </header>
   <p><%= t(".empty") %></p>
 <% else %>
-  <ul class="style-profile-pills">
-    <li class="stat-badge"><span class="stat-badge-label"><%= t(".total") %>:</span> <strong class="stat-badge-value"><%= @profile.crypt_total + @profile.library_total %></strong></li>
-    <li class="stat-badge"><span class="stat-badge-label"><%= t(".crypt") %>:</span> <strong class="stat-badge-value"><%= @profile.crypt_total %></strong></li>
-    <li class="stat-badge"><span class="stat-badge-label"><%= t(".library") %>:</span> <strong class="stat-badge-value"><%= @profile.library_total %></strong></li>
-    <% if capacity %>
-      <li class="stat-badge stat-badge--accent"><span class="stat-badge-label"><%= t(".capacity_short") %>:</span> <span class="deck-line-capacity stat-badge-seal"><%= capacity %></span></li>
-    <% end %>
-  </ul>
-
-  <% if signature_parts.any? %>
-    <div class="player-signature" role="group" aria-label="<%= t(".signature") %>">
-      <strong class="player-signature-title"><%= t(".signature") %></strong>
-      <ul class="player-signature-items">
-        <% signature_parts.each do |label, names, separator| %>
-          <li><%= label %>: <strong class="player-signature-value"><%= names.join(separator) %></strong></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
-
-  <div class="style-profile-boxes">
-    <%= render Components::StatBoxComponent.new(id: "style-profile-crypt", title: t(".crypt"), icon: icons.fetch("crypt"),
-                                                badges: [ badge.new(label: t(".crypt_badge"), value: @profile.crypt_total),
-                                                          (badge.new(label: t(".capacity_average"), value: capacity, accent: true, seal: true) if capacity) ].compact) do %>
-      <%= distribution.call(t(".clans"), t(".bar_clans"), "clan", @profile.crypt_total) %>
-    <% end %>
-
-    <%= render Components::StatBoxComponent.new(id: "style-profile-library", title: t(".library"), icon: icons.fetch("library"),
-                                                badges: [ badge.new(label: t(".library_badge"), value: @profile.library_total),
-                                                          (badge.new(label: t(".top_type"), value: "#{top_type} · #{deck_percent(top_copies * 100.0 / @profile.library_total)}", accent: true) if top_type) ].compact) do %>
-      <div class="style-profile-subpanels">
-        <%= distribution.call(t(".types"), t(".bar_types"), "type", @profile.library_total) %>
-        <%= distribution.call(t(".disciplines"), t(".bar_disciplines"), "discipline", @profile.library_total) %>
+  <%= render Components::CardComponent.new(class: "style-profile-panel") do %>
+    <header class="style-profile-header">
+      <div class="style-profile-heading">
+        <div>
+          <h2 class="page-title"><%= t(".title") %></h2>
+          <p class="deck-detail-description"><%= t(".scope") %></p>
+        </div>
+        <ul class="style-profile-pills">
+          <li class="stat-badge"><span class="stat-badge-label"><%= t(".total") %>:</span> <strong class="stat-badge-value"><%= @profile.crypt_total + @profile.library_total %></strong></li>
+          <li class="stat-badge"><span class="stat-badge-label"><%= t(".crypt") %>:</span> <strong class="stat-badge-value"><%= @profile.crypt_total %></strong></li>
+          <li class="stat-badge"><span class="stat-badge-label"><%= t(".library") %>:</span> <strong class="stat-badge-value"><%= @profile.library_total %></strong></li>
+          <% if capacity %>
+            <li class="stat-badge stat-badge--accent"><span class="stat-badge-label"><%= t(".capacity_short") %>:</span> <span class="deck-line-capacity stat-badge-seal"><%= capacity %></span></li>
+          <% end %>
+        </ul>
       </div>
-    <% end %>
-  </div>
 
-  <p class="mb-0"><small><%= t(".overlap_note") %></small></p>
+      <% if signature_parts.any? %>
+        <div class="player-signature" role="group" aria-label="<%= t(".signature") %>">
+          <strong class="player-signature-title"><%= t(".signature") %></strong>
+          <ul class="player-signature-items">
+            <% signature_parts.each_with_index do |(label, names, separator), index| %>
+              <% if index.positive? %><li class="player-signature-sep" aria-hidden="true">•</li><% end %>
+              <li><%= label %>: <strong class="player-signature-value"><%= names.join(separator) %></strong></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    </header>
+
+    <div class="style-profile-boxes">
+      <%= render Components::StatBoxComponent.new(id: "style-profile-crypt", title: t(".crypt"), icon: icons.fetch("crypt"),
+                                                  badges: [ badge.new(label: t(".crypt_badge"), value: @profile.crypt_total),
+                                                            (badge.new(label: t(".capacity_average"), value: capacity, accent: true, seal: true) if capacity) ].compact) do %>
+        <%= distribution.call(t(".clans"), t(".bar_clans"), "clan", @profile.crypt_total) %>
+      <% end %>
+
+      <%= render Components::StatBoxComponent.new(id: "style-profile-library", title: t(".library"), icon: icons.fetch("library"),
+                                                  badges: [ badge.new(label: t(".library_badge"), value: @profile.library_total),
+                                                            (badge.new(label: t(".top_type"), value: "#{top_type} · #{deck_percent(top_copies * 100.0 / @profile.library_total)}", accent: true) if top_type) ].compact) do %>
+        <div class="style-profile-subpanels">
+          <%= distribution.call(t(".types"), t(".bar_types"), "type", @profile.library_total) %>
+          <%= distribution.call(t(".disciplines"), t(".bar_disciplines"), "discipline", @profile.library_total) %>
+        </div>
+      <% end %>
+    </div>
+
+    <p class="style-profile-note"><small><%= t(".overlap_note") %></small></p>
+  <% end %>
 <% end %>
