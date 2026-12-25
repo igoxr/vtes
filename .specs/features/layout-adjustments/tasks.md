@@ -3,6 +3,7 @@
 **Approved**: 2026-12-20 - user: "aprovo as tarefas"
 **Approved**: 2026-12-24 - user: "D6 B (extrair subcomponentes do componente do deck e reutilizar nas páginas), D7 A (a lista compacta inclui as cartas já presentes), D8 B (o N é o total de candidatas), D9 A (falha do + Adicionar na página da carta). Critérios e tarefas APROVADOS." - incremento S19-S29 (ajustes 7 e 8), relayed pelo Orquestrador; a linha acima vale para S1-S18.
 **Approved**: 2026-12-24 - user: "spec aprovada pode implementar." - incremento S30-S34 (ajustes 9 e 10), relayed pelo Orquestrador.
+**Approved**: 2026-12-25 - user: "aprovado, seguir com as recomendações." - incremento S35-S38 (ajuste 11) e S40-S43 (correção das telas, Q20), relayed pelo Orquestrador; LAY-97 e a S39 do rascunho saíram (E5 = B).
 
 **Slice gate**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test <arquivos do "Gate" da fatia> -v`
 **Run all**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/components/krcg_icon_component_test.rb test/helpers/cards_helper_test.rb test/components/discipline_chip_component_test.rb test/components/deck_detail_component_test.rb test/controllers/cards_controller_test.rb test/integration/design_system_markup_test.rb test/integration/account_nav_test.rb test/integration/shared_paths_test.rb test/models/deck/list_summary_test.rb test/models/catalog/card_image_test.rb test/models/catalog/card_image_download_test.rb test/integration/card_images_test.rb test/controllers/precons_controller_test.rb test/controllers/twda_decks_controller_test.rb test/controllers/style_profiles_controller_test.rb test/controllers/deck_suggestions_controller_test.rb test/models/collection/summary_test.rb test/controllers/collections_controller_test.rb test/controllers/collection_items_controller_test.rb test/controllers/collection_item_quantities_controller_test.rb test/models/collection_item_test.rb test/controllers/collection_imports_controller_test.rb test/integration/collection_csv_round_trip_test.rb test/models/deck/list_overview_test.rb test/controllers/decks_controller_test.rb test/integration/bootstrap_integration_test.rb test/components/button_component_test.rb test/components/toggle_chip_component_test.rb test/components/nav_tabs_component_test.rb test/components/pagination_component_test.rb test/components/icon_component_test.rb test/components/previews_test.rb test/integration/design_tokens_contrast_test.rb test/integration/design_docs_test.rb test/controllers/deck_cards_controller_test.rb test/controllers/deck_strategies_controller_test.rb test/models/deck/suggestions_test.rb test/controllers/admin/strategies_controller_test.rb test/controllers/twda_deck_strategies_controller_test.rb test/controllers/deck_imports_controller_test.rb test/components/deck_section_component_test.rb test/components/card_preview_component_test.rb test/components/distribution_component_test.rb -v | sed -E 's/#test_/# /'`
@@ -187,31 +188,49 @@ Um Desenvolvedor; depende das fases 4 a 6. As fatias seguem em ordem. Fatia que 
   Fim de fase: N3 (`Build`), `check_proofs.py`, Verifier e telas.
   Commit: `feat(decks): alternar a prévia da carta entre imagem e texto`
 
-### Fase 8 - “Meu estilo” e “Estatísticas” conforme as propostas (ajuste 11) - RASCUNHO, PENDENTE DE APROVAÇÃO
+### Fase 8 - correção das telas (Q20)
 
-Sem aprovação do usuário: nenhuma fatia desta fase começa antes dela, e `validate_tasks.py --execute` não barra isso, porque aceita as aprovações anteriores. Escrita com a opção A de E1–E5 (`spec.md`). Um Desenvolvedor, em sequência. Asserção da marcação atual é reescrita no lugar, com o mesmo número ou mais. SCSS alterado pede `bin/rails dartsass:build` antes do gate.
+Um Desenvolvedor, em sequência; vem antes do ajuste 11. Captura: `.specs/features/layout-adjustments/captures/deck.html`. SCSS alterado pede `bin/rails dartsass:build` antes do gate. Altura, largura e sobreposição são conferidas por foto; os testes fixam ordem no HTML, classes e CSS compilado.
+
+- [ ] **S40** Lupa e botão de prévia sem cobrir nada - LAY-99, LAY-100 **[Desenvolvedor]**
+  Where: `_components.scss` (`.deck-detail-search`, `.deck-line-name`, `.deck-card-preview-toggle`), `deck_detail_component.html.erb` e `deck_section_component.html.erb` se a marcação exigir. Depende de: S34. Testes: LAY-99 borda do campo intacta no CSS, botão preenchido, nome e envio; LAY-100 botão sem posição sobreposta e sem encolher, nas três telas.
+  Gate: `test/components/deck_section_component_test.rb test/components/deck_detail_component_test.rb test/controllers/precons_controller_test.rb test/controllers/twda_decks_controller_test.rb test/integration/bootstrap_integration_test.rb test/controllers/decks_controller_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
+  Commit: `fix(decks): separar a lupa e a prévia do texto`
+- [ ] **S41** Linhas compactas e stepper em pílula - LAY-102, LAY-103, LAY-104, LAY-105 **[Desenvolvedor]**
+  Where: `deck_section_component.html.erb` (`Line#actions` no fim), `decks/_line_controls.html.erb`, `_components.scss`. Depende de: S40. Testes: LAY-102 nenhuma margem própria entre cartões; LAY-103 e LAY-104 nome antes dos controles no HTML, contagem do visitante, de precon e de TWDA no lugar atual; LAY-105 os três controles num só grupo com rótulos, limites e campo editável, e os testes LAY-63 sem perda.
+  Gate: N3 (`Build`), porque a linha é compartilhada; antes, como N1 rápido: `test/components/deck_section_component_test.rb test/components/deck_detail_component_test.rb test/controllers/precons_controller_test.rb test/controllers/twda_decks_controller_test.rb test/controllers/decks_controller_test.rb test/controllers/deck_cards_controller_test.rb test/integration/bootstrap_integration_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
+  Commit: `fix(decks): compactar as linhas e o ajuste de quantidade`
+- [ ] **S42** Sugestões como na captura - LAY-101, LAY-106 **[Desenvolvedor]**
+  Where: `deck_suggestions/compact.html.erb`, `_components.scss`, `_bootstrap_theme.scss` (`.nav-pills`). Depende de: S41. Testes: LAY-101 aba ativa com os tokens do selecionado e nenhum carmim de ação no CSS compilado; LAY-106 ladrilho, abas no cabeçalho, chip de tipo e de clã e o texto de “+ Adicionar” em `span`; estados vazios.
+  Gate: `test/controllers/deck_suggestions_controller_test.rb test/components/nav_tabs_component_test.rb test/controllers/collection_imports_controller_test.rb test/controllers/decks_controller_test.rb test/integration/bootstrap_integration_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
+  Commit: `fix(decks): alinhar as sugestões da TWDA à captura`
+- [ ] **S43** Cabeçalho do deck e modal - LAY-107, LAY-108 **[Desenvolvedor]**
+  Where: `decks/_header.html.erb`, `decks/_delete_modal.html.erb`, `decks_helper.rb`, `app/assets/icons/lock.svg`, `icon_component_test.rb` (`CATALOG`), `_components.scss`. Depende de: S42. Testes: LAY-107 cadeado só no privado, ✓ só no legal, clãs em `<strong>` e escapados, nota só para o dono; LAY-108 ladrilho com `trash`, e os testes LAY-61 sem perda.
+  Gate: `test/controllers/decks_controller_test.rb test/controllers/deck_cards_controller_test.rb test/controllers/deck_strategies_controller_test.rb test/helpers/decks_helper_test.rb test/integration/bootstrap_integration_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
+  Fim de fase: N3 (`Build`).
+  Commit: `fix(decks): completar o cabeçalho e o modal do deck`
+
+### Fase 9 - “Meu estilo” e “Estatísticas” conforme as propostas (ajuste 11)
+
+Um Desenvolvedor, em sequência; depois da Fase 8. E1–E4 = A, E5 = B. A S39 do rascunho não existe mais. Asserção da marcação atual é reescrita no lugar, com o mesmo número ou mais. SCSS alterado pede `bin/rails dartsass:build` antes do gate.
 
 - [ ] **S35** Trilha “Meu estilo” - LAY-90 **[Desenvolvedor]**
   Where: `config/locales/pt-BR.yml` (`breadcrumbs.style_profile`), `test/controllers/cards_controller_test.rb` (tabela de trilhas, `:564`), `test/controllers/style_profiles_controller_test.rb` (teste LAY-90). Depende de: nenhuma.
   Gate: `test/controllers/cards_controller_test.rb test/controllers/style_profiles_controller_test.rb test/components/breadcrumb_component_test.rb test/integration/design_system_markup_test.rb`
   Commit: `fix(estilo): chamar a página de Meu estilo na trilha`
 - [ ] **S36** Caixa com badges e “Estatísticas” do deck - LAY-94, LAY-95, LAY-96 **[Desenvolvedor]**
-  Where: `stat_box_component` (novo, com teste e preview), `distribution_component` (`note:`), `deck_summary_helper.rb`, `decks/_statistics.html.erb`, `_components.scss`, `pt-BR.yml`, `DESIGN.md` e `.impeccable/design.json` (BSD-25). Depende de: S35, E1, E2. Testes: LAY-94 descrição, duas caixas, badge com o total e nenhum colchete na caixa; LAY-95 cada indicador, “Sem disciplina” à frente sem virar líder, grupo único, deck vazio, sem capacidade; LAY-96 soma acima de 100% e a caixa que filtra sem nota. Incluir `test/components/stat_box_component_test.rb` e `test/helpers/deck_summary_helper_test.rb` no `Run all`.
+  Where: `stat_box_component` (novo, com teste e preview), `distribution_component` (`note:`), `deck_summary_helper.rb`, `decks/_statistics.html.erb`, `_components.scss`, `pt-BR.yml`, `DESIGN.md` e `.impeccable/design.json` (BSD-25). Depende de: S35, S41. Testes: LAY-94 descrição, duas caixas, badge com o total e nenhum colchete na caixa; LAY-95 cada indicador, “Sem disciplina” à frente sem virar líder, grupo único, deck vazio, sem capacidade; LAY-96 soma acima de 100% e a caixa que filtra sem nota. Incluir `test/components/stat_box_component_test.rb` e `test/helpers/deck_summary_helper_test.rb` no `Run all`.
   Gate: N3 (`Build`), porque `DistributionComponent` é compartilhado; antes, como N1 rápido: `test/components/stat_box_component_test.rb test/components/distribution_component_test.rb test/components/deck_section_component_test.rb test/components/deck_detail_component_test.rb test/helpers/deck_summary_helper_test.rb test/controllers/decks_controller_test.rb test/controllers/precons_controller_test.rb test/controllers/twda_decks_controller_test.rb test/controllers/style_profiles_controller_test.rb test/models/deck/statistics_test.rb test/models/deck/legality_test.rb test/integration/design_docs_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
   Commit: `feat(decks): organizar as estatísticas do deck em caixas com badges`
 - [ ] **S37** Página “Meu estilo” conforme a proposta - LAY-91, LAY-92, LAY-98 **[Desenvolvedor]**
-  Where: `style_profiles/show.html.erb`, `_components.scss`, `pt-BR.yml`. Depende de: S36, E4. Testes: LAY-91 moldura, pílulas e ordem; LAY-92 badges com e sem dado; LAY-98 todo valor de LAY-80 e LAY-82 nas duas telas, estado vazio sem caixas, só o próprio perfil, nomes escapados, nenhum “Mid-Cap”.
+  Where: `style_profiles/show.html.erb`, `_components.scss`, `pt-BR.yml`. Depende de: S36. Testes: LAY-91 moldura, pílulas e ordem; LAY-92 badges com e sem dado; LAY-98 todo valor de LAY-80 e LAY-82 nas duas telas, estado vazio sem caixas, só o próprio perfil, nomes escapados, nenhum “Mid-Cap”.
   Gate: `test/controllers/style_profiles_controller_test.rb test/controllers/decks_controller_test.rb test/components/stat_box_component_test.rb test/components/distribution_component_test.rb test/components/deck_section_component_test.rb test/components/deck_detail_component_test.rb test/helpers/deck_summary_helper_test.rb test/models/user/style_profile_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
   Commit: `feat(estilo): redesenhar a página Meu estilo`
 - [ ] **S38** Assinatura do jogador - LAY-93 **[Desenvolvedor]**
-  Sai do plano com E3 = C. Where: `user/style_profile.rb` (`signature`), `style_profiles/show.html.erb`, `_components.scss`, `pt-BR.yml`. Depende de: S37, E3. Testes: modelo com empate de clãs, um só tipo, menos de três disciplinas, “Sem disciplina” fora e só cripta ou só biblioteca; controller com a faixa e com a parte omitida. Incluir `test/models/user/style_profile_test.rb` no `Run all`.
+  Where: `user/style_profile.rb` (`signature`), `style_profiles/show.html.erb`, `_components.scss`, `pt-BR.yml`. Depende de: S37. Testes: modelo com empate de clãs, um só tipo, menos de três disciplinas, “Sem disciplina” fora e só cripta ou só biblioteca; controller com a faixa e com a parte omitida. Incluir `test/models/user/style_profile_test.rb` no `Run all`.
   Gate: `test/models/user/style_profile_test.rb test/controllers/style_profiles_controller_test.rb test/models/deck/suggestions_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
+  Fim de fase: N3 (`Build`), `check_proofs.py`, Verifier e a passada final das telas, que julga as duas fases.
   Commit: `feat(estilo): resumir a assinatura do jogador`
-- [ ] **S39** Destaque do segmento e do item pelo ponteiro - LAY-97 **[Desenvolvedor]**
-  Sai do plano com E5 = B. Where: `distribution_highlight_controller.js` (novo), `distribution_component` (`highlight:`), `decks/_statistics.html.erb`, `style_profiles/show.html.erb`, `_components.scss`. Depende de: S37, E5. Testes de marcação: ações e índices iguais em barra e legenda, só nas duas telas, nenhum controle novo; o comportamento fica no Check C24.
-  Gate: `test/components/distribution_component_test.rb test/components/deck_section_component_test.rb test/components/deck_detail_component_test.rb test/helpers/deck_summary_helper_test.rb test/controllers/decks_controller_test.rb test/controllers/style_profiles_controller_test.rb test/controllers/precons_controller_test.rb test/controllers/twda_decks_controller_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
-  Fim de fase: N3 (`Build`), `check_proofs.py`, Verifier e telas.
-  Commit: `feat(decks): destacar a fatia da distribuição sob o ponteiro`
 
 ## Checks
 
@@ -281,14 +300,16 @@ Proof: walk - `/decks/:id`, sugestões, `/precons/sw-pb` e `/twda/10109`, por po
 **C22** - O botão alterna imagem e texto e a prévia reaberta volta à imagem (LAY-87)
 Proof: walk - uma carta de cripta e uma de biblioteca em cada tela de C21, e uma carta sem imagem local
 
-**C23** - “Meu estilo” igual à proposta, salvo as diferenças previstas, sem overflow a 320, 768 e 1024px (LAY-91)
+**C23** - “Meu estilo” igual à proposta, salvo as diferenças registradas, sem overflow a 320, 768 e 1024px (LAY-91)
 Proof: browser captures/meu-estilo.running.png
 
-**C24** - O ponteiro destaca segmento e item juntos e desfaz ao sair (LAY-97)
-Proof: walk - `/style_profile` e `/decks/:id`
-
-**C25** - “Estatísticas” igual à proposta, salvo as diferenças previstas (LAY-94)
+**C25** - “Estatísticas” igual à proposta, salvo as diferenças registradas (LAY-94)
 Proof: browser captures/estatisticas.running.png
+
+**C26** - Linhas do deck com cerca de 50px (cripta) e 41px (biblioteca), stepper em pílula com alvos de 24px ou mais, nada coberto por botão a 320, 768 e 1024px (LAY-103)
+Proof: walk - `/decks/:id` como dono e visitante, `/precons/sw-pb` e `/twda/10109`, por ponteiro e teclado
+
+**Telas (AD-060):** as rodadas contam por incremento. A passada final, depois da S38, refaz todas as fotos, inclusive `deck`, `meu-estilo` e `estatisticas`, e mantém `**Round**: 2` em `screens.md` com a nota da contagem; não há outra.
 
 ## Handoff
 

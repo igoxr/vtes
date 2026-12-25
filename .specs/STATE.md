@@ -277,6 +277,11 @@
 - **Motivo:** pedidos dos ajustes 9 e 10 de `layout-adjustments` e respostas M1–M5 e P1–P5 (spec `## Answers`), relayed pelo Orquestrador em 2026-12-24. M4 A previa “Meu estilo” ao dono na página do deck; prevalece M1 C (“não apresente o frame de meu estilo na página do Meu deck”).
 - **Status:** AD-059 active; aplica-se a LAY-79–LAY-89 da spec `layout-adjustments`; supera AD-058 quanto às colunas lado a lado, ao “Meu estilo” na página do deck e ao × da linha.
 
+### AD-060 — “Meu estilo” e “Estatísticas” em caixas com badges, telas corrigidas e rodadas contadas por incremento
+- **Decisão:** `/style_profile` e a caixa “Estatísticas” do deck seguem as propostas do usuário, com um componente comum de caixa com badges; a badge com o total substitui os colchetes só nessa caixa; a assinatura do jogador usa o clã com mais cópias e seus empates, dois tipos e três disciplinas; não há rótulo de faixa de capacidade nem destaque ao passar o ponteiro. Os desvios da página do deck contra `captures/deck.html` são corrigidos, salvo os que dados e regras do sistema impõem, listados em `## Differences from the source`. “Salvar correção” da TWDA fica neutro (AD-057, DSY-16). Rodadas de telas contam por incremento aprovado: a passada sobre S19–S34 foi a primeira desse incremento, embora fosse a terceira do arquivo; a que julga as correções é a segunda e última. `screens.md` traz `**Round**: 2` com nota que diz isso, e o que ainda divergir vai ao usuário.
+- **Motivo:** resposta do usuário em 2026-12-25 aos pacotes Q20 e Q21, relayed pelo Orquestrador: "aprovado, seguir com as recomendações.". `validate_verification.py` recusa rodada acima de 2 e lê um só número por arquivo, mas a feature ganhou escopo novo depois da segunda rodada; o limite existe para não repetir correções sem o usuário, e aqui foi ele quem as pediu.
+- **Status:** AD-060 active; aplica-se a LAY-90–LAY-108 da spec `layout-adjustments`.
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").

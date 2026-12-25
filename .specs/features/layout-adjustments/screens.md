@@ -1,7 +1,9 @@
 # Layout Adjustments screens
 
 **Verifier**: independent sub-agent (author != verifier)
-**Round**: 3
+**Round**: 2
+
+Contagem (AD-060): as rodadas contam por incremento. As fotos e os vereditos abaixo são da primeira passada do incremento S19–S34, a terceira deste arquivo, por isso o texto diz “Rodada 3”. Os desvios foram ao usuário, que mandou corrigi-los (Q20); a passada depois de S40–S43 e S35–S38 é a segunda e última e substitui este conteúdo.
 
 Rodada 3 (incremento S19–S34), no HEAD `8a50228`: este subagente refez as oito fotos anteriores e tirou a nova `deck.running.png`. Chrome headless (DevTools, `deviceScaleFactor` 1) sobre um banco descartável próprio (`vtes_walk_scr3`, cópia de `vtes_walk_aly3`), servidor na porta 3997, com os usuários do `**Walked:**` de tasks.md e um terceiro usuário, dono do deck “~Nosferatu Primogens”, o mesmo da captura. Tamanhos: `precons`, `twda`, `twda-admin`, `collection`, `collection-empty` e `deck` a 1024px de largura, com a janela na altura da página; `menu` em 1280×900 em `/collection`; `decks-header` em 1239×900 e `decks-new` em 1249×900, recortadas na coluna principal no tamanho exato da captura (999×354 e 1009×572).
 

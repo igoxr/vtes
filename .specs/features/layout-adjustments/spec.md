@@ -27,6 +27,7 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 | Compatibilidade CSV anunciada pela captura da coleção | O texto “Compatível com exportações CSV do VDB, LackeyCCG e planilhas padrão (quantidade,nome,edicao)” e as colunas “Count, Name, Set” não substituem o contrato CSV verificado do produto. |
 | Ferramentas de cópia de markup/CSS e amostras estáticas | Não passam para o produto; são controles da captura usados para demonstrar ou copiar o protótipo. |
 | Migração da navegação para um `<nav>` por grupo com `ul/li` | O usuário limitou a mudança a visual (“Só visual”); permanece a estrutura atual de um `nav` com grupos `role="group"`. |
+| Destaque da fatia e do item ao passar o ponteiro nas distribuições (LAY-97 do rascunho) | E5 = B: o destaque desenhado nas propostas de “Meu estilo” e “Estatísticas” não entra; o ID LAY-97 fica sem uso. |
 
 ---
 
@@ -90,7 +91,7 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 | Ícones de clã | Manter o mapa, fonte e exibição KRCG atuais. | Não fazem parte da mudança de disciplina/tipo. | verified |
 | Lista da coleção em cartões | Usar cartões responsivos, em duas colunas quando houver espaço, como na captura, levando a cada cartão os dados/ações atuais. | A captura vinculante fixa esta composição; os campos e operações são preservados em LAY-27. | verified |
 
-**Open questions: none** em LAY-01–LAY-89; o rascunho do ajuste 11 (LAY-90 em diante, pendente de aprovação) tem as perguntas E1–E5 na própria seção.
+**Open questions: none**.
 
 ## Answers
 
@@ -126,6 +127,8 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 - M3–M5 (relayed pelo Orquestrador): "M3 A", mesmo formato das barras, ícones KRCG de tipo e disciplina e fonte de clã (LAY-83); "M4 A", Estatísticas do deck para todos (LAY-80); a parte de M4 que mostrava “Meu estilo” ao dono na página do deck perde efeito pelo M1 C (LAY-81); "M5 A", Estatísticas depois da Biblioteca e antes das sugestões (LAY-79).
 - P1–P5 (relayed pelo Orquestrador): "P1 A" imagem primeiro (LAY-85); "P2 B" não lembrar o modo (LAY-87); "P3 A" todas as telas com a prévia (LAY-85); "P4 A" conteúdo do modo texto (LAY-86); "P5 A" lixeira no remover deck e na linha (LAY-84).
 - Aprovação da spec e das fatias dos ajustes 9 e 10 (2026-12-24, relayed pelo Orquestrador), verbatim: "spec aprovada pode implementar." - critérios LAY-79–LAY-89 e fatias S30–S34.
+- Ajuste 11 e correção das telas (2026-12-25, Q20 e Q21, relayed pelo Orquestrador), verbatim: "aprovado, seguir com as recomendações." - aprova LAY-90–LAY-96, LAY-98 e LAY-99–LAY-108 e as fatias S35–S38 e S40–S43. Interpretação relayed pelo Orquestrador: Q21 = E1 A, badge só na caixa “Estatísticas” (LAY-94); E2 A, a badge substitui colchete, pílula do topo e quadro “Total” (LAY-94, LAY-95); E3 A, clã com mais cópias e empates, dois tipos, três disciplinas (LAY-93); E4 A, sem “Mid-Cap” (LAY-98); E5 B, o destaque ao passar o ponteiro não entra (LAY-97 retirado). Q20 = N1 A, corrigir todos os desvios da página do deck contra `captures/deck.html`, mantendo dados e regras do sistema (LAY-99–LAY-108); N2 A, “Salvar correção” fica neutro e a diferença é registrada (LAY-49). AD-060.
+- Pedidos do ajuste 11, verbatim: "Melhore o layout da Página Meu Estilo conforme proposta"; "E atualize o breadcrumb da página /style_profile de Perfil de estilo para Meu estilo"; "Melhore o layout da box Estatisticas conforme proposta (considere retirar os valores entre cochetes e utilizar as badges conforme proposta de Meu Estilo" - critérios LAY-90–LAY-96 e LAY-98.
 
 ## User Stories
 
@@ -330,9 +333,7 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 
 **Independent Test**: Abrir um deck como dono e como visitante, conferir a coluna única e as barras, remover uma linha pela lixeira, abrir `/style_profile`, e alternar a prévia para texto numa carta de cripta e numa de biblioteca nas quatro telas, reabrindo para ver a imagem.
 
-### P1: “Meu estilo” e “Estatísticas” conforme as propostas (ajuste 11) - RASCUNHO, PENDENTE DE APROVAÇÃO
-
-> Rascunho de 2026-12-24. As aprovações registradas até aqui valem só até LAY-89. Os critérios abaixo estão escritos com a opção recomendada de E1–E5 e mudam conforme a resposta do usuário.
+### P1: “Meu estilo” e “Estatísticas” conforme as propostas (ajuste 11)
 
 **User Story**: Como jogador, quero ver meu estilo e as estatísticas do deck em caixas com os números principais à vista, para entender a composição num relance.
 
@@ -343,33 +344,34 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 1. **LAY-90** WHEN `/style_profile` é exibida THEN the system SHALL mostrar a trilha “Perfil › Meu estilo”, com “Meu estilo” como página atual.
 2. **LAY-91** WHEN a pessoa autenticada abre `/style_profile` com cartas em decks THEN the system SHALL exibir a composição de `.specs/features/layout-adjustments/captures/meu-estilo.html` na moldura centralizada de `/decks/:id`: título e texto de escopo, com as pílulas “Total de cartas”, “Cripta”, “Biblioteca” e “Cap. média”; depois a caixa “Cripta”, com clãs, e a caixa “Biblioteca”, com tipos e disciplinas lado a lado quando houver espaço; sem overflow a 320px, 768px e 1024px.
 3. **LAY-92** WHEN as caixas de `/style_profile` são exibidas THEN the system SHALL mostrar no cabeçalho de cada uma o ladrilho com ícone, o título e badges: “Cripta: N” e “Capacidade média” na cripta, “Biblioteca: N” e “Top tipo <tipo> · P%” na biblioteca, omitindo a badge sem dado.
-4. **LAY-93** WHEN o perfil tem cartas THEN the system SHALL mostrar a faixa “Assinatura do jogador” com “Clã principal” (o clã com mais cópias, e todos os empatados nesse total), “Foco tático” (os dois tipos com mais cópias) e “Disciplinas-chave” (as três disciplinas com mais cópias, sem contar “Sem disciplina”), na ordem atual das distribuições, omitindo a parte sem dado (E3).
-5. **LAY-94** WHEN a caixa “Estatísticas” de `/decks/:id` é exibida THEN the system SHALL seguir a composição de `.specs/features/layout-adjustments/captures/estatisticas.html`: título, a descrição “Distribuição calculada a partir das cartas atuais do deck” e duas caixas, “Cripta” e “Biblioteca”, lado a lado quando houver espaço e empilhadas em estreito, cada uma com o ladrilho, o título e a badge “Cripta: N” ou “Biblioteca: N” no lugar do número entre colchetes (E1, E2).
+4. **LAY-93** WHEN o perfil tem cartas THEN the system SHALL mostrar a faixa “Assinatura do jogador” com “Clã principal” (o clã com mais cópias, e todos os empatados nesse total), “Foco tático” (os dois tipos com mais cópias) e “Disciplinas-chave” (as três disciplinas com mais cópias, sem contar “Sem disciplina”), na ordem atual das distribuições, omitindo a parte sem dado (E3 = A).
+5. **LAY-94** WHEN a caixa “Estatísticas” de `/decks/:id` é exibida THEN the system SHALL seguir a composição de `.specs/features/layout-adjustments/captures/estatisticas.html`: título, a descrição “Distribuição calculada a partir das cartas atuais do deck” e duas caixas, “Cripta” e “Biblioteca”, lado a lado quando houver espaço e empilhadas em estreito, cada uma com o ladrilho, o título e a badge “Cripta: N” ou “Biblioteca: N” no lugar do número entre colchetes, da pílula do topo e do quadro “Total”; os outros números ficam em quadros, e os títulos “Cripta [N]”, “Biblioteca [N]” e “Sugestões da TWDA [N]” da página não mudam (E1 = A, E2 = A).
 6. **LAY-95** WHEN essas duas caixas são exibidas THEN the system SHALL mostrar na cripta “Grupos <mín>–<máx>” (ou “Grupo N”), “Mín / Máx” e “Média” da capacidade; e na biblioteca “Faixa legal 60–90”, lida de `Deck::Legality`, “Tipo dominante” e “Disciplina líder” com cópias e percentual, sendo o primeiro de cada distribuição e nunca “Sem disciplina”; SHALL omitir o indicador sem dado, salvo a capacidade, que diz “Não informada”.
 7. **LAY-96** WHEN uma distribuição de “Meu estilo” ou de “Estatísticas” tem linhas THEN the system SHALL mostrar junto do título “<ocorrências> ocorrências · P%”, em que ocorrências é a soma das cópias das linhas e P é essa soma sobre o total da seção, de modo que passar de 100% fique visível; a distribuição da caixa “Biblioteca” que filtra (LAY-66) não muda.
-8. **LAY-97** WHEN o ponteiro passa por um segmento da barra ou por um item da legenda de “Meu estilo” ou de “Estatísticas” THEN the system SHALL destacar os dois e atenuar os demais, e desfazer ao sair, sem mudar nenhum valor nem acrescentar controle; os valores continuam todos em texto (E5).
-9. **LAY-98** The system SHALL manter nas duas telas todos os valores de LAY-80 e LAY-82, os percentuais e a ordem de LAY-83, a nota de sobreposição, os estados vazios, a autorização e a rota atuais; e SHALL não mostrar “Mid-Cap” nem outro rótulo de faixa de capacidade (E4).
+8. **LAY-98** The system SHALL manter nas duas telas todos os valores de LAY-80 e LAY-82, os percentuais e a ordem de LAY-83, a nota de sobreposição, os estados vazios, a autorização e a rota atuais; e SHALL não mostrar “Mid-Cap” nem outro rótulo de faixa de capacidade (E4 = A).
 
-**Independent Test**: Abrir `/style_profile` com e sem cartas e um deck com carta de dois tipos, como dono e como visitante; conferir trilha, badges, assinatura, percentuais e destaque.
+**Independent Test**: Abrir `/style_profile` com e sem cartas e um deck com carta de dois tipos, como dono e como visitante; conferir trilha, badges, assinatura e percentuais.
 
-**Diferenças previstas em relação às propostas** (a confirmar pelo usuário na aprovação; por AD-053 os dados e as regras do sistema prevalecem):
+### P1: Correção das telas da página do deck e dos detalhes (Q20)
 
-| Proposta mostra | O sistema mostrará | Motivo |
-| --- | --- | --- |
-| Barra de protótipo: tema, “Layout Equilibrado”/“Empilhado Compacto”, “Dashboard + Chips”/“Compacto VDB”, “Destacar sobreposição”, “Copiar ERB + CSS”. | Nada disso; vale o modo inicial de cada proposta. | Ferramentas de autoria, como nas capturas anteriores. |
-| Números de exemplo: tipos somando 90 (“Soma 100%”), “Grupo 6” com todas as cartas e “Grupos 6–7”. | Contagem real: carta de dois tipos conta nos dois, e a soma passa de 100%. | AD-053, LAY-83. |
-| Notas diferentes ao lado de cada título: “7 clãs · 84 cópias (100%)”, “Soma 100%”, “Barra normalizada · % real”. | Uma só forma em todas: “N ocorrências · P%”. | Uma regra calculada para todos os casos (LAY-96). |
-| Total do deck três vezes: pílula, `[12]` e quadro “Total”. | Uma vez por caixa, na badge. | Pedido de trocar colchetes por badges; E2. |
-| “Mid-Cap” ao lado da média. | Sem o rótulo. | O sistema não tem essa regra, e D3 = B já o deixou fora; E4. |
-| Cores `#3b040c`, `#ff758f` e a borda carmim. | Tokens do app. | AD-053, LAY-56. |
+**User Story**: Como pessoa que usa a página do deck, precons e TWDA, quero as linhas compactas e nada coberto por botão, para ler a lista como a captura a desenha.
 
-**Perguntas ao usuário** (a primeira opção de cada uma é a recomendada e a usada no rascunho):
+**Why P1**: Desvios achados na conferência das telas (`screens.md`); o usuário mandou corrigir todos, mantendo dados e regras do sistema (N1 = A).
 
-- **E1** - De onde sai o número entre colchetes? Hoje a caixa “Estatísticas” não os tem; eles estão na proposta dela e nos títulos “Cripta [12]”, “Biblioteca [90]”, “Sugestões da TWDA [N]” e nos grupos de tipo. A: só na caixa “Estatísticas”. B: também nesses títulos da página do deck. C: também em precon e TWDA.
-- **E2** - O que vira badge em “Estatísticas”? A: a badge com o total substitui o colchete, a pílula do topo e o quadro “Total”; “Mín / Máx”, “Média”, “Tipo dominante” e “Disciplina líder” continuam em quadros. B: tudo vira badge no cabeçalho, como em “Meu estilo”, sem quadros. C: só o colchete vira badge; pílulas e quadro “Total” ficam como na proposta.
-- **E3** - Como calcular a “Assinatura do jogador”? A: clã com mais cópias e seus empates, dois tipos, três disciplinas. B: sempre dois clãs, dois tipos e três disciplinas. C: sem a faixa.
-- **E4** - Mostrar “Mid-Cap” junto da capacidade média? A: não. B: sim, e o usuário informa as faixas (por exemplo, a partir de que média é baixa, média ou alta).
-- **E5** - Destacar segmento e item ao passar o ponteiro? A: sim, nas duas telas. B: não.
+**Acceptance Criteria**:
+
+1. **LAY-99** WHEN o campo de busca de `/precons/:id` e `/twda/:id` é exibido THEN the system SHALL mostrar o botão da lupa preenchido dentro do campo, sem cobrir nenhuma borda dele, mantendo nome acessível e envio (LAY-48, LAY-57).
+2. **LAY-100** WHEN uma linha de carta tem o botão “Prévia” THEN the system SHALL reservar espaço próprio para ele, sem cobrir nome, tipo ou código, em `/precons/:id`, `/twda/:id` e `/decks/:id`, a 320px, 768px e 1024px.
+3. **LAY-101** WHEN uma aba das sugestões está ativa THEN the system SHALL pintá-la com `--selected-bg` e texto `--accent-primary`, nunca com o carmim de ação (LAY-53).
+4. **LAY-102** WHEN cartões da cripta, da biblioteca ou das sugestões dividem uma fileira THEN the system SHALL alinhá-los pelo topo, sem margem própria no primeiro.
+5. **LAY-103** WHEN uma linha da cripta de `/decks/:id` é exibida ao dono THEN the system SHALL seguir `.specs/features/layout-adjustments/captures/deck.html`: capacidade, nome com o grupo e, logo abaixo, clã e disciplinas; os controles à direita, com cerca de 50px de altura a 1024px quando o nome cabe numa linha; em viewport estreito e na ordem de leitura o nome SHALL vir antes dos controles.
+6. **LAY-104** WHEN uma linha da biblioteca de `/decks/:id` é exibida ao dono THEN the system SHALL mostrar nome à esquerda e controles à direita numa só linha, com cerca de 41px de altura a 1024px quando o nome cabe, e o nome antes dos controles na ordem de leitura.
+7. **LAY-105** WHEN o dono vê o ajuste de quantidade THEN the system SHALL desenhar “−”, o campo e “+” como uma pílula única, com cerca de 74px de largura, mantendo o campo editável, os rótulos, os limites e o foco visível de cada parte (LAY-52, LAY-63).
+8. **LAY-106** WHEN a seção “Sugestões da TWDA” é exibida THEN the system SHALL mostrar o ladrilho com troféu ao lado do título, as abas à direita dele quando houver espaço, o tipo ou o clã em chip e um espaço entre o ícone e o texto de “+ Adicionar”.
+9. **LAY-107** WHEN o cabeçalho do deck é exibido THEN the system SHALL mostrar o cadeado em “Deck privado”, o ✓ em “Deck legal” e os clãs em negrito e, para o dono, a nota “Ajuste quantidades inline…” no canto superior direito quando houver espaço; “Deck público” e “Fora da faixa legal” ficam sem ícone, porque a captura não os desenha.
+10. **LAY-108** WHEN o modal “Remover este deck?” abre THEN the system SHALL mostrar o ladrilho com a lixeira à esquerda do título, com textos, botões e confirmação atuais (LAY-61).
+
+**Independent Test**: Abrir `/decks/:id` como dono e como visitante, `/precons/sw-pb` e `/twda/10109` a 320, 768 e 1024px, e comparar com as capturas.
 
 ### Inventário de atributos visuais existentes
 
@@ -427,6 +429,17 @@ O catálogo armazena níveis `inferior`/`superior` em `card_discipline.level`; r
 | Deck: estatísticas e “Meu estilo” ausentes. | “Estatísticas” em barras, para todos; “Meu estilo” fora da página. | LAY-80 e LAY-81 (M1 = C, M4 = A). | yes — usuário confirmou; AD-059. |
 | Deck: Cripta e Biblioteca lado a lado em viewport largo, na largura toda. | Uma abaixo da outra, em coluna central de 66rem. | LAY-79. | yes — usuário confirmou; AD-059. |
 | Precon, TWDA e deck: prévia só com texto e atributos. | Imagem primeiro, com botão que alterna para o texto. | LAY-85 e LAY-86 (P1 = A, P3 = A). | yes — usuário confirmou; AD-059. |
+| Meu estilo e Estatísticas: barra de protótipo (tema, modos de layout, “Destacar sobreposição”, “Copiar ERB + CSS”) e destaque ao passar o ponteiro. | Nada disso; vale o modo inicial de cada proposta. | E5 = B; ferramentas de autoria fora de escopo. | yes — usuário confirmou; AD-060. |
+| Estatísticas: tipos somando 90, “Soma 100%”. | Contagem real: carta de dois tipos conta nos dois, e a soma passa de 100%. | LAY-83, LAY-96. | yes — usuário confirmou; AD-060. |
+| Meu estilo e Estatísticas: notas diferentes por título (“7 clãs · 84 cópias (100%)”, “Soma 100%”, “Barra normalizada · % real”). | Uma só forma: “N ocorrências · P%”. | LAY-96. | yes — usuário confirmou; AD-060. |
+| Estatísticas: total na pílula, em `[12]` e no quadro “Total”. | Uma vez por caixa, na badge. | LAY-94 (E1 = A, E2 = A). | yes — usuário confirmou; AD-060. |
+| Meu estilo e Estatísticas: “Mid-Cap” junto da média. | Sem o rótulo. | LAY-98 (E4 = A). | yes — usuário confirmou; AD-060. |
+| TWDA admin: “Salvar correção” em carmim. | Preenchimento neutro. | LAY-49 (N2 = A): a página não tem formulário principal. | yes — usuário confirmou; AD-060. |
+| Deck: “N únicas” em cada grupo de tipo. | “N% da biblioteca”. | LAY-62. | yes — usuário confirmou; AD-060. |
+| Deck: disciplinas nas sugestões. | Capacidade ou ícone do tipo, clã · grupo ou tipo e frequência. | LAY-68. | yes — usuário confirmou; AD-060. |
+| Deck: o mesmo número na pílula e no grupo de cada tipo. | Podem diferir (por exemplo, pílula “Combat 34” e grupo “Combat [27]”): a pílula conta a carta em cada tipo dela, e o grupo mostra cada carta uma vez. | LAY-62, LAY-66. | yes — usuário confirmou; AD-060. |
+| Deck: descrições “4 vampiros únicos · Mínimo 12” e “18 cartas únicas · Faixa legal 60–90”, e contexto “Baseado em decks vencedores…”. | As descrições de precon/TWDA e o texto de contexto atual. | LAY-65, LAY-66, LAY-68. | yes — usuário confirmou; AD-060. |
+| Deck: prévia que segue o ponteiro, sem botão na linha. | Prévia no canto fixo e botão “Prévia” em cada linha. | LAY-39. | yes — usuário confirmou; AD-060. |
 | Selos “N cartas”/“N decks” em `#3b040c`, `#ff758f` e borda `#ff4d6d` a 30%. | Os mesmos papéis nos tokens `--selected-bg`, `--accent-primary` e `--selected-border`. | LAY-56 (Q36, AD-053). | yes — usuário confirmou; AD-057. |
 
 ## Sources
@@ -444,8 +457,8 @@ O catálogo armazena níveis `inferior`/`superior` em `card_discipline.level`; r
 - ![Referência do cabeçalho de decks](captures/decks-header.png) - binding - título, resumo visual e indicadores da listagem.
 - ![Referência da criação de deck](captures/decks-new.png) - binding - formulário, sugestões, visibilidade e ações; também o visual de `/decks/:id/edit` (D5 = B, LAY-76).
 - ![Referência da página do deck](captures/deck.html) - binding - cópia de `.demand/inputs/7-deck-show.html`: cabeçalho, barra de ações, cripta e biblioteca com linhas e steppers, sugestões da TWDA com abas e “+ Adicionar”, prévia e modal de remoção.
-- ![Proposta de Meu estilo](captures/meu-estilo.html) - binding - cópia de `.demand/inputs/8-meu-estilo.html`: cabeçalho, assinatura, badges e distribuições de `/style_profile` (rascunho do ajuste 11).
-- ![Proposta de Estatísticas](captures/estatisticas.html) - binding - cópia de `.demand/inputs/9-estatisticas.html`: caixa “Estatísticas” da página do deck (rascunho do ajuste 11).
+- ![Proposta de Meu estilo](captures/meu-estilo.html) - binding - cópia de `.demand/inputs/8-meu-estilo.html`: cabeçalho, assinatura, badges e distribuições de `/style_profile`.
+- ![Proposta de Estatísticas](captures/estatisticas.html) - binding - cópia de `.demand/inputs/9-estatisticas.html`: caixa “Estatísticas” da página do deck.
 - Ajustes 9 e 10: pedidos e respostas do usuário em `## Answers`; o HTML de “Meu estilo” colado pelo usuário é a saída atual de `/style_profile` (conferida contra `style_profiles/show.html.erb`) e não traz desenho novo; o layout do vdb.im é inspiração, sem captura entregue. Código: `card_preview_component`, `deck_section_component`, `decks/{show,_statistics,_line_controls}.html.erb`, `user/style_profile.rb`, `card_preview_controller.js`.
 - Código consultado para o ajuste 8: `app/views/decks/{show,edit,_form,_section,_strategy,_legality,_statistics}.html.erb`, `app/controllers/{decks,deck_cards,deck_suggestions}_controller.rb`, `app/controllers/concerns/deck_page.rb`, `app/models/deck/suggestions.rb`, `app/models/deck_card.rb` e `app/views/deck_suggestions/show.html.erb`.
 

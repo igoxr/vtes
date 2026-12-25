@@ -236,18 +236,25 @@ flowchart TD
 - **`arrow-repeat.svg`** (novo, Bootstrap Icons 1.11.3, MIT, licença já no repositório) entra em `app/assets/icons` e em `CATALOG` de `icon_component_test.rb`, que compara a pasta inteira.
 - **`card_preview_controller.js`**: `flip` alterna `hidden` dos dois blocos e `aria-pressed`. `fill` já clona o template a cada abertura, então toda prévia começa pela imagem (LAY-87) sem nada para apagar. Para LAY-89, `hide` por `mouseleave`/`blur` passa a agendar o fechamento (250 ms); o painel cancela em `mouseenter`/`focusin` e agenda de novo em `mouseleave`/`focusout`; `show`, `toggle`, Esc e `disconnect` limpam o agendamento. Hoje o painel fecha assim que o ponteiro sai do link, e o botão novo ficaria inalcançável.
 
-### Incremento: “Meu estilo” e “Estatísticas” conforme as propostas (ajuste 11, LAY-90–LAY-98) - RASCUNHO, PENDENTE DE APROVAÇÃO
+### Incremento: “Meu estilo” e “Estatísticas” conforme as propostas (ajuste 11, LAY-90–LAY-98)
 
-Escrito com a opção A de E1–E5 (`spec.md`). Nenhuma rota, migração, consulta ou regra de contagem muda.
+E1–E4 = A e E5 = B (`spec.md` `## Answers`). Nenhuma rota, migração, consulta ou regra de contagem muda.
 
 - **Trilha (LAY-90)**: só o valor de `breadcrumbs.style_profile` em `pt-BR.yml:21`; a chave fica. `cards_controller_test.rb:564` fixa o texto antigo.
 - **`Components::StatBoxComponent`** (novo, `app/shared/components/stat_box_component.*`): caixa com ladrilho, título e badges no cabeçalho e um bloco para o conteúdo. `new(id:, title:, icon:, badges: [], aside: nil)`, com `Badge(label, value, accent)`. As duas telas usam o mesmo componente; os ladrilhos reaproveitam `.deck-tile` e os ícones de `DeckSectionComponent::SECTION_ICONS`; a média usa o selo de capacidade `.deck-line-capacity`.
-- **`DistributionComponent`**: ganha `note:` (texto ao lado do título, `nil` por padrão) e `highlight:` (`false` por padrão). Com os padrões, o HTML de hoje não muda, então a caixa que filtra, precon e TWDA ficam iguais.
+- **`DistributionComponent`**: ganha `note:` (texto ao lado do título, `nil` por padrão). Sem ela, o HTML de hoje não muda, então a caixa que filtra, precon e TWDA ficam iguais.
 - **Onde as regras rodam**: `User::StyleProfile#signature` devolve clãs, tipos e disciplinas de LAY-93; tipo dominante e disciplina líder saem de `DeckSummaryHelper#leading_bucket(buckets)`, o primeiro balde que não é `:none`; ocorrências e percentual saem de `distribution_note(buckets, total)`. Tudo em Ruby, coberto por teste de modelo e de helper.
 - **Estatísticas (LAY-94, LAY-95)**: `decks/_statistics.html.erb` compõe dois `StatBoxComponent` na grade `.deck-statistics-columns`, que já existe; os quadros são o `dl.card-attributes` de hoje.
 - **Meu estilo (LAY-91–LAY-93)**: `style_profiles/show.html.erb` ganha `page_frame` `lean`, que dá a coluna centralizada da proposta e da página do deck. O estado vazio continua só com o texto atual, sem caixas nem assinatura.
-- **Destaque (LAY-97)**: `distribution_highlight_controller.js` (novo) põe uma classe no `rect` e no `li` de mesmo índice; a aparência fica no SCSS. Só ponteiro: os itens não recebem foco, porque não são controles. Sem JS nada se perde.
-- **Decisão de projeto**: a AD deste ajuste só entra em `STATE.md` com a aprovação e as respostas E1–E5.
+
+### Incremento: correção das telas (Q20, LAY-99–LAY-108, AD-060)
+
+Quase tudo é CSS e ordem de marcação; nenhuma rota, regra ou dado muda. Altura e largura só se provam por foto (AD-014), então os testes fixam a ordem no HTML, as classes e as regras do CSS compilado.
+
+- **Detalhes compartilhados (LAY-99, LAY-100)**: `.deck-detail-search` põe o botão da lupa dentro da borda do campo, com recuo de 1px e preenchimento próprio. O botão “Prévia” deixa de se sobrepor: `.deck-line-name` vira flex, com o nome podendo quebrar e o botão sem encolher. Vale para precon, TWDA e deck, porque a linha é a mesma.
+- **Linhas do dono (LAY-102–LAY-105)**: `DeckSectionComponent` passa a renderizar `Line#actions` no fim do `<li>`; a contagem de quem não é dono, de precon e de TWDA continua no começo. O arranjo fica em regras de `.deck-page .deck-line` com grid, então as linhas de precon e TWDA não mudam de desenho. A capacidade vai para a primeira coluna pelo grid. O stepper é um contêiner com raio de pílula em volta dos três controles atuais; os formulários, rótulos e limites não mudam. A margem de 4px que desalinha as fileiras sai da regra que a põe em todo cartão menos no primeiro.
+- **Sugestões (LAY-101, LAY-106)**: `compact.html.erb` ganha um cabeçalho flex com `.deck-tile` e `trophy`, título e abas. A aba ativa usa os tokens do selecionado na regra de `.nav-pills`, que é a variante `:pills` de `NavTabsComponent`. Tipo e clã usam `BadgeComponent`. “+ Adicionar” passa a usar `action_label`, que envolve o texto e recebe o espaço já definido para os outros botões.
+- **Cabeçalho e modal (LAY-107, LAY-108)**: `deck_header_summary` devolve os clãs em `<strong>`, escapados com `safe_join`. O cadeado pede `lock.svg` novo (Bootstrap Icons 1.11.3, MIT), que entra em `CATALOG` de `icon_component_test.rb`; o ✓ é `check-lg`, e a lixeira do modal, `trash` em `.deck-tile`.
 
 ---
 
@@ -291,7 +298,7 @@ Todas respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answers`): P1 = B (
 
 **Ajustes 9 e 10**: M1–M5 e P1–P5 respondidas em 2026-12-24 (`spec.md` `## Answers`). Escolhas de menor escopo registradas aqui, sem mudar o que foi respondido: “Meu estilo” fora da página do deck também para o dono (M1 C prevalece sobre M4 A); cores das barras reaproveitadas por posição; carta sem imagem abre no texto, sem botão; o rodapé da prévia aparece nos dois modos; `/style_profile` não muda de moldura. Nenhuma decisão aberta.
 
-**Ajuste 11 (rascunho)**: E1–E5 abertas, com opções e recomendação na seção do ajuste em `spec.md`. As fatias S36 a S39 dependem delas; a S35 não.
+**Ajuste 11 e correção das telas**: E1–E5 e N1–N2 respondidas em 2026-12-25 (`spec.md` `## Answers`, AD-060). Nenhuma decisão aberta.
 
 ---
 
@@ -325,8 +332,11 @@ Todas respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answers`): P1 = B (
 | Extração da distribuição mexe em precon e TWDA | `deck_section_component.*` | Regressão nas pílulas e na barra | O HTML das pílulas não muda e os testes atuais passam sem edição; N3 na S31. |
 | Muitos clãs ou disciplinas | `DistributionComponent` | Segmentos finos e cores repetidas depois do nono item | A legenda traz todo valor em texto (LAY-83). |
 | Testes que fixam o layout anterior | `decks_controller_test.rb` (frame do estilo, LAY-58, LAY-67), `style_profiles_controller_test.rb`, `card_preview_component_test.rb`, `deck_detail_component_test.rb` | Asserções quebram; `check_commit.py` recusa perda | Reescritas no lugar, mesmo número ou mais, na fatia que as quebra. |
-| Duas telas refeitas logo depois de aprovadas (ajuste 11, rascunho) | `decks/_statistics.html.erb`, `style_profiles/show.html.erb` | Testes LAY-80 e LAY-82 fixam a marcação atual | Reescritos no lugar com todos os valores mantidos (LAY-98); `check_commit.py` recusa perda de asserção. |
-| Duas colunas na largura útil (ajuste 11, rascunho) | `.deck-statistics-columns`, 66rem menos a sidebar | Legendas longas quebram em caixas estreitas | A grade só abre a segunda coluna com espaço; conferir a 1024px no Check C23. |
+| Duas telas refeitas logo depois de aprovadas (ajuste 11) | `decks/_statistics.html.erb`, `style_profiles/show.html.erb` | Testes LAY-80 e LAY-82 fixam a marcação atual | Reescritos no lugar com todos os valores mantidos (LAY-98); `check_commit.py` recusa perda de asserção. |
+| Duas colunas na largura útil (ajuste 11) | `.deck-statistics-columns`, 66rem menos a sidebar | Legendas longas quebram em caixas estreitas | A grade só abre a segunda coluna com espaço; conferir a 1024px no Check C23. |
+| Linha do deck compartilhada com precon e TWDA | `deck_section_component.html.erb` | A correção da página do deck muda telas já conferidas | Só `Line#actions` muda de lugar, e o grid fica sob `.deck-page`; precon e TWDA no gate e nas fotos. |
+| Alvos pequenos na pílula de ~74px | `_line_controls.html.erb` | Toque e foco mais difíceis | Cada parte com pelo menos 24px de lado e foco próprio (LAY-105); conferir no Check C26. |
+| Fotos refeitas uma só vez | `screens.md` | O que divergir depois da passada final não tem outra rodada | S40–S43 e S35–S38 prontas antes dela; o que sobrar vai ao usuário (AD-060). |
 
 ---
 
