@@ -279,6 +279,11 @@ CSS e marcação; nenhuma rota, regra ou dado muda. Como antes, os testes fixam 
 - **Conta a 1024px**: seção de 686px, grupo de 337px, conteúdo da linha de cerca de 300px. Controles ocupam 112px (stepper 78, lixeira 26, vão 8); ícone e vãos, cerca de 40px; sobram perto de 150px para nome e botão de prévia. As duas badges pedem 192px e cabem na fileira própria, mas não ao lado dos controles.
 - **Linha do dono na biblioteca (LAY-127, LAY-128)**: `.deck-line--owner` da biblioteca deixa o grid de quatro colunas e volta ao flex com quebra da linha comum: nome com `flex: 1 1 min-content`, controles com `margin-inline-start: auto`, badges com base de 100% e `order` depois dos controles. Como a base do nome é a palavra mais longa, o navegador só desce os controles quando ela não cabe; isso substitui, na biblioteca, o corte fixo de `36rem` da LAY-114. A ordem no HTML não muda: nome, badges, controles. A linha da cripta mantém o grid e o corte atuais.
 - **Descartado**: controles sempre na segunda fileira, que levaria toda linha a cerca de 70px contra os 41px de LAY-104; e reticências no nome, como na captura, que esconderiam parte do nome.
+- **Ordem dos tipos (LAY-129)**: a lista que hoje está em `precons/show.html.erb` vira `DeckSummaryHelper::TYPE_ORDER`, e `deck_sections` a aplica sempre; o parâmetro `type_order:` sai. `in_order` já ordena pílulas, barra e grupos e põe os tipos fora da lista no fim. `Deck::ListSummary` não muda: “Foco Principal” e “Suporte & Economia” continuam por cópias.
+- **Tipo na linha (LAY-130)**: a TWDA passa `quiet_types: true` nas entradas de biblioteca. `DeckSectionComponent` só silencia o tipo quando existe o SVG dele, para uma linha sem ícone nunca ficar sem tipo visível na lista única.
+- **Modos (LAY-131, LAY-132)**: concern novo `DeckListView`, com `VIEWS = %w[grouped flat banner]` e a leitura de `params[:view]`, no lugar das constantes de `PreconsController` e `TwdaDeckDetail`. `tactical` não tem CSS próprio e já desenha o mesmo que `grouped`, então endereços antigos caem no padrão sem mudança visível. `grouped:` de `deck_sections` é `view != "flat"`, e a raiz `.deck-detail` leva `deck-detail--<view>`, também em `decks/show`.
+- **Seletor comum**: o grupo de rádios sai de `deck_detail_component.html.erb` para `app/shared/partials/_deck_views.html.erb`, usado também em `decks/show` dentro do formulário `deck-filter`, acima da Cripta, porque “Faixas Ilustradas” muda as duas seções. O deck não ganha busca nem atalhos, que não foram pedidos. Como tipo e modo estão no mesmo formulário, um preserva o outro.
+- **Dono**: até W1 e W2, `decks/show` mostra o seletor só a quem não é o dono, e o dono fica em `grouped` mesmo com `view` no endereço.
 - **Testes que mudam**: `bootstrap_integration_test.rb` fixa os 26rem da biblioteca (LAY-122 e LAY-104), o piso de 12rem e o grid da linha do dono; são reescritos no lugar, com o mesmo número de asserções ou mais. Os da cripta ficam sem edição.
 
 ---
@@ -327,7 +332,7 @@ Todas respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answers`): P1 = B (
 
 **Correção final das telas**: R1–R3 respondidas em 2026-12-25 (`spec.md` `## Answers`, AD-060). Nenhuma decisão aberta.
 
-**Biblioteca padronizada (Q25)**: U1–U4 abertas, com opções e recomendação na seção de `spec.md`. LAY-125–LAY-128 não dependem delas.
+**Biblioteca padronizada (Q25)**: U1–U4 respondidas em 2026-12-26 (`spec.md` `## Answers`, AD-061). Abertas: W1 (controles do dono em todos os modos) e W2 (modo depois de salvar), com opções e recomendação em `spec.md`; LAY-125–LAY-132 não dependem delas.
 
 ---
 
@@ -371,6 +376,8 @@ Todas respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answers`): P1 = B (
 | Precon e TWDA mudam a 1440px | `.deck-detail-boxes` | De três colunas possíveis para duas | É o pedido (LAY-125); a 1024px nada muda nas duas. |
 | Nomes longos em duas linhas de texto na página do dono | coluna de 337px | Linhas de cerca de 60px onde hoje são 41px | Aceito por LAY-127; a página fica mais curta porque os grupos voltam a ficar lado a lado. |
 | Medidas só no navegador | LAY-127, LAY-128 | O CSS compilado não prova largura nem quebra | Check C29 nas quatro larguras (AD-014). |
+| Dono sem os modos por um tempo | `decks/show.html.erb` | U3 = C fica incompleta até W1 e W2 | Fatia própria logo depois da resposta; as fotos esperam por ela. |
+| Ordem e modos mudam telas já aprovadas | precon, TWDA e deck | Testes LAY-23, LAY-25 e LAY-62 fixam a ordem, `tactical` e o tipo em texto | Reescritos no lugar, com o mesmo número de asserções ou mais; passada de fotos de U4. |
 
 ---
 
