@@ -1,6 +1,6 @@
 # layout-adjustments proofs
 
-**HEAD**: c3a725f
+**HEAD**: 37fbae0
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 148 pass, 3 fail
@@ -164,19 +164,19 @@
 `Run all` - exit 0
 
 ```
-DesignTokensContrastTest# application.scss_imports_variables,_bootstrap,_theme,_tokens_and_partials_in_that_order_(BSD-16) = 0.00 s = .
-DesignTokensContrastTest# LAY-56_the_totals_badge_text_keeps_AA_on_the_selected_fill_and_the_selected_chip_text_too = 0.00 s = .
-DesignTokensContrastTest# the_user's_box_alone,_the_tint_without_the_floor_and_a_thinner_floor_fail_AA_there_(DSV-16) = 0.00 s = .
-DesignTokensContrastTest# LAY-49_the_neutral_button_text_keeps_AA_at_rest_and_on_hover,_and_the_two_fills_differ = 0.00 s = .
-DesignTokensContrastTest# text_on_the_page_gradient_uses_the_on-wash_inks,_at_AA_over_its_lightest_point_(DSV-04,_DSV-16) = 0.00 s = .
-DesignTokensContrastTest# the_accent_text_meets_AA_on_the_selected_chip_fill = 0.00 s = .
-DesignTokensContrastTest# LAY-23_each_library_type_colour_keeps_3:1_on_both_surfaces_the_bar_and_icons_sit_on = 0.00 s = .
-DesignTokensContrastTest# LAY-51_the_danger_fill_differs_from_the_neutral_and_the_action_fills_and_keeps_AA_with_white = 0.00 s = .
-DesignTokensContrastTest# LAY-109_the_description_and_scope_texts_keep_AA_in_the_page_ink_and_in_the_surface_ink = 0.00 s = .
-DesignTokensContrastTest# the_surface_inks_and_the_crimson_fail_on_the_gradient,_so_they_never_sit_on_it_bare_(DSV-16) = 0.00 s = .
-DesignTokensContrastTest# declares_the_crypt_and_library_tokens_and_the_diagonal_brand_gradient_(DSV-01) = 0.00 s = .
-DeckStrategiesControllerTest# STRAT-32_another_user_and_a_visitor_cannot_correct_or_remove,_and_nothing_is_written = 0.30 s = .
+Deck::SuggestionsTest# two_consecutive_groups_keep_only_themselves_and_ANY_(SUG-07) = 0.07 s = .
+Deck::SuggestionsTest# the_illegal_crypt_notice_needs_the_filter_on,_an_illegal_crypt_and_a_section_with_crypt_(USA-07) = 0.07 s = .
+Deck::SuggestionsTest# crypt_candidates_are_neutral_when_the_profile_has_no_crypt_at_all_(STY-11) = 0.05 s = .
+Deck::SuggestionsTest# groups_compare_as_numbers:_9_accepts_8_and_10,_1_refuses_10_(SUG-07) = 0.10 s = .
+Deck::SuggestionsTest# the_pair_is_the_seed_found_with_the_candidate_in_most_decks_(SUG-04) = 0.07 s = .
+Deck::SuggestionsTest# pair_queries_do_not_grow_with_the_page_size_(SUG-12) = 0.32 s = .
+Deck::SuggestionsTest# pair_counts_decks_once_even_with_several_lines_of_the_candidate_and_of_the_seed_in_one_deck_(SUG-02,_G-03) = 0.06 s = .
+Deck::SuggestionsTest# seeds_that_no_TWDA_deck_holds_give_an_empty_result_without_error_(SUG-09) = 0.04 s = .
+Deck::SuggestionsTest# tied_other_pairs_go_by_the_seed's_normalized_name,_then_its_id_(USA-41,_SUG-14) = 0.09 s = .
+Deck::SuggestionsTest# a_deck_without_cards_has_no_seeds_and_never_reads_the_TWDA_(SUG-09) = 0.03 s = .
+Deck::SuggestionsTest# a_candidate_with_a_single_seed_has_no_other_pairs_(USA-54) = 0.05 s = .
+Deck::SuggestionsTest# the_weighted_order_holds_across_pages_and_keeps_the_F5_total_(R4) = 0.51 s = .
 
-Finished in 28.233746s, 29.2558 runs/s, 320.0780 assertions/s.
-826 runs, 9037 assertions, 0 failures, 0 errors, 0 skips
+Finished in 28.845131s, 28.6704 runs/s, 313.4324 assertions/s.
+827 runs, 9041 assertions, 0 failures, 0 errors, 0 skips
 ```
