@@ -1,6 +1,6 @@
 # I1 sources-provenance Specification
 
-**Status:** P1–P13 respondidas pelo dono (`## Answers`). Aguarda a aprovação explícita da spec; nenhuma fatia começa antes disso.
+**Status:** P1–P15 respondidas pelo dono (`## Answers`); P16 e P17 abertas. Aguarda a aprovação explícita da spec; nenhuma fatia começa antes disso.
 
 Spec da fase I1 da guarda-chuva `.specs/features/vtes-intelligence/spec.md`. SRC-01..SRC-15 mantêm os IDs de lá; SRC-16 em diante nascem aqui.
 
@@ -43,71 +43,12 @@ O catálogo e a TWDA são importados à mão e sem procedência. A importação 
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| P14 Adição direta de carta retirada a um deck (pela página da carta) | Recusada; só coleção, importação e cópia aceitam (SRC-25) | A resposta P5 não cita a adição direta | n |
-| P15 Timeout de regex de sinal na gravação de deck (#29) | Gravar o deck sem o casamento desse sinal e registrar no log (SRC-26) | A resposta P7 cobre só a importação | n |
+| P14 Adição direta de carta retirada a um deck (pela página da carta) | Aceitar, com marca de retirada (SRC-25) | Resposta P14 B do dono | y |
+| P15 Timeout de regex de sinal na gravação de deck (#29) | Recusar a gravação do deck com erro (SRC-26) | Resposta P15 B do dono | y |
+| P16 Registro da recusa do SRC-26 | Logar o nome do sinal | Sem o nome, o admin não sabe qual sinal corrigir; a resposta P15 não cita o log | n |
+| P17 Botões "classificar" (deck do usuário e deck da TWDA) com timeout | Erro na tela e classificação anterior mantida (SRC-26) | Gravam a classificação sem mudar linhas; a resposta P15 não os cita | n |
 
-**Open questions:** P14 e P15, perguntadas junto com a aprovação.
-
-## Answers`). Aguarda a aprovação explícita da spec; nenhuma fatia começa antes disso.
-
-Spec da fase I1 da guarda-chuva `.specs/features/vtes-intelligence/spec.md`. SRC-01..SRC-15 mantêm os IDs de lá; SRC-16 em diante nascem aqui.
-
-## Problem Statement
-
-O catálogo e a TWDA são importados à mão e sem procedência. A importação apaga o que saiu da fonte e sobrescreve o texto anterior. A I1 registra fonte e versão de cada item, retira em vez de apagar, traz rulings da KRCG e sincroniza as fontes por agendamento.
-
-## Goals
-
-- [ ] Todo item importado tem fonte, nível L1–L3, hash, data, idioma e versão.
-- [ ] Nenhuma importação apaga carta, impressão, texto ou ruling já publicado.
-- [ ] As fontes VEKN e KRCG se atualizam sozinhas em produção, mantendo os dados quando falham.
-
-## Out of Scope
-
-| Feature | Reason |
-| --- | --- |
-| Fontes comunitárias (L4, L5) | Q10 da guarda-chuva |
-| Banlist e rulesets versionados | I2 |
-| Documentos oficiais (rulebook, regras de torneio) e embeddings | I4 |
-| Testes de navegador | AD-014 |
-| Push, MR, merge, deploy | Exigem autorização do dono por operação |
-
-## Must never
-
-| # | Must never | Criterion |
-| --- | --- | --- |
-| N5 | Uma reimportação ou sincronização apagar a versão anterior de um texto ou ruling | SRC-03, SRC-04, SRC-11, SRC-15, SRC-16, SRC-17 |
-
-## External behavior
-
-| Behavior relied on | Verified by | Evidence |
-| --- | --- | --- |
-| A VEKN serve o ZIP de cartas por HTTPS sem autenticação (SP-1) | sandbox | 2026-12-26: GET de `https://www.vekn.net/images/stories/downloads/vtescsv_utf8.zip` respondeu 200, 334.112 B, `Last-Modified` 2026-11-05, SHA-256 `940cd736ad8fe9d6490e1e9f4a735929d62ecba63f9757c4fe0869919270a520`; `Catalog::Archive.read` leu os 4 CSVs sem erro nem aviso |
-| A KRCG serve `twda.json` por HTTPS sem autenticação | sandbox | 2026-12-26: HEAD 200, `application/json`, 30.760.358 B |
-| O `vtes.json` da KRCG traz rulings e traduções `fr`/`es` por carta, com `id` igual ao ID VEKN | sandbox | 2026-12-15, spec guarda-chuva |
-| O VDB não publica termos de uso dos dados (SP-2) | sandbox | 2026-12-26: `LICENSE` MIT cobre o código; `About.jsx`, `Documentation.jsx`, README e `robots.txt` não autorizam nem proíbem terceiros importarem decks; o README e o About creditam a TWDA |
-
-## Assumptions & Open Questions
-
-Padrões provisórios: a opção A recomendada de cada pergunta (`msg_fc0edeab6f9e`). Nenhum foi respondido pelo dono.
-
-| Assumption / decision | Chosen default | Rationale | Confirmed? |
-| --- | --- | --- | --- |
-| P1 VDB | Só link para vdb.im (SRC-14); SRC-13 não se aplica | Sem permissão expressa; os decks TWD já vêm da TWDA | n |
-| P2 Limite do SRC-15 | Recusar se perder mais de 1% dos decks | Tolera correção pontual na fonte | n |
-| P3 Guarda das cartas | Recusar ZIP ou `vtes.json` que perca mais de 1% das cartas | Arquivo parcial retiraria cartas em massa | n |
-| P4 Ruling ou tradução ausente | Retirar, mantendo o histórico | Mesma regra das cartas | n |
-| P5 Carta retirada em coleção e deck | Coleção e importação/cópia aceitam, com marca de retirada | Posse física continua | n |
-| P6 Precon ausente | Continua apagado | Derivado do CSV (AD-046) | n |
-| P7 Timeout de regex de sinal (#29) | Isolar o sinal e registrar aviso | Um sinal ruim não derruba a importação | n |
-| P8 Imagens de cartas novas | A sincronização copia as que faltam; falha vira aviso | Evita carta sem imagem | n |
-| P9 Frequência | Diária, de madrugada | Fontes mudam pouco | n |
-| P10 Catálogo mudou e `twda.json` não | Reimportar a TWDA na mesma execução | Senão linhas ficam sem vínculo | n |
-| P11 F10 `card-rulings` | Sai do ROADMAP | Coberta por SRC-07 | n |
-| P12 Página da carta | Mostra rulings com fonte e nível; traduções só armazenadas | UI em pt-BR, sem tradução pt na fonte | n |
-| P13 Bug #34 | Entra como fatia (SRC-24) | Pequeno e já no milestone | n |
-
-**Open questions:** P1–P13, aguardando o dono.
+**Open questions:** P16 e P17, perguntadas junto com a aprovação.
 
 ## Answers
 
@@ -126,6 +67,11 @@ Resposta literal do dono em 2026-12-26 (item 65) às 13 perguntas de `msg_fc0ede
 - P11 F10 `card-rulings` (A: sai do ROADMAP): "Aceito todas as A" - criteria SRC-07, SRC-19
 - P12 Página da carta (A: rulings com fonte e nível; traduções só armazenadas): "Aceito todas as A" - criteria SRC-19, SRC-07
 - P13 Bug #34 (A: entra como fatia na I1): "Aceito todas as A" - criteria SRC-24
+
+Resposta literal do dono em 2026-12-27 a P14 e P15, perguntadas depois: "P14. B, P15. B"
+
+- P14 Adição direta de carta retirada pela página da carta (B: aceitar com marca de retirada): "P14. B, P15. B" - criteria SRC-25
+- P15 Timeout de regex de sinal na gravação de deck (B: recusar a gravação do deck com erro): "P14. B, P15. B" - criteria SRC-26
 
 Respostas já dadas na spec guarda-chuva:
 
@@ -155,7 +101,7 @@ Respostas já dadas na spec guarda-chuva:
 12. **SRC-18** WHEN a user adds a retired card to a collection, or imports or copies a list that holds it, THEN the system SHALL accept it and show it marked as retired.
 13. **SRC-19** WHEN a card page shows a card with current rulings THEN the system SHALL list each ruling with its source and reliability level.
 
-14. **SRC-25** IF a user adds a retired card directly to a deck THEN the system SHALL refuse it with a message saying the card is retired.
+14. **SRC-25** WHEN a user adds a retired card directly to a deck from its card page THEN the system SHALL accept it and show it marked as retired in the deck.
 15. **SRC-27** WHEN a precon is absent from a new VEKN import THEN the system SHALL delete it.
 
 **Independent Test**: Importar o ZIP, alterar um texto e remover uma carta, reimportar e conferir versões, retirada e busca.
@@ -173,9 +119,9 @@ Respostas já dadas na spec guarda-chuva:
 5. **SRC-20** WHEN a synchronization changes the card catalog THEN the system SHALL reimport the current `twda.json` in the same run even if its hash is unchanged.
 6. **SRC-21** WHEN a synchronization adds cards without a local image THEN the system SHALL copy the missing images and SHALL record each failed copy as a warning without failing the run.
 7. **SRC-22** The system SHALL schedule the synchronization once a day, in the early morning, in production only.
-8. **SRC-23** IF a signal pattern times out on a card during an import THEN the system SHALL finish the import without that signal's match and SHALL record a warning naming the signal.
+8. **SRC-23** IF a signal pattern times out on a card during a TWDA import, manual or scheduled, THEN the system SHALL finish the import without that signal's match and SHALL record a warning naming the signal.
 
-9. **SRC-26** IF a signal pattern times out while a deck is saved THEN the system SHALL save the deck without that signal's match and SHALL log the signal name.
+9. **SRC-26** IF a signal pattern times out while a user deck is written (card added, quantity changed, card removed, text list imported, TWDA deck copied or classification requested) THEN the system SHALL refuse the write with an error message, SHALL leave the stored decks, lines and classification unchanged, and SHALL log the signal name; the TWDA deck classify button SHALL behave the same way.
 
 **Independent Test**: Rodar o job com o downloader falso: hash igual, hash novo, falha, arquivo parcial.
 
