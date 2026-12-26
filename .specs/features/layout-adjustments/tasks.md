@@ -269,6 +269,12 @@ Um Desenvolvedor, uma fatia. Depende da Fase 10. Sem nova rodada de fotos (Q23 =
   Fim de fase: N3 (`Build`), `check_proofs.py` e Verifier (sem nova passada de fotos).
   Commit: `fix(decks): corrigir larguras, badges e quebra de palavras`
 
+- [ ] **S50** Nota “Avançada” na cripta do dono - LAY-124 **[Desenvolvedor]**
+  Where: `_components.scss` (`.deck-line--owner` da cripta). Depende de: S49. Testes: LAY-124 grade `auto minmax(0, 1fr) auto auto` só na linha do dono da cripta, sem tocar biblioteca, precon e TWDA. Incluir o teste no `Run all`.
+  Gate: o da S49
+  Fim de fase: N3 (`Build`), `check_proofs.py`, Verifier e uma nova passada de fotos (Q24 = C, AD-060 emendada).
+  Commit: `fix(decks): conter os controles da nota avançada`
+
 ## Checks
 
 **C1** - Sidebar anônima e autenticada (admin) igual à captura (LAY-01)
