@@ -23,7 +23,7 @@ Aplicado: todas as linhas de `## Differences from the source` (AD-053, AD-056, A
 | `captures/collection-empty.running.png` | `captures/collection.html` (Estado Vazio) | matches | |
 | `captures/decks-header.running.png` | `captures/decks-header.png` | matches | |
 | `captures/decks-new.running.png` | `captures/decks-new.png` | matches | |
-| `captures/deck.running.png` | `captures/deck.html` | diverges | 2 linhas: linha da biblioteca com 46px e conteúdo fora do centro; seletor de modos encostado na Cripta |
+| `captures/deck.running.png` | `captures/deck.html` | diverges | 2 linhas: linha da biblioteca com 46px e conteúdo fora do centro; seletor de modos encostado na Cripta. Aceito pelo usuário (opção A), user: "Siga com a opção recomendada"; corrigido em 8edc706 (S57), não refotografado |
 | `captures/meu-estilo.running.png` | `captures/meu-estilo.html` | matches | |
 | `captures/estatisticas.running.png` | `captures/estatisticas.html` | matches | |
 
