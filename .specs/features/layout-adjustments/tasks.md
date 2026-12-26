@@ -275,6 +275,12 @@ Um Desenvolvedor, uma fatia. Depende da Fase 10. Sem nova rodada de fotos (Q23 =
   Fim de fase: N3 (`Build`), `check_proofs.py`, Verifier e uma nova passada de fotos (Q24 = C, AD-060 emendada).
   Commit: `fix(decks): conter os controles da nota avançada`
 
+- [ ] **S51** Comentário da TWDA volta ao limite de leitura - LAY-121 **[Desenvolvedor]**
+  Where: `_base.scss` (regra `:is(.deck-detail, .stat-box, .style-profile-panel) :is(p, li, dd)`). Depende de: S50. Testes: LAY-121 o comentário do autor em `/twda/:id` continua com `max-width: 72ch`, e linhas, notas e fios das caixas seguem sem limite. Incluir o teste no `Run all`.
+  Gate: o da S49
+  Fim de fase: N3 (`Build`), `check_proofs.py` e Verifier.
+  Commit: `fix(twda): manter o limite de leitura no comentário`
+
 ## Checks
 
 **C1** - Sidebar anônima e autenticada (admin) igual à captura (LAY-01)
