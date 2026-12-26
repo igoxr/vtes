@@ -281,6 +281,20 @@ Um Desenvolvedor, uma fatia. Depende da Fase 10. Sem nova rodada de fotos (Q23 =
   Fim de fase: N3 (`Build`), `check_proofs.py` e Verifier.
   Commit: `fix(twda): manter o limite de leitura no comentário`
 
+### Fase 12 - biblioteca padronizada em duas colunas (Q25) - PENDENTE DE APROVAÇÃO
+
+O pedido do usuário define o escopo, mas ele ainda não aprovou os critérios nem estas fatias; nenhuma linha **Approved** as cobre, e `validate_tasks.py --execute` não barra isso. Um Desenvolvedor, em sequência; depende da Fase 11. U1–U3 (`spec.md`) viram fatias novas depois da resposta. SCSS alterado pede `bin/rails dartsass:build` antes do gate. Asserção do desenho anterior é reescrita no lugar, com o mesmo número ou mais.
+
+- [ ] **S52** Linha do dono que cabe em meia largura - LAY-127, LAY-128 **[Desenvolvedor]**
+  Where: `_components.scss` (`.deck-line--owner` e `.deck-line-types` da biblioteca), `test/integration/bootstrap_integration_test.rb`. Vem antes das colunas, para a linha nunca vazar entre commits. Depende de: S51. Testes: LAY-127 nome e controles na mesma fileira, badges em fileira própria e lado a lado, ordem no HTML mantida; LAY-128 base do nome em `min-content` e quebra permitida; a cripta com as regras de LAY-111 e LAY-124 sem edição; os testes de LAY-104, LAY-113, LAY-114 e LAY-122 adaptados na biblioteca.
+  Gate: `test/integration/bootstrap_integration_test.rb test/components/deck_section_component_test.rb test/components/deck_detail_component_test.rb test/controllers/decks_controller_test.rb test/controllers/deck_cards_controller_test.rb test/controllers/precons_controller_test.rb test/controllers/twda_decks_controller_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
+  Commit: `fix(decks): fazer a linha do dono caber em meia largura`
+- [ ] **S53** Uma só regra de colunas nas três páginas - LAY-125, LAY-126 **[Desenvolvedor]**
+  Where: `_components.scss` (`.deck-detail-boxes`; sai `.deck-page .deck-detail-boxes`), `bootstrap_integration_test.rb`, `decks_controller_test.rb`, `precons_controller_test.rb`, `twda_decks_controller_test.rb`. Depende de: S52. Testes: LAY-125 a regra compilada com o máximo de duas colunas e o mínimo de 19rem; LAY-126 um só seletor declara colunas para os grupos, e a mesma marcação de grupo e de linha nas três páginas, para dono, visitante, precon e TWDA.
+  Gate: N3 (`Build`), porque a regra é compartilhada; antes, como N1 rápido: `test/integration/bootstrap_integration_test.rb test/components/deck_section_component_test.rb test/components/deck_detail_component_test.rb test/controllers/decks_controller_test.rb test/controllers/deck_cards_controller_test.rb test/controllers/precons_controller_test.rb test/controllers/twda_decks_controller_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
+  Fim de fase: N3 (`Build`), `check_proofs.py` e Verifier. Fotos conforme U4.
+  Commit: `fix(decks): padronizar a biblioteca em duas colunas`
+
 ## Checks
 
 **C1** - Sidebar anônima e autenticada (admin) igual à captura (LAY-01)
@@ -363,6 +377,9 @@ Proof: walk - `/decks/:id` como dono e visitante, `/style_profile`, `/precons/sw
 
 **C28** - Aba ativa das sugestões e stepper distinguíveis em `forced-colors` e no foco (LAY-115)
 Proof: walk - `/decks/:id` como dono, Tab e emulação de `forced-colors: active`
+
+**C29** - Biblioteca em duas colunas a 1024 e 1440px nas três páginas, uma em seção estreita, linha do dono sem vazar, sobrepor nem partir palavra (LAY-125)
+Proof: walk - `/decks/:id` como dono e visitante, com carta de dois tipos, `/precons/sw-pb` e `/twda/10109`, a 320, 768, 1024 e 1440px
 
 **Telas (AD-060):** a rodada depois da S38 foi a segunda do incremento e ainda divergiu. Por decisão do usuário (R3 = A), há uma última passada depois da S48: refaz todas as fotos, mantém `**Round**: 2` em `screens.md` com a nota da exceção, e o que divergir vai ao usuário.
 

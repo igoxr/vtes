@@ -91,7 +91,7 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 | Ícones de clã | Manter o mapa, fonte e exibição KRCG atuais. | Não fazem parte da mudança de disciplina/tipo. | verified |
 | Lista da coleção em cartões | Usar cartões responsivos, em duas colunas quando houver espaço, como na captura, levando a cada cartão os dados/ações atuais. | A captura vinculante fixa esta composição; os campos e operações são preservados em LAY-27. | verified |
 
-**Open questions: none**.
+**Open questions: none** em LAY-01–LAY-128; a padronização da biblioteca (Q25) tem as perguntas U1–U4, sem critério escrito para elas, na própria seção.
 
 ## Answers
 
@@ -132,6 +132,7 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 - Correção final das telas (2026-12-25, relayed pelo Orquestrador), verbatim: "R1. A, R2. A, R3. A" - aprova LAY-109–LAY-120 e as fatias S44–S48. Interpretação relayed pelo Orquestrador: R1 A, campo −/+ com botões de 24px e cerca de 78px de largura, e correção dos defeitos (LAY-105, LAY-109–LAY-114); R2 A, corrigir todas as divergências de estilo (LAY-112, LAY-115–LAY-120); R3 A, mais uma rodada final de fotos, e o que ainda divergir vai ao usuário (AD-060).
 - Rodada final das telas (2026-12-25, Q23), verbatim: "Q23, S1 - A" - corrigir D1–D3 agora, com testes de CSS, e entregar sem nova rodada de fotos; o `screens.md` registra que estas correções não foram refotografadas. Aprova LAY-121–LAY-123 e a fatia S49.
 - Telas após a S49 (2026-12-25), verbatim: "1. C; 2. corrija. Assim que finalizado commit e faça push" - 1 C: mais uma rodada de fotos (AD-060 emendada de novo; `**Round**` fica em 2 com nota); 2: corrigir a nota “Avançada” da cripta do dono (LAY-124, S50). O push exige confirmar o destino, por causa do commit de imagens `246f8ed`.
+- Biblioteca padronizada (2026-12-26, Q25, relayed pelo Orquestrador), verbatim: "Biblioteca em 2 colunas como é em Meus Decks (/decks/:deckname). Padronize também a exibição da biblioteca em Vencedores (/twda/:tdwdaid) e Precons (/precons/:preconname). Inclusive entendo que deveria ser o mesmo componente/partial." - critérios LAY-125–LAY-128 e AD-061. É pedido de escopo; a aprovação dos critérios e das fatias S52–S53 e as respostas U1–U4 ainda são do usuário.
 
 ## User Stories
 
@@ -397,11 +398,33 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 11. **LAY-119** WHEN “Meu estilo” é exibida com cartas THEN the system SHALL envolver a página num painel único com borda e fundo escuro, com título de página (`--text-2xl`, negrito), as pílulas à direita do título quando houver espaço e alinhadas entre si, um fio entre o cabeçalho e as caixas e a nota em cinza com fio acima.
 12. **LAY-120** WHEN a faixa “Assinatura do jogador” é exibida THEN the system SHALL mostrar o título em maiúsculas por estilo, as partes na mesma linha de base e um “•” decorativo entre elas, oculto a leitores de tela.
 13. **LAY-121** WHEN uma linha de carta, uma nota ou um fio de “Estatísticas”, de “Meu estilo” ou da cripta é exibido dentro da caixa da seção THEN the system SHALL ocupar a largura inteira da caixa, sem o limite de `72ch` de `p`, `li` e `dd` herdado da base, que deixava vazio à direita (cripta a 1024px: 577px numa caixa de 686px); o limite continua nos parágrafos de texto corrido fora dessas caixas.
-14. **LAY-122** WHEN uma carta de dois ou mais tipos aparece numa linha do dono THEN the system SHALL manter as badges de tipo lado a lado a 320px, 1024px e 1440px, dando à coluna do nome a largura que as badges pedem (cerca de 192px) em vez de empilhá-las; reforça LAY-113.
+14. **LAY-122** WHEN uma carta de dois ou mais tipos aparece numa linha do dono THEN the system SHALL manter as badges de tipo lado a lado a 320px, 1024px e 1440px, dando-lhes a largura que pedem (cerca de 192px) em vez de empilhá-las; na biblioteca elas têm uma fileira própria sob o nome e os controles (LAY-127, no lugar do mínimo na coluna do nome); reforça LAY-113.
 15. **LAY-123** WHEN o nome de uma carta ou um texto de linha é exibido em `/twda/:id` ou `/precons/:id`, em qualquer largura a partir de 320px THEN the system SHALL quebrar a linha só entre palavras e usar `overflow-wrap: anywhere` apenas como último recurso para um termo maior que a caixa, de modo que “Consanguineous”, “Groundskeepers”, “Intervention” e “Excommunication” não sejam partidos quando cabem inteiros.
 16. **LAY-124** WHEN a linha da cripta do dono mostra a nota “Avançada” de um vampiro THEN the system SHALL manter os controles dentro da borda da linha em qualquer largura de 320px a 1920px, com ou sem barra de rolagem clássica, usando `auto minmax(0, 1fr) auto auto` só nessa linha, sem mudar as outras linhas.
 
 **Independent Test**: Abrir `/decks/:id` como dono, `/style_profile`, `/precons/sw-pb` e `/twda/10109` a 320, 768, 1024 e 1440px e comparar com as capturas.
+
+### P1: Biblioteca padronizada em duas colunas (Q25)
+
+**User Story**: Como pessoa que lê um deck meu, um deck vencedor ou um precon, quero a biblioteca do mesmo jeito nas três páginas, em duas colunas, para achar as cartas sem reaprender a tela.
+
+**Why P1**: Resposta do usuário à Q25. A 1024px a biblioteca do dono está em uma coluna desde `37fbae0`, e `.specs/features/layout-adjustments/captures/deck.html` desenha duas.
+
+**Acceptance Criteria**:
+
+1. **LAY-125** WHEN a biblioteca agrupada por tipo é exibida em `/decks/:id` (dono, outro usuário e visitante), `/twda/:id` e `/precons/:id` THEN the system SHALL dispor os grupos em exatamente duas colunas de mesma largura a 1024px e a 1440px, como em `.specs/features/layout-adjustments/captures/deck.html`, nunca em três; em uma coluna só quando a seção não comporta duas de 19rem; e o grupo único, por filtro ou por deck, na largura inteira.
+2. **LAY-126** The system SHALL renderizar a biblioteca das três páginas pelo mesmo componente, com a mesma marcação de grupo e de linha e as mesmas regras de colunas, sem regra de colunas própria de página; a única diferença de arranjo da linha SHALL ser a presença dos controles do dono.
+3. **LAY-127** WHEN uma linha da biblioteca é exibida ao dono numa coluna de duas THEN the system SHALL mostrar nome à esquerda e controles à direita na mesma fileira, com cerca de 41px de altura quando o nome cabe e com o nome quebrando entre palavras quando não cabe; as badges de carta com dois tipos SHALL ficar lado a lado numa fileira própria abaixo, sem encostar nos controles.
+4. **LAY-128** IF a palavra mais longa do nome não cabe ao lado dos controles THEN the system SHALL levar os controles para a fileira de baixo naquela linha, em qualquer largura a partir de 320px, sem partir a palavra, sem sobrepor nada e sem ultrapassar a borda da linha.
+
+**Perguntas ao usuário** (a primeira opção é a recomendada; nada abaixo tem critério nem fatia até a resposta, e hoje cada página fica como está):
+
+- **U1** - Ordem dos grupos de tipo. Hoje o precon usa uma ordem fixa (Master, Action, …), e TWDA e deck, a quantidade de cópias; as capturas divergem entre si. A: por quantidade de cópias nas três. B: a ordem fixa do precon nas três. C: cada uma como está (AD-056).
+- **U2** - Conteúdo da linha. A TWDA repete em texto o tipo que o grupo já diz, e o precon mostra o código da expansão. A: tirar o tipo repetido da TWDA e manter o que só uma página tem (código no precon, comentário e “não resolvida” na TWDA). B: linhas idênticas, sem o código do precon. C: cada uma como está.
+- **U3** - Modos de exibição. O precon tem “Lista Única Original”, a TWDA tem “Faixas Ilustradas” e o deck não tem modos. A: manter como estão e padronizar só a visão agrupada. B: retirar os modos. C: oferecer os mesmos modos nas três.
+- **U4** - Fotos. `deck.running.png` consta como divergente e a AD-060 encerrou as passadas. A: mais uma passada só com `deck`, `precons`, `twda` e `twda-admin`. B: sem fotos novas; a divergência fica no relatório e `validate_verification.py` continua recusando.
+
+**Independent Test**: Abrir a mesma lista agrupada nas três páginas a 320, 768, 1024 e 1440px, como dono e como visitante, com carta de dois tipos e com nome de palavra longa.
 
 ### Inventário de atributos visuais existentes
 

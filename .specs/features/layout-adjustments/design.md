@@ -272,6 +272,15 @@ CSS e marcação; nenhuma rota, regra ou dado muda. Como antes, os testes fixam 
 - **Estatísticas (LAY-118)**: `--text-xl` (22px) é o token mais próximo dos 24px da proposta. Fios com `--border-subtle`. O verde é da faixa como referência, não do deck: o estado legal ou ilegal continua no selo do cabeçalho. A nota muda só em `decks.statistics.overlap_note`; o teste LAY-67 que fixa o texto antigo é reescrito.
 - **Meu estilo (LAY-119, LAY-120)**: o conteúdo com cartas entra num `CardComponent`, que também devolve as cores de texto de superfície; o estado vazio não muda. O título fica no `h2` atual com `.page-title`. As maiúsculas são `text-transform`, e o “•” é um elemento `aria-hidden`, para o nome acessível não mudar.
 
+### Incremento: biblioteca padronizada em duas colunas (Q25, LAY-125–LAY-128, AD-061)
+
+- **O que já é comum**: `decks/show` renderiza `DeckSectionComponent` diretamente, e `DeckDetailComponent` o renderiza para precon e TWDA; as três montam as seções por `deck_sections`. O componente único que o usuário pede já existe desde a S25. O que as separa é CSS da página do deck e opções de `Line`: `actions` (dono), `code` (precon), `comment`/`note` e tipo visível (TWDA).
+- **Colunas (LAY-125, LAY-126)**: uma só regra em `.deck-detail-boxes`: `repeat(auto-fit, minmax(min(100%, max(19rem, 50% - var(--space-3))), 1fr))`. O `max` com metade da largura impede a terceira coluna, que os 19rem de hoje permitem a 1440px; o `min` com 100% dá a coluna única em seção estreita. Não precisa de media query e responde à largura da seção, já descontada a sidebar. A regra `.deck-page .deck-detail-boxes` sai.
+- **Conta a 1024px**: seção de 686px, grupo de 337px, conteúdo da linha de cerca de 300px. Controles ocupam 112px (stepper 78, lixeira 26, vão 8); ícone e vãos, cerca de 40px; sobram perto de 150px para nome e botão de prévia. As duas badges pedem 192px e cabem na fileira própria, mas não ao lado dos controles.
+- **Linha do dono na biblioteca (LAY-127, LAY-128)**: `.deck-line--owner` da biblioteca deixa o grid de quatro colunas e volta ao flex com quebra da linha comum: nome com `flex: 1 1 min-content`, controles com `margin-inline-start: auto`, badges com base de 100% e `order` depois dos controles. Como a base do nome é a palavra mais longa, o navegador só desce os controles quando ela não cabe; isso substitui, na biblioteca, o corte fixo de `36rem` da LAY-114. A ordem no HTML não muda: nome, badges, controles. A linha da cripta mantém o grid e o corte atuais.
+- **Descartado**: controles sempre na segunda fileira, que levaria toda linha a cerca de 70px contra os 41px de LAY-104; e reticências no nome, como na captura, que esconderiam parte do nome.
+- **Testes que mudam**: `bootstrap_integration_test.rb` fixa os 26rem da biblioteca (LAY-122 e LAY-104), o piso de 12rem e o grid da linha do dono; são reescritos no lugar, com o mesmo número de asserções ou mais. Os da cripta ficam sem edição.
+
 ---
 
 ## Data Models
@@ -318,6 +327,8 @@ Todas respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answers`): P1 = B (
 
 **Correção final das telas**: R1–R3 respondidas em 2026-12-25 (`spec.md` `## Answers`, AD-060). Nenhuma decisão aberta.
 
+**Biblioteca padronizada (Q25)**: U1–U4 abertas, com opções e recomendação na seção de `spec.md`. LAY-125–LAY-128 não dependem delas.
+
 ---
 
 ## Risks & Concerns
@@ -357,6 +368,9 @@ Todas respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answers`): P1 = B (
 | Fotos refeitas uma só vez | `screens.md` | O que divergir depois da passada final não tem outra rodada | S40–S43 e S35–S38 prontas antes dela; o que sobrar vai ao usuário (AD-060). |
 | Utilidade do Bootstrap com cor trocada | `_bootstrap_variables.scss:8`, `.text-secondary` | O mesmo erro pode voltar em outra tela | Teste LAY-109 recusa a classe em `app`. |
 | Última passada de fotos | `screens.md` | O que divergir depois dela não é corrigido sem nova decisão | Conferir C26 a C28 no walk antes da passada. |
+| Precon e TWDA mudam a 1440px | `.deck-detail-boxes` | De três colunas possíveis para duas | É o pedido (LAY-125); a 1024px nada muda nas duas. |
+| Nomes longos em duas linhas de texto na página do dono | coluna de 337px | Linhas de cerca de 60px onde hoje são 41px | Aceito por LAY-127; a página fica mais curta porque os grupos voltam a ficar lado a lado. |
+| Medidas só no navegador | LAY-127, LAY-128 | O CSS compilado não prova largura nem quebra | Check C29 nas quatro larguras (AD-014). |
 
 ---
 

@@ -284,6 +284,11 @@
 - **Complemento (2026-12-25, Q23/Q24):** depois da terceira passada, o usuário respondeu "Q23, S1 - A" (corrigir D1–D3 sem fotos, S49) e, após a verificação, "1. C; 2. corrija" (mais uma rodada de fotos e corrigir a nota “Avançada”, S50). Esta é a quarta passada do incremento e a última; `**Round**` segue em 2 com nota, e o que ainda divergir vai ao usuário.
 - **Status:** AD-060 active; aplica-se a LAY-90–LAY-124 da spec `layout-adjustments`.
 
+### AD-061 — Biblioteca igual em decks, TWDA e precons, em duas colunas
+- **Decisão:** a biblioteca agrupada por tipo de `/decks/:id`, `/twda/:id` e `/precons/:id` usa o mesmo componente (`DeckSectionComponent`) com a mesma regra de colunas: duas no máximo, uma quando a seção não comporta duas de 19rem. Sai a regra própria da página do deck, de 26rem por coluna (`37fbae0`). A linha do dono passa a caber na coluna estreita: nome e controles numa fileira, badges de dois tipos na fileira de baixo, e controles abaixo só quando a palavra mais longa não cabe ao lado deles. A cripta não muda (LAY-111, LAY-124).
+- **Motivo:** resposta do usuário à Q25 em 2026-12-26, relayed pelo Orquestrador: "Biblioteca em 2 colunas como é em Meus Decks (/decks/:deckname). Padronize também a exibição da biblioteca em Vencedores (/twda/:tdwdaid) e Precons (/precons/:preconname). Inclusive entendo que deveria ser o mesmo componente/partial.". Os 26rem existiam porque a coluna do nome reservava 12rem para as badges; com fileira própria para elas, a reserva perde a razão.
+- **Status:** AD-061 active para as colunas e o componente único; aplica-se a LAY-125–LAY-128 da spec `layout-adjustments`. Emenda AD-058 (linha do dono) e AD-059 (coluna central: as seções seguem empilhadas, os grupos da biblioteca vão a duas colunas). Ordem dos grupos, conteúdo da linha, modos e fotos dependem de U1–U4; até lá valem AD-056 e AD-060.
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").
