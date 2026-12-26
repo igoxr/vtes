@@ -291,6 +291,11 @@
 - **Complemento (2026-12-26):** resposta "U1 B, U2 A, U3 C, U4 A, aprovo", relayed pelo Orquestrador. A ordem dos tipos passa a ser a do precon nas três telas, e a linha da TWDA deixa de repetir em texto o tipo que o grupo diz; emenda AD-056, que mantinha a ordem da TWDA. As três telas oferecem os mesmos modos, “Agrupada por Tipo”, “Lista Única Original” e “Faixas Ilustradas (VTES)”, pelo parâmetro `view`, sem preferência gravada; “Lista Tática (VDB)” some como nome, porque desenhava o mesmo que a agrupada. O dono também tem os três modos, com os controles em todos, e volta ao modo e ao tipo em que estava depois de mudar a quantidade ou remover uma carta (resposta "W1. A, W2.A").
 - **Status:** AD-061 active; aplica-se a LAY-125–LAY-134 da spec `layout-adjustments`. Emenda AD-058 (linha do dono) e AD-059 (coluna central: as seções seguem empilhadas, os grupos da biblioteca vão a duas colunas).
 
+### AD-062 — A sincronização agendada copia imagens da KRCG em produção
+- **Decisão:** o `Sources::SyncJob` copia em produção as imagens faltantes de cartas ativas. A página continua servindo só arquivos locais.
+- **Motivo:** resposta P8 A da spec `sources-provenance` ("Aceito todas as A"). Supera em parte a AD-055 ("o runtime nunca acessa a KRCG").
+- **Status:** active (2026-12-26); aplica-se na I1.
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").
