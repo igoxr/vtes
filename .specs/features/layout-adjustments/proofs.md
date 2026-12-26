@@ -1,9 +1,9 @@
 # layout-adjustments proofs
 
-**HEAD**: 37fbae0
+**HEAD**: 918aae6
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
-**Result**: 148 pass, 3 fail
+**Result**: 151 pass, 1 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -29,8 +29,8 @@
 | C20 | `walk - /style_profile com e sem cartas, a 320 e 1024px` | pass (Walked) |
 | C21 | `walk - /decks/:id, sugestões, /precons/sw-pb e /twda/10109, por ponteiro, Tab e toque` | pass (Walked) |
 | C22 | `walk - uma carta de cripta e uma de biblioteca em cada tela de C21, e uma carta sem imagem local` | pass (Walked) |
-| C23 | `browser captures/meu-estilo.running.png` | **diverges** (screens.md) |
-| C25 | `browser captures/estatisticas.running.png` | **diverges** (screens.md) |
+| C23 | `browser captures/meu-estilo.running.png` | pass |
+| C25 | `browser captures/estatisticas.running.png` | pass |
 | C26 | `walk - /decks/:id como dono e visitante, /precons/sw-pb e /twda/10109, por ponteiro e teclado` | pass (Walked) |
 | C27 | `walk - /decks/:id como dono e visitante, /style_profile, /precons/sw-pb e /twda/10109, a 320, 768 e 1024px` | pass (Walked) |
 | C28 | `walk - /decks/:id como dono, Tab e emulação de forced-colors: active` | pass (Walked) |
@@ -156,6 +156,7 @@
 | LAY-121 | `run all` | pass |
 | LAY-122 | `run all` | pass |
 | LAY-123 | `run all` | pass |
+| LAY-124 | `run all` | pass |
 | Build | `env RAILS_ENV=test bin/rails zeitwerk:check` | pass |
 | Build | `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PAR` | pass |
 
@@ -164,19 +165,19 @@
 `Run all` - exit 0
 
 ```
-Deck::SuggestionsTest# two_consecutive_groups_keep_only_themselves_and_ANY_(SUG-07) = 0.07 s = .
-Deck::SuggestionsTest# the_illegal_crypt_notice_needs_the_filter_on,_an_illegal_crypt_and_a_section_with_crypt_(USA-07) = 0.07 s = .
-Deck::SuggestionsTest# crypt_candidates_are_neutral_when_the_profile_has_no_crypt_at_all_(STY-11) = 0.05 s = .
-Deck::SuggestionsTest# groups_compare_as_numbers:_9_accepts_8_and_10,_1_refuses_10_(SUG-07) = 0.10 s = .
-Deck::SuggestionsTest# the_pair_is_the_seed_found_with_the_candidate_in_most_decks_(SUG-04) = 0.07 s = .
-Deck::SuggestionsTest# pair_queries_do_not_grow_with_the_page_size_(SUG-12) = 0.32 s = .
-Deck::SuggestionsTest# pair_counts_decks_once_even_with_several_lines_of_the_candidate_and_of_the_seed_in_one_deck_(SUG-02,_G-03) = 0.06 s = .
-Deck::SuggestionsTest# seeds_that_no_TWDA_deck_holds_give_an_empty_result_without_error_(SUG-09) = 0.04 s = .
-Deck::SuggestionsTest# tied_other_pairs_go_by_the_seed's_normalized_name,_then_its_id_(USA-41,_SUG-14) = 0.09 s = .
-Deck::SuggestionsTest# a_deck_without_cards_has_no_seeds_and_never_reads_the_TWDA_(SUG-09) = 0.03 s = .
-Deck::SuggestionsTest# a_candidate_with_a_single_seed_has_no_other_pairs_(USA-54) = 0.05 s = .
-Deck::SuggestionsTest# the_weighted_order_holds_across_pages_and_keeps_the_F5_total_(R4) = 0.51 s = .
+Deck::SuggestionsTest# pair_ties_on_the_unaccented_seed_name,_so_only_the_id_splits_Álfa_from_Alfa_(SUG-14,_G-01) = 0.08 s = .
+Deck::SuggestionsTest# the_owned_filter_is_off_by_default_and_for_invalid_values_(USA-08,_USA-49) = 0.06 s = .
+Deck::SuggestionsTest# only_TWDA_decks_holding_a_seed_support_candidates_and_count_in_the_base_(SUG-01) = 0.05 s = .
+Deck::SuggestionsTest# the_legal_groups_filter_is_on_by_default_and_for_invalid_values_(SUG-07,_USA-05,_USA-49) = 0.07 s = .
+Deck::SuggestionsTest# only_owned_changes_the_count_and_the_pages,_never_the_base,_support_or_frequency_(USA-10) = 0.08 s = .
+Deck::SuggestionsTest# only_owned_keeps_the_candidates_the_user_owns_in_any_printing,_condition_or_language_(USA-09) = 0.09 s = .
+Deck::SuggestionsTest# filters_carry_every_criterion_but_style_(USA-52) = 0.04 s = .
+Deck::SuggestionsTest# all_the_pairs_of_a_page_cost_the_same_queries_as_one_candidate_with_one_pair_(USA-42) = 0.10 s = .
+Deck::SuggestionsTest# the_factor_is_1_for_crypt_without_a_crypt_profile_and_for_everything_with_an_empty_profile_(STY-04,_STY-11) = 0.07 s = .
+Deck::SuggestionsTest# legal_groups=0_lists_the_crypt_candidates_without_the_group_filter_(USA-06) = 0.06 s = .
+Deck::SuggestionsTest# new_TWDA_lines_show_up_at_once,_with_no_refresh_step_(SUG-16) = 0.05 s = .
+Deck::SuggestionsTest# the_saved_preference_decides_the_weighting_and_the_style_criterion_(USA-03) = 0.13 s = .
 
-Finished in 28.845131s, 28.6704 runs/s, 313.4324 assertions/s.
-827 runs, 9041 assertions, 0 failures, 0 errors, 0 skips
+Finished in 30.536188s, 27.1481 runs/s, 296.3369 assertions/s.
+829 runs, 9049 assertions, 0 failures, 0 errors, 0 skips
 ```
