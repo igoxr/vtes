@@ -325,6 +325,13 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_includes declared(".deck-detail-list .deck-line--owner>.deck-line-types"), "grid-column:1/-1"
   end
 
+  test "LAY-122 and LAY-104 the library boxes of the deck page have a column minimum that holds the 12rem name plus the controls" do
+    page = declared(".deck-page .deck-detail-boxes")
+    min = page[/minmax\(min\(100%, ?([\d.]+)rem\)/, 1].to_f
+    assert_operator min, :>=, 26
+    assert_operator min, :>, declared(".deck-detail-list .deck-line--owner")[/minmax\(([\d.]+)rem/, 1].to_f
+  end
+
   test "LAY-123 the names of the lines break between words, and anywhere is not used for them nor is break-all" do
     name = declared(".deck-line-name a")
     assert_includes name, "overflow-wrap:break-word"

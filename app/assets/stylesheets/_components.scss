@@ -2608,6 +2608,11 @@
     gap: var(--space-3);
   }
 
+  /* The owner's library line needs 12rem for the name plus the controls: one column of 26rem or more (LAY-122, LAY-104). */
+  .deck-page .deck-detail-boxes {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  }
+
   .deck-detail-box {
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
