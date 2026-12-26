@@ -1,9 +1,9 @@
 # layout-adjustments proofs
 
-**HEAD**: d12b3f1
+**HEAD**: a00bbb6
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
-**Result**: 162 pass, 2 fail
+**Result**: 163 pass, 1 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -162,11 +162,11 @@
 | LAY-125 | `run all` | pass |
 | LAY-126 | `run all` | pass |
 | LAY-127 | `run all` | pass |
-| LAY-128 | `(none)` | **no test names it** - name a test after the requirement |
+| LAY-128 | `run all` | pass |
 | LAY-129 | `run all` | pass |
 | LAY-130 | `run all` | pass |
 | LAY-131 | `run all` | pass |
-| LAY-132 | `check C30` | pass |
+| LAY-132 | `run all` | pass |
 | LAY-133 | `run all` | pass |
 | LAY-134 | `run all` | pass |
 | Build | `env RAILS_ENV=test bin/rails zeitwerk:check` | pass |
@@ -177,19 +177,19 @@
 `Run all` - exit 0
 
 ```
-Deck::SuggestionsTest# the_owned_filter_is_off_by_default_and_for_invalid_values_(USA-08,_USA-49) = 0.20 s = .
-Deck::SuggestionsTest# owned_copies_are_left_out_when_the_highlight_is_off_or_invalid_(SUG-08) = 0.16 s = .
-Deck::SuggestionsTest# the_pair_is_the_seed_found_with_the_candidate_in_most_decks_(SUG-04) = 0.20 s = .
-Deck::SuggestionsTest# unresolved_TWDA_lines_are_ignored,_the_resolved_lines_of_the_deck_still_count_(SUG-15) = 0.20 s = .
-Deck::SuggestionsTest# the_number_of_queries_does_not_grow_with_the_candidates_(SUG-12) = 0.48 s = .
-Deck::SuggestionsTest# names_equal_once_unaccented_tie_on_the_normalized_name_and_fall_back_to_id_(SUG-03,_SUG-14) = 0.15 s = .
-Deck::SuggestionsTest# the_highlight_costs_one_query_whatever_the_page_size,_and_none_when_off_(SUG-12) = 0.97 s = .
-Deck::SuggestionsTest# the_factor_is_0.75_with_no_bucket_in_the_profile,_1.25_at_the_top_of_every_dimension,_1.125_halfway_(STY-10) = 0.45 s = .
-Deck::SuggestionsTest# an_empty_profile_stays_neutral_with_the_preference_on:_factor_1_and_F5_order_(USA-48,_STY-04) = 0.13 s = .
-Deck::SuggestionsTest# the_illegal_crypt_notice_needs_the_filter_on,_an_illegal_crypt_and_a_section_with_crypt_(USA-07) = 0.25 s = .
-Deck::SuggestionsTest# seeds_that_no_TWDA_deck_holds_give_an_empty_result_without_error_(SUG-09) = 0.14 s = .
-Deck::SuggestionsTest# the_section_filter_keeps_crypt,_library_or_both;_invalid_means_both_(SUG-05) = 0.17 s = .
+CardsControllerTest# NUL_bytes_in_a_regex_term_or_in_an_array_filter_do_not_break_the_page = 0.15 s = .
+CardsControllerTest# attribute_cards_take_the_text_card's_frame_and_tone,_keeping_the_uppercase_label_(LRF-30) = 0.24 s = .
+CardsControllerTest# chip_states_are_accessible_text_and_keep_the_filter's_codes_and_results_(LRF-06) = 0.22 s = .
+CardsControllerTest# related_precons_use_the_printings_table_pattern_and_keep_their_precon_links_(LRF-29) = 0.13 s = .
+CardsControllerTest# related_decks_list_the_precons_holding_the_card,_and_a_guest_is_invited_to_sign_in_(LRF-12) = 0.16 s = .
+CardsControllerTest# the_pagination_links_keep_the_regex_flag_(CAT-13) = 0.26 s = .
+CardsControllerTest# a_bundle/precon_segment_of_a_printing_links_to_that_product's_page_(LRF-10) = 0.16 s = .
+CardsControllerTest# the_card-level_artists_are_listed_in_source_order_(CAT-17) = 0.12 s = .
+CardsControllerTest# from_48rem_the_breadcrumb_covers_only_the_content_column_and_the_sidebar_runs_full_height_below_the_navbar_(LRF-26) = 0.11 s = .
+CardsControllerTest# the_breadcrumb_is_a_full-width_sticky_bar_right_below_the_top_bar,_its_items_centred_with_the_house_(LRF-24) = 0.24 s = .
+CardsControllerTest# the_official_text_keeps_its_line_breaks_and_is_escaped = 0.15 s = .
+CardsControllerTest# the_collection_and_item_edit_breadcrumbs_say_Minha_coleção_(TAI-32) = 0.20 s = .
 
-Finished in 73.916754s, 11.4724 runs/s, 125.3978 assertions/s.
-848 runs, 9269 assertions, 0 failures, 0 errors, 0 skips
+Finished in 63.772662s, 13.3286 runs/s, 145.5953 assertions/s.
+850 runs, 9285 assertions, 0 failures, 0 errors, 0 skips
 ```
