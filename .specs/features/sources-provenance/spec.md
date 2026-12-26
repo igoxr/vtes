@@ -2,7 +2,7 @@
 
 **Status:** Aprovada. P1–P17 respondidas pelo dono (`## Answers`).
 
-**Approved**: 2026-12-26 - user: "P16 A, P17 A e aprovo a spec"
+**Approved**: 2026-12-26 - user: "Q1 a Q9 A, Q10 aprovo"
 
 Spec da fase I1 da guarda-chuva `.specs/features/vtes-intelligence/spec.md`. SRC-01..SRC-15 mantêm os IDs de lá; SRC-16 em diante nascem aqui.
 
@@ -24,6 +24,7 @@ O catálogo e a TWDA são importados à mão e sem procedência. A importação 
 | Banlist e rulesets versionados | I2 |
 | Documentos oficiais (rulebook, regras de torneio) e embeddings | I4 |
 | Testes de navegador | AD-014 |
+| Importar decks públicos do VDB (antigo SRC-13) | SP-2 sem permissão; respostas P1 e Q8 |
 | Push, MR, merge, deploy | Exigem autorização do dono por operação |
 
 ## Must never
@@ -56,7 +57,7 @@ O catálogo e a TWDA são importados à mão e sem procedência. A importação 
 
 Resposta literal do dono em 2026-12-26 (item 65) às 13 perguntas de `msg_fc0edeab6f9e`, cada uma com a opção A abaixo: "Aceito todas as A"
 
-- P1 VDB sem termos de uso (A: só link para vdb.im, nenhum dado de deck armazenado): "Aceito todas as A" - criteria SRC-14; SRC-13 não se aplica
+- P1 VDB sem termos de uso (A: só link para vdb.im, nenhum dado de deck armazenado): "Aceito todas as A" - criteria SRC-14
 - P2 Limite do `twda.json` (A: recusar perda de mais de 1% dos decks): "Aceito todas as A" - criteria SRC-15
 - P3 Guarda do ZIP e do `vtes.json` (A: recusar se sumirem mais de 1% das cartas): "Aceito todas as A" - criteria SRC-17
 - P4 Ruling ou tradução ausente (A: retirar, mantendo o histórico): "Aceito todas as A" - criteria SRC-16
@@ -80,9 +81,22 @@ Resposta literal do dono em 2026-12-26 (item 65) a P16, P17 e à aprovação: "P
 - P16 Log na recusa do SRC-26 (A: logar o nome do sinal): "P16 A, P17 A e aprovo a spec" - criteria SRC-26
 - P17 Botões "classificar" com timeout (A: erro e classificação anterior mantida): "P16 A, P17 A e aprovo a spec" - criteria SRC-26
 
+Resposta literal do dono em 2026-12-26 (item 65) às perguntas Q1–Q10 de `msg_fce5a7100a56`: "Q1 a Q9 A, Q10 aprovo"
+
+- Q1 Impressão retirada de carta ativa (A: aparece marcada, entra na coleção e no CSV, fora dos filtros de set e impressão; em nome repetido a ativa vence): "Q1 a Q9 A, Q10 aprovo" - criteria SRC-04, SRC-18
+- Q2 Deck com carta retirada (A: legalidade e estratégia não mudam): "Q1 a Q9 A, Q10 aprovo" - criteria SRC-09
+- Q3 Marca "Retirada" (A: deck, coleção, prévias de importação e página da carta; listas TWDA e precon sem marca): "Q1 a Q9 A, Q10 aprovo" - criteria SRC-18, SRC-25
+- Q4 Tela admin de importações (A: todas as execuções com fonte e origem; "Sistema" sem usuário): "Q1 a Q9 A, Q10 aprovo" - criteria SRC-06
+- Q5 Catálogo mudou (A: reimportar também o `vtes.json`): "Q1 a Q9 A, Q10 aprovo" - criteria SRC-20
+- Q6 Referências de ruling (A: links externos): "Q1 a Q9 A, Q10 aprovo" - criteria SRC-19
+- Q7 Licença e atribuição (A: "Dark Pack (Paradox Interactive)" com o aviso Paradox; KRCG com "Compilação: KRCG (static.krcg.org)" e "termos da compilação não verificados"): "Q1 a Q9 A, Q10 aprovo" - criteria SRC-01
+- Q8 SRC-13 (A: mover para Out of Scope): "Q1 a Q9 A, Q10 aprovo" - criteria SRC-14
+- Q9 Reescrever os 8 testes de poda de `test/models/catalog/importer_test.rb` (A: autorizar): "Q1 a Q9 A, Q10 aprovo" - criteria SRC-04
+- Q10 Tasks S1–S8, limites de 1% em 1.0 no ambiente de teste e AD-062 (aprovo): "Q1 a Q9 A, Q10 aprovo" - criteria SRC-15, SRC-17, SRC-21
+
 Respostas já dadas na spec guarda-chuva:
 
-- Q9 O que fazer com o VDB: "B: verificar termos na I1 e importar decks públicos" - criteria SRC-13, SRC-14
+- Q9 O que fazer com o VDB: "B: verificar termos na I1 e importar decks públicos" - criteria SRC-14
 - Q11 Histórico e sincronização das fontes: "B: A + sincronização agendada por rede" - criteria SRC-03, SRC-04, SRC-09, SRC-10, SRC-11, SRC-12
 - R3 Sincronização do `twda.json` com arquivo parcial: "A: recusar arquivo com menos decks (Recomendada)" - criteria SRC-15
 
@@ -123,7 +137,7 @@ Respostas já dadas na spec guarda-chuva:
 2. **SRC-11** IF a scheduled download fails, times out or yields an invalid file THEN the system SHALL record the failed run and leave the published data and its history unchanged.
 3. **SRC-12** WHILE the application runs in the `development` or `test` environment the system SHALL keep the scheduled synchronization disabled, and tests SHALL use a fake downloader with no network access.
 4. **SRC-15** IF a downloaded or uploaded `twda.json` holds fewer decks than the published TWDA by more than 1% THEN the system SHALL reject the import, record the failed run with both deck counts, and leave the published decks unchanged.
-5. **SRC-20** WHEN a synchronization changes the card catalog THEN the system SHALL reimport the current `twda.json` in the same run even if its hash is unchanged.
+5. **SRC-20** WHEN a synchronization changes the card catalog THEN the system SHALL reimport the current `twda.json` and `vtes.json` in the same run even if their hashes are unchanged.
 6. **SRC-21** WHEN a synchronization adds cards without a local image THEN the system SHALL copy the missing images and SHALL record each failed copy as a warning without failing the run.
 7. **SRC-22** The system SHALL schedule the synchronization once a day, in the early morning, in production only.
 8. **SRC-23** IF a signal pattern times out on a card during a TWDA import, manual or scheduled, THEN the system SHALL finish the import without that signal's match and SHALL record a warning naming the signal.
@@ -136,10 +150,9 @@ Respostas já dadas na spec guarda-chuva:
 
 **Acceptance Criteria**:
 
-1. **SRC-13** WHERE the VDB terms of use, verified in I1, permit it the system SHALL import public VDB tournament decks as level L3 sources with attribution.
-2. **SRC-14** IF the VDB terms do not permit the import THEN the system SHALL show only links to the card or deck page on vdb.im and SHALL store no VDB deck data.
+1. **SRC-14** IF the VDB terms do not permit the import THEN the system SHALL show only links to the card or deck page on vdb.im and SHALL store no VDB deck data.
 
-SP-2 não achou permissão: pela resposta P1 só o SRC-14 é construído, e o SRC-13 não se aplica.
+SP-2 não achou permissão: só o SRC-14 é construído. O SRC-13 saiu para Out of Scope (resposta Q8).
 
 ### P3: Bug herdado (#34)
 

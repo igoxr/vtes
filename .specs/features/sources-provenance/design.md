@@ -1,7 +1,7 @@
 # sources-provenance Design
 
 **Spec**: `.specs/features/sources-provenance/spec.md`
-**Status**: Draft
+**Status**: Approved
 **Reviewed**: review.md
 
 Herda `.specs/features/vtes-intelligence/design.md` (AD-035, AD-036, AD-041, AD-044). Aqui só o que aquele design não fixa.
