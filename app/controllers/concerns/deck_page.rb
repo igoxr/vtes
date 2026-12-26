@@ -5,7 +5,14 @@ module DeckPage
   extend ActiveSupport::Concern
   include DeckListView
 
+  included { helper_method :list_params }
+
   private
+    # The mode and type of the address that a change of a line returns to; the default mode adds nothing (LAY-134).
+    def list_params
+      { view: (list_view unless list_view == DeckListView::VIEWS.first), type: params[:type].to_s.presence }.compact
+    end
+
     def load_deck_page(deck, type: nil)
       @deck = deck
       @owner = deck.user_id == Current.user&.id

@@ -7,7 +7,7 @@
      Components::DeckSectionComponent::Line.new(
        count: entry.quantity, name: entry.name, href: card_path(entry.card), types: entry.types, preview: entry.card,
        card: (entry.card if entry.kind == "crypt"), note: (t(".advanced") if entry.card.advanced?), quiet_types: true,
-       actions: (controls[entry.card.id] ||= render("decks/line_controls", deck: @deck, line: @deck_cards.fetch(entry.card.id)) if @owner))
+       actions: (controls[entry.card.id] ||= render("decks/line_controls", deck: @deck, line: @deck_cards.fetch(entry.card.id), list: list_params) if @owner))
    end %>
 <% crypt, library = deck_sections(@summary, @shown, id: "deck", type: @type, grouped: @view != "flat", &line) %>
 
@@ -27,8 +27,7 @@
   <form id="deck-filter" action="<%= deck_path(@deck) %>" method="get">
     <noscript><%= render Components::ButtonComponent.new(t("deck_detail.search.submit"), variant: :secondary, size: :sm, type: "submit", icon: :search) %></noscript>
   </form>
-  <%# The modes are the visitor's until the owner's controls follow them (LAY-131). %>
-  <%= render "partials/deck_views", views: deck_view_choices, view: @view, form: "deck-filter" unless @owner %>
+  <%= render "partials/deck_views", views: deck_view_choices, view: @view, form: "deck-filter" %>
   <%= render Components::DeckSectionComponent.new(section: crypt) %>
   <%= render Components::DeckSectionComponent.new(section: library) %>
 

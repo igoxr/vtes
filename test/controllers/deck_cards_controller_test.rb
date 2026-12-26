@@ -349,6 +349,109 @@ class DeckCardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?] button[aria-label='Aumentar quantidade']", deck_card_path(@deck, line)
   end
 
+  test "LAY-133 the owner has the three modes, with the decrease, the field, the increase and the remove button on each line of the crypt and the library, once per card" do
+    @deck.deck_cards.create!(card: @vampire, quantity: 2)
+    @deck.deck_cards.create!(card: @action, quantity: 4)
+    @action.update!(card_type: "Action/Combat")
+    @action.card_card_types.create!(card_type: CardType.find_or_create_by!(name: "Combat"))
+    sign_in_as @one
+
+    %w[grouped flat banner].each do |view|
+      get deck_path(@deck, view:)
+
+      assert_select "input[name=view][value=?][checked][form=deck-filter]", view
+      assert_select "label[for^=deck-view-]", 3
+      assert_select ".deck-detail--#{view}"
+      { "crypt" => 1, "library" => 1 }.each do |kind, count|
+        assert_select "section[aria-labelledby=deck-#{kind}] .deck-line-controls", count, "#{view} #{kind}"
+      end
+      assert_select ".deck-line-controls button[aria-label='Diminuir quantidade']", 2
+      assert_select ".deck-line-controls input[type=number][aria-label=Quantidade]", 2
+      assert_select ".deck-line-controls button[aria-label='Aumentar quantidade']", 2
+      assert_select ".deck-line-controls button[title^=Remover]", 2
+    end
+  end
+
+  test "LAY-133 a visitor to a public deck sees the modes and no controls" do
+    @deck.update!(public: true)
+    @deck.deck_cards.create!(card: @action, quantity: 4)
+
+    get deck_path(@deck, view: "banner")
+
+    assert_select "input[name=view][value=banner][checked]"
+    assert_select ".deck-line-controls", 0
+  end
+
+  test "LAY-134 the steppers, the field and the remove button send the mode and the type, and nothing in the default" do
+    line = @deck.deck_cards.create!(card: @action, quantity: 4)
+    sign_in_as @one
+
+    get deck_path(@deck, view: "flat", type: "Action")
+    assert_select "form[action=?] input[name=view][value=flat]", deck_card_path(@deck, line), count: 4
+    assert_select "form[action=?] input[name=type][value=Action]", deck_card_path(@deck, line), count: 4
+
+    get deck_path(@deck)
+    assert_select ".deck-line-controls input[name=view], .deck-line-controls input[name=type]", 0
+  end
+
+  test "LAY-134 a change or a removal returns to the mode and the type, and the default adds no parameter" do
+    line = @deck.deck_cards.create!(card: @action, quantity: 4)
+    other = @deck.deck_cards.create!(card: @vampire, quantity: 2)
+    sign_in_as @one
+
+    patch deck_card_path(@deck, line), params: { deck_card: { quantity: 3 }, view: "banner", type: "Action" }
+    assert_redirected_to deck_path(@deck, view: "banner", type: "Action")
+    assert_equal "Quantidade atualizada.", flash[:notice]
+
+    patch deck_card_path(@deck, line), params: { deck_card: { quantity: 5 }, view: "grouped" }
+    assert_redirected_to deck_path(@deck)
+
+    patch deck_card_path(@deck, line), params: { deck_card: { quantity: 6 }, view: "tactical", type: "" }
+    assert_redirected_to deck_path(@deck)
+
+    delete deck_card_path(@deck, other), params: { view: "flat" }
+    assert_redirected_to deck_path(@deck, view: "flat")
+    assert_equal "Carta removida do deck.", flash[:notice]
+  end
+
+  test "LAY-134 the last card of the filtered type is removed and the page comes back in the same mode and type" do
+    line = @deck.deck_cards.create!(card: @action, quantity: 1)
+    sign_in_as @one
+
+    delete deck_card_path(@deck, line), params: { view: "flat", type: "Action" }
+    assert_redirected_to deck_path(@deck, view: "flat", type: "Action")
+    follow_redirect!
+
+    assert_response :success
+    assert_equal 0, @deck.deck_cards.count
+  end
+
+  test "LAY-134 a failed save shows the page again in the same mode and type with the error and the previous quantity" do
+    line = @deck.deck_cards.create!(card: @action, quantity: 4)
+    sign_in_as @one
+
+    patch deck_card_path(@deck, line), params: { deck_card: { quantity: 1000 }, view: "banner", type: "Action" }
+
+    assert_response :unprocessable_content
+    assert_equal 4, line.reload.quantity
+    assert_select ".deck-detail--banner"
+    assert_select "input[name=view][value=banner][checked]"
+    assert_select "form[action=?] input[name=type][value=Action]", deck_card_path(@deck, line), minimum: 1
+    assert_select "ul.error li", /Quantidade/
+    assert_select "form[action=?] input[type=number][value='4']", deck_card_path(@deck, line)
+  end
+
+  test "LAY-134 another person's deck is not found, with or without a mode, and nothing changes" do
+    line = @deck.deck_cards.create!(card: @action, quantity: 4)
+    sign_in_as @two
+
+    patch deck_card_path(@deck, line), params: { deck_card: { quantity: 2 }, view: "flat", type: "Action" }
+    assert_response :not_found
+    delete deck_card_path(@deck, line), params: { view: "flat" }
+    assert_response :not_found
+    assert_equal 4, line.reload.quantity
+  end
+
   test "LAY-64 adding, changing and removing a card of another person's deck, public or private, is not found and changes nothing" do
     [ false, true ].each do |visibility|
       deck = Deck.create!(user: @one, name: "Theirs #{visibility}", public: visibility)

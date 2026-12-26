@@ -19,10 +19,10 @@ class DeckCardsController < ApplicationController
     line = deck.deck_cards.find(params[:id])
 
     if line.update(params.expect(deck_card: %i[quantity]))
-      redirect_to deck_path(deck), notice: t(".updated")
+      redirect_to deck_path(deck, **list_params), notice: t(".updated")
     else
       @line_errors = line.errors.full_messages
-      load_deck_page(deck)
+      load_deck_page(deck, type: params[:type].to_s)
       render "decks/show", status: :unprocessable_content
     end
   end
@@ -30,7 +30,7 @@ class DeckCardsController < ApplicationController
   def destroy
     deck = owned_deck
     deck.deck_cards.find(params[:id]).destroy!
-    redirect_to deck_path(deck), notice: t(".destroyed")
+    redirect_to deck_path(deck, **list_params), notice: t(".destroyed")
   end
 
   private

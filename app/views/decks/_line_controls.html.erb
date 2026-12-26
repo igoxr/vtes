@@ -1,19 +1,20 @@
-<%# locals: (deck:, line:) %>
+<%# locals: (deck:, line:, list: {}) %>
 <%# The owner's controls of a deck line (LAY-63): "−", the quantity field (Enter sends it) and "+" as one pill
-    (LAY-105), then "×". The steppers send the quantity ∓1 to the same route as the field, and the page reloads. %>
+    (LAY-105), then "×". `list` is the mode and type of the page, sent back so the reload returns to them (LAY-134). The steppers send the quantity ∓1 to the same route as the field, and the page reloads. %>
 <% quantity = line.quantity %>
 <% name = line.card.name %>
 <div class="deck-line-controls" role="group" aria-label="<%= t(".quantity_of", name:) %>">
   <div class="deck-line-stepper" role="group" aria-label="<%= t(".quantity") %>">
-    <%= button_to(deck_card_path(deck, line), method: :patch, params: { deck_card: { quantity: quantity - 1 } }, class: "btn btn-secondary btn-sm",
+    <%= button_to(deck_card_path(deck, line), method: :patch, params: { deck_card: { quantity: quantity - 1 }, **list }, class: "btn btn-secondary btn-sm",
                   disabled: quantity <= DeckCard::QUANTITY_RANGE.begin, aria: { label: t(".decrease") }, title: t(".decrease")) { render Components::IconComponent.new(:"dash-lg") } %>
     <%= form_with scope: :deck_card, url: deck_card_path(deck, line), method: :patch, class: "deck-line-quantity" do |form| %>
+      <% list.each { |name, value| %><%= hidden_field_tag name, value, id: nil %><% } %>
       <%= form.number_field :quantity, value: quantity, min: DeckCard::QUANTITY_RANGE.begin, max: DeckCard::QUANTITY_RANGE.end,
                             id: "quantity_#{line.id}", "aria-label": t(".quantity"), class: "form-control form-control-sm" %>
     <% end %>
-    <%= button_to(deck_card_path(deck, line), method: :patch, params: { deck_card: { quantity: quantity + 1 } }, class: "btn btn-secondary btn-sm",
+    <%= button_to(deck_card_path(deck, line), method: :patch, params: { deck_card: { quantity: quantity + 1 }, **list }, class: "btn btn-secondary btn-sm",
                   disabled: quantity >= DeckCard::QUANTITY_RANGE.end, aria: { label: t(".increase") }, title: t(".increase")) { render Components::IconComponent.new(:"plus-lg") } %>
   </div>
-  <%= button_to(deck_card_path(deck, line), method: :delete, form: { data: { turbo_confirm: t(".confirm_remove") } }, class: "btn btn-danger btn-sm",
+  <%= button_to(deck_card_path(deck, line), method: :delete, params: list, form: { data: { turbo_confirm: t(".confirm_remove") } }, class: "btn btn-danger btn-sm",
                 aria: { label: t(".remove", name:) }, title: t(".remove", name:)) { render Components::IconComponent.new(:trash) } %>
 </div>

@@ -1035,7 +1035,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "section[aria-labelledby=deck-library] .deck-detail-box:last-child li.deck-line .deck-detail-type", text: "Combat"
   end
 
-  test "LAY-131 and LAY-132 a visitor and another user get the three modes of the deck, the owner none until the controls follow" do
+  test "LAY-131 and LAY-132 a visitor, another user and the owner get the three modes of the deck" do
     deck = lists_deck
     labels = [ "Agrupada por Tipo", "Lista Única Original", "Faixas Ilustradas (VTES)" ]
 
@@ -1065,7 +1065,8 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     sign_in_as @one
     get deck_path(deck)
-    assert_select "input[name=view]", 0
+    assert_equal labels, css_select("label[for^=deck-view-]").map { _1.text.squish }
+    assert_select "input[name=view][value=grouped][checked]"
   end
 
   test "LAY-129 the deck pills and groups follow the fixed order, whatever the copies" do
