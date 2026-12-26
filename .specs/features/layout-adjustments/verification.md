@@ -1,45 +1,45 @@
 # Layout Adjustments verification
 
-verified_sha: d73e30edf11cee0f51f66a39e2dc921c442c180b
-**Verdict**: PASS
-**Proofs**: `proofs.md` at cf42613
+verified_sha: 2ad097b1809817f6a75353ee63dee185ee2fb0b6
+**Verdict**: FAIL
+**Proofs**: `proofs.md` at c3a725f
 **Verifier**: independent sub-agent (author != verifier)
 
-Scope: LAY-109..LAY-120 (slices S44-S48, AD-060 as amended), with a regression over the shared lines, precon, TWDA and authorization. The earlier rounds passed or were closed: LAY-01..LAY-45 at 04d2364, LAY-46..LAY-89 at 8a50228 (report at c998fbb) and LAY-90..LAY-108 at 031a44c (report at 4576502). This is a further report on the feature, asked for by the orchestrator for the new approved scope; the AD-060 amendment authorizes one more pass of pictures and does not mention the Verifier, so the gate's "one Verifier per feature" warning stands.
+Scope: LAY-121..LAY-123 (slice S49, fix c3a725f), with a regression over LAY-100, LAY-103, LAY-104, LAY-111..LAY-114 and the deck, "Meu estilo", statistics, precon and TWDA screens. HEAD 2ad097b changes only `.specs/` after c3a725f. Earlier reports: 04d2364, c998fbb, 4576502 and f48419d (PASS at d73e30e for LAY-109..LAY-120). This further report was asked for by the orchestrator; the "one Verifier per feature" warning of the gate stands.
 
 ## Findings
 
-None - throwaway integration probes at d73e30e on a disposable database, outside the repo: owner, other user and visitor deck, empty deck, compact suggestions, precon, TWDA and "Meu estilo" in four states.
+| Finding | Probe | Fix | Closed |
+| --- | --- | --- | --- |
+| At 1024px and 1440px the owner's library lines on `/decks/:id` no longer hold their controls: the 12rem name column of LAY-122 does not fit the library's 19rem columns, so stepper and trash leave the line and its box. Every library line is hit, not only the two-type ones. Regresses LAY-104; breaks LAY-122 at two widths it names | Track sizes computed from the compiled CSS, not seen in a browser. A line needs 20 icon + 8 + 192 + 8 + 0 + 8 + 114 controls = 350px. 1024px: 686px of room, 2 columns of 337px, 301px inside the line: 49px over. 1440px: 1022px, 3 columns of 332.7px, 296.7px inside: 53px over. Nothing clips or shrinks it. At 1024px the controls end 31px past their box, and about 10px of the 26px trash button falls in the area of the next box's line, later in the DOM. With `minmax(0, 1fr)`, before c3a725f, the overflow is 0. The model reproduces the browser measures in `screens.md`: 273px beside the icon, and 143 + 8 = 151px for the badges | On `.deck-page` only, give `.deck-detail-boxes` a 26rem minimum, as LAY-111 did for the crypt: 380px inside the line for the 350 needed; the library becomes one column at 1024px. Keeping two columns means going back to `minmax(0, 1fr)` with the badges on `2 / -1` (273px free), which departs from the text of LAY-122 and needs the user. Test the line's need against the column's minimum | |
 
 ## Probes
 
-"Rendered" is the HTML of a real request; "CSS" is read in the source or the compiled stylesheet, not seen in a browser.
+"CSS" is the stylesheet compiled by `bin/rails dartsass:build` at HEAD; "computed" is arithmetic over it. No browser (AD-014).
 
-- Text (LAY-109): rendered, no element carries `text-secondary` on any probed page; the utility is in no template or Ruby file. Contrast computed from the tokens on the five dark backgrounds: secondary at least 9.16:1, muted 5.08:1, success 9.75:1, accent 5.73:1.
-- Search (LAY-110): rendered on the TWDA, a named submit before a labelled field; CSS, the button takes 1px + 2.5rem and the text starts at 3rem.
-- Lines (LAY-111..LAY-114): rendered, "Action" and "Combat" share one `.deck-line-types` box on the owner's line, between the name and the controls. A single type is `visually-hidden`, so "Vampire" adds no third row to the crypt. CSS: "−" and "+" are 1.5rem wide and 24px high, 1px subtle border and small corners; crypt columns of at least 26rem only under `.deck-page`; the name uses `break-word`, and the controls drop below it up to 36rem.
-- Suggestions (LAY-115, LAY-116): rendered, the active tab keeps `aria-current="page"`. CSS: bordered box, filled active tab at weight 600 without underline, an outline under forced colors; names underlined only on hover.
-- Statistics (LAY-117, LAY-118): rendered, same text for owner, other user and visitor, shares without brackets, no control in the boxes, the note ends in "a soma pode passar de 100%.", "Faixa legal 60–90" in its own span; an empty deck renders zeros and "Nenhuma". CSS: 0.5rem rounded bars and legend chips only under `.stat-box`.
-- "Meu estilo" (LAY-119, LAY-120): rendered, one panel holding the title, four pills, both boxes and the note; without cards, no panel and no signature. Three parts give two "•" with `aria-hidden="true"`; one part gives none. The title is "Assinatura do jogador" in the HTML, capitals by CSS. A clan named with `<b>` is escaped.
-- Precon and TWDA: no stepper and no owner line; "Nx" is still the first element of every line; the types box is `display: contents` there.
-- Authorization: another user's PATCH and DELETE of a deck and its suggestions are 404 with nothing changed; a private deck is 404 for another user and a visitor; a visitor to "Meu estilo" is redirected, and `?user_id=` shows nothing of the other user. The owner's 0, 1000 and `abc` are 422 and change nothing; 2 saves.
+- Width (LAY-121): CSS, `max-width: none` for `p, li, dd` under `.deck-detail`, `.stat-box` and `.style-profile-panel`, more specific than and after the base rule. `72ch` stays on `p, li, dd` elsewhere, on `.alert` and on the legal page. Templates: the deck, precon and TWDA pages, the statistics boxes and the "Meu estilo" panel carry those classes.
+- Badges (LAY-122, LAY-113): CSS, name column at least 12rem above 36rem of viewport, `nowrap`, own row under the name; up to 36rem the name column is `minmax(0, 1fr)` and the badges take the whole line. Computed: the overflow above exists while the library has 620 to 783px of room, or 936px and more; with one column it fits.
+- Crypt (LAY-103, LAY-111): computed, a 26rem column leaves 398px for the 354px a line needs. No overflow.
+- Words (LAY-123): CSS, no `word-break: break-all`; names use `break-word`, and `min-inline-size: min-content` keeps the longest word whole up to 100% of the line.
+- `overflow-wrap: anywhere` remains only on `.card-attribute dd` and `.stat-tile dd`. The first reaches precon and TWDA (summary, header cards, archetype); the second is only in the deck's statistics. Their columns have fixed minimums or are single, and the rows wrap, so a word splits only when wider than its box: the last resort LAY-123 allows.
+- Rewritten tests: LAY-100 (`anywhere` to `break-word`), LAY-103/104 (`0` to `12rem`) and LAY-113 (`wrap` to `nowrap`) follow the new criteria with no assertion removed.
 
 ## Gate
 
-Gate: fim do incremento / antes do merge | HEAD d73e30e | nível exigido N3 | executado N3 (sem modo dual; seleção manual, o projeto não tem `bin/testes-afetados`)
+Gate: fim do incremento / antes do merge | HEAD 2ad097b | nível exigido N3 | executado N3 (sem modo dual; seleção manual)
 `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci` -> EXIT=0
 - Setup, RuboCop (382 files, no offenses), gem audit, importmap audit, Brakeman, Sass, seeds: pass
-- Tests: Rails: 1661 runs, 13696 assertions, 0 failures, 0 errors, 0 skips
-- HEAD identical before and after; the only changes in the tree are pictures under `captures/`, from the screens sub-agent working in parallel.
-Não coberto: navegador (AD-014), pixels e `forced-colors`; cobertura sem medição no projeto. Veredito do gate: PASS.
+- Tests: Rails: 1664 runs, 13720 assertions, 0 failures, 0 errors, 0 skips
+- HEAD identical before and after, tree clean.
+Não coberto: navegador (AD-014). Veredito do gate: PASS; o veredito do relatório é FAIL pelo achado acima, que a suíte não detecta.
 
 ## Notes
 
-- Not measured, for lack of a browser: line heights, whether the crypt really falls to one column at 1024px, whether a word breaks between 36rem and the wide layout, the magnifier over the text, and overflow at 320, 768 and 1024px. The pictures decide.
-- The stepper's box adds up to about 80px, not 78: 24 + 28 + 24, plus the outer border and the two dividers. LAY-105 says "cerca de", so it holds.
-- The subtle border of the stepper has 1.0:1 to 1.2:1 against the dark backgrounds, so its limit is hardly visible at rest; LAY-112 asks for exactly that token. The signs, the number and the focus outline do not depend on it, and forced colors restore it.
-- The 22px target noted at 031a44c is settled: both buttons are now 24 x 24px.
-- `validate_verification.py` exits 1 on this report, for reasons outside it: `proofs.md` is at cf42613 and tasks.md changed after it; C2, C3, C12, C23 and C25 read "diverges"; and `screens.md` still has six "diverges" rows (precons, twda, twda-admin, deck, meu-estilo, estatisticas) from before S44-S48. They wait for the last pass of pictures and a new `check_proofs.py`.
+- The suite is green over the finding because the CSS tests match declarations: LAY-122 checks the 192px minimum, and none compares it with the 19rem column that holds the line.
+- LAY-121 reaches further than the boxes: `.deck-detail` wraps the whole page, so the author's comment on `/twda/:id`, running text in the page's footer slot, also loses `72ch` and can run the full 66rem. The spec keeps the limit on running text outside the boxes; tasks.md names `.deck-detail`, so the slice did what it was told. Readability only.
+- Only a browser proves: the painted overlap of the trash button and its click area, any horizontal scroll of the page, the real width of the badges (113 and 74px were measured for one pair; a longer pair or three types was not) at 320px, line heights, and whole words on TWDA and precon.
+- The pictures predate c3a725f (Q23 = A, no new round), so they do not show the overflow.
+- `validate_verification.py` exits 1: the finding is open; `proofs.md` is at c3a725f and tasks.md changed after it; C12, C23 and C25, and the deck, "Meu estilo" and statistics rows of `screens.md`, still read "diverges" from before S49. The last ones need the user's words quoted in the row or new pictures.
 
 Carried over from the 8a50228 report, not probed again:
 
