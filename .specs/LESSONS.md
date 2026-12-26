@@ -20,6 +20,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: app/models/deck_card.rb (verification.md: corrida update x update) (models/deck)
 - last seen: 2026-12-20T00:50:58Z
 
+### L-002 - When changing a row's minimum column width, compute it against every container that renders the row before committing; CSS tests alone miss overflow into the neighbouring box.
+- signal: `spec_deviation` · recurrence: 1 feature(s) · scope: `assets/stylesheets` · harmful: 0
+- features: layout-adjustments
+- evidence: LAY-122/LAY-104 (verification.md 91edc37) (assets/stylesheets)
+- last seen: 2026-12-26T19:51:17Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

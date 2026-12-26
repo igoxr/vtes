@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 2,
+  "next_id": 3,
   "lessons": [
     {
       "id": "L-001",
@@ -22,6 +22,24 @@
       ],
       "created": "2026-12-20T00:50:58Z",
       "last_seen": "2026-12-20T00:50:58Z"
+    },
+    {
+      "id": "L-002",
+      "key": "spec_deviation::when changing a row s minimum column width compute it against every container that renders the row before committing css tests alone miss overflow into the neighbouring box",
+      "text": "When changing a row's minimum column width, compute it against every container that renders the row before committing; CSS tests alone miss overflow into the neighbouring box.",
+      "signal": "spec_deviation",
+      "scope": "assets/stylesheets",
+      "status": "candidate",
+      "features": [
+        "layout-adjustments"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "LAY-122/LAY-104 (verification.md 91edc37) (assets/stylesheets)"
+      ],
+      "created": "2026-12-26T19:51:17Z",
+      "last_seen": "2026-12-26T19:51:17Z"
     }
   ]
 }
