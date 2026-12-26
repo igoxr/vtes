@@ -1,6 +1,6 @@
 # layout-adjustments proofs
 
-**HEAD**: a00bbb6
+**HEAD**: b254224
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 163 pass, 1 fail
@@ -177,19 +177,19 @@
 `Run all` - exit 0
 
 ```
-CardsControllerTest# NUL_bytes_in_a_regex_term_or_in_an_array_filter_do_not_break_the_page = 0.15 s = .
-CardsControllerTest# attribute_cards_take_the_text_card's_frame_and_tone,_keeping_the_uppercase_label_(LRF-30) = 0.24 s = .
-CardsControllerTest# chip_states_are_accessible_text_and_keep_the_filter's_codes_and_results_(LRF-06) = 0.22 s = .
-CardsControllerTest# related_precons_use_the_printings_table_pattern_and_keep_their_precon_links_(LRF-29) = 0.13 s = .
-CardsControllerTest# related_decks_list_the_precons_holding_the_card,_and_a_guest_is_invited_to_sign_in_(LRF-12) = 0.16 s = .
-CardsControllerTest# the_pagination_links_keep_the_regex_flag_(CAT-13) = 0.26 s = .
-CardsControllerTest# a_bundle/precon_segment_of_a_printing_links_to_that_product's_page_(LRF-10) = 0.16 s = .
-CardsControllerTest# the_card-level_artists_are_listed_in_source_order_(CAT-17) = 0.12 s = .
-CardsControllerTest# from_48rem_the_breadcrumb_covers_only_the_content_column_and_the_sidebar_runs_full_height_below_the_navbar_(LRF-26) = 0.11 s = .
-CardsControllerTest# the_breadcrumb_is_a_full-width_sticky_bar_right_below_the_top_bar,_its_items_centred_with_the_house_(LRF-24) = 0.24 s = .
-CardsControllerTest# the_official_text_keeps_its_line_breaks_and_is_escaped = 0.15 s = .
-CardsControllerTest# the_collection_and_item_edit_breadcrumbs_say_Minha_coleção_(TAI-32) = 0.20 s = .
+PreconsControllerTest# LAY-38_the_precon_lines_draw_the_KRCG_svg_of_each_card_type = 0.11 s = .
+PreconsControllerTest# LAY-23_a_single_type_stays_for_screen_readers_only_on_a_precon_line,_its_icon_chip_standing_for_it = 0.12 s = .
+PreconsControllerTest# LAY-23_the_grouped_library_has_one_panel_per_type_with_its_share,_the_set_code_per_line_and_a_colour_per_type = 0.15 s = .
+PreconsControllerTest# list_lines_keep_count,_name,_links,_unresolved_names,_comments_and_types_as_badges,_with_no_clan_or_sect_(LRF-17) = 0.15 s = .
+PreconsControllerTest# LAY-100_the_preview_button_of_a_precon_line_is_its_own_flex_item_after_the_link,_not_an_overlay = 0.14 s = .
+PreconsControllerTest# LAY-22_a_search_narrows_the_lists_by_name,_and_one_without_results_keeps_both_sections_and_their_totals = 0.17 s = .
+PreconsControllerTest# LAY-126_the_precon_library_uses_the_shared_group_and_line_markup,_with_no_owner_controls = 0.14 s = .
+PreconsControllerTest# LAY-103_and_LAY-104_a_precon_line_keeps_the_Nx_count_first_and_no_owner_arrangement_or_stepper = 0.15 s = .
+PreconsControllerTest# TWDA_and_precon_details_render_through_the_same_deck_detail_component_(LRF-14) = 0.22 s = .
+PreconsControllerTest# LAY-03_the_precon_detail_shows_the_header,_then_the_crypt_and_then_the_library = 0.11 s = .
+PreconsControllerTest# a_product_with_only_one_kind_of_card_omits_the_other_section_(LRF-09) = 0.11 s = .
+PreconsControllerTest# LAY-22_a_precon_crypt_line_shows_the_capacity,_the_disciplines_as_KRCG_chips_and_the_group,_without_the_clan = 0.15 s = .
 
-Finished in 63.772662s, 13.3286 runs/s, 145.5953 assertions/s.
+Finished in 67.266451s, 12.6363 runs/s, 138.0331 assertions/s.
 850 runs, 9285 assertions, 0 failures, 0 errors, 0 skips
 ```
