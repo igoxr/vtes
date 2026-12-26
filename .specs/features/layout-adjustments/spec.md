@@ -91,7 +91,7 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 | Ícones de clã | Manter o mapa, fonte e exibição KRCG atuais. | Não fazem parte da mudança de disciplina/tipo. | verified |
 | Lista da coleção em cartões | Usar cartões responsivos, em duas colunas quando houver espaço, como na captura, levando a cada cartão os dados/ações atuais. | A captura vinculante fixa esta composição; os campos e operações são preservados em LAY-27. | verified |
 
-**Open questions: none** em LAY-01–LAY-132; os modos de exibição para o dono em `/decks/:id` têm as perguntas W1 e W2, sem critério escrito para elas, na seção da Q25.
+**Open questions: none**.
 
 ## Answers
 
@@ -133,7 +133,8 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 - Rodada final das telas (2026-12-25, Q23), verbatim: "Q23, S1 - A" - corrigir D1–D3 agora, com testes de CSS, e entregar sem nova rodada de fotos; o `screens.md` registra que estas correções não foram refotografadas. Aprova LAY-121–LAY-123 e a fatia S49.
 - Telas após a S49 (2026-12-25), verbatim: "1. C; 2. corrija. Assim que finalizado commit e faça push" - 1 C: mais uma rodada de fotos (AD-060 emendada de novo; `**Round**` fica em 2 com nota); 2: corrigir a nota “Avançada” da cripta do dono (LAY-124, S50). O push exige confirmar o destino, por causa do commit de imagens `246f8ed`.
 - Biblioteca padronizada (2026-12-26, Q25, relayed pelo Orquestrador), verbatim: "Biblioteca em 2 colunas como é em Meus Decks (/decks/:deckname). Padronize também a exibição da biblioteca em Vencedores (/twda/:tdwdaid) e Precons (/precons/:preconname). Inclusive entendo que deveria ser o mesmo componente/partial." - critérios LAY-125–LAY-128 e AD-061. Era pedido de escopo; as respostas U1–U4 e a aprovação estão no item seguinte.
-- Respostas U1–U4 e aprovação (2026-12-26, relayed pelo Orquestrador), verbatim: "U1 B, U2 A, U3 C, U4 A, aprovo" - aprova LAY-122 (ajustado), LAY-125–LAY-132, AD-061 e as fatias S52–S55. Interpretação relayed pelo Orquestrador: U1 B, ordem fixa do precon nas três telas (LAY-129); U2 A, sem o tipo repetido na linha da TWDA, mantendo o que só uma página tem (LAY-130); U3 C, os mesmos modos nas três telas (LAY-131, LAY-132; a parte do dono espera W1 e W2); U4 A, mais uma passada de fotos só de `deck`, `precons`, `twda` e `twda-admin` (AD-060).
+- Respostas U1–U4 e aprovação (2026-12-26, relayed pelo Orquestrador), verbatim: "U1 B, U2 A, U3 C, U4 A, aprovo" - aprova LAY-122 (ajustado), LAY-125–LAY-132, AD-061 e as fatias S52–S55. Interpretação relayed pelo Orquestrador: U1 B, ordem fixa do precon nas três telas (LAY-129); U2 A, sem o tipo repetido na linha da TWDA, mantendo o que só uma página tem (LAY-130); U3 C, os mesmos modos nas três telas (LAY-131, LAY-132; a parte do dono está no item seguinte); U4 A, mais uma passada de fotos só de `deck`, `precons`, `twda` e `twda-admin` (AD-060).
+- Respostas W1 e W2 (2026-12-26, relayed pelo Orquestrador), verbatim: "W1. A, W2.A" - W1 A, o dono edita a lista em todos os modos (LAY-133); W2 A, depois de mudar a quantidade ou remover uma carta a página volta no modo e no tipo em que o dono estava (LAY-134); fatia S56.
 
 ## User Stories
 
@@ -423,10 +424,8 @@ As páginas de navegação, precons, TWDA, coleção e decks precisam de uma apr
 7. **LAY-131** WHEN `/precons/:id`, `/twda/:id` ou `/decks/:id` visto por quem não é o dono é exibido THEN the system SHALL oferecer os mesmos três modos: “Agrupada por Tipo”, o padrão; “Lista Única Original”, a biblioteca numa só lista, na ordem de linhas que a página já usa; e “Faixas Ilustradas (VTES)”, os mesmos grupos com as linhas em faixa, na cripta e na biblioteca (U3 = C).
 8. **LAY-132** WHEN a pessoa escolhe um modo THEN the system SHALL aplicá-lo pelo endereço (`view=grouped|flat|banner`), mantendo a busca e o tipo escolhidos e sem gravar preferência; valor ausente ou desconhecido, inclusive o antigo `tactical`, SHALL cair no padrão; e em todo modo SHALL manter o filtro por tipo, os totais e a prévia da carta (LAY-85).
 
-**Perguntas ao usuário** (a primeira opção é a recomendada; U3 = C pede os modos também para o dono, mas as respostas mudam o comportamento, então essa parte não tem critério nem fatia ainda):
-
-- **W1** - O dono edita a lista em todos os modos? A: sim, com −, campo, + e lixeira nos três. B: controles só em “Agrupada por Tipo”; os outros modos ficam de leitura, com “Nx”.
-- **W2** - Depois de mudar a quantidade ou remover uma carta, a página recarrega em que modo? Hoje ela volta sem o filtro de tipo. A: no modo e no tipo em que o dono estava, levados pelo endereço. B: no padrão, como hoje.
+9. **LAY-133** WHEN o dono abre `/decks/:id` THEN the system SHALL oferecer-lhe os três modos de LAY-131, com as regras de endereço de LAY-132, e mostrar “−”, o campo, “+” e a lixeira em cada linha da cripta e da biblioteca em todos eles, com os rótulos, limites e confirmação de LAY-63, sem controle repetido para a mesma carta (W1 = A).
+10. **LAY-134** WHEN o dono muda a quantidade ou remove uma carta THEN the system SHALL recarregar a página no modo e no tipo em que ele estava, com o aviso atual; IF a gravação falha THEN SHALL reapresentar a página nesse mesmo modo e tipo, com o erro e a quantidade anterior; um modo desconhecido SHALL cair no padrão, e o destino SHALL ser sempre a página do próprio deck (W2 = A).
 
 **Independent Test**: Abrir a mesma lista nas três páginas, nos três modos, a 320, 768, 1024 e 1440px, como dono e como visitante, com carta de dois tipos e com nome de palavra longa.
 

@@ -283,7 +283,9 @@ CSS e marcação; nenhuma rota, regra ou dado muda. Como antes, os testes fixam 
 - **Tipo na linha (LAY-130)**: a TWDA passa `quiet_types: true` nas entradas de biblioteca. `DeckSectionComponent` só silencia o tipo quando existe o SVG dele, para uma linha sem ícone nunca ficar sem tipo visível na lista única.
 - **Modos (LAY-131, LAY-132)**: concern novo `DeckListView`, com `VIEWS = %w[grouped flat banner]` e a leitura de `params[:view]`, no lugar das constantes de `PreconsController` e `TwdaDeckDetail`. `tactical` não tem CSS próprio e já desenha o mesmo que `grouped`, então endereços antigos caem no padrão sem mudança visível. `grouped:` de `deck_sections` é `view != "flat"`, e a raiz `.deck-detail` leva `deck-detail--<view>`, também em `decks/show`.
 - **Seletor comum**: o grupo de rádios sai de `deck_detail_component.html.erb` para `app/shared/partials/_deck_views.html.erb`, usado também em `decks/show` dentro do formulário `deck-filter`, acima da Cripta, porque “Faixas Ilustradas” muda as duas seções. O deck não ganha busca nem atalhos, que não foram pedidos. Como tipo e modo estão no mesmo formulário, um preserva o outro.
-- **Dono**: até W1 e W2, `decks/show` mostra o seletor só a quem não é o dono, e o dono fica em `grouped` mesmo com `view` no endereço.
+- **Dono (LAY-133, S56)**: na S55, `decks/show` mostra o seletor só a quem não é o dono; a S56 tira essa condição. Os controles vêm de `Line#actions`, que não depende do modo, e o cache `controls` da view já evita desenhá-los duas vezes para a mesma carta.
+- **Volta ao modo e ao tipo (LAY-134)**: os quatro formulários de `_line_controls` (−, campo, +, lixeira) levam `view` e `type` como campos ocultos, só quando diferem do padrão. `DeckCardsController#update` e `#destroy` redirecionam a `deck_path(deck, view:, type:)`, com `view` validado por `DeckListView`; nada do endereço vem de URL enviada, então não há redirecionamento para fora. No 422, `load_deck_page` recebe os dois valores. Os formulários de adicionar carta e de estratégia continuam voltando ao padrão, porque a resposta só trata de quantidade e remoção.
+- **Última carta de um tipo**: removida com o filtro ligado, a página volta no mesmo tipo, com “Nenhuma carta encontrada.” e a pílula “Todos” à mão, que é o comportamento atual de um tipo sem cartas (LAY-66).
 - **Testes que mudam**: `bootstrap_integration_test.rb` fixa os 26rem da biblioteca (LAY-122 e LAY-104), o piso de 12rem e o grid da linha do dono; são reescritos no lugar, com o mesmo número de asserções ou mais. Os da cripta ficam sem edição.
 
 ---
@@ -332,7 +334,7 @@ Todas respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answers`): P1 = B (
 
 **Correção final das telas**: R1–R3 respondidas em 2026-12-25 (`spec.md` `## Answers`, AD-060). Nenhuma decisão aberta.
 
-**Biblioteca padronizada (Q25)**: U1–U4 respondidas em 2026-12-26 (`spec.md` `## Answers`, AD-061). Abertas: W1 (controles do dono em todos os modos) e W2 (modo depois de salvar), com opções e recomendação em `spec.md`; LAY-125–LAY-132 não dependem delas.
+**Biblioteca padronizada (Q25)**: U1–U4, W1 e W2 respondidas em 2026-12-26 (`spec.md` `## Answers`, AD-061). Nenhuma decisão aberta.
 
 ---
 
@@ -376,7 +378,7 @@ Todas respondidas pelo usuário em 2026-12-20 (`spec.md` `## Answers`): P1 = B (
 | Precon e TWDA mudam a 1440px | `.deck-detail-boxes` | De três colunas possíveis para duas | É o pedido (LAY-125); a 1024px nada muda nas duas. |
 | Nomes longos em duas linhas de texto na página do dono | coluna de 337px | Linhas de cerca de 60px onde hoje são 41px | Aceito por LAY-127; a página fica mais curta porque os grupos voltam a ficar lado a lado. |
 | Medidas só no navegador | LAY-127, LAY-128 | O CSS compilado não prova largura nem quebra | Check C29 nas quatro larguras (AD-014). |
-| Dono sem os modos por um tempo | `decks/show.html.erb` | U3 = C fica incompleta até W1 e W2 | Fatia própria logo depois da resposta; as fotos esperam por ela. |
+| Dono sem os modos entre S55 e S56 | `decks/show.html.erb` | U3 = C fica incompleta num commit intermediário | S56 vem logo depois, e a fase só fecha nela, com as fotos. |
 | Ordem e modos mudam telas já aprovadas | precon, TWDA e deck | Testes LAY-23, LAY-25 e LAY-62 fixam a ordem, `tactical` e o tipo em texto | Reescritos no lugar, com o mesmo número de asserções ou mais; passada de fotos de U4. |
 
 ---
