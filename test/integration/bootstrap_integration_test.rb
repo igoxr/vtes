@@ -349,6 +349,20 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert narrow, "the narrow rule covers the crypt line"
   end
 
+  test "LAY-125 the library groups are at most two columns of at least 19rem, and one column when the section holds no two" do
+    rule = declared(".deck-detail-boxes")
+    assert_includes rule, "display:grid"
+    assert_match(/grid-template-columns:repeat\(auto-fit, ?minmax\(max\(min\(100%, ?19rem\), ?(?:calc)?\(\(?100% - var\(--space-3\)\)? \/ 2\)?\), ?1fr\)\)/, rule)
+  end
+
+  test "LAY-126 one selector declares the columns of the groups, and no page has a rule of its own" do
+    with_columns = selectors_with("auto-fit").select { _1.include?("deck-detail-boxes") }
+    assert_equal [ ".deck-detail-boxes" ], with_columns.map(&:strip)
+    assert_empty blocks(".deck-page .deck-detail-boxes")
+    refute_match(/\.(?:twda|precon)[\w-]* \.deck-detail-boxes/, compiled)
+    assert_empty selectors_with("26rem").grep(/boxes/)
+  end
+
   test "LAY-123 the names of the lines break between words, and anywhere is not used for them nor is break-all" do
     name = declared(".deck-line-name a")
     assert_includes name, "overflow-wrap:break-word"

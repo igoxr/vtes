@@ -312,6 +312,13 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-detail-section--crypt .deck-line-clan", 0
   end
 
+  test "LAY-126 the precon library uses the shared group and line markup, with no owner controls" do
+    get precon_path("httb-psal")
+
+    assert_select "section.deck-detail-section--library > .deck-detail-boxes > .deck-detail-box > h3.deck-detail-group + ul.deck-detail-list > li.deck-line", minimum: 1
+    assert_select "section.deck-detail-section--library li.deck-line--owner", 0
+  end
+
   test "LAY-23 the grouped library has one panel per type with its share, the set code per line and a colour per type" do
     get precon_path("httb-psal")
 

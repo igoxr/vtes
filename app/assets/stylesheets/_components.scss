@@ -2600,17 +2600,14 @@
     color: var(--text-muted);
   }
 
-  /* The grouped library: one panel per type, two columns when there is room. */
+  /* The grouped library of the deck, the TWDA and the precon: one panel per type, at most two columns of one
+     width; one column when the section does not hold two of 19rem; a single group takes the whole width
+     (LAY-125, LAY-126). The track minimum is the larger of 19rem and half the box, so a third never fits. */
   .deck-detail-boxes {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(max(min(100%, 19rem), calc((100% - var(--space-3)) / 2)), 1fr));
     align-items: start;
     gap: var(--space-3);
-  }
-
-  /* The owner's library line needs 12rem for the name plus the controls: one column of 26rem or more (LAY-122, LAY-104). */
-  .deck-page .deck-detail-boxes {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
   }
 
   .deck-detail-box {

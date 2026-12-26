@@ -1035,6 +1035,20 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "section[aria-labelledby=deck-library] .deck-detail-box:last-child li.deck-line .deck-detail-type", text: "Combat"
   end
 
+  test "LAY-126 the deck library uses the shared group and line markup for the owner and for a visitor, the owner's line only adding the controls" do
+    deck = lists_deck
+    group = "section.deck-detail-section--library > .deck-detail-boxes > .deck-detail-box > h3.deck-detail-group + ul.deck-detail-list > li.deck-line"
+
+    get deck_path(deck)
+    assert_select group, minimum: 1
+    assert_select "section.deck-detail-section--library li.deck-line--owner", 0
+
+    sign_in_as @one
+    get deck_path(deck)
+    assert_select group, minimum: 1
+    assert_select "section.deck-detail-section--library li.deck-line--owner .deck-line-controls", minimum: 1
+  end
+
   test "LAY-62 a visitor sees the quantity as Nx and no control, an owner the controls instead" do
     deck = lists_deck
 

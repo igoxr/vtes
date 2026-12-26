@@ -618,6 +618,15 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal %w[Action Combat], hybrid.css(".deck-detail-type").map { _1.text.strip }
   end
 
+  test "LAY-126 the TWDA library uses the shared group and line markup, with no owner controls" do
+    detailed_deck
+
+    get twda_deck_path("det")
+
+    assert_select "section.deck-detail-section--library > .deck-detail-boxes > .deck-detail-box > h3.deck-detail-group + ul.deck-detail-list > li.deck-line", minimum: 1
+    assert_select "section.deck-detail-section--library li.deck-line--owner", 0
+  end
+
   test "LAY-25 a crypt line carries capacity, group, clan and disciplines, and the library boxes count each card once" do
     detailed_deck
 
