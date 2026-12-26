@@ -6,6 +6,7 @@ module Twda
     has_many :archetype_disciplines, class_name: "Twda::ArchetypeDiscipline", foreign_key: :twda_deck_id,
                                      inverse_of: :deck, dependent: :delete_all
     belongs_to :auto_strategy, class_name: "::Strategy", optional: true
+    belongs_to :source, class_name: "::Source", optional: true
     # No `dependent`: the correction stays when the importer prunes the deck (STRAT-12).
     has_one :strategy_correction, class_name: "Twda::StrategyCorrection", primary_key: :external_id, foreign_key: :external_id,
                                   inverse_of: false

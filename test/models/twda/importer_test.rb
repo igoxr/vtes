@@ -532,4 +532,64 @@ class Twda::ImporterTest < ActiveSupport::TestCase
     assert_operator eight, :>, 0
     assert_equal eight, sixteen
   end
+
+  # --- Provenance (I1) --------------------------------------------------------
+
+  def provenance(external_id)
+    deck(external_id).attributes.values_at(*%w[source_id content_hash collected_at version])
+  end
+
+  test "SRC-02 a TWDA deck stores source, external ID, hash, collection date, language and version" do
+    freeze_time
+    assert_success import
+
+    royal = deck("10122")
+    assert_equal [ Source.fetch("krcg_twda").id, "10122", "en", 1, Time.current ],
+                 royal.attributes.values_at(*%w[source_id external_id language version collected_at])
+    assert_match(/\A\h{64}\z/, royal.content_hash)
+    assert_equal "krcg_twda", royal.source.slug
+  end
+
+  test "SRC-05 a TWDA deck version changes only when the deck content changes" do
+    travel_to(Time.utc(2026, 1, 1)) { assert_success import }
+    same = provenance("10122")
+    changed_hash = deck("10073").content_hash
+
+    travel_to(Time.utc(2026, 2, 1)) { assert_success import }
+    assert_equal same, provenance("10122")
+    assert_equal [ 1, changed_hash ], [ deck("10073").version, deck("10073").content_hash ]
+
+    data = sample
+    data["10073"]["cards"].first["count"] += 1
+    travel_to(Time.utc(2026, 3, 1)) { assert_success import(data) }
+
+    assert_equal same, provenance("10122")
+    assert_equal [ 2, Time.utc(2026, 3, 1) ], deck("10073").attributes.values_at("version", "collected_at")
+    assert_not_equal changed_hash, deck("10073").content_hash
+  end
+
+  test "SRC-05 a catalog change alone does not create a new TWDA deck version" do
+    assert_success import
+    before = provenance("10122")
+    line = sample["10122"]["cards"].find { _1["kind"] == "Crypt" }
+    crypt_card(line["id"], "Now In Catalog", clans: [ "Toreador" ])
+
+    assert_success import
+
+    assert deck("10122").deck_cards.exists?(card_id: line["id"])
+    assert_equal before, provenance("10122")
+  end
+
+  test "SRC-08 a rejected twda.json leaves the published decks and their provenance unchanged" do
+    assert_success import
+    before = snapshot
+    sources = Source.order(:id).map(&:attributes)
+    data = sample
+    data["10122"]["name"] = "Changed"
+    data["10073"].delete("event")
+
+    assert_not import(data).success?
+    assert_equal before, snapshot
+    assert_equal sources, Source.order(:id).map(&:attributes)
+  end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_120600) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -128,6 +128,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120600) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_card_types_on_name", unique: true
+  end
+
+  create_table "card_versions", force: :cascade do |t|
+    t.bigint "card_id", null: false
+    t.bigint "source_id", null: false
+    t.string "external_id", null: false
+    t.string "content_hash", null: false
+    t.datetime "collected_at", null: false
+    t.string "language", null: false
+    t.integer "version", null: false
+    t.string "name", null: false
+    t.string "aka"
+    t.string "card_type", null: false
+    t.text "text", null: false
+    t.text "flavor_text"
+    t.boolean "current", null: false
+    t.index ["card_id", "version"], name: "index_card_versions_on_card_id_and_version", unique: true
+    t.index ["card_id"], name: "index_card_versions_on_current_card_id", unique: true, where: "current"
+    t.index ["source_id"], name: "index_card_versions_on_source_id"
   end
 
   create_table "cards", id: :bigint, default: nil, force: :cascade do |t|
@@ -320,8 +339,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120600) do
     t.bigint "card_set_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "source_id"
+    t.string "content_hash"
+    t.datetime "collected_at"
+    t.string "language"
+    t.integer "version"
+    t.string "external_id"
     t.index ["card_id", "card_set_id"], name: "index_printings_on_card_id_and_card_set_id", unique: true
     t.index ["card_set_id"], name: "index_printings_on_card_set_id"
+    t.index ["source_id"], name: "index_printings_on_source_id"
   end
 
   create_table "roles", force: :cascade do |t|
@@ -339,6 +365,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120600) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
+  create_table "sources", force: :cascade do |t|
+    t.string "slug", null: false
+    t.string "name", null: false
+    t.string "url", null: false
+    t.string "source_type", null: false
+    t.string "reliability_level", null: false
+    t.string "license", null: false
+    t.text "attribution", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_sources_on_slug", unique: true
+    t.check_constraint "reliability_level::text = ANY (ARRAY['L1'::character varying, 'L2'::character varying, 'L3'::character varying, 'L4'::character varying, 'L5'::character varying]::text[])", name: "sources_reliability_level"
   end
 
   create_table "strategies", force: :cascade do |t|
@@ -507,10 +547,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120600) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "auto_strategy_id"
+    t.bigint "source_id"
+    t.string "content_hash"
+    t.datetime "collected_at"
+    t.string "language"
+    t.integer "version"
     t.index ["archetype_clan"], name: "index_twda_decks_on_archetype_clan"
     t.index ["archetype_label"], name: "index_twda_decks_on_archetype_label"
     t.index ["auto_strategy_id"], name: "index_twda_decks_on_auto_strategy_id"
     t.index ["external_id"], name: "index_twda_decks_on_external_id", unique: true
+    t.index ["source_id"], name: "index_twda_decks_on_source_id"
     t.index ["twda_event_id"], name: "index_twda_decks_on_twda_event_id"
     t.check_constraint "score_round_gw IS NULL AND score_round_vp IS NULL AND score_finals_vp IS NULL AND score_win IS NULL OR score_round_gw IS NOT NULL AND score_round_vp IS NOT NULL AND score_finals_vp IS NOT NULL AND score_win IS NOT NULL", name: "twda_decks_score_all_or_none"
   end
@@ -582,6 +628,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120600) do
   add_foreign_key "card_discipline_requirements", "disciplines"
   add_foreign_key "card_disciplines", "cards", on_delete: :cascade
   add_foreign_key "card_disciplines", "disciplines"
+  add_foreign_key "card_versions", "cards"
+  add_foreign_key "card_versions", "sources"
   add_foreign_key "collection_import_rows", "collection_imports", on_delete: :cascade
   add_foreign_key "collection_import_rows", "printings", on_delete: :nullify
   add_foreign_key "collection_imports", "users", on_delete: :cascade
@@ -602,6 +650,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120600) do
   add_foreign_key "printing_segments", "printings", on_delete: :cascade
   add_foreign_key "printings", "card_sets"
   add_foreign_key "printings", "cards", on_delete: :cascade
+  add_foreign_key "printings", "sources"
   add_foreign_key "sessions", "users"
   add_foreign_key "strategy_combo_signatures", "strategies", on_delete: :restrict
   add_foreign_key "strategy_config_audit_changes", "strategy_config_audits", column: "config_audit_id", on_delete: :cascade
@@ -612,6 +661,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120600) do
   add_foreign_key "twda_archetype_disciplines", "twda_decks", on_delete: :cascade
   add_foreign_key "twda_deck_cards", "cards", on_delete: :nullify
   add_foreign_key "twda_deck_cards", "twda_decks", on_delete: :cascade
+  add_foreign_key "twda_decks", "sources"
   add_foreign_key "twda_decks", "strategies", column: "auto_strategy_id", on_delete: :restrict
   add_foreign_key "twda_decks", "twda_events", on_delete: :restrict
   add_foreign_key "twda_events", "twda_countries", column: "country_id", on_delete: :restrict

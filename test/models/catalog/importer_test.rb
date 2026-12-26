@@ -311,4 +311,111 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
   ensure
     other&.close
   end
+
+  # --- Provenance (I1) --------------------------------------------------------
+
+  def library_with(text)
+    { "vteslib.csv" => catalog_fixture_entries["vteslib.csv"].sub("\"Independent: +1 bleed.\"", "\"#{text}\"") }
+  end
+
+  def version_rows
+    CardVersion.order(:card_id, :version).map(&:attributes)
+  end
+
+  def printing_rows
+    Printing.order(:id).map(&:attributes)
+  end
+
+  test "SRC-02 a card and a printing store source, external ID, hash, collection date, language and version" do
+    freeze_time
+    import_catalog_fixture
+
+    version = CardVersion.find_by!(card_id: 100006)
+    assert_equal [ "vekn_cards", "100006", "en", 1, true ],
+                 [ version.source.slug, version.external_id, version.language, version.version, version.current ]
+    assert_match(/\A\h{64}\z/, version.content_hash)
+    assert_equal Time.current, version.collected_at
+    assert_equal Card.find(100006).attributes.values_at(*%w[name aka card_type text flavor_text]),
+                 version.attributes.values_at(*%w[name aka card_type text flavor_text])
+    assert_equal Card.order(:id).pluck(:id), CardVersion.order(:card_id).pluck(:card_id)
+
+    printing = Printing.joins(:card_set).find_by!(card_id: 200001, card_sets: { abbrev: "KoT" })
+    assert_equal [ Source.fetch("vekn_cards").id, "200001:KoT", "en", 1, Time.current ],
+                 printing.attributes.values_at(*%w[source_id external_id language version collected_at])
+    assert_match(/\A\h{64}\z/, printing.content_hash)
+  end
+
+  test "SRC-03 keeps the previous text version and marks the new one as current" do
+    travel_to(Time.utc(2026, 1, 1)) { import_catalog_fixture }
+    first = CardVersion.find_by!(card_id: 100006).attributes
+
+    travel_to(Time.utc(2026, 2, 1)) { assert import_catalog_fixture(library_with("Independent: +2 bleed.")).success? }
+
+    old, new = CardVersion.where(card_id: 100006).order(:version).to_a
+    assert_equal first.merge("current" => false), old.attributes
+    assert_equal [ 2, true, "Independent: +2 bleed.", Time.utc(2026, 2, 1) ], [ new.version, new.current, new.text, new.collected_at ]
+    assert_not_equal old.content_hash, new.content_hash
+    assert_equal 13, CardVersion.count
+  end
+
+  test "SRC-03 a card imported before versioning keeps its old text as version 1" do
+    import_catalog_fixture
+    CardVersion.delete_all
+    Card.where(id: 100006).update_all(updated_at: Time.utc(2025, 5, 5))
+
+    assert import_catalog_fixture(library_with("Independent: +2 bleed.")).success?
+
+    old, new = CardVersion.where(card_id: 100006).order(:version).to_a
+    assert_equal [ 1, false, "Independent: +1 bleed.", Time.utc(2025, 5, 5), "vekn_cards", "100006" ],
+                 [ old.version, old.current, old.text, old.collected_at, old.source.slug, old.external_id ]
+    assert_equal [ 2, true, "Independent: +2 bleed." ], [ new.version, new.current, new.text ]
+  end
+
+  test "SRC-05 an identical reimport creates no new version" do
+    travel_to(Time.utc(2026, 1, 1)) { import_catalog_fixture }
+    versions = version_rows
+    printings = printing_rows
+
+    travel_to(Time.utc(2026, 2, 1)) { assert import_catalog_fixture.success? }
+
+    assert_equal versions, version_rows
+    assert_equal printings, printing_rows
+  end
+
+  test "SRC-05 an identical first import over unversioned cards creates only version 1" do
+    import_catalog_fixture
+    CardVersion.delete_all
+
+    assert import_catalog_fixture.success?
+
+    assert_equal [ [ 1, true ] ] * 12, CardVersion.pluck(:version, :current)
+  end
+
+  test "SRC-05 a printing version increments only when its content changes" do
+    travel_to(Time.utc(2026, 1, 1)) { import_catalog_fixture }
+    changed = Printing.joins(:card_set).find_by!(card_id: 200004, card_sets: { abbrev: "V5C" })
+    same = Printing.joins(:card_set).find_by!(card_id: 200004, card_sets: { abbrev: "NB" })
+    before = changed.content_hash
+    crypt = catalog_fixture_entries["vtescrypt.csv"].sub("\"NB:C, V5C:PR1\"", "\"NB:C, V5C:PR2\"")
+
+    travel_to(Time.utc(2026, 2, 1)) { assert import_catalog_fixture("vtescrypt.csv" => crypt).success? }
+
+    assert_equal [ 2, Time.utc(2026, 2, 1) ], changed.reload.attributes.values_at("version", "collected_at")
+    assert_not_equal before, changed.content_hash
+    assert_equal [ 1, Time.utc(2026, 1, 1) ], same.reload.attributes.values_at("version", "collected_at")
+  end
+
+  test "SRC-08 a rejected ZIP leaves sources, versions and printings unchanged" do
+    import_catalog_fixture
+    versions = version_rows
+    printings = printing_rows
+    sources = Source.order(:id).map(&:attributes)
+
+    result = import_catalog_fixture(library_with("Independent: +2 bleed.").merge("vtessets.csv" => nil))
+
+    assert_not result.success?
+    assert_equal versions, version_rows
+    assert_equal printings, printing_rows
+    assert_equal sources, Source.order(:id).map(&:attributes)
+  end
 end

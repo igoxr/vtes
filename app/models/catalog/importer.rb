@@ -39,10 +39,14 @@ module Catalog
           next ImportResult.failure([ ImportError.new(key: :import_in_progress) ], warnings)
         end
 
+        source = ::Source.fetch("vekn_cards")
+        now = Time.current
         set_ids = upsert_lookups(dataset)
+        CardVersion.baseline!(source)
         upsert_cards(dataset)
+        CardVersion.record!(dataset.cards, source:, now:)
         replace_card_joins(dataset)
-        printing_count = replace_printings(dataset, set_ids)
+        printing_count = replace_printings(dataset, set_ids, source, now)
         replace_precons(precons, set_ids)
         prune_lookups(dataset)
         recompute_search_columns
@@ -72,7 +76,11 @@ module Catalog
 
     def upsert_cards(dataset)
       upsert(Card, dataset.cards, unique_by: :id)
-      Card.where.not(id: dataset.cards.map { _1[:id] }).delete_all
+      gone = Card.where.not(id: dataset.cards.map { _1[:id] })
+      # SPEC_DEVIATION: design.md says no importer deletes card_versions.
+      # Reason: S1 still prunes absent cards; S2 retires them and removes this line.
+      CardVersion.where(card_id: gone).delete_all
+      gone.delete_all
     end
 
     # Join rows carry no identity of their own: replace them wholesale.
@@ -98,8 +106,14 @@ module Catalog
 
     # Printings are upserted by (card, set) so their IDs survive a reimport
     # (AD-005, F2); their segments are replaced.
-    def replace_printings(dataset, set_ids)
-      rows = dataset.printings.map { |printing| { card_id: printing[:card_id], card_set_id: set_ids.fetch(printing[:abbrev]) } }
+    def replace_printings(dataset, set_ids, source, now)
+      previous = Printing.pluck(:external_id, :content_hash, :version, :collected_at).to_h { |id, *stored| [ id, stored ] }
+      rows = dataset.printings.map do |printing|
+        external_id = "#{printing[:card_id]}:#{printing[:abbrev]}"
+        { card_id: printing[:card_id], card_set_id: set_ids.fetch(printing[:abbrev]) }.merge(
+          Sources::Provenance.columns(previous, source:, external_id:, content: { segments: printing[:segments] }, now:)
+        )
+      end
       upsert(Printing, rows, unique_by: %i[card_id card_set_id])
       wanted = rows.to_set { |row| [ row[:card_id], row[:card_set_id] ] }
       ids = Printing.pluck(:card_id, :card_set_id, :id).to_h { |card_id, set_id, id| [ [ card_id, set_id ], id ] }

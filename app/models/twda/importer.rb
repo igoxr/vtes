@@ -36,7 +36,7 @@ module Twda
 
         upsert_countries(dataset)
         upsert_events(dataset)
-        removed = upsert_decks(dataset, archetypes, strategies)
+        removed = upsert_decks(dataset, archetypes, strategies, provenance(dataset))
         replace_lines(lines, archetypes)
         prune_orphans
 
@@ -99,15 +99,30 @@ module Twda
       upsert(Event, rows, unique_by: :identity_key)
     end
 
+    # external_id => provenance columns. The hash covers only what the source
+    # says, never what the catalog resolves or derives from it (SRC-05).
+    def provenance(dataset)
+      source = ::Source.fetch("krcg_twda")
+      previous = Deck.pluck(:external_id, :content_hash, :version, :collected_at).to_h { |id, *stored| [ id, stored ] }
+      now = Time.current
+
+      dataset.decks.to_h do |deck|
+        external_id = deck[:external_id]
+        content = deck.merge(event: dataset.events.fetch(deck[:event_key]), lines: dataset.lines.fetch(external_id))
+        [ external_id, Sources::Provenance.columns(previous, source:, external_id:, content:, now:) ]
+      end
+    end
+
     # Returns how many decks left the source; their lines and tags cascade.
-    def upsert_decks(dataset, archetypes, strategies)
+    def upsert_decks(dataset, archetypes, strategies, provenance)
       event_ids = Event.pluck(:identity_key, :id).to_h
       rows = dataset.decks.map do |deck|
         archetype = archetypes.fetch(deck[:external_id])
         deck.except(:event_key).merge(
           twda_event_id: event_ids.fetch(deck[:event_key]),
           archetype_clan: archetype[:clan], archetype_label: archetype[:label],
-          auto_strategy_id: strategies.fetch(deck[:external_id])
+          auto_strategy_id: strategies.fetch(deck[:external_id]),
+          **provenance.fetch(deck[:external_id])
         )
       end
       upsert(Deck, rows, unique_by: :external_id)

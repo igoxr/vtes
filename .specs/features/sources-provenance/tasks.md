@@ -7,7 +7,7 @@
 
 ## Slices
 
-- [ ] **S1** Importar o ZIP grava fonte, hash e versão; reimportar texto alterado mantém a anterior - SRC-01, SRC-02, SRC-03, SRC-05, SRC-08
+- [x] **S1** Importar o ZIP grava fonte, hash e versão; reimportar texto alterado mantém a anterior - SRC-01, SRC-02, SRC-03, SRC-05, SRC-08
   Where: migrations, `Source`, `Sources::Provenance`, `CardVersion`, `Catalog::Importer`, `Twda::Importer` (proveniência)
 - [ ] **S2** Ausente é retirado, com guarda de 1%; busca e sugestões ignoram - SRC-04, SRC-09, SRC-17, SRC-27
   Where: `retired_at`, `Catalog::Importer`, `CardSearch`, filtros, `Deck::Suggestions`
