@@ -312,8 +312,8 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
 
   test "LAY-121 the 72ch limit of p, li and dd does not reach the lines, notes and rules inside the deck, statistics and style boxes" do
     assert_includes declared("p,li,dd"), "max-width:72ch"
-    assert_includes declared(":is(.deck-detail,.stat-box,.style-profile-panel) :is(p,li,dd)"), "max-width:none"
-    assert_operator compiled.index(":is(.deck-detail,.stat-box,.style-profile-panel) :is(p,li,dd)"), :>, compiled.index("p,li,dd{max-width:72ch}")
+    assert_includes declared(":is(.deck-detail,.stat-box,.style-profile-panel) :is(p:not(.deck-detail-comment),li,dd)"), "max-width:none"
+    assert_operator compiled.index(":is(.deck-detail,.stat-box,.style-profile-panel) :is(p:not(.deck-detail-comment),li,dd)"), :>, compiled.index("p,li,dd{max-width:72ch}")
   end
 
   test "LAY-122 the name column of the owner's line asks for the room of two badges and the badges stay side by side down to 320px" do

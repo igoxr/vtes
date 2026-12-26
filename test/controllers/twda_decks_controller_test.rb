@@ -280,6 +280,13 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal 2, items.count { _1.include?("não resolvida") }
   end
 
+  test "LAY-121 the author's comment is a paragraph marked to keep the reading limit" do
+    full_deck
+    get twda_deck_path("full")
+
+    assert_select "p.deck-detail-comment", 1
+  end
+
   test "a full deck shows every metadata label and the comment as escaped text with line breaks (TWDA-05)" do
     full_deck.update!(comment: "<script>alert(1)</script>\nsegunda")
 

@@ -101,8 +101,8 @@
     max-width: none;
   }
 
-  /* The boxes of the deck, statistics and style fill their width; the limit is for running text (LAY-121). */
-  :is(.deck-detail, .stat-box, .style-profile-panel) :is(p, li, dd) {
+  /* The boxes of the deck, statistics and style fill their width; the limit is for running text, such as the author's comment (LAY-121). */
+  :is(.deck-detail, .stat-box, .style-profile-panel) :is(p:not(.deck-detail-comment), li, dd) {
     max-width: none;
   }
 

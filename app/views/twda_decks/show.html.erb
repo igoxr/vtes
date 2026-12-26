@@ -89,7 +89,7 @@
   <% if @deck.comment.present? %>
     <% component.with_footer do %>
       <h2><%= t(".comment") %></h2>
-      <p><%= multiline(@deck.comment) %></p>
+      <p class="deck-detail-comment"><%= multiline(@deck.comment) %></p>
     <% end %>
   <% end %>
 <% end %>
