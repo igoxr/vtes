@@ -421,4 +421,6 @@ The feature's live state, written as it happens - a compaction gives no warning.
 
 **Dispatched:** 2026-12-25 - Verifier (verification.md) e subagente de telas (screens.md, quarta passada do incremento, AD-060 emendada, Q24 = C), claude-opus-5-5, em paralelo sobre o mesmo HEAD (S49 e S50)
 
+**Dispatched:** 2026-12-26 - Verifier (verification.md) e subagente de telas (screens.md, passada de fotos de deck, precons, twda e twda-admin, U4 = A, AD-060 emendada), claude-opus-5-5, em paralelo sobre o mesmo HEAD (Fase 12, S52 a S56)
+
 **Walked:** 2026-12-25, quarta passada, Chrome headless sobre o banco descartável `vtes_walk_aly6` (cópia de `vtes_walk_aly3`, apagado no fim), servidor na porta 3997, HEAD `1b53c21`; usuários das linhas anteriores e `walk-adv@example.test` (mesma senha), criado com um deck de sete vampiros “Avançada”, dois de nome longo e doze cartas de biblioteca, oito delas de dois tipos. A 320, 768, 1024 e 1440px: `/decks/8` e o deck com “Avançada” como dono, `/decks/18` como visitante, `/style_profile`, `/precons/sw-pb`, `/twda/10109` como visitante e admin, e `/collection`, sem overflow horizontal, palavra partida, erro de console ou requisição externa. Deck com “Avançada” de 320 a 1920px, de 10 em 10px, com e sem barra de rolagem clássica: controles sempre dentro da borda. `/collection` vazia, `/decks` e `/decks/new` só na largura da foto.
