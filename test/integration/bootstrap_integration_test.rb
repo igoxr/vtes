@@ -332,6 +332,15 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_operator min, :>, declared(".deck-detail-list .deck-line--owner")[/minmax\(([\d.]+)rem/, 1].to_f
   end
 
+  test "LAY-124 only the crypt line of the owner drops the name floor, and the narrow rule still wins" do
+    crypt = declared(".deck-detail-section--crypt .deck-detail-list .deck-line--owner")
+    assert_includes crypt, "grid-template-columns:auto minmax(0, 1fr) auto auto"
+    assert_includes crypt, "grid-template-columns:auto minmax(0, 1fr)"
+    assert_match(/minmax\(12rem, ?1fr\)/, declared(".deck-detail-list .deck-line--owner"))
+    narrow = compiled.gsub(/:\s+/, ":")[/\(max-width:36rem\)\{\.deck-detail-list \.deck-line--owner,\.deck-detail-section--crypt \.deck-detail-list \.deck-line--owner\{grid-template-columns:auto minmax\(0, ?1fr\)\}/]
+    assert narrow, "the narrow rule covers the crypt line"
+  end
+
   test "LAY-123 the names of the lines break between words, and anywhere is not used for them nor is break-all" do
     name = declared(".deck-line-name a")
     assert_includes name, "overflow-wrap:break-word"

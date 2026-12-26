@@ -2832,6 +2832,11 @@
     padding-block: var(--space-1);
   }
 
+  /* The crypt line has no 12rem floor on the name: the "Advanced" note takes room the floor did not count (LAY-124). */
+  .deck-detail-section--crypt .deck-detail-list .deck-line--owner {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+
   .deck-detail-section--crypt .deck-line--owner .deck-line-capacity {
     grid-row: 1 / span 2;
   }
@@ -2889,7 +2894,8 @@
   }
 
   @media (max-width: 36rem) {
-    .deck-detail-list .deck-line--owner {
+    .deck-detail-list .deck-line--owner,
+    .deck-detail-section--crypt .deck-detail-list .deck-line--owner {
       grid-template-columns: auto minmax(0, 1fr);
     }
 
