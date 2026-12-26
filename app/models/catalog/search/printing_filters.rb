@@ -42,17 +42,17 @@ module Catalog
       SEGMENTS = "SELECT 1 FROM printing_segments WHERE printing_segments.printing_id = printings.id".freeze
 
       def self.set_mode(relation, selected, dates, mode)
-        dated = Printing.joins(:card_set).where.not(card_sets: { release_date: nil })
+        dated = Printing.active.joins(:card_set).where.not(card_sets: { release_date: nil })
         case mode
         when "only"
-          relation.where(id: Printing.where(selected).select(:card_id))
-                  .where.not(id: Printing.where.not(selected).select(:card_id))
+          relation.where(id: Printing.active.where(selected).select(:card_id))
+                  .where.not(id: Printing.active.where.not(selected).select(:card_id))
         when "newer", "older", "not_newer", "not_older"
           return relation.none if dates.empty?
 
           by_date(relation, dated, dates, mode)
         else
-          relation.where(id: Printing.where(selected).select(:card_id))
+          relation.where(id: Printing.active.where(selected).select(:card_id))
         end
       end
 
@@ -76,9 +76,10 @@ module Catalog
           EXISTS (SELECT 1 FROM printings earlier
                   JOIN card_sets earlier_sets ON earlier_sets.id = earlier.card_set_id
                   WHERE earlier.card_id = printings.card_id
+                    AND earlier.retired_at IS NULL
                     AND earlier_sets.release_date < card_sets.release_date)
         SQL
-        matches = Printing.joins(:card_set).where(selected).where.not(card_sets: { release_date: nil })
+        matches = Printing.active.joins(:card_set).where(selected).where.not(card_sets: { release_date: nil })
         matches = status == "first" ? matches.where.not(earlier) : matches.where(earlier)
         relation.where(id: matches.select(:card_id))
       end
@@ -90,7 +91,7 @@ module Catalog
         return relation.none if pairs.empty?
 
         matches = pairs.map { |set_id, code|
-          Printing.joins(:printing_segments).where(card_set_id: set_id.to_i, printing_segments: { code: })
+          Printing.active.joins(:printing_segments).where(card_set_id: set_id.to_i, printing_segments: { code: })
         }.reduce(:or)
         relation.where(id: matches.select(:card_id))
       end

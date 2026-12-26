@@ -1,11 +1,10 @@
 module Catalog
   # Reads, validates and applies a VEKN ZIP. Nothing is written unless the
   # whole file is valid; the write is one transaction that upserts by natural
-  # key (stable IDs, CAT-04) and prunes what left the source (CAT-05).
+  # key (stable IDs, CAT-04) and retires the cards and printings that left the
+  # source (SRC-04). Precons that left it are deleted (SRC-27).
   class Importer
     LOCK_KEY = 7_420_011_001
-    # Tables whose RESTRICT foreign key stops a prune, and the error each reports.
-    PRUNE_BLOCKERS = { "collection_items" => :printing_in_collection, "deck_cards" => :card_in_deck }.freeze
 
     def initialize(path)
       @path = path
@@ -39,11 +38,14 @@ module Catalog
           next ImportResult.failure([ ImportError.new(key: :import_in_progress) ], warnings)
         end
 
+        too_many_missing = missing_cards_error(dataset)
+        next ImportResult.failure([ too_many_missing ], warnings) if too_many_missing
+
         source = ::Source.fetch("vekn_cards")
         now = Time.current
         set_ids = upsert_lookups(dataset)
         CardVersion.baseline!(source)
-        upsert_cards(dataset)
+        upsert_cards(dataset, now)
         CardVersion.record!(dataset.cards, source:, now:)
         replace_card_joins(dataset)
         printing_count = replace_printings(dataset, set_ids, source, now)
@@ -52,17 +54,18 @@ module Catalog
         recompute_search_columns
 
         ImportResult.new(success: true, warnings:, errors: [], counts: {
-          crypt: Card.crypt.count, library: Card.library.count, sets: CardSet.count, printings: printing_count
+          crypt: Card.active.crypt.count, library: Card.active.library.count, sets: dataset.sets.size, printings: printing_count
         })
       end
-    rescue ActiveRecord::InvalidForeignKey => error
-      # The prune reached a printing some collection holds (AD-009) or a card some
-      # deck holds (AD-010). The aborted transaction has rolled back by now, so
-      # catalog, collections and decks are intact.
-      problem = PRUNE_BLOCKERS.find { |table, _| error.message.include?(table) }
-      raise unless problem
+    end
 
-      ImportResult.failure([ ImportError.new(key: problem.last) ], warnings)
+    # A file lacking too many of the active cards is taken as truncated (SRC-17).
+    def missing_cards_error(dataset)
+      active = Card.active.pluck(:id)
+      missing = active - dataset.cards.map { _1[:id] }
+      return if missing.empty? || missing.size.fdiv(active.size) <= Rails.configuration.x.sources.max_card_drop
+
+      ImportError.new(key: :too_many_cards_missing, value: "#{missing.size}/#{active.size}")
     end
 
     def upsert_lookups(dataset)
@@ -74,18 +77,19 @@ module Catalog
       CardSet.pluck(:abbrev, :id).to_h
     end
 
-    def upsert_cards(dataset)
-      upsert(Card, dataset.cards, unique_by: :id)
-      gone = Card.where.not(id: dataset.cards.map { _1[:id] })
-      # SPEC_DEVIATION: design.md says no importer deletes card_versions.
-      # Reason: S1 still prunes absent cards; S2 retires them and removes this line.
-      CardVersion.where(card_id: gone).delete_all
-      gone.delete_all
+    # An absent card keeps its first retirement date; one that returns loses it.
+    def upsert_cards(dataset, now)
+      upsert(Card, dataset.cards.map { _1.merge(retired_at: nil) }, unique_by: :id)
+      Card.active.where.not(id: dataset.cards.map { _1[:id] }).update_all(retired_at: now)
     end
 
-    # Join rows carry no identity of their own: replace them wholesale.
+    # Join rows carry no identity of their own: replace those of the file's
+    # cards wholesale. Retired cards keep theirs.
     def replace_card_joins(dataset)
-      [ CardClan, CardCardType, CardArtist, CardDiscipline, CardDisciplineRequirement, CardAttribute ].each(&:delete_all)
+      card_ids = dataset.cards.map { _1[:id] }
+      [ CardClan, CardCardType, CardArtist, CardDiscipline, CardDisciplineRequirement, CardAttribute ].each do |join|
+        join.where(card_id: card_ids).delete_all
+      end
 
       clans = Clan.pluck(:name, :id).to_h
       types = CardType.pluck(:name, :id).to_h
@@ -105,12 +109,12 @@ module Catalog
     end
 
     # Printings are upserted by (card, set) so their IDs survive a reimport
-    # (AD-005, F2); their segments are replaced.
+    # (AD-005, F2); the segments of those in the file are replaced.
     def replace_printings(dataset, set_ids, source, now)
       previous = Printing.pluck(:external_id, :content_hash, :version, :collected_at).to_h { |id, *stored| [ id, stored ] }
       rows = dataset.printings.map do |printing|
         external_id = "#{printing[:card_id]}:#{printing[:abbrev]}"
-        { card_id: printing[:card_id], card_set_id: set_ids.fetch(printing[:abbrev]) }.merge(
+        { card_id: printing[:card_id], card_set_id: set_ids.fetch(printing[:abbrev]), retired_at: nil }.merge(
           Sources::Provenance.columns(previous, source:, external_id:, content: { segments: printing[:segments] }, now:)
         )
       end
@@ -118,8 +122,8 @@ module Catalog
       wanted = rows.to_set { |row| [ row[:card_id], row[:card_set_id] ] }
       ids = Printing.pluck(:card_id, :card_set_id, :id).to_h { |card_id, set_id, id| [ [ card_id, set_id ], id ] }
                     .select { |key, _| wanted.include?(key) }
-      Printing.where.not(id: ids.values).delete_all
-      PrintingSegment.delete_all
+      Printing.active.where.not(id: ids.values).update_all(retired_at: now)
+      PrintingSegment.where(printing_id: ids.values).delete_all
 
       insert(PrintingSegment, dataset.printings.zip(rows).flat_map do |printing, row|
         printing_id = ids.fetch([ row[:card_id], row[:card_set_id] ])
@@ -144,12 +148,16 @@ module Catalog
       end)
     end
 
+    # Only what left the file and no retired card, printing or precon still uses.
     def prune_lookups(dataset)
-      CardSet.where.not(abbrev: dataset.sets.map { _1[:abbrev] }).delete_all
-      Discipline.where.not(abbrev: dataset.disciplines.map(&:first)).delete_all
-      Clan.where.not(name: dataset.clans).delete_all
-      CardType.where.not(name: dataset.card_types).delete_all
-      Artist.where.not(name: dataset.artists).delete_all
+      CardSet.where.not(abbrev: dataset.sets.map { _1[:abbrev] })
+             .where.not(id: Printing.select(:card_set_id)).where.not(id: Precon.select(:card_set_id)).delete_all
+      Discipline.where.not(abbrev: dataset.disciplines.map(&:first))
+                .where.not(id: CardDiscipline.select(:discipline_id))
+                .where.not(id: CardDisciplineRequirement.select(:discipline_id)).delete_all
+      Clan.where.not(name: dataset.clans).where.not(id: CardClan.select(:clan_id)).delete_all
+      CardType.where.not(name: dataset.card_types).where.not(id: CardCardType.select(:card_type_id)).delete_all
+      Artist.where.not(name: dataset.artists).where.not(id: CardArtist.select(:artist_id)).delete_all
     end
 
     def recompute_search_columns

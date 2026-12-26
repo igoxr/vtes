@@ -15,7 +15,7 @@ module Catalog
 
     def self.for(kind)
       kind = CardSearch::KINDS.include?(kind.to_s) ? kind.to_s : CardSearch::KINDS.first
-      cards = Card.where(kind:)
+      cards = Card.active.where(kind:)
       crypt = kind == "crypt"
 
       Options.new(
@@ -59,7 +59,7 @@ module Catalog
     # ["SET code", "<card_set_id>:<code>"] for every segment outside C U R V.
     def self.precons(cards)
       PrintingSegment.joins(printing: :card_set)
-                     .where(printings: { card_id: cards.select(:id) })
+                     .where(printings: { card_id: cards.select(:id), retired_at: nil })
                      .where.not(code: [ "", *PrintingSegment::RARITY_CODES ])
                      .distinct.pluck("card_sets.abbrev", "card_sets.id", :code)
                      .map { |abbrev, set_id, code| [ "#{abbrev} #{code}", "#{set_id}:#{code}" ] }

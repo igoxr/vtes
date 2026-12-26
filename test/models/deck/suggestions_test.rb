@@ -64,6 +64,26 @@ class Deck::SuggestionsTest < ActiveSupport::TestCase
     count
   end
 
+  test "SRC-09 a retired card is no suggestion candidate, even with cards already in the deck listed" do
+    Card.where(id: [ @abactor.id, @seed_library.id ]).update_all(retired_at: Time.current)
+
+    assert_equal [ @ecrin, @ezra ].sort_by(&:id), cards.sort_by(&:id)
+    assert_equal [ @ecrin, @seed_crypt, @ezra ].sort_by(&:id), cards("exclude_present" => "0").sort_by(&:id)
+    # The retired seed still seeds: the deck keeps it.
+    assert_equal 3, suggestions.base_total
+  end
+
+  test "SRC-09 a retired crypt card is no candidate with the legal groups filter on" do
+    @deck.deck_cards.where(card: @seed_crypt).delete_all
+    far = crypt(200_009, "Far", group: "6")
+    twda("far", [ @seed_library, 1 ], [ far, 1 ])
+    assert_includes cards("legal_groups" => "1"), far
+
+    far.update!(retired_at: Time.current)
+
+    assert_not_includes cards("legal_groups" => "1"), far
+  end
+
   test "only TWDA decks holding a seed support candidates and count in the base (SUG-01)" do
     assert_equal 3, suggestions.base_total
     assert_equal 2, row(@abactor).support

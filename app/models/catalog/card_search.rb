@@ -42,7 +42,7 @@ module Catalog
     def relation
       @relation ||= begin
         term = regex? ? Search::RegexTerm : Search::TextTerm
-        filtered = FILTERS[kind].apply(term.apply(Card.where(kind:), criteria), criteria)
+        filtered = FILTERS[kind].apply(term.apply(Card.active.where(kind:), criteria), criteria)
         Search::PrintingFilters.apply(filtered, criteria)
       end
     end

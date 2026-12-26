@@ -146,7 +146,7 @@ class Deck
     end
 
     def relation
-      scope = Card.joins("JOIN (#{candidates.to_sql}) candidates ON candidates.card_id = cards.id")
+      scope = Card.active.joins("JOIN (#{candidates.to_sql}) candidates ON candidates.card_id = cards.id")
       scope = scope.where(kind: criteria["section"]) unless criteria["section"] == "all"
       scope = scope.where.not(id: seed_ids) if criteria["exclude_present"] == "1"
       scope = scope.where(id: owned_card_ids) if criteria["only_owned"] == "1"
@@ -166,7 +166,7 @@ class Deck
     # Concrete catalog groups that keep the deck's crypt groups legal once
     # added, per Deck::Legality (SUG-07). An already illegal deck allows none.
     def allowed_groups
-      @allowed_groups ||= Card.crypt.where.not(crypt_group: [ nil, Deck::Legality::ANY_GROUP ]).distinct.pluck(:crypt_group)
+      @allowed_groups ||= Card.active.crypt.where.not(crypt_group: [ nil, Deck::Legality::ANY_GROUP ]).distinct.pluck(:crypt_group)
         .select { Deck::Legality.groups_legal?(current_crypt_groups + [ _1.to_i ]) }
     end
 

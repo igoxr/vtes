@@ -19,6 +19,9 @@ class Card < ApplicationRecord
   has_many :deck_cards
   has_many :precon_cards
 
+  # Not retired by an import (SRC-04, SRC-09).
+  scope :active, -> { where(retired_at: nil) }
+
   validates :name, :card_type, presence: true
 
   # Everything the card page shows, loaded up front.

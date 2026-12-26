@@ -73,7 +73,7 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
     assert_equal 29, PrintingSegment.distinct.count(:printing_id)
   end
 
-  test "an import with one card removed and one changed reflects both and keeps the other printings" do
+  test "SRC-04 an import with one card removed and one changed retires the first and keeps the other printings" do
     import_catalog_fixture
     before = printing_ids
 
@@ -83,13 +83,13 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
     result = import_catalog_fixture("vtescrypt.csv" => crypt, "vteslib.csv" => lib)
 
     assert result.success?, result.errors.inspect
-    assert_not Card.exists?(200004)
+    assert Card.find(200004).retired_at
     assert_equal "Independent: +2 bleed.", Card.find(100006).text
     after = printing_ids
-    assert_equal before.except([ 200004, "NB" ], [ 200004, "V5C" ]), after.except([ 100006, "EK" ])
+    assert_equal before, after.except([ 100006, "EK" ])
     assert after.key?([ 100006, "EK" ])
-    assert_equal 5, Card.crypt.count
-    assert_not CardAttribute.exists?(card_id: 200004)
+    assert_equal 5, Card.active.crypt.count
+    assert_equal 5, result.counts[:crypt]
   end
 
   def precon_contents
@@ -158,11 +158,10 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
     assert_equal snapshot, catalog_snapshot
   end
 
-  test "an import that would prune a collected printing fails and leaves catalog and collection intact (COL-06)" do
+  test "SRC-04 an absent collected printing is retired and the collection stays intact (COL-06)" do
     import_catalog_fixture
     collected = Printing.find_by!(card_id: 200004, card_set: CardSet.find_by!(abbrev: "V5C"))
     CollectionItem.create!(user: users(:one), printing: collected, quantity: 2)
-    snapshot = catalog_snapshot
 
     without_card = catalog_fixture_entries["vtescrypt.csv"].lines.reject { _1.start_with?("\"200004\"") }.join
     without_printing = catalog_fixture_entries["vtescrypt.csv"].sub("\"NB:C, V5C:PR1\"", "\"NB:C\"")
@@ -170,17 +169,14 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
     { "card removed" => without_card, "printing removed from the card's set" => without_printing }.each do |label, crypt|
       result = import_catalog_fixture("vtescrypt.csv" => crypt)
 
-      assert_not result.success?, label
-      assert_equal [ :printing_in_collection ], result.errors.map(&:key), label
-      assert_includes result.messages.join(" "), I18n.t("catalog.import.problems.printing_in_collection"), label
+      assert result.success?, label
       assert Card.exists?(200004), label
-      assert Printing.exists?(collected.id), label
+      assert collected.reload.retired_at, label
       assert_equal [ [ collected.id, 2 ] ], CollectionItem.pluck(:printing_id, :quantity), label
-      assert_equal snapshot, catalog_snapshot, label
     end
   end
 
-  test "an import that prunes a printing nobody collects still succeeds (COL-06)" do
+  test "SRC-04 an absent printing nobody collects is retired while its card stays active (COL-06)" do
     import_catalog_fixture
     collected = Printing.find_by!(card_id: 200004, card_set: CardSet.find_by!(abbrev: "NB"))
     CollectionItem.create!(user: users(:one), printing: collected, quantity: 1)
@@ -188,30 +184,27 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
     result = import_catalog_fixture("vtescrypt.csv" => catalog_fixture_entries["vtescrypt.csv"].sub("\"NB:C, V5C:PR1\"", "\"NB:C\""))
 
     assert result.success?, result.errors.inspect
-    assert_not Printing.exists?(card_id: 200004, card_set: CardSet.find_by!(abbrev: "V5C"))
-    assert Printing.exists?(collected.id)
+    assert Printing.find_by!(card_id: 200004, card_set: CardSet.find_by!(abbrev: "V5C")).retired_at
+    assert_nil collected.reload.retired_at
+    assert_nil Card.find(200004).retired_at
     assert_equal 1, CollectionItem.count
   end
 
-  test "an import that would prune a card held in a deck fails and leaves catalog, decks and collections intact (DECK-04)" do
+  test "SRC-04 an absent card held in a deck is retired and decks and collections stay intact (DECK-04)" do
     import_catalog_fixture
     held = Card.find(200004)
     line = DeckCard.create!(deck: Deck.create!(user: users(:one), name: "Held"), card: held, quantity: 3)
     collected = Printing.find_by!(card_id: 200004, card_set: CardSet.find_by!(abbrev: "NB"))
     CollectionItem.create!(user: users(:two), printing: collected, quantity: 2)
-    snapshot = catalog_snapshot
     counts = [ Card.count, Printing.count, CardSet.count ]
 
     result = import_catalog_fixture("vtescrypt.csv" => catalog_fixture_entries["vtescrypt.csv"].lines.reject { _1.start_with?("\"200004\"") }.join)
 
-    assert_not result.success?
-    assert_equal [ :card_in_deck ], result.errors.map(&:key)
-    assert_includes result.messages.join(" "), I18n.t("catalog.import.problems.card_in_deck")
-    assert Card.exists?(200004)
+    assert result.success?, result.errors.inspect
+    assert held.reload.retired_at
     assert_equal [ [ line.id, 200004, 3 ] ], DeckCard.pluck(:id, :card_id, :quantity)
     assert_equal [ [ collected.id, 2 ] ], CollectionItem.pluck(:printing_id, :quantity)
     assert_equal counts, [ Card.count, Printing.count, CardSet.count ]
-    assert_equal snapshot, catalog_snapshot
   end
 
   def without_sister_vigil
@@ -226,34 +219,34 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
     [ deck, line ]
   end
 
-  test "pruning a card used only by a TWDA line succeeds and keeps the line snapshot (TWDA-08)" do
+  test "SRC-04 retiring a card used only by a TWDA line keeps the line and its snapshot (TWDA-08)" do
     import_catalog_fixture
     _, line = twda_deck_with_line(card_id: 200004)
 
     result = import_catalog_fixture(without_sister_vigil)
 
     assert result.success?, result.errors.inspect
-    assert_not Card.exists?(200004)
+    assert Card.find(200004).retired_at
     line.reload
-    assert_nil line.card_id
+    assert_equal 200004, line.card_id
     assert_equal [ 200004, "Sister Vigil", "(Adv)", "nota" ], line.attributes.values_at("external_card_id", "printed_name", "suffix", "comment")
-    assert_not line.resolved?
+    assert line.resolved?
   end
 
-  test "a card also held in a user deck still fails with card_in_deck and the TWDA line is untouched (AD-010)" do
+  test "SRC-04 retiring a card held in a user deck and a TWDA line leaves both lines untouched (AD-010)" do
     import_catalog_fixture
     _, line = twda_deck_with_line(card_id: 200004)
-    DeckCard.create!(deck: Deck.create!(user: users(:one), name: "Held"), card: Card.find(200004), quantity: 1)
+    held = DeckCard.create!(deck: Deck.create!(user: users(:one), name: "Held"), card: Card.find(200004), quantity: 1)
 
     result = import_catalog_fixture(without_sister_vigil)
 
-    assert_not result.success?
-    assert_equal [ :card_in_deck ], result.errors.map(&:key)
-    assert Card.exists?(200004)
+    assert result.success?, result.errors.inspect
+    assert Card.find(200004).retired_at
     assert_equal 200004, line.reload.card_id
+    assert_equal 200004, held.reload.card_id
   end
 
-  test "pruning the clan and disciplines a TWDA deck snapshot names succeeds and keeps the archetype (TWDA-08)" do
+  test "SRC-04 retiring a card keeps the clan and disciplines it uses and the TWDA archetype (TWDA-08)" do
     import_catalog_fixture
     assert Clan.exists?(name: "Avenger")
     assert Discipline.exists?(abbrev: "jud")
@@ -263,8 +256,8 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
     result = import_catalog_fixture(without_sister_vigil)
 
     assert result.success?, result.errors.inspect
-    assert_not Clan.exists?(name: "Avenger")
-    assert_not Discipline.exists?(abbrev: "jud")
+    assert Clan.exists?(name: "Avenger")
+    assert Discipline.exists?(abbrev: "jud")
     deck.reload
     assert_equal [ "Avenger", "Avenger (def jud)" ], [ deck.archetype_clan, deck.archetype_label ]
     assert_equal [ "jud" ], deck.archetype_disciplines.pluck(:discipline_abbrev)
@@ -281,14 +274,14 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
     assert_equal [ [ line.id, 200004, 3 ] ], DeckCard.pluck(:id, :card_id, :quantity)
   end
 
-  test "an import that prunes a card in nobody's deck or collection still succeeds (DECK-04)" do
+  test "SRC-04 an absent card in nobody's deck or collection is retired too (DECK-04)" do
     import_catalog_fixture
     DeckCard.create!(deck: Deck.create!(user: users(:one), name: "Other card"), card: Card.find(200001), quantity: 1)
 
     result = import_catalog_fixture("vtescrypt.csv" => catalog_fixture_entries["vtescrypt.csv"].lines.reject { _1.start_with?("\"200004\"") }.join)
 
     assert result.success?, result.errors.inspect
-    assert_not Card.exists?(200004)
+    assert Card.find(200004).retired_at
     assert_equal [ 200001 ], DeckCard.pluck(:card_id)
   end
 
@@ -417,5 +410,131 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
     assert_equal versions, version_rows
     assert_equal printings, printing_rows
     assert_equal sources, Source.order(:id).map(&:attributes)
+  end
+
+  # --- Retirement (I1) --------------------------------------------------------
+
+  # Everything a card owns: it must survive the card's retirement.
+  def card_records(card_id)
+    printings = Printing.where(card_id:).order(:id)
+    {
+      joins: [ CardClan, CardCardType, CardArtist, CardDiscipline, CardDisciplineRequirement, CardAttribute ]
+               .map { _1.where(card_id:).order(:id).pluck(:id) },
+      printings: printings.pluck(:id),
+      segments: PrintingSegment.where(printing_id: printings.select(:id)).order(:id).pluck(:id),
+      versions: CardVersion.where(card_id:).order(:version).map(&:attributes)
+    }
+  end
+
+  test "SRC-04 a retired card keeps its relations, printing segments and every version" do
+    import_catalog_fixture
+    assert import_catalog_fixture(library_with("Independent: +2 bleed.")).success?
+    before = card_records(100006)
+    assert_equal 2, before[:versions].size
+    assert_not_empty before[:segments]
+
+    without = [ "vteslib.csv", "vteslibmeta.csv" ].to_h do |name|
+      [ name, catalog_fixture_entries[name].lines.reject { _1.start_with?("\"100006\"") }.join ]
+    end
+    result = import_catalog_fixture(without)
+
+    assert result.success?, result.errors.inspect
+    assert Card.find(100006).retired_at
+    assert Printing.where(card_id: 100006).all?(&:retired_at)
+    assert_equal before, card_records(100006)
+  end
+
+  test "SRC-04 a later import keeps the first retirement date and a return clears it" do
+    import_catalog_fixture
+    ids = printing_ids
+    first = Time.zone.local(2026, 1, 10)
+
+    travel_to(first) { assert import_catalog_fixture(without_sister_vigil).success? }
+    travel_to(first + 1.day) { assert import_catalog_fixture(without_sister_vigil).success? }
+
+    assert_equal first, Card.find(200004).retired_at
+    assert_equal [ first, first ], Printing.where(card_id: 200004).pluck(:retired_at)
+
+    assert import_catalog_fixture.success?
+    assert_nil Card.find(200004).retired_at
+    assert_equal [ nil, nil ], Printing.where(card_id: 200004).pluck(:retired_at)
+    assert_equal ids, printing_ids
+  end
+
+  test "SRC-04 a lookup or set that nothing uses any more is still pruned" do
+    import_catalog_fixture
+    Clan.create!(name: "Nobody")
+    Discipline.create!(abbrev: "zzz", name: "Nothing")
+    CardType.create!(name: "Nothing")
+    Artist.create!(name: "Nobody")
+    CardSet.create!(abbrev: "GONE", full_name: "Gone")
+
+    assert import_catalog_fixture.success?
+
+    assert_not Clan.exists?(name: "Nobody")
+    assert_not Discipline.exists?(abbrev: "zzz")
+    assert_not CardType.exists?(name: "Nothing")
+    assert_not Artist.exists?(name: "Nobody")
+    assert_not CardSet.exists?(abbrev: "GONE")
+  end
+
+  test "SRC-27 a precon absent from a new import is deleted although its retired card stays" do
+    import_catalog_fixture
+    assert Precon.exists?(slug: "v5c-pr")
+    lib = catalog_fixture_entries["vteslib.csv"].sub("\"Anthology:LARP1, V5C:PR1, PROMO\"", "\"Anthology:LARP1, PROMO\"")
+
+    result = import_catalog_fixture(without_sister_vigil.merge("vteslib.csv" => lib))
+
+    assert result.success?, result.errors.inspect
+    assert_not Precon.exists?(slug: "v5c-pr")
+    assert_not PreconCard.exists?(card_id: 200004)
+    assert Card.find(200004).retired_at
+  end
+
+  # The fixture's 12 cards plus clones of card 100006, up to 100 active cards.
+  def hundred_cards(without: 0)
+    lines = catalog_fixture_entries["vteslib.csv"].lines
+    base = lines.find { _1.start_with?("\"100006\"") }.chomp
+    clones = (1..88 - without).map { base.sub("100006", (110_000 + _1).to_s).sub("Independent Gambit", "Gambit #{_1}") }
+    { "vteslib.csv" => lines.join.chomp + "\n" + clones.join("\n") + "\n" }
+  end
+
+  def with_max_card_drop(value)
+    previous = Rails.configuration.x.sources.max_card_drop
+    Rails.configuration.x.sources.max_card_drop = value
+    yield
+  ensure
+    Rails.configuration.x.sources.max_card_drop = previous
+  end
+
+  test "SRC-17 a ZIP lacking more than 1% of the active cards is rejected with both counts and changes nothing" do
+    assert import_catalog_fixture(hundred_cards).success?
+    assert_equal 100, Card.active.count
+    snapshot = catalog_snapshot
+    versions = version_rows
+    sources = Source.order(:id).map(&:attributes)
+
+    result = with_max_card_drop(0.01) { import_catalog_fixture(hundred_cards(without: 2)) }
+
+    assert_not result.success?
+    assert_equal [ :too_many_cards_missing ], result.errors.map(&:key)
+    assert_includes result.messages.join(" "), "2/100"
+    assert_equal snapshot, catalog_snapshot
+    assert_equal versions, version_rows
+    assert_equal sources, Source.order(:id).map(&:attributes)
+  end
+
+  test "SRC-17 a ZIP lacking exactly 1% passes and already retired cards do not count" do
+    assert import_catalog_fixture(hundred_cards).success?
+
+    with_max_card_drop(0.01) do
+      assert import_catalog_fixture(hundred_cards(without: 1)).success?
+      assert_equal 99, Card.active.count
+
+      # One of the 99 active cards is 1.01%; with the retired one counted it would be 1%.
+      result = import_catalog_fixture(hundred_cards(without: 2))
+      assert_not result.success?
+      assert_includes result.messages.join(" "), "1/99"
+    end
   end
 end

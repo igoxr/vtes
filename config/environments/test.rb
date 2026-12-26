@@ -52,4 +52,7 @@ Rails.application.configure do
   config.action_controller.raise_on_missing_callback_actions = true
 
   config.x.import_runs_dir = Rails.root.join("tmp/storage/import_runs")
+
+  # The fixtures hold 12 cards: one removed card is already 8%. SRC-17 tests set 0.01.
+  config.x.sources.max_card_drop = 1.0
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -171,6 +171,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_120000) do
     t.string "library_capacity"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "retired_at"
     t.index ["kind", "name_search"], name: "index_cards_on_kind_and_name_search"
     t.check_constraint "kind::text = 'crypt'::text AND pool_cost IS NULL AND blood_cost IS NULL AND conviction_cost IS NULL OR kind::text = 'library'::text AND capacity IS NULL AND crypt_group IS NULL", name: "cards_kind_columns"
     t.check_constraint "kind::text = ANY (ARRAY['crypt'::text, 'library'::text])", name: "cards_kind"
@@ -345,6 +346,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_120000) do
     t.string "language"
     t.integer "version"
     t.string "external_id"
+    t.datetime "retired_at"
     t.index ["card_id", "card_set_id"], name: "index_printings_on_card_id_and_card_set_id", unique: true
     t.index ["card_set_id"], name: "index_printings_on_card_set_id"
     t.index ["source_id"], name: "index_printings_on_source_id"
