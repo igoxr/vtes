@@ -1,9 +1,9 @@
 # layout-adjustments proofs
 
-**HEAD**: b254224
+**HEAD**: fc86712
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
-**Result**: 163 pass, 1 fail
+**Result**: 164 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -18,7 +18,7 @@
 | C9 | `walk - /cards?kind=crypt, ciclar Animalism e Auspex` | pass (Walked) |
 | C10 | `walk - página de uma carta com cada uma e comparação com static.krcg.org/svg/disc/inf/{flight,jus,vin}.svg` | pass (Walked) |
 | C11 | `walk - /precons/sw-pb com a aba de rede aberta, depois da S10` | pass (Walked) |
-| C12 | `browser captures/deck.running.png` | **diverges** (screens.md) |
+| C12 | `browser captures/deck.running.png` | pass |
 | C13 | `walk - /decks/:id como dono, teclado e ponteiro, incluindo voltar no navegador` | pass (Walked) |
 | C14 | `walk - /decks/:id como dono` | pass (Walked) |
 | C15 | `walk - /decks/:id como dono, uma carta de cada lista` | pass (Walked) |
@@ -177,19 +177,19 @@
 `Run all` - exit 0
 
 ```
-PreconsControllerTest# LAY-38_the_precon_lines_draw_the_KRCG_svg_of_each_card_type = 0.11 s = .
-PreconsControllerTest# LAY-23_a_single_type_stays_for_screen_readers_only_on_a_precon_line,_its_icon_chip_standing_for_it = 0.12 s = .
-PreconsControllerTest# LAY-23_the_grouped_library_has_one_panel_per_type_with_its_share,_the_set_code_per_line_and_a_colour_per_type = 0.15 s = .
-PreconsControllerTest# list_lines_keep_count,_name,_links,_unresolved_names,_comments_and_types_as_badges,_with_no_clan_or_sect_(LRF-17) = 0.15 s = .
-PreconsControllerTest# LAY-100_the_preview_button_of_a_precon_line_is_its_own_flex_item_after_the_link,_not_an_overlay = 0.14 s = .
-PreconsControllerTest# LAY-22_a_search_narrows_the_lists_by_name,_and_one_without_results_keeps_both_sections_and_their_totals = 0.17 s = .
-PreconsControllerTest# LAY-126_the_precon_library_uses_the_shared_group_and_line_markup,_with_no_owner_controls = 0.14 s = .
-PreconsControllerTest# LAY-103_and_LAY-104_a_precon_line_keeps_the_Nx_count_first_and_no_owner_arrangement_or_stepper = 0.15 s = .
-PreconsControllerTest# TWDA_and_precon_details_render_through_the_same_deck_detail_component_(LRF-14) = 0.22 s = .
-PreconsControllerTest# LAY-03_the_precon_detail_shows_the_header,_then_the_crypt_and_then_the_library = 0.11 s = .
-PreconsControllerTest# a_product_with_only_one_kind_of_card_omits_the_other_section_(LRF-09) = 0.11 s = .
-PreconsControllerTest# LAY-22_a_precon_crypt_line_shows_the_capacity,_the_disciplines_as_KRCG_chips_and_the_group,_without_the_clan = 0.15 s = .
+Components::DeckSectionComponentTest# LAY-103_the_actions_come_after_the_name_and_the_line_wears_the_owner_modifier,_while_a_line_without_them_keeps_the_count_first = 0.01 s = .
+Components::DeckSectionComponentTest# LAY-58_draws_the_heading,_the_lines_and_the_preview_button_of_a_section,_the_panel_being_the_caller's = 0.01 s = .
+Components::DeckSectionComponentTest# LAY-130_a_single_type_without_an_icon_stays_as_text,_and_one_with_an_icon_is_only_for_a_screen_reader = 0.00 s = .
+Components::DeckSectionComponentTest# LAY-62_the_groups_put_each_line_in_the_box_of_its_type_with_the_count_and_the_share = 0.01 s = .
+DecksHelperTest# the_icon_links_to_the_source_TWDA_deck_while_it_exists_(USA-56) = 0.00 s = .
+DecksHelperTest# the_icon_is_named_and_described_as_1_cópia_de_1_carta_não_reconhecida_no_catálogo_(USA-16,_USA-18) = 0.00 s = .
+DecksHelperTest# without_the_source_deck_the_icon_is_a_focusable_named_image_with_no_link_(USA-56) = 0.00 s = .
+DecksHelperTest# there_is_no_badge_without_an_origin_or_without_unrecognized_cards_(USA-17) = 0.00 s = .
+DecksHelperTest# LAY-107_the_header_summary_puts_each_clan_in_a_strong,_escaped,_and_leaves_the_other_parts_as_text = 0.00 s = .
+DecksHelperTest# the_icon_is_named_and_described_as_3_cópias_de_2_cartas_não_reconhecidas_no_catálogo_(USA-16,_USA-18) = 0.00 s = .
+DecksHelperTest# the_icon_is_named_and_described_as_3_cópias_de_1_carta_não_reconhecida_no_catálogo_(USA-16,_USA-18) = 0.00 s = .
+Admin::StrategiesControllerTest# STRAT-26_a_visitor_is_sent_to_sign_in_and_a_non-admin,_moderator_included,_gets_404_with_nothing_changed = 2.26 s = .
 
-Finished in 67.266451s, 12.6363 runs/s, 138.0331 assertions/s.
+Finished in 66.401043s, 12.8010 runs/s, 139.8321 assertions/s.
 850 runs, 9285 assertions, 0 failures, 0 errors, 0 skips
 ```
