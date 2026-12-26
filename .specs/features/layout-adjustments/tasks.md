@@ -286,7 +286,7 @@ Um Desenvolvedor, uma fatia. Depende da Fase 10. Sem nova rodada de fotos (Q23 =
 
 Um Desenvolvedor, em sequência; depende da Fase 11. U1 = B, U2 = A, U3 = C, U4 = A. Os modos para o dono viram a fatia S56 depois de W1 e W2 (`spec.md`); se ela vier, o fim de fase passa da S55 para ela. SCSS alterado pede `bin/rails dartsass:build` antes do gate. Asserção do desenho anterior é reescrita no lugar, com o mesmo número ou mais.
 
-- [ ] **S52** Linha do dono que cabe em meia largura - LAY-127, LAY-128 **[Desenvolvedor]**
+- [x] **S52** Linha do dono que cabe em meia largura - LAY-127, LAY-128 **[Desenvolvedor]**
   Where: `_components.scss` (`.deck-line--owner` e `.deck-line-types` da biblioteca), `test/integration/bootstrap_integration_test.rb`. Vem antes das colunas, para a linha nunca vazar entre commits. Depende de: S51. Testes: LAY-127 nome e controles na mesma fileira, badges em fileira própria e lado a lado, ordem no HTML mantida; LAY-128 base do nome em `min-content` e quebra permitida; a cripta com as regras de LAY-111 e LAY-124 sem edição; os testes de LAY-104, LAY-113, LAY-114 e LAY-122 adaptados na biblioteca.
   Gate: `test/integration/bootstrap_integration_test.rb test/components/deck_section_component_test.rb test/components/deck_detail_component_test.rb test/controllers/decks_controller_test.rb test/controllers/deck_cards_controller_test.rb test/controllers/precons_controller_test.rb test/controllers/twda_decks_controller_test.rb test/components/previews_test.rb test/components/icon_component_test.rb test/integration/design_system_markup_test.rb test/integration/design_tokens_contrast_test.rb test/integration/legacy_references_test.rb`
   Commit: `fix(decks): fazer a linha do dono caber em meia largura`

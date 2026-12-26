@@ -2783,7 +2783,7 @@
 
   .deck-detail-list .deck-line--owner {
     display: grid;
-    grid-template-columns: auto minmax(12rem, 1fr) auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
     column-gap: var(--space-2);
     row-gap: 0;
@@ -2886,6 +2886,35 @@
 
   .deck-line--owner .deck-line-types .badge {
     margin-inline-start: 0;
+  }
+
+  /* The library line of the owner is a wrapping row: the name and the controls share the first row, the name
+     breaking between words; the controls drop only when the longest word does not fit beside them; the type
+     badges take a row of their own below (LAY-127, LAY-128). The HTML order stays; `order` moves the badges. */
+  .deck-detail-section--library .deck-detail-list .deck-line--owner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-2);
+    row-gap: var(--space-1);
+  }
+
+  .deck-detail-section--library .deck-detail-list .deck-line--owner > .deck-line-name {
+    flex: 1 1 0;
+    min-inline-size: min-content;
+    max-inline-size: 100%;
+  }
+
+  .deck-detail-section--library .deck-detail-list .deck-line--owner > .deck-line-controls {
+    flex: none;
+    margin-block-start: 0;
+    margin-inline-start: auto;
+  }
+
+  .deck-detail-section--library .deck-detail-list .deck-line--owner > .deck-line-types {
+    order: 1;
+    flex: 0 0 100%;
+    justify-self: auto;
   }
 
   /* The name breaks only where it must, and the controls drop below it when the line cannot hold both (LAY-114). */

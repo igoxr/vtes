@@ -268,12 +268,16 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_includes declared(".deck-detail-list .deck-line,.deck-suggestion"), "margin-block-start:0"
   end
 
-  test "LAY-103 and LAY-104 the owner's line is a grid with the controls in their own last column" do
+  test "LAY-103 and LAY-104 the owner's line is a grid with the controls in their own last column, and the library line is a wrapping row" do
     line = declared(".deck-detail-list .deck-line--owner")
     assert_includes line, "display:grid"
-    assert_match(/grid-template-columns:auto minmax\(12rem, ?1fr\) auto auto/, line)
+    assert_match(/grid-template-columns:auto minmax\(0, ?1fr\) auto auto/, line)
     assert_includes declared(".deck-line--owner>.deck-line-controls"), "grid-column:4"
     assert_includes declared(".deck-detail-section--crypt .deck-line--owner>.deck-line-controls"), "grid-row:1/span 2"
+    library = declared(".deck-detail-section--library .deck-detail-list .deck-line--owner")
+    assert_includes library, "display:flex"
+    assert_includes library, "flex-wrap:wrap"
+    assert_includes declared(".deck-detail-section--library .deck-detail-list .deck-line--owner>.deck-line-controls"), "margin-inline-start:auto"
   end
 
   test "LAY-105 and LAY-112 the three quantity controls are one box of 1.5rem, 1.75rem and 1.5rem with a subtle 1px border and small corners, focus kept inside" do
@@ -316,27 +320,31 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_operator compiled.index(":is(.deck-detail,.stat-box,.style-profile-panel) :is(p:not(.deck-detail-comment),li,dd)"), :>, compiled.index("p,li,dd{max-width:72ch}")
   end
 
-  test "LAY-122 the name column of the owner's line asks for the room of two badges and the badges stay side by side down to 320px" do
-    columns = declared(".deck-detail-list .deck-line--owner")[/grid-template-columns:([^;]*)/, 1]
-    min = columns[/minmax\(([\d.]+)rem,/, 1].to_f
-    assert_operator min * 16, :>=, 192, "the name column minimum: #{columns}"
+  test "LAY-122 and LAY-127 the type badges of the owner's library line stay side by side in a row of their own below the name and the controls" do
     assert_includes declared(".deck-line--owner>.deck-line-types"), "flex-wrap:nowrap"
     refute_includes declared(".deck-line--owner>.deck-line-types"), "flex-wrap:wrap"
+    types = declared(".deck-detail-section--library .deck-detail-list .deck-line--owner>.deck-line-types")
+    assert_includes types, "flex:0 0 100%"
+    assert_includes types, "order:1"
     assert_includes declared(".deck-detail-list .deck-line--owner>.deck-line-types"), "grid-column:1/-1"
+    assert_match(/grid-template-columns:auto minmax\(0, ?1fr\)/, declared(".deck-detail-list .deck-line--owner"))
   end
 
-  test "LAY-122 and LAY-104 the library boxes of the deck page have a column minimum that holds the 12rem name plus the controls" do
-    page = declared(".deck-page .deck-detail-boxes")
-    min = page[/minmax\(min\(100%, ?([\d.]+)rem\)/, 1].to_f
-    assert_operator min, :>=, 26
-    assert_operator min, :>, declared(".deck-detail-list .deck-line--owner")[/minmax\(([\d.]+)rem/, 1].to_f
+  test "LAY-127 and LAY-128 the name and the controls share a row, the name basis is its longest word and the controls drop only when that does not fit" do
+    name = declared(".deck-detail-section--library .deck-detail-list .deck-line--owner>.deck-line-name")
+    assert_includes name, "flex:1 1 0"
+    assert_includes name, "min-inline-size:min-content"
+    assert_includes name, "max-inline-size:100%"
+    assert_includes declared(".deck-line--owner .deck-line-name a"), "overflow-wrap:break-word"
+    refute_includes declared(".deck-line--owner .deck-line-name a"), "anywhere"
+    assert_includes declared(".deck-detail-section--library .deck-detail-list .deck-line--owner>.deck-line-controls"), "flex:none"
   end
 
   test "LAY-124 only the crypt line of the owner drops the name floor, and the narrow rule still wins" do
     crypt = declared(".deck-detail-section--crypt .deck-detail-list .deck-line--owner")
     assert_includes crypt, "grid-template-columns:auto minmax(0, 1fr) auto auto"
     assert_includes crypt, "grid-template-columns:auto minmax(0, 1fr)"
-    assert_match(/minmax\(12rem, ?1fr\)/, declared(".deck-detail-list .deck-line--owner"))
+    assert_match(/minmax\(0, ?1fr\)/, declared(".deck-detail-list .deck-line--owner"))
     narrow = compiled.gsub(/:\s+/, ":")[/\(max-width:36rem\)\{\.deck-detail-list \.deck-line--owner,\.deck-detail-section--crypt \.deck-detail-list \.deck-line--owner\{grid-template-columns:auto minmax\(0, ?1fr\)\}/]
     assert narrow, "the narrow rule covers the crypt line"
   end
