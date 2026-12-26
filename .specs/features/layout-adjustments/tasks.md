@@ -379,3 +379,5 @@ The feature's live state, written as it happens - a compaction gives no warning.
 **Dispatched:** 2026-12-25 - Verifier (verification.md), claude-opus-5-5, sobre a correção S49 (LAY-121 a LAY-123), sem subagente de telas nem nova rodada de fotos (Q23 = A)
 
 **Dispatched:** 2026-12-25 - Verifier (verification.md), claude-opus-5-5, segunda passada sobre a S49 após o achado Major da LAY-122 corrigido em 37fbae0, sem nova rodada de fotos (Q23 = A)
+
+**Dispatched:** 2026-12-25 - Verifier (verification.md) e subagente de telas (screens.md, quarta passada do incremento, AD-060 emendada, Q24 = C), claude-opus-5-5, em paralelo sobre o mesmo HEAD (S49 e S50)
