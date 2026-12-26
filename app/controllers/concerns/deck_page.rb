@@ -1,7 +1,10 @@
 # What the deck page renders: sorted lines, legality, statistics and the crypt and library as
 # list entries with their summaries (LAY-58, LAY-65, LAY-66); @owner tells the view whether to
-# show the owner-only controls. `type` narrows the library (LAY-66), by the address only.
+# show the owner-only controls. `type` narrows the library (LAY-66) and `view` picks the mode (LAY-131), by the address only.
 module DeckPage
+  extend ActiveSupport::Concern
+  include DeckListView
+
   private
     def load_deck_page(deck, type: nil)
       @deck = deck
@@ -10,6 +13,7 @@ module DeckPage
       @legality = Deck::Legality.new(@lines)
       @statistics = Deck::Statistics.new(@lines)
       @type = type.presence
+      @view = list_view
       @summary = Deck::ListSummary.new(@lines.map { list_entry(_1) })
       @shown = @summary.filter(type: @type)
       @deck_cards = @lines.index_by(&:card_id)

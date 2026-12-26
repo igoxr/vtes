@@ -29,12 +29,7 @@
           <input type="search" class="form-control" id="deck-filter-q" name="q" value="<%= @search.q %>" placeholder="<%= t("deck_detail.search.placeholder") %>">
         </div>
         <% if @search.views.any? %>
-          <div class="deck-detail-choices" role="radiogroup" aria-label="<%= t("deck_detail.search.view") %>">
-            <% @search.views.each do |value, label| %>
-              <input type="radio" class="btn-check" name="view" id="deck-view-<%= value %>" value="<%= value %>"<%= " checked" if value == @search.view %> data-action="change->auto-submit#submit">
-              <label class="btn btn-secondary btn-sm" for="deck-view-<%= value %>"><%= label %></label>
-            <% end %>
-          </div>
+          <%= helpers.render "partials/deck_views", views: @search.views, view: @search.view %>
         <% end %>
         <% @sections.each do |section| %>
           <%= render Components::ButtonComponent.new(t("deck_detail.search.jump", section: section.title), href: "##{section.id}", variant: :outline, size: :sm, icon: :"arrow-down") %>

@@ -271,7 +271,7 @@ Cantos discretos: 8px nos campos e no atalho "Pular para o conteúdo" (`$input-b
 
 ## Components
 
-Os componentes são ViewComponents em `app/shared/components` (namespace `Components`, base `Components::ApplicationComponent`, que rejeita variante desconhecida com `ArgumentError`), cada um com teste em `test/components` e preview em `test/components/previews`. Os partials compartilhados ficam em `app/shared/partials` e são chamados por `render "partials/<nome>"`: `_sidebar`, `_account_card`, `_account_menu`, `_table` e `_legal`.
+Os componentes são ViewComponents em `app/shared/components` (namespace `Components`, base `Components::ApplicationComponent`, que rejeita variante desconhecida com `ArgumentError`), cada um com teste em `test/components` e preview em `test/components/previews`. Os partials compartilhados ficam em `app/shared/partials` e são chamados por `render "partials/<nome>"`: `_sidebar`, `_account_card`, `_account_menu`, `_table`, `_legal` e `_deck_views` (os modos de exibição de um deck).
 
 | Componente | Bootstrap | Uso |
 | --- | --- | --- |

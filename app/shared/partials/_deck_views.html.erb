@@ -1,0 +1,8 @@
+<%# locals: (views:, view:, form: nil) %>
+<%# The display modes of a deck list, as the radios of the page's GET form: the same on the deck, the TWDA deck and the precon (LAY-131). %>
+<div class="deck-detail-choices" role="radiogroup" aria-label="<%= t("deck_detail.search.view") %>">
+  <% views.each do |value, label| %>
+    <%= tag.input type: "radio", class: "btn-check", name: "view", id: "deck-view-#{value}", value:, form:, checked: (value == view), data: { action: "change->auto-submit#submit" } %>
+    <label class="btn btn-secondary btn-sm" for="deck-view-<%= value %>"><%= label %></label>
+  <% end %>
+</div>

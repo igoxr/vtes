@@ -673,12 +673,37 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".deck-detail.deck-detail--banner"
     assert_select "input[name=view][value=banner][checked]"
-    assert_equal [ "Lista Tática (VDB)", "Faixas Ilustradas (VTES)" ], cells("label[for^=deck-view-]")
+    assert_equal [ "Agrupada por Tipo", "Lista Única Original", "Faixas Ilustradas (VTES)" ], cells("label[for^=deck-view-]")
 
     get twda_deck_path("det")
 
-    assert_select ".deck-detail.deck-detail--tactical"
-    assert_select "input[name=view][value=tactical][checked]"
+    assert_select ".deck-detail.deck-detail--grouped"
+    assert_select "input[name=view][value=grouped][checked]"
+  end
+
+  test "LAY-131 and LAY-132 the three modes of the TWDA deck, the old tactical one and unknown values falling to the default, with search, type, totals and preview kept" do
+    detailed_deck
+
+    get twda_deck_path("det", view: "flat", q: "Touch", type: "Action")
+    assert_select ".deck-detail.deck-detail--flat"
+    assert_select "input[name=view][value=flat][checked]"
+    assert_select ".deck-detail-boxes", 0
+    assert_select "input#deck-filter-q[value=Touch]"
+    assert_select "input[name=type][value=Action][checked]"
+    assert_select ".deck-detail-section--library li.deck-line", 1
+    assert_select ".deck-detail-section--library button.deck-card-preview-toggle", minimum: 1
+
+    get twda_deck_path("det", view: "banner")
+    assert_select ".deck-detail.deck-detail--banner .deck-detail-boxes .deck-detail-box", minimum: 1
+    assert_select ".deck-detail-section--crypt li.deck-line", 1
+    assert_select ".deck-detail-section--library button.deck-card-preview-toggle", minimum: 1
+
+    [ "tactical", "nope", "" ].each do |value|
+      get twda_deck_path("det", view: value)
+      assert_select ".deck-detail.deck-detail--grouped"
+      assert_select "input[name=view][value=grouped][checked]"
+      assert_select ".deck-detail-boxes", minimum: 1
+    end
   end
 
   test "LAY-35 an unresolved line keeps quantity, source name, type and comment, with no card link" do

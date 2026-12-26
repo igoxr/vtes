@@ -122,6 +122,9 @@ module DeckSummaryHelper
     end
   end
 
+  # The display modes of a deck list as [value, label] pairs, for the radios of its page (LAY-131).
+  def deck_view_choices = DeckListView::VIEWS.map { [ _1, t("deck_detail.views.#{_1}") ] }
+
   def crypt_line_disciplines(card)
     safe_join(card.card_disciplines.sort_by { _1.discipline.abbrev }.map { |entry|
       discipline = entry.discipline

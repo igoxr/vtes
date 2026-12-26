@@ -349,6 +349,10 @@ pt-BR:
     cards:
       one: "1 carta"
       other: "%{count} cartas"
+    views:
+      grouped: "Agrupada por Tipo"
+      flat: "Lista Única Original"
+      banner: "Faixas Ilustradas (VTES)"
     search:
       label: "Filtrar carta no deck"
       placeholder: "Filtrar carta no deck..."
@@ -442,9 +446,6 @@ pt-BR:
       totals:
         crypt: "Cripta %{count}"
         library: "Biblioteca %{count}"
-      views:
-        tactical: "Lista Tática (VDB)"
-        banner: "Faixas Ilustradas (VTES)"
     not_found:
       title: "Deck não encontrado"
       message: "Não existe um deck vencedor com esse identificador."
@@ -532,9 +533,6 @@ pt-BR:
       totals:
         crypt: "Cripta"
         library: "Biblioteca"
-      views:
-        grouped: "Agrupada por Tipo"
-        flat: "Lista Única Original"
     not_found:
       title: "Produto não encontrado"
       message: "Nenhum bundle ou precon carregado tem este endereço."

@@ -1,7 +1,7 @@
 # Public, read-only bundles/precons (LRF-08, LRF-09). Nothing here writes:
 # products are loaded only by catalog:import (AD-046).
 class PreconsController < ApplicationController
-  VIEWS = %w[grouped flat].freeze
+  include DeckListView
 
   allow_unauthenticated_access
   # Resumes the session so a signed-in user gets the authenticated layout.
@@ -20,7 +20,7 @@ class PreconsController < ApplicationController
     @summary = Deck::ListSummary.new(entries(@precon))
     @q = params[:q].to_s.strip
     @type = params[:type].to_s.presence
-    @view = params[:view].presence_in(VIEWS) || VIEWS.first
+    @view = list_view
     @lines = @summary.filter(q: @q, type: @type)
   end
 

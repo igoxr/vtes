@@ -312,6 +312,23 @@ class PreconsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-detail-section--crypt .deck-line-clan", 0
   end
 
+  test "LAY-131 and LAY-132 the precon has the same three modes, unknown ones fall to the default and the type is kept" do
+    get precon_path("httb-psal", view: "banner", type: "Reaction")
+
+    assert_select ".deck-detail.deck-detail--banner"
+    assert_select "input[name=view][value=banner][checked]"
+    assert_select "input[name=type][value=Reaction][checked]"
+    assert_equal [ "Agrupada por Tipo", "Lista Única Original", "Faixas Ilustradas (VTES)" ], css_select("label[for^=deck-view-]").map { _1.text.squish }
+    assert_select ".deck-detail-boxes .deck-detail-box", 1
+    assert_select ".deck-detail-section--library button.deck-card-preview-toggle", minimum: 1
+
+    [ "tactical", "nope" ].each do |value|
+      get precon_path("httb-psal", view: value)
+      assert_select ".deck-detail.deck-detail--grouped"
+      assert_select "input[name=view][value=grouped][checked]"
+    end
+  end
+
   test "LAY-126 the precon library uses the shared group and line markup, with no owner controls" do
     get precon_path("httb-psal")
 

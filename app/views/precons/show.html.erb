@@ -10,7 +10,7 @@
                       card: (entry.card if entry.kind == "crypt"), clan: false, quiet_types: true,
                       code: (@precon.code if entry.kind == "library"))
    end %>
-<% sections = deck_sections(@summary, @lines, id: "precon", type: @type, grouped: @view == "grouped", &line) %>
+<% sections = deck_sections(@summary, @lines, id: "precon", type: @type, grouped: @view != "flat", &line) %>
 <%= render detail.new(
       title: @precon.label,
       kicker: [ [ t(".kicker"), :deck ] ],
@@ -20,5 +20,5 @@
       badges: [ [ t(".set"), set.full_name.presence || set.abbrev ], [ t(".code"), @precon.code ],
                 *%w[crypt library].map { [ t(".totals.#{_1}"), (@summary.section(_1).sum(&:quantity) if @summary.section(_1).any?) ] } ],
       search: detail::Search.new(url: precon_path(@precon), q: @q, view: @view,
-                                 views: PreconsController::VIEWS.map { [ _1, t(".views.#{_1}") ] }),
+                                 views: deck_view_choices),
       sections:) %>

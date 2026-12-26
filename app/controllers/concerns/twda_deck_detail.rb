@@ -4,7 +4,8 @@
 module TwdaDeckDetail
   extend ActiveSupport::Concern
 
-  VIEWS = %w[tactical banner].freeze
+  include DeckListView
+
   INCLUDES = [ :archetype_disciplines, :auto_strategy,
                { strategy_correction: :strategy, event: :country, deck_cards: { card: Deck::ListSummary::CARD_INCLUDES } } ].freeze
 
@@ -14,7 +15,7 @@ module TwdaDeckDetail
       @summary = Deck::ListSummary.new(@deck.deck_cards.map { list_entry(_1) })
       @q = params[:q].to_s.strip
       @type = params[:type].to_s.presence
-      @view = params[:view].presence_in(VIEWS) || VIEWS.first
+      @view = list_view
       @lines = @summary.filter(q: @q, type: @type)
     end
 
