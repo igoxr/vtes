@@ -3,13 +3,13 @@
 **Verifier**: independent sub-agent (author != verifier)
 **Round**: 2
 
-Contagem (AD-060): as rodadas contam por incremento. No incremento S19–S50 houve quatro passadas: no HEAD `8a50228`; no `031a44c`, depois de S35–S38 e S40–S43; no `d73e30e`, depois de S44–S48; e esta, no `1b53c21`, depois de S49 e S50 (LAY-121 a LAY-124).
+Contagem (AD-060): as rodadas contam por incremento. No incremento S19–S56 houve cinco passadas: no HEAD `8a50228`; no `031a44c`, depois de S35–S38 e S40–S43; no `d73e30e`, depois de S44–S48; no `1b53c21`, depois de S49 e S50; e esta, no `ef7b35b`, depois da Fase 12 (S52–S56, LAY-125 a LAY-134).
 
-Passadas extras (2026-12-25, AD-060 emendada): a terceira foi autorizada pelo usuário com “R1. A, R2. A, R3. A”, e esta, a quarta e última, com “1. C”. `**Round**` fica em 2 porque `validate_verification.py` recusa número maior; as duas são a exceção declarada. O que está em `differs` espera a decisão do usuário.
+Passadas extras (AD-060 emendada): o usuário autorizou a terceira com “R1. A, R2. A, R3. A”, a quarta com “1. C” e esta, a quinta, com “U4 A”, só para `deck`, `precons`, `twda` e `twda-admin`. `**Round**` fica em 2 porque `validate_verification.py` recusa número maior; as três são a exceção declarada. O que está em `differs` espera a decisão do usuário.
 
-Este subagente refez as onze fotos. Chrome headless (DevTools, `deviceScaleFactor` 1) sobre o banco descartável `vtes_walk_aly6` (cópia de `vtes_walk_aly3`), servidor na porta 3997, com os usuários do `**Walked:**` de tasks.md, mais `walk-owner@example.test`, dono do deck “~Nosferatu Primogens” e dos outros seis decks que dão os números de `captures/meu-estilo.html`, e `walk-adv@example.test`, dono de um deck com sete vampiros “Avançada” e oito cartas de dois tipos. Tamanhos: 1024px de largura, com a janela na altura da página, salvo `menu` em 1280×900 em `/collection`, `decks-header` em 1239×900 e `decks-new` em 1249×900, recortadas na coluna principal no tamanho da captura (999×354 e 1009×572); `estatisticas` é o recorte da caixa em `/decks/8` a 1024px. `precons`, `menu`, `collection`, `collection-empty`, `decks-header` e `decks-new` saíram idênticas, byte a byte, às da passada anterior: sem regressão. Só `deck`, `estatisticas`, `meu-estilo`, `twda` e `twda-admin` mudaram.
+Este subagente refez as fotos `deck`, `precons`, `twda` e `twda-admin`. Chrome headless (DevTools, `deviceScaleFactor` 1) sobre o banco descartável `vtes_walk_aly7` (cópia de `vtes_walk_aly3`), servidor na porta 3997, com os usuários do `**Walked:**` de tasks.md, mais `walk-owner@example.test`, dono do deck “~Nosferatu Primogens”, e `walk-adv@example.test`, dono de um deck público com vampiros “Avançada”, oito cartas de dois tipos, nomes longos e doze tipos de biblioteca. Tamanhos: 1024px de largura, com a janela na altura da página, salvo `menu` em 1280×900 em `/collection`, `decks-header` em 1239×900 e `decks-new` em 1249×900, recortadas na coluna principal no tamanho da captura (999×354 e 1009×572); `estatisticas` é o recorte da caixa em `/decks/8` a 1024px. As outras sete ficam como estavam: refeitas à parte, `menu`, `collection`, `collection-empty`, `decks-header`, `decks-new` e `meu-estilo` saíram iguais pixel a pixel, e `estatisticas` só muda por um deslocamento menor que 1px na página.
 
-Sem overflow horizontal a 320, 768, 1024 e 1440px em `/decks/8`, no deck com “Avançada”, em `/decks/18` como visitante, `/style_profile`, `/precons/sw-pb`, `/twda/10109` (visitante e admin) e `/collection`; sem erro de console e sem requisição externa. `/decks`, `/decks/new`, `/decks/8/edit`, as prévias, as abas e o modal não foram repetidos nas quatro larguras: valem as medidas da terceira passada.
+Sem overflow horizontal, palavra partida, sobreposição nem conteúdo fora da borda a 320, 768, 1024 e 1440px, nos três modos, em `/decks/8` e no deck de `walk-adv` como dono, neste como visitante e como outro usuário, em `/precons/sw-pb` e em `/twda/10109`; sem requisição externa e sem erro de console, salvo o 422 esperado da quantidade inválida. As abas, o modal, a prévia por toque e por foco e as telas sem foto nova valem pelas passadas anteriores.
 
 Aplicado: todas as linhas de `## Differences from the source` (AD-053, AD-056, AD-057, AD-058, AD-059, AD-060). O contorno que virou preenchimento é `same` em todas as telas (LAY-46 a LAY-55); uma mudança de papel ou de cor que nenhuma linha cobre é `differs`.
 
@@ -23,7 +23,7 @@ Aplicado: todas as linhas de `## Differences from the source` (AD-053, AD-056, A
 | `captures/collection-empty.running.png` | `captures/collection.html` (Estado Vazio) | matches | |
 | `captures/decks-header.running.png` | `captures/decks-header.png` | matches | |
 | `captures/decks-new.running.png` | `captures/decks-new.png` | matches | |
-| `captures/deck.running.png` | `captures/deck.html` | diverges | 1 linha: grupos da biblioteca em uma coluna a 1024px, em vez de duas |
+| `captures/deck.running.png` | `captures/deck.html` | diverges | 2 linhas: linha da biblioteca com 46px e conteúdo fora do centro; seletor de modos encostado na Cripta |
 | `captures/meu-estilo.running.png` | `captures/meu-estilo.html` | matches | |
 | `captures/estatisticas.running.png` | `captures/estatisticas.html` | matches | |
 
@@ -70,14 +70,14 @@ Aplicado: todas as linhas de `## Differences from the source` (AD-053, AD-056, A
 | badges: resultado (dourado, troféu), “TWDA · evento” (carmim), estratégia (neutro com ponto) | same | resultado com fundo, borda e texto dourados e troféu; “TWDA · evento” carmim com texto rosa; estratégia cinza neutra com ponto (reavaliado no HEAD `24db1ba`) |
 | título grande em negrito; “Pilotado por … · Cripta N · Biblioteca N” | same | |
 | linha de arquétipo, clã e disciplinas em chips (“Arquétipo: …”, clã com sigla, disciplinas em chips) | same | chips; quebram em três linhas na coluna estreitada: diferença aceita em `## Differences from the source` (AD-056) |
-| à direita do cabeçalho: busca, modos “Lista Tática (VDB)”/“Faixas Ilustradas (VTES)”, atalhos “Ir para …”; link “Evento” em “Evento & Data” | same | aprovados pela linha “Precon/TWDA: busca geral, alternador…” de `## Differences from the source` (LAY-22/23/25) e por LAY-24 |
+| à direita do cabeçalho: busca, modos “Lista Tática (VDB)”/“Faixas Ilustradas (VTES)”, atalhos “Ir para …”; link “Evento” em “Evento & Data” | same | “Agrupada por Tipo”, “Lista Única Original” e “Faixas Ilustradas (VTES)”: diferença aceita em `## Differences from the source` (AD-061, LAY-131); “Evento” por LAY-24 |
 | busca compacta, lupa dentro do campo | same | o botão da lupa (40×37px) fica dentro do campo; ele acaba 8px antes do começo do texto a 320, 768, 1024 e 1440px (a 1024: 760 e 768), e “Filtrar carta no deck...” aparece inteiro (LAY-110) |
 | cinco cartões de resumo numa linha a 1024px, compactos (rótulo, valor em negrito, detalhe), “Desempenho” em dourado | same | “Desempenho” com borda e título dourados; os valores rotulados em duas colunas: diferença aceita em `## Differences from the source` (AD-056) |
 | seção “Cripta [12]” em painel com ícone e “[12]” em destaque; três resumos | same | |
 | linhas da cripta em duas colunas, uma linha por carta: chip “Nx”, círculo de capacidade, nome, chips de disciplina, chip de grupo | same | clã e tipo numa segunda linha da mesma caixa: diferença aceita em `## Differences from the source` (AD-056) |
 | seção “Biblioteca” em painel; resumos; faixa de distribuição em caixa com barra colorida por tipo | same | |
 | linhas da biblioteca sem sobreposição | same | o botão de prévia tem espaço próprio e não cobre texto a 320, 768 e 1024px (LAY-100) |
-| grupos da biblioteca em duas colunas, painéis com cabeçalho e “% da biblioteca”; carta híbrida com os dois badges | same | híbrida com os badges numa segunda linha; grupos por quantidade: diferença aceita em `## Differences from the source` (AD-056) |
+| grupos da biblioteca em duas colunas, painéis com cabeçalho e “% da biblioteca”; carta híbrida com os dois badges | same | duas colunas de 337px; híbrida com os badges numa segunda linha (AD-056); ordem fixa do precon e linha sem o tipo em texto: diferenças aceitas (AD-061, LAY-129, LAY-130) |
 | comentário do deck depois das listas | same | |
 
 ### `captures/twda-admin.running.png`
@@ -157,6 +157,7 @@ Mesmo layout de `twda.running.png` (as linhas acima valem aqui), com o painel ad
 | “Ajuste quantidades inline…” no canto superior direito, alinhado à direita | same | alinhado à direita, abaixo da linha do clã por falta de espaço na coluna de 686px; no canto superior direito a 1440px (LAY-107) |
 | estratégia no cabeçalho | same | bloco “Estratégia” com “Identificar estratégia” (AD-058) |
 | barra de ações: “Exportar texto”, “Comparar com minha coleção”, “Editar”, “Importar texto”, e “Remover deck” com lixeira à direita | same | preenchidos (AD-057); “Remover deck” numa segunda linha à direita, pela coluna estreitada (AD-056) |
+| seletor de modos (sem par na captura; AD-061), com o espaço de 16px que separa as caixas | differs | os três modos ficam entre o cabeçalho e a Cripta: 16px acima e 0px abaixo, encostados na borda da caixa “Cripta”; igual a 320, 768, 1024 e 1440px, para dono e visitante |
 | cabeçalho da Cripta: ladrilho, “Cripta [12]”, descrição e três resumos | same | resumos de precon/TWDA (AD-058) |
 | linha da cripta: capacidade, nome, e logo abaixo grupo, clã e disciplinas; à direita stepper e lixeira, com a linha ocupando a largura da caixa | same | 686px numa caixa de 686px, 0px de vazio à direita (LAY-121) |
 | altura da linha da cripta ~50px | same | 51px nas quatro linhas, em uma coluna a 1024px; 51px também a 768px (uma coluna) e a 1440px (duas) (LAY-111) |
@@ -166,9 +167,9 @@ Mesmo layout de `twda.running.png` (as linhas acima valem aqui), com o painel ad
 | disciplinas e botão de prévia | same | SVGs KRCG (AD-058); botão de prévia (LAY-39) |
 | cabeçalho da Biblioteca: ladrilho, “Biblioteca [90]”, descrição e três resumos | same | resumos de precon/TWDA (AD-058) |
 | barra de distribuição e pílulas “Todos” e uma por tipo | same | “Combat 34” e grupo “Combat [27]” (AD-060) |
-| grupos por tipo em duas colunas, com ícone, nome e “[N]” | differs | uma coluna a 1024px, com 686px por grupo (antes, 337px), e a página passa de 4012 para 4344px de altura; duas colunas a 1440px. Vem dos 26rem por coluna que dão lugar às badges lado a lado (LAY-122), e nenhuma linha de `## Differences from the source` a registra. “N% da biblioteca” no lugar de “N únicas” é aceito (AD-060) |
-| linha da biblioteca numa só linha: nome à esquerda, stepper e lixeira à direita, ~41px de altura | same | 42px, todos os nomes numa linha |
-| linha sem elementos esticados nem encostados | same | badges de dois tipos na largura do texto, lado a lado sob o nome, sem encostar nos controles; 64px de altura (LAY-122) |
+| grupos por tipo em duas colunas, com ícone, nome e “[N]” | same | duas colunas de 337px (LAY-125); na ordem do precon (AD-061); “N% da biblioteca” no lugar de “N únicas” (AD-060) |
+| linha da biblioteca numa só linha: nome à esquerda, stepper e lixeira à direita, ~41px de altura | differs | nome e controles na mesma fileira, mas 46px de altura (42px na passada anterior; a captura mede 42px e LAY-127 pede cerca de 41px), com 8px acima dos controles e 12px abaixo: o bloco de tipos, vazio e com altura 0, ocupa uma segunda fileira e soma os 4px de `row-gap`. Vale para toda carta de um tipo, também a 768 e 1440px. 62px com o nome em duas linhas |
+| linha sem elementos esticados nem encostados | same | badges de dois tipos na largura do texto, lado a lado em fileira própria, 4px abaixo dos controles; 68px de altura (LAY-127) |
 | cabeçalho das Sugestões: ladrilho com troféu, “Sugestões da TWDA [N]”, abas à direita, a ativa em carmim escuro | same | ativa em `rgb(58, 11, 18)` com texto `rgb(255, 94, 111)`, sem o carmim de ação (LAY-101) |
 | desenho das abas: grupo numa caixa com borda, a ativa sem sublinhado | same | caixa com borda de 1px e cantos de 10px; a ativa preenchida, em peso 600, sem sublinhado (LAY-115) |
 | cartão de sugestão: ícone ou capacidade, tipo ou clã em chip, “em N% dos TWDA”, “+ Adicionar” com espaço entre ícone e texto | same | sem disciplinas (AD-060); 101px de altura contra 82px, pela quebra na coluna estreitada (AD-056) |
@@ -219,7 +220,7 @@ Caixa “Estatísticas” de `/decks/8` a 1024px, com 720px de largura ao lado d
 | legenda: cada item num chip com borda e fundo, percentual sem parênteses | same | chips de 28px de altura, borda de 1px `rgb(56, 8, 15)`, alinhados entre si |
 | nota “… a soma pode passar de 100%.” | same | |
 
-## Conferência de LAY-109 a LAY-124
+## Conferência de LAY-109 a LAY-134
 
 | Critério | Resultado | Medida |
 | --- | --- | --- |
@@ -235,18 +236,28 @@ Caixa “Estatísticas” de `/decks/8` a 1024px, com 720px de largura ao lado d
 | LAY-118 “Estatísticas” | conforme | |
 | LAY-119 painel de “Meu estilo” | conforme | |
 | LAY-120 assinatura | conforme | “•” com `aria-hidden` |
-| LAY-121 largura inteira nas caixas | parcial | cripta, fio e nota com 254, 430, 686 e 1022px, a largura útil da caixa, a 320, 768, 1024 e 1440px; mas o comentário da TWDA, texto corrido fora das caixas, perdeu o limite de `72ch` (ver a linha dele abaixo) |
+| LAY-121 largura inteira nas caixas | conforme | cripta, fio e nota na largura útil da caixa nas quatro larguras; o comentário da TWDA voltou ao limite de `72ch`: 577px a 1024 e a 1440px |
 | LAY-123 palavras inteiras | conforme | nenhuma partida em `/twda/10109` e `/precons/sw-pb` nas quatro larguras |
-| LAY-124 nota “Avançada” | conforme | de 320 a 1920px, de 10 em 10px, com e sem barra de rolagem clássica de 15px: nenhum controle fora da borda, nada sobreposto, na cripta e na biblioteca; a 768 e 1180px a lixeira fica 9px para dentro. A biblioteca não tem carta “Avançada”; nela valem os nomes longos e as cartas de dois tipos |
+| LAY-124 nota “Avançada” | conforme | de 320 a 1920px, de 20 em 20px, com e sem barra de rolagem clássica de 15px, nos três modos: nenhum controle fora da borda, nada sobreposto |
+| LAY-125 colunas da biblioteca | conforme | duas colunas iguais a 1024px (337px) e a 1440px (505px), nunca três até 1920px; uma só quando a seção tem até 607px, duas a partir de 622px (duas de 19rem mais o vão pedem 620px) |
+| LAY-126 mesma marcação | conforme | mesmos grupos e linhas nas três páginas; só o dono tem controles |
+| LAY-127 linha do dono | parcial | mesma fileira e badges lado a lado em fileira própria; altura de 46px, não cerca de 41px (ver `deck`) |
+| LAY-128 descida dos controles | conforme | de 320 a 1920px, com e sem barra de rolagem: descem só quando a palavra mais longa, com o botão “Prévia” ao lado, não cabe; nada vaza, sobrepõe ou parte |
+| LAY-129 ordem dos tipos | conforme | pílulas e grupos nas três páginas; Conviction, Event e Power depois de Ally, por cópias |
+| LAY-130 linha da TWDA | conforme | sem tipo em texto; badges só nas cartas de dois tipos |
+| LAY-131 três modos | conforme | nas três páginas, para dono, visitante e outro usuário |
+| LAY-132 modo no endereço | conforme | `view` muda e mantém tipo e busca, a 320 e 1024px; `tactical` e valor desconhecido caem em “Agrupada por Tipo”; a prévia abre na imagem nos três modos |
+| LAY-133 controles do dono | conforme | um conjunto “−”, campo, “+” e lixeira em cada linha da cripta e da biblioteca, nos três modos |
+| LAY-134 volta ao modo e ao tipo | conforme | “+”, “−”, campo e remoção com `type=Combat`, nos três modos, voltam ao mesmo modo e tipo com o aviso; quantidade 100000 reapresenta a página no mesmo modo e tipo, com “Quantidade deve estar em 1..999” e a quantidade anterior |
 
 Linhas compactas do dono em `/decks/8`, em px:
 
 | Largura | Cripta | Biblioteca | Controle | Alvos “−” / campo / “+” / lixeira / prévia |
 | --- | --- | --- | --- | --- |
-| 1440 | 51 | 42 (64 com dois tipos) | 80×26 | 24×24 / 28×24 / 24×24 / 26×26 / 26×21 |
-| 1024 | 51 | 42 (64 com dois tipos) | 80×26 | iguais |
-| 768 | 51 | 42 (64 com dois tipos) | 80×26 | iguais |
-| 320 | 81 | 67 a 88 (89 e 110 com dois tipos) | 80×26 | iguais: alvo de toque de 24×24px em “−” e “+” |
+| 1440 | 51 | 46 (68 com dois tipos) | 80×26 | 24×24 / 28×24 / 24×24 / 26×26 / 26×21 |
+| 1024 | 51 | 46 (62 com nome em duas linhas; 68 e 84 com dois tipos) | 80×26 | iguais |
+| 768 | 51 | 46 (68 com dois tipos) | 80×26 | iguais |
+| 320 | 81 | 62 a 92 (93 a 125 com dois tipos ou nome em mais linhas) | 80×26 | iguais: alvo de toque de 24×24px em “−” e “+” |
 
 ## Telas e estados sem foto própria
 
@@ -262,7 +273,7 @@ Não entram na tabela de veredito.
 | modal “Remover este deck?” a 1024px | matches | recebe o foco, fecha com Esc e devolve o foco a “Remover deck” |
 | `/decks/18` como visitante | conforme LAY-60 e LAY-73 | sem controles do dono nem sugestões; quantidades em selo “Nx”; descrição de “Estatísticas” legível |
 | nomes nas linhas de `/twda/10109` e `/precons/sw-pb` (C26) | matches | “Consanguineous”, “Groundskeepers”, “Intervention”, “Connections”, “Manipulations” e “Excommunication” inteiras a 320, 768, 1024 e 1440px; quando falta espaço, o tipo ou o código desce para a segunda linha |
-| comentário do deck em `/twda/10109` | differs de LAY-121 | o parágrafo ocupa 720px a 1024px e 1056px a 1440px, sem limite; antes, 577px (`72ch`). LAY-121 mantém o limite no texto corrido fora das caixas, mas a regra nova vale para todo `p` dentro de `.deck-detail`, que envolve também o comentário. Visível em `twda.running.png` e `twda-admin.running.png`, cujo inventário só trata da posição do comentário |
+| comentário do deck em `/twda/10109` (LAY-121) | matches | 577px (`72ch`) a 1024 e a 1440px |
 
 ## Notas para o usuário, fora do veredito
 
@@ -271,3 +282,4 @@ Já existiam nas passadas anteriores e nenhuma linha do inventário as nomeava; 
 1. `/twda/10109` a 1024px: os chips do arquétipo encostam no primeiro cartão de resumo; a 320px encostam no campo de busca.
 2. `/decks/new`: “VISIBILIDADE” começa 4px à direita de “NOME” e dos cartões.
 3. “Meu estilo” e “Estatísticas”: 28px entre caixas de distribuição empilhadas, contra cerca de 16px na captura.
+4. Deck visto por quem não é o dono: em algumas larguras, uma badge de tipo duplo fica ao lado do nome e a outra desce. A 1024px são 2 de 8 (“Abandoning the Flesh”: “Combat” em cima, “Reaction” embaixo); a 768px, 6 de 8. LAY-122 e LAY-127 só pedem badges lado a lado na linha do dono; `/twda/10109` não mostra o caso.
