@@ -1596,6 +1596,11 @@
     gap: var(--space-1);
   }
 
+  /* The modes of the deck page, apart from the box that follows as the boxes are apart (LAY-132). */
+  .deck-page > .deck-detail-choices {
+    margin-block-end: var(--space-4);
+  }
+
   .deck-detail-distribution {
     margin-block-end: var(--space-4);
   }
@@ -2893,7 +2898,7 @@
     flex-wrap: wrap;
     align-items: center;
     column-gap: var(--space-2);
-    row-gap: var(--space-1);
+    row-gap: 0;
   }
 
   .deck-detail-section--library .deck-detail-list .deck-line--owner > .deck-line-name {
@@ -2912,6 +2917,12 @@
     order: 1;
     flex: 0 0 100%;
     justify-self: auto;
+  }
+
+  /* No row gap: a card of one type leaves its badge box empty and the empty row must add no height (LAY-127);
+     the room under the name comes from the badges themselves. */
+  .deck-detail-section--library .deck-detail-list .deck-line--owner > .deck-line-types:has(.badge:not(.visually-hidden)) {
+    margin-block-start: var(--space-1);
   }
 
   /* The name breaks only where it must, and the controls drop below it when the line cannot hold both (LAY-114). */

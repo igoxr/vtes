@@ -428,6 +428,8 @@ class DeckCardsControllerTest < ActionDispatch::IntegrationTest
 
   test "LAY-134 a failed save shows the page again in the same mode and type with the error and the previous quantity" do
     line = @deck.deck_cards.create!(card: @action, quantity: 4)
+    master = Card.create!(id: 100_002, kind: :library, name: "Blood Doll", card_type: "Master")
+    @deck.deck_cards.create!(card: master, quantity: 2)
     sign_in_as @one
 
     patch deck_card_path(@deck, line), params: { deck_card: { quantity: 1000 }, view: "banner", type: "Action" }
@@ -437,6 +439,9 @@ class DeckCardsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-detail--banner"
     assert_select "input[name=view][value=banner][checked]"
     assert_select "form[action=?] input[name=type][value=Action]", deck_card_path(@deck, line), minimum: 1
+    assert_select "section[aria-labelledby=deck-library] li.deck-line", 1
+    assert_select "section[aria-labelledby=deck-library] li.deck-line .deck-line-name a", text: "Abactor"
+    assert_select "section[aria-labelledby=deck-library] li.deck-line a", text: "Blood Doll", count: 0
     assert_select "ul.error li", /Quantidade/
     assert_select "form[action=?] input[type=number][value='4']", deck_card_path(@deck, line)
   end

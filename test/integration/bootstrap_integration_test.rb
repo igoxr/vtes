@@ -330,7 +330,20 @@ class BootstrapIntegrationTest < ActionDispatch::IntegrationTest
     assert_match(/grid-template-columns:auto minmax\(0, ?1fr\)/, declared(".deck-detail-list .deck-line--owner"))
   end
 
-  test "LAY-127 and LAY-128 the name and the controls share a row, the name basis is its longest word and the controls drop only when that does not fit" do
+  test "LAY-127 the library line of the owner has no row gap, and the badges take their room only when they show" do
+    assert_includes declared(".deck-detail-section--library .deck-detail-list .deck-line--owner"), "row-gap:0"
+    refute_match(/row-gap:var/, declared(".deck-detail-section--library .deck-detail-list .deck-line--owner"))
+    badges = declared(".deck-detail-section--library .deck-detail-list .deck-line--owner>.deck-line-types:has(.badge:not(.visually-hidden))")
+    assert_includes badges, "margin-block-start:var(--space-1)"
+    refute_match(/margin/, declared(".deck-detail-section--library .deck-detail-list .deck-line--owner>.deck-line-types"))
+  end
+
+  test "LAY-132 the modes of the deck page leave 16px below, as the boxes are apart" do
+    assert_includes declared(".deck-page>.deck-detail-choices"), "margin-block-end:var(--space-4)"
+    assert_match(/--space-4:\s*16px/, Rails.root.join("app/assets/stylesheets/tokens.css").read)
+  end
+
+  test "LAY-128 the name basis is its longest word and the controls drop only when that does not fit beside them" do
     name = declared(".deck-detail-section--library .deck-detail-list .deck-line--owner>.deck-line-name")
     assert_includes name, "flex:1 1 0"
     assert_includes name, "min-inline-size:min-content"

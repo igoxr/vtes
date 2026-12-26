@@ -308,7 +308,7 @@ Um Desenvolvedor, em sequência; depende da Fase 11. U1 = B, U2 = A, U3 = C, U4 
   Fim de fase: N3 (`Build`), `check_proofs.py`, Verifier e a passada de fotos só de `deck`, `precons`, `twda` e `twda-admin` (U4 = A).
   Commit: `feat(decks): dar os modos de exibição ao dono do deck`
 
-- [ ] **S57** Altura da linha do dono, espaço do seletor e testes nomeados - LAY-127, LAY-128, LAY-132, LAY-134 **[Desenvolvedor]**
+- [x] **S57** Altura da linha do dono, espaço do seletor e testes nomeados - LAY-127, LAY-128, LAY-132, LAY-134 **[Desenvolvedor]**
   Where: `_components.scss` (`.deck-detail-section--library .deck-detail-list .deck-line--owner`: sem `row-gap`, com margem só nas badges e nos controles que descem, para a linha ficar com cerca de 41px; seletor de modos com 16px de espaço abaixo, como as outras caixas), `bootstrap_integration_test.rb` (teste cujo nome COMECE por `LAY-128`), `deck_cards_controller_test.rb` (o teste do 422 deve falhar sem o filtro de tipo). Depende de: S56. Testes: LAY-127 sem `row-gap` na linha da biblioteca e margem só quando há badges; LAY-132 espaço abaixo do seletor igual ao das caixas; LAY-128 teste nomeado; LAY-134 422 com a lista filtrada. Incluir no `Run all`.
   Gate: o da S56
   Fim de fase: N3 (`Build`) e `check_proofs.py`; sem nova passada de fotos (AD-060 esgotada), as correções ficam registradas como não refotografadas.
