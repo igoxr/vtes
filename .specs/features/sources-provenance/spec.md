@@ -1,6 +1,8 @@
 # I1 sources-provenance Specification
 
-**Status:** P1–P15 respondidas pelo dono (`## Answers`); P16 e P17 abertas. Aguarda a aprovação explícita da spec; nenhuma fatia começa antes disso.
+**Status:** Aprovada. P1–P17 respondidas pelo dono (`## Answers`).
+
+**Approved**: 2026-12-26 - user: "P16 A, P17 A e aprovo a spec"
 
 Spec da fase I1 da guarda-chuva `.specs/features/vtes-intelligence/spec.md`. SRC-01..SRC-15 mantêm os IDs de lá; SRC-16 em diante nascem aqui.
 
@@ -45,10 +47,10 @@ O catálogo e a TWDA são importados à mão e sem procedência. A importação 
 | --- | --- | --- | --- |
 | P14 Adição direta de carta retirada a um deck (pela página da carta) | Aceitar, com marca de retirada (SRC-25) | Resposta P14 B do dono | y |
 | P15 Timeout de regex de sinal na gravação de deck (#29) | Recusar a gravação do deck com erro (SRC-26) | Resposta P15 B do dono | y |
-| P16 Registro da recusa do SRC-26 | Logar o nome do sinal | Sem o nome, o admin não sabe qual sinal corrigir; a resposta P15 não cita o log | n |
-| P17 Botões "classificar" (deck do usuário e deck da TWDA) com timeout | Erro na tela e classificação anterior mantida (SRC-26) | Gravam a classificação sem mudar linhas; a resposta P15 não os cita | n |
+| P16 Registro da recusa do SRC-26 | Logar o nome do sinal | Resposta P16 A do dono | y |
+| P17 Botões "classificar" (deck do usuário e deck da TWDA) com timeout | Erro na tela e classificação anterior mantida (SRC-26) | Resposta P17 A do dono | y |
 
-**Open questions:** P16 e P17, perguntadas junto com a aprovação.
+**Open questions:** none.
 
 ## Answers
 
@@ -72,6 +74,11 @@ Resposta literal do dono em 2026-12-27 a P14 e P15, perguntadas depois: "P14. B,
 
 - P14 Adição direta de carta retirada pela página da carta (B: aceitar com marca de retirada): "P14. B, P15. B" - criteria SRC-25
 - P15 Timeout de regex de sinal na gravação de deck (B: recusar a gravação do deck com erro): "P14. B, P15. B" - criteria SRC-26
+
+Resposta literal do dono em 2026-12-26 (item 65) a P16, P17 e à aprovação: "P16 A, P17 A e aprovo a spec"
+
+- P16 Log na recusa do SRC-26 (A: logar o nome do sinal): "P16 A, P17 A e aprovo a spec" - criteria SRC-26
+- P17 Botões "classificar" com timeout (A: erro e classificação anterior mantida): "P16 A, P17 A e aprovo a spec" - criteria SRC-26
 
 Respostas já dadas na spec guarda-chuva:
 
