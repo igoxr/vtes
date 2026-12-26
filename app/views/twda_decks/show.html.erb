@@ -62,7 +62,8 @@
 <% line = ->(entry) do
      detail::Line.new(count: entry.quantity, name: entry.name, href: (card_path(entry.card) if entry.card),
                       note: (t(".unresolved") unless entry.card), types: entry.types, comment: entry.comment,
-                      card: (entry.card if entry.kind == "crypt"), preview: entry.card)
+                      card: (entry.card if entry.kind == "crypt"), preview: entry.card,
+                      quiet_types: entry.kind == "library")
    end %>
 <% sections = deck_sections(@summary, @lines, id: "twda", type: @type, grouped: true, &line) %>
 <%= render detail.new(

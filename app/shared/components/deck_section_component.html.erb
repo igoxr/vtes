@@ -82,7 +82,7 @@
                 </span>
               </span>
             <% end %>
-            <% quiet = line.quiet_types && line.types.size == 1 %>
+            <% quiet = line.quiet_types && line.types.size == 1 && (line.card || Components::KrcgIconComponent.card_type(line.types.first)) %>
             <%# The type badges share a box, which only the owner's line draws (LAY-113); elsewhere it is display: contents. %>
             <% if line.types.any? %><%= tag.span class: "deck-line-types" do %>
               <% line.types.each do |type| %>

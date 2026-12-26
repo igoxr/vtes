@@ -1035,6 +1035,16 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "section[aria-labelledby=deck-library] .deck-detail-box:last-child li.deck-line .deck-detail-type", text: "Combat"
   end
 
+  test "LAY-129 the deck pills and groups follow the fixed order, whatever the copies" do
+    deck = lists_deck
+    deck.deck_cards.find_by!(card_id: 100_031).update!(quantity: 1)
+
+    get deck_path(deck)
+
+    assert_equal [ "Master [1]", "Action [4]" ], css_select("section[aria-labelledby=deck-library] .deck-detail-group").map { _1.text.squish[/\A\w+ \[\d+\]/] }
+    assert_equal %w[Todos Master Action Combat], css_select("section[aria-labelledby=deck-library] .deck-detail-choices label").map { _1.text.split.first }
+  end
+
   test "LAY-126 the deck library uses the shared group and line markup for the owner and for a visitor, the owner's line only adding the controls" do
     deck = lists_deck
     group = "section.deck-detail-section--library > .deck-detail-boxes > .deck-detail-box > h3.deck-detail-group + ul.deck-detail-list > li.deck-line"

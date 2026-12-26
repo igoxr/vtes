@@ -99,11 +99,13 @@ module DeckSummaryHelper
     ].compact
   end
 
+  # The order of the library's types (pills, bar and panels) on the deck, TWDA and precon pages, the one
+  # of the approved precon capture; a type outside it follows, in the distribution's order (LAY-129).
+  TYPE_ORDER = [ "Master", "Action", "Political Action", "Action Modifier", "Combat", "Reaction", "Equipment", "Retainer", "Ally" ].freeze
+
   # The crypt and library of a detail page, summaries over every line and the lines the filter
   # left, drawn by the block. `grouped` puts the library in one box per type.
-  # `type_order` fixes the order of the library's types (pills, bar and panels) instead of the
-  # distribution's; a type outside it follows, in the distribution's order.
-  def deck_sections(summary, lines, id:, type:, grouped:, type_order: [], &line)
+  def deck_sections(summary, lines, id:, type:, grouped:, &line)
     %w[crypt library].map do |kind|
       count = summary.section(kind).sum(&:quantity)
       shown = lines.fetch(kind)
@@ -112,7 +114,7 @@ module DeckSummaryHelper
       elsif kind == "crypt"
         { description: crypt_description(summary.crypt), summary: crypt_summary_cards(summary.crypt) }
       else
-        library_extras(summary, shown, type:, grouped:, type_order:, &line)
+        library_extras(summary, shown, type:, grouped:, &line)
       end
 
       Components::DeckDetailComponent::Section.new(id: "#{id}-#{kind}", kind:, count:, title: t("deck_detail.sections.#{kind}", count:),
@@ -132,12 +134,12 @@ module DeckSummaryHelper
   end
 
   private
-    def library_extras(summary, shown, type:, grouped:, type_order:, &line)
+    def library_extras(summary, shown, type:, grouped:, &line)
       library = summary.library
 
       { description: library_description(library), summary: library_summary_cards(library),
-        distribution: Components::DeckDetailComponent::Distribution.new(rows: in_order(library.distribution, type_order, &:first), total: library.total, selected: type),
-        groups: (in_order(deck_groups(summary, shown, type:, &line), type_order, &:title) if grouped) }
+        distribution: Components::DeckDetailComponent::Distribution.new(rows: in_order(library.distribution, TYPE_ORDER, &:first), total: library.total, selected: type),
+        groups: (in_order(deck_groups(summary, shown, type:, &line), TYPE_ORDER, &:title) if grouped) }
     end
 
     def deck_groups(summary, lines, type:, &line)

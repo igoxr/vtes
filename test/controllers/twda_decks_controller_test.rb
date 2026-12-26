@@ -627,6 +627,32 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "section.deck-detail-section--library li.deck-line--owner", 0
   end
 
+  test "LAY-129 the TWDA pills, bar and groups follow the fixed order of the precon" do
+    detailed_deck
+
+    get twda_deck_path("det")
+
+    assert_equal [ "Todos 4", "Master 1 25%", "Action 2 50%", "Combat 2 50%", "Reaction 1 25%" ], cells(".deck-detail-section--library .deck-detail-choices label")
+    assert_equal [ "Master [1] 25% da biblioteca", "Action [2] 50% da biblioteca", "Reaction [1] 25% da biblioteca" ], cells(".deck-detail-group")
+  end
+
+  test "LAY-130 a single type with an icon is only the icon for a screen reader, two types keep their badges and the crypt line keeps its type" do
+    detailed_deck
+
+    get twda_deck_path("det")
+
+    vessel = css_select(".deck-detail-section--library .deck-line").find { _1.text.include?("Vessel") }
+    assert_select vessel, ".deck-line-icon svg", 1
+    assert_select vessel, ".deck-detail-type.visually-hidden", text: "Master"
+    ghost = css_select(".deck-detail-section--library .deck-line").find { _1.text.include?("Ghost") }
+    assert_select ghost, ".deck-detail-type.visually-hidden", text: "Reaction"
+    assert_includes ghost.text, "não resolvida"
+    assert_includes ghost.text, "sumiu"
+    touch = css_select(".deck-detail-section--library .deck-line").find { _1.text.include?("Touch") }
+    assert_select touch, ".deck-detail-type:not(.visually-hidden)", 2
+    assert_select ".deck-detail-section--crypt .deck-line .deck-detail-type", text: "Vampire"
+  end
+
   test "LAY-25 a crypt line carries capacity, group, clan and disciplines, and the library boxes count each card once" do
     detailed_deck
 
@@ -635,8 +661,8 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "2x Abaddon Cap. 8 G7 Salubri Vampire" ], lines("crypt")
     assert_select ".deck-detail-attributes svg[role=img][aria-label=?][data-krcg=?]", "Auspex superior", "disc/sup/aus"
     assert_select ".deck-detail-attributes svg[role=img][aria-label=?][data-krcg=?]", "Dominate inferior", "disc/inf/dom"
-    assert_equal [ "Action [2] 50% da biblioteca", "Master [1] 25% da biblioteca", "Reaction [1] 25% da biblioteca" ], cells(".deck-detail-group")
-    assert_equal [ "2x Touch (Adv) Action Combat — boa", "1x Vessel Master", "1x Ghost não resolvida Reaction — sumiu" ], lines("library")
+    assert_equal [ "Master [1] 25% da biblioteca", "Action [2] 50% da biblioteca", "Reaction [1] 25% da biblioteca" ], cells(".deck-detail-group")
+    assert_equal [ "1x Vessel Master", "2x Touch (Adv) Action Combat — boa", "1x Ghost não resolvida Reaction — sumiu" ], lines("library")
     assert_no_match(/\b(Jyhad|KoT|V5)\b/, css_select(".deck-detail-list").map(&:text).join)
   end
 
@@ -673,7 +699,7 @@ class TwdaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-detail-section--crypt .deck-detail-description", "1 vampiro único · Grupos G7 · Salubri"
     assert_equal [ "Composição", "Foco Principal", "Suporte & Economia" ], cells(".deck-detail-section--library dt")
     assert_select ".deck-detail-section--library .deck-detail-description", "4 cópias totais · 3 cartas distintas · 4 categorias"
-    assert_equal [ "Todos 4", "Action 2 50%", "Combat 2 50%", "Master 1 25%", "Reaction 1 25%" ], cells(".deck-detail-distribution label")
+    assert_equal [ "Todos 4", "Master 1 25%", "Action 2 50%", "Combat 2 50%", "Reaction 1 25%" ], cells(".deck-detail-distribution label")
 
     get twda_deck_path("det", type: "Combat")
 

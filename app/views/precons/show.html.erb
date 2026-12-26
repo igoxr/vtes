@@ -10,9 +10,7 @@
                       card: (entry.card if entry.kind == "crypt"), clan: false, quiet_types: true,
                       code: (@precon.code if entry.kind == "library"))
    end %>
-<%# The order of the types in the approved capture of this page. %>
-<% type_order = [ "Master", "Action", "Political Action", "Action Modifier", "Combat", "Reaction", "Equipment", "Retainer", "Ally" ] %>
-<% sections = deck_sections(@summary, @lines, id: "precon", type: @type, grouped: @view == "grouped", type_order:, &line) %>
+<% sections = deck_sections(@summary, @lines, id: "precon", type: @type, grouped: @view == "grouped", &line) %>
 <%= render detail.new(
       title: @precon.label,
       kicker: [ [ t(".kicker"), :deck ] ],

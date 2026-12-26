@@ -33,6 +33,16 @@ class Components::DeckSectionComponentTest < ViewComponent::TestCase
     assert_equal entries.map(&:id), page.all("button[data-card-preview-template-param]").map { _1["data-card-preview-template-param"] }
   end
 
+  test "LAY-130 a single type without an icon stays as text, and one with an icon is only for a screen reader" do
+    render_inline Components::DeckSectionComponent.new(section: section([
+      Line.new(count: 1, name: "Odd", types: [ "Zzz Unknown" ], quiet_types: true),
+      Line.new(count: 1, name: "Doll", types: [ "Master" ], quiet_types: true) ]))
+
+    assert_no_selector ".deck-line:first-child .deck-detail-type.visually-hidden"
+    assert_selector ".deck-line:first-child .deck-detail-type", text: "Zzz Unknown"
+    assert_selector ".deck-line:last-child .deck-detail-type.visually-hidden", text: "Master", visible: :all
+  end
+
   test "LAY-62 a line with actions shows them in place of the count and keeps the card link and the advanced note" do
     actions = '<div class="deck-line-controls">controls</div>'.html_safe
     render_inline Components::DeckSectionComponent.new(section: section([ Line.new(count: 2, name: "Alan", href: "/cards/2", note: "(Avançada)", actions:) ]))
