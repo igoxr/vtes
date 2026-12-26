@@ -1,11 +1,11 @@
 # Layout Adjustments verification
 
-verified_sha: 4def238a5692926051220f2ac4bbcdb2c52f1dae
+verified_sha: 8edc706a3d246126158d4d9f90b3ec52bc7e6dfe
 **Verdict**: PASS
-**Proofs**: `proofs.md` at 918aae6 (regenerated right after this report)
+**Proofs**: `proofs.md` at d12b3f1 (regenerated right after this report)
 **Verifier**: independent sub-agent (author != verifier)
 
-Scope: Phase 12, S52 to S56 (c0c030f, 13ab0a7, cc6f5e8, 1c66681, 6cb3b38): LAY-125 to LAY-134, LAY-122 as adjusted, AD-061, read from `git diff 242f42c..ef7b35b -- app config test`. 4def238 adds only pictures, `screens.md` and `tasks.md`. Earlier slices were judged in 24be62e, 2c92cfe and 918aae6. This round was asked for by the orchestrator; the "one Verifier per feature" warning of the gate stands.
+Scope: slice S57, 8edc706 (LAY-127, LAY-128, LAY-132, LAY-134; `git diff d04564d..HEAD -- app config test`: three CSS rules and four tests). Phase 12, S52 to S56, was judged in d12b3f1 (PASS); its probes are kept below. This round was asked for by the orchestrator; the "one Verifier per feature" warning of the gate stands.
 
 ## Findings
 
@@ -16,6 +16,17 @@ No new finding. The one from 91edc37, closed; S52 and S53 later replaced its 26r
 | At 1024px and 1440px the owner's library lines on `/decks/:id` did not hold their controls: the 12rem name column of LAY-122 in 19rem columns (LAY-104) | computed again at HEAD: 49px over at 1024px and 53px at 1440px with 19rem; with 26rem, 300px and 119px to spare, and no overflow at any viewport from 320 to 1920px | `.deck-page .deck-detail-boxes` with a 26rem minimum | 37fbae0 |
 
 ## Probes
+
+S57, arithmetic over the stylesheet compiled at HEAD, not seen in a browser (AD-014) nor in new pictures:
+
+- One type (LAY-127): the hidden badge is out of the flow, so its box has no height, and with `row-gap: 0` and no margin it adds nothing: 26 controls + 14 padding + 2 border = 42px, evenly above and below, the height the capture has. "Faixas" has its own padding: 44px.
+- Two types: `:has(.badge:not(.visually-hidden))` gives the badges 4px above. The same holds for a single type without an icon, whose badge shows.
+- `:has()` not supported: only that rule is dropped, and the badges sit right under the row, 0px apart, with no overlap. The app already uses `:has()` elsewhere.
+- Controls that drop (LAY-128): a row of their own under the name, no overlap. The widths did not change: no leak from 320 to 1920px, with or without a classic scrollbar, in any mode.
+- Mode selector (LAY-132): 16px below. The selector reaches only the direct child of `.deck-page`; the type pills, the crypt, precon and TWDA are untouched.
+- Tests, not tautological: the LAY-127 test fails with the 4px gap back or without the `:has()` rule, the LAY-132 one without the margin, and the 422 one of LAY-134 now fails when the page loses the type filter. The LAY-128 test starts with its ID and keeps every assertion it had.
+
+S52 to S56, from d12b3f1:
 
 Layout: arithmetic over the stylesheet compiled at HEAD, viewports from 320 to 1920px, sidebar open, with an overlay scrollbar and with a classic one of 15px. Behavior: a throwaway request test against the real controllers, outside the repository. No browser of its own (AD-014).
 
@@ -39,21 +50,22 @@ Layout: arithmetic over the stylesheet compiled at HEAD, viewports from 320 to 1
 - Last card of the filtered type removed: 200, "Nenhuma carta encontrada.", the crypt and "Todos" still there. The type's pill is gone, so no pill is checked.
 - Regression: the crypt keeps its grid, 26rem columns and `minmax(0, 1fr)` (LAY-103, LAY-111, LAY-124); LAY-100, LAY-113, LAY-114, LAY-121 and LAY-123 rules untouched. Statistics and "Meu estilo" are outside the diff.
 - Rewritten tests: LAY-103/104, LAY-122 and LAY-124 swap the 12rem and 26rem for the new rules, and the TWDA ones swap order and labels, as the approved criteria ask. None dropped without a replacement.
-- New tests, not tautological: with the code altered in memory, the LAY-129 to LAY-134 tests fail when the mode and type are not sent back, when unknown modes are accepted, when the mode is ignored, when the order is by copies, and when the owner check is removed. One alteration passes, see Notes.
+- New tests, not tautological: with the code altered in memory, the LAY-129 to LAY-134 tests fail when the mode and type are not sent back, when unknown modes are accepted, when the mode is ignored, when the order is by copies, and when the owner check is removed. The one that passed then, the 422 without its type filter, fails since S57.
 
 ## Gate
 
-Gate: fim do incremento / antes do merge | HEAD ef7b35b | nível exigido N3 | executado N3
+Gate: fim do incremento / antes do merge | HEAD 8edc706 | nível exigido N3 | executado N3
 `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci` -> EXIT=0
 - Setup, RuboCop, gem audit, importmap audit, Brakeman, Sass, seeds: pass
-- Tests: Rails: 1686 runs, 13952 assertions, 0 failures, 0 errors, 0 skips
-- HEAD identical before and after. The screens sub-agent rewrote pictures in `captures/` meanwhile, nothing under `app` or `test`.
+- Tests: Rails: 1688 runs, 13968 assertions, 0 failures, 0 errors, 0 skips
+- HEAD identical before and after, tree clean.
 Não coberto: navegador (AD-014). Veredito do gate: PASS.
 
 ## Notes
 
-- The owner's library line of a single type is about 46px high, not the 41 of LAY-104 and LAY-127, with its content 2px above the centre. The hidden type badge still takes a row of its own (`flex: 0 0 100%`, no height), and the 4px `row-gap` is added for it. Seen in `deck.running.png`. Cosmetic; a fix is to drop the `row-gap` and give the badges and the dropped controls a margin.
-- The 422 test of LAY-134 passes with the type filter dropped from the page: it reads the hidden field, not the list. The code does filter. The "last card" test checks only the status and the count.
+- The 46px line and the mode selector touching the crypt, both in `screens.md`, are fixed by 8edc706, by calculation. No picture shows it yet.
+- Controls that drop sit 0px under the name's row; it was 4px. tasks.md planned a margin for them too, and only the badges got one. At 320px most names drop their controls, so it shows there. Cosmetic: nothing overlaps.
+- The "last card" test of LAY-134 checks only the status and the count.
 - The LAY-124 test still says "only the crypt line drops the name floor"; the library dropped it too.
 - Adding a card, from a suggestion too, returns to the default mode. LAY-134 covers only changing and removing.
 - The owner's hint in the deck's header ("Ajuste quantidades inline...") lost its `max-inline-size: 22rem`: the LAY-121 rule is more specific than `.deck-page-hint`. It dates from c3a725f, not from S51. The pictures at 1024px show it: two lines before, one line of about 371px now, still right-aligned as LAY-107 asks. With 19px more, it drops under the title slightly sooner. Cosmetic; either remove the dead 22rem or raise that selector.
