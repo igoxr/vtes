@@ -22,7 +22,7 @@
   Where: `Sources::Downloader`, `SyncJob`, `recurring.yml`, `CardImage`
 - [x] **S7** Sinal com timeout: aviso na TWDA, recusa no deck - SRC-23, SRC-26
   Where: `Strategy::SignalTimeout`, `Config`, `Classifier`, `Twda::Importer`, controllers
-- [ ] **S8** Inteiro fora de 4 bytes no formulário de estratégia responde 422 - SRC-24
+- [x] **S8** Inteiro fora de 4 bytes no formulário de estratégia responde 422 - SRC-24
   Where: `Strategy`, `Strategy::Signal`, `Strategy::Setting`, controllers admin
 
 ## Handoff

@@ -132,6 +132,66 @@ class Admin::ComboSignaturesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ false, [] ], [ signature.reload.active, signature.signature_cards.to_a ]
   end
 
+  test "SRC-24 an integer outside the 4-byte range on the edit form is a 422 with a field error and nothing written or audited" do
+    signature = strategy("combo").combo_signatures.create!(name: "Engine Combo", position: 7)
+    signature.signature_cards.create!(card_id: @engine.id, min_quantity: 1, alternative_group: 1)
+    signature.crypt_requirements.create!(kind: "card", value: @vampire.id.to_s)
+    before = signatures
+    sign_in_as @admin
+
+    card = "strategy_combo_signature[signature_cards_attributes][0]"
+    [ [ "strategy_combo_signature[position]", 2_147_483_648 ],
+      [ "strategy_combo_signature[position]", -2_147_483_649 ],
+      [ "#{card}[card_id]", 2_147_483_648 ],
+      [ "#{card}[min_quantity]", 2_147_483_648 ],
+      [ "#{card}[alternative_group]", 2_147_483_648 ],
+      [ "#{card}[alternative_group]", -2_147_483_649 ],
+      [ "strategy_combo_signature[crypt_requirements_attributes][0][value]", 2_147_483_648 ] ].each do |name, value|
+      get edit_admin_combo_signature_path(signature)
+      assert_no_difference -> { Strategy::ConfigAudit.count }, name do
+        submit_form admin_combo_signature_path(signature), "strategy_combo_signature[name]" => "Renamed", name => value
+      end
+
+      assert_response :unprocessable_content, name
+      assert_equal before, signatures, name
+      field = css_select("[name='#{name}']").first
+      assert_includes field["class"], "is-invalid", name
+      assert_predicate feedback_for(field), :present?, name
+    end
+  end
+
+  test "SRC-24 an integer outside the 4-byte range on the new form creates nothing and records no audit" do
+    before = signatures
+    sign_in_as @admin
+
+    get new_admin_combo_signature_path
+    assert_no_difference -> { Strategy::ConfigAudit.count } do
+      submit_form admin_combo_signatures_path,
+                  { "strategy_combo_signature[name]" => "Engine Combo", "strategy_combo_signature[position]" => "99999999999999999999" }
+                    .merge(card_fields(0, @engine.id, 1, 1))
+    end
+
+    assert_response :unprocessable_content
+    assert_equal before, signatures
+    field = css_select("[name='strategy_combo_signature[position]']").first
+    assert_includes field["class"], "is-invalid"
+    assert_equal "Ordem deve ser menor ou igual a 2147483647", feedback_for(field)
+  end
+
+  test "SRC-24 the limits of the 4-byte range are still accepted" do
+    sign_in_as @admin
+    get new_admin_combo_signature_path
+    submit_form admin_combo_signatures_path,
+                { "strategy_combo_signature[name]" => "Engine Combo", "strategy_combo_signature[position]" => "-2147483648" }
+                  .merge(card_fields(0, @engine.id, 2_147_483_647, -2_147_483_648), card_fields(1, @piece.id, 1, 2_147_483_647))
+
+    assert_redirected_to admin_strategies_path
+    signature = Strategy::ComboSignature.find_by!(name: "Engine Combo")
+    assert_equal(-2_147_483_648, signature.position)
+    assert_equal [ [ 2_147_483_647, -2_147_483_648 ], [ 1, 2_147_483_647 ] ],
+                 signature.signature_cards.order(:id).pluck(:min_quantity, :alternative_group)
+  end
+
   test "STRAT-26 a visitor is sent to sign in and a non-admin, moderator included, gets 404 with nothing changed" do
     signature = Strategy::ComboSignature.find_by!(name: "Chameleon")
     before = [ signatures, Strategy::ConfigAudit.count ]

@@ -6,8 +6,9 @@ class Strategy
 
     belongs_to :combo_signature, class_name: "Strategy::ComboSignature", inverse_of: :signature_cards
 
-    validates :card_id, :alternative_group, numericality: { only_integer: true }
-    validates :min_quantity, numericality: { only_integer: true, greater_than_or_equal_to: 1 }
+    validates :card_id, numericality: { only_integer: true }
+    validates :alternative_group, numericality: { only_integer: true, greater_than_or_equal_to: INTEGERS.min, less_than_or_equal_to: INTEGERS.max }
+    validates :min_quantity, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: INTEGERS.max }
     # STRAT-26: the ID resolves to a library card of the catalog.
     validate :card_is_in_library, on: :admin
 

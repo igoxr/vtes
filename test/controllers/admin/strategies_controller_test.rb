@@ -136,6 +136,60 @@ class Admin::StrategiesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "SRC-24 an integer outside the 4-byte range on the edit form is a 422 with a field error and nothing written or audited" do
+    bleed = strategy("bleed")
+    before = configuration
+    sign_in_as @admin
+
+    { [ "strategy[min_points]", 2_147_483_648 ] => "Pontos mínimos deve ser menor ou igual a 2147483647",
+      [ "strategy[tie_break_position]", 2_147_483_648 ] => "Ordem de desempate deve ser menor ou igual a 2147483647",
+      [ "strategy[tie_break_position]", -2_147_483_649 ] => "Ordem de desempate deve ser maior ou igual a -2147483648",
+      [ "strategy[signals_attributes][0][weight]", 2_147_483_648 ] => "Peso deve ser menor ou igual a 2147483647" }.each do |(name, value), message|
+      get edit_admin_strategy_path(bleed)
+      assert_no_difference -> { Strategy::ConfigAudit.count }, name do
+        submit_form admin_strategy_path(bleed), "strategy[name]" => "Sangria", name => value
+      end
+
+      assert_response :unprocessable_content, name
+      assert_equal before, configuration, name
+      field = css_select("[name='#{name}']").first
+      assert_includes field["class"], "is-invalid", name
+      assert_equal message, feedback_for(field), name
+    end
+  end
+
+  test "SRC-24 an integer outside the 4-byte range on the new form creates nothing and records no audit" do
+    before = configuration
+    sign_in_as @admin
+
+    %w[strategy[min_points] strategy[tie_break_position] strategy[signals_attributes][0][weight]].each do |name|
+      get new_admin_strategy_path
+      assert_no_difference [ -> { Strategy.count }, -> { Strategy::Signal.count }, -> { Strategy::ConfigAudit.count } ] do
+        submit_form admin_strategies_path,
+                    { "strategy[name]" => "Stealth", "strategy[key]" => "stealth", "strategy[kind]" => "score",
+                      "strategy[min_points]" => "8", "strategy[ratio_threshold]" => "0.15", "strategy[tie_break_position]" => "5",
+                      "strategy[signals_attributes][0][source]" => "text", "strategy[signals_attributes][0][pattern]" => "stealth",
+                      "strategy[signals_attributes][0][weight]" => "2" }.merge(name => "99999999999999999999")
+      end
+
+      assert_response :unprocessable_content, name
+      assert_equal before, configuration, name
+      assert_includes css_select("[name='#{name}']").first["class"], "is-invalid", name
+    end
+  end
+
+  test "SRC-24 the limits of the 4-byte range are still accepted" do
+    bleed = strategy("bleed")
+    sign_in_as @admin
+    get edit_admin_strategy_path(bleed)
+    submit_form admin_strategy_path(bleed), "strategy[min_points]" => "2147483647", "strategy[tie_break_position]" => "-2147483648",
+                "strategy[signals_attributes][0][weight]" => "2147483647"
+
+    assert_redirected_to admin_strategies_path
+    assert_equal [ 2_147_483_647, -2_147_483_648, 2_147_483_647 ],
+                 [ bleed.reload.min_points, bleed.tie_break_position, bleed.signals.order(:id).first.weight ]
+  end
+
   test "STRAT-26 the key none is refused on the form because it is the value of Sem estratégia definida" do
     sign_in_as @admin
     get new_admin_strategy_path

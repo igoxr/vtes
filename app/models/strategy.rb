@@ -6,6 +6,8 @@ class Strategy < ApplicationRecord
   KEY_FORMAT = /\A[a-z][a-z0-9_]*\z/
   AUDITED = %w[key name kind active min_points ratio_threshold tie_break_position].freeze
   SCORE_PARAMETERS = %i[min_points ratio_threshold tie_break_position].freeze
+  # The 4-byte integer columns of the configuration: beyond it the save raises (SRC-24).
+  INTEGERS = (-(2**31)..(2**31) - 1)
 
   has_many :signals, class_name: "Strategy::Signal", inverse_of: :strategy, dependent: :destroy
   has_many :combo_signatures, class_name: "Strategy::ComboSignature", inverse_of: :strategy, dependent: :restrict_with_exception
@@ -26,9 +28,10 @@ class Strategy < ApplicationRecord
     validates :key, format: { with: KEY_FORMAT }, exclusion: { in: ->(_) { [ Correction::NONE ] } }, uniqueness: true
     validates :name, uniqueness: true
     validates :kind, uniqueness: { conditions: -> { where(kind: "toolbox") } }, if: -> { kind == "toolbox" }
-    validates :min_points, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, if: :score?
+    validates :min_points, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: INTEGERS.max }, if: :score?
     validates :ratio_threshold, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 1 }, if: :score?
-    validates :tie_break_position, numericality: { only_integer: true }, uniqueness: true, if: :score?
+    validates :tie_break_position, numericality: { only_integer: true, greater_than_or_equal_to: INTEGERS.min, less_than_or_equal_to: INTEGERS.max },
+                                   uniqueness: true, if: :score?
     validates(*SCORE_PARAMETERS, absence: true, unless: :score?)
     validate :key_unchanged, :kind_unchanged
   end

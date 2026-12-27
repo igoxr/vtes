@@ -10,7 +10,7 @@ class Strategy
 
     validates :source, inclusion: { in: SOURCES }
     validates :pattern, presence: true
-    validates :weight, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+    validates :weight, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: INTEGERS.max }
     validate :pattern_completes_over_catalog, on: :admin, if: -> { source == "text" && pattern.present? }
 
     private

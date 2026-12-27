@@ -15,7 +15,7 @@ class Strategy
                                   reject_if: ->(attributes) { attributes["id"].blank? && attributes["kind"].blank? }
 
     validates :name, presence: true
-    validates :position, numericality: { only_integer: true }
+    validates :position, numericality: { only_integer: true, greater_than_or_equal_to: INTEGERS.min, less_than_or_equal_to: INTEGERS.max }
 
     # STRAT-26: what an admin submits; the seed skips these.
     with_options on: :admin do
