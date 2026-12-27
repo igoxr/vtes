@@ -124,6 +124,20 @@ class Catalog::CardReferenceTest < ActiveSupport::TestCase
     assert_equal only_leading, Catalog::CardReference.resolve([ ref("library", "Slaughterhouse, The") ]).values.first
   end
 
+  test "SRC-18 the active card wins over a retired homonym, and a retired card alone still resolves" do
+    reprint = library(100_030, "Blood Doll")
+    Card.update_all("name_search = unaccent(name)")
+    @blood_doll.update!(retired_at: Time.current)
+
+    assert_equal reprint, resolve_one(:library, "Blood Doll")
+    reprint.update!(retired_at: Time.current)
+    assert_equal [ @blood_doll, reprint ], resolve_one(:library, "Blood Doll")
+
+    @theo_g2.update!(retired_at: Time.current)
+    assert_equal @theo_g2, resolve_one(:crypt, "Theo Bell (G2)")
+    assert_equal @theo_g6, resolve_one(:crypt, "Theo Bell (G6)")
+  end
+
   test "the label of every card resolves back to that same card (DECK-17)" do
     cards = Card.order(:id).to_a
     references = cards.map { Catalog::CardReference.parse(_1.kind, Catalog::CardReference.label(_1)) }

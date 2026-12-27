@@ -66,7 +66,7 @@ class CollectionImportsController < ApplicationController
       @valid_count = @import.valid_rows.count
       @rejected_count = @import.rejected_rows.count
       @current_count = Current.user.collection_items.count
-      @page = Catalog::ResultPage.new(records: scope.offset((page - 1) * PER_PAGE).limit(PER_PAGE).to_a,
+      @page = Catalog::ResultPage.new(records: scope.includes(:printing).offset((page - 1) * PER_PAGE).limit(PER_PAGE).to_a,
                                       page:, per_page: PER_PAGE, total_count: scope.count)
     end
 

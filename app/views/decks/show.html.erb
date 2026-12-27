@@ -6,7 +6,7 @@
 <% line = ->(entry) do
      Components::DeckSectionComponent::Line.new(
        count: entry.quantity, name: entry.name, href: card_path(entry.card), types: entry.types, preview: entry.card,
-       card: (entry.card if entry.kind == "crypt"), note: (t(".advanced") if entry.card.advanced?), quiet_types: true,
+       card: (entry.card if entry.kind == "crypt"), note: (t(".advanced") if entry.card.advanced?), quiet_types: true, retired: entry.card.retired_at.present?,
        actions: (controls[entry.card.id] ||= render("decks/line_controls", deck: @deck, line: @deck_cards.fetch(entry.card.id), list: list_params) if @owner))
    end %>
 <% crypt, library = deck_sections(@summary, @shown, id: "deck", type: @type, grouped: @view != "flat", &line) %>

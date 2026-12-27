@@ -2,7 +2,8 @@ module Collection
   # Resolves the printing a CSV row points at (COL-07, COL-09). With a card id
   # the printing is (card_id, set_abbrev) and the name is informative only;
   # without it, it is the exact (set_abbrev, card_name). Never picks one of
-  # several: a name shared by two printings of a set is :ambiguous.
+  # several: a name shared by two printings of a set is :ambiguous. By name, an
+  # active printing wins over a retired homonym (SRC-18).
   class PrintingReference
     Reference = Data.define(:set_abbrev, :card_id, :card_name)
 
@@ -20,6 +21,7 @@ module Collection
             found_by_id.fetch([ reference.card_id, reference.set_abbrev ], []).first || :not_found
           else
             matches = found_by_name.fetch([ reference.set_abbrev, reference.card_name ], [])
+            matches = matches.reject(&:retired_at).presence || matches
             matches.size > 1 ? :ambiguous : (matches.first || :not_found)
           end
         [ reference, outcome ]

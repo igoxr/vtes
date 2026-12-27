@@ -30,6 +30,7 @@
     <div class="card-detail-heading">
       <h1><%= @card.name %></h1>
       <span class="card-detail-badges">
+        <%= retired_badge(@card) %>
         <%= render Components::BadgeComponent.new(safe_join([ *@card.card_type.split("/").map { card_type_icon(_1.strip) }, @card.card_type ]), tone: @card.kind.to_sym) %>
         <% if @card.crypt_group.present? %><%= render Components::BadgeComponent.new(t(".group_badge", group: @card.crypt_group), variant: :outline) %><% end %>
         <% if @card.capacity %>

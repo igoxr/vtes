@@ -70,6 +70,7 @@
               <% else %>
                 <%= line.name %>
               <% end %>
+              <% if line.retired %><%= render Components::BadgeComponent.new(t("cards.retired"), variant: :outline, class: "card-retired") %><% end %>
             </span>
             <% if line.note %><em><%= line.note %></em><% end %>
             <% if card = line.card %>

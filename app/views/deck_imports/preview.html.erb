@@ -42,12 +42,13 @@
               <td>
                 <% if line.ambiguous? %>
                   <%= select_tag "resolutions[#{line.number}]",
-                                 options_for_select(line.candidates.map { [ Catalog::CardReference.label(_1), _1.id ] }, line.card&.id),
+                                 options_for_select(line.candidates.map { [ [ Catalog::CardReference.label(_1), (t("cards.retired") if _1.retired_at) ].compact.join(" - "), _1.id ] }, line.card&.id),
                                  include_blank: t(".choose"), id: "resolution_#{line.number}",
                                  "aria-label": t(".choice", line: line.number), class: "form-select form-select-sm d-inline-block w-auto" %>
                 <% end %>
                 <% if line.resolved? %>
                   <span><%= Catalog::CardReference.label(line.card) %></span>
+                  <%= retired_badge(line.card) %>
                 <% else %>
                   <span class="error"><%= line.error_messages.join("; ") %></span>
                 <% end %>

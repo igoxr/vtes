@@ -12,7 +12,7 @@
 - [x] **S2** Ausente é retirado, com guarda de 1%; busca e sugestões ignoram - SRC-04, SRC-09, SRC-17, SRC-27
   Where: `retired_at`, `Catalog::Importer`, `CardSearch`, filtros, `Deck::Suggestions`
   Reescreve os testes de poda em `test/models/catalog/importer_test.rb`
-- [ ] **S3** Carta retirada entra em coleção, deck, importação e cópia, marcada - SRC-18, SRC-25
+- [x] **S3** Carta retirada entra em coleção, deck, importação e cópia, marcada - SRC-18, SRC-25
   Where: marca de retirada, `CardReference`, `Collection::PrintingReference`, views
 - [ ] **S4** Importar o `vtes.json`, ver rulings na página da carta e link para o vdb.im - SRC-07, SRC-16, SRC-19, SRC-14
   Where: `Sources::KrcgCards`, `KrcgCardsImporter`, rake, `cards/show`

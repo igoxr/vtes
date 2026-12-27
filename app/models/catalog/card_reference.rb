@@ -41,6 +41,7 @@ module Catalog
     # within the reference's kind; a stated group or advanced flag then filters.
     # The name as written wins; only when it finds nothing is the other form of
     # a leading/trailing article tried ("The Coven" <-> "Coven, The").
+    # An active card wins over a retired homonym; a retired one alone resolves (SRC-18).
     def self.resolve(references)
       references = references.uniq
       alternates = references.to_h { |reference| [ reference, article_alternate(reference.name) ] }.compact
@@ -51,6 +52,7 @@ module Catalog
         if found.empty? && alternates.key?(reference)
           found = matches.fetch([ reference.kind, alternates[reference] ], []).select { |card| qualified?(card, reference) }
         end
+        found = found.reject(&:retired_at).presence || found
         outcome = found.size == 1 ? found.first : (found.empty? ? :not_found : found.sort_by(&:id))
         [ reference, outcome ]
       end

@@ -1,4 +1,9 @@
 module CardsHelper
+  # The mark of a retired card or printing (SRC-18, SRC-25); nil for an active one.
+  def retired_badge(record)
+    render(Components::BadgeComponent.new(t("cards.retired"), variant: :outline, class: "card-retired")) if record&.retired_at
+  end
+
   # Glyphs of the KRCG clan font (vtes-clans.otf), keyed by clan name. No glyph: text only.
   # Disciplines and card types are KRCG SVGs (Components::KrcgIconComponent, LAY-38).
   CLAN_ICONS = {

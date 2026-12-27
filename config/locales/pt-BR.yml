@@ -537,6 +537,7 @@ pt-BR:
       message: "Nenhum bundle ou precon carregado tem este endereço."
       back: "Voltar aos bundles e precons"
   cards:
+    retired: "Retirada"
     index:
       title: "Catálogo de cartas"
     search_form:

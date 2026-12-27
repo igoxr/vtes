@@ -17,7 +17,7 @@
       <% card.printings.sort_by(&:id).each do |printing| %>
         <% set = printing.card_set %>
         <tr>
-          <td><%= set.full_name.presence || set.abbrev %></td>
+          <td><%= set.full_name.presence || set.abbrev %> <%= retired_badge(printing) %></td>
           <td><%= set.release_date ? l(set.release_date) : t(".not_informed") %></td>
           <td>
             <%# A segment that is a loaded bundle/precon links to its page (LRF-10); any other stays text (LRF-11). %>

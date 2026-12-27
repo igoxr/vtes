@@ -61,6 +61,7 @@
               <div class="collection-item-info">
                 <p class="collection-item-name">
                   <%= link_to card.name, card_path(card) %>
+                  <%= retired_badge(item.printing) %>
                   <% if card.crypt? %>
                     <% details = [ (t(".group", group: card.crypt_group) if card.crypt_group.present?), (t(".advanced") if card.advanced) ].compact.join(", ") %>
                     <span>(<%= details %>)</span>

@@ -46,6 +46,18 @@ class Collection::PrintingReferenceTest < ActiveSupport::TestCase
     assert_equal @lodin_v5, resolve_one(ref("V5", "Lodin (Olaf Holte)"))
   end
 
+  test "SRC-18 by name the active printing wins over a retired homonym; by card_id the retired one resolves" do
+    @base_kot.update!(retired_at: Time.current)
+
+    assert_equal @adv_kot, resolve_one(ref("KoT", "Anson"))
+    assert_equal @base_kot, resolve_one(ref("KoT", "Anson", 200_001))
+
+    @adv_kot.update!(retired_at: Time.current)
+    assert_equal :ambiguous, resolve_one(ref("KoT", "Anson"))
+    @abactor_v5.update!(retired_at: Time.current)
+    assert_equal @abactor_v5, resolve_one(ref("V5", "Abactor"))
+  end
+
   test "two printings with one name in a set are ambiguous by plain name" do
     assert_equal :ambiguous, resolve_one(ref("KoT", "Anson"))
   end
