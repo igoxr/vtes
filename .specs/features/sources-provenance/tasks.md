@@ -16,7 +16,7 @@
   Where: marca de retirada, `CardReference`, `Collection::PrintingReference`, views
 - [x] **S4** Importar o `vtes.json`, ver rulings na página da carta e link para o vdb.im - SRC-07, SRC-16, SRC-19, SRC-14
   Where: `Sources::KrcgCards`, `KrcgCardsImporter`, rake, `cards/show`
-- [ ] **S5** Toda importação grava execução; TWDA parcial é recusada - SRC-06, SRC-15
+- [x] **S5** Toda importação grava execução; TWDA parcial é recusada - SRC-06, SRC-15
   Where: `ImportRun`, job, controller e view admin, rakes, `Twda::Importer`
 - [ ] **S6** Sincronização diária com imagens - SRC-10, SRC-11, SRC-12, SRC-20, SRC-21, SRC-22
   Where: `Sources::Downloader`, `SyncJob`, `recurring.yml`, `CardImage`

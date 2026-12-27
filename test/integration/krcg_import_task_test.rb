@@ -42,4 +42,16 @@ class KrcgImportTaskTest < ActiveSupport::TestCase
     _, err, status = run_task(nil)
     assert_equal [ "Uso: bin/rails sources:import_krcg_cards FILE=/caminho/vtes.json\n", 1 ], [ err, status ]
   end
+
+  test "SRC-06 sources:import_krcg_cards records a command line run with source, hash, counts and messages" do
+    file = Rails.root.join("test/fixtures/files/krcg/vtes.json")
+
+    run_task(file.to_s)
+
+    run = ImportRun.sole
+    assert_equal [ "krcg_vtes", "cli", "succeeded" ], [ run.source.slug, run.trigger, run.status ]
+    assert_equal Digest::SHA256.file(file).hexdigest, run.file_hash
+    assert_equal 3, run.counts.find_by!(name: "rulings").value
+    assert_includes run.messages_text, "ID 999999"
+  end
 end

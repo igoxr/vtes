@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -326,9 +326,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_120000) do
   end
 
   create_table "import_runs", force: :cascade do |t|
-    t.bigint "user_id", null: false
+    t.bigint "user_id"
     t.string "status", default: "queued", null: false
-    t.string "file_token", null: false
+    t.string "file_token"
     t.string "job_id"
     t.datetime "submitted_at", null: false
     t.datetime "started_at"
@@ -336,13 +336,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_120000) do
     t.text "messages_text", default: "", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "source_id"
+    t.string "trigger", default: "upload", null: false
+    t.string "file_hash"
     t.index ["file_token"], name: "index_import_runs_on_file_token", unique: true
+    t.index ["source_id"], name: "index_import_runs_on_source_id"
     t.index ["status"], name: "index_import_runs_on_status", where: "((status)::text = ANY ((ARRAY['queued'::character varying, 'running'::character varying])::text[]))"
     t.index ["submitted_at", "id"], name: "index_import_runs_on_submitted_at_and_id", order: :desc
     t.index ["user_id"], name: "index_import_runs_on_user_id"
     t.check_constraint "(status::text <> ALL (ARRAY['running'::character varying, 'succeeded'::character varying]::text[])) OR started_at IS NOT NULL", name: "import_runs_started"
-    t.check_constraint "(status::text = ANY (ARRAY['succeeded'::character varying, 'failed'::character varying]::text[])) = (finished_at IS NOT NULL)", name: "import_runs_finished"
-    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'succeeded'::character varying, 'failed'::character varying]::text[])", name: "import_runs_status"
+    t.check_constraint "(status::text = ANY (ARRAY['succeeded'::character varying, 'failed'::character varying, 'skipped'::character varying]::text[])) = (finished_at IS NOT NULL)", name: "import_runs_finished"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'succeeded'::character varying, 'failed'::character varying, 'skipped'::character varying]::text[])", name: "import_runs_status"
+    t.check_constraint "trigger::text = ANY (ARRAY['upload'::character varying, 'cli'::character varying, 'scheduled'::character varying]::text[])", name: "import_runs_trigger"
   end
 
   create_table "precon_cards", force: :cascade do |t|
@@ -690,6 +695,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_120000) do
   add_foreign_key "decks", "strategies", column: "corrected_strategy_id", on_delete: :restrict
   add_foreign_key "decks", "users", on_delete: :cascade
   add_foreign_key "import_run_counts", "import_runs", on_delete: :cascade
+  add_foreign_key "import_runs", "sources"
   add_foreign_key "import_runs", "users"
   add_foreign_key "precon_cards", "cards", on_delete: :cascade
   add_foreign_key "precon_cards", "precons", on_delete: :cascade

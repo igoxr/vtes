@@ -592,4 +592,50 @@ class Twda::ImporterTest < ActiveSupport::TestCase
     assert_equal before, snapshot
     assert_equal sources, Source.order(:id).map(&:attributes)
   end
+
+  # --- Partial file guard (I1) ------------------------------------------------
+
+  def decks(size, prefix = "d")
+    base = sample.values
+    (0...size).to_h { |i| [ "#{prefix}#{i}", base[i % base.size].merge("id" => "#{prefix}#{i}") ] }
+  end
+
+  def with_max_deck_drop(value)
+    previous = Rails.configuration.x.sources.twda_max_deck_drop
+    Rails.configuration.x.sources.twda_max_deck_drop = value
+    yield
+  ensure
+    Rails.configuration.x.sources.twda_max_deck_drop = previous
+  end
+
+  test "SRC-15 losing exactly 1% of the published decks passes" do
+    with_max_deck_drop(0.01) do
+      assert_success import(decks(100))
+
+      assert_success import(decks(99))
+      assert_equal 99, Twda::Deck.count
+    end
+  end
+
+  test "SRC-15 losing more than 1% rejects the file with both counts and keeps the published decks" do
+    with_max_deck_drop(0.01) do
+      assert_success import(decks(100))
+      before = snapshot
+
+      result = import(decks(98))
+
+      assert_not result.success?
+      assert_equal [ :too_many_decks_missing ], result.errors.map(&:key)
+      assert_includes result.messages.join("\n"), "98 decks no arquivo, 100 publicados"
+      assert_equal before, snapshot
+    end
+  end
+
+  test "SRC-15 compares totals, not identities" do
+    with_max_deck_drop(0.01) do
+      assert_success import(decks(8))
+
+      assert_success import(decks(8, "other"))
+    end
+  end
 end

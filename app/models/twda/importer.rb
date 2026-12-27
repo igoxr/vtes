@@ -29,6 +29,9 @@ module Twda
           next ImportResult.failure([ ImportError.new(key: :import_in_progress) ], warnings)
         end
 
+        partial = missing_decks_error(dataset)
+        next ImportResult.failure([ partial ], warnings) if partial
+
         catalog = load_catalog
         lines = resolve_lines(dataset.lines, catalog[:kinds])
         archetypes = lines.transform_values { classify(_1, catalog) }
@@ -47,6 +50,15 @@ module Twda
           lines: total, resolved:, unresolved: total - resolved, removed:
         })
       end
+    end
+
+    # A file with too few decks compared with the published TWDA is taken as partial (SRC-15).
+    def missing_decks_error(dataset)
+      published = Deck.count
+      lost = published - dataset.decks.size
+      return if lost <= 0 || lost.fdiv(published) <= Rails.configuration.x.sources.twda_max_deck_drop
+
+      ImportError.new(key: :too_many_decks_missing, value: dataset.decks.size, count: published)
     end
 
     # Three queries: every card's kind, and clans/disciplines (either level) of crypt cards;

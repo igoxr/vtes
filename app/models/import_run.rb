@@ -9,15 +9,44 @@ class ImportRun < ApplicationRecord
     def success? = errors.empty?
   end
 
-  belongs_to :user
+  belongs_to :user, optional: true
+  belongs_to :source, optional: true
   has_many :counts, class_name: "ImportRunCount", dependent: :delete_all
 
-  enum :status, { queued: "queued", running: "running", succeeded: "succeeded", failed: "failed" }
+  enum :status, { queued: "queued", running: "running", succeeded: "succeeded", failed: "failed", skipped: "skipped" }
+  enum :trigger, { upload: "upload", cli: "cli", scheduled: "scheduled" }
 
   def self.storage_dir = Pathname(Rails.configuration.x.import_runs_dir)
 
   def self.recent
-    includes(:user, :counts).order(submitted_at: :desc, id: :desc).limit(20)
+    includes(:user, :source, :counts).order(submitted_at: :desc, id: :desc).limit(20)
+  end
+
+  # Records a command line or scheduled import: the block imports the file at `path`
+  # and returns its result. Not one transaction, so the run survives a rollback.
+  def self.track(source:, trigger:, path:, user: nil)
+    now = Time.current
+    run = create!(source: Source.fetch(source), trigger:, user:, status: "running", file_hash: digest(path),
+                  submitted_at: now, started_at: now)
+    begin
+      run.finish!(yield)
+    rescue StandardError
+      run.fail!(:unexpected_source_error)
+      raise
+    end
+    run
+  end
+
+  # A run that ended without an import: the download failed, or nothing changed.
+  def self.record!(source:, trigger:, status:, message:, file_hash: nil)
+    now = Time.current
+    create!(source: Source.fetch(source), trigger:, status:, messages_text: message, file_hash:,
+            submitted_at: now, started_at: now, finished_at: now)
+  end
+
+  # A missing file has no hash; the importer is who reports it.
+  def self.digest(path)
+    Digest::SHA256.file(path).hexdigest if File.file?(path)
   end
 
   # Validates the upload synchronously (nothing is stored on rejection), copies it
@@ -57,12 +86,13 @@ class ImportRun < ApplicationRecord
     File.open(path, File::WRONLY | File::CREAT | File::EXCL, 0o600) do |target|
       File.open(source_path, "rb") { |source| IO.copy_stream(source, target) }
     end
-    create!(user:, file_token: token, status: "queued", submitted_at: Time.current)
+    create!(user:, source: Source.fetch("krcg_twda"), file_hash: digest(path), file_token: token, status: "queued",
+            submitted_at: Time.current)
   rescue StandardError
     File.delete(path) if path && File.exist?(path)
     raise
   end
-  private_class_method :rejected, :create_with_file!
+  private_class_method :digest, :rejected, :create_with_file!
 
   def file_path
     raise ArgumentError, "invalid file token" unless TOKEN_FORMAT.match?(file_token.to_s)
@@ -95,7 +125,7 @@ class ImportRun < ApplicationRecord
     # Called only after a terminal transition has committed, never from an ensure:
     # a redelivered job still needs the file.
     def delete_file
-      File.delete(file_path)
+      File.delete(file_path) if file_token
     rescue Errno::ENOENT
       nil
     end

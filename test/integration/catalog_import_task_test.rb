@@ -54,4 +54,19 @@ class CatalogImportTaskTest < ActiveSupport::TestCase
     assert_equal "", out
     assert_equal "Uso: bin/rails catalog:import FILE=/caminho/vtescsv_utf8.zip\n", err
   end
+
+  test "SRC-06 catalog:import records a command line run, successful or rejected" do
+    zip = build_catalog_zip
+    run_task(zip)
+    @task.reenable
+    run_task("/nonexistent/x.zip")
+
+    done, rejected = ImportRun.order(:id).to_a
+    assert_equal [ "vekn_cards", "cli", "succeeded" ], [ done.source.slug, done.trigger, done.status ]
+    assert_equal Digest::SHA256.file(zip).hexdigest, done.file_hash
+    assert_equal 6, done.counts.find_by!(name: "crypt").value
+    assert_includes done.messages_text, "Importação concluída: 6 cartas de cripta"
+    assert_equal [ "failed", nil ], [ rejected.status, rejected.file_hash ]
+    assert_includes rejected.messages_text, "Erro:"
+  end
 end

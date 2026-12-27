@@ -4,6 +4,9 @@
     back without it and the polling stops (TAI-05). %>
 <% scope = "admin.twda_imports.index" %>
 <% time_or_dash = ->(time) { time ? tag.time(l(time, format: :long), datetime: time.iso8601) : t("#{scope}.not_yet") } %>
+<% requester = ->(run) { run.user&.username || t("#{scope}.system") } %>
+<% source_name = ->(run) { run.source&.name || t("#{scope}.not_yet") } %>
+<% origin = ->(run) { t("import_runs.triggers.#{run.trigger}") } %>
 <% status_badge = ->(run) { render Components::BadgeComponent.new(t("import_runs.statuses.#{run.status}"), variant: run.queued? || run.running? ? :outline : :secondary) } %>
 
 <% if runs.any? { |run| run.queued? || run.running? } %>
@@ -18,7 +21,11 @@
         <dt><%= t("#{scope}.status") %></dt>
         <dd><%= status_badge.(current) %></dd>
         <dt><%= t("#{scope}.requester") %></dt>
-        <dd><%= current.user.username %></dd>
+        <dd><%= requester.(current) %></dd>
+        <dt><%= t("#{scope}.source") %></dt>
+        <dd><%= source_name.(current) %></dd>
+        <dt><%= t("#{scope}.origin") %></dt>
+        <dd><%= origin.(current) %></dd>
         <dt><%= t("#{scope}.submitted_at") %></dt>
         <dd><%= time_or_dash.(current.submitted_at) %></dd>
         <dt><%= t("#{scope}.started_at") %></dt>
@@ -39,9 +46,11 @@
   <p><%= t("#{scope}.empty") %></p>
 <% else %>
   <%= render "partials/table",
-        headers: %w[requester submitted_at status finished_at counts messages].map { t("#{scope}.#{_1}") },
+        headers: %w[requester source origin submitted_at status finished_at counts messages].map { t("#{scope}.#{_1}") },
         rows: runs.map { |run|
-          [ run.user.username,
+          [ requester.(run),
+            source_name.(run),
+            origin.(run),
             time_or_dash.(run.submitted_at),
             status_badge.(run),
             time_or_dash.(run.finished_at),

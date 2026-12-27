@@ -89,4 +89,16 @@ class TwdaImportTaskTest < ActiveSupport::TestCase
   ensure
     file&.close!
   end
+
+  test "SRC-06 twda:import records a command line run with source, hash, counts and messages" do
+    file = file_fixture("twda_sample.json")
+
+    run_task(file.to_s)
+
+    run = ImportRun.sole
+    assert_equal [ "krcg_twda", "cli", "succeeded", nil ], [ run.source.slug, run.trigger, run.status, run.user ]
+    assert_equal Digest::SHA256.file(file).hexdigest, run.file_hash
+    assert_equal 8, run.counts.find_by!(name: "decks").value
+    assert_includes run.messages_text, "Importação concluída: 8 decks"
+  end
 end

@@ -55,4 +55,5 @@ Rails.application.configure do
 
   # The fixtures hold 12 cards: one removed card is already 8%. SRC-17 tests set 0.01.
   config.x.sources.max_card_drop = 1.0
+  config.x.sources.twda_max_deck_drop = 1.0
 end

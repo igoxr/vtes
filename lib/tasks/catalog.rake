@@ -7,7 +7,8 @@ namespace :catalog do
       exit 1
     end
 
-    result = Catalog::Importer.new(file).call
+    result = nil
+    ImportRun.track(source: "vekn_cards", trigger: "cli", path: file) { result = Catalog::Importer.new(file).call }
     result.messages.each { |message| result.success? ? puts(message) : warn(message) }
     exit 1 unless result.success?
   end

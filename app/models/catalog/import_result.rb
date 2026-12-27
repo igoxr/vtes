@@ -12,6 +12,11 @@ module Catalog
       [ summary_line ] + error_lines + warning_lines
     end
 
+    # Every line, uncapped: what the record of a run stores.
+    def full_messages
+      [ summary_line ] + error_lines + warnings.map { |problem| warning_line(problem) }
+    end
+
     private
 
     def i18n_scope = "catalog.import"

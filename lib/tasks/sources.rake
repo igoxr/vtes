@@ -7,7 +7,8 @@ namespace :sources do
       exit 1
     end
 
-    result = Sources::KrcgCardsImporter.new(file).call
+    result = nil
+    ImportRun.track(source: "krcg_vtes", trigger: "cli", path: file) { result = Sources::KrcgCardsImporter.new(file).call }
     result.messages.each { |message| result.success? ? puts(message) : warn(message) }
     exit 1 unless result.success?
   end

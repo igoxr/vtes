@@ -136,4 +136,20 @@ class Twda::ImportJobTest < ActiveJob::TestCase
     end
     assert_equal [ "succeeded", finished_at ], [ run.reload.status, run.finished_at ]
   end
+
+  test "SRC-15 a partial upload ends as a failed run with both deck counts and keeps the published decks" do
+    previous = Rails.configuration.x.sources.twda_max_deck_drop
+    Rails.configuration.x.sources.twda_max_deck_drop = 0.01
+    assert Twda::Importer.new(file_fixture("twda_sample.json").to_s).call.success?
+    data = JSON.parse(file_fixture("twda_sample.json").read).except("10009")
+    run = ImportRun.submit(user: users(:one), upload: upload_of(JSON.generate(data))).run
+
+    Twda::ImportJob.perform_now(run)
+
+    assert_equal "failed", run.reload.status
+    assert_includes run.messages_text, "7 decks no arquivo, 8 publicados"
+    assert_equal 8, Twda::Deck.count
+  ensure
+    Rails.configuration.x.sources.twda_max_deck_drop = previous
+  end
 end

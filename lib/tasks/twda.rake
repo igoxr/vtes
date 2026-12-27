@@ -7,7 +7,8 @@ namespace :twda do
       exit 1
     end
 
-    result = Twda::Importer.new(file).call
+    result = nil
+    ImportRun.track(source: "krcg_twda", trigger: "cli", path: file) { result = Twda::Importer.new(file).call }
     result.messages.each { |message| result.success? ? puts(message) : warn(message) }
     exit 1 unless result.success?
   end

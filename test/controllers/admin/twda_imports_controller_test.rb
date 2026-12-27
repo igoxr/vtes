@@ -272,4 +272,25 @@ class Admin::TwdaImportsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".btn-primary", 0
     assert_select "[style]", 0
   end
+
+  test "SRC-06 the page lists every run with source and origin, and Sistema when no user started it" do
+    base = Time.zone.parse("2026-12-01 09:00:00")
+    create_run(@admin, base)
+    ImportRun.create!(source: Source.fetch("krcg_twda"), user: @admin, submitted_at: base + 1.minute)
+    ImportRun.record!(source: "vekn_cards", trigger: "cli", status: "failed", message: "x")
+    ImportRun.record!(source: "krcg_vtes", trigger: "scheduled", status: "skipped", message: "y")
+    sign_in_as @admin
+
+    get admin_twda_imports_path
+
+    assert_response :success
+    assert_select "tbody tr", 4
+    { Source::REGISTRY["krcg_vtes"][:name] => 1, Source::REGISTRY["vekn_cards"][:name] => 1, "Agendada" => 1,
+      "Linha de comando" => 1, "Envio" => 2, "Sistema" => 2, "Sem mudanças" => 1, "—" => nil }.each do |text, count|
+      assert_select "tbody td", { text:, minimum: 1 }.merge(count ? { count: } : {})
+    end
+    assert_select "#current_run dd", text: "Sistema"
+    assert_select "#current_run dd", text: "Agendada"
+    assert_select "#current_run dd", text: Source::REGISTRY["krcg_vtes"][:name]
+  end
 end

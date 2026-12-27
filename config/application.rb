@@ -35,6 +35,7 @@ module Vtes
     config.x.import_runs_dir = Rails.root.join("storage/import_runs")
     # An import lacking a larger share of the active cards is rejected (SRC-17).
     config.x.sources.max_card_drop = 0.01
+    config.x.sources.twda_max_deck_drop = 0.01
     # The card images served by the app, filled by catalog:card_images (LAY-44, AD-055).
     config.x.card_images_dir = Rails.root.join("public/card-images")
 
