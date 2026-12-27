@@ -1,6 +1,6 @@
 # sources-provenance proofs
 
-**HEAD**: 9ba4e7d
+**HEAD**: 98ccf74
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 27 pass, 0 fail
@@ -40,19 +40,19 @@
 `Run all` - exit 0
 
 ```
-Sources::SyncJobTest# SRC-21_an_images_directory_that_cannot_be_written_becomes_a_warning = 0.13 s = .
-Sources::SyncJobTest# SRC-22_production_schedules_the_synchronization_once_a_day_at_3h_of_São_Paulo = 0.00 s = .
-Sources::SyncJobTest# SRC-21_copies_the_missing_images_of_active_cards_and_records_each_failure_as_a_warning = 0.15 s = .
-Sources::SyncJobTest# SRC-21_a_failed_copy_does_not_fail_the_run_that_imported_the_cards = 0.11 s = .
-Sources::SyncJobTest# SRC-10_downloads_the_three_sources_and_imports_each_one,_in_scheduled_runs_with_the_file_hash = 0.09 s = .
-Sources::SyncJobTest# SRC-20_a_reimport_that_failed_is_tried_again,_derived_from_the_recorded_runs = 0.28 s = .
-Sources::SyncJobTest# SRC-12_development_and_test_schedule_nothing_and_tests_use_a_fake_downloader = 0.00 s = .
-Sources::SyncJobTest# SRC-20_a_catalog_change_reimports_vtes.json_and_twda.json_with_unchanged_hashes = 0.20 s = .
-Sources::SyncJobTest# SRC-11_an_unexpected_error_in_one_source_fails_its_run_and_the_next_ones_still_run = 0.05 s = .
-Catalog::CardImageTest# SRC-21_an_image_copied_by_another_process_is_seen_once_the_directory_changes = 0.00 s = .
-Sources::SyncJobTest# SRC-10_does_not_import_a_file_whose_hash_equals_the_last_imported_one = 0.17 s = .
+Admin::TwdaImportsControllerTest# SRC-06_the_page_lists_every_run_with_source_and_origin,_and_Sistema_when_no_user_started_it = 0.03 s = .
+Catalog::ImporterTest# SRC-03_a_card_imported_before_versioning_keeps_its_old_text_as_version_1 = 0.07 s = .
+KrcgImportTaskTest# SRC-07_the_operator_imports_the_vtes.json_and_reads_the_counts_and_warnings = 0.05 s = .
+KrcgImportTaskTest# SRC-06_sources:import_krcg_cards_records_a_command_line_run_with_source,_hash,_counts_and_messages = 0.06 s = .
+KrcgImportTaskTest# SRC-07_a_missing_file_or_FILE_exits_with_1 = 0.05 s = .
+TwdaImportTaskTest# SRC-06_twda:import_records_a_command_line_run_with_source,_hash,_counts_and_messages = 0.04 s = .
+Admin::ComboSignaturesControllerTest# SRC-24_the_limits_of_the_4-byte_range_are_still_accepted = 0.08 s = .
+Admin::ComboSignaturesControllerTest# SRC-24_an_integer_outside_the_4-byte_range_on_the_new_form_creates_nothing_and_records_no_audit = 0.09 s = .
+Admin::StrategySettingsControllerTest# SRC-24_an_integer_outside_the_4-byte_range_is_a_422_with_a_field_error_and_nothing_saved_or_audited = 0.08 s = .
+Catalog::CardReferenceTest# SRC-18_the_active_card_wins_over_a_retired_homonym,_and_a_retired_card_alone_still_resolves = 0.02 s = .
+Admin::ComboSignaturesControllerTest# SRC-24_an_integer_outside_the_4-byte_range_on_the_edit_form_is_a_422_with_a_field_error_and_nothing_written_or_audited = 0.41 s = .
 
-Finished in 8.921097s, 12.1061 runs/s, 85.3034 assertions/s.
+Finished in 8.357936s, 12.9219 runs/s, 91.0512 assertions/s.
 108 runs, 761 assertions, 0 failures, 0 errors, 0 skips
 Please switch from -n/--name to -i/--include
 ```
