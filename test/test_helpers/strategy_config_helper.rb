@@ -33,6 +33,30 @@ module StrategyConfigHelper
     { cards[:vampire].id => 12, cards[:bleed].id => 20, cards[:filler].id => 40 }
   end
 
+  # Stands in for a compiled signal regex: matching a text that holds `trigger`
+  # times out, as a catastrophic pattern would, without the wait.
+  TimingOutRegexp = Data.define(:regexp, :trigger) do
+    def match?(text)
+      raise Regexp::TimeoutError if text.include?(trigger)
+
+      regexp.match?(text)
+    end
+  end
+
+  # For the block, the text signals with these patterns time out on a card text
+  # holding the trigger: { pattern => trigger }.
+  def with_timing_out_signals(triggers)
+    original = Strategy::Config::Matcher.method(:build)
+    Strategy::Config::Matcher.define_singleton_method(:build) do |signal|
+      matcher = original.call(signal)
+      trigger = signal.source == "text" && triggers[signal.pattern]
+      trigger ? matcher.with(pattern: TimingOutRegexp.new(matcher.pattern, trigger)) : matcher
+    end
+    yield
+  ensure
+    Strategy::Config::Matcher.define_singleton_method(:build, original)
+  end
+
   # Makes Strategy::Config.load raise for the block, as any classifier failure would.
   def with_failing_strategy_config
     original = Strategy::Config.method(:load)

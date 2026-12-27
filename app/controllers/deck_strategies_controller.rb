@@ -30,6 +30,8 @@ class DeckStrategiesController < ApplicationController
   end
 
   private
+    def signal_timeout_path = deck_path(@deck)
+
     def set_deck
       @deck = Current.user.decks.find(params[:deck_id])
     end

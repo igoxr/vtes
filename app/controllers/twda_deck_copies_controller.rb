@@ -20,6 +20,8 @@ class TwdaDeckCopiesController < ApplicationController
   end
 
   private
+    def signal_timeout_path = twda_deck_path(@twda_deck)
+
     def load_copy
       @twda_deck = Twda::Deck.find_by!(external_id: params[:twda_deck_id])
       @copy = Twda::DeckCopy.new(@twda_deck)

@@ -638,4 +638,50 @@ class Twda::ImporterTest < ActiveSupport::TestCase
       assert_success import(decks(8, "other"))
     end
   end
+
+  # --- signal timeout ----------------------------------------------------------
+
+  # The first deck of the file is Bleed only through card A; the second holds
+  # card B, a political action on whose text the bleed signal times out.
+  def timeout_sample
+    Card.create!(id: 900_011, kind: "library", name: "Card A", card_type: "Action", text: "+1 bleed.")
+    Card.create!(id: 900_012, kind: "library", name: "Card B", card_type: "Political Action", text: "bleed slow-b referendum slow-r")
+    Card.create!(id: 900_013, kind: "library", name: "Plain", card_type: "Master", text: "")
+    data = sample
+    first, second = data.keys.sort.first(2)
+    { first => [ 900_011, "Card A", "Action" ], second => [ 900_012, "Card B", "Political Action" ] }.each do |key, (id, name, type)|
+      crypt = data[key]["cards"].select { _1["kind"] == "Crypt" }
+      data[key]["cards"] = crypt + [ [ id, name, type ], [ 900_013, "Plain", "Master" ] ].map do |card_id, printed_name, card_type|
+        { "id" => card_id, "printed_name" => printed_name, "unicity_suffix" => "", "suffix" => "", "count" => 20,
+          "kind" => "Library", "types" => [ card_type ], "comment" => "" }
+      end
+    end
+    data
+  end
+
+  test "SRC-23 drops a timed out signal from the whole import and records a warning naming it" do
+    reset_strategy_config!
+    data = timeout_sample
+    first, second = data.keys.sort.first(2)
+    assert_success import(data)
+    assert_equal strategy("bleed"), deck(first).auto_strategy
+
+    result = with_timing_out_signals("bleed" => "slow-b") { import(data) }
+
+    assert_success result
+    assert_nil deck(first).auto_strategy, "a deck classified before the timeout is classified again without the signal"
+    assert_equal strategy("vote"), deck(second).auto_strategy, "the other signals still count"
+    warnings = result.warnings.select { _1.key == :signal_timeout }
+    assert_equal [ "Bleed: bleed" ], warnings.map(&:value)
+    assert_includes result.full_messages, "Aviso: o sinal Bleed: bleed excedeu o tempo limite e foi ignorado nesta importação"
+  end
+
+  test "SRC-23 records one warning for each signal that times out" do
+    reset_strategy_config!
+
+    result = with_timing_out_signals("bleed" => "slow-b", "referendum" => "slow-r") { import(timeout_sample) }
+
+    assert_success result
+    assert_equal [ "Bleed: bleed", "Vote: referendum" ], result.warnings.select { _1.key == :signal_timeout }.map(&:value).sort
+  end
 end

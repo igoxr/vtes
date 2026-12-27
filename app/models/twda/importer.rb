@@ -35,7 +35,7 @@ module Twda
         catalog = load_catalog
         lines = resolve_lines(dataset.lines, catalog[:kinds])
         archetypes = lines.transform_values { classify(_1, catalog) }
-        strategies = classify_strategies(dataset, lines, catalog[:strategy])
+        strategies, timeouts = classify_strategies(dataset, lines, catalog[:strategy])
 
         upsert_countries(dataset)
         upsert_events(dataset)
@@ -45,7 +45,7 @@ module Twda
 
         resolved = lines.values.flatten.count { _1[:card_id] }
         total = lines.values.sum(&:size)
-        ImportResult.new(success: true, errors: [], warnings: warnings + unresolved_warnings(lines), counts: {
+        ImportResult.new(success: true, errors: [], warnings: warnings + timeouts + unresolved_warnings(lines), counts: {
           decks: dataset.decks.size, events: dataset.events.size, countries: dataset.countries.size,
           lines: total, resolved:, unresolved: total - resolved, removed:
         })
@@ -92,11 +92,24 @@ module Twda
       Archetype.call(crypt, clans_by_card: catalog[:clans], disciplines_by_card: catalog[:disciplines])
     end
 
+    # [{ external_id => strategy ID or nil }, warnings]. A signal that times out
+    # leaves the whole operation and every deck is classified again, so no deck
+    # keeps a category that counted it (SRC-23).
     def classify_strategies(dataset, lines, classification)
-      dataset.decks.to_h do |deck|
-        event_date = dataset.events.fetch(deck[:event_key])[:date]
-        [ deck[:external_id], classification.call(lines: lines.fetch(deck[:external_id]), event_date:) ]
+      timeouts = []
+
+      begin
+        strategies = dataset.decks.to_h do |deck|
+          event_date = dataset.events.fetch(deck[:event_key])[:date]
+          [ deck[:external_id], classification.call(lines: lines.fetch(deck[:external_id]), event_date:) ]
+        end
+      rescue Strategy::SignalTimeout => timeout
+        timeouts << ImportError.new(key: :signal_timeout, value: timeout.signal_name)
+        classification = classification.without(timeout.matcher)
+        retry
       end
+
+      [ strategies, timeouts ]
     end
 
     def upsert_countries(dataset)

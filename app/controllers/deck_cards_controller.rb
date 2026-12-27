@@ -34,6 +34,12 @@ class DeckCardsController < ApplicationController
   end
 
   private
+    def signal_timeout_path
+      return card_path(Card.find(deck_card_params[:card_id])) if action_name == "create"
+
+      deck_path(owned_deck, **list_params)
+    end
+
     def owned_deck
       Current.user.decks.find(params[:deck_id])
     end

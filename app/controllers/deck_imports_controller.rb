@@ -33,6 +33,8 @@ class DeckImportsController < ApplicationController
   end
 
   private
+    def signal_timeout_path = deck_path(@deck)
+
     # Another user's deck id is simply not found, even for a public deck (DECK-06).
     def owned_deck
       Current.user.decks.find(params[:deck_id])

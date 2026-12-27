@@ -22,18 +22,21 @@ class Strategy
 
     # A signal compiled once: a case-insensitive regex over the card text, or a
     # case-insensitive substring of the card type.
-    Matcher = Data.define(:source, :pattern, :weight) do
+    # `name`, "<strategy>: <pattern>", identifies the signal when it times out.
+    Matcher = Data.define(:name, :source, :pattern, :weight) do
       def self.build(signal)
         pattern = if signal.source == "text"
           Regexp.new(signal.pattern, Regexp::IGNORECASE, timeout: REGEX_TIMEOUT)
         else
           signal.pattern.downcase
         end
-        new(source: signal.source, pattern:, weight: signal.weight)
+        new(name: "#{signal.strategy.name}: #{signal.pattern}", source: signal.source, pattern:, weight: signal.weight)
       end
 
       def match?(fact)
         source == "text" ? pattern.match?(fact.text) : fact.card_type.downcase.include?(pattern)
+      rescue Regexp::TimeoutError
+        raise SignalTimeout.new(self)
       end
     end
 
@@ -68,6 +71,12 @@ class Strategy
       @min_coverage = min_coverage
       @toolbox_margin = toolbox_margin
       @points = {}
+    end
+
+    # The same snapshot without one signal, with no points computed yet.
+    def without(matcher)
+      rules = score_rules.map { _1.with(matchers: (_1.matchers - [ matcher ]).freeze) }
+      self.class.new(signatures:, score_rules: rules, toolbox:, min_coverage:, toolbox_margin:)
     end
 
     # Points one copy of the card gives each score strategy: { strategy_id => Integer }.

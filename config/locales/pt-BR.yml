@@ -272,6 +272,7 @@ pt-BR:
       imbued: "Imbued"
   strategies:
     none: "Sem estratégia definida"
+    signal_timeout: "Um sinal de estratégia excedeu o tempo limite. Nada foi alterado."
     kinds:
       score: "Pontos"
       toolbox: "Toolbox"
@@ -320,6 +321,7 @@ pt-BR:
         card_missing: "carta %{card_id} (%{value}) não existe no catálogo; %{count} linha(s) sem vínculo"
         kind_mismatch: "carta %{card_id} (%{value}) tem seção diferente no catálogo; %{count} linha(s) sem vínculo"
         more_unresolved: "e mais %{count} cartas não resolvidas"
+        signal_timeout: "o sinal %{value} excedeu o tempo limite e foi ignorado nesta importação"
         event_conflict: "deck %{deck_id}: metadados do evento divergem de outro deck do mesmo evento (%{field}); vale o primeiro deck"
     decks:
       untitled: "Deck sem nome de %{player}"

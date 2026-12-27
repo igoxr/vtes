@@ -17,9 +17,13 @@ module Twda
     end
 
     def initialize(config:, facts:)
+      @config = config
       @classifier = Strategy::Classifier.new(config)
       @facts = facts
     end
+
+    # The same operation with one signal left out (SRC-23).
+    def without(matcher) = self.class.new(config: @config.without(matcher), facts: @facts)
 
     # `lines` as the importer resolves them: [{ card_id:, kind:, count: }].
     # Returns the automatic strategy ID, or nil. A card banned in a year before

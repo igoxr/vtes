@@ -20,7 +20,7 @@
   Where: `ImportRun`, job, controller e view admin, rakes, `Twda::Importer`
 - [x] **S6** Sincronização diária com imagens - SRC-10, SRC-11, SRC-12, SRC-20, SRC-21, SRC-22
   Where: `Sources::Downloader`, `SyncJob`, `recurring.yml`, `CardImage`
-- [ ] **S7** Sinal com timeout: aviso na TWDA, recusa no deck - SRC-23, SRC-26
+- [x] **S7** Sinal com timeout: aviso na TWDA, recusa no deck - SRC-23, SRC-26
   Where: `Strategy::SignalTimeout`, `Config`, `Classifier`, `Twda::Importer`, controllers
 - [ ] **S8** Inteiro fora de 4 bytes no formulário de estratégia responde 422 - SRC-24
   Where: `Strategy`, `Strategy::Signal`, `Strategy::Setting`, controllers admin

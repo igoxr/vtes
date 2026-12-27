@@ -32,6 +32,8 @@ class TwdaDeckStrategiesController < ApplicationController
   end
 
   private
+    def signal_timeout_path = twda_deck_path(@deck)
+
     def authorize_admin
       return request_authentication unless resume_session
 
