@@ -101,7 +101,6 @@ jogo online (F8).
 | F7 | `stats` | Estatísticas estilo dotabuff; depende de uma fonte de resultados de partidas |
 | F8 | `online-play` | Lobby, mesa e partidas em tempo real |
 | F9 | `rules-engine` | Motor que aplica as regras do rulebook e o texto das cartas |
-| F10 | `card-rulings` | Importar e apresentar rulings por carta (fonte e modelo a definir) |
 | F11 | `card-attribute-icons` | Ícones para Tipo, Seita, Título, Capacidade e Caminho na página da carta (mapeamento a confirmar; o DESIGN.md proíbe ícones sem significado verificado) |
 
 O modelo de mesa (Game, GamePlayer, GameCard, GameEvent) levantado na análise do
