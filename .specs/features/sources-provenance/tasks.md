@@ -14,7 +14,7 @@
   Reescreve os testes de poda em `test/models/catalog/importer_test.rb`
 - [x] **S3** Carta retirada entra em coleção, deck, importação e cópia, marcada - SRC-18, SRC-25
   Where: marca de retirada, `CardReference`, `Collection::PrintingReference`, views
-- [ ] **S4** Importar o `vtes.json`, ver rulings na página da carta e link para o vdb.im - SRC-07, SRC-16, SRC-19, SRC-14
+- [x] **S4** Importar o `vtes.json`, ver rulings na página da carta e link para o vdb.im - SRC-07, SRC-16, SRC-19, SRC-14
   Where: `Sources::KrcgCards`, `KrcgCardsImporter`, rake, `cards/show`
 - [ ] **S5** Toda importação grava execução; TWDA parcial é recusada - SRC-06, SRC-15
   Where: `ImportRun`, job, controller e view admin, rakes, `Twda::Importer`

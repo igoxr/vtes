@@ -1,0 +1,21 @@
+[
+  { "id": 200001,
+    "rulings": [
+      { "group": "Torpor", "text": "Usable in torpor, like {100002|Abbot}. [LSJ 20011022]",
+        "references": [ { "label": "LSJ 20011022", "url": "https://usenet.krcg.org/t/KMg4MwD-Jn0/#m1" } ] },
+      { "group": "", "text": "Cannot be played twice. [ANK 20200101]",
+        "references": [ { "label": "ANK 20200101", "url": "javascript:alert(1)" },
+                        { "label": "ANK 20200202", "url": "http://example.org/ank" } ] },
+      { "group": "", "text": "Cannot be played twice. [ANK 20200101]",
+        "references": [ { "label": "ANK 20200101", "url": "javascript:alert(1)" },
+                        { "label": "ANK 20200202", "url": "http://example.org/ank" } ] }
+    ],
+    "i18n": {
+      "fr": { "name": "Parent d'Aabbt", "text": "Texte français.", "flavor": "" },
+      "es": { "name": "Pariente de Aabbt", "text": "Texto español.", "flavor": "Ambiente." },
+      "de": { "name": "Ignored", "text": "Ignored." }
+    } },
+  { "id": 100001, "rulings": [ { "group": "", "text": "Strike ruling.", "references": [] } ], "i18n": {} },
+  { "id": 999999, "rulings": [ { "group": "", "text": "Ghost.", "references": [] } ],
+    "i18n": { "fr": { "name": "Fantôme", "text": "" } } }
+]

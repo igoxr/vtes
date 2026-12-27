@@ -63,12 +63,16 @@
       <% end %>
     </dl>
 
+    <p><%= render Components::ButtonComponent.new(t(".vdb_link"), href: "https://vdb.im/cards/#{@card.id}", variant: :outline, size: :sm, icon: :"box-arrow-up-right", rel: "noopener noreferrer") %></p>
+
     <h2 id="card-disciplines"><%= t(".disciplines") %></h2>
     <% if @card.card_disciplines.empty? && @card.card_discipline_requirements.empty? %>
       <p><%= t(".not_informed") %></p>
     <% else %>
       <div class="card-disciplines"><%= card_discipline_chips(@card) %></div>
     <% end %>
+
+    <%= render "cards/rulings", rulings: @card.current_rulings %>
 
     <%= render "cards/printings", card: @card, collection_item: @collection_item %>
 

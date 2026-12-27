@@ -16,6 +16,9 @@ class Card < ApplicationRecord
   has_many :traits, -> { where(category: "trait") }, class_name: "CardAttribute"
   has_many :printings
   has_many :card_versions
+  has_many :card_rulings
+  has_many :current_rulings, -> { where(current: true).order(:id) }, class_name: "CardRuling"
+  has_many :card_translations
   has_many :deck_cards
   has_many :precon_cards
 
@@ -27,7 +30,7 @@ class Card < ApplicationRecord
   # Everything the card page shows, loaded up front.
   scope :detailed, -> {
     includes(:clans, :card_attributes, card_disciplines: :discipline, card_discipline_requirements: :discipline,
-             card_artists: :artist, printings: [ { card_set: :precons }, :printing_segments ], precon_cards: { precon: :card_set })
+             card_artists: :artist, current_rulings: [ :source, :references ], printings: [ { card_set: :precons }, :printing_segments ], precon_cards: { precon: :card_set })
   }
 
   def to_param

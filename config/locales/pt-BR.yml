@@ -144,6 +144,26 @@ pt-BR:
   accounts:
     show:
       title: "Minha conta"
+  sources:
+    krcg_cards:
+      usage: "Uso: bin/rails sources:import_krcg_cards FILE=/caminho/vtes.json"
+      success: "Importação concluída: %{cards} cartas do arquivo no catálogo, %{rulings} arbitragens e %{translations} traduções vigentes."
+      failure: "Importação rejeitada; as arbitragens e traduções publicadas não foram alteradas."
+      error: "Erro: %{message}"
+      warning: "Aviso: %{message}"
+      problems:
+        file_not_found: "arquivo %{file} não encontrado"
+        file_too_large: "arquivo excede o limite de %{value} bytes"
+        invalid_encoding: "%{file} não está em UTF-8 válido"
+        invalid_json: "JSON inválido: %{value}"
+        not_a_card_list: "o arquivo não é uma lista de cartas"
+        invalid_field: "campo inválido %{value}"
+        duplicate_id: "ID %{card_id} duplicado"
+        too_many_errors: "outros %{value} erros omitidos"
+        import_in_progress: "importação em andamento; tente novamente mais tarde"
+        too_many_cards_missing: "faltam no arquivo cartas ativas demais (ausentes/ativas: %{value})"
+        unknown_card: "ID %{card_id} não está no catálogo; arbitragens e traduções ignoradas"
+
   catalog:
     card_images:
       summary: "Imagens das cartas: %{downloaded} baixadas, %{existing} já existentes, %{failures} falhas."
@@ -538,6 +558,9 @@ pt-BR:
       back: "Voltar aos bundles e precons"
   cards:
     retired: "Retirada"
+    rulings:
+      title: "Arbitragens"
+      source: "Fonte: %{name} (nível %{level})"
     index:
       title: "Catálogo de cartas"
     search_form:
@@ -613,6 +636,7 @@ pt-BR:
       text: "Texto"
       flavor_text: "Texto de ambientação"
       not_informed: "Não informado"
+      vdb_link: "Ver no VDB"
       type: "Tipo"
       aka: "Também conhecida como"
       capacity: "Capacidade"

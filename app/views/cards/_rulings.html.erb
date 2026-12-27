@@ -1,0 +1,20 @@
+<%# locals: (rulings:) %>
+<%# Omitted without rulings (AD-045). Only http(s) references become links (SRC-19). %>
+<% if rulings.any? %>
+  <section class="card-rulings" aria-labelledby="card-rulings">
+    <h2 id="card-rulings"><%= t(".title") %></h2>
+    <ul>
+      <% rulings.each do |ruling| %>
+        <li>
+          <div><%= ruling_text(ruling) %></div>
+          <small class="text-body-secondary">
+            <%= t(".source", name: ruling.source.name, level: ruling.source.reliability_level) %>
+            <% ruling.references.each do |reference| %>
+              · <%= ruling_reference(reference) %>
+            <% end %>
+          </small>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

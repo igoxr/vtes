@@ -123,6 +123,17 @@ module CardsHelper
     safe_join(text.to_s.lines(chomp: true), tag.br)
   end
 
+  # A ruling as published, except that its card markup ({101222|Mirror Image}) reads as the name.
+  def ruling_text(ruling)
+    multiline(ruling.text.gsub(/\{\d+\|([^{}]*)\}/, "\\1"))
+  end
+
+  def ruling_reference(reference)
+    return reference.label unless reference.url.match?(%r{\Ahttps?://}i)
+
+    link_to(reference.label, reference.url, rel: "noopener noreferrer")
+  end
+
   # [label key, value] for every attribute of the card's kind, in the order of the card page
   # (captures/card-detail-reference.png); a blank value stays blank so the view shows
   # "Não informado" instead of inventing one. Disciplines have their own section.

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -110,6 +110,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_130000) do
     t.check_constraint "level::text = ANY (ARRAY['inferior'::text, 'superior'::text])", name: "card_disciplines_level"
   end
 
+  create_table "card_ruling_references", force: :cascade do |t|
+    t.bigint "card_ruling_id", null: false
+    t.string "label", null: false
+    t.string "url", null: false
+    t.integer "position", null: false
+    t.index ["card_ruling_id", "position"], name: "index_card_ruling_references_on_card_ruling_id_and_position", unique: true
+  end
+
+  create_table "card_rulings", force: :cascade do |t|
+    t.bigint "card_id", null: false
+    t.bigint "source_id", null: false
+    t.string "external_id", null: false
+    t.string "content_hash", null: false
+    t.datetime "collected_at", null: false
+    t.string "language", null: false
+    t.integer "version", null: false
+    t.string "group_name"
+    t.text "text", null: false
+    t.boolean "current", null: false
+    t.index ["card_id", "content_hash"], name: "index_card_rulings_on_current_content", unique: true, where: "current"
+    t.index ["source_id"], name: "index_card_rulings_on_source_id"
+  end
+
   create_table "card_sets", force: :cascade do |t|
     t.integer "vekn_id"
     t.string "abbrev", null: false
@@ -121,6 +144,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_130000) do
     t.datetime "updated_at", null: false
     t.index ["abbrev"], name: "index_card_sets_on_abbrev", unique: true
     t.index ["vekn_id"], name: "index_card_sets_on_vekn_id", unique: true, where: "(vekn_id IS NOT NULL)"
+  end
+
+  create_table "card_translations", force: :cascade do |t|
+    t.bigint "card_id", null: false
+    t.bigint "source_id", null: false
+    t.string "external_id", null: false
+    t.string "content_hash", null: false
+    t.datetime "collected_at", null: false
+    t.string "language", null: false
+    t.integer "version", null: false
+    t.string "name", null: false
+    t.text "text", null: false
+    t.text "flavor_text"
+    t.boolean "current", null: false
+    t.index ["card_id", "language", "version"], name: "index_card_translations_on_card_id_and_language_and_version", unique: true
+    t.index ["card_id", "language"], name: "index_card_translations_on_current_language", unique: true, where: "current"
+    t.index ["source_id"], name: "index_card_translations_on_source_id"
   end
 
   create_table "card_types", force: :cascade do |t|
@@ -630,6 +670,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_130000) do
   add_foreign_key "card_discipline_requirements", "disciplines"
   add_foreign_key "card_disciplines", "cards", on_delete: :cascade
   add_foreign_key "card_disciplines", "disciplines"
+  add_foreign_key "card_ruling_references", "card_rulings"
+  add_foreign_key "card_rulings", "cards"
+  add_foreign_key "card_rulings", "sources"
+  add_foreign_key "card_translations", "cards"
+  add_foreign_key "card_translations", "sources"
   add_foreign_key "card_versions", "cards"
   add_foreign_key "card_versions", "sources"
   add_foreign_key "collection_import_rows", "collection_imports", on_delete: :cascade
