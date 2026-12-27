@@ -16,3 +16,6 @@ production:
   import_run_reaper:
     class: ImportRunReaperJob
     schedule: every 10 minutes
+  sources_sync:
+    class: Sources::SyncJob
+    schedule: "0 3 * * * America/Sao_Paulo"

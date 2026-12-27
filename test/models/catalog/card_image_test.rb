@@ -26,4 +26,21 @@ class Catalog::CardImageTest < ActiveSupport::TestCase
   ensure
     Rails.configuration.x.card_images_dir = previous
   end
+
+  test "SRC-21 an image copied by another process is seen once the directory changes" do
+    previous = Rails.configuration.x.card_images_dir
+    abbot = Card.new(name: "Abbot", kind: :library)
+    Dir.mktmpdir do |dir|
+      Rails.configuration.x.card_images_dir = dir
+      File.utime(Time.at(1), Time.at(1), dir)
+      assert_not Catalog::CardImage.available?(abbot)
+
+      File.binwrite(File.join(dir, "abbot.jpg"), "x")
+      File.utime(Time.at(2), Time.at(2), dir)
+
+      assert Catalog::CardImage.available?(abbot)
+    end
+  ensure
+    Rails.configuration.x.card_images_dir = previous
+  end
 end

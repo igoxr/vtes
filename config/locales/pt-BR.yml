@@ -145,6 +145,9 @@ pt-BR:
     show:
       title: "Minha conta"
   sources:
+    download:
+      not_https: "a URL não é HTTPS"
+      too_large: "o arquivo passa do tamanho máximo"
     krcg_cards:
       usage: "Uso: bin/rails sources:import_krcg_cards FILE=/caminho/vtes.json"
       success: "Importação concluída: %{cards} cartas do arquivo no catálogo, %{rulings} arbitragens e %{translations} traduções vigentes."
@@ -1153,6 +1156,8 @@ pt-BR:
       revoked: "Papel %{role} revogado de %{email}."
       not_granted: "%{email} não tem o papel %{role}."
   import_runs:
+    unchanged: "arquivo igual ao da última importação; nada a importar"
+    download_failed: "falha no download: %{error}; os dados publicados não foram alterados"
     problems:
       file_required: "selecione um arquivo JSON da TWDA"
       enqueue_failed: "não foi possível enfileirar a importação; envie o arquivo novamente"

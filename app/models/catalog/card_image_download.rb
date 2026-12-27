@@ -2,8 +2,9 @@ require "net/http"
 
 module Catalog
   # Copies the card images from static.krcg.org into the app (LAY-44), run by hand through
-  # `bin/rails catalog:card_images`. It is the only place that asks KRCG for images. A file is
-  # written whole or not at all, and nothing outside the images directory is touched.
+  # `bin/rails catalog:card_images` and by the daily synchronization (AD-062). It is the only
+  # place that asks KRCG for images. A file is written whole or not at all, and nothing outside
+  # the images directory is touched.
   class CardImageDownload
     SOURCE = "https://static.krcg.org/card/".freeze
     JPEG = "\xFF\xD8\xFF".b.freeze

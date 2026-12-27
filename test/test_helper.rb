@@ -9,6 +9,12 @@ require_relative "test_helpers/import_run_storage_helper"
 require_relative "test_helpers/avatar_helper"
 require_relative "test_helpers/strategy_config_helper"
 require_relative "test_helpers/form_submission_helper"
+require_relative "test_helpers/fake_downloader"
+
+# No test reaches the network through the synchronization (SRC-12): every URL fails
+# until a test says what it answers.
+Rails.configuration.x.sources.downloader = FakeDownloader.new
+Rails.configuration.x.sources.image_http = FakeImageHttp.new
 
 module ActiveSupport
   class TestCase

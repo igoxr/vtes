@@ -92,7 +92,7 @@ class ImportRun < ApplicationRecord
     File.delete(path) if path && File.exist?(path)
     raise
   end
-  private_class_method :digest, :rejected, :create_with_file!
+  private_class_method :rejected, :create_with_file!
 
   def file_path
     raise ArgumentError, "invalid file token" unless TOKEN_FORMAT.match?(file_token.to_s)

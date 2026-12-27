@@ -18,7 +18,7 @@
   Where: `Sources::KrcgCards`, `KrcgCardsImporter`, rake, `cards/show`
 - [x] **S5** Toda importação grava execução; TWDA parcial é recusada - SRC-06, SRC-15
   Where: `ImportRun`, job, controller e view admin, rakes, `Twda::Importer`
-- [ ] **S6** Sincronização diária com imagens - SRC-10, SRC-11, SRC-12, SRC-20, SRC-21, SRC-22
+- [x] **S6** Sincronização diária com imagens - SRC-10, SRC-11, SRC-12, SRC-20, SRC-21, SRC-22
   Where: `Sources::Downloader`, `SyncJob`, `recurring.yml`, `CardImage`
 - [ ] **S7** Sinal com timeout: aviso na TWDA, recusa no deck - SRC-23, SRC-26
   Where: `Strategy::SignalTimeout`, `Config`, `Classifier`, `Twda::Importer`, controllers

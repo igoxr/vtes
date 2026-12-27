@@ -36,7 +36,10 @@ module Vtes
     # An import lacking a larger share of the active cards is rejected (SRC-17).
     config.x.sources.max_card_drop = 0.01
     config.x.sources.twda_max_deck_drop = 0.01
-    # The card images served by the app, filled by catalog:card_images (LAY-44, AD-055).
+    # Deadline in seconds for one whole download of the synchronization (SRC-10).
+    config.x.sources.download_timeout = 120
+    # The card images served by the app, filled by catalog:card_images and by
+    # Sources::SyncJob (LAY-44, AD-055, AD-062).
     config.x.card_images_dir = Rails.root.join("public/card-images")
 
     # The avatar is delivered only to its owner by AccountAvatarsController: no public or

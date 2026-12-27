@@ -4,7 +4,8 @@ module Catalog
   class CardImage
     # Letters NFKD does not decompose.
     LETTERS = { "ł" => "l", "ø" => "o", "æ" => "ae", "ß" => "ss", "đ" => "d", "œ" => "oe" }.freeze
-    # One listing per directory for the life of the process.
+    # One listing per directory, read again when the directory changes: the files are
+    # copied by the synchronization job, another process.
     LISTINGS = Concurrent::Map.new
 
     class << self
@@ -23,7 +24,16 @@ module Catalog
       private
         def listing
           dir = Pathname(Rails.configuration.x.card_images_dir)
-          LISTINGS.compute_if_absent(dir.to_s) { (dir.directory? ? dir.children.map { _1.basename.to_s } : []).to_set }
+          return Set.new unless dir.directory?
+
+          # Read before the children, so a later change is never cached under it.
+          mtime = dir.mtime
+          cached_at, names = LISTINGS[dir.to_s]
+          return names if cached_at == mtime
+
+          names = dir.children.map { _1.basename.to_s }.to_set
+          LISTINGS[dir.to_s] = [ mtime, names ]
+          names
         end
     end
   end
