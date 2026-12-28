@@ -296,6 +296,21 @@
 - **Motivo:** resposta P8 A da spec `sources-provenance` ("Aceito todas as A"). Supera em parte a AD-055 ("o runtime nunca acessa a KRCG").
 - **Status:** active (2026-12-26); aplica-se na I1.
 
+### AD-063 — Publicar uma versão é criar a tag anotada
+- **Decisão:** a versão `X.Y.Z` é publicada quando a tag anotada `vX.Y.Z` é criada na `main`. A versão atual fica sem data no `CHANGELOG.md`; no bump seguinte, a anterior recebe a data e hora da tag dela (horário de Brasília). Tag e push exigem autorização nomeada do dono, a cada vez.
+- **Motivo:** não há hospedagem real; `/revision`, a tabela `releases` e a publicação automática ficaram fora de escopo. Reverter exige trocar a origem das datas já registradas.
+- **Status:** active; aprovada pelo dono em 2026-12-28 (Q2, Q3 e Q6 da spec `version-routine`).
+
+### AD-064 — Toda entrega na `main` sobe a versão, conferida fora do `bin/ci`
+- **Decisão:** toda entrega mesclada na `main`, inclusive só de documentação, roda `bin/bump` no fechamento, depois do rebase, e confere com `bin/check-version --base main`. A conferência não entra no `bin/ci`. Passos em `docs/versioning.md`.
+- **Motivo:** worktrees paralelos podem escolher o mesmo número; no CI, a própria `main` e toda branch sem bump falhariam.
+- **Status:** active; aprovada pelo dono em 2026-12-28 (Q4 e Q5 da spec `version-routine`).
+
+### AD-065 — `CHANGELOG.md` é a única fonte da página pública de versões
+- **Decisão:** `/changelog`, aberta sem login, mostra só o que está no `CHANGELOG.md`: texto para quem usa o sistema, sem link, número de issue ou PR nem identificador de vulnerabilidade, cobrado pela suíte.
+- **Motivo:** commits são técnicos e o leitor é quem usa; como a página é pública, o texto não pode expor detalhe de falha.
+- **Status:** active; aprovada pelo dono em 2026-12-28 (Q7 e Q9 da spec `version-routine`).
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").
