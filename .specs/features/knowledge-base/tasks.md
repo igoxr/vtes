@@ -9,7 +9,7 @@
 
 - [x] **S1** Banco pgvector em container e tabelas do índice - KNW-09, KNW-13, KNW-19, VIN-05
   Where: `Gemfile` (neighbor), migrations, `db/schema.rb`, `app/models/knowledge/chunk.rb`, `bin/db-up`
-- [ ] **S2** Adaptadores de embeddings e parâmetros - VIN-01, VIN-02, LLM-06, KNW-12
+- [x] **S2** Adaptadores de embeddings e parâmetros - VIN-01, VIN-02, LLM-06, KNW-12
   Where: `app/models/ai/embeddings*`, `app/models/knowledge/settings.rb`, `config/environments/test.rb`
 - [ ] **S3** Ingestão dos documentos oficiais - KNW-01, KNW-04, KNW-08, KNW-11, KNW-15, KNW-16
   Where: `app/models/knowledge/{document_parser,sync,ingestion}.rb`, `app/jobs/knowledge/`, `lib/tasks/knowledge.rake`, `ImportRun`
