@@ -70,7 +70,7 @@ flowchart TD
 - Desatualizada = há registro e (`ruleset` corrente do formato ≠ gravado ou `banlist` corrente ≠ gravada).
 
 ### Deck::Reclassification
-- **Interfaces**: `Deck::Reclassification.call(scope = Deck.all) → [sinais que excederam o tempo]`. Chama `reclassify_strategy!` por deck, sob lock. `Strategy::SignalTimeout` num deck o deixa como estava e vira aviso, como no importer da TWDA, sem desfazer a operação.
+- **Interfaces**: `Deck::Reclassification.call(scope = Deck.all) → [sinais que excederam o tempo]. Uma banlist nova também reclassifica todos os decks TWDA (`Twda::StrategyClassification.reclassify_all!`); uma migration final reclassifica os decks uma vez no deploy`. Chama `reclassify_strategy!` por deck, sob lock. `Strategy::SignalTimeout` num deck o deixa como estava e vira aviso, como no importer da TWDA, sem desfazer a operação.
 - Chamado pelo loader (decks dos formatos com versão nova; o padrão inclui decks sem formato), pelo importer quando a banlist muda (todos) e, sem mudança de banlist, para os decks com carta que a importação retirou ou reativou (FMT-26, FMT-27).
 
 ### Consumidores da banlist

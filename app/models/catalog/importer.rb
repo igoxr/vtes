@@ -78,7 +78,9 @@ module Catalog
       retired_after = Card.where.not(retired_at: nil).pluck(:id)
       moved = (retired_after - retired_before) | (retired_before - retired_after)
       scope = change ? Deck.all : Deck.where(id: DeckCard.where(card_id: moved).select(:deck_id))
-      Deck::Reclassification.call(scope).map { ImportError.new(key: :signal_timeout, value: _1) }
+      timed_out = Deck::Reclassification.call(scope)
+      timed_out |= Twda::StrategyClassification.reclassify_all! if change
+      timed_out.map { ImportError.new(key: :signal_timeout, value: _1) }
     end
 
     # The cards banned and lifted by a new banlist version, by name (FMT-22).

@@ -76,6 +76,28 @@ class Deck::ReclassificationTest < ActiveSupport::TestCase
     assert_equal "pending", state(other)
   end
 
+  test "FMT-27 a new banlist version from the catalog import reclassifies the TWDA decks by the event year" do
+    assert import_catalog_fixture.success?
+    bleed = Card.create!(id: 900_301, kind: "library", name: "Twda Bleed", card_type: "Action", text: "+1 bleed.")
+    before = twda_deck("before", Date.new(2019, 6, 1), bleed => 30, Card.find(100_001) => 30)
+    after = twda_deck("after", Date.new(2021, 6, 1), bleed => 30, Card.find(100_001) => 30)
+
+    with_card_drop(1.0) { assert import_catalog_fixture(banning_csv(100_001)).success? }
+
+    assert_equal strategy("bleed").id, before.reload.auto_strategy_id
+    assert_nil after.reload.auto_strategy_id
+  end
+
+  test "FMT-27 the deploy reclassifies the decks that already held a retired card" do
+    Card.find(@quantities.keys.last).update_columns(retired_at: Time.current)
+    assert_equal "classified", state
+    require Rails.root.join("db/migrate/20261228150000_reclassify_decks_after_formats").to_s
+
+    ReclassifyDecksAfterFormats.new.tap { _1.verbose = false }.up
+
+    assert_equal "ineligible", state
+  end
+
   test "FMT-27 a signal that times out keeps that deck as it was and goes on with the others" do
     other = users(:one).decks.create!(name: "Segundo")
     other.replace_lines!(@quantities)
@@ -96,6 +118,15 @@ class Deck::ReclassificationTest < ActiveSupport::TestCase
   end
 
   private
+    def twda_deck(external_id, date, cards)
+      event = Twda::Event.create!(identity_key: external_id, name: external_id, date:)
+      deck = Twda::Deck.create!(external_id:, event:, name: external_id, auto_strategy: strategy("bleed"))
+      cards.each_with_index do |(card, count), position|
+        deck.deck_cards.create!(card:, external_card_id: card.id, kind: "library", count:, position:, printed_name: card.name)
+      end
+      deck
+    end
+
     def with_card_drop(value)
       previous = Rails.configuration.x.sources.max_card_drop
       Rails.configuration.x.sources.max_card_drop = value
