@@ -319,6 +319,7 @@ pt-BR:
         id_mismatch: "deck %{deck_id}: id %{value} diferente da chave"
         duplicate_card: "deck %{deck_id}: carta %{card_id} repetida"
         too_many_errors: "mais %{count} erros omitidos"
+        banlist_missing: "não há lista de banidas carregada: importe o catálogo antes da TWDA"
         too_many_decks_missing: "o arquivo parece parcial: %{value} decks no arquivo, %{count} publicados"
         import_in_progress: "importação em andamento; tente novamente mais tarde"
         card_missing: "carta %{card_id} (%{value}) não existe no catálogo; %{count} linha(s) sem vínculo"

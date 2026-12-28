@@ -45,8 +45,8 @@ class DeckStrategiesControllerTest < ActionDispatch::IntegrationTest
   test "STRAT-28 an ineligible deck loses its automatic category, hides a kept correction and lists the violations and banned cards" do
     Strategy::Correction.set!(@deck, "vote", actor: @one)
     @deck.deck_cards.find_by!(card: @cards[:vampire]).update_columns(quantity: 11)
-    @cards[:filler].update!(banned: "2030")
-    @cards[:bleed].update!(banned: "1999")
+    ban!(@cards[:filler], 2030)
+    ban!(@cards[:bleed], 1999)
     sign_in_as @one
 
     post classify_deck_strategy_path(@deck)
@@ -191,7 +191,7 @@ class DeckStrategiesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "STRAT-32 a card banned after the last classification blocks the correction" do
-    @cards[:vampire].update!(banned: "2026")
+    ban!(@cards[:vampire], 2026)
     sign_in_as @one
 
     patch deck_strategy_path(@deck), params: { strategy: "vote" }

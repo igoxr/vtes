@@ -24,7 +24,7 @@ class Deck
     def violations = @validation.errors.map(&:key).uniq
 
     # pt-BR text of each error, with the counts that break the rule.
-    def messages = @validation.errors.map(&:message)
+    def messages(except: nil) = @validation.errors.reject { _1.key == except }.map(&:message)
 
     def legal? = violations.empty?
   end

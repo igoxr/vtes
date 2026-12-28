@@ -45,16 +45,16 @@ class Deck::StrategyClassificationTest < ActiveSupport::TestCase
 
   test "STRAT-25 any nonempty banned value, in the crypt or the library and whatever the year, makes the deck ineligible" do
     @deck.replace_lines!(bleed_deck_quantities)
-    @cards[:filler].update!(banned: "2030")
+    ban!(@cards[:filler], 2030)
     @deck.reclassify_strategy!
     assert_equal [ "ineligible", nil ], state
 
-    @cards[:filler].update!(banned: "")
-    @cards[:vampire].update!(banned: "1999")
+    Banlist::Entry.delete_all
+    ban!(@cards[:vampire], 1999)
     @deck.reclassify_strategy!
     assert_equal [ "ineligible", nil ], state
 
-    @cards[:vampire].update!(banned: nil)
+    Banlist::Entry.delete_all
     @deck.reclassify_strategy!
     assert_equal [ "classified", "bleed" ], state
   end
@@ -125,6 +125,35 @@ class Deck::StrategyClassificationTest < ActiveSupport::TestCase
 
     assert_equal before, @deck.deck_cards.order(:card_id).pluck(:card_id, :quantity)
     assert_equal [ "classified", "bleed" ], state
+  end
+
+  test "FMT-23 a card on the current banlist makes the deck ineligible and names it" do
+    @deck.replace_lines!(bleed_deck_quantities)
+    ban!(@cards[:filler])
+
+    classification = Deck::StrategyClassification.new(@deck)
+    classification.call
+
+    assert_equal [ "ineligible", nil ], state
+    assert_equal [ "Cartas banidas: #{@cards[:filler].name}" ], classification.problems
+  end
+
+  test "FMT-26 a deck holding a retired card is ineligible" do
+    @deck.replace_lines!(bleed_deck_quantities)
+    @cards[:filler].update!(retired_at: Time.current)
+
+    @deck.reclassify_strategy!
+
+    assert_equal [ "ineligible", nil ], state
+  end
+
+  test "FMT-28 without a banlist the classification fails with an explicit error" do
+    @deck.replace_lines!(bleed_deck_quantities)
+    Banlist::Entry.delete_all
+    Banlist.delete_all
+
+    error = assert_raises(Banlist::NotLoaded) { @deck.reclassify_strategy! }
+    assert_match "no banlist loaded", error.message
   end
 end
 

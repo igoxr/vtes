@@ -31,6 +31,8 @@ module Twda
 
         partial = missing_decks_error(dataset)
         next ImportResult.failure([ partial ], warnings) if partial
+        # Without a banlist no deck can be judged: nothing is written (FMT-28).
+        next ImportResult.failure([ ImportError.new(key: :banlist_missing) ], warnings) unless Banlist.current
 
         catalog = load_catalog
         lines = resolve_lines(dataset.lines, catalog[:kinds])

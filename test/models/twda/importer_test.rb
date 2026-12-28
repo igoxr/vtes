@@ -401,6 +401,18 @@ class Twda::ImporterTest < ActiveSupport::TestCase
 
   # --- corrections across imports ---------------------------------------------------
 
+  test "FMT-28 without a banlist the TWDA import fails with an explicit error and writes nothing" do
+    Banlist.delete_all
+    before = snapshot
+
+    result = import
+
+    assert_not result.success?
+    assert_equal [ :banlist_missing ], result.errors.map(&:key)
+    assert_includes result.messages.join(" "), "não há lista de banidas carregada"
+    assert_equal before, snapshot
+  end
+
   def correction_state
     [ Twda::StrategyCorrection.pluck(:external_id, :strategy_id),
       Strategy::CorrectionAudit.order(:id).pluck(:twda_external_id, :action, :prior_automatic, :prior_effective, :resulting_effective) ]

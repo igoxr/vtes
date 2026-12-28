@@ -15,21 +15,24 @@ class Deck
       self
     end
 
-    def eligible? = legality.legal? && banned_cards.empty?
+    # Legal covers the banned and the retired cards (FMT-23, FMT-26).
+    def eligible? = legality.legal?
 
-    # Why the deck is not eligible, in pt-BR: the legality violations, then
-    # the banned cards by name (P5).
+    # Why the deck is not eligible, in pt-BR: the legality errors, then the
+    # banned cards by name (P5).
     def problems
       names = banned_cards.map(&:name).uniq.sort
-      legality.messages + (names.any? ? [ I18n.t("decks.strategy.banned", names: names.join(", ")) ] : [])
+      legality.messages(except: :banned_card) + (names.any? ? [ I18n.t("decks.strategy.banned", names: names.join(", ")) ] : [])
     end
 
-    def legality = @legality ||= Deck::Legality.new(lines)
+    # Without a banlist nothing is classified: it raises (FMT-28).
+    def legality = @legality ||= Deck::Legality.new(lines, banlist:)
 
-    # Any nonempty `cards.banned`, crypt or library, whatever the year.
-    def banned_cards = lines.map(&:card).select { _1.banned.present? }
+    def banned_cards = lines.map(&:card).select { banlist.active_years.key?(_1.id) }
 
     private
+      def banlist = @banlist ||= Banlist.current!
+
       def lines = @lines ||= DeckCard.where(deck_id: @deck.id).includes(:card).to_a
 
       def classify

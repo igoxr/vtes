@@ -16,7 +16,7 @@
 - [x] **S4** Liberação, recusas de CSV e mensagem na execução - FMT-33, FMT-34, FMT-35, FMT-22
 - [x] **S5** Cartas banidas, retiradas e inexistentes no validador, com o resultado completo - FMT-09, FMT-04, FMT-03, FMT-13
   Where: `deck/validation.rb`, `deck_imports_controller.rb`, `text_import.rb`
-- [ ] **S6** Estratégia do deck pela fonte única - FMT-23, FMT-26, FMT-28
+- [x] **S6** Estratégia do deck pela fonte única - FMT-23, FMT-26, FMT-28
   Where: `deck/strategy_classification.rb`, `twda/importer.rb`
 - [ ] **S7** TWDA, página da carta e filtro pela banlist - FMT-24, FMT-25
   Where: `twda/strategy_classification.rb`, `cards_helper.rb`, `catalog/search`, `filter_options.rb`
