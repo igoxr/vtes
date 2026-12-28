@@ -1,5 +1,7 @@
 # Version Routine Specification
 
+**Approved**: 2026-12-28 - user: "aprova as recomendações Q1 a Q9 e a spec da rotina de versões"
+
 ## Problem Statement
 
 O vtes não tem número de versão, histórico de mudanças nem como saber, pela tela, o que está rodando. O dono quer a rotina de versões do FinCore, adaptada ao vtes, porque após cada entrega há push da `main` e uma tag de versão.
@@ -14,8 +16,8 @@ O vtes não tem número de versão, histórico de mudanças nem como saber, pela
 
 | Feature | Reason |
 | --- | --- |
-| `GET /revision`, tabela `releases`, data gravada pela aplicação | Sem hospedagem real (`config/deploy.yml` tem os valores de exemplo do Kamal); pendente de Q2/Q3 |
-| Workflows do GitHub (`version.yml`, `ci.yml`, publicação), deploy hook, `bin/deploy-staging` | Não existe `.github`, o merge é local; escrever no GitHub é proibido sem aprovação nomeada; pendente de Q3/Q4 |
+| `GET /revision`, tabela `releases`, data gravada pela aplicação | Sem hospedagem real (`config/deploy.yml` tem os valores de exemplo do Kamal); Q2/Q3 |
+| Workflows do GitHub (`version.yml`, `ci.yml`, publicação), deploy hook, `bin/deploy-staging` | Não existe `.github`, o merge é local; escrever no GitHub é proibido sem aprovação nomeada; Q3/Q4 |
 | Gem `bump` ou qualquer gem nova | Pedido do dono: sem gem nova |
 | Shell do FinCore (sidebar, topbar, `_footer`, `_page_header`, `uncoverFocus`, tokens `--fc-*`, tema claro) | O vtes já tem layout próprio, rodapé sticky e `scroll-padding-block`, e só tema escuro |
 | Geração automática do texto pelos commits, Markdown por biblioteca, aviso de versão nova, edição pela aplicação, paginação, busca, item de menu | Fora de escopo também no FinCore |
@@ -38,27 +40,27 @@ None - nenhum terceiro é chamado; `bin/check-version` só lê o repositório gi
 
 ## Assumptions & Open Questions
 
-Os critérios abaixo seguem a recomendação de cada pergunta ainda aberta (`n`). Uma resposta diferente os altera antes da aprovação.
+Nenhuma suposição pendente: as decisões do dono estão em `## Answers`.
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| Q1 Versão inicial e histórico | `0.1.0`, com uma única seção que resume o que já existe | Não há tags; reconstruir versões passadas seria inventar | n |
-| Q2 O que é "publicada" e a origem da data | Publicar é criar a tag anotada `vX.Y.Z`; a versão atual fica sem data e a anterior recebe, no bump seguinte, a data e hora da tag dela (horário de Brasília) | Não há deploy real | n |
-| Q3 `/revision`, `releases` e publicação automática | Fora de escopo até haver hospedagem | Dependem do SHA e do disparo do provedor | n |
-| Q4 Onde cobrar o aumento de versão | `bin/check-version --base main` como passo do fechamento; fora do `bin/ci` | No CI, a própria `main` e toda branch sem bump falhariam | n |
-| Q5 O que exige bump e quando | Toda entrega mesclada na `main`, inclusive só de documentação; bump no fechamento, depois do rebase | Worktrees paralelos podem escolher o mesmo número | n |
-| Q6 Push da `main` e tag após cada entrega | Autorização nomeada a cada vez; o guia só lista os comandos | A proibição vigente vale até o dono decidir | n |
-| Q7 Quem lê `/changelog` | Todos, inclusive sem login | Decisão do FinCore; o texto não tem dado pessoal | n |
-| Q8 Apresentação dos grupos | Badge com a palavra (Novidade, Melhoria, Correção, Segurança); um `h1` na página e um `h2` por versão; sem botão "Entrar" (o topo já o oferece) | Acrônimos FEA/ENC/FIX/SEC do FinCore não têm legenda | n |
-| Q9 O que nunca pode acontecer | N1 a N4 | Lista proposta | n |
 
-**Open questions:** Q1 a Q9 (linhas `n`).
+**Open questions:** none - all resolved or logged above.
 
 ## Answers
 
-Q1 a Q9 enviadas ao coordenador para o dono; sem resposta ainda. Do pedido da tarefa:
+Decisões do dono de 2026-12-28 (task_231266fd5a1a), repassadas pelo coordenador.
 
-- Q0 Gems: "Sem gem nova." - criteria VER-05, VER-07 (`bin/bump` em Ruby puro) / Out of Scope
+- Q0 Gems: "Sem gem nova." - criteria VER-05, VER-07 / Out of Scope
+- Q1 Versão inicial e histórico: 0.1.0 com uma seção resumindo o que já existe: "aprova as recomendações Q1 a Q9 e a spec da rotina de versões" - criteria CHG-09
+- Q2 Publicar é criar a tag anotada; a versão anterior recebe a data da tag no bump seguinte: "aprova as recomendações Q1 a Q9 e a spec da rotina de versões" - criteria CHG-04, CHG-09, VER-11
+- Q3 /revision, releases e publicação automática fora de escopo: "aprova as recomendações Q1 a Q9 e a spec da rotina de versões" - Out of Scope
+- Q4 bin/check-version --base main no fechamento, fora do bin/ci; sem workflow do GitHub: "aprova as recomendações Q1 a Q9 e a spec da rotina de versões" - criteria VER-08, VER-09, VER-11 / Out of Scope
+- Q5 Toda entrega mesclada na main exige bump, no fechamento, depois do rebase: "aprova as recomendações Q1 a Q9 e a spec da rotina de versões" - criteria VER-11
+- Q6 Push da main e tag: "Q6: push da main e tag com aprovação nomeada a cada vez" - criteria VER-06, VER-11
+- Q7 /changelog público, sem login: "aprova as recomendações Q1 a Q9 e a spec da rotina de versões" - criteria CHG-01
+- Q8 Badges por extenso, um h1 e um h2 por versão, sem botão Entrar: "aprova as recomendações Q1 a Q9 e a spec da rotina de versões" - criteria CHG-01, CHG-05
+- Q9 O que nunca pode acontecer: N1 a N4: "aprova as recomendações Q1 a Q9 e a spec da rotina de versões" - criteria CHG-06, CHG-07, CHG-10, VER-06
 
 ## Decisões decorrentes do código
 
