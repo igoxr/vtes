@@ -58,7 +58,7 @@ flowchart TD
 
 ## Testes
 
-`test/models/deck/{simulation_settings,hypergeometric,simulator,simulation_form}_test.rb` e `test/controllers/deck_simulations_controller_test.rb`, sem rede (EVAL-04 os roda no `bin/ci`).
+`test/models/deck/{simulation_settings,hypergeometric,simulator}_test.rb` e `test/controllers/deck_simulations_controller_test.rb` (o formulário é provado pelo controller), sem rede (EVAL-04 os roda no `bin/ci`).
 
 ## Risks & Concerns
 
