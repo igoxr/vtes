@@ -2,7 +2,7 @@
 
 **Approved**: 2026-12-29 - user: "Siga: registre as respostas verbatim em spec.md ## Answers, finalize AD-070..075, DESIGN, TASKS, EXECUTE por fatia (spikes SP-7 e SP-4), Verifier independente, rotina de versão 0.4.0, bin/ci verde." (instrução transmitida pelo coordenador; as fatias não foram revisadas pelo dono à parte)
 **Slice gate**: `flock /tmp/vtes-test-db.lock env PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test`
-**Run all**: `flock /tmp/vtes-test-db.lock env PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test -v test/models/knowledge test/models/ai test/models/retrieval test/models/evaluation test/jobs/knowledge test/integration/knowledge`
+**Run all**: `flock /tmp/vtes-test-db.lock env PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test -v test/models/knowledge test/models/ai test/models/retrieval test/models/evaluation test/jobs/knowledge test/integration/knowledge | sed "s/#test_/# /"`
 **Build**: `flock /tmp/vtes-test-db.lock env PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci`
 
 ## Slices
