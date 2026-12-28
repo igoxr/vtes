@@ -17,7 +17,7 @@ module Catalog
         return relation.where(id: matches) unless banned
 
         # The banned trait is what the current banlist says (FMT-25).
-        relation.where("cards.id IN (#{matches.to_sql}) OR cards.id IN (?)", Banlist.banned_card_ids)
+        relation.where(id: matches).or(relation.where(id: Banlist.banned_card_ids))
       end
 
       # `any` removes the filter (CAT-28); `not_required` keeps the cards with

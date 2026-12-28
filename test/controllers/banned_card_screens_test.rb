@@ -21,6 +21,14 @@ class BannedCardScreensTest < ActionDispatch::IntegrationTest
     assert_select ".card-attribute", text: /Características.*banned/m, count: 0
   end
 
+  test "FMT-25 the banned trait filter combined with a value holding a question mark answers the request" do
+    get cards_path, params: { kind: "crypt", traits: [ "banned", "what?" ] }
+
+    assert_response :success
+    assert_match ERB::Util.html_escape(@other.name), response.body
+    assert_no_match ERB::Util.html_escape(@listed.name), response.body
+  end
+
   test "FMT-25 the banned trait filter and its option follow the current banlist" do
     assert_equal [ @other.name ], names(traits: [ "banned" ])
     assert_includes Catalog::FilterOptions.for("crypt").traits, "banned"
