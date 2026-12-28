@@ -1,6 +1,6 @@
 # knowledge-base proofs
 
-**HEAD**: 464fb2b
+**HEAD**: 1b5fc07
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 36 pass, 0 fail
@@ -49,19 +49,19 @@
 `Run all` - exit 0
 
 ```
-Knowledge::IngestionTest# KNW-04_only_the_changed_chunks_are_embedded_again_and_the_previous_version_is_kept = 0.08 s = .
-Knowledge::IngestionTest# KNW-04_a_section_that_left_the_document_stops_being_current_and_stays_stored = 0.07 s = .
-Knowledge::IngestJobTest# KNW-08_a_run_without_its_stored_content_fails_instead_of_reading_a_file = 0.01 s = .
-Knowledge::IngestJobTest# KNW-08_a_run_that_already_finished_is_left_alone = 0.01 s = .
-Ai::EmbeddingsTest# VIN-02_the_test_environment_uses_the_fake,_which_needs_no_network = 0.00 s = .
-Ai::EmbeddingsTest# VIN-01_a_failing_or_malformed_provider_answer_is_one_error_class = 0.00 s = .
-Ai::EmbeddingsTest# LLM-06_documents_and_queries_are_embedded_by_the_single_configured_model = 0.00 s = .
-Ai::EmbeddingsTest# VIN-01_the_configured_adapter_answers_the_calls,_with_the_same_interface = 0.00 s = .
-Knowledge::DocumentParserTest# KNW-01_reads_the_date_of_the_other_two_documents'_versions = 0.00 s = .
-Knowledge::DocumentParserTest# KNW-01_leaves_out_the_navigation_and_the_scripts = 0.00 s = .
-Knowledge::DocumentParserTest# KNW-01_splits_by_section_and_subsection,_with_the_numbering_as_the_hierarchy = 0.00 s = .
-Knowledge::IngestionTest# KNW-08_a_failing_job_records_its_failure_in_the_run_and_publishes_nothing = 0.08 s = .
+Knowledge::StackScriptsTest# KNW-22_the_stack_starts_database,_Ollama_and_the_application_on_one_network_with_named_volumes = 0.04 s = .
+Knowledge::StackScriptsTest# KNW-25_taking_the_stack_down_removes_the_containers_and_keeps_the_volumes = 0.01 s = .
+Knowledge::StackScriptsTest# KNW-22_the_application_reads_a_database_password_with_YAML_characters_as_it_is = 0.01 s = .
+Knowledge::StackScriptsTest# KNW-20_a_failing_dump_loads_nothing = 0.01 s = .
+Knowledge::StackScriptsTest# KNW-20_db-copy_dumps_the_host's_vtes_development_and_loads_it_into_the_container,_only_reading_it = 0.01 s = .
+Knowledge::StackScriptsTest# KNW-29_a_target_that_already_has_tables_is_left_unchanged = 0.01 s = .
+Knowledge::StackScriptsTest# KNW-24_a_missing_secret_stops_the_stack_before_any_container,_and_no_value_is_written_anywhere = 0.05 s = .
+Knowledge::StackScriptsTest# KNW-20_db-copy_takes_the_target_database_as_argument = 0.01 s = .
+Knowledge::StackScriptsTest# KNW-27_no_other_script_downloads_a_model = 0.00 s = .
+Knowledge::StackScriptsTest# KNW-22_an_empty_production_database_stops_the_stack_before_the_application_creates_tables = 0.07 s = .
+Knowledge::StackScriptsTest# KNW-22_every_KNOWLEDGE__variable_set_reaches_the_application = 0.04 s = .
+Knowledge::StackScriptsTest# KNW-26_the_deploy_declares_database_and_Ollama_accessories_with_the_scripts'_images_and_no_published_port = 0.00 s = .
 
-Finished in 2.303915s, 30.8171 runs/s, 328.1371 assertions/s.
+Finished in 2.103856s, 33.7476 runs/s, 359.3402 assertions/s.
 71 runs, 756 assertions, 0 failures, 0 errors, 0 skips
 ```
