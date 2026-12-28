@@ -1,7 +1,7 @@
 # formats-rulesets verification
 
 verified_sha: e6449b8357de6895ede2609b6061874d634bb38e
-fix_pass_sha: 8c3f701578777a8aed08c76fe26569bb0c40c55b
+fix_pass_sha: d1ca98952abb7d767c5be4a360f2da3650800a4a
 **Verdict**: FAIL
 **Proofs**: `proofs.md` at cdf6b6f
 **Verifier**: independent sub-agent (author != verifier)
