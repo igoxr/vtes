@@ -5,6 +5,9 @@ class ChangelogsController < ApplicationController
   before_action :authenticated?
 
   def show
-    @versions = Changelog.read(Rails.configuration.x.changelog_path)
+    @versions = Changelog.read(Rails.configuration.x.changelog_path).reject(&:unpublished?)
+  rescue Changelog::InvalidFormat, SystemCallError => error
+    Rails.logger.error("changelog.invalid: #{error.class.name}: #{error.message}")
+    @versions = nil
   end
 end

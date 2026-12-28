@@ -2,10 +2,19 @@
 <% breadcrumb([ t(".title"), nil ]) %>
 <h1><%= t(".title") %></h1>
 
-<% @versions.each do |version| %>
+<% if @versions.nil? %>
+  <div class="alert alert-warning" role="alert"><%= t(".unavailable") %></div>
+<% end %>
+
+<% @versions.to_a.each do |version| %>
   <%= render Components::CardComponent.new(class: "mb-4", data: { version: version.number }) do |card| %>
     <% card.with_header(title: t(".version", number: version.number), as: :h2) %>
     <% card.with_body do %>
+      <% if (published_at = version.published_at) %>
+        <p class="small text-body-secondary"><%= time_tag published_at, t(".published_at", date: published_at.strftime("%d/%m/%Y às %H:%M")) %></p>
+      <% elsif version.number == ApplicationVersion::VERSION %>
+        <p class="small text-body-secondary"><%= t(".not_recorded") %></p>
+      <% end %>
       <ul class="list-unstyled d-grid gap-2 mb-0" role="list">
         <% version.sorted_items.each do |item| %>
           <li class="d-flex gap-2 align-items-baseline"><%= render Components::BadgeComponent.new(item.label, variant: :secondary, class: "flex-shrink-0") %><span><%= item.text %></span></li>

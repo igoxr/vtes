@@ -6,3 +6,6 @@ pt-BR:
     show:
       title: "Histórico de versões"
       version: "Versão %{number}"
+      published_at: "Publicada em %{date}"
+      not_recorded: "Data de publicação ainda não registrada"
+      unavailable: "O histórico de versões não está disponível agora."

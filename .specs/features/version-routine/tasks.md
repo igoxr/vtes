@@ -13,7 +13,7 @@ Sem DESIGN: os padrões existentes resolvem a mudança sem decisão de arquitetu
   Where: `VERSION`, `config/initializers/version.rb`, `app/shared/partials/_legal.html.erb`, `app/assets/icons/tag.svg`, `config/locales/version.pt-BR.yml`, controller e rota
 - [x] **S2** Página do histórico a partir do CHANGELOG - CHG-01, CHG-02, CHG-05, CHG-06
   Where: `app/models/changelog.rb`, `app/views/changelogs/show.html.erb`, `CHANGELOG.md`
-- [ ] **S3** Marcadores, datas e arquivo inválido - CHG-03, CHG-04, CHG-07, CHG-08
+- [x] **S3** Marcadores, datas e arquivo inválido - CHG-03, CHG-04, CHG-07, CHG-08
 - [ ] **S4** Regras do CHANGELOG do repositório - CHG-09, CHG-10
 - [ ] **S5** Scripts `bin/bump` e `bin/check-version` - VER-05..10
 - [ ] **S6** Guia do processo - VER-11

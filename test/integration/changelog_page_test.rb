@@ -86,4 +86,68 @@ class ChangelogPageTest < ActionDispatch::IntegrationTest
     assert_select "[data-version] li b", count: 0
     assert_select "[data-version] li span:last-child", "<script>alert(1)</script> e <b>x</b>"
   end
+
+  def version_block(number, suffix = "") = "## #{number}#{suffix}\n\n### Adicionado\n\n- Item.\n\n"
+
+  test "CHG-03 a version marked Sem publicação is left out" do
+    changelog(version_block("1.2.0") + "## 1.1.0 - Sem publicação\n\n- Sem grupo.\n\n" + version_block("1.0.0", " - 2026-01-15 10:30"))
+    get changelog_path
+
+    assert_equal %w[1.2.0 1.0.0], shown_versions
+    assert_no_match(/Sem grupo/, response.body)
+  end
+
+  test "CHG-04 a dated version shows its Brasília date in a time element; only the undated current one says so" do
+    current = ApplicationVersion::VERSION
+    changelog(version_block("99.0.0") + version_block(current) + version_block("0.0.2", " - 2026-01-15 22:30"))
+    get changelog_path
+
+    assert_select "[data-version='0.0.2'] time[datetime=?]", "2026-01-15T22:30:00-03:00", "Publicada em 15/01/2026 às 22:30"
+    assert_select "[data-version='#{current}'] p", "Data de publicação ainda não registrada"
+    assert_select "[data-version='99.0.0'] p", count: 0
+  end
+
+  def assert_unavailable(logged)
+    log = StringIO.new
+    logger = ActiveSupport::Logger.new(log)
+    Rails.logger.broadcast_to(logger)
+    get changelog_path
+
+    assert_response :success
+    assert_select "main [role=alert]", "O histórico de versões não está disponível agora."
+    assert_select "main [data-version]", count: 0
+    assert_match logged, log.string.force_encoding(Encoding::UTF_8).scrub
+  ensure
+    Rails.logger.stop_broadcasting_to(logger)
+  end
+
+  test "CHG-07 a missing CHANGELOG answers 200 with a warning and logs why" do
+    Rails.configuration.x.changelog_path = Pathname(@dir).join("absent.md")
+
+    assert_unavailable(/changelog\.invalid: Errno::ENOENT/)
+  end
+
+  test "CHG-07 a CHANGELOG out of format answers 200 with a warning and logs why" do
+    changelog("## um\n")
+
+    assert_unavailable(/changelog\.invalid: Changelog::InvalidFormat: linha 1/)
+  end
+
+  test "CHG-08 each way out of format is refused with the line number" do
+    {
+      "## 1.0\n" => /linha 1: título de versão inválido/,
+      "## 1.0.0 - ontem\n" => /linha 1: título de versão inválido/,
+      "## 1.0.0 - 2026-02-31 10:00\n" => /linha 1: data impossível/,
+      "## 1.0.0 - 2026-13-01 10:00\n" => /linha 1: data impossível/,
+      "## 1.0.0\n### Removido\n" => /linha 2: grupo desconhecido/,
+      "## 1.0.0\n- Solto.\n" => /linha 2: item fora de grupo/,
+      "## 1.0.0\nTexto.\n" => /linha 2: texto fora de item/,
+      "## 1.0.0\n### Adicionado\n\n  Recuado.\n" => /linha 4: texto fora de item/,
+      "## 1.0.0\n### Adicionado\n- \xFF\n" => /linha 3: caractere que não é UTF-8/,
+      "# Changelog\n" => /nenhuma versão/
+    }.each do |text, message|
+      error = assert_raises(Changelog::InvalidFormat, text.inspect) { Changelog.new(text.dup.force_encoding(Encoding::UTF_8)) }
+      assert_match message, error.message
+    end
+  end
 end
