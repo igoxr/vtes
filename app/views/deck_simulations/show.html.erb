@@ -43,6 +43,37 @@
 <% end %>
 
 <% unless @form.blocked? %>
+<% if @distributions %>
+  <section class="simulation-result">
+    <h2><%= t(".crypt_result") %></h2>
+    <table class="table simulation-crypt">
+      <thead>
+        <tr>
+          <th><%= t(".capacity") %></th>
+          <% @distributions.each_key do |version| %>
+            <th><%= t(".#{version}") %>: <%= t(".average") %></th>
+            <th><%= t(".#{version}") %>: <%= t(".chance") %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @distributions.values.flat_map(&:keys).uniq.sort_by { [ _1 ? 0 : 1, _1.to_i ] }.each do |capacity| %>
+          <tr>
+            <th><%= capacity || t(".no_capacity") %></th>
+            <% @distributions.each_value do |distribution| %>
+              <% row = distribution.fetch(capacity, Deck::Simulator::NO_CAPACITY) %>
+              <td><%= t(".pair", estimate: number_with_precision(row.average, precision: 2, separator: ","), exact: number_with_precision(row.average_exact, precision: 2, separator: ",")) %></td>
+              <td><%= t(".pair", estimate: percent.(row.chance), exact: percent.(row.chance_exact)) %></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p class="simulation-seed"><%= t(".used", seed: @form.seed, samples: @form.samples) %></p>
+    <p class="simulation-disclaimer"><%= t(".disclaimer") %></p>
+  </section>
+<% end %>
+
 <%= form_with url: deck_simulation_path(@deck), method: :get do %>
   <div class="d-flex flex-wrap gap-3 mb-3">
     <% { samples: t(".samples", total: @form.settings.default_samples), seed: t(".seed"), n: t(".draws"), k: t(".at_least") }.each do |name, label| %>
@@ -90,5 +121,6 @@
   </div>
 
   <%= render Components::ButtonComponent.new(t(".submit_probability"), type: "submit", name: "mode", value: "probability") %>
+  <%= render Components::ButtonComponent.new(t(".submit_crypt"), variant: :secondary, type: "submit", name: "mode", value: "crypt") %>
 <% end %>
 <% end %>

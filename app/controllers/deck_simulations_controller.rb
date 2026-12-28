@@ -12,9 +12,12 @@ class DeckSimulationsController < ApplicationController
     # Saved deck first, then the variant when there is one: same seed and samples (SIM-03).
     versions = { saved: @form.saved_lines }
     versions[:variant] = @form.variant_lines if @form.variant?
-    @estimates = versions.transform_values do |lines|
-      Deck::Simulator.new(lines, seed: @form.seed, samples: @form.samples)
-        .draw_probability(section: @form.section, card_ids: @form.card_ids, at_least: @form.at_least, draws: @form.draws)
+    results = versions.transform_values do |lines|
+      simulator = Deck::Simulator.new(lines, seed: @form.seed, samples: @form.samples)
+      next simulator.crypt_capacity_distribution if @form.mode == "crypt"
+
+      simulator.draw_probability(section: @form.section, card_ids: @form.card_ids, at_least: @form.at_least, draws: @form.draws)
     end
+    @form.mode == "crypt" ? @distributions = results : @estimates = results
   end
 end

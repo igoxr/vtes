@@ -917,6 +917,13 @@ pt-BR:
       card: "Carta"
       copies: "Cópias"
       submit_probability: "Calcular probabilidade"
+      submit_crypt: "Simular cripta"
+      crypt_result: "Capacidade na compra inicial da cripta (4 cartas)"
+      capacity: "Capacidade"
+      no_capacity: "Sem capacidade"
+      average: "vampiros em média"
+      chance: "chance de pelo menos um"
+      pair: "%{estimate} (exato %{exact})"
       saved: "Deck salvo"
       variant: "Variante"
       variant_of: "Cópias de %{card} na variante"
@@ -952,6 +959,7 @@ pt-BR:
       add_unknown: "Linha \"%{line}\": carta não encontrada."
       add_ambiguous: "Linha \"%{line}\": nome de mais de uma carta, informe o grupo, por exemplo (G3)."
       add_total: "Linha \"%{line}\": a carta passaria de %{max} cópias."
+      short_crypt: "A distribuição da cripta precisa de pelo menos %{total} cartas na cripta, no deck salvo e na variante."
       too_big: "A simulação aceita até %{max} cartas na cripta ou na biblioteca e %{distinct} cartas diferentes no total."
   deck_comparisons:
     show:

@@ -291,4 +291,52 @@ class DeckSimulationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_refused(/até 200 cartas/, qty: { @doll.id => "189" })
   end
+  def crypt_rows = css_select(".simulation-crypt tbody tr").map { |row| row.css("th, td").map { _1.text.strip } }
+
+  def vampire(id, capacity)
+    Card.create!(id:, kind: :crypt, name: "Vampire #{id}", card_type: "Vampire", crypt_group: "3", capacity:).tap { named! }
+  end
+
+  test "SIM-06 shows each capacity of the crypt draw with estimate and exact value" do
+    sign_in_as @one
+    @deck.deck_cards.create!(card: vampire(200_002, 3), quantity: 4)
+    simulate mode: "crypt"
+
+    assert_response :success
+    assert_equal %w[3 5], crypt_rows.map(&:first)
+    assert_match(/\A\d,\d\d \(exato 2,00\)\z/, crypt_rows.first[1])
+    assert_match(/exato 98,6%/, crypt_rows.first[2])
+    assert_select ".simulation-disclaimer", 1
+  end
+
+  test "SIM-18 labels cards without capacity" do
+    sign_in_as @one
+    @deck.deck_cards.create!(card: vampire(200_002, nil), quantity: 4)
+    simulate mode: "crypt"
+
+    assert_equal [ "5", "Sem capacidade" ], crypt_rows.map(&:first)
+  end
+
+  test "SIM-19 shows a message and no distribution for a crypt under 4 cards, saved or variant" do
+    sign_in_as @one
+
+    assert_refused(/\AA distribuição da cripta precisa de pelo menos 4 cartas/, mode: "crypt", qty: { @vampire.id => "3" })
+    assert_select ".simulation-crypt", 0
+
+    @deck.deck_cards.find_by!(card: @vampire).update!(quantity: 3)
+    assert_refused(/\AA distribuição da cripta/, mode: "crypt", add: "2x Alan Sovereign")
+  end
+
+  test "SIM-25 shows both distributions side by side, a capacity absent from one side as 0" do
+    sign_in_as @one
+    vampire(200_002, 3)
+    simulate mode: "crypt", add: "4x Vampire 200002"
+
+    assert_select ".simulation-crypt thead th", 5
+    saved_three = crypt_rows.first
+    assert_equal "3", saved_three.first
+    assert_equal "0,00 (exato 0,00)", saved_three[1]
+    assert_equal "0,0% (exato 0,0%)", saved_three[2]
+    assert_match(/exato 2,00/, saved_three[3])
+  end
 end

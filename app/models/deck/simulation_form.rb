@@ -9,7 +9,7 @@ class Deck
     QUANTITY = /\A\d{1,3}\z/
     SEED = /\A\d{1,18}\z/
     NUMBER = /\A\d{1,9}\z/
-    MODES = %w[probability].freeze
+    MODES = %w[probability crypt].freeze
     FIELDS = %w[mode seed samples n k add].freeze
 
     # A card of the form: its saved copies (0 when only added), the variant's and what its field shows.
@@ -45,8 +45,12 @@ class Deck
       add_error(:too_big, max: MAX_SECTION_CARDS, distinct: MAX_DISTINCT_CARDS) if too_big?(variant_lines, distinct: @rows.size)
       @samples = read_samples
       @seed = read_seed
-      read_cards
-      read_draws if @section
+      if mode == "crypt"
+        check_crypt
+      else
+        read_cards
+        read_draws if @section
+      end
       errors.empty?
     end
 
@@ -176,6 +180,13 @@ class Deck
 
       add_error(:invalid_seed)
       nil
+    end
+
+    def check_crypt
+      short = [ @saved_lines, variant_lines ].any? do |lines|
+        lines.select { _1.card.crypt? }.sum(&:quantity) < Simulator::CRYPT_DRAW
+      end
+      add_error(:short_crypt, total: Simulator::CRYPT_DRAW) if short
     end
 
     def read_cards

@@ -41,4 +41,26 @@ class Deck::SimulatorTest < ActiveSupport::TestCase
       assert_in_delta estimate.exact, estimate.monte_carlo, tolerance, "#{copies}/#{size} n=#{draws} k=#{k}"
     end
   end
+  def crypt_line(id, capacity, quantity) = Line.new(Card.new(id:, kind: "crypt", name: "Crypt #{id}", capacity:), quantity)
+
+  test "SIM-06 gives average and chance per capacity, checked against hand calculation" do
+    # 12 vampires, 3 of capacity 3 and 9 of capacity 7; 4 drawn.
+    distribution = Deck::Simulator.new([ crypt_line(1, 7, 9), crypt_line(2, 3, 3) ], seed: 5, samples: 10_000).crypt_capacity_distribution
+
+    assert_equal [ 3, 7 ], distribution.keys
+    assert_in_delta 1.0, distribution[3].average_exact, 1e-12
+    assert_in_delta 3.0, distribution[7].average_exact, 1e-12
+    # P(no capacity 3) = C(9,4)/C(12,4) = 126/495
+    assert_in_delta 1 - 126.0 / 495, distribution[3].chance_exact, 1e-12
+    distribution.each_value do |row|
+      assert_in_delta row.average_exact, row.average, 0.05
+      assert_in_delta row.chance_exact, row.chance, 0.02
+    end
+  end
+
+  test "SIM-18 counts cards without capacity in their own row, last" do
+    distribution = Deck::Simulator.new([ crypt_line(1, nil, 4), crypt_line(2, 8, 4) ], seed: 5, samples: 1_000).crypt_capacity_distribution
+
+    assert_equal [ 8, nil ], distribution.keys
+  end
 end
