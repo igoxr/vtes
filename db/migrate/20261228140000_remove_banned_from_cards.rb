@@ -8,6 +8,6 @@ class RemoveBannedFromCards < ActiveRecord::Migration[8.1]
   end
 
   def down
-    raise ActiveRecord::IrreversibleMigration, "card bans live in the banlist tables only (AD-063)"
+    raise ActiveRecord::IrreversibleMigration, "card bans live in the banlist tables only (AD-067)"
   end
 end

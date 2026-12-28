@@ -6,7 +6,7 @@ module BanlistHelper
     Banlist.delete_all
   end
 
-  # Puts a card on the current banlist, the only source of bans (AD-063).
+  # Puts a card on the current banlist, the only source of bans (AD-067).
   def ban!(card, year = 2020, lifted: nil)
     Banlist.current.entries.create!(card:, banned_year: year, lifted_year: lifted)
   end

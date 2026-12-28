@@ -1,5 +1,5 @@
 # The banned cards, in append-only versions fed by the catalog import. It is the
-# only source of bans (AD-063).
+# only source of bans (AD-067).
 class Banlist < ApplicationRecord
   # No banlist has been loaded yet, so nothing can be judged as allowed (FMT-28).
   class NotLoaded < StandardError; end

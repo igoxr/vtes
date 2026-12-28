@@ -49,7 +49,7 @@ module Catalog
 
     def rows(name) = @tables.fetch(name).rows
 
-    # { card_id => year } of the `Banned` column (AD-063).
+    # { card_id => year } of the `Banned` column (AD-067).
     def build_bans
       @cards.values.filter_map { |card| [ card[:id], card[:banned].to_i ] if card[:banned] }.to_h
     end

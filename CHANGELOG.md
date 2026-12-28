@@ -3,7 +3,20 @@
 Histórico das versões do VTES, escrito para quem usa o sistema. Cada versão tem um número X.Y.Z e
 os itens agrupados em Adicionado, Modificado, Corrigido e Segurança.
 
-## 0.1.1
+## 0.2.0
+
+### Adicionado
+
+- Cada deck tem um formato, e a conferência das regras segue o formato escolhido.
+- A página do deck mostra o formato e as versões das regras e da lista de banidas usadas na validação.
+- Aviso quando as regras ou a lista de banidas mudam depois da última validação, com o botão Revalidar.
+
+### Modificado
+
+- A lista de cartas banidas passa a ser única para a conferência dos decks, as estratégias, os decks de torneios e a página e a busca de cartas, e é atualizada junto com o catálogo.
+- A estratégia dos decks é recalculada quando as regras ou a lista de banidas mudam.
+
+## 0.1.1 - 2026-12-28 11:50
 
 ### Modificado
 
