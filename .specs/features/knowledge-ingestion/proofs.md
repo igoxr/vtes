@@ -1,6 +1,6 @@
 # knowledge-ingestion proofs
 
-**HEAD**: 67c6ae4
+**HEAD**: c138c27
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 40 pass, 0 fail
@@ -53,19 +53,19 @@
 `Run all` - exit 0
 
 ```
-Knowledge::StackScriptsTest# KNW-20_db-copy_takes_the_target_database_as_argument = 0.04 s = .
-Knowledge::StackScriptsTest# KNW-27_no_other_script_downloads_a_model = 0.01 s = .
-Retrieval::HybridSearchTest# KNW-06_many_matching_decks_do_not_push_the_official_text_out_of_a_rules_answer = 0.54 s = .
-Knowledge::StackScriptsTest# KNW-20_a_failing_dump_loads_nothing = 0.03 s = .
-Knowledge::StackScriptsTest# KNW-29_a_target_that_already_has_tables_is_left_unchanged = 0.02 s = .
-Knowledge::StackScriptsTest# KNW-26_the_deploy_declares_database_and_Ollama_accessories_with_the_scripts'_images_and_no_published_port = 0.01 s = .
 Knowledge::StackScriptsTest# KNW-25_taking_the_stack_down_removes_the_containers_and_keeps_the_volumes = 0.02 s = .
-Knowledge::StackScriptsTest# KNW-24_a_missing_secret_stops_the_stack_before_any_container,_and_no_value_is_written_anywhere = 0.12 s = .
-Knowledge::StackScriptsTest# ING-27_the_host's_source_folder_path_does_not_reach_the_application = 0.09 s = .
-Knowledge::StackScriptsTest# KNW-22_the_application_reads_a_database_password_with_YAML_characters_as_it_is = 0.01 s = .
-Knowledge::StackScriptsTest# KNW-22_an_empty_production_database_stops_the_stack_before_the_application_creates_tables = 0.14 s = .
+Knowledge::StackScriptsTest# KNW-27_no_other_script_downloads_a_model = 0.00 s = .
+Knowledge::StackScriptsTest# KNW-29_a_target_that_already_has_tables_is_left_unchanged = 0.02 s = .
+Knowledge::StackScriptsTest# KNW-22_every_KNOWLEDGE__variable_set_reaches_the_application = 0.09 s = .
+Knowledge::StackScriptsTest# KNW-20_db-copy_takes_the_target_database_as_argument = 0.03 s = .
 Knowledge::StackScriptsTest# KNW-22_the_stack_starts_database,_Ollama_and_the_application_on_one_network_with_named_volumes = 0.08 s = .
+Knowledge::StackScriptsTest# KNW-24_a_missing_secret_stops_the_stack_before_any_container,_and_no_value_is_written_anywhere = 0.09 s = .
+Knowledge::StackScriptsTest# KNW-20_a_failing_dump_loads_nothing = 0.02 s = .
+Knowledge::StackScriptsTest# KNW-22_the_application_reads_a_database_password_with_YAML_characters_as_it_is = 0.02 s = .
+Knowledge::StackScriptsTest# KNW-26_the_deploy_declares_database_and_Ollama_accessories_with_the_scripts'_images_and_no_published_port = 0.01 s = .
+Knowledge::StackScriptsTest# KNW-23_every_published_port_is_on_the_loopback = 0.09 s = .
+Knowledge::StackScriptsTest# KNW-27_the_model_script_pulls_the_configured_model_into_the_Ollama_volume = 0.02 s = .
 
-Finished in 19.607453s, 7.0891 runs/s, 59.3652 assertions/s.
+Finished in 17.528098s, 7.9301 runs/s, 66.4077 assertions/s.
 139 runs, 1164 assertions, 0 failures, 0 errors, 0 skips
 ```
