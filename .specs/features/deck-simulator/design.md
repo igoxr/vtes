@@ -54,7 +54,7 @@ flowchart TD
 | N1 | Ação só GET; o form não chama `save`/`update`; a variante são objetos em memória (`Struct` com `card` e `quantity`), nunca `DeckCard` associado ao deck |
 | N2 | `Deck.visible_to(Current.user).find` antes de ler qualquer parâmetro |
 | N3 | Aviso fixo junto de todo resultado; nenhum texto de vitória |
-| N4 | Máximo de amostras, tetos de 200 cartas por seção e 200 distintas, 50 linhas em `add`, seed de até 18 dígitos; pior caso com o máximo padrão (duas versões) até cerca de 3 s. Aumentar `DECK_SIM_SAMPLES_MAX` aumenta isso em proporção |
+| N4 | Máximo de amostras, tetos de 200 cartas por seção e 200 distintas, 50 linhas em `add`, seed de até 18 dígitos; pior caso com o máximo padrão (duas versões): 1,07 s em Ruby direto e 4,4 s no pedido completo no ambiente de teste. Aumentar `DECK_SIM_SAMPLES_MAX` aumenta isso em proporção |
 
 ## Testes
 

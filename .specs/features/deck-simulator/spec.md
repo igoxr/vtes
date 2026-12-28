@@ -48,8 +48,9 @@ None - nenhum terceiro é chamado; o cálculo é local e sem rede.
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
 | Nomes das variáveis | `DECK_SIM_SAMPLES_DEFAULT`, `DECK_SIM_SAMPLES_MIN`, `DECK_SIM_SAMPLES_MAX`, `DECK_SIM_TOLERANCE_POINTS` | O dono mandou nomeá-las | y - Q1 delegated |
-| Uso da tolerância em execução | A tela mostra a tolerância e avisa quando a diferença para o exato a ultrapassa | Sem um leitor a variável não teria efeito | y - Q1 delegated |
-| Teto de tamanho da seção | Seção com mais de 200 cartas, ou mais de 200 cartas distintas no total, não é simulada | Sem teto, n = tamanho da seção com o máximo de amostras prende o servidor (N4); 100.000 compras de 200 cartas levam cerca de 1 s local por versão; o endereço GET tem limite de 10 KB; um deck legal tem até 90 na biblioteca | y - Q11 delegated |
+| Uso da tolerância em execução | A tela mostra a tolerância e avisa quando a diferença para o exato a ultrapassa | Sem um leitor a variável não teria efeito. Decidido pelo agente depois da aprovação; o dono confirma no fechamento. | y - Q1 delegated |
+| Teto de tamanho da seção | Seção com mais de 200 cartas, ou mais de 200 cartas distintas no total, não é simulada | Sem teto, n = tamanho da seção com o máximo de amostras prende o servidor (N4); medido: 1,07 s nas duas versões (Ruby direto, 200 cartas, 100.000 amostras) e 4,4 s no pior pedido completo no ambiente de teste (Verifier); o endereço GET tem limite de 10 KB; um deck legal tem até 90 na biblioteca. Decidido pelo agente depois da aprovação; o dono confirma no fechamento. | y - Q11 delegated |
+| Cripta com variante (SIM-19, SIM-25) | Compara as duas versões; qualquer uma com menos de 4 cartas recusa | Decorre do SIM-03. Decidido pelo agente depois da aprovação; o dono confirma no fechamento. | y - Q3 delegated |
 
 **Open questions:** none - Q1–Q11 respondidas.
 
