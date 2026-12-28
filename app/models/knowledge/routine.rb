@@ -50,6 +50,9 @@ module Knowledge
         @deadline = @clock.call + @sync_settings.budget_minutes * 60
         ImportRun.fail_stale!
         manifest = Manifest.load(@sync_settings.sources_path)
+        # Before any file, so a retired source is never searchable, and for every
+        # entry, so it holds when the file is missing or refused (ING-10).
+        manifest.entries.each { mark(_1) }
         manifest.entries.each { ingest(_1) unless over? }
         index unless over?
         Report.new(busy: false, runs: @runs.filter_map { ImportRun.find_by(id: _1.id) },
@@ -65,6 +68,11 @@ module Knowledge
         return unless Indexing.pending?
 
         track(source: Source.fetch("knowledge_index"), key: Indexing::KEY) { |heartbeat| Indexing.call(&heartbeat) }
+      end
+
+      def mark(entry)
+        source = Ingestion.new(entry.id, entry:, settings: @settings).source
+        source.update!(retired: entry.retired) unless source.retired == entry.retired
       end
 
       def ingest(entry)

@@ -12,7 +12,7 @@
 - [x] **S2** Recusas, tabelas e arquivos ausentes - ING-02, ING-05, ING-07, ING-08, ING-09, ING-11
 - [x] **S3** Orçamento, retomada, concorrência e corpus - ING-12, ING-13, ING-14, ING-18, ING-19, ING-20, ING-21, ING-23, ING-24
   Where: `routine.rb`, `sync.rb`, `indexing.rb`, `ImportRun#pause!`
-- [ ] **S4** Autoridade, citação e fonte retirada - ING-10, ING-17, ING-25, ING-26
+- [x] **S4** Autoridade, citação e fonte retirada - ING-10, ING-17, ING-25, ING-26
   Where: migration `sources.retired`, `app/models/retrieval/hybrid_search.rb`
 - [ ] **S5** Agenda, encadeamento, reconstrução e variáveis - ING-15, ING-16, ING-27, ING-28, ING-38, ING-39
   Where: `app/jobs/knowledge/sync_job.rb`, `Sources::SyncJob`, `config/{recurring,deploy}.yml`, `bin/stack`

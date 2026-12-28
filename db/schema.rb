@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -518,6 +518,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000002) do
     t.text "attribution", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "retired", default: false, null: false
     t.index ["slug"], name: "index_sources_on_slug", unique: true
     t.check_constraint "reliability_level::text = ANY (ARRAY['L1'::character varying::text, 'L2'::character varying::text, 'L3'::character varying::text, 'L4'::character varying::text, 'L5'::character varying::text])", name: "sources_reliability_level"
   end

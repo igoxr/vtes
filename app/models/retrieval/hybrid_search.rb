@@ -4,7 +4,14 @@ module Retrieval
   # The one ranked list the assistant reads: vector, full-text and structured
   # matches over the published chunks of the configured model (KNW-03, KNW-05).
   class HybridSearch
-    Hit = Data.define(:chunk, :score, :ranks)
+    Hit = Data.define(:chunk, :score, :ranks) do
+      # What an answer says about where the passage came from (ING-25).
+      def citation
+        official = OFFICIAL_LEVELS.include?(chunk.source.reliability_level)
+        chunk.metadata.symbolize_keys.slice(:author, :year, :note, :url)
+             .merge(title: chunk.metadata["document"] || chunk.title, official:, label: ("não oficial" unless official))
+      end
+    end
     Result = Data.define(:hits, :degraded) do
       def degraded? = degraded
     end
@@ -29,7 +36,7 @@ module Retrieval
       if @intent == :rules
         # Official text comes before anything else (KNW-06), so it gets candidates
         # of its own: many decks ahead of it must not push it out.
-        official = fuse(scope.where(source_id: Source.where(reliability_level: OFFICIAL_LEVELS).select(:id)), embedding)
+        official = fuse(scope.where(source_id: official_source_ids), embedding)
         keys = official.to_set(&:key)
         fused = official + fused.reject { keys.include?(_1.key) }
       end
@@ -47,6 +54,7 @@ module Retrieval
 
       def scope
         relation = Knowledge::Chunk.current.embedded_with(@adapter.model, @adapter.dimensions)
+                                   .where.not(source_id: Source.where(retired: true).select(:id))
         @include_twda ? relation : relation.where.not(kind: "twda_deck")
       end
 
@@ -81,6 +89,8 @@ module Retrieval
         (card_ids(relation) + section_ids(relation)).first(@settings.candidates)
       end
 
+      def official_source_ids = Source.where(reliability_level: OFFICIAL_LEVELS).select(:id)
+
       def card_ids(relation)
         named = Card.active
                     .where("length(cards.name) >= ? AND position(lower(unaccent(cards.name)) in lower(unaccent(?))) > 0",
@@ -96,7 +106,7 @@ module Retrieval
       def section_ids(relation)
         @query.scan(/\b\d+(?:\.\d+)+\b|(?<=section )\d+\b/i).flat_map do |number|
           # The number heads the section's own title, not one of its parents'.
-          relation.where(kind: "document").where("section ~ ?", "(^|> )#{Regexp.escape(number)}\\.?\\s[^>]*$")
+          relation.where(kind: "document", source_id: official_source_ids).where("section ~ ?", "(^|> )#{Regexp.escape(number)}\\.?\\s[^>]*$")
                .order(:id).pluck(:id)
         end
       end
