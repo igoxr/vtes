@@ -23,4 +23,4 @@
 
 **Settled mid-build:** none
 **Dispatched:** plan reviewer (returned, review.md)
-**Walked:**
+**Walked:** `/admin/knowledge` no navegador, banco vazio descartável: administrador vê as fontes e o aviso de link ausente; "Sincronizar agora" com execução em andamento avisa e não enfileira; usuário sem papel recebe 404. Achado e corrigido: fonte do banco sem trecho aparecia "indexado".

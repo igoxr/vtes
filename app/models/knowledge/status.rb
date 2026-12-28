@@ -56,18 +56,17 @@ module Knowledge
 
       def kind_rows
         last = last_run("knowledge_index")
-        origins = { "card" => Card.active.where.not(text: [ nil, "" ]), "ruling" => CardRuling.where(current: true),
-                    "twda_deck" => Twda::Deck.all }
-        origins.map do |kind, origin|
+        %w[card ruling twda_deck].map do |kind|
           count = Chunk.current.where(kind:).count
-          Row.new(name: I18n.t("admin.knowledge.index.kinds.#{kind}"), state: kind_state(kind, count, origin, last),
+          Row.new(name: I18n.t("admin.knowledge.index.kinds.#{kind}"), state: kind_state(kind, count, last),
                   chunks: count, message: last&.messages_text)
         end
       end
 
-      def kind_state(kind, count, origin, last)
+      # No chunk is never "indexed": an empty database has not been imported yet.
+      def kind_state(kind, count, last)
         return :failed if last&.failed?
-        return :pending if Chunk.pending.where(kind:).exists? || (count.zero? && origin.exists?)
+        return :pending if count.zero? || Chunk.pending.where(kind:).exists?
 
         :indexed
       end

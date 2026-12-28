@@ -47,8 +47,22 @@ class Admin::KnowledgeControllerTest < ActionDispatch::IntegrationTest
       assert_equal "pendente", rows.fetch("New guide").first
       assert_equal "sem manifesto", rows.fetch("guides/draft.md").first
       assert_equal "pendente", rows.fetch("Textos de cartas").first
-      assert_equal "indexado", rows.fetch("Rulings").first
+      assert_equal [ "pendente", "0" ], rows.fetch("Rulings").first(2)
     end
+  end
+
+  test "ING-29 a kind with no chunk is pendente, and indexado once its chunks are embedded" do
+    write_manifest(add_guide)
+    visit_page
+    [ "Textos de cartas", "Rulings", "Decks da TWDA" ].each do |kind|
+      assert_equal [ "pendente", "0" ], rows.fetch(kind).first(2), kind
+    end
+
+    Card.create!(id: 400_001, kind: :library, name: "Invented", card_type: "Master", text: "Invented.")
+    routine
+    visit_page
+
+    assert_equal [ "indexado", "1" ], rows.fetch("Textos de cartas").first(2)
   end
 
   test "ING-29 a changed file is pendente until it is indexed again" do
