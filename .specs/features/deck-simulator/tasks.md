@@ -19,7 +19,7 @@
 ## Handoff
 
 **Settled mid-build:** fechamento (2026-12-29): "confirma as 3 decisões (limite de 200 cartas, aviso de tolerância, cripta com mínimo de 4), \"mas mantenha em variáveis\"; corrigir as duas ressalvas; merge, push e tag v0.3.0 aprovados."
-**Dispatched:** plan review (returned: 0 Blockers, 5 Majors, todos corrigidos); Verifier em 0593c56, returned (PASS)
+**Dispatched:** plan review (returned: 0 Blockers, 5 Majors, todos corrigidos); Verifier em 0593c56, returned (PASS); Verifier do fechamento em 7200163 (pedido do dono)
 **Walked:** pelos testes de integração (sem navegador, AD-014): P1 - logado, "Simular" no deck, marcar cartas, ver estimativa, exato e aviso; P2 variante - quantidades e "2x Nome", duas colunas, deck intacto; P2 cripta - "Simular cripta", linhas por capacidade
 
 Depois da S4: commit de versão 0.3.0 (`VERSION`, `CHANGELOG.md`), antes do `check_proofs.py`.
