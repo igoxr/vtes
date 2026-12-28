@@ -1,68 +1,67 @@
 # knowledge-base proofs
 
-**HEAD**: 5739b93
+**HEAD**: 464fb2b
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
-**Result**: 0 pass, 37 fail
+**Result**: 36 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
-| KNW-09 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-13 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-01 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-02 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-14 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-28 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-10 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-04 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-15 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-11 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-08 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-16 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-03 | `(none)` | **no test names it** - name a test after the requirement |
-| LLM-06 | `(none)` | **no test names it** - name a test after the requirement |
-| VIN-01 | `(none)` | **no test names it** - name a test after the requirement |
-| VIN-05 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-05 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-06 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-17 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-07 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-18 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-12 | `(none)` | **no test names it** - name a test after the requirement |
-| EVAL-01 | `(none)` | **no test names it** - name a test after the requirement |
-| EVAL-02 | `(none)` | **no test names it** - name a test after the requirement |
-| EVAL-04 | `(none)` | **no test names it** - name a test after the requirement |
-| VIN-02 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-19 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-20 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-29 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-22 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-23 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-24 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-25 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-26 | `(none)` | **no test names it** - name a test after the requirement |
-| KNW-27 | `(none)` | **no test names it** - name a test after the requirement |
-| Run all | `flock /tmp/vtes-test-db.lock env PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres PGPASSWORD=root RAILS_ENV=test P` | **fail** - exit 1 |
-| Build | `flock /tmp/vtes-test-db.lock env PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres PGPASSWORD=root RAILS_ENV=test P` | **fail** - bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error |
+| KNW-09 | `run all` | pass |
+| KNW-13 | `run all` | pass |
+| KNW-01 | `run all` | pass |
+| KNW-02 | `run all` | pass |
+| KNW-14 | `run all` | pass |
+| KNW-28 | `run all` | pass |
+| KNW-10 | `run all` | pass |
+| KNW-04 | `run all` | pass |
+| KNW-15 | `run all` | pass |
+| KNW-11 | `run all` | pass |
+| KNW-08 | `run all` | pass |
+| KNW-16 | `run all` | pass |
+| KNW-03 | `run all` | pass |
+| LLM-06 | `run all` | pass |
+| VIN-01 | `run all` | pass |
+| VIN-05 | `run all` | pass |
+| KNW-05 | `run all` | pass |
+| KNW-06 | `run all` | pass |
+| KNW-17 | `run all` | pass |
+| KNW-07 | `run all` | pass |
+| KNW-18 | `run all` | pass |
+| KNW-12 | `run all` | pass |
+| EVAL-01 | `run all` | pass |
+| EVAL-02 | `run all` | pass |
+| EVAL-04 | `run all` | pass |
+| VIN-02 | `run all` | pass |
+| KNW-19 | `run all` | pass |
+| KNW-20 | `run all` | pass |
+| KNW-29 | `run all` | pass |
+| KNW-22 | `run all` | pass |
+| KNW-23 | `run all` | pass |
+| KNW-24 | `run all` | pass |
+| KNW-25 | `run all` | pass |
+| KNW-26 | `run all` | pass |
+| KNW-27 | `run all` | pass |
+| Build | `flock /tmp/vtes-test-db.lock env PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres PGPASSWORD=root RAILS_ENV=test P` | pass |
 
 ## Output
 
-`Run all` - exit 1
+`Run all` - exit 0
 
 ```
-	from /home/igo.rodrigues/.asdf/installs/ruby/4.0.10/lib/ruby/4.0.0/optparse.rb:1818:in 'block in OptionParser#parse_in_order'
-	from /home/igo.rodrigues/.asdf/installs/ruby/4.0.10/lib/ruby/4.0.0/optparse.rb:930:in 'OptionParser::List#search'
-	from /home/igo.rodrigues/.asdf/installs/ruby/4.0.10/lib/ruby/4.0.0/optparse.rb:1949:in 'block in OptionParser#visit'
-	from /home/igo.rodrigues/.asdf/installs/ruby/4.0.10/lib/ruby/4.0.0/optparse.rb:1948:in 'Array#reverse_each'
-	from /home/igo.rodrigues/.asdf/installs/ruby/4.0.10/lib/ruby/4.0.0/optparse.rb:1948:in 'OptionParser#visit'
-	from /home/igo.rodrigues/.asdf/installs/ruby/4.0.10/lib/ruby/4.0.0/optparse.rb:1818:in 'OptionParser#parse_in_order'
-	from /home/igo.rodrigues/.asdf/installs/ruby/4.0.10/lib/ruby/4.0.0/optparse.rb:1728:in 'OptionParser#order!'
-	from /home/igo.rodrigues/.asdf/installs/ruby/4.0.10/lib/ruby/4.0.0/optparse.rb:1853:in 'OptionParser#permute!'
-	from /home/igo.rodrigues/.asdf/installs/ruby/4.0.10/lib/ruby/4.0.0/optparse.rb:1878:in 'OptionParser#parse!'
-	from /home/igo.rodrigues/Workspaces/workspace-vtes/vtes/.worktrees/feature/i4-knowledge-base/vendor/bundle/ruby/4.0.0/gems/minitest-6.0.6/lib/minitest.rb:254:in 'block in Minitest.process_args'
-	from /home/igo.rodrigues/.asdf/installs/ruby/4.0.10/lib/ruby/4.0.0/optparse.rb:1192:in 'OptionParser#initialize'
-	from /home/igo.rodrigues/Workspaces/workspace-vtes/vtes/.worktrees/feature/i4-knowledge-base/vendor/bundle/ruby/4.0.0/gems/minitest-6.0.6/lib/minitest.rb:160:in 'Class#new'
-	from /home/igo.rodrigues/Workspaces/workspace-vtes/vtes/.worktrees/feature/i4-knowledge-base/vendor/bundle/ruby/4.0.0/gems/minitest-6.0.6/lib/minitest.rb:160:in 'Minitest.process_args'
-	from /home/igo.rodrigues/Workspaces/workspace-vtes/vtes/.worktrees/feature/i4-knowledge-base/vendor/bundle/ruby/4.0.0/gems/minitest-6.0.6/lib/minitest.rb:300:in 'Minitest.run'
-	from /home/igo.rodrigues/Workspaces/workspace-vtes/vtes/.worktrees/feature/i4-knowledge-base/vendor/bundle/ruby/4.0.0/gems/minitest-6.0.6/lib/minitest.rb:84:in 'block in Minitest.autorun'
+Knowledge::IngestionTest# KNW-04_only_the_changed_chunks_are_embedded_again_and_the_previous_version_is_kept = 0.08 s = .
+Knowledge::IngestionTest# KNW-04_a_section_that_left_the_document_stops_being_current_and_stays_stored = 0.07 s = .
+Knowledge::IngestJobTest# KNW-08_a_run_without_its_stored_content_fails_instead_of_reading_a_file = 0.01 s = .
+Knowledge::IngestJobTest# KNW-08_a_run_that_already_finished_is_left_alone = 0.01 s = .
+Ai::EmbeddingsTest# VIN-02_the_test_environment_uses_the_fake,_which_needs_no_network = 0.00 s = .
+Ai::EmbeddingsTest# VIN-01_a_failing_or_malformed_provider_answer_is_one_error_class = 0.00 s = .
+Ai::EmbeddingsTest# LLM-06_documents_and_queries_are_embedded_by_the_single_configured_model = 0.00 s = .
+Ai::EmbeddingsTest# VIN-01_the_configured_adapter_answers_the_calls,_with_the_same_interface = 0.00 s = .
+Knowledge::DocumentParserTest# KNW-01_reads_the_date_of_the_other_two_documents'_versions = 0.00 s = .
+Knowledge::DocumentParserTest# KNW-01_leaves_out_the_navigation_and_the_scripts = 0.00 s = .
+Knowledge::DocumentParserTest# KNW-01_splits_by_section_and_subsection,_with_the_numbering_as_the_hierarchy = 0.00 s = .
+Knowledge::IngestionTest# KNW-08_a_failing_job_records_its_failure_in_the_run_and_publishes_nothing = 0.08 s = .
+
+Finished in 2.303915s, 30.8171 runs/s, 328.1371 assertions/s.
+71 runs, 756 assertions, 0 failures, 0 errors, 0 skips
 ```
