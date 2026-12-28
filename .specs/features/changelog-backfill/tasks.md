@@ -15,5 +15,5 @@
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** Verifier (Opus), no HEAD do commit das provas
 **Walked:** GET `/changelog` sem sessão, em RAILS_ENV=test: 200, versões 0.1.1, 0.1.0 e 0.0.17 a 0.0.1, 71 itens; 0.0.1 mostra "Publicada em 20/11/2026 às 23:06". Sem conferência em navegador.
