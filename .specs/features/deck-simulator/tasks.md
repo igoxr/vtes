@@ -17,7 +17,7 @@
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** plan review (returned: 0 Blockers, 5 Majors, todos corrigidos)
+**Dispatched:** plan review (returned: 0 Blockers, 5 Majors, todos corrigidos); Verifier em a253cd0
 **Walked:** pelos testes de integração (sem navegador, AD-014): P1 - logado, "Simular" no deck, marcar cartas, ver estimativa, exato e aviso; P2 variante - quantidades e "2x Nome", duas colunas, deck intacto; P2 cripta - "Simular cripta", linhas por capacidade
 
 Depois da S4: commit de versão 0.3.0 (`VERSION`, `CHANGELOG.md`), antes do `check_proofs.py`.
