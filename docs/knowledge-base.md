@@ -55,7 +55,7 @@ Arquivo ausente não retira o que já foi publicado. Arquivo inválido ou grande
 
 ## Rotina e acompanhamento
 
-A rotina ingere o que mudou (arquivo, entrada ou modelo) e depois indexa cartas, rulings e decks. Só uma execução por vez; esgotado o tempo, ela pausa e a seguinte continua. O estado de cada fonte está em `/admin/knowledge` (administrador ou moderador), onde também se pede uma execução.
+A rotina ingere o que mudou (arquivo, entrada ou modelo) e depois indexa cartas, rulings e decks. Só uma execução por vez; esgotado o tempo, ela pausa e a seguinte continua. O estado de cada fonte está em `/admin/knowledge` (administrador ou moderador); só o administrador pede uma execução ali.
 
 ## Reconstruir um servidor do zero
 
