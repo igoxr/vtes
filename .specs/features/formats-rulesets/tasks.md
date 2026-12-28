@@ -9,7 +9,7 @@
 
 - [x] **S1** Ruleset Standard carregado e validador de tamanhos e grupos nas telas atuais - FMT-01, FMT-02, FMT-08, FMT-10
   Where: migration `formats`/`rulesets`, `db/rulesets/`, `app/models/format*`, `app/models/deck/validation.rb`, `legality.rb`, estatísticas, lista e sugestões, fixtures
-- [ ] **S2** Carga idempotente, versões imutáveis e formato só com dados - FMT-14, FMT-15, FMT-30
+- [x] **S2** Carga idempotente, versões imutáveis e formato só com dados - FMT-14, FMT-15, FMT-30
   Where: `Format::RulesetLoader`, `db/seeds.rb`, `lib/tasks`, `bin/docker-entrypoint`
 - [ ] **S3** Banlist em tabelas, alimentada pela importação e preenchida a partir de `cards.banned` - FMT-32, FMT-36, FMT-37
   Where: migration `banlists`/`banlist_entries`, `app/models/banlist*`, `catalog/importer.rb`, `dataset_builder.rb`
