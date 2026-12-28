@@ -1,6 +1,6 @@
 module Components
   # An action or sidebar group icon of app/assets/icons (TAI-29, LAY-01: Bootstrap Icons 1.11.3, MIT,
-  # plus the app's own log-out, style-profile and inventory), inlined so it takes the button's currentColor. Always decorative:
+  # plus the app's own log-out, style-profile, inventory and tag), inlined so it takes the button's currentColor. Always decorative:
   # aria-hidden and unfocusable, the button's text or aria-label is the accessible name. Only the
   # files of that folder are names; anything else (a path, an unknown name) raises. Each file is
   # read once and kept in memory with its whitespace between tags removed, so the icon adds no

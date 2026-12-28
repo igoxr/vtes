@@ -9,7 +9,7 @@ Sem DESIGN: os padrões existentes resolvem a mudança sem decisão de arquitetu
 
 ## Slices
 
-- [ ] **S1** Versão lida na partida e indicador no rodapé, com a rota `/changelog` - VER-01..04
+- [x] **S1** Versão lida na partida e indicador no rodapé, com a rota `/changelog` - VER-01..04
   Where: `VERSION`, `config/initializers/version.rb`, `app/shared/partials/_legal.html.erb`, `app/assets/icons/tag.svg`, `config/locales/version.pt-BR.yml`, controller e rota
 - [ ] **S2** Página do histórico a partir do CHANGELOG - CHG-01, CHG-02, CHG-05, CHG-06
   Where: `app/models/changelog.rb`, `app/views/changelogs/show.html.erb`, `CHANGELOG.md`

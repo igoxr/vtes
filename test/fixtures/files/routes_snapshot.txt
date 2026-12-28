@@ -87,6 +87,7 @@ GET /admin/combo_signatures/new(.:format) admin/combo_signatures#new
 GET /admin/combo_signatures/:id/edit(.:format) admin/combo_signatures#edit
 PATCH /admin/combo_signatures/:id(.:format) admin/combo_signatures#update
 PUT /admin/combo_signatures/:id(.:format) admin/combo_signatures#update
+GET /changelog(.:format) changelogs#show
 GET /up(.:format) rails/health#show
 GET / home#show
 GET /recede_historical_location(.:format) turbo/native/navigation#recede

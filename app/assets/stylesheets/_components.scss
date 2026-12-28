@@ -624,6 +624,23 @@
     flex: none;
   }
 
+  /* The running version, last in the footer's flow (VER-03); 24px minimum touch height. */
+  .rd-legal a.rd-legal__version {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-block-size: 1.5rem;
+    margin-inline-start: auto;
+    color: var(--text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .rd-legal a.rd-legal__version:is(:hover, :focus-visible) {
+    color: var(--text-primary);
+    text-decoration: underline;
+  }
+
   .rd-legal__details > summary {
     padding-block: var(--space-2);
     color: var(--text-secondary);

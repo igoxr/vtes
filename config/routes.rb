@@ -42,6 +42,7 @@ Rails.application.routes.draw do
     resource :strategy_settings, only: %i[ edit update ]
     resources :combo_signatures, only: %i[ new create edit update ]
   end
+  get "changelog", to: "changelogs#show"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

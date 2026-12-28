@@ -1,0 +1,7 @@
+pt-BR:
+  partials:
+    legal:
+      version_history: "%{version}, histórico de versões"
+  changelogs:
+    show:
+      title: "Histórico de versões"
