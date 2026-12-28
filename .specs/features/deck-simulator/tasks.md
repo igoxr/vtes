@@ -2,7 +2,7 @@
 
 **Approved**: 2026-12-29 - user: "Spec aprovada. (...) siga: DESIGN se couber (ADs a partir de AD-068), TASKS (validate_tasks --strict), EXECUTE por slice (N2, N3 no fim, bin/ci)" (instrução da task_765ea5f9aea6, repassada pelo coordenador; execução pedida sem parada própria para as tasks)
 **Slice gate**: `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 flock /tmp/vtes-test-db.lock bin/rails test test/models/deck/simulation_settings_test.rb test/models/deck/hypergeometric_test.rb test/models/deck/simulator_test.rb test/controllers/deck_simulations_controller_test.rb`
-**Run all**: `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 flock /tmp/vtes-test-db.lock bin/rails test -v test/models/deck/simulation_settings_test.rb test/models/deck/hypergeometric_test.rb test/models/deck/simulator_test.rb test/controllers/deck_simulations_controller_test.rb`
+**Run all**: `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 flock /tmp/vtes-test-db.lock bin/rails test -v test/models/deck/simulation_settings_test.rb test/models/deck/hypergeometric_test.rb test/models/deck/simulator_test.rb test/controllers/deck_simulations_controller_test.rb | sed -E 's/#test_/# /; s/(SIM-[0-9]+)_/\1 /'`
 **Build**: `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 flock /tmp/vtes-test-db.lock bin/ci`
 
 ## Slices
