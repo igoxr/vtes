@@ -3,15 +3,19 @@ require "test_helper"
 class Twda::StrategyClassificationTest < ActiveSupport::TestCase
   Fact = Strategy::CardFacts::Fact
 
-  setup { reset_strategy_config! }
+  setup do
+    reset_strategy_config!
+    @ban_years = {}
+  end
 
   def fact(id, kind: "library", card_type: "Master", text: "", banned: nil, titles: [])
-    Fact.new(id:, kind:, card_type:, text:, banned:, clans: [], disciplines: [], titles:)
+    @ban_years[id] = banned.presence&.to_i
+    Fact.new(id:, kind:, card_type:, text:, clans: [], disciplines: [], titles:)
   end
 
   def classify(lines, facts, event_date, bans: {})
     banlist = Banlist.new
-    facts.each { |fact| banlist.entries.build(card_id: fact.id, banned_year: fact.banned.to_i) if fact.banned.present? }
+    facts.each { |fact| banlist.entries.build(card_id: fact.id, banned_year: @ban_years[fact.id]) if @ban_years[fact.id] }
     bans.each { |card_id, (banned_year, lifted_year)| banlist.entries.build(card_id:, banned_year:, lifted_year:) }
     Twda::StrategyClassification.new(config: Strategy::Config.load, facts: facts.index_by(&:id), banlist:)
                                 .call(lines: lines.map { |card_id, kind, count| { card_id:, kind:, count: } }, event_date:)

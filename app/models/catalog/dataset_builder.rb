@@ -31,7 +31,7 @@ module Catalog
       warn_unmapped(sets)
 
       Dataset.new(
-        sets: sets.values, cards: @cards.values,
+        sets: sets.values, cards: @cards.values.map { _1.except(:banned) },
         clans: @joins[:card_clans].map(&:last).uniq,
         card_types: @joins[:card_card_types].map(&:last).uniq,
         artists: @joins[:card_artists].map { |_, name, _| name }.uniq,
@@ -129,7 +129,7 @@ module Catalog
       end
 
       AttributeClassifier.crypt(type: card[:card_type], text: card[:text], title: value(row, "Title"),
-                                advanced: card[:advanced], banned: card[:banned])
+                                advanced: card[:advanced])
                          .each { |category, attribute| @joins[:card_attributes] << [ card[:id], category, attribute ] }
     end
 
@@ -181,7 +181,7 @@ module Catalog
       @cards.each_value do |card|
         next unless card[:kind] == "library"
 
-        AttributeClassifier.library(requirement: card[:requirement], burn_option: card[:burn_option], banned: card[:banned])
+        AttributeClassifier.library(requirement: card[:requirement], burn_option: card[:burn_option])
                            .each { |category, attribute| @joins[:card_attributes] << [ card[:id], category, attribute ] }
       end
     end

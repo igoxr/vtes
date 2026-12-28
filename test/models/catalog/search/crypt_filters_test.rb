@@ -73,7 +73,7 @@ class Catalog::Search::CryptFiltersTest < ActiveSupport::TestCase
     assert_equal [ "Céleste Ancien" ], names(traits: [ "advanced" ])
     assert_equal [ "Nameless Wanderer" ], names(traits: [ "banned" ])
     assert_empty names(traits: [ "non-unique" ])
-    assert_equal %w[advanced banned],
+    assert_equal %w[advanced],
                  CardAttribute.joins(:card).where(category: "trait", cards: { kind: "crypt" }).distinct.order(:value).pluck(:value)
   end
 

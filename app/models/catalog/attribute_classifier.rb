@@ -10,7 +10,7 @@ module Catalog
     # Type=Imbued wins; otherwise the first word of the text header, after an
     # optional "Advanced, ", checked against CRYPT_SECTS (CAT-29). Markup around
     # that word (e.g. "{Anarch}:", "Independent{}:") is ignored.
-    def self.crypt(type:, text:, title:, advanced:, banned:)
+    def self.crypt(type:, text:, title:, advanced:)
       attributes = []
       if type.to_s.strip.casecmp?("imbued")
         attributes << [ "sect", "imbued" ]
@@ -20,13 +20,12 @@ module Catalog
       end
       attributes << [ "title", title.strip ] if title.present?
       attributes << [ "trait", "advanced" ] if advanced
-      attributes << [ "trait", "banned" ] if banned.present?
       attributes
     end
 
     # Each Requirement item is a sect, a title or else a trait with its
     # official value (e.g. "non-anarch", "black hand").
-    def self.library(requirement:, burn_option:, banned:)
+    def self.library(requirement:, burn_option:)
       attributes = requirement.to_s.split(",").filter_map do |item|
         value = item.strip.squeeze(" ")
         next if value.empty?
@@ -38,7 +37,6 @@ module Catalog
         end
       end
       attributes << [ "trait", "burn_option" ] if burn_option
-      attributes << [ "trait", "banned" ] if banned.present?
       attributes.uniq
     end
   end

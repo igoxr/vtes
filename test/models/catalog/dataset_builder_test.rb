@@ -53,7 +53,7 @@ class Catalog::DatasetBuilderTest < ActiveSupport::TestCase
     assert_equal "justicar,inner circle", card(dataset, 100003)[:requirement]
     assert_equal [ [ "title", "justicar" ], [ "title", "inner circle" ], [ "trait", "burn_option" ] ], attributes(dataset, 100003)
     assert_equal [ [ "sect", "sabbat" ], [ "trait", "burn_option" ] ], attributes(dataset, 100002)
-    assert_equal [ [ "trait", "non-anarch" ], [ "title", "titled" ], [ "trait", "banned" ] ], attributes(dataset, 100005)
+    assert_equal [ [ "trait", "non-anarch" ], [ "title", "titled" ] ], attributes(dataset, 100005)
     assert_nil card(dataset, 100001)[:requirement]
   end
 
@@ -146,7 +146,7 @@ class Catalog::DatasetBuilderTest < ActiveSupport::TestCase
   end
 
   test "crypt card without a recognized sect has no sect" do
-    assert_equal [ [ "trait", "banned" ] ], attributes(build, 200006)
+    assert_empty attributes(build, 200006)
   end
 
   test "empty fields become nil (CAT-20) and values are stripped" do
@@ -154,7 +154,7 @@ class Catalog::DatasetBuilderTest < ActiveSupport::TestCase
     vigil = card(dataset, 200004)
 
     assert_nil vigil[:aka]
-    assert_nil vigil[:banned]
+    assert_not vigil.key?(:banned)
     assert_nil vigil[:path]
     assert_nil card(dataset, 100001)[:blood_cost]
     assert_nil card(dataset, 100001)[:library_capacity]

@@ -1,12 +1,12 @@
 require "test_helper"
 
 class Catalog::AttributeClassifierTest < ActiveSupport::TestCase
-  def crypt(text:, type: "Vampire", title: nil, advanced: false, banned: nil)
-    Catalog::AttributeClassifier.crypt(type:, text:, title:, advanced:, banned:)
+  def crypt(text:, type: "Vampire", title: nil, advanced: false)
+    Catalog::AttributeClassifier.crypt(type:, text:, title:, advanced:)
   end
 
-  def library(requirement:, burn_option: false, banned: nil)
-    Catalog::AttributeClassifier.library(requirement:, burn_option:, banned:)
+  def library(requirement:, burn_option: false)
+    Catalog::AttributeClassifier.library(requirement:, burn_option:)
   end
 
   def sects(attributes) = attributes.select { |category, _| category == "sect" }.map(&:last)
@@ -57,9 +57,9 @@ class Catalog::AttributeClassifierTest < ActiveSupport::TestCase
   end
 
   test "crypt title column and structured traits" do
-    attributes = crypt(text: "Camarilla prince: +1 bleed.", title: "prince", advanced: true, banned: "2020")
+    attributes = crypt(text: "Camarilla prince: +1 bleed.", title: "prince", advanced: true)
 
-    assert_equal [ [ "sect", "camarilla" ], [ "title", "prince" ], [ "trait", "advanced" ], [ "trait", "banned" ] ], attributes
+    assert_equal [ [ "sect", "camarilla" ], [ "title", "prince" ], [ "trait", "advanced" ] ], attributes
   end
 
   test "library titles from the Requirement list" do
@@ -76,8 +76,8 @@ class Catalog::AttributeClassifierTest < ActiveSupport::TestCase
   end
 
   test "library structured traits: burn option and banned" do
-    assert_equal [ [ "trait", "black hand" ], [ "trait", "burn_option" ], [ "trait", "banned" ] ],
-                 library(requirement: "black hand", burn_option: true, banned: "1995")
+    assert_equal [ [ "trait", "black hand" ], [ "trait", "burn_option" ] ],
+                 library(requirement: "black hand", burn_option: true)
   end
 
   test "library without requirement has no attributes" do

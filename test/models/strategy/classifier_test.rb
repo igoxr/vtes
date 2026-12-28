@@ -7,11 +7,11 @@ class Strategy::ClassifierTest < ActiveSupport::TestCase
 
   # Library cards that each score one point per copy for one seeded strategy.
   FACTS = {
-    1 => Fact.new(id: 1, kind: "library", card_type: "Action", text: "+1 bleed.", banned: nil, clans: [], disciplines: [], titles: []),
-    2 => Fact.new(id: 2, kind: "library", card_type: "Political Action", text: "", banned: nil, clans: [], disciplines: [], titles: []),
-    3 => Fact.new(id: 3, kind: "library", card_type: "Reaction", text: "", banned: nil, clans: [], disciplines: [], titles: []),
-    4 => Fact.new(id: 4, kind: "library", card_type: "Combat", text: "", banned: nil, clans: [], disciplines: [], titles: []),
-    9 => Fact.new(id: 9, kind: "library", card_type: "Master", text: "", banned: nil, clans: [], disciplines: [], titles: [])
+    1 => Fact.new(id: 1, kind: "library", card_type: "Action", text: "+1 bleed.", clans: [], disciplines: [], titles: []),
+    2 => Fact.new(id: 2, kind: "library", card_type: "Political Action", text: "", clans: [], disciplines: [], titles: []),
+    3 => Fact.new(id: 3, kind: "library", card_type: "Reaction", text: "", clans: [], disciplines: [], titles: []),
+    4 => Fact.new(id: 4, kind: "library", card_type: "Combat", text: "", clans: [], disciplines: [], titles: []),
+    9 => Fact.new(id: 9, kind: "library", card_type: "Master", text: "", clans: [], disciplines: [], titles: [])
   }.freeze
   CARD_IDS = { bleed: 1, vote: 2, wall: 3, rush: 4, filler: 9 }.freeze
 
@@ -64,7 +64,7 @@ class Strategy::ClassifierTest < ActiveSupport::TestCase
   # --- STRAT-01 / STRAT-02 / STRAT-15 -----------------------------------------
 
   def fact(id, kind: "library", card_type: "Master", text: "", clans: [], disciplines: [], titles: [])
-    Fact.new(id:, kind:, card_type:, text:, banned: nil, clans:, disciplines:, titles:)
+    Fact.new(id:, kind:, card_type:, text:, clans:, disciplines:, titles:)
   end
 
   # `lines` are [card_id_or_nil, kind, count]; facts are FACTS plus `extra`.

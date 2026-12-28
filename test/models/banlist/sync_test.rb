@@ -62,7 +62,7 @@ class Banlist::SyncTest < ActiveSupport::TestCase
     rows.to_csv
   end
 
-  def published = [ Banlist.order(:id).map(&:attributes), Banlist::Entry.order(:id).map(&:attributes), Card.order(:id).map { [ _1.id, _1.banned ] } ]
+  def published = [ Banlist.order(:id).map(&:attributes), Banlist::Entry.order(:id).map(&:attributes), Card.order(:id).map(&:attributes) ]
 
   test "FMT-33 a card in the file without its ban is lifted in the year of the import" do
     assert import_catalog_fixture.success?

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -220,7 +220,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_130000) do
     t.text "flavor_text"
     t.string "name_search", default: "", null: false
     t.text "text_search", default: "", null: false
-    t.string "banned"
     t.string "path"
     t.integer "capacity"
     t.string "crypt_group"
