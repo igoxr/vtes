@@ -21,7 +21,10 @@ class Changelog
     def sorted_items = items.sort_by.with_index { |item, index| [ KINDS.keys.index(item.group), index ] }
   end
 
-  def self.read(path) = new(File.read(path, encoding: Encoding::UTF_8)).versions
+  # Highest version first, whatever the file order (CHG-02).
+  def self.read(path)
+    new(File.read(path, encoding: Encoding::UTF_8)).versions.sort_by { Gem::Version.new(_1.number) }.reverse
+  end
 
   attr_reader :versions
 
@@ -29,8 +32,6 @@ class Changelog
     @versions = []
     text.each_line(chomp: true).with_index(1) { |line, number| parse(line, number) }
     raise InvalidFormat, "nenhuma versão no arquivo" if @versions.empty?
-
-    @versions.sort_by! { Gem::Version.new(_1.number) }.reverse!
   end
 
   private

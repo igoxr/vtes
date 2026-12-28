@@ -10,6 +10,7 @@ require_relative "test_helpers/avatar_helper"
 require_relative "test_helpers/strategy_config_helper"
 require_relative "test_helpers/form_submission_helper"
 require_relative "test_helpers/fake_downloader"
+require_relative "test_helpers/changelog_rules"
 
 # No test reaches the network through the synchronization (SRC-12): every URL fails
 # until a test says what it answers.
