@@ -49,6 +49,7 @@ module Knowledge
         @runs = []
         @deadline = @clock.call + @sync_settings.budget_minutes * 60
         ImportRun.fail_stale!
+        bootstrap
         manifest = Manifest.load(@sync_settings.sources_path)
         # Before any file, so a retired source is never searchable, and for every
         # entry, so it holds when the file is missing or refused (ING-10).
@@ -57,6 +58,18 @@ module Knowledge
         index unless over?
         Report.new(busy: false, runs: @runs.filter_map { ImportRun.find_by(id: _1.id) },
                    refused: manifest.refused, unlisted: manifest.unlisted)
+      end
+
+      # A rebuilt database has no cards, rulings or decks: ask for them (ING-38).
+      # A chained execution never does, or a failing download would loop.
+      def bootstrap
+        return if @chained || @trigger != "scheduled"
+
+        sources = Sources::SyncJob::IMPORTERS.keys.map { Source.fetch(_1) }
+        imported = ImportRun.succeeded.where(source: sources).distinct.count(:source_id)
+        return if imported == sources.size || ImportRun.running.where(source: sources).exists?
+
+        Sources::SyncJob.perform_later
       end
 
       # Stopped by the provider or out of time: no other unit starts.

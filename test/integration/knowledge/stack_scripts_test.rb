@@ -82,6 +82,14 @@ class Knowledge::StackScriptsTest < ActiveSupport::TestCase
     assert_includes web, "-e KNOWLEDGE_EMBEDDING_MODEL"
   end
 
+  test "ING-27 the host's source folder path does not reach the application" do
+    web = stack("up", env: SECRETS.merge("KNOWLEDGE_SOURCES_DIR" => "/home/x/sources", "KNOWLEDGE_SYNC_BUDGET_MINUTES" => "5"))
+          .calls.grep(/--name vtes-web/).sole
+
+    assert_not_includes web, "KNOWLEDGE_SOURCES_DIR"
+    assert_includes web, "-e KNOWLEDGE_SYNC_BUDGET_MINUTES"
+  end
+
   test "KNW-22 an empty production database stops the stack before the application creates tables" do
     run = stack("up", tables: EMPTY)
 

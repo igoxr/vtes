@@ -16,6 +16,9 @@ production:
   import_run_reaper:
     class: ImportRunReaperJob
     schedule: every 10 minutes
+  knowledge_sync:
+    class: Knowledge::SyncJob
+    schedule: "<%= Knowledge::SyncSettings.current.schedule %>"
   sources_sync:
     class: Sources::SyncJob
     schedule: "0 3 * * * America/Sao_Paulo"

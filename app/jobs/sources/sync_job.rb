@@ -6,10 +6,14 @@ module Sources
     CATALOG = "vekn_cards"
     IMPORTERS = { CATALOG => Catalog::Importer, "krcg_vtes" => KrcgCardsImporter, "krcg_twda" => Twda::Importer }.freeze
 
+    # One import at a time, however many times it is asked for (ING-38).
+    limits_concurrency to: 1, key: "sources_sync", duration: 2.hours, on_conflict: :discard
+
     def perform
       started_at = Time.current
       IMPORTERS.each { |slug, importer| sync(slug, importer) }
       copy_images(since: started_at)
+      Knowledge::SyncJob.perform_later(chained: true)
     end
 
     private
