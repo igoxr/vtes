@@ -14,7 +14,20 @@ class Source < ApplicationRecord
                      source_type: "rulings", reliability_level: "L2", license: KRCG_LICENSE, attribution: KRCG_ATTRIBUTION },
     "krcg_twda" => { name: "KRCG, Tournament Winning Deck Archive", url: "https://static.krcg.org/data/twda.json",
                      source_type: "tournament_decks", reliability_level: "L3", license: KRCG_LICENSE,
-                     attribution: KRCG_ATTRIBUTION }
+                     attribution: KRCG_ATTRIBUTION },
+    "vekn_rulebook" => { name: "VEKN, Rulebook", url: "https://www.vekn.net/rulebook",
+                         source_type: "rules_document", reliability_level: "L1", license: "Todos os direitos reservados",
+                         attribution: PARADOX_NOTICE },
+    "vekn_tournament_rules" => { name: "VEKN, Tournament Rules", url: "https://www.vekn.net/tournament-rules",
+                                 source_type: "rules_document", reliability_level: "L1",
+                                 license: "Todos os direitos reservados", attribution: PARADOX_NOTICE },
+    "vekn_judges_guide" => { name: "VEKN, Judges' Guide", url: "https://www.vekn.net/judges-guide",
+                             source_type: "rules_document", reliability_level: "L1",
+                             license: "Todos os direitos reservados", attribution: PARADOX_NOTICE },
+    # Not a source of content: it names the runs that index the database, so that
+    # they are never read as an import of a source.
+    "knowledge_index" => { name: "Índice de consulta", url: "https://www.vekn.net/", source_type: "index_run",
+                           reliability_level: "L3", license: KRCG_LICENSE, attribution: KRCG_ATTRIBUTION }
   }.freeze
 
   # SPEC_DEVIATION: design.md says find_or_create_by!.

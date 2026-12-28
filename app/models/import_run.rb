@@ -55,7 +55,10 @@ class ImportRun < ApplicationRecord
   # Hard worker death leaves no job to finish the run: close it as interrupted.
   def self.fail_stale!(now: Time.current)
     cutoff = now - STALE_AFTER
+    # A knowledge run lasts hours: its submission is touched after every batch.
+    alive = Knowledge::Submission.where(updated_at: cutoff..).select(:import_run_id)
     stale = where(status: "queued", submitted_at: ...cutoff).or(where(status: "running", started_at: ...cutoff))
+      .where.not(id: alive)
     stale.find_each.count { |run| run.fail!(:interrupted) }
   end
 
@@ -125,6 +128,7 @@ class ImportRun < ApplicationRecord
     # Called only after a terminal transition has committed, never from an ensure:
     # a redelivered job still needs the file.
     def delete_file
+      Knowledge::Submission.where(import_run_id: id).delete_all
       File.delete(file_path) if file_token
     rescue Errno::ENOENT
       nil

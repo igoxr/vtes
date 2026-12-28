@@ -74,6 +74,7 @@ class CardTest < ActiveSupport::TestCase
     json_columns = tables.flat_map do |table|
       Card.connection.columns(table).select { |column| column.sql_type.in?(%w[json jsonb]) }.map { |column| "#{table}.#{column.name}" }
     end
-    assert_empty json_columns
+    # Chunk metadata is the one JSON column so far: not domain data (AD-037).
+    assert_empty json_columns - [ "knowledge_chunks.metadata" ]
   end
 end
