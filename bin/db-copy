@@ -29,7 +29,7 @@ PGHOST="${VTES_SOURCE_HOST:-/var/run/postgresql}" \
 PGPORT="${VTES_SOURCE_PORT:-5432}" \
 PGUSER="${VTES_SOURCE_USER:-postgres}" \
 PGPASSWORD="${VTES_SOURCE_PASSWORD:-}" \
-  pg_dump --no-owner --no-privileges --file="$dump" vtes_development
+  pg_dump --no-password --no-owner --no-privileges --file="$dump" vtes_development
 
 docker exec -i vtes-db psql -U postgres -d "$target" -q -v ON_ERROR_STOP=1 --single-transaction < "$dump" >/dev/null
 echo "vtes_development copiado para $target em vtes-db"
