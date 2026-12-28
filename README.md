@@ -6,7 +6,7 @@ Aplicação Rails para Vampire: The Eternal Struggle (deckbuilder, coleção e s
 
 - Ruby 4.0.10 (`.tool-versions` para asdf e `.ruby-version`)
 - Rails 8.1.4
-- Docker: o PostgreSQL com pgvector roda em container (`bin/db-up`)
+- Docker: o PostgreSQL com pgvector roda em container (`POSTGRES_PASSWORD=<senha> bin/db-up`; use a mesma senha em `PGPASSWORD`)
 
 ## Variáveis de ambiente do PostgreSQL
 
