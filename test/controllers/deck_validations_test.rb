@@ -56,6 +56,16 @@ class DeckValidationsTest < ActionDispatch::IntegrationTest
     assert_select ".deck-legality-warnings", text: /#{I18n.t("decks.legality.outdated")}/
   end
 
+  test "FMT-06 the form redrawn after a rejected save still keeps a deck without a format" do
+    limited = create_limited_format
+
+    patch deck_path(@deck), params: { deck: { name: "", format_id: limited.id } }
+
+    assert_response :unprocessable_content
+    assert_select "select[name='deck[format_id]'] option[value='']", text: "V:EKN Standard Constructed"
+    assert_nil @deck.reload.format_id
+  end
+
   test "FMT-17 a change of lines or of format records ruleset, banlist and time" do
     ruleset, banlist = formats(:standard).current_ruleset.id, banlists(:current_v1).id
     assert_equal [ ruleset, banlist ], recorded.first(2)
