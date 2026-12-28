@@ -32,6 +32,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: CHG-10 (test/test_helpers)
 - last seen: 2026-12-28T10:26:01Z
 
+### L-004 - When a shared input of a stored classification changes, enumerate every table that stores that classification (Deck and Twda::Deck), not only the one the design names.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `models/reclassification` · harmful: 0
+- features: formats-rulesets
+- evidence: FMT-27 verification F1 (models/reclassification)
+- last seen: 2026-12-28T14:50:56Z
+
+### L-005 - A new rule over stored state needs a one-time deploy step that re-judges existing rows; event-driven recalculation only sees later changes.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `db/migrate` · harmful: 0
+- features: formats-rulesets
+- evidence: FMT-26 verification F2 (db/migrate)
+- last seen: 2026-12-28T14:50:56Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

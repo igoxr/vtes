@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 4,
+  "next_id": 6,
   "lessons": [
     {
       "id": "L-001",
@@ -58,6 +58,42 @@
       ],
       "created": "2026-12-28T10:26:01Z",
       "last_seen": "2026-12-28T10:26:01Z"
+    },
+    {
+      "id": "L-004",
+      "key": "ac_gap::when a shared input of a stored classification changes enumerate every table that stores that classification deck and twda deck not only the one the design names",
+      "text": "When a shared input of a stored classification changes, enumerate every table that stores that classification (Deck and Twda::Deck), not only the one the design names.",
+      "signal": "ac_gap",
+      "scope": "models/reclassification",
+      "status": "candidate",
+      "features": [
+        "formats-rulesets"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "FMT-27 verification F1 (models/reclassification)"
+      ],
+      "created": "2026-12-28T14:50:56Z",
+      "last_seen": "2026-12-28T14:50:56Z"
+    },
+    {
+      "id": "L-005",
+      "key": "ac_gap::a new rule over stored state needs a one time deploy step that re judges existing rows event driven recalculation only sees later changes",
+      "text": "A new rule over stored state needs a one-time deploy step that re-judges existing rows; event-driven recalculation only sees later changes.",
+      "signal": "ac_gap",
+      "scope": "db/migrate",
+      "status": "candidate",
+      "features": [
+        "formats-rulesets"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "FMT-26 verification F2 (db/migrate)"
+      ],
+      "created": "2026-12-28T14:50:56Z",
+      "last_seen": "2026-12-28T14:50:56Z"
     }
   ]
 }
