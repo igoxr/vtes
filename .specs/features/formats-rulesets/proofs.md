@@ -1,6 +1,6 @@
 # formats-rulesets proofs
 
-**HEAD**: cdf6b6f
+**HEAD**: cf36031
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 38 pass, 0 fail
@@ -51,19 +51,19 @@
 `Run all` - exit 0
 
 ```
-Deck::ValidationReferenceTest# FMT-07_reference_case:_nonexistent_card = 0.09 s = .
-Deck::ValidationReferenceTest# FMT-07_reference_case:_banned_card = 0.10 s = .
-Deck::ValidationReferenceTest# FMT-07_reference_case:_outdated_ruleset = 0.10 s = .
-Deck::ValidationReferenceTest# FMT-07_reference_case:_non-consecutive_groups = 0.10 s = .
-Deck::ValidationReferenceTest# FMT-07_reference_case:_consecutive_groups = 0.10 s = .
-Deck::ValidationReferenceTest# FMT-07_reference_case:_library_at_the_maximum = 0.12 s = .
-Deck::StrategyClassificationTest# FMT-23_a_card_on_the_current_banlist_makes_the_deck_ineligible_and_names_it = 0.10 s = .
-Deck::StrategyClassificationTest# FMT-26_a_deck_holding_a_retired_card_is_ineligible = 0.10 s = .
-Deck::StrategyClassificationTest# FMT-28_without_a_banlist_the_classification_fails_with_an_explicit_error = 0.10 s = .
-DeckValidationScreensTest# FMT-13_the_screens_say_the_deck_could_not_be_validated_and_never_call_it_legal = 0.06 s = .
-Twda::StrategyClassificationTest# FMT-24_a_ban_counts_only_between_the_ban_year_and_the_year_before_it_was_lifted = 0.09 s = .
+DeckFormatsTest# FMT-16_a_format_that_does_not_exist_is_refused_on_the_form = 0.10 s = .
+DeckFormatsTest# FMT-12_the_preview,_the_list,_the_classification_and_the_suggestions_use_the_deck's_ruleset = 0.14 s = .
+Twda::ImporterTest# FMT-28_without_a_banlist_the_TWDA_import_fails_with_an_explicit_error_and_writes_nothing = 0.01 s = .
+DeckFormatsTest# FMT-12_changing_the_format_reclassifies_the_strategy_under_the_new_ruleset = 0.10 s = .
+DeckValidationsTest# FMT-19_blocking_errors_and_non-blocking_warnings_are_listed_in_separate_blocks = 0.15 s = .
+DeckValidationsTest# FMT-21_another_user's_revalidation_is_not_found_and_changes_nothing = 0.24 s = .
+DeckValidationsTest# FMT-20_the_deck_page_shows_format,_ruleset_version_and_banlist_version = 0.14 s = .
+DeckValidationsTest# FMT-06_a_deck_never_recorded_shows_no_warning = 0.12 s = .
+DeckValidationsTest# FMT-06_a_newer_ruleset_or_banlist_shows_the_outdated_warning_to_owner_and_visitor = 0.27 s = .
+DeckValidationsTest# FMT-18_Revalidar_records_the_current_versions_and_removes_the_warning = 0.19 s = .
+DeckValidationsTest# FMT-17_a_change_of_lines_or_of_format_records_ruleset,_banlist_and_time = 0.15 s = .
 
-Finished in 7.631904s, 7.9928 runs/s, 35.3778 assertions/s.
-61 runs, 270 assertions, 0 failures, 0 errors, 0 skips
+Finished in 5.965144s, 10.5614 runs/s, 46.2688 assertions/s.
+63 runs, 276 assertions, 0 failures, 0 errors, 0 skips
 Please switch from -n/--name to -i/--include
 ```
