@@ -1,6 +1,8 @@
 # Deck Simulator Specification (I3)
 
-Issue igoxr/vtes#36. Herda SIM-01..06 de `vtes-intelligence/spec.md`. Rascunho: os critérios seguem a recomendação de cada pergunta aberta (Q1–Q11) e mudam com a resposta.
+**Approved**: 2026-12-29 - user: "aprovo as recomendações Q1 a Q11, com a ressalva de que para Q1 quero variáveis de ambiente para padrão, mínimo, máximo e percentuais."
+
+Issue igoxr/vtes#36. Herda SIM-01..06 de `vtes-intelligence/spec.md`.
 
 ## Problem Statement
 
@@ -35,7 +37,7 @@ O jogador não tem como saber a chance de comprar certas cartas na mão inicial,
 | N1 | A simulação alterar o deck salvo ou gravar a variante | SIM-07 |
 | N2 | Um usuário ver o deck privado de outro pela simulação | SIM-08 |
 | N3 | O resultado sugerir chance de vitória ou de partida | SIM-05 |
-| N4 | Um pedido grande prender o servidor | SIM-04 |
+| N4 | Um pedido grande prender o servidor | SIM-04, SIM-24 |
 
 ## External behavior
 
@@ -45,28 +47,31 @@ None - nenhum terceiro é chamado; o cálculo é local e sem rede.
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| Q1 Amostras e tolerância | Padrão 10.000, mínimo 1.000, máximo 100.000 (configuração); diferença para o exato ≤ 2 pontos percentuais com 10.000 | Erro padrão máximo de 0,5 ponto; 200.000 sorteios de 7 em 90 cartas levaram 0,1 s em Ruby local | n |
-| Q2 Sentido do SIM-06 | Por capacidade: média de vampiros entre os 4 comprados e chance de pelo menos um | É a leitura que ajuda a montar a cripta | n |
-| Q3 Edição da variante | Quantidade de cada linha (0 retira) e acréscimo de cartas por linhas "2x Nome" | Sem acréscimo não dá para testar uma carta nova no conjunto | n |
-| Q4 Escolha do conjunto | Cartas marcadas à mão, todas da mesma seção | Cripta e biblioteca são compras separadas | n |
-| Q5 Combinações e mão de exemplo | Fora | Os SIM não pedem; a proposta §5.4 cita combinações | n |
-| Q6 Quem simula | Usuário logado, em deck próprio ou público | CPU por pedido; variante não grava nada | n |
-| Q7 Seed | Campo opcional; vazio gera um, sempre mostrado e presente no endereço | Reproduzir por link | n |
-| Q8 Compras n | Padrão 7 (biblioteca) e 4 (cripta), editável de 1 até o tamanho da seção | Representa cartas vistas depois da mão inicial | n |
-| Q9 Deck ilegal ou incompleto | Simula e avisa que o deck não é legal | Simular serve para ajustar o rascunho | n |
-| Q10 Onde fica | Página própria `/decks/:id/simulation`, botão "Simular" no cabeçalho do deck | A página do deck já é longa (AD-059) | n |
-| Q11 O que nunca pode acontecer | A lista N1–N4 | Lista proposta pelo agente | n |
+| Nomes das variáveis | `DECK_SIM_SAMPLES_DEFAULT`, `DECK_SIM_SAMPLES_MIN`, `DECK_SIM_SAMPLES_MAX`, `DECK_SIM_TOLERANCE_POINTS` | O dono mandou nomeá-las | y - Q1 delegated |
+| Uso da tolerância em execução | A tela mostra a tolerância e avisa quando a diferença para o exato a ultrapassa | Sem um leitor a variável não teria efeito | y - Q1 delegated |
+| Teto de tamanho da seção | Seção com mais de 200 cartas, ou mais de 200 cartas distintas no total, não é simulada | Sem teto, n = tamanho da seção com o máximo de amostras prende o servidor (N4); 100.000 compras de 200 cartas levam cerca de 1 s local por versão; o endereço GET tem limite de 10 KB; um deck legal tem até 90 na biblioteca | y - Q11 delegated |
 
-**Open questions:** Q1–Q11 sem resposta.
+**Open questions:** none - Q1–Q11 respondidas.
 
 ## Answers
 
-Pendente: nenhuma pergunta respondida.
+Decisão do dono de 2026-12-29, repassada pelo coordenador (task_765ea5f9aea6).
 
-## Decisões propostas (viram AD em `.specs/STATE.md` após a aprovação)
+- Q1 Amostras e tolerância: "aprovo as recomendações Q1 a Q11, com a ressalva de que para Q1 quero variáveis de ambiente para padrão, mínimo, máximo e percentuais." - criteria SIM-04, SIM-09, SIM-10, SIM-20, SIM-21, SIM-22
+- Q2 Distribuição de capacidade: "aprovo as recomendações Q1 a Q11, com a ressalva de que para Q1 quero variáveis de ambiente para padrão, mínimo, máximo e percentuais." - criteria SIM-06, SIM-18, SIM-19
+- Q3 Edição da variante: "aprovo as recomendações Q1 a Q11, com a ressalva de que para Q1 quero variáveis de ambiente para padrão, mínimo, máximo e percentuais." - criteria SIM-16, SIM-17, AD-069
+- Q4 Conjunto marcado à mão: "aprovo as recomendações Q1 a Q11, com a ressalva de que para Q1 quero variáveis de ambiente para padrão, mínimo, máximo e percentuais." - criteria SIM-02, SIM-10 / Out of Scope
+- Q5 Combinações e mão de exemplo: "aprovo as recomendações Q1 a Q11, com a ressalva de que para Q1 quero variáveis de ambiente para padrão, mínimo, máximo e percentuais." - criteria Out of Scope
+- Q6 Quem simula: "aprovo as recomendações Q1 a Q11, com a ressalva de que para Q1 quero variáveis de ambiente para padrão, mínimo, máximo e percentuais." - criteria SIM-08, SIM-14 / Out of Scope
+- Q7 Seed: "aprovo as recomendações Q1 a Q11, com a ressalva de que para Q1 quero variáveis de ambiente para padrão, mínimo, máximo e percentuais." - criteria SIM-12
+- Q8 Número de compras: "aprovo as recomendações Q1 a Q11, com a ressalva de que para Q1 quero variáveis de ambiente para padrão, mínimo, máximo e percentuais." - criteria SIM-10, SIM-23
+- Q9 Deck ilegal: "aprovo as recomendações Q1 a Q11, com a ressalva de que para Q1 quero variáveis de ambiente para padrão, mínimo, máximo e percentuais." - criteria SIM-13
+- Q10 Lugar na UI: "aprovo as recomendações Q1 a Q11, com a ressalva de que para Q1 quero variáveis de ambiente para padrão, mínimo, máximo e percentuais." - criteria SIM-15
+- Q11 O que nunca pode acontecer: "aprovo as recomendações Q1 a Q11, com a ressalva de que para Q1 quero variáveis de ambiente para padrão, mínimo, máximo e percentuais." - criteria SIM-04, SIM-05, SIM-07, SIM-08, SIM-24
 
-- AD-068 Reprodutibilidade: a amostragem usa `Random` com seed sobre as cartas em ordem canônica (por `card_id`); o resultado é igual para o mesmo conteúdo, seed, amostras e versão do Ruby.
-- AD-069 A variante vive só no endereço (GET, apenas as diferenças para o deck salvo); versões salvas chegam na I6.
+## Decisões
+
+AD-068 e AD-069 em `.specs/STATE.md`.
 
 ---
 
@@ -80,9 +85,9 @@ Pendente: nenhuma pergunta respondida.
 
 1. **SIM-01** WHEN a simulation runs twice with the same deck contents, seed and sample count THEN the system SHALL return identical results, regardless of the order in which the database returns the lines.
 2. **SIM-02** WHEN the user asks the probability of drawing at least k cards of a chosen set in n draws THEN the system SHALL return the Monte Carlo estimate together with the exact hypergeometric value.
-3. **SIM-09** WHEN a simulation runs with 10,000 samples THEN the system SHALL return a Monte Carlo estimate within 2 percentage points of the exact value for the reference cases in the tests.
-4. **SIM-04** IF the requested sample count is above 100,000 THEN the system SHALL reject the simulation with a pt-BR message stating the maximum.
-5. **SIM-10** IF the sample count is not an integer of at least 1,000, the seed is not a non-negative integer, n is outside 1 to the section size, k is outside 1 to n, no card is chosen, or the chosen cards span crypt and library THEN the system SHALL show a pt-BR message naming the invalid field and SHALL show no result.
+3. **SIM-09** WHEN a simulation runs with the default sample count THEN the system SHALL return a Monte Carlo estimate within the configured tolerance (default 2 percentage points) of the exact value for the reference cases in the tests.
+4. **SIM-04** IF the requested sample count is above the configured maximum (default 100,000) THEN the system SHALL reject the simulation with a pt-BR message stating the maximum.
+5. **SIM-10** IF the sample count is not an integer of at least the configured minimum (default 1,000), the seed is not a non-negative integer of at most 18 digits, n is outside 1 to the section size, k is outside 1 to n, no card is chosen, or the chosen cards span crypt and library THEN the system SHALL show a pt-BR message naming the invalid field and SHALL show no result.
 6. **SIM-11** IF k is greater than the copies of the chosen set THEN the system SHALL return 0% for both values.
 7. **SIM-12** WHEN the user leaves the seed blank THEN the system SHALL generate one and show it with the result and in the page address.
 8. **SIM-05** WHEN a simulation result is shown THEN the system SHALL state in pt-BR that it does not simulate turns, combat, player decisions or win probability.
@@ -92,6 +97,12 @@ Pendente: nenhuma pergunta respondida.
 12. **SIM-14** IF a visitor who is not signed in requests a simulation THEN the system SHALL redirect to sign-in.
 13. **SIM-15** WHEN a signed-in user uses "Simular" in the deck header THEN the system SHALL show the simulation form of that deck.
 
+14. **SIM-20** WHERE `DECK_SIM_SAMPLES_DEFAULT`, `DECK_SIM_SAMPLES_MIN`, `DECK_SIM_SAMPLES_MAX` or `DECK_SIM_TOLERANCE_POINTS` is set the system SHALL use its value in place of 10,000, 1,000, 100,000 and 2.
+15. **SIM-21** IF one of those variables is not a positive integer THEN the system SHALL use its default and log a warning naming it, without failing.
+16. **SIM-22** IF the resulting minimum, default and maximum do not satisfy minimum <= default <= maximum THEN the system SHALL use the three defaults and log a warning.
+17. **SIM-23** WHEN a probability result is shown THEN the system SHALL show the tolerance and, IF the estimate differs from the exact value by more than it, a pt-BR notice.
+18. **SIM-24** IF the crypt or the library of the saved deck or of the variant has more than 200 cards, or the two together have more than 200 distinct cards, THEN the system SHALL show a pt-BR message stating the limit, without the form when the saved deck alone is over it, and SHALL show no result.
+
 **Independent Test**: Simular um conjunto com seed fixa duas vezes e conferir resultado igual e próximo do exato.
 
 ### P2: Comparação com variante
@@ -100,7 +111,7 @@ Pendente: nenhuma pergunta respondida.
 
 1. **SIM-03** WHEN the user compares the saved deck with an edited variant THEN the system SHALL show both estimates and both exact values side by side, computed with the same seed and sample count.
 2. **SIM-16** WHEN the user sets a line quantity to 0 or adds a card by a "2x Name" line THEN the system SHALL apply the change only to the variant.
-3. **SIM-17** IF a variant quantity is outside 0 to 999 or an added line names no known active card THEN the system SHALL show a pt-BR message naming the line and SHALL show no result.
+3. **SIM-17** IF a variant quantity is outside 0 to 999, an added line is not "<1 to 999>x <name>" or names no single known active card, the added text has more than 50 lines, or a card total exceeds 999 THEN the system SHALL show a pt-BR message naming the line and SHALL show no result.
 
 **Independent Test**: Comparar 12 contra 16 cópias de um conjunto com seed fixa.
 
@@ -110,7 +121,9 @@ Pendente: nenhuma pergunta respondida.
 
 1. **SIM-06** WHEN the user simulates the crypt THEN the system SHALL return, for each capacity present, the average number of vampires of that capacity among the 4 drawn and the chance of drawing at least one, each as estimate and exact value.
 2. **SIM-18** WHEN a crypt card has no capacity THEN the system SHALL count it in a row labelled "Sem capacidade".
-3. **SIM-19** IF the crypt has fewer than 4 cards THEN the system SHALL show a pt-BR message and SHALL show no crypt distribution.
+3. **SIM-19** IF the crypt of the saved deck or of the variant has fewer than 4 cards THEN the system SHALL show a pt-BR message and SHALL show no crypt distribution.
+
+4. **SIM-25** WHEN the user simulates the crypt with an edited variant THEN the system SHALL show both distributions side by side, a capacity absent from one side showing 0 there.
 
 **Independent Test**: Cripta de referência com capacidades conhecidas, conferida contra o cálculo manual.
 
@@ -120,7 +133,7 @@ Pendente: nenhuma pergunta respondida.
 
 | Dimension | Coverage |
 | --- | --- |
-| Input validation & bounds | SIM-04, SIM-10, SIM-11, SIM-17, SIM-19 |
+| Input validation & bounds | SIM-04, SIM-10, SIM-11, SIM-17, SIM-19, SIM-21, SIM-22, SIM-24 |
 | Failure / partial-failure states | SIM-10 (sem resultado parcial) |
 | Idempotency / retry / duplicate handling | SIM-01 |
 | Auth boundaries & rate limits | SIM-08, SIM-14, SIM-04; sem limite por usuário |

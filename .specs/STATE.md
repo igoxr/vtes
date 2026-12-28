@@ -323,6 +323,16 @@
 - **Motivo:** dono (I2, Q2 e Q13): fonte única, e o CSV deve alimentar a tabela.
 - **Altera:** `vtes-intelligence/design.md` (I2: `banlist_entries` por ruleset).
 
+### AD-068 — Simulação reproduzível por seed sobre cartas em ordem canônica
+- **Decisão:** `Deck::Simulator` amostra com `Random.new(seed)` sobre a seção expandida e ordenada por `card_id`; o resultado é igual para o mesmo conteúdo, seed, amostras e versão do Ruby.
+- **Motivo:** SIM-01; `Deck#lines` não tem ordem.
+- **Status:** AD-068 active; aplica-se à spec `deck-simulator`.
+
+### AD-069 — A variante do simulador vive só no endereço
+- **Decisão:** a simulação é um GET sem persistência; o endereço leva a seed e só as diferenças da variante para o deck salvo. Versões salvas chegam na I6.
+- **Motivo:** Q3, Q7 e Must never N1 da spec `deck-simulator`.
+- **Status:** AD-069 active.
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").
