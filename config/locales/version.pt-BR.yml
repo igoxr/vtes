@@ -5,3 +5,4 @@ pt-BR:
   changelogs:
     show:
       title: "Histórico de versões"
+      version: "Versão %{number}"

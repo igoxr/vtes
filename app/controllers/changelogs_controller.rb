@@ -5,5 +5,6 @@ class ChangelogsController < ApplicationController
   before_action :authenticated?
 
   def show
+    @versions = Changelog.read(Rails.configuration.x.changelog_path)
   end
 end

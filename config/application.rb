@@ -47,6 +47,9 @@ module Vtes
     config.active_storage.draw_routes = false
     config.active_storage.variant_processor = :mini_magick
 
+    # The version history shown by /changelog, read on every visit (CHG-02).
+    config.x.changelog_path = Rails.root.join("CHANGELOG.md")
+
     config.i18n.default_locale = :"pt-BR"
 
     # config.time_zone = "Central Time (US & Canada)"

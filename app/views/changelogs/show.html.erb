@@ -1,3 +1,16 @@
 <% content_for :title, t(".title") %>
 <% breadcrumb([ t(".title"), nil ]) %>
 <h1><%= t(".title") %></h1>
+
+<% @versions.each do |version| %>
+  <%= render Components::CardComponent.new(class: "mb-4", data: { version: version.number }) do |card| %>
+    <% card.with_header(title: t(".version", number: version.number), as: :h2) %>
+    <% card.with_body do %>
+      <ul class="list-unstyled d-grid gap-2 mb-0" role="list">
+        <% version.sorted_items.each do |item| %>
+          <li class="d-flex gap-2 align-items-baseline"><%= render Components::BadgeComponent.new(item.label, variant: :secondary, class: "flex-shrink-0") %><span><%= item.text %></span></li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+<% end %>
