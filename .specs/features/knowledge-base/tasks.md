@@ -13,7 +13,7 @@
   Where: `app/models/ai/embeddings*`, `app/models/knowledge/settings.rb`, `config/environments/test.rb`
 - [x] **S3** Ingestão dos documentos oficiais - KNW-01, KNW-04, KNW-08, KNW-11, KNW-15, KNW-16
   Where: `app/models/knowledge/{document_parser,sync,ingestion}.rb`, `app/jobs/knowledge/`, `lib/tasks/knowledge.rake`, `ImportRun`
-- [ ] **S4** Cartas, rulings e decks TWDA no índice - KNW-02, KNW-28, KNW-14, KNW-10
+- [x] **S4** Cartas, rulings e decks TWDA no índice - KNW-02, KNW-28, KNW-14, KNW-10
   Where: `app/models/knowledge/corpus.rb`
 - [ ] **S5** Busca híbrida - KNW-03, KNW-05, KNW-06, KNW-07, KNW-17, KNW-18
   Where: `app/models/retrieval/`

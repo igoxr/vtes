@@ -16,4 +16,9 @@ namespace :knowledge do
 
     report.call(Knowledge::Ingestion.submit(document, file))
   end
+
+  desc "Index the cards, rulings and TWDA decks of the database, and embed documents again after a model change"
+  task index: :environment do
+    report.call(Knowledge::Indexing.submit)
+  end
 end
