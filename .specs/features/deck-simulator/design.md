@@ -25,8 +25,8 @@ flowchart TD
 | --- | --- | --- |
 | Configuração | `app/models/deck/simulation_settings.rb` | `Deck::SimulationSettings.current` → `from_env(ENV)`; `from_env(env, logger: Rails.logger)` → `Data(default_samples, min_samples, max_samples, tolerance_points)`. Lida a cada pedido; vazio = default sem aviso |
 | Exato | `app/models/deck/hypergeometric.rb` | `Deck::Hypergeometric.at_least(population:, successes:, draws:, at_least:)` → Float 0..1, por `Rational` sobre combinações inteiras |
-| Amostragem | `app/models/deck/simulator.rb` | `new(lines, seed:, samples:)`; `lines` respondem a `card` e `quantity`; `draw_probability(card_ids:, at_least:, draws:)` → `Estimate(monte_carlo, exact)`; `crypt_capacity_distribution(draws: 4)` → linhas `(capacity, average, average_exact, chance, chance_exact)`, `capacity` nil = sem capacidade. Cada chamada cria seu `Random.new(seed)` |
-| Entrada | `app/models/deck/simulation_form.rb` | `new(deck, params, settings:)`; expõe `saved_lines`, `variant_lines`, `errors`, `seed`, `samples`, `draws`, `at_least`, `card_ids`, `mode` (`probability`/`crypt`/nil), `canonical_params`, `canonical?` |
+| Amostragem | `app/models/deck/simulator.rb` | `new(lines, seed:, samples:)`; `lines` respondem a `card` e `quantity`; `draw_probability(section:, card_ids:, at_least:, draws:)` → `Estimate(monte_carlo, exact)`; `crypt_capacity_distribution` (4 compras) → `{ capacity => (average, average_exact, chance, chance_exact) }`, chave nil = sem capacidade. Cada chamada cria seu `Random.new(seed)` |
+| Entrada | `app/models/deck/simulation_form.rb` | `new(deck, params, settings:)`; expõe `saved_lines`, `rows`, `variant_lines`, `errors`, `seed`, `samples`, `draws`, `at_least`, `card_ids`, `mode` (`probability`/`crypt`/nil), `canonical_params`, `canonical?` |
 | Controller | `app/controllers/deck_simulations_controller.rb` | `show`; `resource :simulation, only: :show` em `decks` |
 | Tela | `app/views/deck_simulations/show.html.erb` | formulário GET e resultado; `Components::ButtonComponent`; textos em `pt-BR.yml` sob `deck_simulations` |
 | Entrada na UI | `app/views/decks/_header.html.erb` | botão "Simular" quando `authenticated?` |

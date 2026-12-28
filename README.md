@@ -22,7 +22,7 @@ Nunca versione esses valores.
 
 ## Simulador de compras
 
-Variáveis de ambiente opcionais, lidas a cada simulação:
+Uso e limites em [docs/deck-simulator.md](docs/deck-simulator.md). Variáveis de ambiente opcionais, lidas a cada simulação:
 
 | Variável | Padrão | Uso |
 | --- | --- | --- |
