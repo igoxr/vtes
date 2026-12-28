@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 6,
+  "next_id": 9,
   "lessons": [
     {
       "id": "L-001",
@@ -94,6 +94,60 @@
       ],
       "created": "2026-12-28T14:50:56Z",
       "last_seen": "2026-12-28T14:50:56Z"
+    },
+    {
+      "id": "L-006",
+      "key": "weak_test::when two job types write the same rows test them running together not only each against itself",
+      "text": "When two job types write the same rows, test them running together, not only each against itself.",
+      "signal": "weak_test",
+      "scope": "jobs",
+      "status": "candidate",
+      "features": [
+        "knowledge-base"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "app/models/knowledge/sync.rb (jobs)"
+      ],
+      "created": "2026-12-28T20:02:22Z",
+      "last_seen": "2026-12-28T20:02:22Z"
+    },
+    {
+      "id": "L-007",
+      "key": "weak_test::a guard comparing counts must count the same unit on both sides tested with repeated input values",
+      "text": "A guard comparing counts must count the same unit on both sides, tested with repeated input values.",
+      "signal": "weak_test",
+      "scope": "validation",
+      "status": "candidate",
+      "features": [
+        "knowledge-base"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "app/models/knowledge/ingestion.rb (validation)"
+      ],
+      "created": "2026-12-28T20:02:22Z",
+      "last_seen": "2026-12-28T20:02:22Z"
+    },
+    {
+      "id": "L-008",
+      "key": "weak_test::a ranking guarantee must be tested with more competing rows than the candidate limit",
+      "text": "A ranking guarantee must be tested with more competing rows than the candidate limit.",
+      "signal": "weak_test",
+      "scope": "search",
+      "status": "candidate",
+      "features": [
+        "knowledge-base"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "app/models/retrieval/hybrid_search.rb (search)"
+      ],
+      "created": "2026-12-28T20:02:22Z",
+      "last_seen": "2026-12-28T20:02:22Z"
     }
   ]
 }

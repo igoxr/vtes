@@ -44,6 +44,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: FMT-26 verification F2 (db/migrate)
 - last seen: 2026-12-28T14:50:56Z
 
+### L-006 - When two job types write the same rows, test them running together, not only each against itself.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `jobs` · harmful: 0
+- features: knowledge-base
+- evidence: app/models/knowledge/sync.rb (jobs)
+- last seen: 2026-12-28T20:02:22Z
+
+### L-007 - A guard comparing counts must count the same unit on both sides, tested with repeated input values.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `validation` · harmful: 0
+- features: knowledge-base
+- evidence: app/models/knowledge/ingestion.rb (validation)
+- last seen: 2026-12-28T20:02:22Z
+
+### L-008 - A ranking guarantee must be tested with more competing rows than the candidate limit.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `search` · harmful: 0
+- features: knowledge-base
+- evidence: app/models/retrieval/hybrid_search.rb (search)
+- last seen: 2026-12-28T20:02:22Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
