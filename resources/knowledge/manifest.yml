@@ -1,0 +1,82 @@
+# Fontes da base de consulta. Cada arquivo só é indexado com uma entrada aqui.
+# Campos e regras: docs/knowledge-base.md.
+sources:
+  - id: rulebook
+    path: official/rulebook.html
+    title: Rulebook
+    source: VEKN
+    url: https://www.vekn.net/rulebook
+    author: Paradox Interactive e VEKN
+    year: 2023
+    language: en
+    category: official_rules
+    authority: official
+  - id: tournament_rules
+    path: official/tournament_rules.html
+    title: Tournament Rules
+    source: VEKN
+    url: https://www.vekn.net/tournament-rules
+    author: VEKN
+    year: 2026
+    language: en
+    category: official_rules
+    authority: official
+  - id: judges_guide
+    path: official/judges_guide.html
+    title: Judges' Guide
+    source: VEKN
+    url: https://www.vekn.net/judges-guide
+    author: VEKN
+    year: 2026
+    language: en
+    category: official_rules
+    authority: official
+  - id: strategy_guide_pt
+    path: guides/vtes-guia-de-estrategia.md
+    title: "VTES: guia condensado de estratégia"
+    source: Compilação de guias da comunidade
+    url: ""
+    author: Codex of the Damned
+    language: pt-BR
+    category: strategy_guide
+    authority: community
+    note: "Resume textos antigos: confira cada carta antes de montar. Citadas e hoje banidas: Dramatic Upheaval, Kindred Restructure e Protect Thine Own."
+  - id: top_cards
+    path: card_lists/vtes-melhores-cartas.md
+    title: "VTES: melhores cartas"
+    source: Codex of the Damned
+    url: ""
+    author: Codex of the Damned
+    language: pt-BR
+    category: card_list
+    authority: community
+  - id: top_crypt_cards
+    path: card_lists/vtes-melhores-cartas-de-cripta.md
+    title: "VTES: melhores cartas de cripta"
+    source: Codex of the Damned e vtescsv
+    url: ""
+    author: Codex of the Damned
+    language: pt-BR
+    category: card_list
+    authority: community
+  - id: basic_concepts
+    path: guides/basic-concepts-in-deck-construction.md
+    title: Basic Concepts in Deck Construction
+    source: Guia da comunidade
+    url: ""
+    author: Gregory Williams
+    year: 2005
+    language: en
+    category: strategy_guide
+    authority: community
+    note: "Anterior a várias coleções e erratas: confira cada carta antes de montar."
+  - id: noob_deckbuilding
+    path: guides/strategy-guide-for-n00bs.md
+    title: "Strategy Guide for N00bs: Deckbuilding 101"
+    source: Guia da comunidade
+    url: ""
+    author: Scribner
+    language: en
+    category: strategy_guide
+    authority: community
+    note: "Anterior a várias coleções e erratas: confira cada carta antes de montar."

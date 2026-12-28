@@ -5,12 +5,12 @@ class Evaluation::GoldenSetTest < ActiveSupport::TestCase
     entries = Evaluation::GoldenSet.load
 
     assert_operator entries.size, :>=, 55
-    assert_equal %w[card conduct rules tournament twda], entries.map(&:category).uniq.sort
+    assert_equal %w[card conduct rules strategy tournament twda], entries.map(&:category).uniq.sort
     entries.each do |entry|
       assert entry.id.present? && entry.question.present? && entry.expected_answer_type.present?, entry.id
       assert entry.expected_sources.any? && entry.expected_facts.any?, entry.id
       assert_includes [ true, false ], entry.citation_required, entry.id
-      entry.expected_sources.each { assert_match(/\A(rulebook|tournament_rules|judges_guide|card|twda):/, _1, entry.id) }
+      entry.expected_sources.each { assert_match(/\A(rulebook|tournament_rules|judges_guide|card|twda|strategy_guide_pt|top_cards|top_crypt_cards|basic_concepts|noob_deckbuilding):/, _1, entry.id) }
     end
   end
 

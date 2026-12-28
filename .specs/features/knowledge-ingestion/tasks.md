@@ -17,7 +17,7 @@
 - [x] **S5** Agenda, encadeamento, reconstrução e variáveis - ING-15, ING-16, ING-27, ING-28, ING-38, ING-39
   Where: `app/jobs/knowledge/sync_job.rb`, `Sources::SyncJob`, `config/{recurring,deploy}.yml`, `bin/stack`
 - [x] **S6** Página de status - ING-29, ING-30, ING-31, ING-32, ING-37
-- [ ] **S7** Conteúdo real, golden set, roteiro e versão 0.5.0 - ING-22, ING-33, ING-35, ING-36
+- [x] **S7** Conteúdo real, golden set, roteiro e versão 0.5.0 - ING-22, ING-33, ING-35, ING-36
 
 ## Handoff
 

@@ -422,3 +422,87 @@
   expected_facts: ["decks by that name"]
   expected_answer_type: "deck_reference"
   citation_required: true
+- id: strategy-01
+  category: "strategy"
+  question: "Quais são as duas perguntas que todo deck precisa responder?"
+  expected_sources: ["strategy_guide_pt:vtes-guia-condensado-de-estrategia/1-fundamentos/1-1-as-duas-perguntas-de-todo-deck-williams"]
+  expected_facts: ["como zerar os recursos da presa", "como não chegar a zero"]
+  expected_answer_type: "strategy_advice"
+  citation_required: true
+- id: strategy-02
+  category: "strategy"
+  question: "Quando devo jogar o modificador de sangria?"
+  expected_sources: ["strategy_guide_pt:vtes-guia-condensado-de-estrategia/1-fundamentos/1-2-sangria-codex"]
+  expected_facts: ["depois que a presa recusar o bloqueio"]
+  expected_answer_type: "strategy_advice"
+  citation_required: true
+- id: strategy-03
+  category: "strategy"
+  question: "Quando devo jogar o redirecionamento de uma sangria?"
+  expected_sources: ["strategy_guide_pt:vtes-guia-condensado-de-estrategia/1-fundamentos/1-3-redirecionamento-e-reducao-codex"]
+  expected_facts: ["depois que o predador confirmar o valor"]
+  expected_answer_type: "strategy_advice"
+  citation_required: true
+- id: strategy-04
+  category: "strategy"
+  question: "Quantas cópias da vampira ou do vampiro estrela levar na cripta?"
+  expected_sources: ["strategy_guide_pt:vtes-guia-condensado-de-estrategia/2-construcao-de-decks/2-5-cripta"]
+  expected_facts: ["4 ou mais cópias"]
+  expected_answer_type: "strategy_advice"
+  citation_required: true
+- id: strategy-05
+  category: "strategy"
+  question: "Vale a pena insistir numa carta contestada?"
+  expected_sources: ["strategy_guide_pt:vtes-guia-condensado-de-estrategia/3-administracao-de-recursos/3-5-contestacao-williams"]
+  expected_facts: ["ceder é uma escolha legítima", "disputar apenas em posição de força"]
+  expected_answer_type: "strategy_advice"
+  citation_required: true
+- id: strategy-06
+  category: "strategy"
+  question: "Meu deck de combate deve lutar de longe ou de perto?"
+  expected_sources: ["strategy_guide_pt:vtes-guia-condensado-de-estrategia/6-combate/6-4-distancia-codex"]
+  expected_facts: ["definir a distância do módulo e levar manobras"]
+  expected_answer_type: "strategy_advice"
+  citation_required: true
+- id: strategy-07
+  category: "strategy"
+  question: "Qual carta de redirecionamento de Dominação é a mais jogada?"
+  expected_sources: ["top_cards:vtes-melhores-cartas/1-disciplinas/dominacao-dom"]
+  expected_facts: ["Deflection"]
+  expected_answer_type: "strategy_advice"
+  citation_required: true
+- id: strategy-08
+  category: "strategy"
+  question: "Quais são as melhores cartas de cripta do clã Ventrue?"
+  expected_sources: ["top_crypt_cards:vtes-melhores-cartas-de-cripta/2-por-cla/ventrue"]
+  expected_facts: ["Arika"]
+  expected_answer_type: "strategy_advice"
+  citation_required: true
+- id: strategy-09
+  category: "strategy"
+  question: "What is the main weakness of a wall deck?"
+  expected_sources: ["basic_concepts:basic-concepts-in-deck-construction/chapter-2-deck-types/the-wall-deck"]
+  expected_facts: ["hand jam with reaction and master cards"]
+  expected_answer_type: "strategy_advice"
+  citation_required: true
+- id: strategy-10
+  category: "strategy"
+  question: "What is the first step when designing a new deck?"
+  expected_sources: ["basic_concepts:basic-concepts-in-deck-construction/chapter-3-deck-design/choose-archetype"]
+  expected_facts: ["pick the basic deck archetype"]
+  expected_answer_type: "strategy_advice"
+  citation_required: true
+- id: strategy-11
+  category: "strategy"
+  question: "What common mistake do players make with the Edge?"
+  expected_sources: ["basic_concepts:basic-concepts-in-deck-construction/chapter-4-simple-strategy/common-mistakes"]
+  expected_facts: ["forgetting to gain pool from the Edge"]
+  expected_answer_type: "strategy_advice"
+  citation_required: true
+- id: strategy-12
+  category: "strategy"
+  question: "Should I design the crypt or the library first?"
+  expected_sources: ["noob_deckbuilding:strategy-guide-for-n00bs-deckbuilding-101/crypt-selection"]
+  expected_facts: ["start with the crypt and build the library to match it"]
+  expected_answer_type: "strategy_advice"
+  citation_required: true

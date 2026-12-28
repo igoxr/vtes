@@ -3,7 +3,15 @@
 Histórico das versões do VTES, escrito para quem usa o sistema. Cada versão tem um número X.Y.Z e
 os itens agrupados em Adicionado, Modificado, Corrigido e Segurança.
 
-## 0.4.0
+## 0.5.0
+
+### Adicionado
+
+- A base de consulta passa a incluir guias de estratégia e listas de cartas recomendadas, identificados à parte das regras oficiais.
+- A base se atualiza sozinha, de hora em hora, a partir das fontes que acompanham o sistema.
+- Tela para quem administra acompanhar o estado de cada fonte e pedir a atualização.
+
+## 0.4.0 - 2026-12-28 17:52
 
 ### Adicionado
 

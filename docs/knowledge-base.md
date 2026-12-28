@@ -1,6 +1,6 @@
 # Base de consulta
 
-Índice pesquisável de documentos oficiais, textos de carta, rulings e decks TWDA (só fontes públicas).
+Índice pesquisável de documentos oficiais, guias e listas da comunidade, textos de carta, rulings e decks TWDA (só fontes públicas).
 
 ## Desenvolvimento e testes
 
@@ -21,17 +21,51 @@ O `bin/ci` não precisa do Ollama: os testes usam um adaptador falso.
 
 ```sh
 bin/rails knowledge:ingest DOC=rulebook FILE=/caminho/rulebook.html     # ou tournament_rules, judges_guide
+bin/rails knowledge:sync                                                # ingere a pasta de fontes e indexa o que falta
 bin/rails knowledge:index                                               # cartas, rulings e decks TWDA
 bin/rails knowledge:evaluate                                            # Recall@K, Precision@K, MRR, NDCG@K
 ```
 
-- Os três documentos são as páginas `vekn.net/{rulebook,tournament-rules,judges-guide}` salvas em HTML. A aplicação não as baixa.
-- O texto oficial fica só no banco local: não vai ao repositório nem a página pública.
+- Os três documentos são as páginas `vekn.net/{rulebook,tournament-rules,judges-guide}` salvas em HTML, versionadas em `resources/knowledge/official/`. A aplicação não as baixa; para atualizar uma, substitua o arquivo.
+- O texto das fontes vai ao repositório e à imagem, nunca a uma página pública do app.
 - Os rulings exigem antes `bin/rails sources:import_krcg_cards FILE=/caminho/vtes.json`.
-- A indexação não roda sozinha após a sincronização das fontes.
+- Em produção a rotina roda no agendamento e após a sincronização diária das fontes; em desenvolvimento nada é agendado, use `knowledge:sync`.
 - Em CPU (Core Ultra 7 165U), o Rulebook levou 11 min; o corpus inteiro é estimado em cerca de 11 h. Interrompida, a indexação reaproveita o que já calculou.
 - Trocar `KNOWLEDGE_EMBEDDING_MODEL` ou a dimensão exige rodar `knowledge:index`; até lá a busca só vê o que já foi recalculado.
 - O golden set `db/knowledge/golden_set.yml` é um rascunho para revisão do dono.
+
+## Pasta de fontes
+
+`resources/knowledge/` (`official/`, `guides/`, `card_lists/`) e o `manifest.yml`. Só é indexado o arquivo declarado no manifesto; `.md` ou `.html` sem entrada aparece como não listado.
+
+| Campo | Obrigatório | Valor |
+| --- | --- | --- |
+| `id` | sim | letras, números, `_` e `-`, único. `rulebook`, `tournament_rules` e `judges_guide` são reservados aos oficiais |
+| `path` | sim | caminho relativo, dentro da pasta |
+| `title` | sim | título exibido na citação |
+| `author` | sim | autoria |
+| `language` | sim | `pt-BR`, `en` |
+| `category` | sim | `official_rules`, `strategy_guide` ou `card_list` |
+| `authority` | sim | `official` (só os três reservados, em `.html`) ou `community` |
+| `source`, `url` | não | origem; `url` fica `""` sem o link original |
+| `year`, `note` | não | ano e observação |
+| `retired` | não | `true`: a fonte continua indexada e fica fora da busca |
+
+Arquivo ausente não retira o que já foi publicado. Arquivo inválido ou grande demais é recusado e a versão publicada permanece.
+
+## Rotina e acompanhamento
+
+A rotina ingere o que mudou (arquivo, entrada ou modelo) e depois indexa cartas, rulings e decks. Só uma execução por vez; esgotado o tempo, ela pausa e a seguinte continua. O estado de cada fonte está em `/admin/knowledge` (administrador), onde também se pede uma execução.
+
+## Reconstruir um servidor do zero
+
+1. Clone o repositório e defina `POSTGRES_PASSWORD` e `RAILS_MASTER_KEY`.
+2. `bin/stack up --empty`: sobe banco, Ollama e aplicação; o `db:prepare` cria as tabelas e as sementes. Baixar as imagens de container em máquina nova exige autorização do dono.
+3. `bin/ollama-pull`: baixa o modelo (2,5 GB). É um passo de provisionamento explícito, também sujeito a autorização; a rotina nunca baixa modelo.
+4. Em até uma hora a rotina agendada pede a importação das fontes (cartas, rulings, TWDA) e passa a indexar; a indexação completa leva cerca de 11 h em CPU.
+5. Cadastre-se pela aplicação e conceda o papel: `docker exec vtes-web bin/rails users:grant_role EMAIL=... ROLE=admin`.
+
+Usuários, decks e coleções não se reconstroem pelo código: precisam de backup do banco.
 
 ## Stack completa
 
@@ -61,3 +95,7 @@ Só `127.0.0.1` é publicado. O deploy (`config/deploy.yml`) declara os acessór
 | `KNOWLEDGE_CANDIDATES` | 40 |
 | `KNOWLEDGE_RRF_K` | 60 |
 | `KNOWLEDGE_QUERY_MAX_CHARS` | 500 |
+| `KNOWLEDGE_SOURCES_DIR` | `resources/knowledge` (o `bin/stack` não a repassa: vale a pasta da imagem) |
+| `KNOWLEDGE_SYNC_SCHEDULE` | `every hour at minute 30` |
+| `KNOWLEDGE_SYNC_BUDGET_MINUTES` | 50 |
+| `KNOWLEDGE_SYNC_MAX_FILE_BYTES` | 5242880 |
