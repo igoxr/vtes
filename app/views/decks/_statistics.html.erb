@@ -37,7 +37,7 @@
   <% end %>
 
   <%= render Components::StatBoxComponent.new(id: "deck-statistics-library", title: t(".library"), icon: icons.fetch("library"),
-                                              aside: tag.span(t(".legal_range", min: legal_range.min, max: legal_range.max), class: "stat-box-legal"),
+                                              aside: (tag.span(t(".legal_range", min: legal_range.min, max: legal_range.max), class: "stat-box-legal") if legal_range),
                                               badges: [ badge.new(label: t(".library_badge"), value: library.total) ]) do %>
     <%= tiles.call((type_leader ? [ t(".top_type"), type_leader, true ] : nil), (discipline_leader ? [ t(".top_discipline"), discipline_leader ] : nil)) %>
     <%= distribution.call(t(".types"), t(".bar_types"), "type", library.types, library.total) %>

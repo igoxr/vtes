@@ -6,19 +6,19 @@ class Deck
   class Legality
     ANY_GROUP = Validation::ANY_GROUP
 
-    def self.groups_legal?(groups, span: Format.default.current_ruleset.crypt_group_span)
+    def self.groups_legal?(groups, span: Format.default&.current_ruleset&.crypt_group_span)
       Validation.groups_legal?(groups, span:)
     end
 
     attr_reader :ruleset
 
-    def initialize(lines, ruleset: Format.default&.current_ruleset)
+    def initialize(lines, ruleset: Format.default&.current_ruleset, banlist: Banlist.current)
       @ruleset = ruleset
-      @validation = Validation.new(lines, ruleset:)
+      @validation = Validation.new(lines, ruleset:, banlist:)
     end
 
-    delegate :crypt_groups, :crypt_total, :library_total, to: :@validation
-    delegate :crypt_min, :library_range, to: :ruleset
+    delegate :crypt_groups, :crypt_total, :library_total, :validated?, to: :@validation
+    delegate :crypt_min, :library_range, to: :ruleset, allow_nil: true
 
     # Broken rules, in display order.
     def violations = @validation.errors.map(&:key).uniq

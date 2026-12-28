@@ -12,8 +12,8 @@
   </div>
   <dl class="row row-cols-1 row-cols-md-2 g-2 mb-0">
     <% [ [ t(".total_decks"), @overview.total, t(".public_count", count: @overview.public_count) ],
-         [ t(".crypt_average"), average.(@overview.crypt_average), t(".crypt_minimum", minimum: @overview.ruleset.crypt_min) ],
-         [ t(".library_average"), average.(@overview.library_average), "#{@overview.ruleset.library_min}–#{@overview.ruleset.library_max}" ],
+         [ t(".crypt_average"), average.(@overview.crypt_average), (t(".crypt_minimum", minimum: @overview.ruleset.crypt_min) if @overview.ruleset) ],
+         [ t(".library_average"), average.(@overview.library_average), ("#{@overview.ruleset.library_min}–#{@overview.ruleset.library_max}" if @overview.ruleset) ],
          [ t(".legality"), (@overview.total.zero? ? t(".no_decks") : t(".legal_count", count: @overview.legal_count, total: @overview.total)), t(".format_name") ] ].each_with_index do |(label, value, detail), index| %>
       <div class="col">
         <div class="<%= [ "deck-metric h-100", ("deck-metric--accent" if index.zero?),
@@ -31,10 +31,10 @@
 <% else %>
   <% headers = [ t(".name"), t(".visibility"), t(".crypt"), t(".library"), t(".legality") ] %>
   <% rows = @decks.map do |deck|
-       legality = Deck::Legality.new(deck.deck_cards, ruleset: @overview.ruleset)
+       legality = Deck::Legality.new(deck.deck_cards, ruleset: @overview.ruleset, banlist: @overview.banlist)
        badge = twda_origin_badge(deck.twda_origin)
        [ safe_join([ link_to(deck.name, deck_path(deck)), badge ].compact, " "), deck.public? ? t(".public") : t(".private"),
-         legality.crypt_total, legality.library_total, legality.legal? ? t(".legal") : t(".illegal") ]
+         legality.crypt_total, legality.library_total, (legality.legal? ? t(".legal") : legality.validated? ? t(".illegal") : t("decks.legality.unvalidated")) ]
      end %>
   <%= render "partials/table", headers:, rows: %>
 <% end %>

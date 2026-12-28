@@ -1144,12 +1144,17 @@ pt-BR:
     legality:
       title: "Legalidade"
       legal: "Deck legal"
+      unvalidated: "Não validado"
       crypt_too_small: "A cripta tem %{count} cartas; o mínimo é %{minimum}."
       library_too_small: "A biblioteca tem %{count} cartas; o mínimo é %{minimum}."
       library_too_large: "A biblioteca tem %{count} cartas; o máximo é %{maximum}."
       crypt_groups_invalid: "A cripta mistura os grupos %{groups}; use um único grupo ou %{span} grupos consecutivos."
       span:
         "2": "dois"
+      banned_card: "Carta banida: %{name}."
+      retired_card: "Carta retirada do catálogo: %{name}."
+      missing_card: "Carta inexistente no catálogo: %{name}."
+      not_validated: "Não foi possível validar o deck: as regras do formato ou a lista de banidas não estão carregadas."
   avatar:
     not_an_image: "não é uma imagem que possa ser processada"
   users:

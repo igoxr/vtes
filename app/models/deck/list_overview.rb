@@ -3,12 +3,13 @@ class Deck
   # cards. An average counts only the decks with at least one card in that section (Q25) and is
   # nil when none has one.
   class ListOverview
-    attr_reader :ruleset
+    attr_reader :ruleset, :banlist
 
     def initialize(decks)
       @decks = decks.to_a
-      @ruleset = Format.default.current_ruleset
-      @legalities = @decks.map { Deck::Legality.new(_1.deck_cards, ruleset:) }
+      @ruleset = Format.default&.current_ruleset
+      @banlist = Banlist.current
+      @legalities = @decks.map { Deck::Legality.new(_1.deck_cards, ruleset:, banlist:) }
     end
 
     def total = @decks.size

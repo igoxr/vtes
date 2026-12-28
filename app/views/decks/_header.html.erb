@@ -10,7 +10,7 @@
         <%# The lock marks the private deck and the check the legal one; the picture draws no icon on the other two (LAY-107). %>
         <%= render Components::BadgeComponent.new(deck.public? ? t("decks.show.public") : safe_join([ render(Components::IconComponent.new(:lock, size: 12)), t("decks.show.private") ]), variant: :bare,
               class: "deck-badge deck-badge--visibility") %>
-        <%= render Components::BadgeComponent.new(legality.legal? ? safe_join([ render(Components::IconComponent.new(:"check-lg", size: 12)), t("decks.header.legal") ]) : t("decks.header.illegal"), variant: :bare,
+        <%= render Components::BadgeComponent.new(legality.legal? ? safe_join([ render(Components::IconComponent.new(:"check-lg", size: 12)), t("decks.header.legal") ]) : (legality.validated? ? t("decks.header.illegal") : t("decks.legality.unvalidated")), variant: :bare,
               class: class_names("deck-badge", (legality.legal? ? "deck-badge--legal" : "deck-badge--illegal"))) %>
         <% if deck.strategy_visible? %>
           <%= tag.span id: "deck-strategy-value", class: "badge deck-badge deck-badge--strategy" do %>

@@ -39,6 +39,13 @@ class Deck
       # { card_id => quantity } over the resolved lines, consolidated.
       def quantities = preview_lines.to_h { [ _1.card.id, _1.quantity ] }
 
+      # What Deck::Legality judges: the resolved cards and the names that are in
+      # no card of the catalog (FMT-04).
+      def legality_lines
+        preview_lines + lines.select { _1.errors.include?(:card_not_found) }
+                             .map { MissingLine.new(name: _1.reference.try(:name) || _1.reference.to_s, quantity: _1.quantity.to_i) }
+      end
+
       # One object per resolved card, with `card` and `quantity`, for Deck::Legality.
       def preview_lines
         lines.select(&:resolved?).group_by { _1.card.id }.values
@@ -53,6 +60,9 @@ class Deck
     end
 
     PreviewLine = Data.define(:card, :quantity)
+    MissingLine = Data.define(:name, :quantity) do
+      def card = nil
+    end
 
     Warning = Data.define(:key, :section, :declared, :counted) do
       def message
