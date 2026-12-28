@@ -10,6 +10,8 @@ module Knowledge
     HEADING = /\A(\#{1,6})\s+(.*?)(?:\s+#+)?\s*\z/
     PREAMBLE = "Introdução".freeze
 
+    LINK_ONLY = /\A\s*(?:[-*+]|\d+\.)?\s*\[[^\]]+\]\(#[^)]*\)\s*\z/
+
     def self.call(text) = new.call(text)
 
     def call(text)
@@ -42,7 +44,7 @@ module Knowledge
       end
 
       def close
-        if @lines.any?
+        if @lines.any? { !_1.first.match?(LINK_ONLY) }
           path = @stack.map(&:last).presence || [ PREAMBLE ]
           @sections << Section.new(path:, title: path.last, text: @lines.map(&:first).join("\n"), pages: @lines.map(&:last))
         end

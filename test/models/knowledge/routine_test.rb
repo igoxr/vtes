@@ -95,4 +95,97 @@ class Knowledge::RoutineTest < ActiveSupport::TestCase
 
     assert_predicate routine.runs.sole, :succeeded?
   end
+
+  def failed_message(report) = report.runs.sole.tap { assert_predicate _1, :failed? }.messages_text
+
+  def problem(key) = I18n.t("import_runs.problems.#{key}")
+
+  test "ING-02 a file under the three folders with no entry stays out and is reported" do
+    write_source("card_lists/draft.md", KnowledgeFolderHelper::GUIDE)
+    write_source("official/extra.html", "<p>x</p>")
+    write_source("notes.md", "outside the folders")
+    write_manifest(add_guide)
+
+    report = routine
+
+    assert_equal %w[card_lists/draft.md official/extra.html], report.unlisted
+    assert_equal %w[guide], Knowledge::Chunk.current.distinct.pluck(:document_key)
+  end
+
+  test "ING-05 a file too large or not UTF-8 is refused, once, and the published chunks stay" do
+    write_manifest(add_guide)
+    routine
+    before = published.map(&:content)
+
+    write_source("guides/guide.md", "# A\n\n\xFF\xFE".b)
+    assert_equal problem(:knowledge_file_unreadable), failed_message(routine)
+    assert_empty routine.runs, "the same refused file makes no new run"
+
+    ENV["KNOWLEDGE_SYNC_MAX_FILE_BYTES"] = "10"
+    write_source("guides/guide.md", "# A\n\n#{"b" * 20}")
+    assert_equal problem(:knowledge_file_too_large), failed_message(routine)
+    assert_equal before, published.map(&:content)
+  ensure
+    ENV.delete("KNOWLEDGE_SYNC_MAX_FILE_BYTES")
+  end
+
+  test "ING-07 every part of a split table repeats its header" do
+    ENV["KNOWLEDGE_CHUNK_MAX_CHARS"] = "80"
+    rows = (1..6).map { "| #{_1} | Card number #{_1} |" }
+    write_manifest(add_guide("guide", "# Cards\n\n| # | Card |\n|--:|---|\n#{rows.join("\n")}\n"))
+
+    routine
+
+    parts = published.map(&:content)
+    assert_operator parts.size, :>, 1
+    parts.each { assert _1.start_with?("| # | Card |\n|--:|---|\n|"), _1 }
+    assert_equal rows, parts.flat_map { _1.lines(chomp: true).drop(2) }
+  ensure
+    ENV.delete("KNOWLEDGE_CHUNK_MAX_CHARS")
+  end
+
+  test "ING-08 a section of links to other sections makes no chunk" do
+    write_manifest(add_guide("guide", <<~MD))
+      # Guide
+      ## Sumário
+      1. [Basics](#1-basics)
+      - [Annex](#annex)
+      ## Basics
+      See [the annex](#annex) for more.
+    MD
+
+    routine
+
+    assert_equal [ "Basics" ], published.map(&:title)
+  end
+
+  test "ING-09 a missing file, an empty folder or a broken manifest retire nothing" do
+    write_manifest(add_guide)
+    routine
+    ids = published.ids
+
+    File.delete(File.join(@sources_dir, "guides/guide.md"))
+    assert_empty routine.runs
+    write_source("manifest.yml", "sources: [")
+    assert_empty routine.runs
+    FileUtils.rm_rf(Dir.glob("#{@sources_dir}/*"))
+    assert_empty routine.runs
+
+    assert_equal ids, published.ids
+  end
+
+  test "ING-11 a changed file with no section or far fewer sections keeps the published chunks" do
+    full = (1..5).map { "## #{_1}. Part\n\nText #{_1}." }.join("\n\n")
+    write_manifest(add_guide("guide", "# Guide\n\n#{full}"))
+    routine
+    ids = published.ids
+
+    write_source("guides/guide.md", "# Guide\n")
+    assert_equal problem(:knowledge_no_sections), failed_message(routine)
+    write_source("guides/guide.md", "# Guide\n\n## 1. Part\n\nText.")
+    assert_equal problem(:knowledge_truncated), failed_message(routine)
+    assert_empty routine.runs
+
+    assert_equal ids, published.ids
+  end
 end

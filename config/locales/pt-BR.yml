@@ -1252,6 +1252,7 @@ pt-BR:
       file_missing: "o arquivo enviado não foi encontrado; envie-o novamente"
       unexpected_error: "erro inesperado na importação; os dados TWDA publicados não foram alterados"
       unexpected_source_error: "erro inesperado na importação; os dados publicados não foram alterados"
+      knowledge_file_too_large: "o arquivo é maior que o limite de KNOWLEDGE_SYNC_MAX_FILE_BYTES; o índice publicado não foi alterado"
       knowledge_file_unreadable: "o arquivo não existe, não pode ser lido ou não é texto UTF-8"
       knowledge_no_sections: "nenhuma seção encontrada no arquivo; o índice publicado não foi alterado"
       knowledge_truncated: "o arquivo tem seções de menos em relação ao publicado; o índice não foi alterado"

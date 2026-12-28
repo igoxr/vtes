@@ -4,14 +4,15 @@ module Knowledge
   class SyncSettings < Settings
     DEFAULT_DIR = "resources/knowledge".freeze
 
-    Values = Data.define(:sources_dir) do
+    Values = Data.define(:sources_dir, :max_file_bytes) do
       def sources_path = Rails.root.join(sources_dir)
     end
 
     def self.current = from_env(ENV)
 
     def self.from_env(env, logger: Rails.logger)
-      Values.new(sources_dir: env["KNOWLEDGE_SOURCES_DIR"].presence || DEFAULT_DIR)
+      Values.new(sources_dir: env["KNOWLEDGE_SOURCES_DIR"].presence || DEFAULT_DIR,
+                 max_file_bytes: integer(env, "KNOWLEDGE_SYNC_MAX_FILE_BYTES", 5_242_880, logger))
     end
   end
 end

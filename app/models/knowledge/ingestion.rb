@@ -5,6 +5,8 @@ module Knowledge
       "rulebook" => "Rulebook", "tournament_rules" => "Tournament Rules", "judges_guide" => "Judges' Guide"
     }.freeze
 
+    SEPARATOR = /\A\|[\s:|-]*-[\s:|-]*\z/
+
     Refused = Class.new(StandardError) do
       attr_reader :problem
 
@@ -47,7 +49,6 @@ module Knowledge
 
       content
     end
-    private_class_method :read
 
     # +entry+ is the file's manifest entry; the rake of an official document has none.
     def initialize(document_key, entry: nil, settings: Knowledge::Settings.current)
@@ -113,15 +114,39 @@ module Knowledge
       def split(section)
         limit = @settings.chunk_max_chars
         pages = section.respond_to?(:pages) ? section.pages : []
-        section.text.lines(chomp: true).each_with_index.each_with_object([]) do |(line, number), parts|
-          line.scan(/.{1,#{limit}}/m).each do |piece|
-            if parts.any? && parts.last.first.size + piece.size + 1 <= limit
-              parts.last.first << "\n" << piece
+        units(section.text.lines(chomp: true)).each_with_object([]) do |(text, number, header), parts|
+          text.scan(/.{1,#{limit}}/m).each do |piece|
+            last = parts.last&.first
+            if last && (last == header || last.size + piece.size + 1 <= limit)
+              last << "\n" << piece
             else
-              parts << [ piece.dup, pages[number] ]
+              parts << [ header ? "#{header}\n#{piece}" : piece.dup, pages[number] ]
             end
           end
         end
       end
+
+      # [ text, line number, header of the table it is a row of ]: a table's header
+      # and separator are one unit, which each later part repeats (ING-07).
+      def units(lines)
+        header = nil
+        result = []
+        number = 0
+        while number < lines.size
+          line = lines[number]
+          if row?(line) && lines[number + 1]&.match?(SEPARATOR)
+            header = "#{line}\n#{lines[number + 1]}"
+            result << [ header, number, nil ]
+            number += 2
+          else
+            header = nil unless row?(line)
+            result << [ line, number, header ]
+            number += 1
+          end
+        end
+        result
+      end
+
+      def row?(line) = line.start_with?("|")
   end
 end
