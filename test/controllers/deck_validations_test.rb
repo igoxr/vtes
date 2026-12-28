@@ -41,6 +41,21 @@ class DeckValidationsTest < ActionDispatch::IntegrationTest
     assert_select ".deck-validation-version", text: /V:EKN Standard Constructed · regras v2 · banlist v2/
   end
 
+  test "FMT-06 renaming a deck without a format keeps the outdated warning" do
+    publish_banlist
+    record = recorded
+
+    get edit_deck_path(@deck)
+    selected = css_select("select[name='deck[format_id]'] option[selected]").first
+    patch deck_path(@deck), params: { deck: { name: "Renomeado", format_id: selected["value"] } }
+
+    assert_equal "Renomeado", @deck.reload.name
+    assert_nil @deck.format_id
+    assert_equal record, recorded
+    follow_redirect!
+    assert_select ".deck-legality-warnings", text: /#{I18n.t("decks.legality.outdated")}/
+  end
+
   test "FMT-17 a change of lines or of format records ruleset, banlist and time" do
     ruleset, banlist = formats(:standard).current_ruleset.id, banlists(:current_v1).id
     assert_equal [ ruleset, banlist ], recorded.first(2)

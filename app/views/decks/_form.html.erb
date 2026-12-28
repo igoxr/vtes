@@ -23,7 +23,10 @@
   </div>
   <div class="mb-3">
     <%= form.label :format_id, t("decks.form.format"), class: "form-label deck-field-label text-uppercase" %>
-    <%= form.select :format_id, options_from_collection_for_select(Format.joins(:current_ruleset).order(:name), :id, :name, deck.format_id || Format.default&.id), {}, class: "form-select" %>
+    <%# A saved deck with no format keeps none when the form is sent unchanged: an id would be a change of format, which records a new validation (FMT-06). %>
+    <% keeps_none = deck.persisted? && deck.format_id.nil? %>
+    <% formats = Format.joins(:current_ruleset).order(:name).map { [ _1.name, (keeps_none && _1.default_format) ? "" : _1.id ] } %>
+    <%= form.select :format_id, options_for_select(formats, deck.format_id || (keeps_none ? "" : Format.default&.id)), {}, class: "form-select" %>
   </div>
   <fieldset class="border-0 p-0 mb-3">
     <legend class="form-label deck-field-label text-uppercase"><%= t("decks.form.visibility") %></legend>
