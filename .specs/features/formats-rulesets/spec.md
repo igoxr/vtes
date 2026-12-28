@@ -53,7 +53,7 @@
 | Fluxo de carga da banlist | A importação do catálogo lê a coluna `Banned` e, se o conjunto mudou, cria uma versão nova da banlist na mesma transação | O dono mandou definir o fluxo | y - Q13 delegated |
 | Versões | Ruleset (arquivo) e banlist (CSV) têm versões independentes; a validação grava as duas | Uma ban nova não obriga a editar os arquivos de ruleset | y - Q13 delegated |
 | Ano da liberação | O ano da importação em que o CSV deixa de marcar a carta; um novo banimento cria outra entrada | O CSV não traz o ano da liberação | y - Q13 delegated |
-| CSV sem nenhum banimento, ou com ano inválido | A importação é recusada por inteiro, como em SRC-08 | Um arquivo quebrado liberaria todas as cartas | y - Q13 delegated |
+| CSV sem nenhum banimento (havendo bans ativos), ou com ano inválido | A importação é recusada por inteiro, como em SRC-08 | Um arquivo quebrado liberaria todas as cartas | y - Q13 delegated |
 | Carta retirada na banlist | A entrada segue valendo: ausência no CSV não é liberação | Carta ausente fica `retired` (AD-036) | y - Q13 delegated |
 
 **Open questions:** none - Q1–Q15 respondidas.

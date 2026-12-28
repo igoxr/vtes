@@ -316,6 +316,13 @@
 - **Motivo:** essas entregas nunca tiveram tag e, marcadas "Sem publicação", sumiriam da página.
 - **Status:** active; aprovada pelo dono em 2026-12-28 (spec `changelog-backfill`).
 
+### AD-067 — Banlist única em tabelas, alimentada pelo CSV
+
+- **Data:** 2026-12-28. **Status:** ativa.
+- **Decisão:** `banlists`/`banlist_entries` são a única fonte de cartas banidas; a coluna `Banned` do CSV VEKN as alimenta na importação do catálogo, com versões que só acrescentam. Rulesets (limites) são arquivos em `db/rulesets/`, versionados à parte. `cards.banned` e o trait `banned` saem depois da prova de paridade.
+- **Motivo:** dono (I2, Q2 e Q13): fonte única, e o CSV deve alimentar a tabela.
+- **Altera:** `vtes-intelligence/design.md` (I2: `banlist_entries` por ruleset).
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").
