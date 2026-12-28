@@ -88,7 +88,7 @@ class Deck
     # deck's crypt is already illegal (USA-07).
     def illegal_crypt_notice?
       criteria["legal_groups"] == "1" && criteria["section"] != "library" &&
-        !Deck::Legality.groups_legal?(current_crypt_groups)
+        !Deck::Legality.groups_legal?(current_crypt_groups, span: ruleset.crypt_group_span)
     end
 
     # The owned copies are shown when highlighted (SUG-08) or when they are
@@ -167,7 +167,11 @@ class Deck
     # added, per Deck::Legality (SUG-07). An already illegal deck allows none.
     def allowed_groups
       @allowed_groups ||= Card.active.crypt.where.not(crypt_group: [ nil, Deck::Legality::ANY_GROUP ]).distinct.pluck(:crypt_group)
-        .select { Deck::Legality.groups_legal?(current_crypt_groups + [ _1.to_i ]) }
+        .select { Deck::Legality.groups_legal?(current_crypt_groups + [ _1.to_i ], span: ruleset.crypt_group_span) }
+    end
+
+    def ruleset
+      @ruleset ||= Format.default.current_ruleset
     end
 
     def current_crypt_groups

@@ -1,0 +1,13 @@
+# V:EKN Standard Constructed (Tournament Rules 6.2 and rulebook). A change in the
+# rules is a new entry under versions; a published version is never edited.
+slug: vekn-standard
+name: "V:EKN Standard Constructed"
+default: true
+versions:
+  - version: 1
+    effective_on: 2026-12-27
+    source_url: https://www.vekn.net/tournament-rules
+    crypt_min: 12
+    library_min: 60
+    library_max: 90
+    crypt_group_span: 2

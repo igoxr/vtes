@@ -1,4 +1,4 @@
-<%# locals: (statistics:) %>
+<%# locals: (statistics:, legal_range:) %>
 <%# The counts of the deck (LAY-80, LAY-94, LAY-95): a box for the crypt and one for the library, each with the total in a badge, the capacity or the legal range in tiles and a distribution bar per dimension (LAY-83), read only: the library's type pills above are the filter. %>
 <%
   crypt = statistics.crypt
@@ -6,7 +6,6 @@
   not_informed = t(".not_informed")
   badge = Components::StatBoxComponent::Badge
   icons = Components::DeckSectionComponent::SECTION_ICONS
-  legal_range = Deck::Legality::LIBRARY_RANGE
   average = (number_with_precision(crypt.capacity_average, precision: 2) if crypt.capacity_average)
   tiles = ->(*pairs) do
     pairs = pairs.compact

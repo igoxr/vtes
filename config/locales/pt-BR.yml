@@ -1144,7 +1144,9 @@ pt-BR:
       crypt_too_small: "A cripta tem %{count} cartas; o mínimo é %{minimum}."
       library_too_small: "A biblioteca tem %{count} cartas; o mínimo é %{minimum}."
       library_too_large: "A biblioteca tem %{count} cartas; o máximo é %{maximum}."
-      crypt_groups_invalid: "A cripta mistura os grupos %{groups}; use um único grupo ou dois grupos consecutivos."
+      crypt_groups_invalid: "A cripta mistura os grupos %{groups}; use um único grupo ou %{span} grupos consecutivos."
+      span:
+        "2": "dois"
   avatar:
     not_an_image: "não é uma imagem que possa ser processada"
   users:

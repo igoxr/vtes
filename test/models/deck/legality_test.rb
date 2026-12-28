@@ -24,7 +24,7 @@ class Deck::LegalityTest < ActiveSupport::TestCase
     assert_equal [ :crypt_too_small ], with_library(crypt(11)).violations
     assert_empty with_library(crypt(12)).violations
     assert_empty with_library(crypt(40)).violations
-    assert_equal 12, Deck::Legality::CRYPT_MIN
+    assert_equal 12, legality.crypt_min
   end
 
   test "crypt copies count by quantity across lines (DECK-07)" do
@@ -38,7 +38,7 @@ class Deck::LegalityTest < ActiveSupport::TestCase
     assert_empty legality(crypt(12), library(60)).violations
     assert_empty legality(crypt(12), library(30), library(60)).violations
     assert_equal [ :library_too_large ], legality(crypt(12), library(91)).violations
-    assert_equal 60..90, Deck::Legality::LIBRARY_RANGE
+    assert_equal 60..90, legality.library_range
   end
 
   test "an empty deck breaks exactly the two minimums (DECK-07, DECK-08)" do

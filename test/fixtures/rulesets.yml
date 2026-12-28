@@ -1,0 +1,12 @@
+_fixture:
+  model_class: Format::Ruleset
+standard_v1:
+  format: standard
+  version: 1
+  effective_on: 2026-12-27
+  source_url: https://www.vekn.net/tournament-rules
+  crypt_min: 12
+  library_min: 60
+  library_max: 90
+  crypt_group_span: 2
+  current: true

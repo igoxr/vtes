@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -317,6 +317,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_130000) do
     t.index ["name"], name: "index_disciplines_on_name", unique: true
   end
 
+  create_table "formats", force: :cascade do |t|
+    t.string "slug", null: false
+    t.string "name", null: false
+    t.boolean "default_format", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["default_format"], name: "index_formats_on_default_format", unique: true, where: "default_format"
+    t.index ["slug"], name: "index_formats_on_slug", unique: true
+  end
+
   create_table "import_run_counts", force: :cascade do |t|
     t.bigint "import_run_id", null: false
     t.string "name", null: false
@@ -403,6 +413,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_130000) do
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_roles_on_name", unique: true
     t.check_constraint "name::text = ANY (ARRAY['admin'::character varying, 'moderator'::character varying]::text[])", name: "roles_name"
+  end
+
+  create_table "rulesets", force: :cascade do |t|
+    t.bigint "format_id", null: false
+    t.integer "version", null: false
+    t.date "effective_on", null: false
+    t.string "source_url"
+    t.integer "crypt_min", null: false
+    t.integer "library_min", null: false
+    t.integer "library_max", null: false
+    t.integer "crypt_group_span"
+    t.boolean "current", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["format_id", "version"], name: "index_rulesets_on_format_id_and_version", unique: true
+    t.index ["format_id"], name: "index_rulesets_on_current_format_id", unique: true, where: "current"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -704,6 +730,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_130000) do
   add_foreign_key "printings", "card_sets"
   add_foreign_key "printings", "cards", on_delete: :cascade
   add_foreign_key "printings", "sources"
+  add_foreign_key "rulesets", "formats"
   add_foreign_key "sessions", "users"
   add_foreign_key "strategy_combo_signatures", "strategies", on_delete: :restrict
   add_foreign_key "strategy_config_audit_changes", "strategy_config_audits", column: "config_audit_id", on_delete: :cascade

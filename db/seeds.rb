@@ -9,3 +9,4 @@
 #   end
 
 Strategy::Seed.call
+Format::RulesetLoader.call
