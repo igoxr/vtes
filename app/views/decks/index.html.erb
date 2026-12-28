@@ -31,7 +31,7 @@
 <% else %>
   <% headers = [ t(".name"), t(".visibility"), t(".crypt"), t(".library"), t(".legality") ] %>
   <% rows = @decks.map do |deck|
-       legality = Deck::Legality.new(deck.deck_cards, ruleset: @overview.ruleset, banlist: @overview.banlist)
+       legality = @overview.legality(deck)
        badge = twda_origin_badge(deck.twda_origin)
        [ safe_join([ link_to(deck.name, deck_path(deck)), badge ].compact, " "), deck.public? ? t(".public") : t(".private"),
          legality.crypt_total, legality.library_total, (legality.legal? ? t(".legal") : legality.validated? ? t(".illegal") : t("decks.legality.unvalidated")) ]

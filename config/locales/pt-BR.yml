@@ -1061,6 +1061,7 @@ pt-BR:
         - "Toreador Bleed"
         - "Malkavian Stealth & Bleed"
         - "Ventrue Lawfirm Vote"
+      format: "Formato"
       visibility: "Visibilidade"
       private: "Privado"
       private_description: "Visível apenas para você enquanto monta."

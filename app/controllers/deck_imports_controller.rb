@@ -44,6 +44,6 @@ class DeckImportsController < ApplicationController
       import_params = params.permit(:text, resolutions: {})
       @text = import_params[:text].to_s
       @result = Deck::TextImport.call(@text, resolutions: import_params[:resolutions].to_h)
-      @legality = Deck::Legality.new(@result.legality_lines)
+      @legality = Deck::Legality.new(@result.legality_lines, ruleset: @deck.ruleset)
     end
 end

@@ -17,7 +17,7 @@ module DeckPage
       @deck = deck
       @owner = deck.user_id == Current.user&.id
       @lines = deck.lines.sort_by { [ _1.card.name.downcase, _1.card.crypt_group.to_s, _1.card.advanced? ? 1 : 0 ] }
-      @legality = Deck::Legality.new(@lines)
+      @legality = Deck::Legality.new(@lines, ruleset: deck.ruleset)
       @statistics = Deck::Statistics.new(@lines)
       @type = type.presence
       @view = list_view

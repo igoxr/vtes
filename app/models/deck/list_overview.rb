@@ -3,20 +3,26 @@ class Deck
   # cards. An average counts only the decks with at least one card in that section (Q25) and is
   # nil when none has one.
   class ListOverview
-    attr_reader :ruleset, :banlist
+    attr_reader :ruleset
 
     def initialize(decks)
       @decks = decks.to_a
       @ruleset = Format.default&.current_ruleset
-      @banlist = Banlist.current
-      @legalities = @decks.map { Deck::Legality.new(_1.deck_cards, ruleset:, banlist:) }
+      banlist = Banlist.current
+      rulesets = Format::Ruleset.where(current: true).index_by(&:format_id)
+      @legalities = @decks.to_h do |deck|
+        judged_by = deck.format_id ? rulesets[deck.format_id] : ruleset
+        [ deck.id, Deck::Legality.new(deck.deck_cards, ruleset: judged_by, banlist:) ]
+      end
     end
+
+    def legality(deck) = @legalities.fetch(deck.id)
 
     def total = @decks.size
     def public_count = @decks.count(&:public?)
-    def legal_count = @legalities.count(&:legal?)
-    def crypt_average = average(@legalities.map(&:crypt_total))
-    def library_average = average(@legalities.map(&:library_total))
+    def legal_count = @legalities.values.count(&:legal?)
+    def crypt_average = average(@legalities.values.map(&:crypt_total))
+    def library_average = average(@legalities.values.map(&:library_total))
 
     private
       def average(totals)

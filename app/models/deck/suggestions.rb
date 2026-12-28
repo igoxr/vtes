@@ -171,7 +171,7 @@ class Deck
     end
 
     def ruleset
-      @ruleset ||= Format.default&.current_ruleset
+      @ruleset ||= @deck.ruleset
     end
 
     def current_crypt_groups

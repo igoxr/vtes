@@ -34,7 +34,7 @@ class DecksController < ApplicationController
   def update
     @deck = owned_deck
 
-    if @deck.update(params.expect(deck: %i[name public]))
+    if @deck.update(deck_params)
       redirect_to deck_path(@deck), notice: t(".updated")
     else
       render :edit, status: :unprocessable_content
@@ -54,6 +54,6 @@ class DecksController < ApplicationController
     end
 
     def deck_params
-      params.expect(deck: %i[name public])
+      params.expect(deck: %i[name public format_id])
     end
 end

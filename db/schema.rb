@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -322,8 +322,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_110000) do
     t.string "strategy_state", default: "pending", null: false
     t.boolean "strategy_corrected", default: false, null: false
     t.bigint "corrected_strategy_id"
+    t.bigint "format_id"
     t.index ["auto_strategy_id"], name: "index_decks_on_auto_strategy_id"
     t.index ["corrected_strategy_id"], name: "index_decks_on_corrected_strategy_id"
+    t.index ["format_id"], name: "index_decks_on_format_id"
     t.index ["user_id", "updated_at"], name: "index_decks_on_user_id_and_updated_at"
     t.check_constraint "char_length(name::text) >= 1 AND char_length(name::text) <= 100", name: "decks_name_length"
     t.check_constraint "strategy_corrected OR corrected_strategy_id IS NULL", name: "decks_strategy_correction"
@@ -741,6 +743,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_110000) do
   add_foreign_key "deck_cards", "decks", on_delete: :cascade
   add_foreign_key "deck_twda_origins", "decks", on_delete: :cascade
   add_foreign_key "deck_twda_origins", "twda_decks", on_delete: :nullify
+  add_foreign_key "decks", "formats", on_delete: :restrict
   add_foreign_key "decks", "strategies", column: "auto_strategy_id", on_delete: :restrict
   add_foreign_key "decks", "strategies", column: "corrected_strategy_id", on_delete: :restrict
   add_foreign_key "decks", "users", on_delete: :cascade

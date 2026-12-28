@@ -3,6 +3,8 @@ class Deck < ApplicationRecord
   NAME_LENGTH = 1..100
 
   belongs_to :user
+  # The chosen format; none means the default one (FMT-05, FMT-11).
+  belongs_to :deck_format, class_name: "Format", foreign_key: :format_id, optional: true
   has_many :deck_cards, dependent: :delete_all
   has_one :twda_origin, class_name: "Deck::TwdaOrigin", dependent: :delete, inverse_of: :deck
   belongs_to :auto_strategy, class_name: "Strategy", optional: true
@@ -11,8 +13,16 @@ class Deck < ApplicationRecord
   validates :name, presence: true
   validates :name, length: { in: NAME_LENGTH }, format: { with: /\A[^\r\n]+\z/ }, allow_blank: true
 
+  validate :format_has_a_ruleset, if: -> { format_id_changed? && format_id.present? }
+
+  # A change of format changes what the deck is judged by (FMT-12).
+  after_update :reclassify_strategy!, if: :saved_change_to_format_id?
+
   # Decks a viewer may read: every public one plus, when signed in, their own.
   scope :visible_to, ->(user) { user ? where(public: true).or(where(user_id: user.id)) : where(public: true) }
+
+  # The current ruleset the deck is judged by.
+  def ruleset = (deck_format || Format.default)&.current_ruleset
 
   # Lines with what legality, statistics and the listing read from each card.
   def lines
@@ -57,4 +67,9 @@ class Deck < ApplicationRecord
   def to_param
     "#{id}-#{name.parameterize}"
   end
+
+  private
+    def format_has_a_ruleset
+      errors.add(:format_id, :inclusion) unless deck_format&.current_ruleset
+    end
 end

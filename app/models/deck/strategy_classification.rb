@@ -26,7 +26,7 @@ class Deck
     end
 
     # Without a banlist nothing is classified: it raises (FMT-28).
-    def legality = @legality ||= Deck::Legality.new(lines, banlist:)
+    def legality = @legality ||= Deck::Legality.new(lines, ruleset: @deck.ruleset, banlist:)
 
     def banned_cards = lines.map(&:card).select { banlist.active_years.key?(_1.id) }
 
