@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# The project's PostgreSQL with pgvector, in a container (AD-070). Data lives in the vtes_pgdata volume.
+set -euo pipefail
+
+: "${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}"
+export POSTGRES_PASSWORD
+port="${VTES_DB_PORT:-5433}"
+
+if docker container inspect vtes-db >/dev/null 2>&1; then
+  docker start vtes-db >/dev/null
+else
+  docker run -d --name vtes-db --restart unless-stopped \
+    -e POSTGRES_PASSWORD \
+    -p "127.0.0.1:${port}:5432" \
+    -v vtes_pgdata:/var/lib/postgresql/data \
+    pgvector/pgvector:pg17 >/dev/null
+fi
+
+# Over TCP: the image's first start answers on the socket before it is ready.
+for _ in $(seq 60); do
+  if docker exec vtes-db pg_isready -h 127.0.0.1 -q; then
+    echo "vtes-db pronto em 127.0.0.1:${port}"
+    exit 0
+  fi
+  sleep 1
+done
+echo "vtes-db não respondeu em 60 s" >&2
+exit 1

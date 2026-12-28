@@ -10,10 +10,11 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
+  enable_extension "vector"
 
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
@@ -268,7 +269,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_collection_imports_on_user_id", unique: true
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'applied'::character varying]::text[])", name: "collection_imports_status"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'applied'::character varying::text])", name: "collection_imports_status"
   end
 
   create_table "collection_items", force: :cascade do |t|
@@ -281,8 +282,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
     t.datetime "updated_at", null: false
     t.index ["printing_id"], name: "index_collection_items_on_printing_id"
     t.index ["user_id", "printing_id", "condition", "language"], name: "index_collection_items_on_key", unique: true
-    t.check_constraint "condition::text = ANY (ARRAY[''::character varying, 'near_mint'::character varying, 'lightly_played'::character varying, 'moderately_played'::character varying, 'heavily_played'::character varying, 'damaged'::character varying]::text[])", name: "collection_items_condition"
-    t.check_constraint "language::text = ANY (ARRAY[''::character varying, 'en'::character varying, 'pt'::character varying, 'es'::character varying, 'fr'::character varying, 'de'::character varying, 'it'::character varying]::text[])", name: "collection_items_language"
+    t.check_constraint "condition::text = ANY (ARRAY[''::character varying::text, 'near_mint'::character varying::text, 'lightly_played'::character varying::text, 'moderately_played'::character varying::text, 'heavily_played'::character varying::text, 'damaged'::character varying::text])", name: "collection_items_condition"
+    t.check_constraint "language::text = ANY (ARRAY[''::character varying::text, 'en'::character varying::text, 'pt'::character varying::text, 'es'::character varying::text, 'fr'::character varying::text, 'de'::character varying::text, 'it'::character varying::text])", name: "collection_items_language"
     t.check_constraint "quantity >= 1 AND quantity <= 9999", name: "collection_items_quantity"
   end
 
@@ -333,7 +334,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
     t.index ["validated_ruleset_id"], name: "index_decks_on_validated_ruleset_id"
     t.check_constraint "char_length(name::text) >= 1 AND char_length(name::text) <= 100", name: "decks_name_length"
     t.check_constraint "strategy_corrected OR corrected_strategy_id IS NULL", name: "decks_strategy_correction"
-    t.check_constraint "strategy_state::text = ANY (ARRAY['pending'::character varying, 'classified'::character varying, 'ineligible'::character varying]::text[])", name: "decks_strategy_state"
+    t.check_constraint "strategy_state::text = ANY (ARRAY['pending'::character varying::text, 'classified'::character varying::text, 'ineligible'::character varying::text])", name: "decks_strategy_state"
   end
 
   create_table "disciplines", force: :cascade do |t|
@@ -379,13 +380,52 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
     t.string "file_hash"
     t.index ["file_token"], name: "index_import_runs_on_file_token", unique: true
     t.index ["source_id"], name: "index_import_runs_on_source_id"
-    t.index ["status"], name: "index_import_runs_on_status", where: "((status)::text = ANY ((ARRAY['queued'::character varying, 'running'::character varying])::text[]))"
+    t.index ["status"], name: "index_import_runs_on_status", where: "((status)::text = ANY (ARRAY[('queued'::character varying)::text, ('running'::character varying)::text]))"
     t.index ["submitted_at", "id"], name: "index_import_runs_on_submitted_at_and_id", order: :desc
     t.index ["user_id"], name: "index_import_runs_on_user_id"
-    t.check_constraint "(status::text <> ALL (ARRAY['running'::character varying, 'succeeded'::character varying]::text[])) OR started_at IS NOT NULL", name: "import_runs_started"
-    t.check_constraint "(status::text = ANY (ARRAY['succeeded'::character varying, 'failed'::character varying, 'skipped'::character varying]::text[])) = (finished_at IS NOT NULL)", name: "import_runs_finished"
-    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'succeeded'::character varying, 'failed'::character varying, 'skipped'::character varying]::text[])", name: "import_runs_status"
-    t.check_constraint "trigger::text = ANY (ARRAY['upload'::character varying, 'cli'::character varying, 'scheduled'::character varying]::text[])", name: "import_runs_trigger"
+    t.check_constraint "(status::text <> ALL (ARRAY['running'::character varying::text, 'succeeded'::character varying::text])) OR started_at IS NOT NULL", name: "import_runs_started"
+    t.check_constraint "(status::text = ANY (ARRAY['succeeded'::character varying::text, 'failed'::character varying::text, 'skipped'::character varying::text])) = (finished_at IS NOT NULL)", name: "import_runs_finished"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying::text, 'running'::character varying::text, 'succeeded'::character varying::text, 'failed'::character varying::text, 'skipped'::character varying::text])", name: "import_runs_status"
+    t.check_constraint "trigger::text = ANY (ARRAY['upload'::character varying::text, 'cli'::character varying::text, 'scheduled'::character varying::text])", name: "import_runs_trigger"
+  end
+
+  create_table "knowledge_chunks", force: :cascade do |t|
+    t.bigint "source_id", null: false
+    t.string "kind", null: false
+    t.string "reference", null: false
+    t.string "document_key"
+    t.string "title", null: false
+    t.string "section"
+    t.string "language", null: false
+    t.string "document_version"
+    t.datetime "collected_at", null: false
+    t.text "content", null: false
+    t.string "content_hash", null: false
+    t.integer "version", default: 1, null: false
+    t.boolean "current", default: false, null: false
+    t.boolean "pending", default: false, null: false
+    t.vector "embedding", null: false
+    t.string "embedding_model", null: false
+    t.integer "embedding_dimensions", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.virtual "search", type: :tsvector, as: "to_tsvector('english'::regconfig, (((title)::text || ' '::text) || content))", stored: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kind", "document_key"], name: "index_knowledge_chunks_on_kind_and_document_key"
+    t.index ["reference"], name: "index_knowledge_chunks_current_reference", unique: true, where: "current"
+    t.index ["search"], name: "index_knowledge_chunks_on_search", using: :gin
+    t.index ["source_id"], name: "index_knowledge_chunks_on_source_id"
+    t.check_constraint "kind::text = ANY (ARRAY['document'::character varying::text, 'card'::character varying::text, 'ruling'::character varying::text, 'twda_deck'::character varying::text])", name: "knowledge_chunks_kind"
+  end
+
+  create_table "knowledge_submissions", force: :cascade do |t|
+    t.bigint "import_run_id", null: false
+    t.string "document_key", null: false
+    t.text "content", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["document_key"], name: "index_knowledge_submissions_on_document_key", unique: true
+    t.index ["import_run_id"], name: "index_knowledge_submissions_on_import_run_id", unique: true
   end
 
   create_table "precon_cards", force: :cascade do |t|
@@ -440,7 +480,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_roles_on_name", unique: true
-    t.check_constraint "name::text = ANY (ARRAY['admin'::character varying, 'moderator'::character varying]::text[])", name: "roles_name"
+    t.check_constraint "name::text = ANY (ARRAY['admin'::character varying::text, 'moderator'::character varying::text])", name: "roles_name"
   end
 
   create_table "rulesets", force: :cascade do |t|
@@ -479,7 +519,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["slug"], name: "index_sources_on_slug", unique: true
-    t.check_constraint "reliability_level::text = ANY (ARRAY['L1'::character varying, 'L2'::character varying, 'L3'::character varying, 'L4'::character varying, 'L5'::character varying]::text[])", name: "sources_reliability_level"
+    t.check_constraint "reliability_level::text = ANY (ARRAY['L1'::character varying::text, 'L2'::character varying::text, 'L3'::character varying::text, 'L4'::character varying::text, 'L5'::character varying::text])", name: "sources_reliability_level"
   end
 
   create_table "strategies", force: :cascade do |t|
@@ -498,7 +538,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
     t.index ["tie_break_position"], name: "index_strategies_on_tie_break_position", unique: true
     t.check_constraint "(kind::text = 'score'::text) = (min_points IS NOT NULL AND ratio_threshold IS NOT NULL AND tie_break_position IS NOT NULL)", name: "strategies_score_parameters"
     t.check_constraint "key::text ~ '^[a-z][a-z0-9_]*$'::text", name: "strategies_key_format"
-    t.check_constraint "kind::text = ANY (ARRAY['score'::character varying, 'toolbox'::character varying, 'combo'::character varying]::text[])", name: "strategies_kind"
+    t.check_constraint "kind::text = ANY (ARRAY['score'::character varying::text, 'toolbox'::character varying::text, 'combo'::character varying::text])", name: "strategies_kind"
     t.check_constraint "min_points >= 0", name: "strategies_min_points"
     t.check_constraint "ratio_threshold >= 0::numeric AND ratio_threshold <= 1::numeric", name: "strategies_ratio_threshold"
   end
@@ -529,7 +569,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
     t.string "operation", null: false
     t.datetime "created_at", null: false
     t.index ["subject_type", "subject_id", "created_at"], name: "index_strategy_config_audits_on_subject"
-    t.check_constraint "operation::text = ANY (ARRAY['create'::character varying, 'update'::character varying, 'deactivate'::character varying]::text[])", name: "strategy_config_audits_operation"
+    t.check_constraint "operation::text = ANY (ARRAY['create'::character varying::text, 'update'::character varying::text, 'deactivate'::character varying::text])", name: "strategy_config_audits_operation"
   end
 
   create_table "strategy_correction_audits", force: :cascade do |t|
@@ -544,7 +584,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
     t.index ["deck_id", "created_at"], name: "index_strategy_correction_audits_on_deck_id_and_created_at"
     t.index ["twda_external_id", "created_at"], name: "idx_on_twda_external_id_created_at_6f3d74a1c4"
     t.check_constraint "(twda_external_id IS NULL) <> (deck_id IS NULL)", name: "strategy_correction_audits_subject"
-    t.check_constraint "action::text = ANY (ARRAY['create'::character varying, 'update'::character varying, 'remove'::character varying]::text[])", name: "strategy_correction_audits_action"
+    t.check_constraint "action::text = ANY (ARRAY['create'::character varying::text, 'update'::character varying::text, 'remove'::character varying::text])", name: "strategy_correction_audits_action"
   end
 
   create_table "strategy_crypt_requirements", force: :cascade do |t|
@@ -555,7 +595,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
     t.datetime "updated_at", null: false
     t.index ["combo_signature_id"], name: "index_strategy_crypt_requirements_on_combo_signature_id"
     t.check_constraint "(kind::text = 'any'::text) = (value IS NULL)", name: "strategy_crypt_requirements_value"
-    t.check_constraint "kind::text = ANY (ARRAY['any'::character varying, 'card'::character varying, 'clan'::character varying, 'title'::character varying, 'discipline'::character varying]::text[])", name: "strategy_crypt_requirements_kind"
+    t.check_constraint "kind::text = ANY (ARRAY['any'::character varying::text, 'card'::character varying::text, 'clan'::character varying::text, 'title'::character varying::text, 'discipline'::character varying::text])", name: "strategy_crypt_requirements_kind"
   end
 
   create_table "strategy_settings", force: :cascade do |t|
@@ -576,7 +616,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["strategy_id"], name: "index_strategy_signals_on_strategy_id"
-    t.check_constraint "source::text = ANY (ARRAY['text'::character varying, 'type'::character varying]::text[])", name: "strategy_signals_source"
+    t.check_constraint "source::text = ANY (ARRAY['text'::character varying::text, 'type'::character varying::text])", name: "strategy_signals_source"
     t.check_constraint "weight >= 0", name: "strategy_signals_weight"
   end
 
@@ -628,7 +668,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
     t.index ["card_id", "twda_deck_id"], name: "index_twda_deck_cards_on_card_and_deck"
     t.index ["twda_deck_id", "external_card_id"], name: "index_twda_deck_cards_on_deck_and_external_card", unique: true
     t.check_constraint "count >= 1 AND count <= 999", name: "twda_deck_cards_count"
-    t.check_constraint "kind::text = ANY (ARRAY['crypt'::character varying, 'library'::character varying]::text[])", name: "twda_deck_cards_kind"
+    t.check_constraint "kind::text = ANY (ARRAY['crypt'::character varying::text, 'library'::character varying::text])", name: "twda_deck_cards_kind"
   end
 
   create_table "twda_decks", force: :cascade do |t|
@@ -756,6 +796,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
   add_foreign_key "import_run_counts", "import_runs", on_delete: :cascade
   add_foreign_key "import_runs", "sources"
   add_foreign_key "import_runs", "users"
+  add_foreign_key "knowledge_chunks", "sources"
+  add_foreign_key "knowledge_submissions", "import_runs"
   add_foreign_key "precon_cards", "cards", on_delete: :cascade
   add_foreign_key "precon_cards", "precons", on_delete: :cascade
   add_foreign_key "precons", "card_sets", on_delete: :cascade
