@@ -73,7 +73,7 @@ A extensão `vector` entra numa migration própria, antes das tabelas (KNW-09).
 | --- | --- |
 | N1 | `Knowledge::Corpus` lê só as tabelas públicas listadas em Components, nenhuma de usuário; `kind` tem check constraint; o Ollama é local |
 | N2 | as três listas filtram por modelo e dimensão configurados |
-| N3 | partição por nível em `HybridSearch` com `intent: :rules` |
+| N3 | com `intent: :rules`, candidatos L1/L2 buscados à parte e postos antes de todo o resto |
 | N4 | `Sync` só muda `current` e insere; não há `delete` de trecho |
 | N5 | `test.rb` fixa `:fake`; o único cliente HTTP novo é o `Ollama`, e não há download da VEKN |
 | N6 | validação antes de gravar e antes do `Sync`; linhas `pending` invisíveis até a publicação única |
