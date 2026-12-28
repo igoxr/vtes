@@ -15,7 +15,7 @@
   Where: `app/models/knowledge/{document_parser,sync,ingestion}.rb`, `app/jobs/knowledge/`, `lib/tasks/knowledge.rake`, `ImportRun`
 - [x] **S4** Cartas, rulings e decks TWDA no índice - KNW-02, KNW-28, KNW-14, KNW-10
   Where: `app/models/knowledge/corpus.rb`
-- [ ] **S5** Busca híbrida - KNW-03, KNW-05, KNW-06, KNW-07, KNW-17, KNW-18
+- [x] **S5** Busca híbrida - KNW-03, KNW-05, KNW-06, KNW-07, KNW-17, KNW-18
   Where: `app/models/retrieval/`
 - [ ] **S6** Avaliação da recuperação - EVAL-01, EVAL-02, EVAL-04
   Where: `app/models/evaluation/`, `db/knowledge/golden_set.yml`
