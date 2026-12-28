@@ -1,6 +1,6 @@
 # deck-simulator proofs
 
-**HEAD**: c703a70
+**HEAD**: 3e858a3
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 26 pass, 0 fail
@@ -39,19 +39,19 @@
 `Run all` - exit 0
 
 ```
-DeckSimulationsControllerTest# SIM-24 refuses_a_variant_over_200_cards_in_a_section = 0.12 s = .
-Deck::SimulatorTest# SIM-06 gives_average_and_chance_per_capacity,_checked_against_hand_calculation = 0.02 s = .
-Deck::SimulatorTest# SIM-18 counts_cards_without_capacity_in_their_own_row,_last = 0.01 s = .
-Deck::SimulatorTest# SIM-01 gives_identical_results_for_the_same_contents,_seed_and_samples,_in_any_line_order = 0.03 s = .
+DeckSimulationsControllerTest# SIM-08 answers_not_found_for_another_user's_private_deck = 0.11 s = .
+DeckSimulationsControllerTest# SIM-08 lets_another_user_simulate_a_public_deck = 0.07 s = .
+DeckSimulationsControllerTest# SIM-24 refuses_a_section_over_200_cards,_without_the_form = 0.08 s = .
 Deck::SimulatorTest# SIM-11 is_zero_in_both_values_when_k_exceeds_the_copies = 0.00 s = .
-Deck::SimulatorTest# SIM-02 returns_the_estimate_together_with_the_exact_value = 0.02 s = .
-Deck::SimulatorTest# SIM-09 stays_within_the_default_tolerance_of_the_exact_value_in_the_reference_cases = 0.04 s = .
-Deck::SimulationSettingsTest# SIM-20 uses_each_variable_in_place_of_its_default = 0.00 s = .
-Deck::SimulationSettingsTest# SIM-21 falls_back_to_the_default_and_logs_a_value_that_is_not_a_positive_integer = 0.00 s = .
-Deck::SimulationSettingsTest# SIM-20 uses_the_defaults_when_nothing_is_set,_without_warning = 0.00 s = .
-Deck::SimulationSettingsTest# SIM-22 uses_the_three_sample_defaults_when_minimum_<=_default_<=_maximum_does_not_hold = 0.00 s = .
-DeckSimulationsControllerTest# SIM-11 shows_0%_when_k_exceeds_the_copies = 0.25 s = .
+Deck::SimulatorTest# SIM-18 counts_cards_without_capacity_in_their_own_row,_last = 0.00 s = .
+Deck::SimulatorTest# SIM-09 stays_within_the_default_tolerance_of_the_exact_value_in_the_reference_cases = 0.02 s = .
+DeckSimulationsControllerTest# SIM-16 applies_quantities_and_added_lines_only_to_the_variant = 0.12 s = .
+Deck::SimulatorTest# SIM-02 returns_the_estimate_together_with_the_exact_value = 0.00 s = .
+Deck::SimulatorTest# SIM-01 gives_identical_results_for_the_same_contents,_seed_and_samples,_in_any_line_order = 0.01 s = .
+Deck::SimulatorTest# SIM-06 gives_average_and_chance_per_capacity,_checked_against_hand_calculation = 0.01 s = .
+Deck::HypergeometricTest# SIM-11 is_zero_when_more_cards_are_asked_than_there_are_copies = 0.00 s = .
+Deck::HypergeometricTest# SIM-02 gives_the_exact_chance,_checked_against_hand_calculation = 0.00 s = .
 
-Finished in 7.819600s, 5.1154 runs/s, 30.8200 assertions/s.
+Finished in 4.909399s, 8.1476 runs/s, 49.0895 assertions/s.
 40 runs, 241 assertions, 0 failures, 0 errors, 0 skips
 ```
