@@ -9,21 +9,29 @@ module Knowledge
       @batch_size = settings.embedding_batch_size
     end
 
-    # +scope+ holds every chunk of the set +items+ replaces. The block runs after each batch.
+    # +scope+ holds every chunk of the set +items+ replaces. The block runs after each
+    # batch and is told whether another one follows.
     def call(scope, items)
       published = scope.current.index_by(&:reference)
       unchanged, changed = items.partition { same?(published[_1.reference], _1) }
       staged = scope.pending.embedded_with(@adapter.model, @adapter.dimensions).index_by { [ _1.reference, _1.content_hash ] }
       missing = changed.reject { staged.key?([ _1.reference, _1.content_hash ]) }
 
-      missing.each_slice(@batch_size) do |batch|
+      batches = missing.each_slice(@batch_size).to_a
+      batches.each_with_index do |batch, index|
         stage(batch)
-        yield if block_given?
+        yield index < batches.size - 1 if block_given?
       end
 
       publish(scope, published, items, unchanged, changed)
       { "embedded" => missing.size, "published" => changed.size, "unchanged" => unchanged.size,
         "retired" => (published.keys - items.map(&:reference)).size }
+    end
+
+    # Whether publishing +items+ would change what +scope+ publishes.
+    def pending?(scope, items)
+      published = scope.current.index_by(&:reference)
+      items.any? { !same?(published[_1.reference], _1) } || (published.keys - items.map(&:reference)).any?
     end
 
     private

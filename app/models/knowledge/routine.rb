@@ -4,23 +4,69 @@ module Knowledge
     Report = Data.define(:busy, :runs, :refused, :unlisted)
 
     # Refusals that only a new file or entry can lift: the same one is not recorded twice.
+    LOCK = "hashtext('knowledge_routine')".freeze
+    # The execution used up its time, with batches still to embed (ING-18).
+    Paused = Class.new(StandardError)
+
     REFUSALS = %i[knowledge_file_unreadable knowledge_file_too_large knowledge_no_sections knowledge_truncated].freeze
 
-    def initialize(trigger:, chained: false, settings: Knowledge::Settings.current, sync_settings: SyncSettings.current)
+    # Probed from a process that does not hold the lock, as the web process.
+    def self.running?
+      ActiveRecord::Base.with_connection do |connection|
+        next true unless connection.select_value("SELECT pg_try_advisory_lock(#{LOCK})")
+
+        connection.select_value("SELECT pg_advisory_unlock(#{LOCK})")
+        false
+      end
+    end
+
+    def initialize(trigger:, chained: false, settings: Knowledge::Settings.current, sync_settings: SyncSettings.current,
+                   clock: -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) })
+      @clock = clock
       @trigger = trigger
       @chained = chained
       @settings = settings
       @sync_settings = sync_settings
     end
 
+    # One execution at a time (ING-21). The lock is of the database session, so
+    # it goes away with a process that dies.
     def call
-      @runs = []
-      manifest = Manifest.load(@sync_settings.sources_path)
-      manifest.entries.each { ingest(_1) }
-      Report.new(busy: false, runs: @runs.map(&:reload), refused: manifest.refused, unlisted: manifest.unlisted)
+      ActiveRecord::Base.with_connection do |connection|
+        next Report.new(busy: true, runs: [], refused: [], unlisted: []) unless
+          connection.select_value("SELECT pg_try_advisory_lock(#{LOCK})")
+
+        begin
+          execute
+        ensure
+          connection.select_value("SELECT pg_advisory_unlock(#{LOCK})")
+        end
+      end
     end
 
     private
+      def execute
+        @runs = []
+        @deadline = @clock.call + @sync_settings.budget_minutes * 60
+        ImportRun.fail_stale!
+        manifest = Manifest.load(@sync_settings.sources_path)
+        manifest.entries.each { ingest(_1) unless over? }
+        index unless over?
+        Report.new(busy: false, runs: @runs.filter_map { ImportRun.find_by(id: _1.id) },
+                   refused: manifest.refused, unlisted: manifest.unlisted)
+      end
+
+      # Stopped by the provider or out of time: no other unit starts.
+      def over? = @stopped || expired?
+
+      def expired? = @clock.call >= @deadline
+
+      def index
+        return unless Indexing.pending?
+
+        track(source: Source.fetch("knowledge_index"), key: Indexing::KEY) { |heartbeat| Indexing.call(&heartbeat) }
+      end
+
       def ingest(entry)
         return unless entry.file.file?
 
@@ -67,13 +113,24 @@ module Knowledge
         @runs << run
         submission = Submission.claim!(import_run: run, document_key: key)
         run.start!
-        counts = yield(->(*) { submission.touch })
+        # The touch keeps a long run from being taken as interrupted.
+        counts = yield(lambda do |more = false|
+          submission.touch
+          raise Paused if more && expired?
+        end)
         run.finish!(Result.new(counts:))
+      rescue Submission::Busy
+        # Another writer has this set: the next execution tries again.
+        run.destroy!
+      rescue Paused
+        run.pause!
+        @stopped = true
       rescue Ingestion::Refused => error
         run.fail!(error.problem)
       rescue Ai::Embeddings::Error => error
         Rails.logger.error("ImportRun #{run.id}: #{error.message}")
         run.fail!(:knowledge_embedding_failed)
+        @stopped = true
       rescue StandardError => error
         Rails.logger.error("ImportRun #{run.id}: #{error.full_message(highlight: false)}")
         run.fail!(:unexpected_source_error)

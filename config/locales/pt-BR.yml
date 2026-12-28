@@ -1243,6 +1243,7 @@ pt-BR:
       outside: "path aponta para fora da pasta de fontes"
       official: "só rulebook, tournament_rules e judges_guide, em HTML, são oficiais; e esses ids são sempre oficiais"
   import_runs:
+    paused: "pausado, continua na próxima execução"
     unchanged: "arquivo igual ao da última importação; nada a importar"
     download_failed: "falha no download: %{error}; os dados publicados não foram alterados"
     problems:

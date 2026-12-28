@@ -188,4 +188,178 @@ class Knowledge::RoutineTest < ActiveSupport::TestCase
 
     assert_equal ids, published.ids
   end
+
+  def add_card(id, name)
+    Card.create!(id:, kind: :library, name:, card_type: "Master", text: "Invented text of #{name}. " * 3)
+  end
+
+  # Each batch takes an hour on this clock, and the budget is 50 minutes.
+  def slow_clock
+    now = 0
+    @adapter.on_batch = -> { now += 3600 }
+    -> { now }
+  end
+
+  def guide_of(parts) = "# Guide\n\n" + (1..parts).map { "## #{_1}. Part\n\nText #{_1}." }.join("\n\n")
+
+  def one_per_batch
+    ENV["KNOWLEDGE_EMBEDDING_BATCH_SIZE"] = "1"
+    yield
+  ensure
+    ENV.delete("KNOWLEDGE_EMBEDDING_BATCH_SIZE")
+  end
+
+  test "ING-12 a failed execution leaves the published set of a file and of a kind as it was" do
+    one_per_batch do
+      write_manifest(add_guide("guide", guide_of(3)))
+      card = add_card(300_001, "Invented One")
+      routine
+      before = Knowledge::Chunk.current.order(:id).pluck(:id, :content)
+
+      write_source("guides/guide.md", guide_of(3).gsub("Text", "New text"))
+      card.update!(text: "Changed text. " * 3)
+      @adapter.fail_after = @adapter.texts.size + 1
+      routine
+
+      assert_equal before, Knowledge::Chunk.current.order(:id).pluck(:id, :content)
+    end
+  end
+
+  test "ING-12 a kind of the database that fails halfway keeps its published set" do
+    one_per_batch do
+      write_manifest(add_guide)
+      cards = [ add_card(300_006, "Invented Six"), add_card(300_007, "Invented Seven") ]
+      routine
+      before = Knowledge::Chunk.current.order(:id).pluck(:id, :content)
+
+      cards.each { _1.update!(text: "Changed text of #{_1.name}. " * 3) }
+      @adapter.fail_after = @adapter.texts.size + 1
+
+      assert_equal %w[failed], routine.runs.map(&:status)
+      assert_equal before, Knowledge::Chunk.current.order(:id).pluck(:id, :content)
+    end
+  end
+
+  test "ING-13 a changed source keeps the previous version of each changed chunk" do
+    write_manifest(add_guide)
+    routine
+    old = published.sole
+
+    write_source("guides/guide.md", KnowledgeFolderHelper::GUIDE.sub("early", "late"))
+    routine
+
+    assert_equal [ false, 1 ], [ old.reload.current, old.version ]
+    assert_includes old.content, "early"
+    assert_equal 2, published.sole.version
+  end
+
+  test "ING-14 the changed files are processed before the kinds of the database" do
+    add_card(300_002, "Invented Two")
+    write_manifest(add_guide)
+
+    assert_equal %w[kb_guide knowledge_index], routine.runs.map { _1.source.slug }
+    assert_equal 1, Knowledge::Chunk.current.card.count
+  end
+
+  test "ING-18 an execution out of time stops after the batch and keeps what it embedded as pending" do
+    one_per_batch do
+      write_manifest(add_guide("guide", guide_of(3)), add_guide("other", guide_of(1)))
+      add_card(300_003, "Invented Three")
+
+      runs = routine(clock: slow_clock).runs
+
+      assert_equal [ [ "skipped", "pausado, continua na próxima execução" ] ], runs.map { [ _1.status, _1.messages_text ] }
+      assert_equal 1, Knowledge::Chunk.pending.count
+      assert_empty Knowledge::Chunk.current
+      assert_empty Knowledge::Submission.all
+    end
+  end
+
+  test "ING-19 the execution after a stop embeds only what is not already pending" do
+    one_per_batch do
+      write_manifest(add_guide("guide", guide_of(3)))
+      routine(clock: slow_clock)
+      @adapter.on_batch = nil
+
+      routine
+
+      assert_equal 3, @adapter.texts.size
+      assert_equal 3, published.size
+      assert_empty Knowledge::Chunk.pending
+    end
+  end
+
+  test "ING-19 the execution after a failure embeds only what is not already pending" do
+    one_per_batch do
+      write_manifest(add_guide("guide", guide_of(3)))
+      @adapter.fail_after = 2
+      routine
+      @adapter.fail_after = nil
+
+      routine
+
+      assert_equal 3, @adapter.texts.size
+      assert_equal 3, published.size
+    end
+  end
+
+  test "ING-20 with the provider down the run fails in pt-BR, nothing else starts and the next one tries again" do
+    write_manifest(add_guide, add_guide("other"))
+    add_card(300_004, "Invented Four")
+    @adapter.fail_after = 0
+
+    run = routine.runs.sole
+    assert_equal [ "failed", I18n.t("import_runs.problems.knowledge_embedding_failed") ], [ run.status, run.messages_text ]
+
+    @adapter.fail_after = nil
+    assert_equal %w[succeeded succeeded succeeded], routine.runs.map(&:status)
+  end
+
+  test "ING-21 a second execution is refused while one is running" do
+    write_manifest(add_guide)
+    other = ActiveRecord::Base.connection_pool.db_config.new_connection
+    other.select_value("SELECT pg_try_advisory_lock(hashtext('knowledge_routine'))")
+
+    report = routine
+
+    assert report.busy
+    assert_empty ImportRun.all
+    assert Knowledge::Routine.running?
+  ensure
+    other&.disconnect!
+  end
+
+  test "ING-21 a set another command is writing is left for the next execution" do
+    write_manifest(add_guide)
+    manual = ImportRun.create!(source: Source.fetch("knowledge_index"), trigger: "cli", status: "queued",
+                               submitted_at: Time.current)
+    Knowledge::Submission.claim!(import_run: manual, document_key: "guide")
+
+    assert_empty routine.runs
+    assert_equal [ manual ], ImportRun.all.to_a
+  end
+
+  test "ING-23 an execution with nothing changed creates no run" do
+    add_card(300_005, "Invented Five")
+    write_manifest(add_guide)
+    routine
+
+    assert_no_difference -> { ImportRun.count } do
+      assert_empty routine.runs
+    end
+  end
+
+  test "ING-24 a new embedding model embeds every published document again, community files included" do
+    write_manifest(add_guide)
+    routine
+    Knowledge::Chunk.current.sole.dup.tap do |orphan|
+      orphan.update!(reference: "gone:a", document_key: "gone")
+    end
+
+    @adapter.model_name = "another-model"
+    routine
+
+    assert_equal %w[another-model], Knowledge::Chunk.current.distinct.pluck(:embedding_model)
+    assert_equal %w[gone guide], Knowledge::Chunk.current.pluck(:document_key).sort
+  end
 end

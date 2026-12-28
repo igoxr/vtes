@@ -10,7 +10,7 @@
 - [x] **S1** Um guia da pasta chega à busca pela rotina e pela rake - ING-01, ING-03, ING-04, ING-06, ING-34
   Where: `app/models/knowledge/{manifest,markdown_parser,ingestion,routine}.rb`, `Source.community`, `lib/tasks/knowledge.rake`
 - [x] **S2** Recusas, tabelas e arquivos ausentes - ING-02, ING-05, ING-07, ING-08, ING-09, ING-11
-- [ ] **S3** Orçamento, retomada, concorrência e corpus - ING-12, ING-13, ING-14, ING-18, ING-19, ING-20, ING-21, ING-23, ING-24
+- [x] **S3** Orçamento, retomada, concorrência e corpus - ING-12, ING-13, ING-14, ING-18, ING-19, ING-20, ING-21, ING-23, ING-24
   Where: `routine.rb`, `sync.rb`, `indexing.rb`, `ImportRun#pause!`
 - [ ] **S4** Autoridade, citação e fonte retirada - ING-10, ING-17, ING-25, ING-26
   Where: migration `sources.retired`, `app/models/retrieval/hybrid_search.rb`

@@ -124,6 +124,14 @@ class ImportRun < ApplicationRecord
     failed
   end
 
+  # A knowledge run that used up its time: what it embedded waits for the next one.
+  def pause!
+    paused = transition!(from: %w[running], status: "skipped", finished_at: Time.current,
+                         messages_text: I18n.t("import_runs.paused"))
+    delete_file if paused
+    paused
+  end
+
   private
     # Called only after a terminal transition has committed, never from an ensure:
     # a redelivered job still needs the file.
