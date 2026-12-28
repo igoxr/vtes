@@ -1,20 +1,22 @@
 # Changelog Backfill Specification
 
+**Approved**: 2026-12-28 - user: "spec aprovada. Q2 a Q8 aprovadas como recomendadas. Q1 muda: em vez de uma seção por dia, UMA SEÇÃO POR ENTREGA NA MAIN."
+
 ## Problem Statement
 
-O `CHANGELOG.md` começa na 0.1.0, um resumo único. As entregas feitas na `main` entre 2026-11-20 e 2026-12-27 não aparecem por data em `/changelog`.
+O `CHANGELOG.md` começa na 0.1.0, um resumo único. As entregas feitas na `main` antes dela não aparecem em `/changelog`.
 
 ## Goals
 
-- [ ] `/changelog` mostra as entregas anteriores à 0.1.0 agrupadas por data.
+- [ ] `/changelog` mostra, abaixo da 0.1.0, uma seção por entrega anterior com efeito para quem usa.
 
 ## Out of Scope
 
 | Feature | Reason |
 | --- | --- |
-| Tag, push, merge, PR, deploy e escrita no GitHub | Exigem aprovação nomeada |
-| Mudar a tag `v0.1.0` ou a seção 0.1.0 | Pedido da demanda |
-| Parser, página, tradução, paginação e gem nova | A entrega é de documentação e dados |
+| Tag (inclusive retroativa), push, merge, PR, deploy e escrita no GitHub | Exigem aprovação nomeada |
+| Novo bump e mudança na seção 0.1.0 | Decisão do dono |
+| Parser, página, tradução, `bin/check-version`, paginação e gem nova | A entrega é de documentação e dados |
 
 ## Must never
 
@@ -29,88 +31,94 @@ None - nenhum terceiro é chamado.
 
 ## User Stories
 
-### P1: Histórico por data ⭐ MVP
+### P1: Histórico por entrega ⭐ MVP
 
-**User Story**: Como leitor, quero ver o que foi entregue em cada data antes da 0.1.0.
+**User Story**: Como leitor, quero ver o que cada entrega anterior à 0.1.0 trouxe e quando.
 
 **Why P1**: é a demanda.
 
 **Acceptance Criteria**:
 
-1. **HIST-01** The system SHALL ter no `CHANGELOG.md`, abaixo da 0.1.0 e em ordem decrescente, exatamente uma seção `0.0.1` a `0.0.18` para cada dia da tabela de versões.
-2. **HIST-02** The system SHALL datar cada seção `0.0.x` com a data e hora de Brasília da tabela de versões.
+1. **HIST-01** The system SHALL ter no `CHANGELOG.md`, abaixo da 0.1.0 e em ordem decrescente, exatamente uma seção para cada versão `0.0.x` da tabela de entregas.
+2. **HIST-02** The system SHALL datar cada seção `0.0.x` com a data e hora da tabela de entregas.
 3. **HIST-03** The system SHALL ter de 1 a 6 itens em cada seção `0.0.x`.
 4. **HIST-04** The system SHALL escrever todo item do grupo `Segurança` das seções `0.0.x` como "Reforço de segurança do sistema.".
-5. **HIST-05** The system SHALL manter a seção 0.1.0 byte a byte igual à da `main`.
+5. **HIST-05** The system SHALL manter o texto da seção 0.1.0 igual ao publicado.
 6. **HIST-06** The system SHALL registrar em `docs/versioning.md` que as seções `0.0.x` usam a data do commit e não têm tag.
+7. **HIST-07** The system SHALL ter na seção 0.1.1 o item `Modificado` "O histórico de versões passa a mostrar também as entregas anteriores à 0.1.0, com a data de cada uma.".
 
-**Independent Test**: abrir `/changelog` e ver as seções 0.0.18 a 0.0.1 abaixo da 0.1.0.
+**Independent Test**: abrir `/changelog` e ver as seções 0.0.17 a 0.0.1 abaixo da 0.1.0.
+
+## Critério de agrupamento
+
+- **Entrega:** uma demanda de `.specs/features`, com os commits `feat`, `fix`, `perf` e `style` da `main` que ela declara ou que seguem o seu escopo até o fechamento dela. Os demais tipos não contam.
+- **Data:** a data de commit (committer) do último commit visível da entrega, no horário de Brasília.
+- **Número:** `0.0.1` em diante, pela ordem dessa data.
+- **Omitidas:** `strategy-admin` (tela administrativa, Q7) e `vtes-intelligence` (só documentos). `version-routine` é a própria 0.1.0 e `release-0-1-1` é a 0.1.1. O esqueleto de 2026-10-18 é `chore`.
+- **Dentro de uma entrega**, item só administrativo (importação de torneios, correção de estratégia por moderador) fica fora do texto.
+
+### Tabela de entregas
+
+| Entrega | Commits visíveis | Data e hora | Versão |
+| --- | --- | --- | --- |
+| sources-provenance | `5662e9c`..`285e097` (8) | 2026-12-27 16:39 | 0.0.17 |
+| layout-adjustments | `5e6d920`..`8edc706` (67) | 2026-12-26 16:44 | 0.0.16 |
+| strategy-user-decks | `2dc3436`..`9960d2f` (3) | 2026-12-19 21:48 | 0.0.15 |
+| strategy-admin | `d24b7c0`..`19f3e17` (2) | 2026-12-19 19:16 | omitida (Q7) |
+| strategy-categories | `3cb3bbc`..`441d2be` (6) | 2026-12-19 18:41 | 0.0.14 |
+| twda-admin-import | `9349997`..`12da1b2` (20) | 2026-12-19 13:45 | 0.0.13 |
+| layout-refinements | `32d7696`..`233547b` (19) | 2026-12-16 16:40 | 0.0.12 |
+| bootstrap-design-system | `89a9ea7`..`a8d371b` (11) | 2026-12-15 15:04 | 0.0.11 |
+| design-system-v2 | `97b6c3a`..`c1166e2` (22) | 2026-12-14 19:52 | 0.0.10 |
+| design-system | `47d89a8`..`daa141c` (21) | 2026-12-14 04:00 | 0.0.9 |
+| usability-adjustments | `121a336`..`8930d30` (11) | 2026-11-30 07:20 | 0.0.8 |
+| player-style | `3da8e00`..`955966c` (6) | 2026-11-29 07:32 | 0.0.7 |
+| suggestions | `373b1f2`..`09b7f27` (6) | 2026-11-25 02:04 | 0.0.6 |
+| twda-ingest | `5690d3e`..`6feb123` (14) | 2026-11-24 22:12 | 0.0.5 |
+| deck-builder | `651e170`..`eb829fa` (22) | 2026-11-24 21:15 | 0.0.4 |
+| collection | `3cba4a5`..`8c546c7` (14) | 2026-11-22 18:52 | 0.0.3 |
+| card-catalog | `f34fb17`..`c051531` (32) | 2026-11-21 11:47 | 0.0.2 |
+| foundation | `4523c26`..`e5ff633` (8) | 2026-11-20 23:06 | 0.0.1 |
+
+### Casos ambíguos, decididos pela demanda do commit
+
+- `2ae94a0` e `955966c` têm escopo `suggestions`, mas tratam o fator de estilo, criado pela `player-style` (`0070ea9`): ficam nela, que fecha em 2026-11-29 07:32. `2ae94a0` também pluraliza o par das sugestões, sem item próprio.
+- `3b0fbfd` e `0070ea9` têm escopo `suggestions` e são tarefas da `player-style`.
+- `aa7aab4`..`daa141c` não têm spec própria: escopo `design-system`, antes da spec da v2.
+- `c1166e2` fecha a `design-system-v2`; `3598226` e `a8d371b` corrigem a `bootstrap-design-system`.
+- `951d93f`, `d17e6c4` e `eb829fa` são correções do ciclo de validação da `deck-builder`.
+- `twda-admin-import` (S7 a S15) levou também conta, menu e ícones: a importação administrativa fica fora do texto, o resto entra.
+- `layout-adjustments` teve fechamentos parciais entre 2026-12-20 e 2026-12-26 e é uma demanda só: uma seção.
+- `285e097` (`fix(strategy)`) foi entregue dentro da `sources-provenance`.
+- O rebase reescreveu a hora de commits de 2026-12-16: vale a hora de commit, não a de autoria.
 
 ## Proposta de formato
 
-- **Agrupamento:** um dia de calendário com efeito para quem usa. A `main` é linear (nenhum merge em 596 commits) e as specs se sobrepõem no tempo, então "por merge" ou "por demanda" não dá datas claras.
-- **Numeração:** `0.0.1` a `0.0.18`. O parser só aceita `X.Y.Z`.
-- **Data:** data de commit (committer) do último commit `feat`, `fix`, `perf` ou `style` do dia.
-- **Fora:** commits só de `docs`, `test`, `chore`, `refactor` e `build`. O dia 2026-10-18 (esqueleto do projeto) não gera seção. O 28/12 já é da 0.1.0 e da 0.1.1.
-- **Texto:** consolidado por resultado, sem transcrever commits e sem antecipar o que veio depois.
-
-### Tabela de versões
-
-| Versão | Data e hora | Tema |
-| --- | --- | --- |
-| 0.0.18 | 2026-12-27 16:39 | Cartas retiradas, rulings, atualização diária do catálogo |
-| 0.0.17 | 2026-12-26 20:28 | Modos de exibição dos decks, origem das cartas |
-| 0.0.16 | 2026-12-25 21:57 | Página Meu estilo e ajustes da página do deck |
-| 0.0.15 | 2026-12-24 18:11 | Página do deck redesenhada, botões preenchidos |
-| 0.0.14 | 2026-12-21 00:09 | Ajuste nos decks vencedores |
-| 0.0.13 | 2026-12-20 23:56 | Ícones de disciplina, coleção e detalhes de decks |
-| 0.0.12 | 2026-12-19 21:48 | Estratégia dos decks, foto de perfil, menu de conta |
-| 0.0.11 | 2026-12-16 19:13 | Trilha de navegação, página da carta, importação de torneios |
-| 0.0.10 | 2026-12-15 23:15 | Bundles e precons, visual novo |
-| 0.0.9 | 2026-12-14 19:52 | Menu lateral, página inicial, filtros |
-| 0.0.8 | 2026-12-13 23:11 | Tema escuro e acessibilidade |
-| 0.0.7 | 2026-11-30 07:20 | Preferências das sugestões, origem das cópias |
-| 0.0.6 | 2026-11-29 07:32 | Ajuste nas sugestões |
-| 0.0.5 | 2026-11-25 06:33 | Sugestões e perfil de estilo |
-| 0.0.4 | 2026-11-24 22:12 | Montagem de decks e decks vencedores |
-| 0.0.3 | 2026-11-22 18:52 | Coleção |
-| 0.0.2 | 2026-11-21 11:47 | Catálogo de cartas |
-| 0.0.1 | 2026-11-20 23:06 | Conta de usuário |
-
-A amostra redigida está em `amostra.md`; com a 0.1.1 e a 0.1.0 ela passa por `ChangelogRules.problems` sem problemas.
-
-### Página e gate
-
-- Sem paginação: a página passa de 2 para 20 seções, com cerca de 50 itens no total (estimativa).
-- A ordem é semântica no arquivo e na página; datas no passado passam em CHG-09. Nenhuma mudança de parser.
-- Sem bump próprio (Q6), `bin/check-version --base main` falha por construção ("não é maior que 0.1.1"); o gate fica em `bin/ci` e a conferência passa no bump da I2.
+A amostra está em `amostra.md`. Sem paginação, a página passa de 2 para 19 seções. `bin/check-version --base main` falha por construção (0.1.1 = 0.1.1); a prova é `bin/check-version --base v0.1.0`.
 
 ## Assumptions & Open Questions
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| Q1 Agrupamento | Por dia com entrega visível; 29/11 e 21/12, com um item, ficam separados | Data é o pedido; log sem merges | n |
-| Q2 Numeração | 0.0.1 a 0.0.18 | Cabe no parser e ordena abaixo da 0.1.0 | n |
-| Q3 Data sem tag | Data do commit, como exceção a AD-063, registrada em novo AD e em `docs/versioning.md` | Pela regra atual seriam "Sem publicação" e a página as ocultaria | n |
-| Q4 Rótulo "Publicada em" | Manter; nas 0.0.x significa a data da entrega | Mudar o texto é mudança de código | n |
-| Q5 Seção 0.1.0 | Manter intacta, repetindo como resumo o que as 0.0.x detalham | Aprovada na rotina de versões (Q1) e já na tag | n |
-| Q6 Bump | Sem bump próprio: a entrega entra na `main` antes do bump da I2 e vai junto dele | AD-064 exige bump; a demanda proíbe mexer na versão; não há tag `v0.1.1` | n |
-| Q7 Telas administrativas (importação de torneios, estratégias) | Omitir da página pública | O leitor é quem usa o sistema | n |
-| Q8 Teste nomeado por requisito | Um arquivo novo `test/models/changelog_backfill_test.rb` | O fluxo exige; não toca arquivo da I2 | n |
 
-**Open questions:** Q1 a Q8, enviadas ao dono. Sem resposta do coordenador, que mandou o executor decidir (2026-12-28): o executor adotou os padrões acima como proposta. Isso não é aprovação do dono: as linhas seguem `n` e o `CHANGELOG.md` não é gravado antes dela.
+**Open questions:** none - all resolved or logged above.
 
 ## Answers
 
-none - no question was answered yet
+- Q1 Agrupamento: "Decisão do dono (2026-12-28): spec aprovada. Q2 a Q8 aprovadas como recomendadas. Q1 muda: em vez de uma seção por dia, UMA SEÇÃO POR ENTREGA NA MAIN. Como a main é linear e sem merges, defina "entrega" pela demanda entregue (cada feature/fix de .specs/features e seus commits na main, agrupados pelo escopo e pelo fechamento da demanda), ordenada pela data do último commit visível da entrega; cada entrega recebe 0.0.N em ordem cronológica (o total N pode diferir de 18; Q2 segue valendo para o formato 0.0.x), e a data da seção é a do último commit visível da entrega (Q3). Entregas sem item visível são omitidas (Q7 continua). Registre na spec a tabela entrega -> commits -> data -> versão e o critério usado; onde o agrupamento for ambíguo (demandas com commits intercalados), decida pela demanda do commit e liste o caso na spec." - criteria HIST-01, HIST-02, HIST-03
+- Q2 a Q8: "Q2 a Q8 aprovadas como recomendadas." - criteria HIST-01, HIST-02, HIST-04, HIST-05, HIST-06
+- Q6 Fechamento: "Fechamento (opção A do dono): esta entrega vai na 0.1.1, que ainda não foi publicada: SEM novo bump (VERSION fica 0.1.1; a exceção à AD-064 do Q6 vira "o backfill é absorvido pela 0.1.1"); acrescente ao CHANGELOG da 0.1.1 um item Melhoria neutro sobre o histórico anterior; registre o AD da Q3 (exceção à AD-063, datas por commit, sem tags) e docs/versioning.md; deixe uma nota na spec da version-routine ligando as duas demandas. Não crie tags retroativas. O push da main e a tag v0.1.1 ficam retidos até esta entrega ser mesclada." - criteria HIST-06, HIST-07 / Out of Scope
+
+As recomendações aprovadas (Q2 a Q8), como enviadas: numeração `0.0.x`; data do commit como exceção à AD-063, sem tags; manter o rótulo "Publicada em"; manter a seção 0.1.0 intacta; omitir telas administrativas; testes em `test/models/changelog_backfill_test.rb`; Q6 substituída pelo fechamento acima.
 
 ## Requirement Traceability
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| HIST-01 | P1 | Specify | Pending |
-| HIST-02 | P1 | Specify | Pending |
-| HIST-03 | P1 | Specify | Pending |
-| HIST-04 | P1 | Specify | Pending |
-| HIST-05 | P1 | Specify | Pending |
-| HIST-06 | P1 | Specify | Pending |
+| HIST-01 | P1 | Execute | Pending |
+| HIST-02 | P1 | Execute | Pending |
+| HIST-03 | P1 | Execute | Pending |
+| HIST-04 | P1 | Execute | Pending |
+| HIST-05 | P1 | Execute | Pending |
+| HIST-06 | P1 | Execute | Pending |
+| HIST-07 | P1 | Execute | Pending |
