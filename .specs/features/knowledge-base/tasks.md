@@ -25,5 +25,5 @@
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** plan reviewer (returned, review.md)
+**Dispatched:** plan reviewer (returned, review.md); Verifier, round 1, at the proofs HEAD (returned in verification.md)
 **Walked:** stack real em 127.0.0.1:8080 (`/up` e `/` 200, migrations no `vtes_production` do container); `db-copy` real para `vtes_development` e `vtes_production` (4212 cartas, 4736 decks) com a origem intocada; Rulebook real ingerido pela fila da stack e consultado em pt e en; `knowledge:evaluate` nas 19 perguntas de regras; `stack down` e `db-up` mantiveram os 69 trechos
