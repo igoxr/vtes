@@ -19,7 +19,7 @@
   Where: `app/models/retrieval/`
 - [x] **S6** Avaliação da recuperação - EVAL-01, EVAL-02, EVAL-04
   Where: `app/models/evaluation/`, `db/knowledge/golden_set.yml`
-- [ ] **S7** Stack em containers e cópia do banco - KNW-20, KNW-29, KNW-22, KNW-23, KNW-24, KNW-25, KNW-26, KNW-27
+- [x] **S7** Stack em containers e cópia do banco - KNW-20, KNW-29, KNW-22, KNW-23, KNW-24, KNW-25, KNW-26, KNW-27
   Where: `bin/{db-copy,ollama-up,ollama-pull,stack}`, `config/deploy.yml`, `.kamal/secrets`
 
 ## Handoff

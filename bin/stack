@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# The whole system in containers, on this machine: database, Ollama and the
+# application built from the Dockerfile (AD-074). Only the loopback is published.
+# usage: bin/stack up [--empty] | bin/stack down
+set -euo pipefail
+
+bin="$(cd "$(dirname "$0")" && pwd)"
+usage="uso: bin/stack up [--empty] | bin/stack down"
+
+connected() { docker network inspect -f '{{range .Containers}}{{.Name}} {{end}}' vtes-net | grep -qw "$1"; }
+
+up() {
+  : "${RAILS_MASTER_KEY:?defina RAILS_MASTER_KEY}"
+  : "${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}"
+  export RAILS_MASTER_KEY POSTGRES_PASSWORD
+
+  docker network inspect vtes-net >/dev/null 2>&1 || docker network create vtes-net >/dev/null
+  "$bin/db-up"
+  "$bin/ollama-up"
+  for container in vtes-db vtes-ollama; do
+    connected "$container" || docker network connect vtes-net "$container"
+  done
+
+  # The application's db:prepare creates the tables, and db-copy refuses a database that has them.
+  if [ "${1:-}" != "--empty" ]; then
+    tables="$(docker exec vtes-db psql -U postgres -d vtes_production -Atc \
+      "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public'" 2>/dev/null || echo 0)"
+    if [ "$tables" = "0" ]; then
+      echo "vtes_production está vazio: rode bin/db-copy vtes_production, ou bin/stack up --empty" >&2
+      exit 1
+    fi
+  fi
+
+  docker build -t vtes "$bin/.."
+  docker rm -f vtes-web >/dev/null 2>&1 || true
+
+  # Secrets and settings are passed by name, so no value shows in the command line.
+  export PGPASSWORD="$POSTGRES_PASSWORD"
+  env_args=(-e RAILS_MASTER_KEY -e PGPASSWORD -e PGHOST=vtes-db -e PGPORT=5432 -e PGUSER=postgres
+            -e KNOWLEDGE_OLLAMA_URL=http://vtes-ollama:11434 -e SOLID_QUEUE_IN_PUMA=true)
+  for name in $(compgen -e | grep -E '^(KNOWLEDGE_|DECK_SIM_)' || true); do
+    [ "$name" = KNOWLEDGE_OLLAMA_URL ] || env_args+=(-e "$name")
+  done
+
+  docker run -d --name vtes-web --network vtes-net --restart unless-stopped \
+    -p "127.0.0.1:${VTES_WEB_PORT:-8080}:80" \
+    -v vtes_storage:/rails/storage \
+    "${env_args[@]}" vtes >/dev/null
+  echo "aplicação em http://127.0.0.1:${VTES_WEB_PORT:-8080}"
+}
+
+down() {
+  docker rm -f vtes-web vtes-db vtes-ollama >/dev/null 2>&1 || true
+  docker network rm vtes-net >/dev/null 2>&1 || true
+  echo "containers removidos; os volumes foram mantidos"
+}
+
+case "${1:-}" in
+  up) up "${2:-}" ;;
+  down) down ;;
+  *) echo "$usage" >&2; exit 2 ;;
+esac

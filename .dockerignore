@@ -49,3 +49,6 @@
 # Ignore Docker-related files
 /.dockerignore
 /Dockerfile*
+
+# Gems installed in the checkout; the image installs its own.
+/vendor/bundle

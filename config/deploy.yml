@@ -40,12 +40,28 @@ registry:
 env:
   secret:
     - RAILS_MASTER_KEY
+    - PGPASSWORD
   clear:
     # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
     # When you start using multiple servers, you should split out job processing to a dedicated machine.
     SOLID_QUEUE_IN_PUMA: true
 
     # Simulator limits (docs/deck-simulator.md). Unset on the deploying machine means the app default.
+    # The database and Ollama accessories below, by their names in the Kamal network.
+    PGHOST: vtes-db
+    PGUSER: postgres
+    KNOWLEDGE_OLLAMA_URL: http://vtes-ollama:11434
+    KNOWLEDGE_EMBEDDING_MODEL: "<%= ENV["KNOWLEDGE_EMBEDDING_MODEL"] %>"
+    KNOWLEDGE_EMBEDDING_DIMENSIONS: "<%= ENV["KNOWLEDGE_EMBEDDING_DIMENSIONS"] %>"
+    KNOWLEDGE_EMBEDDING_QUERY_TIMEOUT_SECONDS: "<%= ENV["KNOWLEDGE_EMBEDDING_QUERY_TIMEOUT_SECONDS"] %>"
+    KNOWLEDGE_EMBEDDING_INDEX_TIMEOUT_SECONDS: "<%= ENV["KNOWLEDGE_EMBEDDING_INDEX_TIMEOUT_SECONDS"] %>"
+    KNOWLEDGE_EMBEDDING_BATCH_SIZE: "<%= ENV["KNOWLEDGE_EMBEDDING_BATCH_SIZE"] %>"
+    KNOWLEDGE_CHUNK_MAX_CHARS: "<%= ENV["KNOWLEDGE_CHUNK_MAX_CHARS"] %>"
+    KNOWLEDGE_MIN_SECTION_RATIO: "<%= ENV["KNOWLEDGE_MIN_SECTION_RATIO"] %>"
+    KNOWLEDGE_SEARCH_K: "<%= ENV["KNOWLEDGE_SEARCH_K"] %>"
+    KNOWLEDGE_CANDIDATES: "<%= ENV["KNOWLEDGE_CANDIDATES"] %>"
+    KNOWLEDGE_RRF_K: "<%= ENV["KNOWLEDGE_RRF_K"] %>"
+    KNOWLEDGE_QUERY_MAX_CHARS: "<%= ENV["KNOWLEDGE_QUERY_MAX_CHARS"] %>"
     DECK_SIM_SAMPLES_DEFAULT: "<%= ENV["DECK_SIM_SAMPLES_DEFAULT"] %>"
     DECK_SIM_SAMPLES_MIN: "<%= ENV["DECK_SIM_SAMPLES_MIN"] %>"
     DECK_SIM_SAMPLES_MAX: "<%= ENV["DECK_SIM_SAMPLES_MAX"] %>"
@@ -126,3 +142,20 @@ builder:
 #     port: 6379
 #     directories:
 #       - data:/data
+
+# Database and embeddings (AD-074). No port is published: only the application,
+# inside the Kamal network, reaches them.
+accessories:
+  db:
+    image: pgvector/pgvector:pg17
+    host: 192.168.0.1
+    env:
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data
+  ollama:
+    image: ollama/ollama:0.40.26
+    host: 192.168.0.1
+    directories:
+      - models:/root/.ollama

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Copies the host's vtes_development into a database of the vtes-db container.
+# The source is only read; a target that already has tables is left as it is.
+# usage: bin/db-copy [target database, default vtes_development]
+set -euo pipefail
+
+target="${1:-vtes_development}"
+[[ "$target" =~ ^[a-z_][a-z0-9_]*$ ]] || { echo "nome de banco inválido: $target" >&2; exit 2; }
+
+in_container() { docker exec vtes-db "$@"; }
+
+if [ "$(in_container psql -U postgres -Atc "SELECT count(*) FROM pg_database WHERE datname = '$target'")" = "0" ]; then
+  in_container createdb -U postgres "$target"
+fi
+
+tables="$(in_container psql -U postgres -d "$target" -Atc \
+  "SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog', 'information_schema')")"
+if [ "$tables" != "0" ]; then
+  echo "o destino $target já tem tabelas; nada foi alterado" >&2
+  exit 1
+fi
+
+# Dumped to a file first: piped straight in, a dump that failed halfway would load as if complete.
+dump="$(mktemp)"
+trap 'rm -f "$dump"' EXIT
+
+# The source is named apart from the PG* variables, which may point at the container.
+PGHOST="${VTES_SOURCE_HOST:-/var/run/postgresql}" \
+PGPORT="${VTES_SOURCE_PORT:-5432}" \
+PGUSER="${VTES_SOURCE_USER:-postgres}" \
+PGPASSWORD="${VTES_SOURCE_PASSWORD:-}" \
+  pg_dump --no-owner --no-privileges --file="$dump" vtes_development
+
+docker exec -i vtes-db psql -U postgres -d "$target" -q -v ON_ERROR_STOP=1 --single-transaction < "$dump" >/dev/null
+echo "vtes_development copiado para $target em vtes-db"

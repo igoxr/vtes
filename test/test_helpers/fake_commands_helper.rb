@@ -12,7 +12,7 @@ module FakeCommandsHelper
       log = File.join(dir, "calls")
       { "docker" => "exit 0", "pg_dump" => "exit 0" }.merge(fakes).each do |name, body|
         path = File.join(dir, name)
-        File.write(path, "#!/usr/bin/env bash\necho \"#{name} $*\" >> '#{log}'\n#{body}\n")
+        File.write(path, "#!/usr/bin/env bash\nLOG='#{log}'\necho \"#{name} $*\" >> \"$LOG\"\n#{body}\n")
         File.chmod(0o755, path)
       end
       base = { "PATH" => "#{dir}:/usr/bin:/bin", "HOME" => dir }
