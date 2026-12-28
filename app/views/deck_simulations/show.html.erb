@@ -3,6 +3,14 @@
 <h1><%= t(".title", name: @deck.name) %></h1>
 <p><%= link_to t(".back"), deck_path(@deck) %></p>
 
+<% unless @legal %>
+  <p class="simulation-illegal alert alert-warning"><%= t(".illegal") %></p>
+<% end %>
+
+<% if @form.blocked? %>
+  <p class="simulation-blocked alert alert-warning"><%= @form.limit_message %></p>
+<% end %>
+
 <% if @form.errors.any? %>
   <ul class="error">
     <% @form.errors.each do |message| %>
@@ -22,11 +30,23 @@
       <dt><%= t(".exact") %></dt>
       <dd class="simulation-exact"><%= percent.(@estimate.exact) %></dd>
     </dl>
+    <p class="simulation-tolerance"><%= t(".tolerance", points: @form.settings.tolerance_points) %></p>
+    <% if (@estimate.monte_carlo - @estimate.exact).abs * 100 > @form.settings.tolerance_points %>
+      <p class="simulation-off alert alert-warning"><%= t(".off_tolerance") %></p>
+    <% end %>
+    <p class="simulation-seed"><%= t(".used", seed: @form.seed, samples: @form.samples) %></p>
     <p class="simulation-disclaimer"><%= t(".disclaimer") %></p>
   </section>
 <% end %>
 
+<% unless @form.blocked? %>
 <%= form_with url: deck_simulation_path(@deck), method: :get do %>
+  <div class="d-flex flex-wrap gap-3 mb-3">
+    <% { samples: t(".samples", total: @form.settings.default_samples), seed: t(".seed"), n: t(".draws"), k: t(".at_least") }.each do |name, label| %>
+      <%= render Components::FormFieldComponent.new(name.to_s, @form.value(name), label: label, inputmode: "numeric") %>
+    <% end %>
+  </div>
+
   <% %w[crypt library].each do |section| %>
     <% lines = @form.saved_lines.select { _1.card.kind == section } %>
     <h2><%= t(".#{section}") %></h2>
@@ -52,4 +72,5 @@
     <% end %>
   <% end %>
   <%= render Components::ButtonComponent.new(t(".submit_probability"), type: "submit", name: "mode", value: "probability") %>
+<% end %>
 <% end %>

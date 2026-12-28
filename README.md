@@ -20,6 +20,19 @@ export PGPASSWORD=<senha>
 
 Nunca versione esses valores.
 
+## Simulador de compras
+
+Variáveis de ambiente opcionais, lidas a cada simulação:
+
+| Variável | Padrão | Uso |
+| --- | --- | --- |
+| `DECK_SIM_SAMPLES_DEFAULT` | 10000 | amostras quando o campo fica vazio |
+| `DECK_SIM_SAMPLES_MIN` | 1000 | mínimo aceito |
+| `DECK_SIM_SAMPLES_MAX` | 100000 | máximo aceito; o custo de cada pedido cresce com ele |
+| `DECK_SIM_TOLERANCE_POINTS` | 2 | diferença, em pontos percentuais, entre a estimativa e o valor exato a partir da qual a tela avisa |
+
+Todas são inteiros positivos, com mínimo <= padrão <= máximo. Um valor inválido é trocado pelo padrão e registrado como aviso no log; se a ordem não valer, as três variáveis de amostras voltam ao padrão.
+
 ## Comandos
 
 - `bin/setup`: instala as gems, prepara os bancos (`vtes_development` e `vtes_test`) e inicia o servidor. Use `bin/setup --skip-server` para não iniciar.

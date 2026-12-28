@@ -917,6 +917,14 @@ pt-BR:
       card: "Carta"
       copies: "Cópias"
       submit_probability: "Calcular probabilidade"
+      samples: "Amostras (padrão %{total})"
+      seed: "Seed (vazia gera uma)"
+      draws: "Compras (n)"
+      at_least: "Pelo menos (k)"
+      illegal: "Este deck não é legal no formato escolhido. A simulação considera as cartas como estão."
+      tolerance: "Diferença tolerada para o valor exato: %{points} ponto(s) percentual(is)."
+      off_tolerance: "A estimativa difere do valor exato mais que o tolerado. Aumente o número de amostras."
+      used: "Seed %{seed}, %{samples} amostras."
       result: "Resultado"
       query: "Chance de pelo menos %{at_least} carta(s) escolhida(s) em %{draws} compradas da %{section}."
       monte_carlo: "Estimativa (Monte Carlo)"
@@ -925,6 +933,13 @@ pt-BR:
     errors:
       no_cards: "Escolha ao menos uma carta."
       mixed_sections: "As cartas escolhidas devem ser todas da cripta ou todas da biblioteca."
+      invalid_cards: "Cartas inválidas: escolha cartas da lista."
+      samples_above_max: "Amostras: o máximo é %{max}."
+      invalid_samples: "Amostras inválidas: informe um inteiro de %{min} a %{max}."
+      invalid_seed: "Seed inválida: informe um inteiro não negativo de até 18 dígitos."
+      invalid_draws: "Compras (n) inválidas: informe um inteiro de 1 a %{max}."
+      invalid_at_least: "Pelo menos (k) inválido: informe um inteiro de 1 a %{max}."
+      too_big: "A simulação aceita até %{max} cartas na cripta ou na biblioteca e %{distinct} cartas diferentes no total."
   deck_comparisons:
     show:
       title: "Tenho × falta: %{name}"

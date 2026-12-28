@@ -78,4 +78,130 @@ class DeckSimulationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "a[href=?]", deck_simulation_path(@deck), 0
   end
+  def assert_refused(message, **params)
+    simulate(**params)
+
+    assert_response :unprocessable_entity
+    assert_select "ul.error li", message
+    assert_select ".simulation-result", 0
+  end
+
+  def with_env(values)
+    previous = values.keys.to_h { [ _1, ENV[_1] ] }
+    values.each { |name, value| ENV[name] = value }
+    yield
+  ensure
+    previous.each { |name, value| ENV[name] = value }
+  end
+
+  test "SIM-01 the same address gives the same page result" do
+    sign_in_as @one
+    results = 2.times.map do
+      simulate
+      css_select(".simulation-monte-carlo").text
+    end
+
+    assert_equal 1, results.uniq.size
+  end
+
+  test "SIM-04 rejects more samples than the maximum, naming it" do
+    sign_in_as @one
+
+    assert_refused "Amostras: o máximo é 100000.", samples: 100_001
+    with_env("DECK_SIM_SAMPLES_MAX" => "20000") { assert_refused "Amostras: o máximo é 20000.", samples: 20_001 }
+  end
+
+  test "SIM-10 rejects an invalid sample count, seed, n, k or card choice, naming the field" do
+    sign_in_as @one
+
+    assert_refused(/\AAmostras inválidas/, samples: 999)
+    assert_refused(/\AAmostras inválidas/, samples: "abc")
+    assert_refused(/\AAmostras inválidas/, samples: [ "1000" ])
+    assert_refused(/\ASeed inválida/, seed: -1)
+    assert_refused(/\ASeed inválida/, seed: "1" * 19)
+    assert_refused(/\ACompras \(n\)/, n: 0)
+    assert_refused(/\ACompras \(n\)/, n: 61)
+    assert_refused(/\APelo menos \(k\)/, k: 0)
+    assert_refused(/\APelo menos \(k\)/, n: 3, k: 4)
+    assert_refused "Escolha ao menos uma carta.", cards: []
+    assert_refused "Cartas inválidas: escolha cartas da lista.", cards: [ 999 ]
+    assert_refused "Cartas inválidas: escolha cartas da lista.", cards: "1"
+    assert_refused "As cartas escolhidas devem ser todas da cripta ou todas da biblioteca.", cards: [ @action.id, @vampire.id ]
+  end
+
+  test "SIM-11 shows 0% when k exceeds the copies" do
+    sign_in_as @one
+    simulate cards: [ @vampire.id ], n: 4, k: 4
+    assert_response :success
+
+    @deck.deck_cards.find_by!(card: @vampire).update!(quantity: 2)
+    @deck.deck_cards.create!(card: Card.create!(id: 200_002, kind: :crypt, name: "Bruno", card_type: "Vampire", crypt_group: "3", capacity: 3), quantity: 10)
+    simulate cards: [ @vampire.id ], n: 4, k: 3
+
+    assert_select ".simulation-exact", "0,0%"
+    assert_select ".simulation-monte-carlo", "0,0%"
+  end
+
+  test "SIM-12 generates a seed when blank and puts it in the address" do
+    sign_in_as @one
+    simulate seed: ""
+
+    assert_response :redirect
+    seed = Rack::Utils.parse_query(URI(response.location).query).fetch("seed")
+    assert_match(/\A\d+\z/, seed)
+
+    follow_redirect!
+    assert_select ".simulation-seed", /Seed #{seed},/
+  end
+
+  test "SIM-13 runs for an illegal deck and warns" do
+    sign_in_as @one
+    simulate
+
+    assert_select ".simulation-illegal", 1
+    assert_select ".simulation-result", 1
+  end
+
+  test "SIM-23 shows the tolerance and warns when the estimate differs by more" do
+    sign_in_as @one
+    simulate
+    assert_select ".simulation-tolerance", /2 ponto/
+    assert_select ".simulation-off", 0
+
+    off = Deck::Simulator::Estimate.new(monte_carlo: 0.9, exact: 0.5)
+    original = Deck::Simulator.instance_method(:draw_probability)
+    Deck::Simulator.define_method(:draw_probability) { |**| off }
+    begin
+      simulate
+      assert_select ".simulation-off", 1
+    ensure
+      Deck::Simulator.define_method(:draw_probability, original)
+    end
+  end
+
+  test "SIM-24 refuses a section over 200 cards, without the form" do
+    sign_in_as @one
+    @deck.deck_cards.find_by!(card: @doll).update!(quantity: 189)
+
+    get deck_simulation_path(@deck)
+    assert_select ".simulation-blocked", /até 200 cartas/
+    assert_select "input[name='cards[]']", 0
+
+    simulate
+    assert_select ".simulation-result", 0
+  end
+
+  test "SIM-24 refuses more than 200 different cards" do
+    sign_in_as @one
+    now = Time.current
+    library = (300_000...300_150).to_a
+    crypt = (400_000...400_060).to_a
+    rows = library.map { { id: _1, kind: "library", card_type: "Action" } } + crypt.map { { id: _1, kind: "crypt", card_type: "Vampire" } }
+    Card.insert_all!(rows.map { _1.merge(name: "Filler #{_1[:id]}", name_search: "filler #{_1[:id]}", created_at: now, updated_at: now) })
+    @deck.replace_lines!((library + crypt).to_h { [ _1, 1 ] })
+
+    get deck_simulation_path(@deck)
+
+    assert_select ".simulation-blocked", 1
+  end
 end
