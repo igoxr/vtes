@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 3,
+  "next_id": 4,
   "lessons": [
     {
       "id": "L-001",
@@ -40,6 +40,24 @@
       ],
       "created": "2026-12-26T19:51:17Z",
       "last_seen": "2026-12-26T19:51:17Z"
+    },
+    {
+      "id": "L-003",
+      "key": "ac_gap::regra que recusa texto por regex testar variantes com dois pontos por extenso e dominios com caminho nao so os exemplos da spec",
+      "text": "Regra que recusa texto por regex: testar variantes com dois-pontos, por extenso e dominios com caminho, nao so os exemplos da spec.",
+      "signal": "ac_gap",
+      "scope": "test/test_helpers",
+      "status": "candidate",
+      "features": [
+        "version-routine"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "CHG-10 (test/test_helpers)"
+      ],
+      "created": "2026-12-28T10:26:01Z",
+      "last_seen": "2026-12-28T10:26:01Z"
     }
   ]
 }

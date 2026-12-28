@@ -26,6 +26,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: LAY-122/LAY-104 (verification.md 91edc37) (assets/stylesheets)
 - last seen: 2026-12-26T19:51:17Z
 
+### L-003 - Regra que recusa texto por regex: testar variantes com dois-pontos, por extenso e dominios com caminho, nao so os exemplos da spec.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `test/test_helpers` · harmful: 0
+- features: version-routine
+- evidence: CHG-10 (test/test_helpers)
+- last seen: 2026-12-28T10:26:01Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
