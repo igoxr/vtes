@@ -12,7 +12,12 @@ module Catalog
       end
 
       def self.attribute(relation, category, values)
-        relation.where(id: CardAttribute.where(category:, value: values).select(:card_id))
+        banned = category == "trait" && values.include?("banned")
+        matches = CardAttribute.where(category:, value: banned ? values - [ "banned" ] : values).select(:card_id)
+        return relation.where(id: matches) unless banned
+
+        # The banned trait is what the current banlist says (FMT-25).
+        relation.where("cards.id IN (#{matches.to_sql}) OR cards.id IN (?)", Banlist.banned_card_ids)
       end
 
       # `any` removes the filter (CAT-28); `not_required` keeps the cards with

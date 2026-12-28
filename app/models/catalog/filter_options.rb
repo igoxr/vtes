@@ -26,7 +26,7 @@ module Catalog
         groups: crypt ? cards.where.not(crypt_group: nil).distinct.order(:crypt_group).pluck(:crypt_group) : [],
         sects: SECTS,
         titles: attribute_values(cards, "title"),
-        traits: attribute_values(cards, "trait"),
+        traits: traits(cards),
         types: crypt ? [] : CardType.joins(:cards).merge(cards).distinct.order(:name).pluck(:name),
         pool_costs: crypt ? [] : costs(cards, :pool_cost),
         blood_costs: crypt ? [] : costs(cards, :blood_cost),
@@ -50,6 +50,13 @@ module Catalog
       CardAttribute.where(card_id: cards.select(:id), category:).distinct.order(:value).pluck(:value)
     end
 
+    # The structured traits, with "banned" taken from the current banlist (FMT-25).
+    def self.traits(cards)
+      listed = attribute_values(cards, "trait") - [ "banned" ]
+      listed << "banned" if cards.where(id: Banlist.banned_card_ids).exists?
+      listed.sort
+    end
+
     # Numeric costs in numeric order, then the others (X).
     def self.costs(cards, column)
       cards.where.not(column => nil).distinct.pluck(column)
@@ -65,6 +72,6 @@ module Catalog
                      .map { |abbrev, set_id, code| [ "#{abbrev} #{code}", "#{set_id}:#{code}" ] }
                      .sort
     end
-    private_class_method :disciplines, :superior_disciplines, :attribute_values, :costs, :precons
+    private_class_method :disciplines, :superior_disciplines, :attribute_values, :traits, :costs, :precons
   end
 end

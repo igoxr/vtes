@@ -11,19 +11,20 @@ module Twda
 
         lines = deck.deck_cards.reorder(nil).pluck(:card_id, :kind, :count).map { |card_id, kind, count| { card_id:, kind:, count: } }
         facts = Strategy::CardFacts.load(lines.filter_map { _1[:card_id] })
-        deck.update_columns(auto_strategy_id: new(config: Strategy::Config.load, facts:).call(lines:, event_date: deck.event.date))
+        deck.update_columns(auto_strategy_id: new(config: Strategy::Config.load, facts:, banlist: Banlist.current!).call(lines:, event_date: deck.event.date))
         :ok
       end
     end
 
-    def initialize(config:, facts:)
+    def initialize(config:, facts:, banlist:)
+      @banlist = banlist
       @config = config
       @classifier = Strategy::Classifier.new(config)
       @facts = facts
     end
 
     # The same operation with one signal left out (SRC-23).
-    def without(matcher) = self.class.new(config: @config.without(matcher), facts: @facts)
+    def without(matcher) = self.class.new(config: @config.without(matcher), facts: @facts, banlist: @banlist)
 
     # `lines` as the importer resolves them: [{ card_id:, kind:, count: }].
     # Returns the automatic strategy ID, or nil. A card banned in a year before
@@ -38,10 +39,7 @@ module Twda
     private
 
     def banned_at?(lines, event_date)
-      lines.any? do |line|
-        banned = @facts[line[:card_id]]&.banned
-        banned.present? && banned.to_i < event_date.year
-      end
+      lines.any? { @banlist.banned_in?(_1[:card_id], event_date.year) }
     end
   end
 end

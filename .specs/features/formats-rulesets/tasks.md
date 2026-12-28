@@ -18,7 +18,7 @@
   Where: `deck/validation.rb`, `deck_imports_controller.rb`, `text_import.rb`
 - [x] **S6** Estratégia do deck pela fonte única - FMT-23, FMT-26, FMT-28
   Where: `deck/strategy_classification.rb`, `twda/importer.rb`
-- [ ] **S7** TWDA, página da carta e filtro pela banlist - FMT-24, FMT-25
+- [x] **S7** TWDA, página da carta e filtro pela banlist - FMT-24, FMT-25
   Where: `twda/strategy_classification.rb`, `cards_helper.rb`, `catalog/search`, `filter_options.rb`
 - [ ] **S8** Formato no deck - FMT-05, FMT-11, FMT-12, FMT-16
   Where: migration `decks`, `decks_controller.rb`, `decks/_form`, `deck_page.rb`, `list_overview.rb`

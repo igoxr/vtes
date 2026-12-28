@@ -143,7 +143,9 @@ module CardsHelper
                [ :sect, attributes.fetch("sect", []).map { t("catalog.sects.#{_1}") }.join(", ") ],
                [ :title, attributes.fetch("title", []).map(&:upcase_first).join(", ") ] ]
     kind_rows = card.crypt? ? crypt_rows(card) : library_rows(card)
-    shared + kind_rows + [ [ :aka, card.aka ], [ :traits, attributes.fetch("trait", []).join(", ") ], [ :banned, card.banned ] ]
+    ban_year = Banlist.current&.active_years&.[](card.id)
+    traits = (attributes.fetch("trait", []) - [ "banned" ] + [ ("banned" if ban_year) ]).compact.sort
+    shared + kind_rows + [ [ :aka, card.aka ], [ :traits, traits.join(", ") ], [ :banned, ban_year&.to_s ] ]
   end
 
   # The decorative icons of an attribute card: the clan glyphs of any card and the type svgs of

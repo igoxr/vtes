@@ -71,7 +71,7 @@ module Twda
         kinds: Card.pluck(:id, :kind).to_h,
         clans: group(CardClan.joins(:clan).where(card_id: crypt).pluck(:card_id, "clans.name")),
         disciplines: group(CardDiscipline.joins(:discipline).where(card_id: crypt).pluck(:card_id, "disciplines.abbrev")),
-        strategy: StrategyClassification.new(config: Strategy::Config.load, facts: Strategy::CardFacts.load)
+        strategy: StrategyClassification.new(config: Strategy::Config.load, facts: Strategy::CardFacts.load, banlist: Banlist.current!)
       }
     end
 

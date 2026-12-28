@@ -9,8 +9,11 @@ class Twda::StrategyClassificationTest < ActiveSupport::TestCase
     Fact.new(id:, kind:, card_type:, text:, banned:, clans: [], disciplines: [], titles:)
   end
 
-  def classify(lines, facts, event_date)
-    Twda::StrategyClassification.new(config: Strategy::Config.load, facts: facts.index_by(&:id))
+  def classify(lines, facts, event_date, bans: {})
+    banlist = Banlist.new
+    facts.each { |fact| banlist.entries.build(card_id: fact.id, banned_year: fact.banned.to_i) if fact.banned.present? }
+    bans.each { |card_id, (banned_year, lifted_year)| banlist.entries.build(card_id:, banned_year:, lifted_year:) }
+    Twda::StrategyClassification.new(config: Strategy::Config.load, facts: facts.index_by(&:id), banlist:)
                                 .call(lines: lines.map { |card_id, kind, count| { card_id:, kind:, count: } }, event_date:)
   end
 
@@ -37,6 +40,16 @@ class Twda::StrategyClassificationTest < ActiveSupport::TestCase
   test "STRAT-33 a card with an empty banned value never excludes" do
     assert_equal strategy("bleed").id, classify(*bleed_deck(banned: nil), Date.new(2030, 1, 1))
     assert_equal strategy("bleed").id, classify(*bleed_deck(banned: ""), Date.new(2030, 1, 1))
+  end
+
+  test "FMT-24 a ban counts only between the ban year and the year before it was lifted" do
+    lines, facts = bleed_deck
+
+    assert_nil classify(lines, facts, Date.new(2021, 1, 1), bans: { 2 => [ 2020, nil ] })
+    assert_equal strategy("bleed").id, classify(lines, facts, Date.new(2020, 12, 31), bans: { 2 => [ 2020, nil ] })
+    assert_nil classify(lines, facts, Date.new(2024, 6, 1), bans: { 2 => [ 2020, 2025 ] })
+    assert_equal strategy("bleed").id, classify(lines, facts, Date.new(2025, 6, 1), bans: { 2 => [ 2020, 2025 ] })
+    assert_equal strategy("bleed").id, classify(lines, facts, Date.new(2030, 1, 1), bans: { 2 => [ 2020, 2025 ] })
   end
 
   test "STRAT-33 the ban exclusion comes before a Combo signature" do

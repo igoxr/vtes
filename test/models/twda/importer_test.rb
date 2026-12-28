@@ -347,11 +347,13 @@ class Twda::ImporterTest < ActiveSupport::TestCase
   test "STRAT-33 the import compares a card's banned year with the deck's event year" do
     reset_strategy_config!
     data = strategy_sample # deck 10009 is from 2021-12-19
-    Card.find(900_002).update!(banned: "2021")
+    Banlist::Entry.delete_all
+    ban!(Card.find(900_002), 2021)
     assert_success import(data)
     assert_equal strategy("bleed"), deck("10009").auto_strategy
 
-    Card.find(900_002).update!(banned: "2020")
+    Banlist::Entry.delete_all
+    ban!(Card.find(900_002), 2020)
     assert_success import(data)
     assert_nil deck("10009").auto_strategy_id
   end
