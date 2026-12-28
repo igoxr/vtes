@@ -25,7 +25,7 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
     assert_equal 6, Card.library.count
     assert_equal 22, CardSet.count
     assert_equal 29, Printing.count
-    assert_equal [ :unlisted_v5_segment, :unmapped_set ], result.warnings.map(&:key).sort
+    assert_equal [ :banlist_changed, :unlisted_v5_segment, :unmapped_set ], result.warnings.map(&:key).sort
   end
 
   test "imported relations match the source (CAT-01, CAT-02, CAT-03)" do

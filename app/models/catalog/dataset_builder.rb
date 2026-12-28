@@ -100,6 +100,7 @@ module Catalog
       error(:empty_name, file, row, card_id: id) unless name
 
       card = common_attributes(id, kind, row)
+      error(:invalid_ban_year, file, row, card_id: id, value: card[:banned]) if card[:banned] && !card[:banned].match?(/\A\d{4}\z/)
       kind == :crypt ? add_crypt(card, file, row) : add_library(card, file, row)
       @cards[id] = card
 

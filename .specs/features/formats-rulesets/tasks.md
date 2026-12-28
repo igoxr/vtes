@@ -13,7 +13,7 @@
   Where: `Format::RulesetLoader`, `db/seeds.rb`, `lib/tasks`, `bin/docker-entrypoint`
 - [x] **S3** Banlist em tabelas, alimentada pela importação e preenchida a partir de `cards.banned` - FMT-32, FMT-36, FMT-37
   Where: migration `banlists`/`banlist_entries`, `app/models/banlist*`, `catalog/importer.rb`, `dataset_builder.rb`
-- [ ] **S4** Liberação, recusas de CSV e mensagem na execução - FMT-33, FMT-34, FMT-35, FMT-22
+- [x] **S4** Liberação, recusas de CSV e mensagem na execução - FMT-33, FMT-34, FMT-35, FMT-22
 - [ ] **S5** Cartas banidas, retiradas e inexistentes no validador, com o resultado completo - FMT-09, FMT-04, FMT-03, FMT-13
   Where: `deck/validation.rb`, `deck_imports_controller.rb`, `text_import.rb`
 - [ ] **S6** Estratégia do deck pela fonte única - FMT-23, FMT-26, FMT-28

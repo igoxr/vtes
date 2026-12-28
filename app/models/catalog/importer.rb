@@ -38,15 +38,16 @@ module Catalog
           next ImportResult.failure([ ImportError.new(key: :import_in_progress) ], warnings)
         end
 
-        too_many_missing = missing_cards_error(dataset)
-        next ImportResult.failure([ too_many_missing ], warnings) if too_many_missing
+        refusal = missing_cards_error(dataset) || Banlist::Sync.check(dataset.bans)
+        next ImportResult.failure([ refusal ], warnings) if refusal
 
         source = ::Source.fetch("vekn_cards")
         now = Time.current
         set_ids = upsert_lookups(dataset)
         CardVersion.baseline!(source)
         upsert_cards(dataset, now)
-        Banlist::Sync.apply(dataset.bans, source_url: source.url)
+        change = Banlist::Sync.apply(dataset.bans, dataset.cards.map { _1[:id] }, source_url: source.url)
+        warnings += [ banlist_message(change) ] if change
         CardVersion.record!(dataset.cards, source:, now:)
         replace_card_joins(dataset)
         printing_count = replace_printings(dataset, set_ids, source, now)
@@ -67,6 +68,13 @@ module Catalog
       return if missing.empty? || missing.size.fdiv(active.size) <= Rails.configuration.x.sources.max_card_drop
 
       ImportError.new(key: :too_many_cards_missing, value: "#{missing.size}/#{active.size}")
+    end
+
+    # The cards banned and lifted by a new banlist version, by name (FMT-22).
+    def banlist_message(change)
+      names = Card.where(id: change.banned + change.lifted).pluck(:id, :name).to_h
+      list = ->(ids) { ids.filter_map { names[_1] }.sort.join(", ").presence || "nenhuma" }
+      ImportError.new(key: :banlist_changed, value: "banidas: #{list.(change.banned)}; liberadas: #{list.(change.lifted)}")
     end
 
     def upsert_lookups(dataset)
