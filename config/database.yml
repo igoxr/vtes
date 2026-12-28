@@ -17,10 +17,10 @@ default: &default
   encoding: unicode
   # Set from the libpq variables so that code reading the config (the tests'
   # second connection) reaches the same server as Active Record. Empty is nil.
-  host: <%= ENV["PGHOST"] %>
-  port: <%= ENV["PGPORT"] %>
-  username: <%= ENV["PGUSER"] %>
-  password: <%= ENV["PGPASSWORD"] %>
+  host: <%= ENV["PGHOST"].presence.to_json %>
+  port: <%= ENV["PGPORT"].presence.to_json %>
+  username: <%= ENV["PGUSER"].presence.to_json %>
+  password: <%= ENV["PGPASSWORD"].presence.to_json %>
   # For details on connection pooling, see Rails configuration guide
   # https://guides.rubyonrails.org/configuring.html#database-pooling
   max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>

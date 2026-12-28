@@ -6,15 +6,16 @@ Aplicação Rails para Vampire: The Eternal Struggle (deckbuilder, coleção e s
 
 - Ruby 4.0.10 (`.tool-versions` para asdf e `.ruby-version`)
 - Rails 8.1.4
-- PostgreSQL 14 ou superior
+- Docker: o PostgreSQL com pgvector roda em container (`bin/db-up`)
 
 ## Variáveis de ambiente do PostgreSQL
 
 `config/database.yml` não guarda usuário nem senha. A conexão vem do ambiente:
 
 ```sh
-export PGHOST=localhost   # ou o diretório do socket Unix, por exemplo /var/run/postgresql
-export PGUSER=<usuario>
+export PGHOST=127.0.0.1   # o container do projeto (bin/db-up); o PostgreSQL do host não tem a extensão vector
+export PGPORT=5433
+export PGUSER=postgres
 export PGPASSWORD=<senha>
 ```
 

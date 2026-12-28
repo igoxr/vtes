@@ -91,6 +91,18 @@ class Knowledge::StackScriptsTest < ActiveSupport::TestCase
     assert stack("up", "--empty", tables: EMPTY).success?
   end
 
+  test "KNW-22 the application reads a database password with YAML characters as it is" do
+    before = ENV["PGPASSWORD"]
+    [ "@at", "!bang", "*star", "%percent", "a #b", "a: b", "0123", "quo\"te" ].each do |password|
+      ENV["PGPASSWORD"] = password
+      config = YAML.safe_load(ERB.new(Rails.root.join("config/database.yml").read).result, aliases: true)
+
+      assert_equal password, config.dig("production", "primary", "password")
+    end
+  ensure
+    ENV["PGPASSWORD"] = before
+  end
+
   test "KNW-23 every published port is on the loopback" do
     ports = published(stack("up"))
 

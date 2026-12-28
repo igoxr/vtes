@@ -19,10 +19,22 @@ class Knowledge::SettingsTest < ActiveSupport::TestCase
   test "KNW-12 every parameter is read from its variable" do
     env = DEFAULTS.to_h { |key, value| [ "KNOWLEDGE_#{key.upcase}", value.is_a?(String) ? "#{value}x" : (value == 0.8 ? "0.5" : "7") ] }
 
+    env["KNOWLEDGE_OLLAMA_URL"] = "http://other:1"
+
     values, log = read(env)
 
-    assert_equal DEFAULTS.to_h { |key, value| [ key, value.is_a?(String) ? "#{value}x" : (value == 0.8 ? 0.5 : 7) ] }, values
+    expected = DEFAULTS.to_h { |key, value| [ key, value.is_a?(String) ? "#{value}x" : (value == 0.8 ? 0.5 : 7) ] }
+    assert_equal expected.merge(ollama_url: "http://other:1"), values
     assert_empty log
+  end
+
+  test "KNW-12 an Ollama address that is not an http URL falls back to the default and is logged" do
+    [ "localhost:11434", "ftp://host", "http://", "http://ho st" ].each do |text|
+      values, log = read("KNOWLEDGE_OLLAMA_URL" => text)
+
+      assert_equal DEFAULTS, values, text
+      assert_includes log, "KNOWLEDGE_OLLAMA_URL"
+    end
   end
 
   test "KNW-12 an invalid value falls back to the default and is logged" do

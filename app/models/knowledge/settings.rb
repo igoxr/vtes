@@ -16,6 +16,7 @@ module Knowledge
       "KNOWLEDGE_RRF_K" => 60,
       "KNOWLEDGE_QUERY_MAX_CHARS" => 500
     }.freeze
+    URL = "KNOWLEDGE_OLLAMA_URL".freeze
     # A share of the published sections, so it lives in (0, 1].
     RATIOS = { "KNOWLEDGE_MIN_SECTION_RATIO" => 0.8 }.freeze
 
@@ -28,6 +29,7 @@ module Knowledge
     def self.from_env(env, logger: Rails.logger)
       values = {}
       TEXTS.each { |name, default| values[name] = env[name].presence || default }
+      values[URL] = url(env, URL, TEXTS.fetch(URL), logger)
       INTEGERS.each { |name, default| values[name] = integer(env, name, default, logger) }
       RATIOS.each { |name, default| values[name] = ratio(env, name, default, logger) }
       Values.new(**values.transform_keys { _1.delete_prefix("KNOWLEDGE_").downcase.to_sym })
@@ -37,6 +39,15 @@ module Knowledge
       read(env, name, default, logger, "um inteiro positivo") do |text|
         value = Integer(text, 10, exception: false)
         value if value&.positive?
+      end
+    end
+
+    def self.url(env, name, default, logger)
+      read(env, name, default, logger, "um endereço http(s)") do |text|
+        uri = URI.parse(text)
+        text if uri.is_a?(URI::HTTP) && uri.host.present?
+      rescue URI::InvalidURIError
+        nil
       end
     end
 
@@ -57,6 +68,6 @@ module Knowledge
         default
       end
     end
-    private_class_method :integer, :ratio, :read
+    private_class_method :integer, :url, :ratio, :read
   end
 end
