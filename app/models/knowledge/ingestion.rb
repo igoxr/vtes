@@ -27,11 +27,11 @@ module Knowledge
       begin
         content = read(path)
         new(document_key).check(content)
-        Submission.create!(import_run: run, document_key:, content:)
+        Submission.claim!(import_run: run, document_key:, content:)
       rescue Refused => error
         run.fail!(error.problem)
         return run
-      rescue ActiveRecord::RecordNotUnique
+      rescue Submission::Busy
         run.fail!(:knowledge_in_progress)
         return run
       end
@@ -59,7 +59,9 @@ module Knowledge
       parsed = DocumentParser.call(content)
       raise Refused, :knowledge_no_sections if parsed.sections.empty?
 
-      published = self.class.scope(@document_key).current.distinct.count(:section)
+      # By reference without the part: two sections may carry the same titles.
+      published = self.class.scope(@document_key).current.pluck(:reference)
+                      .map { _1.sub(/\A([^:]+:[^:]+):\d+\z/, "\\1") }.uniq.size
       if parsed.sections.size < published * @settings.min_section_ratio
         raise Refused, :knowledge_truncated
       end
@@ -70,10 +72,12 @@ module Knowledge
     def items(content, collected_at: Time.current)
       parsed = check(content)
       source = Source.fetch("vekn_#{@document_key}")
-      seen = Hash.new(0)
+      taken = Set.new
       parsed.sections.flat_map do |section|
-        slug = section.path.map(&:parameterize).join("/")
-        slug = "#{slug}-#{seen[slug]}" if (seen[slug] += 1) > 1
+        base = slug = section.path.map(&:parameterize).join("/")
+        number = 1
+        # A heading may itself be "Foo 2", so try until the slug is free.
+        slug = "#{base}-#{number += 1}" until taken.add?(slug)
         parts = split(section.text)
         parts.each_with_index.map do |text, index|
           Item.new(kind: "document", reference: [ @document_key, slug, (index + 1 if parts.many?) ].compact.join(":"),

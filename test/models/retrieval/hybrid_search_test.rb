@@ -74,6 +74,16 @@ class Retrieval::HybridSearchTest < ActiveSupport::TestCase
     assert_equal %w[L1 L1 L3 L4], rules.sort
   end
 
+  test "KNW-06 many matching decks do not push the official text out of a rules answer" do
+    45.times { |index| chunk("twda_deck", "twda:many#{index}", "bleed redirect", "bleed redirect", source: "krcg_twda") }
+
+    result = search("bleed redirect", include_twda: true, intent: :rules)
+
+    levels = result.hits.map { _1.chunk.source.reliability_level }
+    assert_includes references(result), "rulebook:3"
+    assert_equal levels, levels.sort_by { %w[L1 L2].include?(_1) ? 0 : 1 }
+  end
+
   test "KNW-07 a failing provider leaves the full-text and structured results, marked degraded" do
     result = search("Invented Deflection bleed", adapter: Down.new(Knowledge::Settings.current))
 

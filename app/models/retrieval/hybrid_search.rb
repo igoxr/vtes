@@ -24,14 +24,19 @@ module Retrieval
 
     def call
       validate!
-      vector, failed = vector_ids
-      fused = Fusion.call({ vector:, lexical: lexical_ids, structured: structured_ids }, k: @settings.rrf_k)
+      embedding = query_embedding
+      fused = fuse(scope, embedding)
+      if @intent == :rules
+        # Official text comes before anything else (KNW-06), so it gets candidates
+        # of its own: many decks ahead of it must not push it out.
+        official = fuse(scope.where(source_id: Source.where(reliability_level: OFFICIAL_LEVELS).select(:id)), embedding)
+        keys = official.to_set(&:key)
+        fused = official + fused.reject { keys.include?(_1.key) }
+      end
       chunks = Knowledge::Chunk.includes(:source).where(id: fused.map(&:key)).index_by(&:id)
       hits = fused.map { Hit.new(chunk: chunks.fetch(_1.key), score: _1.score, ranks: _1.ranks) }
-      # A stable partition: in a rules question official text comes before anything else (KNW-06).
-      hits = hits.partition { OFFICIAL_LEVELS.include?(_1.chunk.source.reliability_level) }.flatten(1) if @intent == :rules
 
-      Result.new(hits: hits.first(@k), degraded: failed || !scope.exists?)
+      Result.new(hits: hits.first(@k), degraded: embedding.nil? || !scope.exists?)
     end
 
     private
@@ -45,43 +50,53 @@ module Retrieval
         @include_twda ? relation : relation.where.not(kind: "twda_deck")
       end
 
-      def vector_ids
-        embedding = @adapter.embed_query(@query)
-        [ scope.nearest_neighbors(:embedding, embedding, distance: "cosine").limit(@settings.candidates).map(&:id), false ]
+      def query_embedding
+        @adapter.embed_query(@query)
       rescue Ai::Embeddings::Error => error
         Rails.logger.warn("busca sem vetores: #{error.message}")
-        [ [], true ]
+        nil
+      end
+
+      def fuse(relation, embedding)
+        Fusion.call({ vector: vector_ids(relation, embedding), lexical: lexical_ids(relation),
+                      structured: structured_ids(relation) }, k: @settings.rrf_k)
+      end
+
+      def vector_ids(relation, embedding)
+        return [] unless embedding
+
+        relation.nearest_neighbors(:embedding, embedding, distance: "cosine").limit(@settings.candidates).map(&:id)
       end
 
       # Any of the words, ranked by how many and how close.
-      def lexical_ids
+      def lexical_ids(relation)
         tsquery = Knowledge::Chunk.sanitize_sql([ "replace(plainto_tsquery('english', ?)::text, '&', '|')::tsquery", @query ])
-        scope.where("search @@ #{tsquery}")
-             .order(Arel.sql("ts_rank_cd(search, #{tsquery}) DESC"), :id)
-             .limit(@settings.candidates).pluck(:id)
+        relation.where("search @@ #{tsquery}")
+                .order(Arel.sql("ts_rank_cd(search, #{tsquery}) DESC"), :id)
+                .limit(@settings.candidates).pluck(:id)
       end
 
       # What the query names outright: a card (its text, then its rulings) or a section number.
-      def structured_ids
-        (card_ids + section_ids).first(@settings.candidates)
+      def structured_ids(relation)
+        (card_ids(relation) + section_ids(relation)).first(@settings.candidates)
       end
 
-      def card_ids
+      def card_ids(relation)
         named = Card.active
                     .where("length(cards.name) >= ? AND position(lower(unaccent(cards.name)) in lower(unaccent(?))) > 0",
                            MIN_NAME_LENGTH, @query)
                     .order(Arel.sql("length(cards.name) DESC"), :id).limit(@settings.candidates).pluck(:id)
         return [] if named.empty?
 
-        found = scope.where(kind: %w[card ruling]).where("(metadata->>'card_id')::bigint IN (?)", named)
+        found = relation.where(kind: %w[card ruling]).where("(metadata->>'card_id')::bigint IN (?)", named)
                      .pluck(:id, :kind, Arel.sql("(metadata->>'card_id')::bigint"))
         found.sort_by { |id, kind, card_id| [ named.index(card_id), kind == "card" ? 0 : 1, id ] }.map(&:first)
       end
 
-      def section_ids
+      def section_ids(relation)
         @query.scan(/\b\d+(?:\.\d+)+\b|(?<=section )\d+\b/i).flat_map do |number|
           # The number heads the section's own title, not one of its parents'.
-          scope.where(kind: "document").where("section ~ ?", "(^|> )#{Regexp.escape(number)}\\.?\\s[^>]*$")
+          relation.where(kind: "document").where("section ~ ?", "(^|> )#{Regexp.escape(number)}\\.?\\s[^>]*$")
                .order(:id).pluck(:id)
         end
       end

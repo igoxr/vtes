@@ -9,8 +9,8 @@ module Knowledge
       run = ImportRun.create!(source: Source.fetch("knowledge_index"), trigger: "cli", status: "queued",
                               submitted_at: Time.current)
       begin
-        Submission.create!(import_run: run, document_key: KEY)
-      rescue ActiveRecord::RecordNotUnique
+        Submission.claim!(import_run: run, document_key: KEY)
+      rescue Submission::Busy
         run.fail!(:knowledge_in_progress)
         return run
       end

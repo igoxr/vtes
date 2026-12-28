@@ -182,6 +182,39 @@ class Knowledge::IngestionTest < ActiveSupport::TestCase
     assert first.reload.queued?
   end
 
+  test "KNW-16 indexing and the ingestion of a document never write the same chunks together" do
+    path = write(original)
+    Knowledge::Ingestion.submit("rulebook", path)
+    assert Knowledge::Indexing.submit.failed?
+
+    Knowledge::Submission.delete_all
+    ImportRun.update_all(status: "failed", finished_at: Time.current, started_at: Time.current)
+    assert Knowledge::Indexing.submit.queued?
+    second = Knowledge::Ingestion.submit("rulebook", path)
+
+    assert second.failed?
+    assert_equal I18n.t("import_runs.problems.knowledge_in_progress"), second.messages_text
+  end
+
+  test "KNW-11 the truncation guard counts sections whose titles repeat" do
+    repeated = "<div class='item-page'>#{"<h1>1. Part</h1><p>text</p>" * 10}</div>"
+    assert ingest(write(repeated)).succeeded?
+    assert_equal 10, chunks.count
+
+    run = ingest(write("<div class='item-page'>#{"<h1>1. Part</h1><p>text</p>" * 4}</div>", "cut.html"))
+
+    assert run.failed?
+    assert_equal 10, chunks.count
+  end
+
+  test "KNW-01 a heading that already ends in a number does not collide with a repeated one" do
+    html = "<div class='item-page'><h1>Foo</h1><p>a</p><h1>Foo</h1><p>b</p><h1>Foo 2</h1><p>c</p></div>"
+
+    assert ingest(write(html)).succeeded?
+
+    assert_equal %w[rulebook:foo rulebook:foo-2 rulebook:foo-2-2], chunks.map(&:reference)
+  end
+
   test "KNW-16 a run that died is released, and a long one that is alive is not" do
     path = write(original)
     run = Knowledge::Ingestion.submit("rulebook", path)
