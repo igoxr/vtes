@@ -27,6 +27,11 @@ Nunca versione esses valores.
 - `bin/ci`: gate de qualidade local (Rubocop, auditorias de segurança, Brakeman, testes e seeds). Precisa sair com código 0 antes de cada merge.
 - `bin/rails test`: roda só a suíte de testes.
 
+## Versões
+
+A versão está em `VERSION` e o histórico em `CHANGELOG.md` (tela `/changelog`). Como subir a versão e
+publicar: [docs/versioning.md](docs/versioning.md).
+
 ## Catálogo de cartas (VEKN)
 
 O catálogo vem do ZIP oficial da VEKN (`vtescsv_utf8.zip`, CSVs em UTF-8). Para importar:
