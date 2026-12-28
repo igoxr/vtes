@@ -5,7 +5,7 @@ module Catalog
   Dataset = Data.define(
     :sets, :cards, :clans, :card_types, :artists, :disciplines,
     :card_clans, :card_card_types, :card_artists, :card_disciplines,
-    :card_discipline_requirements, :card_attributes, :printings,
+    :card_discipline_requirements, :card_attributes, :printings, :bans,
     :errors, :warnings
   ) do
     def success? = errors.empty?

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -48,6 +48,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_artists_on_name", unique: true
+  end
+
+  create_table "banlist_entries", force: :cascade do |t|
+    t.bigint "banlist_id", null: false
+    t.bigint "card_id", null: false
+    t.integer "banned_year", null: false
+    t.integer "lifted_year"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["banlist_id", "card_id", "banned_year"], name: "idx_on_banlist_id_card_id_banned_year_4dbbd84feb", unique: true
+    t.index ["card_id"], name: "index_banlist_entries_on_card_id"
+  end
+
+  create_table "banlists", force: :cascade do |t|
+    t.integer "version", null: false
+    t.date "effective_on", null: false
+    t.string "source_url"
+    t.boolean "current", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["current"], name: "index_banlists_on_current", unique: true, where: "current"
+    t.index ["version"], name: "index_banlists_on_version", unique: true
   end
 
   create_table "card_artists", force: :cascade do |t|
@@ -690,6 +712,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_100000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "banlist_entries", "banlists"
+  add_foreign_key "banlist_entries", "cards", on_delete: :restrict
   add_foreign_key "card_artists", "artists"
   add_foreign_key "card_artists", "cards", on_delete: :cascade
   add_foreign_key "card_attributes", "cards", on_delete: :cascade

@@ -40,7 +40,7 @@ module Catalog
         card_clans: @joins[:card_clans], card_card_types: @joins[:card_card_types],
         card_artists: @joins[:card_artists], card_disciplines: @joins[:card_disciplines],
         card_discipline_requirements: @joins[:card_discipline_requirements],
-        card_attributes: @joins[:card_attributes], printings: @printings,
+        card_attributes: @joins[:card_attributes], printings: @printings, bans: build_bans,
         errors: @errors, warnings: @warnings
       )
     end
@@ -48,6 +48,11 @@ module Catalog
     private
 
     def rows(name) = @tables.fetch(name).rows
+
+    # { card_id => year } of the `Banned` column (AD-063).
+    def build_bans
+      @cards.values.filter_map { |card| [ card[:id], card[:banned].to_i ] if card[:banned] }.to_h
+    end
 
     # "  x " -> "x"; "" -> nil (CAT-20: empty values are never invented).
     def value(row, column)

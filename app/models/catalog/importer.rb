@@ -46,6 +46,7 @@ module Catalog
         set_ids = upsert_lookups(dataset)
         CardVersion.baseline!(source)
         upsert_cards(dataset, now)
+        Banlist::Sync.apply(dataset.bans, source_url: source.url)
         CardVersion.record!(dataset.cards, source:, now:)
         replace_card_joins(dataset)
         printing_count = replace_printings(dataset, set_ids, source, now)

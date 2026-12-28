@@ -11,7 +11,7 @@
   Where: migration `formats`/`rulesets`, `db/rulesets/`, `app/models/format*`, `app/models/deck/validation.rb`, `legality.rb`, estatísticas, lista e sugestões, fixtures
 - [x] **S2** Carga idempotente, versões imutáveis e formato só com dados - FMT-14, FMT-15, FMT-30
   Where: `Format::RulesetLoader`, `db/seeds.rb`, `lib/tasks`, `bin/docker-entrypoint`
-- [ ] **S3** Banlist em tabelas, alimentada pela importação e preenchida a partir de `cards.banned` - FMT-32, FMT-36, FMT-37
+- [x] **S3** Banlist em tabelas, alimentada pela importação e preenchida a partir de `cards.banned` - FMT-32, FMT-36, FMT-37
   Where: migration `banlists`/`banlist_entries`, `app/models/banlist*`, `catalog/importer.rb`, `dataset_builder.rb`
 - [ ] **S4** Liberação, recusas de CSV e mensagem na execução - FMT-33, FMT-34, FMT-35, FMT-22
 - [ ] **S5** Cartas banidas, retiradas e inexistentes no validador, com o resultado completo - FMT-09, FMT-04, FMT-03, FMT-13
