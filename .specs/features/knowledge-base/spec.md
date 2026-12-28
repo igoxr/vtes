@@ -1,5 +1,7 @@
 # Knowledge Base (I4) Specification
 
+**Approved**: 2026-12-29 - user: "Spec APROVADA, versão 0.4.0 (CHANGELOG sem data)." (resposta do dono ao item 74, transmitida pelo coordenador)
+
 ## Problem Statement
 
 O Assistente (I5) e o gerador de decks (I6) precisam responder com trechos verificáveis de regras, cartas e decks. Hoje não há índice pesquisável: os documentos oficiais não estão no sistema e a busca de cartas é só por filtros. A I4 entrega a base de recuperação e a avaliação que o `EVAL-04` exige no `bin/ci`.
@@ -24,8 +26,9 @@ O Assistente (I5) e o gerador de decks (I6) precisam responder com trechos verif
 | `docker compose` e qualquer instalação no host | Não instalado; os scripts usam `docker run` |
 | TLS, proxy, backup e monitoramento dos containers | Entram com a implantação real |
 | GPU para o Ollama | A máquina não tem |
-| Ruby em container para o desenvolvimento e o `bin/ci` | Leitura da Q4, a confirmar (Q14) |
+| Ruby em container para o desenvolvimento e o `bin/ci` | Q14 |
 | Sincronização agendada ou download dos documentos oficiais | Q8: a rake lê arquivo local |
+| Reindexação automática após a sincronização das fontes | A rake `knowledge:index` é manual; o índice pode ficar atrás das cartas |
 | Ingestão de PDF | Os três documentos existem em HTML; sem gem de PDF |
 
 ---
@@ -51,21 +54,15 @@ O Assistente (I5) e o gerador de decks (I6) precisam responder com trechos verif
 | Sem registro do tipo, o dump do `schema.rb` pula a tabela que tem coluna `vector` | doc | `activerecord-8.1.4.1/lib/active_record/schema_dumper.rb:196` (`Unknown type`) |
 | `pgvector/pgvector:pg17` sobe com `vector` e `unaccent`, e responde por TCP em `127.0.0.1:5433` ao `psql` e à gem `pg` (SP-7) | sandbox | 2026-12-28: PostgreSQL 17.12, `create extension vector` ok (1.0.0), distância por `<=>` calculada; container removido depois |
 | O Ollama aceita `dimensions` em `POST /api/embed` | doc | https://github.com/ollama/ollama/blob/main/docs/api.md |
-| O modelo escolhido responde no Ollama em CPU com a dimensão configurada e latência aceitável (SP-4) | assumed | blocks: Q13 (nenhum modelo baixado) |
+| `qwen3-embedding:4b-q4_K_M` responde no Ollama em CPU com 1024 dimensões (SP-4) | sandbox | 2026-12-28, Ollama 0.40.26: consulta 0,8 s; 8 cartas (376 tokens) 9,4 s; 8 textos de deck (2672 tokens) 77 s; 3,3 GB de RAM |
 
 ## Assumptions & Open Questions
 
-Cada linha `n` é uma pergunta aberta; o padrão é a recomendação. Contexto em [perguntas.md](perguntas.md) e [modelos.md](modelos.md).
-
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| Q13 Modelo de embeddings | `qwen3-embedding:4b` (q4_K_M, 2,5 GB), 1024 dimensões | Melhor recuperação que ainda cabe na máquina; ver modelos.md | n |
-| Q14 Alcance de "tudo containerizado" | Scripts sobem a stack completa com a imagem de produção e o `deploy.yml` declara os acessórios; desenvolvimento e `bin/ci` seguem com Ruby no host, ligados aos containers | A frase da resposta ficou incompleta quanto ao ambiente | n |
-| Q15 Novos downloads | Imagem `ollama/ollama` (3,5 GB) e imagens base do `Dockerfile` | Só a `pgvector` foi autorizada | n |
-| Q16 Must never novos | N7 e N8 | Propostos depois da Q12 | n |
-| Versão | 0.4.0, entrada no `CHANGELOG.md` sem data e sem promessa de tela nova | AD-064, AD-065 | n |
+| Tempos limite e lote dos embeddings | consulta 30 s, indexação 600 s, lote 8, provisórios | O SP-4 mede e ajusta | y - Q13 |
 
-**Open questions:** Q13 (blocks, segura o SP-4), Q14, Q15, Q16 e a versão.
+**Open questions:** none - all resolved or logged above.
 
 ## Answers
 
@@ -85,6 +82,14 @@ Resposta do dono em 2026-12-29: "Q1. Em docker, script outra porta; Q2. Copiar; 
 - Q12 Must never: "De acordo" - criteria KNW-03, KNW-04, KNW-06, KNW-10, KNW-11, VIN-02
 - Downloads da imagem `pgvector/pgvector` e da gem `neighbor`, nas palavras do coordenador: "Também autorizou, em itens separados: baixar a imagem Docker pgvector/pgvector e a gem neighbor" - criteria KNW-19, KNW-09; AD-075
 - Download do `bge-m3`: "Não, outra alternativa" - Assumptions Q13
+
+Resposta do dono ao item 74, nas palavras do coordenador ("Dono respondeu no item 74 (todas as recomendações)"):
+
+- Q13 Modelo de embeddings: "qwen3-embedding:4b q4 (2,5 GB), download AUTORIZADO; timeouts provisórios query 30 s, indexação 600 s, lote 8." - criteria LLM-06, KNW-12, KNW-27; AD-071; Assumptions
+- Q14 Containerização: "stack completa em containers (Rails, PostgreSQL+pgvector, Ollama), acessórios no deploy.yml, cópia do banco em vtes_production; dev e bin/ci no host." - criteria KNW-20, KNW-22, KNW-26; AD-074
+- Q15 Downloads: "download de ollama/ollama (3,5 GB) e imagens base do Dockerfile AUTORIZADO." - criteria KNW-22, KNW-27
+- Q16 Must never novos: "N7 (nunca alterar/sobrescrever banco na cópia) e N8 (portas só em 127.0.0.1) ACEITOS." - criteria KNW-20, KNW-29, KNW-23, KNW-26
+- Aprovação e versão: "Spec APROVADA, versão 0.4.0 (CHANGELOG sem data)." - Out of Scope
 
 ## User Stories
 
@@ -126,11 +131,11 @@ Resposta do dono em 2026-12-29: "Q1. Em docker, script outra porta; Q2. Copiar; 
 **Acceptance Criteria**:
 
 1. **KNW-05** WHEN a query runs THEN the system SHALL merge the vector, full-text and structured results by Reciprocal Rank Fusion.
-2. **KNW-06** WHERE the query intent is a rules or ruling question the system SHALL rank a matching L1 or L2 chunk above every L4 or L5 chunk.
+2. **KNW-06** WHERE the query intent is a rules or ruling question the system SHALL rank a matching L1 or L2 chunk above every L3, L4 or L5 chunk.
 3. **KNW-17** WHERE the query does not ask for TWDA references the system SHALL return no TWDA deck chunk.
 4. **KNW-07** IF the embedding provider fails during a query THEN the system SHALL return the full-text and structured results and mark the result as degraded.
 5. **KNW-18** IF a query is blank or longer than `KNOWLEDGE_QUERY_MAX_CHARS` THEN the system SHALL refuse it without calling the embedding provider.
-6. **KNW-12** The system SHALL read from the environment, with a default used when the variable is absent or invalid: `KNOWLEDGE_OLLAMA_URL` (`http://127.0.0.1:11434`), `KNOWLEDGE_EMBEDDING_MODEL` (o escolhido na Q13), `KNOWLEDGE_EMBEDDING_DIMENSIONS` (1024), `KNOWLEDGE_EMBEDDING_QUERY_TIMEOUT_SECONDS` (30), `KNOWLEDGE_EMBEDDING_INDEX_TIMEOUT_SECONDS` (600), `KNOWLEDGE_EMBEDDING_BATCH_SIZE` (8), `KNOWLEDGE_CHUNK_MAX_CHARS` (4000), `KNOWLEDGE_MIN_SECTION_RATIO` (0.8), `KNOWLEDGE_SEARCH_K` (8), `KNOWLEDGE_CANDIDATES` (40), `KNOWLEDGE_RRF_K` (60) and `KNOWLEDGE_QUERY_MAX_CHARS` (500).
+6. **KNW-12** The system SHALL read from the environment, with a default used when the variable is absent or invalid: `KNOWLEDGE_OLLAMA_URL` (`http://127.0.0.1:11434`), `KNOWLEDGE_EMBEDDING_MODEL` (`qwen3-embedding:4b`), `KNOWLEDGE_EMBEDDING_DIMENSIONS` (1024), `KNOWLEDGE_EMBEDDING_QUERY_TIMEOUT_SECONDS` (30), `KNOWLEDGE_EMBEDDING_INDEX_TIMEOUT_SECONDS` (600), `KNOWLEDGE_EMBEDDING_BATCH_SIZE` (8), `KNOWLEDGE_CHUNK_MAX_CHARS` (4000), `KNOWLEDGE_MIN_SECTION_RATIO` (0.8), `KNOWLEDGE_SEARCH_K` (8), `KNOWLEDGE_CANDIDATES` (40), `KNOWLEDGE_RRF_K` (60) and `KNOWLEDGE_QUERY_MAX_CHARS` (500).
 
 **Independent Test**: consultar o índice de fixtures com o provedor falso, com e sem falha.
 
@@ -177,7 +182,7 @@ Resposta do dono em 2026-12-29: "Q1. Em docker, script outra porta; Q2. Copiar; 
 
 ## Decisões propostas
 
-Entram em `.specs/STATE.md` só com a aprovação. AD-068 e AD-069 já são do `deck-simulator`.
+Registradas em `.specs/STATE.md`. AD-068 e AD-069 são do `deck-simulator`.
 
 | AD | Decisão | Origem |
 | --- | --- | --- |

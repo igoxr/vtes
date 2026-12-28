@@ -333,6 +333,37 @@
 - **Motivo:** Q3, Q7 e Must never N1 da spec `deck-simulator`.
 - **Status:** AD-069 active.
 
+### AD-070 — Dev e test usam o pgvector em Docker na porta 5433
+- **Decisão:** o PostgreSQL de desenvolvimento e teste é o container `pgvector/pgvector:pg17` em `127.0.0.1:5433`, criado por `bin/db-up`; `vtes_development` é copiado por `bin/db-copy`, que nunca escreve na origem. O gate usa `PGHOST=127.0.0.1 PGPORT=5433`.
+- **Motivo:** dono (I4, Q1, Q2); o PostgreSQL do host não tem `vector`.
+- **Status:** active; realiza a AD-034.
+
+### AD-071 — Embeddings no Ollama em Docker com `qwen3-embedding:4b`
+- **Decisão:** `qwen3-embedding:4b` (q4), 1024 dimensões, num Ollama em container; cada trecho grava modelo e dimensão, e a busca só lê os do índice corrente.
+- **Motivo:** dono (I4, Q3, Q4, Q13).
+- **Status:** active; troca o modelo único da AD-038 para este.
+
+### AD-072 — Busca vetorial exata, sem índice aproximado
+- **Decisão:** nenhuma coluna `vector` tem HNSW ou IVFFlat enquanto o índice tiver cerca de 10 mil trechos.
+- **Motivo:** exatidão e simplicidade nesse volume.
+- **Status:** active.
+
+### AD-073 — O índice só tem fontes públicas
+- **Decisão:** documentos oficiais, cartas, rulings e decks TWDA; nunca dado de usuário. Texto oficial integral não vai ao repositório nem a página pública.
+- **Motivo:** dono (I4, Q7, Q12).
+- **Status:** active.
+
+### AD-074 — Todos os serviços containerizados por `docker run`
+- **Decisão:** `bin/stack` sobe banco, Ollama e aplicação em containers; `config/deploy.yml` declara os acessórios. Desenvolvimento e `bin/ci` seguem com Ruby no host. Sem `docker compose`.
+- **Motivo:** dono (I4, Q4, Q14).
+- **Status:** active; estende a AD-034.
+
+### AD-075 — Gem `neighbor` para o tipo `vector`
+- **Decisão:** `neighbor` registra o tipo e dá a busca por distância; o `schema.rb` continua sendo o dump.
+- **Motivo:** dono (I4, Q5).
+- **Status:** active.
+
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").
@@ -346,7 +377,7 @@
 | Navegador | nenhum (AD-014) | — | — | — |
 | Migration, config | nenhum | só o `bin/ci` | — | `bin/ci` |
 
-Execução: `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 flock /tmp/vtes-test-db.lock bin/rails test …` (ver Handoff "Ambiente"; muda para o banco Docker a partir da I4, AD-034). Gate completo: `bin/ci`. Testes nomeados pelo ID do requisito (`test "SRC-03 keeps the previous text version"`). IA e rede só por adaptadores falsos (A-06).
+Execução: `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 flock /tmp/vtes-test-db.lock bin/rails test …` (ver Handoff "Ambiente"; a partir da I4 `PGHOST=127.0.0.1 PGPORT=5433 PGPASSWORD=…`, AD-070; muda para o banco Docker a partir da I4, AD-034). Gate completo: `bin/ci`. Testes nomeados pelo ID do requisito (`test "SRC-03 keeps the previous text version"`). IA e rede só por adaptadores falsos (A-06).
 
 ## Handoff
 
