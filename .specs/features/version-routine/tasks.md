@@ -2,7 +2,7 @@
 
 **Approved**: 2026-12-28 - user: "aprova as recomendações Q1 a Q9 e a spec da rotina de versões (Q6: push da main e tag com aprovação nomeada a cada vez). (...) siga para DESIGN se couber, TASKS (validate_tasks --strict) e EXECUTE slice a slice"
 **Slice gate**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/integration test/controllers test/components test/models/changelog_test.rb test/lib`
-**Run all**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/integration/version_indicator_test.rb test/integration/changelog_page_test.rb test/models/changelog_test.rb test/lib/version_scripts_test.rb test/integration/version_guide_test.rb -v`
+**Run all**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/rails test test/integration/version_indicator_test.rb test/integration/changelog_page_test.rb test/models/changelog_test.rb test/lib/version_scripts_test.rb test/integration/version_guide_test.rb -v | sed -E 's/#test_/# /'`
 **Build**: `flock /tmp/vtes-test-db.lock env PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 bin/ci`
 
 Sem DESIGN: os padrões existentes resolvem a mudança sem decisão de arquitetura.
