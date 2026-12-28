@@ -853,6 +853,9 @@ pt-BR:
       printing_not_found: "impressão não encontrada"
       printing_ambiguous: "impressão ambígua; informe o ID da carta"
       quantity_total_exceeded: "soma das linhas desta impressão passa de 9.999"
+  deck_validations:
+    create:
+      revalidated: "Deck revalidado."
   deck_imports:
     new:
       title: "Importar texto em %{name}"
@@ -1086,6 +1089,7 @@ pt-BR:
       confirm: "Confirmar remoção"
     header:
       legal: "Deck legal"
+      revalidate: "Revalidar"
       illegal: "Fora da faixa legal"
       owner_hint: "Ajuste quantidades inline ou adicione cartas sugeridas pela TWDA"
       clans_html: "Clã %{clans}"
@@ -1147,6 +1151,7 @@ pt-BR:
       title: "Legalidade"
       legal: "Deck legal"
       unvalidated: "Não validado"
+      outdated: "Validação desatualizada: as regras ou a lista de banidas mudaram desde a última validação."
       crypt_too_small: "A cripta tem %{count} cartas; o mínimo é %{minimum}."
       library_too_small: "A biblioteca tem %{count} cartas; o mínimo é %{minimum}."
       library_too_large: "A biblioteca tem %{count} cartas; o máximo é %{maximum}."

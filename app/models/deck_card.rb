@@ -14,8 +14,8 @@ class DeckCard < ApplicationRecord
   # each classification reads every line committed before it.
   before_save :lock_deck
   before_destroy :lock_deck
-  after_save { deck.reclassify_strategy! }
-  after_destroy { deck.reclassify_strategy! }
+  after_save { deck.judged_content_changed! }
+  after_destroy { deck.judged_content_changed! }
 
   # The uniqueness validation can pass in two concurrent requests; the unique
   # index then rejects the second write, reported as the same validation error.

@@ -16,7 +16,7 @@ class Deck < ApplicationRecord
   validate :format_has_a_ruleset, if: -> { format_id_changed? && format_id.present? }
 
   # A change of format changes what the deck is judged by (FMT-12).
-  after_update :reclassify_strategy!, if: :saved_change_to_format_id?
+  after_update :judged_content_changed!, if: :saved_change_to_format_id?
 
   # Decks a viewer may read: every public one plus, when signed in, their own.
   scope :visible_to, ->(user) { user ? where(public: true).or(where(user_id: user.id)) : where(public: true) }
@@ -39,9 +39,29 @@ class Deck < ApplicationRecord
       rows = quantities_by_card_id.map { |card_id, quantity| { deck_id: id, card_id:, quantity:, created_at: now, updated_at: now } }
       DeckCard.insert_all!(rows) if rows.any?
       touch
-      reclassify_strategy!
+      judged_content_changed!
     end
     deck_cards.reset
+  end
+
+  # The owner changed the lines or the format: record what the deck is now
+  # validated against (FMT-17) and recompute its strategy, inside the caller's
+  # transaction.
+  def judged_content_changed!
+    record_validation!
+    reclassify_strategy!
+  end
+
+  def record_validation!
+    update_columns(validated_ruleset_id: ruleset&.id, validated_banlist_id: Banlist.current&.id, validated_at: Time.current)
+  end
+
+  # A newer ruleset or banlist than the recorded one (FMT-06). A deck never
+  # recorded has nothing to be outdated.
+  def validation_outdated?
+    return false unless validated_ruleset_id
+
+    validated_ruleset_id != ruleset&.id || validated_banlist_id != Banlist.current&.id
   end
 
   # Recomputes the automatic strategy from the stored lines inside the caller's

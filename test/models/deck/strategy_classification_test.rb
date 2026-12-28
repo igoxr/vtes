@@ -149,8 +149,7 @@ class Deck::StrategyClassificationTest < ActiveSupport::TestCase
 
   test "FMT-28 without a banlist the classification fails with an explicit error" do
     @deck.replace_lines!(bleed_deck_quantities)
-    Banlist::Entry.delete_all
-    Banlist.delete_all
+    drop_banlists!
 
     error = assert_raises(Banlist::NotLoaded) { @deck.reclassify_strategy! }
     assert_match "no banlist loaded", error.message

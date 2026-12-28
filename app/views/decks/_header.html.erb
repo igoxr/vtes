@@ -26,6 +26,15 @@
     <%= tag.p(t("decks.header.owner_hint"), class: "deck-page-hint") if owner %>
   </div>
 
+  <% if deck.validation_outdated? %>
+    <div class="deck-legality-warnings">
+      <ul>
+        <li><%= t("decks.legality.outdated") %></li>
+      </ul>
+      <%= button_to t("decks.header.revalidate"), deck_validation_path(deck), class: "btn btn-primary btn-sm" if owner %>
+    </div>
+  <% end %>
+
   <% unless legality.legal? %>
     <ul class="deck-legality-messages">
       <% legality.messages.each do |message| %>
