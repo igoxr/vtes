@@ -22,5 +22,5 @@ Sem DESIGN: os padrões existentes resolvem a mudança sem decisão de arquitetu
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** none
-**Walked:** pending
+**Dispatched:** Verifier em `HEAD` deste commit
+**Walked:** sem sessão, servidor local em modo de teste (só leitura), `/changelog` a 320, 768 e 1280 px: rodapé com selo, aviso, "Créditos e direitos" e `v0.1.0` sem sobreposição nem rolagem horizontal, também com os créditos abertos em 320 px (o aviso de uma linha encurta mais nessa largura); versão 0.1.0 com os badges e "Data de publicação ainda não registrada". Arquivo inválido e scripts: cobertos pelos testes.
