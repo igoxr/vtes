@@ -32,5 +32,5 @@
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** plan review returned (design.md)
-**Walked:** pendente
+**Dispatched:** plan review returned (design.md); Verifier
+**Walked:** 2026-12-28 - banco de rascunho criado do zero, sem navegador (sessão de integração em development): import, deck válido com "regras v1 · banlist v1"; ruleset v2 + CSV banindo .44 Magnum → erro e aviso de desatualizado, página da carta com o ano e filtro "banned" listando; "Revalidar" removeu o aviso. TWDA não percorrida (sem arquivo de fonte; coberta por FMT-24/28). Paridade da remoção em cópia do banco de desenvolvimento: entrada alterada → migração abortou mantendo a coluna (20 valores); restaurada → coluna e trait removidos, 20 banimentos ativos.
