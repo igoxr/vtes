@@ -27,10 +27,13 @@ class ChangelogTest < ActiveSupport::TestCase
   test "CHG-10 items with code, bold, links, addresses, issue or PR numbers and vulnerability ids are refused" do
     [ "Usa `x`.", "Muito **forte**.", "Muito __forte__.", "Veja [aqui](x).", "Veja <a href=x>.", "Veja https://exemplo.",
       "Escreva mailto:a@b.", "Visite www.exemplo.", "Visite exemplo.com agora.", "Resolve #12.", "Do PR 7.", "A issue 3.",
-      "Corrige CVE-2026-1.", "Corrige GHSA-abcd." ].each do |item|
+      "Issue: 12.", "PR: 7.", "Fecha a issue número 3.", "PR nº 7.", "Veja bit.ly/abc.", "Veja vtes.gg/x.",
+      "Veja exemplo.ai.", "Veja exemplo.xyz/pagina.", "Corrige CVE-2026-1.", "Corrige GHSA-abcd." ].each do |item|
       assert_match(/o item não pode ter/, problems(section("1.1.0", item:)).join, item)
     end
-    assert_empty problems(section("1.1.0", item: "Decks com 12 cartas, em X.Y.Z."))
+    [ "Decks com 12 cartas, em X.Y.Z.", "Importação e/ou exportação: 12 cartas.", "Disponível em número maior." ].each do |item|
+      assert_empty problems(section("1.1.0", item:)), item
+    end
   end
 
   test "CHG-10 a published version needs an item; an unpublished one does not" do

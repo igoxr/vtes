@@ -3,8 +3,8 @@ module ChangelogRules
   # Code, bold, links, addresses, issue or PR numbers and vulnerability ids.
   FORBIDDEN = /
     ` | \*\* | __ |
-    \]\s?[(\[:] | <a\b | \b[a-z][a-z+.-]*:\/\/ | \bmailto: | \bwww\. | \b[\w-]+\.(?:com|net|org|io|dev|app|br)\b |
-    \#\d+ | \b(?:PRs?|MRs?|GH|issues?|pull[ ]requests?)\b[\s-]*(?:n[º°.]\s*)?\d+ |
+    \]\s?[(\[:] | <a\b | \b[a-z][a-z+.-]*:\/\/ | \bmailto: | \bwww\. | \b[\w-]+\.(?:com|net|org|io|dev|app|br|gg|ai|ly|co|me|tv)\b | \b[\w-]+\.[a-z]{2,}\/ |
+    \#\d+ | \b(?:PRs?|MRs?|GH|issues?|pull[ ]requests?)\b[\s:-]*(?:(?:n[º°.]|n[úu]mero)\s*)?\d+ |
     \bCVE- | \bGHSA-
   /xi
 
