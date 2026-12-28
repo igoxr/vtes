@@ -43,6 +43,7 @@ module Catalog
 
         source = ::Source.fetch("vekn_cards")
         now = Time.current
+        retired_before = Card.where.not(retired_at: nil).pluck(:id)
         set_ids = upsert_lookups(dataset)
         CardVersion.baseline!(source)
         upsert_cards(dataset, now)
@@ -54,6 +55,7 @@ module Catalog
         replace_precons(precons, set_ids)
         prune_lookups(dataset)
         recompute_search_columns
+        warnings += reclassify_decks(change, retired_before)
 
         ImportResult.new(success: true, warnings:, errors: [], counts: {
           crypt: Card.active.crypt.count, library: Card.active.library.count, sets: dataset.sets.size, printings: printing_count
@@ -68,6 +70,15 @@ module Catalog
       return if missing.empty? || missing.size.fdiv(active.size) <= Rails.configuration.x.sources.max_card_drop
 
       ImportError.new(key: :too_many_cards_missing, value: "#{missing.size}/#{active.size}")
+    end
+
+    # Every deck after a new banlist; otherwise those holding a card this import
+    # retired or brought back (FMT-26, FMT-27).
+    def reclassify_decks(change, retired_before)
+      retired_after = Card.where.not(retired_at: nil).pluck(:id)
+      moved = (retired_after - retired_before) | (retired_before - retired_after)
+      scope = change ? Deck.all : Deck.where(id: DeckCard.where(card_id: moved).select(:deck_id))
+      Deck::Reclassification.call(scope).map { ImportError.new(key: :signal_timeout, value: _1) }
     end
 
     # The cards banned and lifted by a new banlist version, by name (FMT-22).

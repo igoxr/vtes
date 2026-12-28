@@ -26,6 +26,12 @@
     <%= tag.p(t("decks.header.owner_hint"), class: "deck-page-hint") if owner %>
   </div>
 
+  <% if legality.validated? %>
+    <p class="deck-validation-version">
+      <%= t("decks.legality.version", name: legality.ruleset.format.name, ruleset: legality.ruleset.version, banlist: legality.banlist.version) %>
+    </p>
+  <% end %>
+
   <% if deck.validation_outdated? %>
     <div class="deck-legality-warnings">
       <ul>

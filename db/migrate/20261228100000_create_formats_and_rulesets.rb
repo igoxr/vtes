@@ -25,7 +25,7 @@ class CreateFormatsAndRulesets < ActiveRecord::Migration[8.1]
     end
 
     [ Format, Format::Ruleset ].each(&:reset_column_information)
-    Format::RulesetLoader.call
+    Format::RulesetLoader.call(reclassify: false)
   end
 
   def down

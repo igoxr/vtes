@@ -10,10 +10,11 @@ class Deck
       Validation.groups_legal?(groups, span:)
     end
 
-    attr_reader :ruleset
+    attr_reader :ruleset, :banlist
 
     def initialize(lines, ruleset: Format.default&.current_ruleset, banlist: Banlist.current)
       @ruleset = ruleset
+      @banlist = banlist
       @validation = Validation.new(lines, ruleset:, banlist:)
     end
 

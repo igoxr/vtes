@@ -1,0 +1,25 @@
+# The reference set of the validator (FMT-07). A change of expectation is a
+# change of rules: review it with the ruleset. `banned` and `retired` name cards
+# below; `missing` is a name in no catalog; `outdated: true` records an older
+# validation before judging.
+cards:
+  g2: { kind: crypt, group: "2" }
+  g3: { kind: crypt, group: "3" }
+  g4: { kind: crypt, group: "4" }
+  lib: { kind: library }
+  banned: { kind: library }
+  retired: { kind: library }
+banned: [ banned ]
+retired: [ retired ]
+cases:
+  - { name: valid deck, lines: { g3: 12, lib: 60 }, errors: [] }
+  - { name: minimum library, lines: { g3: 12, lib: 59 }, errors: [ library_too_small ] }
+  - { name: maximum library, lines: { g3: 12, lib: 91 }, errors: [ library_too_large ] }
+  - { name: library at the maximum, lines: { g3: 12, lib: 90 }, errors: [] }
+  - { name: minimum crypt, lines: { g3: 11, lib: 60 }, errors: [ crypt_too_small ] }
+  - { name: banned card, lines: { g3: 12, lib: 59, banned: 1 }, errors: [ banned_card ] }
+  - { name: non-consecutive groups, lines: { g2: 6, g4: 6, lib: 60 }, errors: [ crypt_groups_invalid ] }
+  - { name: consecutive groups, lines: { g3: 6, g4: 6, lib: 60 }, errors: [] }
+  - { name: nonexistent card, lines: { g3: 12, lib: 60 }, missing: Nonexistent Thing, errors: [ missing_card ] }
+  - { name: retired card, lines: { g3: 12, lib: 59, retired: 1 }, errors: [ retired_card ] }
+  - { name: outdated ruleset, lines: { g3: 12, lib: 60 }, outdated: true, errors: [], warnings: [ outdated ] }

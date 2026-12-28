@@ -24,7 +24,7 @@
   Where: migration `decks`, `decks_controller.rb`, `decks/_form`, `deck_page.rb`, `list_overview.rb`
 - [x] **S9** Registro da validação, aviso de desatualizada e revalidar - FMT-17, FMT-06, FMT-18, FMT-21
   Where: `deck.rb`, `deck_card.rb`, `deck_validations_controller.rb`, rota
-- [ ] **S10** Erros separados de avisos, versões na tela, reclassificação e conjunto de referência - FMT-19, FMT-20, FMT-27, FMT-07
+- [x] **S10** Erros separados de avisos, versões na tela, reclassificação e conjunto de referência - FMT-19, FMT-20, FMT-27, FMT-07
   Where: `decks/_legality`, `deck/reclassification.rb`, `test/fixtures/files/validation_cases.yml`
 - [ ] **S11** Remoção de `cards.banned` e do trait, com prova de paridade - FMT-31, FMT-29
   Where: migration, `dataset_builder.rb`, `attribute_classifier.rb`, `card_facts.rb`

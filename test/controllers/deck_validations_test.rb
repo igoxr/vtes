@@ -20,6 +20,27 @@ class DeckValidationsTest < ActionDispatch::IntegrationTest
     format.rulesets.create!(format.rulesets.first.attributes.slice(*Format::RulesetLoader::LIMITS).merge(version: 2, current: true))
   end
 
+  test "FMT-19 blocking errors and non-blocking warnings are listed in separate blocks" do
+    @deck.deck_cards.find_by!(card: @master).update!(quantity: 59)
+    publish_ruleset
+
+    get deck_path(@deck)
+
+    assert_select ".deck-legality-messages li", 1
+    assert_select ".deck-legality-warnings", text: /#{I18n.t("decks.legality.outdated")}/
+    assert_select ".deck-legality-warnings", text: /#{Regexp.escape(css_select(".deck-legality-messages li").text.strip)}/, count: 0
+    assert_select ".deck-legality-messages", text: /#{I18n.t("decks.legality.outdated")}/, count: 0
+  end
+
+  test "FMT-20 the deck page shows format, ruleset version and banlist version" do
+    publish_ruleset
+    publish_banlist
+
+    get deck_path(@deck)
+
+    assert_select ".deck-validation-version", text: /V:EKN Standard Constructed · regras v2 · banlist v2/
+  end
+
   test "FMT-17 a change of lines or of format records ruleset, banlist and time" do
     ruleset, banlist = formats(:standard).current_ruleset.id, banlists(:current_v1).id
     assert_equal [ ruleset, banlist ], recorded.first(2)

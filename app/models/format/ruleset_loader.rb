@@ -9,19 +9,34 @@ class Format
     # A published version was edited in its file; nothing is written (FMT-15).
     class VersionChanged < StandardError; end
 
-    def self.call(directory = Rails.root.join(DIRECTORY))
-      new(directory).call
+    # `reclassify: false` for the migration that creates the tables, when there
+    # is nothing to judge decks by yet.
+    def self.call(directory = Rails.root.join(DIRECTORY), reclassify: true)
+      new(directory, reclassify:).call
     end
 
-    def initialize(directory)
+    def initialize(directory, reclassify:)
+      @reclassify = reclassify
       @files = Dir[File.join(directory, "*.yml")].sort
     end
 
     def call
-      Format.transaction { @files.filter_map { load_file(YAML.safe_load_file(_1, permitted_classes: [ Date ])) } }
+      Format.transaction do
+        changed = @files.filter_map { load_file(YAML.safe_load_file(_1, permitted_classes: [ Date ])) }
+        reclassify(changed) if @reclassify && changed.any? && Banlist.current
+        changed
+      end
     end
 
     private
+      # The default format also judges the decks that chose none (FMT-11).
+      def reclassify(formats)
+        ids = formats.map(&:id)
+        ids << nil if formats.any?(&:default_format)
+        timed_out = Deck::Reclassification.call(Deck.where(format_id: ids))
+        Rails.logger.warn("rulesets: signals timed out, decks keep their strategy: #{timed_out.join(", ")}") if timed_out.any?
+      end
+
       def load_file(data)
         format = Format.find_or_initialize_by(slug: data.fetch("slug"))
         format.update!(name: data.fetch("name"), default_format: data.fetch("default", false))
