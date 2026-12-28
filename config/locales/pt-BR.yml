@@ -959,6 +959,7 @@ pt-BR:
       add_unknown: "Linha \"%{line}\": carta não encontrada."
       add_ambiguous: "Linha \"%{line}\": nome de mais de uma carta, informe o grupo, por exemplo (G3)."
       add_total: "Linha \"%{line}\": a carta passaria de %{max} cópias."
+      empty_section: "A seção das cartas escolhidas fica sem cartas no deck salvo ou na variante: não há o que comprar."
       short_crypt: "A distribuição da cripta precisa de pelo menos %{total} cartas na cripta, no deck salvo e na variante."
       too_big: "A simulação aceita até %{max} cartas na cripta ou na biblioteca e %{distinct} cartas diferentes no total."
   deck_comparisons:

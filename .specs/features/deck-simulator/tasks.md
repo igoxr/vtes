@@ -14,9 +14,11 @@
 - [x] **S3** Comparação com variante - SIM-03, SIM-16, SIM-17
 - [x] **S4** Capacidade da cripta - SIM-06, SIM-18, SIM-19, SIM-25
 
+- [x] **S5** Fechamento: limites por variável de ambiente, seção vazia e deploy - SIM-26..30
+
 ## Handoff
 
-**Settled mid-build:** none
+**Settled mid-build:** fechamento (2026-12-29): "confirma as 3 decisões (limite de 200 cartas, aviso de tolerância, cripta com mínimo de 4), \"mas mantenha em variáveis\"; corrigir as duas ressalvas; merge, push e tag v0.3.0 aprovados."
 **Dispatched:** plan review (returned: 0 Blockers, 5 Majors, todos corrigidos); Verifier em 0593c56, returned (PASS)
 **Walked:** pelos testes de integração (sem navegador, AD-014): P1 - logado, "Simular" no deck, marcar cartas, ver estimativa, exato e aviso; P2 variante - quantidades e "2x Nome", duas colunas, deck intacto; P2 cripta - "Simular cripta", linhas por capacidade
 

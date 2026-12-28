@@ -15,4 +15,6 @@ O mesmo conteúdo de deck, seed e número de amostras dá o mesmo resultado, na 
 
 ## Limites
 
-Até 200 cartas na cripta, 200 na biblioteca e 200 cartas diferentes; até 50 linhas acrescentadas à variante; seed de até 18 dígitos. O número de amostras e a tolerância vêm das variáveis de ambiente descritas no [README](../README.md#simulador-de-compras).
+Por padrão, até 200 cartas na cripta ou na biblioteca (`DECK_SIM_MAX_SECTION_CARDS`) e 200 cartas diferentes (`DECK_SIM_MAX_DISTINCT_CARDS`); o modo cripta pede pelo menos 4 cartas na cripta (`DECK_SIM_CRYPT_MIN_CARDS`, nunca menos que 4). Até 50 linhas acrescentadas à variante e seed de até 18 dígitos, fixos.
+
+Esses limites, o número de amostras e a tolerância vêm das variáveis de ambiente descritas no [README](../README.md#simulador-de-compras). Em produção, `config/deploy.yml` as repassa.

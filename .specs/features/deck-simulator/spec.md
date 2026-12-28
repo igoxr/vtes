@@ -37,7 +37,7 @@ O jogador não tem como saber a chance de comprar certas cartas na mão inicial,
 | N1 | A simulação alterar o deck salvo ou gravar a variante | SIM-07 |
 | N2 | Um usuário ver o deck privado de outro pela simulação | SIM-08 |
 | N3 | O resultado sugerir chance de vitória ou de partida | SIM-05 |
-| N4 | Um pedido grande prender o servidor | SIM-04, SIM-24 |
+| N4 | Um pedido grande prender o servidor | SIM-04, SIM-24, SIM-26, SIM-27 |
 
 ## External behavior
 
@@ -48,9 +48,9 @@ None - nenhum terceiro é chamado; o cálculo é local e sem rede.
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
 | Nomes das variáveis | `DECK_SIM_SAMPLES_DEFAULT`, `DECK_SIM_SAMPLES_MIN`, `DECK_SIM_SAMPLES_MAX`, `DECK_SIM_TOLERANCE_POINTS` | O dono mandou nomeá-las | y - Q1 delegated |
-| Uso da tolerância em execução | A tela mostra a tolerância e avisa quando a diferença para o exato a ultrapassa | Sem um leitor a variável não teria efeito. Decidido pelo agente depois da aprovação; o dono confirma no fechamento. | y - Q1 delegated |
-| Teto de tamanho da seção | Seção com mais de 200 cartas, ou mais de 200 cartas distintas no total, não é simulada | Sem teto, n = tamanho da seção com o máximo de amostras prende o servidor (N4); medido: 1,07 s nas duas versões (Ruby direto, 200 cartas, 100.000 amostras) e 4,4 s no pior pedido completo no ambiente de teste (Verifier); o endereço GET tem limite de 10 KB; um deck legal tem até 90 na biblioteca. Decidido pelo agente depois da aprovação; o dono confirma no fechamento. | y - Q11 delegated |
-| Cripta com variante (SIM-19, SIM-25) | Compara as duas versões; qualquer uma com menos de 4 cartas recusa | Decorre do SIM-03. Decidido pelo agente depois da aprovação; o dono confirma no fechamento. | y - Q3 delegated |
+| Uso da tolerância em execução | A tela mostra a tolerância e avisa quando a diferença para o exato a ultrapassa | Sem um leitor a variável não teria efeito. Confirmado pelo dono em 2026-12-29 (Answers, Fechamento), com o valor em variável de ambiente. | y - Q1 delegated |
+| Teto de tamanho da seção | Seção com mais de 200 cartas, ou mais de 200 cartas distintas no total, não é simulada | Sem teto, n = tamanho da seção com o máximo de amostras prende o servidor (N4); medido: 1,07 s nas duas versões (Ruby direto, 200 cartas, 100.000 amostras) e 4,4 s no pior pedido completo no ambiente de teste (Verifier); o endereço GET tem limite de 10 KB; um deck legal tem até 90 na biblioteca. Confirmado pelo dono em 2026-12-29 (Answers, Fechamento), com o valor em variável de ambiente. | y - Q11 delegated |
+| Cripta com variante (SIM-19, SIM-25) | Compara as duas versões; qualquer uma com menos de 4 cartas recusa | Decorre do SIM-03. Confirmado pelo dono em 2026-12-29 (Answers, Fechamento), com o valor em variável de ambiente. | y - Q3 delegated |
 
 **Open questions:** none - Q1–Q11 respondidas.
 
@@ -68,6 +68,7 @@ Decisão do dono de 2026-12-29, repassada pelo coordenador (task_765ea5f9aea6).
 - Q8 Número de compras: "aprovo as recomendações Q1 a Q11, com a ressalva de que para Q1 quero variáveis de ambiente para padrão, mínimo, máximo e percentuais." - criteria SIM-10, SIM-23
 - Q9 Deck ilegal: "aprovo as recomendações Q1 a Q11, com a ressalva de que para Q1 quero variáveis de ambiente para padrão, mínimo, máximo e percentuais." - criteria SIM-13
 - Q10 Lugar na UI: "aprovo as recomendações Q1 a Q11, com a ressalva de que para Q1 quero variáveis de ambiente para padrão, mínimo, máximo e percentuais." - criteria SIM-15
+- Fechamento (2026-12-29), limite de cartas, aviso de tolerância e mínimo de 4 na cripta: o dono "confirma as 3 decisões (limite de 200 cartas, aviso de tolerância, cripta com mínimo de 4), \"mas mantenha em variáveis\"; corrigir as duas ressalvas; merge, push e tag v0.3.0 aprovados." - criteria SIM-19, SIM-23, SIM-24, SIM-26, SIM-27, SIM-28, SIM-29, SIM-30
 - Q11 O que nunca pode acontecer: "aprovo as recomendações Q1 a Q11, com a ressalva de que para Q1 quero variáveis de ambiente para padrão, mínimo, máximo e percentuais." - criteria SIM-04, SIM-05, SIM-07, SIM-08, SIM-24
 
 ## Decisões
@@ -102,7 +103,12 @@ AD-068 e AD-069 em `.specs/STATE.md`.
 15. **SIM-21** IF one of those variables is not a positive integer THEN the system SHALL use its default and log a warning naming it, without failing.
 16. **SIM-22** IF the resulting minimum, default and maximum do not satisfy minimum <= default <= maximum THEN the system SHALL use the three defaults and log a warning.
 17. **SIM-23** WHEN a probability result is shown THEN the system SHALL show the tolerance and, IF the estimate differs from the exact value by more than it, a pt-BR notice.
-18. **SIM-24** IF the crypt or the library of the saved deck or of the variant has more than 200 cards, or the two together have more than 200 distinct cards, THEN the system SHALL show a pt-BR message stating the limit, without the form when the saved deck alone is over it, and SHALL show no result.
+18. **SIM-24** IF the crypt or the library of the saved deck or of the variant has more cards than the configured section maximum (default 200), or the two together have more distinct cards than the configured maximum (default 200), THEN the system SHALL show a pt-BR message stating the limits, without the form when the saved deck alone is over them, and SHALL show no result.
+19. **SIM-26** WHERE `DECK_SIM_MAX_SECTION_CARDS` is set to a positive integer the system SHALL use it as the section maximum, and IF it is not one THEN the system SHALL use 200 and log a warning naming it.
+20. **SIM-27** WHERE `DECK_SIM_MAX_DISTINCT_CARDS` is set to a positive integer the system SHALL use it as the distinct cards maximum, and IF it is not one THEN the system SHALL use 200 and log a warning naming it.
+21. **SIM-28** WHERE `DECK_SIM_CRYPT_MIN_CARDS` is set to an integer of at least 4 the system SHALL use it as the crypt minimum, and IF it is not one THEN the system SHALL use 4 and log a warning naming it.
+22. **SIM-29** IF the section of the chosen cards has no cards in the saved deck or in the variant THEN the system SHALL show a pt-BR message saying so and no range message.
+23. **SIM-30** The deploy configuration SHALL pass every `DECK_SIM_*` variable to the application.
 
 **Independent Test**: Simular um conjunto com seed fixa duas vezes e conferir resultado igual e próximo do exato.
 
@@ -122,7 +128,7 @@ AD-068 e AD-069 em `.specs/STATE.md`.
 
 1. **SIM-06** WHEN the user simulates the crypt THEN the system SHALL return, for each capacity present, the average number of vampires of that capacity among the 4 drawn and the chance of drawing at least one, each as estimate and exact value.
 2. **SIM-18** WHEN a crypt card has no capacity THEN the system SHALL count it in a row labelled "Sem capacidade".
-3. **SIM-19** IF the crypt of the saved deck or of the variant has fewer than 4 cards THEN the system SHALL show a pt-BR message and SHALL show no crypt distribution.
+3. **SIM-19** IF the crypt of the saved deck or of the variant has fewer cards than the configured minimum (default 4) THEN the system SHALL show a pt-BR message and SHALL show no crypt distribution.
 
 4. **SIM-25** WHEN the user simulates the crypt with an edited variant THEN the system SHALL show both distributions side by side, a capacity absent from one side showing 0 there.
 

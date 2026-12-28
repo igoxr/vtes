@@ -339,4 +339,36 @@ class DeckSimulationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "0,0% (exato 0,0%)", saved_three[2]
     assert_match(/exato 2,00/, saved_three[3])
   end
+  test "SIM-26 applies the configured section maximum" do
+    sign_in_as @one
+
+    with_env("DECK_SIM_MAX_SECTION_CARDS" => "50") do
+      get deck_simulation_path(@deck)
+      assert_select ".simulation-blocked", /até 50 cartas/
+    end
+  end
+
+  test "SIM-27 applies the configured distinct cards maximum" do
+    sign_in_as @one
+
+    with_env("DECK_SIM_MAX_DISTINCT_CARDS" => "2") do
+      get deck_simulation_path(@deck)
+      assert_select ".simulation-blocked", /2 cartas diferentes/
+    end
+  end
+
+  test "SIM-28 applies the configured crypt minimum" do
+    sign_in_as @one
+
+    with_env("DECK_SIM_CRYPT_MIN_CARDS" => "12") do
+      assert_refused(/pelo menos 12 cartas na cripta/, mode: "crypt")
+    end
+  end
+
+  test "SIM-29 says the section has no cards instead of a range up to 0" do
+    sign_in_as @one
+
+    assert_refused(/\AA seção das cartas escolhidas fica sem cartas/, qty: { @action.id => "0", @doll.id => "0" })
+    assert_select "ul.error li", 1
+  end
 end

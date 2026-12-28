@@ -30,8 +30,11 @@ Uso e limites em [docs/deck-simulator.md](docs/deck-simulator.md). Variáveis de
 | `DECK_SIM_SAMPLES_MIN` | 1000 | mínimo aceito |
 | `DECK_SIM_SAMPLES_MAX` | 100000 | máximo aceito; o custo de cada pedido cresce com ele |
 | `DECK_SIM_TOLERANCE_POINTS` | 2 | diferença, em pontos percentuais, entre a estimativa e o valor exato a partir da qual a tela avisa |
+| `DECK_SIM_MAX_SECTION_CARDS` | 200 | máximo de cartas na cripta ou na biblioteca |
+| `DECK_SIM_MAX_DISTINCT_CARDS` | 200 | máximo de cartas diferentes no total; muito acima de 200, o endereço do formulário pode passar do limite do servidor |
+| `DECK_SIM_CRYPT_MIN_CARDS` | 4 | mínimo de cartas para o modo cripta; abaixo de 4 (a compra inicial) é inválido |
 
-Todas são inteiros positivos, com mínimo <= padrão <= máximo. Um valor inválido é trocado pelo padrão e registrado como aviso no log; se a ordem não valer, as três variáveis de amostras voltam ao padrão.
+No deploy, `config/deploy.yml` repassa as variáveis definidas na máquina que publica. Todas são inteiros positivos, com mínimo <= padrão <= máximo. Um valor inválido é trocado pelo padrão e registrado como aviso no log; se a ordem não valer, as três variáveis de amostras voltam ao padrão.
 
 ## Comandos
 

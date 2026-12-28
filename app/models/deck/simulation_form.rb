@@ -2,8 +2,6 @@ class Deck
   # Reads and validates the simulator's query string (AD-069). Nothing here writes.
   class SimulationForm
     DEFAULT_DRAWS = { "crypt" => 4, "library" => 7 }.freeze
-    MAX_SECTION_CARDS = 200
-    MAX_DISTINCT_CARDS = 200
     MAX_ADD_LINES = 50
     ADD_LINE = /\A(\d{1,3})\s*x\s+(.+)\z/i
     QUANTITY = /\A\d{1,3}\z/
@@ -36,13 +34,13 @@ class Deck
     # Over a limit, the screen shows only the message: the form itself would not fit a query (SIM-24).
     def blocked? = too_big?(@saved_lines)
 
-    def limit_message = error(:too_big, max: MAX_SECTION_CARDS, distinct: MAX_DISTINCT_CARDS)
+    def limit_message = error(:too_big, max: settings.max_section_cards, distinct: settings.max_distinct_cards)
 
     def valid?
       return false if blocked?
 
       errors.concat(@variant_errors)
-      add_error(:too_big, max: MAX_SECTION_CARDS, distinct: MAX_DISTINCT_CARDS) if too_big?(variant_lines, distinct: @rows.size)
+      errors << limit_message if too_big?(variant_lines, distinct: @rows.size)
       @samples = read_samples
       @seed = read_seed
       if mode == "crypt"
@@ -70,8 +68,8 @@ class Deck
     private
 
     def too_big?(lines, distinct: lines.size)
-      distinct > MAX_DISTINCT_CARDS ||
-        lines.group_by { _1.card.kind }.values.any? { |section| section.sum(&:quantity) > MAX_SECTION_CARDS }
+      distinct > settings.max_distinct_cards ||
+        lines.group_by { _1.card.kind }.values.any? { |section| section.sum(&:quantity) > settings.max_section_cards }
     end
 
     # The submitted variant quantities, by card id as text.
@@ -184,9 +182,9 @@ class Deck
 
     def check_crypt
       short = [ @saved_lines, variant_lines ].any? do |lines|
-        lines.select { _1.card.crypt? }.sum(&:quantity) < Simulator::CRYPT_DRAW
+        lines.select { _1.card.crypt? }.sum(&:quantity) < settings.crypt_min_cards
       end
-      add_error(:short_crypt, total: Simulator::CRYPT_DRAW) if short
+      add_error(:short_crypt, total: settings.crypt_min_cards) if short
     end
 
     def read_cards
@@ -205,6 +203,8 @@ class Deck
 
     def read_draws
       size = section_size
+      return add_error(:empty_section) if size.zero?
+
       @draws = bounded(:n, default: [ DEFAULT_DRAWS.fetch(@section), size ].min, max: size)
       add_error(:invalid_draws, max: size) unless @draws
 

@@ -23,7 +23,7 @@ flowchart TD
 
 | Peça | Local | Interface |
 | --- | --- | --- |
-| Configuração | `app/models/deck/simulation_settings.rb` | `Deck::SimulationSettings.current` → `from_env(ENV)`; `from_env(env, logger: Rails.logger)` → `Data(default_samples, min_samples, max_samples, tolerance_points)`. Lida a cada pedido; vazio = default sem aviso |
+| Configuração | `app/models/deck/simulation_settings.rb` | `Deck::SimulationSettings.current` → `from_env(ENV)`; `from_env(env, logger: Rails.logger)` → `Data(default_samples, min_samples, max_samples, tolerance_points, max_section_cards, max_distinct_cards, crypt_min_cards)`; mínimo da cripta abaixo de 4 é inválido; `config/deploy.yml` repassa as sete variáveis. Lida a cada pedido; vazio = default sem aviso |
 | Exato | `app/models/deck/hypergeometric.rb` | `Deck::Hypergeometric.at_least(population:, successes:, draws:, at_least:)` → Float 0..1, por `Rational` sobre combinações inteiras |
 | Amostragem | `app/models/deck/simulator.rb` | `new(lines, seed:, samples:)`; `lines` respondem a `card` e `quantity`; `draw_probability(section:, card_ids:, at_least:, draws:)` → `Estimate(monte_carlo, exact)`; `crypt_capacity_distribution` (4 compras) → `{ capacity => (average, average_exact, chance, chance_exact) }`, chave nil = sem capacidade. Cada chamada cria seu `Random.new(seed)` |
 | Entrada | `app/models/deck/simulation_form.rb` | `new(deck, params, settings:)`; expõe `saved_lines`, `rows`, `variant_lines`, `errors`, `seed`, `samples`, `draws`, `at_least`, `card_ids`, `mode` (`probability`/`crypt`/nil), `canonical_params`, `canonical?` |
@@ -40,8 +40,8 @@ flowchart TD
 ## Regras
 
 - Limites de `n` e `k` valem contra a menor das seções comparadas (salvo e variante): n maior que a seção de qualquer das duas é erro.
-- Os tetos (200 cartas por seção, 200 cartas distintas somando as duas seções) são conferidos antes de expandir qualquer linha e já no primeiro GET; se o deck salvo passa deles, a tela mostra só a mensagem, sem formulário (o formulário estouraria os 10 KB de query do Puma).
-- Modo cripta: compara salvo e variante; qualquer das duas com menos de 4 cartas dá a mensagem do SIM-19 e nenhuma distribuição; capacidade ausente de um lado mostra 0 nele. Sem variante, mostra uma coluna.
+- Os tetos (configuráveis; padrão 200 cartas por seção e 200 cartas distintas somando as duas seções) são conferidos antes de expandir qualquer linha e já no primeiro GET; se o deck salvo passa deles, a tela mostra só a mensagem, sem formulário (o formulário estouraria os 10 KB de query do Puma).
+- Modo cripta: compara salvo e variante; qualquer das duas com menos cartas que o mínimo configurado (padrão 4) dá a mensagem do SIM-19 e nenhuma distribuição; capacidade ausente de um lado mostra 0 nele. Sem variante, mostra uma coluna.
 - Cartas selecionáveis: as do salvo e as da variante. O formulário re-renderizado, também o de erro, lista as acrescentadas. Id fora dessas é campo `cards` inválido.
 - Ao re-renderizar, `qty[id]` é preenchido com o valor antes dos acréscimos (parâmetro ou salvo), `add` mantém o texto, e carta que só existe por `add` não tem campo `qty`; reenviar dá a mesma variante.
 - Amostragem: a seção vira um array ordenado por `card_id` (AD-068), uma posição por cópia; cada amostra é `population.sample(n, random:)`.
