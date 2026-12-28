@@ -14,6 +14,7 @@ os itens agrupados em Adicionado, Modificado, Corrigido e Segurança.
 ### Modificado
 
 - A lista de cartas banidas passa a ser única para a conferência dos decks, as estratégias, os decks de torneios e a página e a busca de cartas, e é atualizada junto com o catálogo.
+- A conferência das regras passa a reprovar decks com cartas banidas ou retiradas do catálogo.
 - A estratégia dos decks é recalculada quando as regras ou a lista de banidas mudam.
 
 ## 0.1.1 - 2026-12-28 11:50
