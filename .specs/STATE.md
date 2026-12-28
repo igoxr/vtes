@@ -351,7 +351,7 @@
 ### AD-073 — O índice só tem fontes públicas
 - **Decisão:** documentos oficiais, cartas, rulings e decks TWDA; nunca dado de usuário. Texto oficial integral não vai ao repositório nem a página pública.
 - **Motivo:** dono (I4, Q7, Q12).
-- **Status:** active.
+- **Status:** superseded by AD-076 no texto oficial no repositório; o resto vale.
 
 ### AD-074 — Todos os serviços containerizados por `docker run`
 - **Decisão:** `bin/stack` sobe banco, Ollama e aplicação em containers; `config/deploy.yml` declara os acessórios. Desenvolvimento e `bin/ci` seguem com Ruby no host. Sem `docker compose`.
@@ -361,6 +361,21 @@
 ### AD-075 — Gem `neighbor` para o tipo `vector`
 - **Decisão:** `neighbor` registra o tipo e dá a busca por distância; o `schema.rb` continua sendo o dump.
 - **Motivo:** dono (I4, Q5).
+- **Status:** active.
+
+### AD-076 — A pasta de fontes é versionada e vai na imagem
+- **Decisão:** `resources/knowledge/` entra no git e na imagem Docker: os três documentos oficiais (só o texto que o parser lê), guias e listas. Nada dela é servido por rota ou diretório público. Substitui, na AD-073 e na Q7 da I4, "texto oficial integral não vai ao repositório".
+- **Motivo:** dono (I4.1, Q1): os documentos são públicos e o servidor precisa se reconstruir do código versionado.
+- **Status:** active.
+
+### AD-077 — Guias da comunidade no índice como L4, não oficiais
+- **Decisão:** guias e listas da comunidade são indexados com nível `L4`, abaixo do oficial em pergunta de regra, com autor e "não oficial" na citação. `retired: true` no manifesto só os esconde da busca. Revê a Q10 da spec guarda-chuva e o KNW-10 da I4.
+- **Motivo:** dono (I4.1, Q5 a Q7 e Q11).
+- **Status:** active.
+
+### AD-078 — Uma rotina agendada mantém o índice
+- **Decisão:** `Knowledge::Routine` roda de hora em hora no Solid Queue, em janelas retomáveis, com advisory lock; com banco vazio ela pede o `Sources::SyncJob`. Ela nunca baixa modelo, imagem ou documento.
+- **Motivo:** dono (I4.1, Q2, Q8, Q9): sem operador em staging e reconstrução do zero.
 - **Status:** active.
 
 
