@@ -1,0 +1,22 @@
+# The set bin/ci evaluates, over the invented index of the test.
+- id: rules-01
+  category: rules
+  question: "What makes the prey lose pool when bleeding?"
+  expected_sources: ["rulebook:3-bleeding"]
+  expected_facts: ["a bleed removes pool"]
+  expected_answer_type: explanation
+  citation_required: true
+- id: card-01
+  category: card
+  question: "What does Invented Deflection do?"
+  expected_sources: ["card:200001"]
+  expected_facts: ["redirects a bleed"]
+  expected_answer_type: card_text
+  citation_required: true
+- id: twda-01
+  category: twda
+  question: "Show the deck Night Bleeders"
+  expected_sources: ["twda:d1"]
+  expected_facts: ["a deck by that name"]
+  expected_answer_type: deck_reference
+  citation_required: true

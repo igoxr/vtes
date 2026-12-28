@@ -21,4 +21,15 @@ namespace :knowledge do
   task index: :environment do
     report.call(Knowledge::Indexing.submit)
   end
+
+  desc "Measure the retrieval over the golden set: bin/rails knowledge:evaluate [GOLDEN=/path.yml]"
+  task evaluate: :environment do
+    report = Evaluation::Retrieval.call(Evaluation::GoldenSet.load(ENV["GOLDEN"].presence || Evaluation::GoldenSet::DEFAULT_PATH))
+
+    puts format("%-12s %4s %9s %12s %6s %8s", "categoria", "n", "Recall@#{report.k}", "Precision@#{report.k}", "MRR", "NDCG@#{report.k}")
+    report.categories.each do |name, m|
+      puts format("%-12s %4d %9.3f %12.3f %6.3f %8.3f", name, m.entries, m.recall, m.precision, m.mrr, m.ndcg)
+    end
+    puts "consultas degradadas: #{report.degraded}" if report.degraded.positive?
+  end
 end

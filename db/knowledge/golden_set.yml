@@ -1,0 +1,424 @@
+# Golden set of the retrieval, over the real corpus (rake knowledge:evaluate).
+# Drafted by the agent for the owner's review: facts say what an answer must cover.
+# A source matches a chunk by its reference or what is under it.
+
+- id: rules-01
+  category: "rules"
+  question: "What is the object of the game?"
+  expected_sources: ["rulebook:1-introduction/object-of-the-game"]
+  expected_facts: ["the goal of each Methuselah"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-02
+  category: "rules"
+  question: "Qual é o objetivo do jogo?"
+  expected_sources: ["rulebook:1-introduction/object-of-the-game"]
+  expected_facts: ["the goal of each Methuselah"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-03
+  category: "rules"
+  question: "What are crypt cards?"
+  expected_sources: ["rulebook:2-card-types/crypt-cards"]
+  expected_facts: ["what goes in the crypt"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-04
+  category: "rules"
+  question: "Que tipos de carta existem na library?"
+  expected_sources: ["rulebook:2-card-types"]
+  expected_facts: ["the library card types"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-05
+  category: "rules"
+  question: "How does a master card work?"
+  expected_sources: ["rulebook:2-card-types/master-cards"]
+  expected_facts: ["when master cards are played"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-06
+  category: "rules"
+  question: "How is the game set up before the first turn?"
+  expected_sources: ["rulebook:3-playing-the-game/game-setup"]
+  expected_facts: ["the setup steps"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-07
+  category: "rules"
+  question: "O que significam os termos lock e unlock?"
+  expected_sources: ["rulebook:3-playing-the-game/important-terms-in-the-game"]
+  expected_facts: ["meaning of lock and unlock"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-08
+  category: "rules"
+  question: "What happens in the unlock phase?"
+  expected_sources: ["rulebook:1-unlock-phase"]
+  expected_facts: ["what the unlock phase does"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-09
+  category: "rules"
+  question: "What can I do during the master phase?"
+  expected_sources: ["rulebook:2-master-phase"]
+  expected_facts: ["master phase actions"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-10
+  category: "rules"
+  question: "How does a bleed action work?"
+  expected_sources: ["rulebook:3-minion-phase/bleed"]
+  expected_facts: ["how a bleed resolves"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-11
+  category: "rules"
+  question: "Como um vampiro caça?"
+  expected_sources: ["rulebook:3-minion-phase/hunt"]
+  expected_facts: ["the hunt action"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-12
+  category: "rules"
+  question: "How does a minion equip?"
+  expected_sources: ["rulebook:3-minion-phase/equip"]
+  expected_facts: ["the equip action"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-13
+  category: "rules"
+  question: "What is a political action and how are votes cast?"
+  expected_sources: ["rulebook:3-minion-phase/political-action", "rulebook:3-minion-phase/politics"]
+  expected_facts: ["referendum and votes"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-14
+  category: "rules"
+  question: "What happens when a vampire goes to torpor?"
+  expected_sources: ["rulebook:3-minion-phase/torpor", "rulebook:3-minion-phase/leave-torpor-see-torpor"]
+  expected_facts: ["torpor effects"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-15
+  category: "rules"
+  question: "What is diablerie?"
+  expected_sources: ["rulebook:3-minion-phase/diablerie", "rulebook:3-minion-phase/diablerise-a-vampire-in-torpor"]
+  expected_facts: ["diablerie consequences"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-16
+  category: "rules"
+  question: "How does combat proceed?"
+  expected_sources: ["rulebook:3-minion-phase/combat"]
+  expected_facts: ["the steps of combat"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-17
+  category: "rules"
+  question: "How does the influence phase work?"
+  expected_sources: ["rulebook:4-influence-phase"]
+  expected_facts: ["transfers"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-18
+  category: "rules"
+  question: "Como o jogo termina e quem vence?"
+  expected_sources: ["rulebook:5-ending-the-game"]
+  expected_facts: ["end of game and victory points"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: rules-19
+  category: "rules"
+  question: "What are the sects of vampires?"
+  expected_sources: ["rulebook:6-vampire-sects"]
+  expected_facts: ["the sects"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: tournament-01
+  category: "tournament"
+  question: "Who is allowed to play in a sanctioned tournament?"
+  expected_sources: ["tournament_rules:1-general-v-ekn-tournament-rules/1-1-player-eligibility"]
+  expected_facts: ["eligibility conditions"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: tournament-02
+  category: "tournament"
+  question: "Posso fazer anotações durante a partida?"
+  expected_sources: ["tournament_rules:1-general-v-ekn-tournament-rules/1-4-taking-notes"]
+  expected_facts: ["rule on notes"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: tournament-03
+  category: "tournament"
+  question: "Can I use my phone during a game?"
+  expected_sources: ["tournament_rules:1-general-v-ekn-tournament-rules/1-5-electronic-devices"]
+  expected_facts: ["rule on electronic devices"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: tournament-04
+  category: "tournament"
+  question: "What must a player do at a tournament?"
+  expected_sources: ["tournament_rules:2-tournament-responsibilities/2-3-player-responsibilities"]
+  expected_facts: ["player duties"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: tournament-05
+  category: "tournament"
+  question: "Can a player appeal a judge's ruling?"
+  expected_sources: ["tournament_rules:2-tournament-responsibilities/2-7-appeals-to-the-head-judge"]
+  expected_facts: ["appeal to the head judge"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: tournament-06
+  category: "tournament"
+  question: "How are players seated in the final round?"
+  expected_sources: ["tournament_rules:3-tournament-mechanics/3-1-round-structure/3-1-3-final-round-seating"]
+  expected_facts: ["final seating procedure"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: tournament-07
+  category: "tournament"
+  question: "What happens if a player arrives late?"
+  expected_sources: ["tournament_rules:3-tournament-mechanics/3-3-tardiness/3-3-1-late-arrivals"]
+  expected_facts: ["late arrival consequences"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: tournament-08
+  category: "tournament"
+  question: "É permitido combinar um empate intencional?"
+  expected_sources: ["tournament_rules:3-tournament-mechanics/3-6-intentional-draw"]
+  expected_facts: ["rule on intentional draws"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: tournament-09
+  category: "tournament"
+  question: "How is the game winner determined?"
+  expected_sources: ["tournament_rules:3-tournament-mechanics/3-7-determining-a-game-winner"]
+  expected_facts: ["game win and victory points"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: tournament-10
+  category: "tournament"
+  question: "Posso usar cartas proxy?"
+  expected_sources: ["tournament_rules:4-tournament-game-rules/4-5-proxy-cards"]
+  expected_facts: ["when proxies are allowed"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: tournament-11
+  category: "tournament"
+  question: "What does play to win mean?"
+  expected_sources: ["tournament_rules:4-tournament-game-rules/4-8-play-to-win"]
+  expected_facts: ["the play to win obligation"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: tournament-12
+  category: "tournament"
+  question: "What is the policy on marked cards?"
+  expected_sources: ["tournament_rules:5-tournament-violations/5-4-marked-cards"]
+  expected_facts: ["marked cards policy"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: tournament-13
+  category: "tournament"
+  question: "What is the minimum and maximum library size in constructed?"
+  expected_sources: ["tournament_rules:6-constructed-tournament-rules/6-2-constructed-deck-size-limits"]
+  expected_facts: ["size limits of crypt and library"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: tournament-14
+  category: "tournament"
+  question: "Como registrar o deck num torneio constructed?"
+  expected_sources: ["tournament_rules:6-constructed-tournament-rules/6-3-constructed-deck-registration"]
+  expected_facts: ["deck registration"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: conduct-01
+  category: "conduct"
+  question: "What is a caution?"
+  expected_sources: ["judges_guide:1-general-philosophy/1-1-definition-of-penalties/1-1-1-caution"]
+  expected_facts: ["definition of caution"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: conduct-02
+  category: "conduct"
+  question: "What is a warning and when is it given?"
+  expected_sources: ["judges_guide:1-general-philosophy/1-1-definition-of-penalties/1-1-2-warning"]
+  expected_facts: ["definition of warning"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: conduct-03
+  category: "conduct"
+  question: "When is a player disqualified?"
+  expected_sources: ["judges_guide:1-general-philosophy/1-1-definition-of-penalties/1-1-4-disqualification"]
+  expected_facts: ["disqualification criteria"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: conduct-04
+  category: "conduct"
+  question: "How do penalties escalate?"
+  expected_sources: ["judges_guide:1-general-philosophy/1-2-applying-penalties/1-2-1-escalation-of-penalties"]
+  expected_facts: ["escalation"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: conduct-05
+  category: "conduct"
+  question: "How should a judge randomize a library?"
+  expected_sources: ["judges_guide:1-general-philosophy/1-3-randomizing-a-library"]
+  expected_facts: ["randomization procedure"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: conduct-06
+  category: "conduct"
+  question: "Can the game state be rolled back?"
+  expected_sources: ["judges_guide:1-general-philosophy/1-4-game-state-corrections/1-4-1-rolling-back-the-game-state"]
+  expected_facts: ["when to roll back"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: conduct-07
+  category: "conduct"
+  question: "Qual a punição por esquecer um efeito obrigatório?"
+  expected_sources: ["judges_guide:2-procedural-errors/2-1-procedural-error-missed-mandatory-effect"]
+  expected_facts: ["missed mandatory effect penalty"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: conduct-08
+  category: "conduct"
+  question: "What happens with an illegal decklist?"
+  expected_sources: ["judges_guide:3-tournament-errors/3-1-tournament-errors-deck-problems/3-1-1-deck-problem-illegal-decklist"]
+  expected_facts: ["illegal decklist penalty"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: conduct-09
+  category: "conduct"
+  question: "Is outside assistance allowed?"
+  expected_sources: ["judges_guide:3-tournament-errors/3-2-tournament-error-outside-assistance"]
+  expected_facts: ["outside assistance"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: conduct-10
+  category: "conduct"
+  question: "Como o juiz trata jogo lento?"
+  expected_sources: ["judges_guide:3-tournament-errors/3-3-tournament-error-slow-play"]
+  expected_facts: ["slow play handling"]
+  expected_answer_type: "explanation"
+  citation_required: true
+- id: card-01
+  category: "card"
+  question: "What does Deflection do?"
+  expected_sources: ["card:100518"]
+  expected_facts: ["the card text"]
+  expected_answer_type: "card_text"
+  citation_required: true
+- id: card-02
+  category: "card"
+  question: "O que faz a carta Govern the Unaligned?"
+  expected_sources: ["card:100845"]
+  expected_facts: ["the card text"]
+  expected_answer_type: "card_text"
+  citation_required: true
+- id: card-03
+  category: "card"
+  question: "How does Parity Shift work?"
+  expected_sources: ["card:101353"]
+  expected_facts: ["the card text"]
+  expected_answer_type: "card_text"
+  citation_required: true
+- id: card-04
+  category: "card"
+  question: "What does Blood Doll do?"
+  expected_sources: ["card:100199"]
+  expected_facts: ["the card text"]
+  expected_answer_type: "card_text"
+  citation_required: true
+- id: card-05
+  category: "card"
+  question: "What does the Vessel card do?"
+  expected_sources: ["card:102113"]
+  expected_facts: ["the card text"]
+  expected_answer_type: "card_text"
+  citation_required: true
+- id: card-06
+  category: "card"
+  question: "Explain Ashur Tablets."
+  expected_sources: ["card:100106"]
+  expected_facts: ["the card text"]
+  expected_answer_type: "card_text"
+  citation_required: true
+- id: card-07
+  category: "card"
+  question: "What does On the Qui Vive do?"
+  expected_sources: ["card:101321"]
+  expected_facts: ["the card text"]
+  expected_answer_type: "card_text"
+  citation_required: true
+- id: card-08
+  category: "card"
+  question: "O que faz Villein?"
+  expected_sources: ["card:102121"]
+  expected_facts: ["the card text"]
+  expected_answer_type: "card_text"
+  citation_required: true
+- id: card-09
+  category: "card"
+  question: "What does Immortal Grapple do?"
+  expected_sources: ["card:100959"]
+  expected_facts: ["the card text"]
+  expected_answer_type: "card_text"
+  citation_required: true
+- id: card-10
+  category: "card"
+  question: "Describe Dreams of the Sphinx."
+  expected_sources: ["card:100588"]
+  expected_facts: ["the card text"]
+  expected_answer_type: "card_text"
+  citation_required: true
+- id: card-11
+  category: "card"
+  question: "Which card lets me redirect a bleed to another Methuselah?"
+  expected_sources: ["card:100518"]
+  expected_facts: ["a bleed redirection card"]
+  expected_answer_type: "card_text"
+  citation_required: true
+- id: card-12
+  category: "card"
+  question: "Which master card gives extra transfers or pool through blood moved from a vampire?"
+  expected_sources: ["card:100199", "card:102121", "card:102113"]
+  expected_facts: ["blood to pool masters"]
+  expected_answer_type: "card_text"
+  citation_required: true
+- id: twda-01
+  category: "twda"
+  question: "Show me tournament decks like It's all about the flow."
+  expected_sources: ["twda:stunov99"]
+  expected_facts: ["a deck by that name"]
+  expected_answer_type: "deck_reference"
+  citation_required: true
+- id: twda-02
+  category: "twda"
+  question: "Is there a winning deck called Weenies with Blazing Guns?"
+  expected_sources: ["twda:steveholmer"]
+  expected_facts: ["a deck by that name"]
+  expected_answer_type: "deck_reference"
+  citation_required: true
+- id: twda-03
+  category: "twda"
+  question: "Find the winning deck Oh My, Omaya!"
+  expected_sources: ["twda:sanjuan2k1"]
+  expected_facts: ["a deck by that name"]
+  expected_answer_type: "deck_reference"
+  citation_required: true
+- id: twda-04
+  category: "twda"
+  question: "Mostre um deck vencedor Hostile - Parity sleaze."
+  expected_sources: ["twda:rtpj2"]
+  expected_facts: ["a deck by that name"]
+  expected_answer_type: "deck_reference"
+  citation_required: true
+- id: twda-05
+  category: "twda"
+  question: "Which decks are named I'll be your dog?"
+  expected_sources: ["twda:rtpa2", "twda:rtpa2k"]
+  expected_facts: ["decks by that name"]
+  expected_answer_type: "deck_reference"
+  citation_required: true

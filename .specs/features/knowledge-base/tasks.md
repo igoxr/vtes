@@ -17,7 +17,7 @@
   Where: `app/models/knowledge/corpus.rb`
 - [x] **S5** Busca híbrida - KNW-03, KNW-05, KNW-06, KNW-07, KNW-17, KNW-18
   Where: `app/models/retrieval/`
-- [ ] **S6** Avaliação da recuperação - EVAL-01, EVAL-02, EVAL-04
+- [x] **S6** Avaliação da recuperação - EVAL-01, EVAL-02, EVAL-04
   Where: `app/models/evaluation/`, `db/knowledge/golden_set.yml`
 - [ ] **S7** Stack em containers e cópia do banco - KNW-20, KNW-29, KNW-22, KNW-23, KNW-24, KNW-25, KNW-26, KNW-27
   Where: `bin/{db-copy,ollama-up,ollama-pull,stack}`, `config/deploy.yml`, `.kamal/secrets`
