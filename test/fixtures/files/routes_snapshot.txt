@@ -39,6 +39,7 @@ DELETE /decks/:deck_id/cards/:id(.:format) deck_cards#destroy
 GET /decks/:deck_id/export(.:format) deck_exports#show
 POST /decks/:deck_id/validation(.:format) deck_validations#create
 GET /decks/:deck_id/comparison(.:format) deck_comparisons#show
+GET /decks/:deck_id/simulation(.:format) deck_simulations#show
 GET /decks/:deck_id/suggestions(.:format) deck_suggestions#show
 PATCH /decks/:deck_id/suggestions(.:format) deck_suggestions#update
 PUT /decks/:deck_id/suggestions(.:format) deck_suggestions#update

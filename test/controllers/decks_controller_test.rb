@@ -916,7 +916,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     get deck_path(deck)
 
-    assert_equal [ "Exportar texto", "Comparar com minha coleção", "Editar", "Importar texto", "Remover deck" ],
+    assert_equal [ "Exportar texto", "Simular", "Comparar com minha coleção", "Editar", "Importar texto", "Remover deck" ],
                  css_select(".deck-page-actions .btn").map { _1.text.squish }
     assert_select ".deck-page-actions a[href=?]", deck_export_path(deck, format: :txt)
     assert_select ".deck-page-actions a[href=?]", deck_comparison_path(deck)
@@ -934,7 +934,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     sign_in_as @two
     get deck_path(deck)
-    assert_equal [ "Exportar texto", "Comparar com minha coleção" ], css_select(".deck-page-actions .btn").map { _1.text.squish }
+    assert_equal [ "Exportar texto", "Simular", "Comparar com minha coleção" ], css_select(".deck-page-actions .btn").map { _1.text.squish }
     assert_select "a[href=?]", edit_deck_path(deck), 0
     assert_select "form[method=post][action=?]", deck_path(deck), 0
   end

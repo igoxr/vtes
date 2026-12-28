@@ -53,6 +53,7 @@
 
   <div class="deck-page-actions d-flex flex-wrap align-items-center gap-2">
     <%= render Components::ButtonComponent.new(t("decks.show.export"), href: deck_export_path(deck, format: :txt), variant: :outline, size: :sm, icon: :download, data: { turbo: false }) %>
+    <%= render Components::ButtonComponent.new(t("decks.show.simulate"), href: deck_simulation_path(deck), variant: :outline, size: :sm, icon: :"arrow-repeat") if authenticated? %>
     <%= render Components::ButtonComponent.new(t("decks.show.compare"), href: deck_comparison_path(deck), variant: :outline, size: :sm, icon: :"arrow-left-right") if authenticated? %>
     <% if owner %>
       <%= render Components::ButtonComponent.new(t("decks.show.edit"), href: edit_deck_path(deck), variant: :outline, size: :sm, icon: :pencil) %>

@@ -19,6 +19,7 @@ Rails.application.routes.draw do
     resource :export, only: :show, controller: "deck_exports"
     resource :validation, only: :create, controller: "deck_validations"
     resource :comparison, only: :show, controller: "deck_comparisons"
+    resource :simulation, only: :show, controller: "deck_simulations"
     resource :suggestions, only: %i[ show update ], controller: "deck_suggestions"
     resource :import, only: %i[ new create ], controller: "deck_imports" do
       post :confirm

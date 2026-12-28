@@ -7,7 +7,7 @@
 
 ## Slices
 
-- [ ] **S1** Probabilidade do deck salvo, da página do deck ao resultado - SIM-02, SIM-05, SIM-08, SIM-11, SIM-14, SIM-15, SIM-07
+- [x] **S1** Probabilidade do deck salvo, da página do deck ao resultado - SIM-02, SIM-05, SIM-08, SIM-11, SIM-14, SIM-15, SIM-07
   Where: rota, controller, form, simulator, hypergeometric, view, `_header`, `pt-BR.yml`
 - [ ] **S2** Reprodutibilidade, limites e configuração por ambiente - SIM-01, SIM-04, SIM-09, SIM-10, SIM-12, SIM-13, SIM-20..24
   Where: `simulation_settings.rb`, form, view, `README.md`

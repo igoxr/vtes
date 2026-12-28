@@ -1,0 +1,55 @@
+<% content_for :title, t(".title", name: @deck.name) %>
+<% breadcrumb([ t("breadcrumbs.decks"), decks_path ], [ @deck.name, deck_path(@deck) ], [ t("breadcrumbs.simulation"), nil ]) %>
+<h1><%= t(".title", name: @deck.name) %></h1>
+<p><%= link_to t(".back"), deck_path(@deck) %></p>
+
+<% if @form.errors.any? %>
+  <ul class="error">
+    <% @form.errors.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<% percent = ->(value) { number_to_percentage(value * 100, precision: 1, separator: ",") } %>
+<% if @estimate %>
+  <section class="simulation-result">
+    <h2><%= t(".result") %></h2>
+    <p><%= t(".query", at_least: @form.at_least, draws: @form.draws, section: t(".#{@form.section}").downcase) %></p>
+    <dl>
+      <dt><%= t(".monte_carlo") %></dt>
+      <dd class="simulation-monte-carlo"><%= percent.(@estimate.monte_carlo) %></dd>
+      <dt><%= t(".exact") %></dt>
+      <dd class="simulation-exact"><%= percent.(@estimate.exact) %></dd>
+    </dl>
+    <p class="simulation-disclaimer"><%= t(".disclaimer") %></p>
+  </section>
+<% end %>
+
+<%= form_with url: deck_simulation_path(@deck), method: :get do %>
+  <% %w[crypt library].each do |section| %>
+    <% lines = @form.saved_lines.select { _1.card.kind == section } %>
+    <h2><%= t(".#{section}") %></h2>
+    <% if lines.empty? %>
+      <p><%= t(".empty") %></p>
+    <% else %>
+      <table class="table table-hover">
+        <thead><tr><th><%= t(".card") %></th><th><%= t(".copies") %></th></tr></thead>
+        <tbody>
+          <% lines.each do |line| %>
+            <tr>
+              <td>
+                <label>
+                  <%= check_box_tag "cards[]", line.card.id, @form.checked?(line.card), id: "card_#{line.card.id}", class: "form-check-input me-2" %>
+                  <%= Catalog::CardReference.label(line.card) %>
+                </label>
+              </td>
+              <td><%= line.quantity %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  <% end %>
+  <%= render Components::ButtonComponent.new(t(".submit_probability"), type: "submit", name: "mode", value: "probability") %>
+<% end %>
