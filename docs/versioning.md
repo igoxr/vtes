@@ -42,3 +42,9 @@ Uma tag por vez, nunca `git push --tags`.
 Escreva para quem usa o sistema: o que passa a poder fazer ou o que deixou de falhar. Sem nome de
 componente ou arquivo, número de issue ou PR, link, negrito, crase ou código de vulnerabilidade. A
 página `/changelog` é pública: em "Segurança", diga que houve reforço, sem descrever o problema.
+
+## Histórico anterior à 0.1.0
+
+As seções `0.0.1` a `0.0.17` do `CHANGELOG.md` são uma exceção à regra das datas (AD-066): cada uma é
+uma entrega anterior à rotina de versões e leva a data do commit do último trabalho visível dela,
+no horário de Brasília. Elas não têm tag, e nenhuma deve ser criada.

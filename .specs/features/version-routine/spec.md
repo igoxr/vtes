@@ -131,3 +131,7 @@ Decisões do dono de 2026-12-28 (task_231266fd5a1a), repassadas pelo coordenador
 ## Sources
 
 - `/home/igo.rodrigues/Downloads/fincore-versionamento-handoff.md` - rotina do FinCore 0.7.0, lida e não executada no vtes; é referência a adaptar, sem telas vinculantes (os desenhos em texto são do layout do FinCore).
+
+## Demandas relacionadas
+
+- `changelog-backfill` (2026-12-28): acrescenta ao `CHANGELOG.md` as seções `0.0.x`, anteriores à 0.1.0, com data de commit e sem tag (AD-066, exceção à AD-063). Entrou na 0.1.1, sem bump próprio.

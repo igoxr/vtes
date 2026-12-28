@@ -9,11 +9,11 @@
 
 - [x] **S1** Histórico anterior em `/changelog` - HIST-01, HIST-02, HIST-03, HIST-04, HIST-05, HIST-07
   Where: `CHANGELOG.md`, `test/models/changelog_backfill_test.rb`
-- [ ] **S2** Exceção registrada - HIST-06
+- [x] **S2** Exceção registrada - HIST-06
   Where: `docs/versioning.md`, `.specs/STATE.md` (AD-066), `.specs/features/version-routine/spec.md`, `test/models/changelog_backfill_test.rb`
 
 ## Handoff
 
 **Settled mid-build:** none
 **Dispatched:** none
-**Walked:** none
+**Walked:** GET `/changelog` sem sessão, em RAILS_ENV=test: 200, versões 0.1.1, 0.1.0 e 0.0.17 a 0.0.1, 71 itens; 0.0.1 mostra "Publicada em 20/11/2026 às 23:06". Sem conferência em navegador.

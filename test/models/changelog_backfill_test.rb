@@ -48,4 +48,11 @@ class ChangelogBackfillTest < ActiveSupport::TestCase
     release = @versions.find { _1.number == "0.1.1" }
     assert_includes release.items.map { [ _1.group, _1.text ] }, [ "Modificado", BACKFILL_ITEM ]
   end
+
+  test "HIST-06 the guide records that 0.0.x sections are dated by commit and have no tag" do
+    guide = Rails.root.join("docs/versioning.md").read(encoding: Encoding::UTF_8).squish
+    assert_includes guide, "`0.0.1` a `0.0.17`"
+    assert_includes guide, "leva a data do commit"
+    assert_includes guide, "não têm tag"
+  end
 end

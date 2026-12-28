@@ -311,6 +311,11 @@
 - **Motivo:** commits são técnicos e o leitor é quem usa; como a página é pública, o texto não pode expor detalhe de falha.
 - **Status:** active; aprovada pelo dono em 2026-12-28 (Q7 e Q9 da spec `version-routine`).
 
+### AD-066 — As entregas anteriores à 0.1.0 entram no histórico com data de commit e sem tag
+- **Decisão:** o `CHANGELOG.md` tem uma seção `0.0.N` por entrega anterior à rotina de versões, datada pelo último commit visível dela (horário de Brasília). Não há tag retroativa. É exceção à AD-063. A entrega é absorvida pela 0.1.1, ainda não publicada, sem bump próprio (exceção à AD-064, só desta vez).
+- **Motivo:** essas entregas nunca tiveram tag e, marcadas "Sem publicação", sumiriam da página.
+- **Status:** active; aprovada pelo dono em 2026-12-28 (spec `changelog-backfill`).
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").
