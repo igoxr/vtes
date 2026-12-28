@@ -59,6 +59,7 @@ pt-BR:
       decks: "Meus decks"
       admin_group: "Administração"
       twda_import: "Importar TWDA"
+      knowledge: "Base de consulta"
       strategies: "Estratégias"
       skip_link: "Pular para o conteúdo"
       nav_label: "Navegação principal"
@@ -1351,6 +1352,31 @@ pt-BR:
         cancel: "Voltar"
       update:
         saved: "Configuração global salva."
+    knowledge:
+      create:
+        queued: "Sincronização enfileirada."
+        running: "Já há uma sincronização em andamento; nenhuma outra foi enfileirada."
+      index:
+        title: "Base de consulta"
+        sync: "Sincronizar agora"
+        caption: "Fontes e conjuntos do índice de consulta"
+        source: "Fonte"
+        state: "Estado"
+        chunks: "Trechos"
+        message: "Última mensagem"
+        no_manifest: "Não há manifest.yml válido na pasta de fontes (%{dir})."
+        no_link: "sem link da fonte original"
+        states:
+          indexed: "indexado"
+          pending: "pendente"
+          failed: "falhou"
+          missing: "ausente"
+          unlisted: "sem manifesto"
+          retired: "retirado"
+        kinds:
+          card: "Textos de cartas"
+          ruling: "Rulings"
+          twda_deck: "Decks da TWDA"
     twda_imports:
       create:
         queued: "Arquivo recebido; a importação foi enfileirada."

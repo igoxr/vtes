@@ -157,8 +157,8 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
       sign_in_as user
       get root_path
       assert_select "body > aside #sidebar-admin.sidebar-heading", t("layouts.application.admin_group")
-      # STRAT-23 adds Estratégias for the admin only.
-      assert_select "body > aside [role=group][aria-labelledby=sidebar-admin] a.nav-link", user == @one ? 2 : 1
+      # STRAT-23 adds Estratégias for the admin only; I4.1 adds Base de consulta for both.
+      assert_select "body > aside [role=group][aria-labelledby=sidebar-admin] a.nav-link", user == @one ? 3 : 2
       assert_select "body > aside [role=group][aria-labelledby=sidebar-admin] a.nav-link[href=?]", admin_twda_imports_path, t("layouts.application.twda_import")
 
       get admin_twda_imports_path

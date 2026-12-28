@@ -75,6 +75,8 @@ POST /collection/import(.:format) collection_imports#create
 GET /collection(.:format) collections#show
 GET /admin/twda_imports(.:format) admin/twda_imports#index
 POST /admin/twda_imports(.:format) admin/twda_imports#create
+GET /admin/knowledge(.:format) admin/knowledge#index
+POST /admin/knowledge(.:format) admin/knowledge#create
 GET /admin/strategies(.:format) admin/strategies#index
 POST /admin/strategies(.:format) admin/strategies#create
 GET /admin/strategies/new(.:format) admin/strategies#new

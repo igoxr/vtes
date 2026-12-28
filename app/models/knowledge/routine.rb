@@ -20,6 +20,15 @@ module Knowledge
       end
     end
 
+    # What a run depends on: the file, its entry, the size limit and the model
+    # that embeds it. The status page compares it with the last succeeded run.
+    def self.fingerprint(entry, sync_settings)
+      adapter = Ai::Embeddings.current
+      content = entry.file.readable? ? Digest::SHA256.file(entry.file).hexdigest : "unreadable"
+      Digest::SHA256.hexdigest([ content, entry.file.size > sync_settings.max_file_bytes, entry.declared, adapter.model,
+                                 adapter.dimensions ].to_json)
+    end
+
     def initialize(trigger:, chained: false, settings: Knowledge::Settings.current, sync_settings: SyncSettings.current,
                    clock: -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) })
       @clock = clock
@@ -93,22 +102,13 @@ module Knowledge
 
         ingestion = Ingestion.new(entry.id, entry:, settings: @settings)
         source = ingestion.source
-        fingerprint = fingerprint(entry)
+        fingerprint = self.class.fingerprint(entry, @sync_settings)
         return if unchanged?(source, fingerprint) || refused_before?(source, fingerprint)
 
         track(source:, key: entry.id, fingerprint:) do |heartbeat|
           content = read(entry.file)
           Sync.new(settings: @settings).call(Ingestion.scope(entry.id), ingestion.items(content), &heartbeat)
         end
-      end
-
-      # What a run depends on: the file, its entry and the model that embeds it.
-      def fingerprint(entry)
-        adapter = Ai::Embeddings.current
-        content = entry.file.readable? ? Digest::SHA256.file(entry.file).hexdigest : "unreadable"
-        limit = @sync_settings.max_file_bytes
-        Digest::SHA256.hexdigest([ content, [ entry.file.size, limit ].min == limit, entry.declared, adapter.model,
-                                   adapter.dimensions ].to_json)
       end
 
       def unchanged?(source, fingerprint)

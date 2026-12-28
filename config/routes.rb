@@ -40,6 +40,7 @@ Rails.application.routes.draw do
   end
   namespace :admin do
     resources :twda_imports, only: %i[ index create ]
+    resources :knowledge, only: %i[ index create ]
     resources :strategies, only: %i[ index new create edit update ]
     resource :strategy_settings, only: %i[ edit update ]
     resources :combo_signatures, only: %i[ new create edit update ]

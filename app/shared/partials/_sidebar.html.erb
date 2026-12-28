@@ -41,6 +41,7 @@
             <p id="sidebar-admin" class="sidebar-heading"><%= render Components::IconComponent.new(:"gear", size: 18) %><%= t("layouts.application.admin_group") %><span class="sidebar-heading-rule" aria-hidden="true"></span></p>
             <div class="nav flex-column" role="group" aria-labelledby="sidebar-admin">
               <%= main_nav_link label.(t("layouts.application.twda_import")), admin_twda_imports_path %>
+              <%= main_nav_link label.(t("layouts.application.knowledge")), admin_knowledge_index_path %>
               <%= main_nav_link label.(t("layouts.application.strategies")), admin_strategies_path if strategy_admin_access? %>
             </div>
           </div>

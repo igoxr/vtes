@@ -1,0 +1,39 @@
+<% content_for :title, t(".title") %>
+<% breadcrumb([ t(".title"), nil ]) %>
+<h1><%= t(".title") %></h1>
+
+<% if @can_sync %>
+  <%= form_with url: admin_knowledge_index_path, class: "mb-4" do %>
+    <%= render Components::ButtonComponent.new(t(".sync"), type: "submit", icon: :"arrow-clockwise") %>
+  <% end %>
+<% end %>
+
+<% unless @status.manifest? %>
+  <p><%= t(".no_manifest", dir: @status.dir.relative_path_from(Rails.root)) %></p>
+<% end %>
+
+<div class="table-responsive">
+  <table class="table">
+    <caption class="visually-hidden"><%= t(".caption") %></caption>
+    <thead>
+      <tr>
+        <% %w[source state chunks message].each do |column| %>
+          <th scope="col"><%= t(".#{column}") %></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% @status.rows.each do |row| %>
+        <tr>
+          <th scope="row">
+            <%= row.name %>
+            <% if row.warning %><div class="small text-body-secondary"><%= t(".no_link") %></div><% end %>
+          </th>
+          <td><%= render Components::BadgeComponent.new(t(".states.#{row.state}"), variant: :secondary) %></td>
+          <td><%= row.chunks %></td>
+          <td><%= row.message.presence %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -238,7 +238,8 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     @one.grant_role!("admin")
     sign_in_as @one
     get root_path
-    assert_equal [ [ t("layouts.application.twda_import"), admin_twda_imports_path ], [ "Estratégias", admin_strategies_path ] ], admin_links.call
+    knowledge = [ t("layouts.application.knowledge"), admin_knowledge_index_path ]
+    assert_equal [ [ t("layouts.application.twda_import"), admin_twda_imports_path ], knowledge, [ "Estratégias", admin_strategies_path ] ], admin_links.call
     get admin_strategies_path
     assert_select "body > aside a.nav-link[aria-current=page][href=?]", admin_strategies_path, 1
     sign_out
@@ -247,7 +248,7 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     moderator.grant_role!("moderator")
     sign_in_as moderator
     get root_path
-    assert_equal [ [ t("layouts.application.twda_import"), admin_twda_imports_path ] ], admin_links.call
+    assert_equal [ [ t("layouts.application.twda_import"), admin_twda_imports_path ], knowledge ], admin_links.call
     assert_select "a[href=?]", admin_strategies_path, 0
     sign_out
 
