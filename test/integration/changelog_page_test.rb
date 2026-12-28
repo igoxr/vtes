@@ -87,6 +87,13 @@ class ChangelogPageTest < ActionDispatch::IntegrationTest
     assert_select "[data-version] li span:last-child", "<script>alert(1)</script> e <b>x</b>"
   end
 
+  test "UI-01 the item row drops the 72ch reading width" do
+    get changelog_path
+
+    assert_select "li.d-flex.gap-2.align-items-baseline.mw-100"
+    assert_select "li.d-flex.gap-2.align-items-baseline:not(.mw-100)", count: 0
+  end
+
   def version_block(number, suffix = "") = "## #{number}#{suffix}\n\n### Adicionado\n\n- Item.\n\n"
 
   test "CHG-03 a version marked Sem publicação is left out" do

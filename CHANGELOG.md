@@ -5,6 +5,10 @@ os itens agrupados em Adicionado, Modificado, Corrigido e Segurança.
 
 ## 0.1.1
 
+### Modificado
+
+- O texto de cada item do histórico de versões passa a ocupar toda a largura do quadro.
+
 ### Segurança
 
 - Reforço de segurança do sistema.
