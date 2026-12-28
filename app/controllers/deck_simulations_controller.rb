@@ -9,7 +9,12 @@ class DeckSimulationsController < ApplicationController
     return render :show, status: :unprocessable_entity unless @form.valid?
     return redirect_to deck_simulation_path(@deck, @form.canonical_params) unless @form.canonical?
 
-    @estimate = Deck::Simulator.new(@form.saved_lines, seed: @form.seed, samples: @form.samples)
-      .draw_probability(section: @form.section, card_ids: @form.card_ids, at_least: @form.at_least, draws: @form.draws)
+    # Saved deck first, then the variant when there is one: same seed and samples (SIM-03).
+    versions = { saved: @form.saved_lines }
+    versions[:variant] = @form.variant_lines if @form.variant?
+    @estimates = versions.transform_values do |lines|
+      Deck::Simulator.new(lines, seed: @form.seed, samples: @form.samples)
+        .draw_probability(section: @form.section, card_ids: @form.card_ids, at_least: @form.at_least, draws: @form.draws)
+    end
   end
 end

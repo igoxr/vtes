@@ -20,18 +20,21 @@
 <% end %>
 
 <% percent = ->(value) { number_to_percentage(value * 100, precision: 1, separator: ",") } %>
-<% if @estimate %>
+<% if @estimates %>
   <section class="simulation-result">
     <h2><%= t(".result") %></h2>
     <p><%= t(".query", at_least: @form.at_least, draws: @form.draws, section: t(".#{@form.section}").downcase) %></p>
-    <dl>
-      <dt><%= t(".monte_carlo") %></dt>
-      <dd class="simulation-monte-carlo"><%= percent.(@estimate.monte_carlo) %></dd>
-      <dt><%= t(".exact") %></dt>
-      <dd class="simulation-exact"><%= percent.(@estimate.exact) %></dd>
-    </dl>
+    <table class="table">
+      <thead>
+        <tr><th></th><% @estimates.each_key do |version| %><th><%= t(".#{version}") %></th><% end %></tr>
+      </thead>
+      <tbody>
+        <tr><th><%= t(".monte_carlo") %></th><% @estimates.each_value do |estimate| %><td class="simulation-monte-carlo"><%= percent.(estimate.monte_carlo) %></td><% end %></tr>
+        <tr><th><%= t(".exact") %></th><% @estimates.each_value do |estimate| %><td class="simulation-exact"><%= percent.(estimate.exact) %></td><% end %></tr>
+      </tbody>
+    </table>
     <p class="simulation-tolerance"><%= t(".tolerance", points: @form.settings.tolerance_points) %></p>
-    <% if (@estimate.monte_carlo - @estimate.exact).abs * 100 > @form.settings.tolerance_points %>
+    <% if @estimates.each_value.any? { (_1.monte_carlo - _1.exact).abs * 100 > @form.settings.tolerance_points } %>
       <p class="simulation-off alert alert-warning"><%= t(".off_tolerance") %></p>
     <% end %>
     <p class="simulation-seed"><%= t(".used", seed: @form.seed, samples: @form.samples) %></p>
@@ -48,29 +51,44 @@
   </div>
 
   <% %w[crypt library].each do |section| %>
-    <% lines = @form.saved_lines.select { _1.card.kind == section } %>
+    <% rows = @form.rows.select { _1.card.kind == section } %>
     <h2><%= t(".#{section}") %></h2>
-    <% if lines.empty? %>
+    <% if rows.empty? %>
       <p><%= t(".empty") %></p>
     <% else %>
       <table class="table table-hover">
-        <thead><tr><th><%= t(".card") %></th><th><%= t(".copies") %></th></tr></thead>
+        <thead><tr><th><%= t(".card") %></th><th><%= t(".copies") %></th><th><%= t(".variant") %></th></tr></thead>
         <tbody>
-          <% lines.each do |line| %>
+          <% rows.each do |row| %>
+            <% label = Catalog::CardReference.label(row.card) %>
             <tr>
               <td>
                 <label>
-                  <%= check_box_tag "cards[]", line.card.id, @form.checked?(line.card), id: "card_#{line.card.id}", class: "form-check-input me-2" %>
-                  <%= Catalog::CardReference.label(line.card) %>
+                  <%= check_box_tag "cards[]", row.card.id, @form.checked?(row.card), id: "card_#{row.card.id}", class: "form-check-input me-2" %>
+                  <%= label %>
                 </label>
               </td>
-              <td><%= line.quantity %></td>
+              <td><%= row.saved %></td>
+              <td>
+                <% if row.field %>
+                  <%= text_field_tag "qty[#{row.card.id}]", row.field, id: "qty_#{row.card.id}", inputmode: "numeric", size: 4, class: "form-control form-control-sm w-auto", aria: { label: t(".variant_of", card: label) } %>
+                <% else %>
+                  <%= row.quantity %>
+                <% end %>
+              </td>
             </tr>
           <% end %>
         </tbody>
       </table>
     <% end %>
   <% end %>
+
+  <div class="mb-3">
+    <%= label_tag "add", t(".add"), class: "form-label" %>
+    <%= text_area_tag "add", @form.value(:add), rows: 3, class: "form-control" %>
+    <div class="form-text"><%= t(".add_hint") %></div>
+  </div>
+
   <%= render Components::ButtonComponent.new(t(".submit_probability"), type: "submit", name: "mode", value: "probability") %>
 <% end %>
 <% end %>

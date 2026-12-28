@@ -11,7 +11,10 @@ class DeckSimulationsControllerTest < ActionDispatch::IntegrationTest
     @deck.deck_cards.create!(card: @vampire, quantity: 4)
     @deck.deck_cards.create!(card: @action, quantity: 12)
     @deck.deck_cards.create!(card: @doll, quantity: 48)
+    named!
   end
+
+  def named! = Card.update_all("name_search = unaccent(name)")
 
   def simulate(**params) = get(deck_simulation_path(@deck, { mode: "probability", cards: [ @action.id ], seed: 7 }.merge(params)))
 
@@ -203,5 +206,89 @@ class DeckSimulationsControllerTest < ActionDispatch::IntegrationTest
     get deck_simulation_path(@deck)
 
     assert_select ".simulation-blocked", 1
+  end
+  def exact_values = css_select(".simulation-exact").map(&:text)
+
+  test "SIM-03 shows the saved deck and the variant side by side with the same seed" do
+    sign_in_as @one
+    simulate qty: { @action.id => "16", @doll.id => "44" }
+
+    assert_response :success
+    assert_select ".simulation-result thead th", text: "Deck salvo"
+    assert_select ".simulation-result thead th", text: "Variante"
+    assert_select ".simulation-monte-carlo", 2
+    saved, variant = exact_values.map { _1.tr(",", ".").to_f }
+    assert_operator variant, :>, saved
+    assert_select ".simulation-seed", /Seed 7,/
+  end
+
+  test "SIM-03 shows one column when nothing changes" do
+    sign_in_as @one
+    simulate
+
+    assert_equal 1, exact_values.size
+  end
+
+  test "SIM-16 applies quantities and added lines only to the variant" do
+    sign_in_as @one
+    extra = Card.create!(id: 100_003, kind: :library, name: "Extra Card", card_type: "Action")
+    named!
+    state = -> { [ @deck.reload.updated_at, @deck.deck_cards.order(:id).pluck(:card_id, :quantity) ] }
+
+    assert_no_changes state do
+      simulate cards: [ extra.id ], add: "10x extra card", qty: { @doll.id => "38" }
+    end
+
+    assert_equal "0,0%", exact_values.first
+    assert_not_equal "0,0%", exact_values.last
+
+    simulate qty: { @action.id => "0" }
+    assert_equal "0,0%", exact_values.last
+  end
+
+  test "SIM-16 adds to the line already in the deck, and resubmitting the form does not add twice" do
+    sign_in_as @one
+    simulate add: "4x Abactor"
+    once = exact_values
+
+    assert_select "textarea[name=add]", "4x Abactor"
+    assert_select "input[name='qty[#{@action.id}]'][value=?]", "12"
+
+    simulate add: "4x Abactor", qty: { @action.id => "12" }
+    assert_redirected_to(/add=4x\+Abactor/)
+    follow_redirect!
+    assert_equal once, exact_values
+  end
+
+  test "SIM-16 drops unchanged quantities from the address" do
+    sign_in_as @one
+    simulate qty: { @action.id => "12", @doll.id => "40" }
+
+    assert_response :redirect
+    query = Rack::Utils.parse_nested_query(URI(response.location).query)
+    assert_equal({ @doll.id.to_s => "40" }, query["qty"])
+  end
+
+  test "SIM-17 rejects a bad quantity or added line, naming it" do
+    sign_in_as @one
+    Card.create!(id: 100_004, kind: :library, name: "Gone", card_type: "Action", retired_at: Time.current)
+    named!
+
+    assert_refused(/\AQuantidade inválida para Abactor/, qty: { @action.id => "1000" })
+    assert_refused(/\AQuantidade inválida para Abactor/, qty: { @action.id => "-1" })
+    assert_refused(/\AQuantidades inválidas/, qty: "3")
+    assert_refused(/\ALinha "Abactor": use o formato/, add: "Abactor")
+    assert_refused(/\ALinha "0x Abactor": use o formato/, add: "0x Abactor")
+    assert_refused(/\ALinha "1x Nothing": carta não encontrada/, add: "1x Nothing")
+    assert_refused(/\ALinha "1x Gone": carta não encontrada/, add: "1x Gone")
+    assert_refused(/\ALinha "999x Abactor": a carta passaria/, add: "999x Abactor")
+    assert_refused "Acrescente no máximo 50 linhas.", add: "1x Abactor\n" * 51
+    assert_refused "O texto das cartas acrescentadas é inválido.", add: [ "1x Abactor" ]
+  end
+
+  test "SIM-24 refuses a variant over 200 cards in a section" do
+    sign_in_as @one
+
+    assert_refused(/até 200 cartas/, qty: { @doll.id => "189" })
   end
 end

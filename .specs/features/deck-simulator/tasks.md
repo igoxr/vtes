@@ -11,7 +11,7 @@
   Where: rota, controller, form, simulator, hypergeometric, view, `_header`, `pt-BR.yml`
 - [x] **S2** Reprodutibilidade, limites e configuração por ambiente - SIM-01, SIM-04, SIM-09, SIM-10, SIM-12, SIM-13, SIM-20..24
   Where: `simulation_settings.rb`, form, view, `README.md`
-- [ ] **S3** Comparação com variante - SIM-03, SIM-16, SIM-17
+- [x] **S3** Comparação com variante - SIM-03, SIM-16, SIM-17
 - [ ] **S4** Capacidade da cripta - SIM-06, SIM-18, SIM-19, SIM-25
 
 ## Handoff
