@@ -1,17 +1,20 @@
 # deck-simulator verification
 
-verified_sha: 0593c56c9825fe58f3bc81acfc5f7a0771a5c457
+verified_sha: 4282f525ecf103c54ff15dbdfa4676cc9cfee630
 **Verdict**: PASS
-**Proofs**: `proofs.md` at a253cd0
+**Proofs**: `proofs.md` at 7200163
 **Verifier**: independent sub-agent (author != verifier)
+
+Second verification, authorized by the owner because behaviour changed after the report on 0593c56; it replaces that report. Range a54f279..HEAD, focus on cec10e7..HEAD.
 
 ## Findings
 
-None - hypergeometric against brute force (population 1 to 9, 0 mismatches); variant with zeroed quantity plus added lines, card only in the variant, library and crypt zeroed, n = k = section size, deck lines and update time unchanged; blank seed with quantity changes and an added line (one redirect, same result on reload, resubmit of the rendered form in both modes); 100,000 samples, 200-card section, n = 200, with a variant.
+None - real requests with configured limits (at the section and distinct maximum; one past it in the variant and in the saved deck); crypt minimum 6 with 5 and 6 cards, saved and variant; minimum 3, 0 and `abc` falling back to 4 with a warning; empty section (library or crypt zeroed in the variant, card only added by the variant, invalid n and k); `config/deploy.yml` rendered with the seven variables unset and set, then read by `SimulationSettings`.
 
 ## Notes
 
-- N4 / SIM-24: the worst case probed (100,000 samples, 200-card library, n = 200, saved deck plus variant) answered in 4.4 s in the test environment, about 2.2 s per version, against the "about 1 s per version" of the spec's assumption. Bounded; there is no per-user rate limit, as the spec records.
-- SIM-24 (read, not probed): the 200 distinct-card limit counts the union of saved and variant rows, so a card zeroed in the variant still counts. A saved deck with exactly 200 distinct cards cannot swap one card. The criterion's "the two together" does not settle the reading.
-- SIM-20 (read): `config/deploy.yml` lists none of the four `DECK_SIM_*` variables under `env`; an operator who wants to override a default in production has to add it there.
-- SIM-10 (probed): with the library zeroed in the variant the page refuses (422, no result), but both messages read "informe um inteiro de 1 a 0", an impossible range that does not say the variant's section is empty.
+- SIM-26, SIM-27 (read): the section and distinct maximums have no upper cap, so an operator can raise the cost of each request (N4). This follows the criteria ("set to a positive integer").
+- SIM-28 (read): a crypt minimum above the section maximum is accepted and makes the crypt mode refuse every deck.
+- SIM-30 (read in kamal 2.13.0, `Kamal::Utils.argumentize`): a variable unset on the deploying machine renders blank and becomes `--env NAME` without a value, so Docker would forward a variable of that name already set in the server's shell. With none there, the app default applies.
+- SIM-23 (computed, not requested through the page): the comparison is in floating point, so a difference of exactly the tolerance can show the notice (`(0.52 - 0.50).abs * 100` is 2.0000000000000018).
+- SIM-24 (read): the distinct limit counts the union of saved and variant rows, so a card zeroed in the variant still counts.
