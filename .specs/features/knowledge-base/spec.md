@@ -8,6 +8,7 @@ O Assistente (I5) e o gerador de decks (I6) precisam responder com trechos verif
 
 - [ ] Documentos oficiais, textos de carta e decks TWDA indexados com procedência e versão.
 - [ ] Busca híbrida (vetorial, textual, estruturada) sem enviar dado a serviço externo.
+- [ ] Aplicação, PostgreSQL com pgvector e Ollama sobem em containers, por script, sem `docker compose`.
 - [ ] Recall@K, Precision@K, MRR e NDCG@K por categoria, com o índice de fixtures rodando no `bin/ci` sem rede.
 
 ## Out of Scope
@@ -19,8 +20,12 @@ O Assistente (I5) e o gerador de decks (I6) precisam responder com trechos verif
 | Flags de TWDA, perfil de estilo e coleção na sessão de deck (#45) | I5/I6; a I4 só deixa os decks recuperáveis |
 | Indexar dado de usuário (decks próprios, coleção, conta) | Só fontes públicas |
 | Fontes comunitárias L4/L5 | Q10 da spec guarda-chuva |
-| Banco de produção com `vector` | AD-034: decidido quando houver implantação real |
-| Sincronização agendada dos documentos oficiais | Disparo manual nesta fase (Q8) |
+| Deploy, registry e servidor de produção | A I4 deixa os containers prontos; publicar pede autorização própria |
+| `docker compose` e qualquer instalação no host | Não instalado; os scripts usam `docker run` |
+| TLS, proxy, backup e monitoramento dos containers | Entram com a implantação real |
+| GPU para o Ollama | A máquina não tem |
+| Ruby em container para o desenvolvimento e o `bin/ci` | Leitura da Q4, a confirmar (Q14) |
+| Sincronização agendada ou download dos documentos oficiais | Q8: a rake lê arquivo local |
 | Ingestão de PDF | Os três documentos existem em HTML; sem gem de PDF |
 
 ---
@@ -35,42 +40,51 @@ O Assistente (I5) e o gerador de decks (I6) precisam responder com trechos verif
 | N4 | Uma reingestão apagar a versão anterior de um trecho | KNW-04 |
 | N5 | O `bin/ci` abrir conexão com provedor ou com a VEKN | VIN-02 |
 | N6 | Uma ingestão que falha ou vem truncada substituir o índice publicado | KNW-11 |
+| N7 | O `vtes_development` original ser alterado ou um banco já populado ser sobrescrito pela cópia | KNW-20, KNW-29 |
+| N8 | Banco ou Ollama ficarem acessíveis de fora da máquina | KNW-23, KNW-26 |
 
 ## External behavior
 
 | Behavior relied on | Verified by | Evidence |
 | --- | --- | --- |
-| Rulebook, Tournament Rules e Judges' Guide são servidos em HTML sem autenticação, com seções numeradas e versão ou data no corpo | production | 2026-12-28: GET nos três `vekn.net/{rulebook,tournament-rules,judges-guide}`, HTTP 200; "Version 1.1, October 2023", "Version updated 12th November 2026", "Effective August 7, 2026" |
-| O `robots.txt` da VEKN não bloqueia essas três páginas (bloqueia `/images/`, onde estão os PDFs) | production | 2026-12-28: GET `vekn.net/robots.txt` |
+| Rulebook, Tournament Rules e Judges' Guide existem em HTML com seções numeradas e versão ou data no corpo, para o operador salvar em arquivo | production | 2026-12-28: GET nos três `vekn.net/{rulebook,tournament-rules,judges-guide}`, HTTP 200; "Version 1.1, October 2023", "Version updated 12th November 2026", "Effective August 7, 2026" |
 | Sem registro do tipo, o dump do `schema.rb` pula a tabela que tem coluna `vector` | doc | `activerecord-8.1.4.1/lib/active_record/schema_dumper.rb:196` (`Unknown type`) |
-| A imagem `pgvector/pgvector` sobe um PostgreSQL com `vector` acessível ao Rails (SP-7) | assumed | blocks: Q1 (baixar a imagem precisa de autorização) |
-| O Ollama serve um modelo de embeddings pt/en com dimensão fixa (SP-4) | assumed | blocks: Q3 (baixar o modelo precisa de autorização) |
+| `pgvector/pgvector:pg17` sobe com `vector` e `unaccent`, e responde por TCP em `127.0.0.1:5433` ao `psql` e à gem `pg` (SP-7) | sandbox | 2026-12-28: PostgreSQL 17.12, `create extension vector` ok (1.0.0), distância por `<=>` calculada; container removido depois |
+| O Ollama aceita `dimensions` em `POST /api/embed` | doc | https://github.com/ollama/ollama/blob/main/docs/api.md |
+| O modelo escolhido responde no Ollama em CPU com a dimensão configurada e latência aceitável (SP-4) | assumed | blocks: Q13 (nenhum modelo baixado) |
 
 ## Assumptions & Open Questions
 
-Cada linha `n` é uma pergunta aberta; o padrão é a recomendação. Contexto e consequências em [perguntas.md](perguntas.md).
+Cada linha `n` é uma pergunta aberta; o padrão é a recomendação. Contexto em [perguntas.md](perguntas.md) e [modelos.md](modelos.md).
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| Q1 Armazenamento vetorial | PostgreSQL com pgvector em Docker (confirma AD-034) | O PG 14 do host não tem `vector` | n |
-| Q2 Dados de desenvolvimento no banco novo | Copiar o `vtes_development` inteiro; o original fica intocado | Só reimportar perde usuários, decks e coleções | n |
-| Q3 Provedor e modelo de embeddings | Ollama local (confirma AD-038), `bge-m3`, 1024 dimensões | Sem chave, sem custo, nada sai da máquina | n |
-| Q4 Onde roda o Ollama | O já instalado no host, por `KNOWLEDGE_OLLAMA_URL` | Sem segunda cópia em Docker | n |
-| Q5 Gem para o tipo `vector` | Gem `neighbor` | Mantém o `schema.rb` | n |
-| Q6 Decks TWDA na recuperação | Um trecho por deck, só devolvido quando a consulta pedir | O índice serve a I6 sem refazer | n |
-| Q7 Texto integral dos documentos | Guardado só no banco local; fixtures com texto inventado | Os documentos são "All rights reserved" | n |
-| Q8 Como disparar a ingestão | Tarefa rake que baixa o HTML e enfileira o job | Sem tela nem agendamento | n |
-| Q9 Avaliação no `bin/ci` | Embeddings falsos sobre fixtures; qualidade semântica medida por comando local com o modelo real | CI sem rede e sem Ollama | n |
-| Q10 Idiomas | Documentos e cartas em inglês; consulta em pt ou en, com FTS `english` e o vetorial cobrindo o pt | Não há documento oficial em pt nas três páginas | n |
-| Q11 Parâmetros por ambiente | `KNOWLEDGE_*` com os padrões de KNW-12 | Preferência do dono | n |
-| Q12 Lista Must never | N1 a N6 | Proposta do agente | n |
+| Q13 Modelo de embeddings | `qwen3-embedding:4b` (q4_K_M, 2,5 GB), 1024 dimensões | Melhor recuperação que ainda cabe na máquina; ver modelos.md | n |
+| Q14 Alcance de "tudo containerizado" | Scripts sobem a stack completa com a imagem de produção e o `deploy.yml` declara os acessórios; desenvolvimento e `bin/ci` seguem com Ruby no host, ligados aos containers | A frase da resposta ficou incompleta quanto ao ambiente | n |
+| Q15 Novos downloads | Imagem `ollama/ollama` (3,5 GB) e imagens base do `Dockerfile` | Só a `pgvector` foi autorizada | n |
+| Q16 Must never novos | N7 e N8 | Propostos depois da Q12 | n |
 | Versão | 0.4.0, entrada no `CHANGELOG.md` sem data e sem promessa de tela nova | AD-064, AD-065 | n |
 
-**Open questions:** Q1 a Q12 e a versão, em [perguntas.md](perguntas.md). Q1 (blocks) e Q3 (blocks) seguram os spikes SP-7 e SP-4.
+**Open questions:** Q13 (blocks, segura o SP-4), Q14, Q15, Q16 e a versão.
 
 ## Answers
 
-none - no question was answered yet
+Resposta do dono em 2026-12-29: "Q1. Em docker, script outra porta; Q2. Copiar; Q3. Modelo melhor; Q4. Ollama em docker. Preparar todos os serviços para subir em ambiente de estejam logo todo deve estar containerizado; Q5. Gem neighbor; Q6. TWDA como referência; Q7. de acordo; Q8. Arquivo local; Q9. De acordo; Q10. De acordo; Q11. Ok; Q12. De acordo."
+
+- Q1 Onde ficam os vetores: "Em docker, script outra porta" - criteria KNW-09, KNW-13, KNW-19; AD-070
+- Q2 Dados do banco novo: "Copiar" - criteria KNW-20, KNW-29; AD-070
+- Q3 Modelo de embeddings: "Modelo melhor" - criteria LLM-06, KNW-12; Assumptions Q13
+- Q4 Onde roda o Ollama: "Ollama em docker. Preparar todos os serviços para subir em ambiente de estejam logo todo deve estar containerizado" - criteria KNW-22, KNW-23, KNW-24, KNW-25, KNW-26, KNW-27; AD-071, AD-074; Assumptions Q14
+- Q5 Gem: "Gem neighbor" - criteria KNW-09, KNW-13; AD-075
+- Q6 Decks TWDA: "TWDA como referência" - criteria KNW-14, KNW-17
+- Q7 Texto dos documentos: "de acordo" - criteria KNW-10; AD-073
+- Q8 Ingestão: "Arquivo local" - criteria KNW-01, KNW-08, KNW-11
+- Q9 Avaliação no `bin/ci`: "De acordo" - criteria EVAL-02, EVAL-04, VIN-02
+- Q10 Idiomas: "De acordo" - criteria KNW-05, EVAL-01
+- Q11 Variáveis: "Ok" - criteria KNW-12
+- Q12 Must never: "De acordo" - criteria KNW-03, KNW-04, KNW-06, KNW-10, KNW-11, VIN-02
+- Downloads da imagem `pgvector/pgvector` e da gem `neighbor`, nas palavras do coordenador: "Também autorizou, em itens separados: baixar a imagem Docker pgvector/pgvector e a gem neighbor" - criteria KNW-19, KNW-09; AD-075
+- Download do `bge-m3`: "Não, outra alternativa" - Assumptions Q13
 
 ## User Stories
 
@@ -84,19 +98,20 @@ none - no question was answered yet
 
 1. **KNW-09** WHEN `bin/rails db:prepare` runs against the project's pgvector database in development or test THEN the system SHALL enable the `vector` extension through a migration.
 2. **KNW-13** The system SHALL dump `db/schema.rb` after `db:migrate` with no diff against the committed file.
-3. **KNW-01** WHEN the operator ingests an official document THEN the system SHALL split it by section and subsection and SHALL keep on every chunk the document, source, type, language, version, section and collection date.
+3. **KNW-01** WHEN the operator ingests an official document from a local HTML file THEN the system SHALL split it by section and subsection and SHALL keep on every chunk the document, source, type, language, version, section and collection date.
 4. **KNW-02** The system SHALL index each current card text as one whole chunk.
-5. **KNW-14** The system SHALL index each TWDA deck as one chunk with its name, archetype, strategy categories, description and card names.
-6. **KNW-10** The system SHALL index only official documents, card texts, rulings and TWDA decks, and no row of a user, a user deck or a collection.
-7. **KNW-04** WHEN an ingested document's content hash changes THEN the system SHALL re-embed only its changed chunks and keep the previous version.
-8. **KNW-15** WHEN an ingestion runs twice on unchanged content THEN the system SHALL create no chunk and call the embedding provider zero times.
-9. **KNW-11** IF a downloaded document fails to download, yields no section or has less than `KNOWLEDGE_MIN_SECTION_RATIO` of the current sections THEN the system SHALL keep the published chunks unchanged.
-10. **KNW-08** WHEN a document ingestion is requested THEN the system SHALL run it in a background job and record its failure in the import run.
-11. **KNW-16** WHEN a second ingestion of the same document is requested while one is running THEN the system SHALL refuse it.
-12. **KNW-03** The system SHALL record the embedding model and dimension of every chunk and SHALL search only chunks of the index's current model.
-13. **LLM-06** The system SHALL generate every embedding with the single configured Ollama embedding model.
-14. **VIN-01** The system SHALL route every embedding call through a provider adapter chosen by configuration, so that replacing the provider changes no domain class.
-15. **VIN-05** The system SHALL persist all data in the PostgreSQL database alone.
+5. **KNW-14** The system SHALL index each TWDA deck as one chunk with its name, archetype, strategy categories, comment and card names, truncating only the comment so the chunk stays within `KNOWLEDGE_CHUNK_MAX_CHARS`.
+6. **KNW-28** The system SHALL index each current ruling of a card as one chunk of level L2.
+7. **KNW-10** The system SHALL index only official documents, card texts, rulings and TWDA decks, and no row of a user, a user deck or a collection.
+8. **KNW-04** WHEN an ingested document's content hash changes THEN the system SHALL re-embed only its changed chunks and keep the previous version.
+9. **KNW-15** WHEN an ingestion runs twice on unchanged content THEN the system SHALL create no chunk and call the embedding provider zero times.
+10. **KNW-11** IF the file given for a document is missing, unreadable, yields no section or has less than `KNOWLEDGE_MIN_SECTION_RATIO` of the current sections THEN the system SHALL keep the published chunks unchanged.
+11. **KNW-08** WHEN the ingestion rake task is run with a file THEN the system SHALL store the file content in the database before enqueueing, and the background job SHALL read that stored copy and record its failure in the import run.
+12. **KNW-16** WHEN a second ingestion of the same document is requested while one is running THEN the system SHALL refuse it.
+13. **KNW-03** The system SHALL record the embedding model and dimension of every chunk and SHALL search only chunks of the index's current model.
+14. **LLM-06** The system SHALL generate every embedding with the single configured Ollama embedding model.
+15. **VIN-01** The system SHALL route every embedding call through a provider adapter chosen by configuration, so that replacing the provider changes no domain class.
+16. **VIN-05** The system SHALL persist all data in the PostgreSQL database alone.
 
 **Independent Test**: ingerir as fixtures e conferir os trechos e seus metadados.
 
@@ -115,7 +130,7 @@ none - no question was answered yet
 3. **KNW-17** WHERE the query does not ask for TWDA references the system SHALL return no TWDA deck chunk.
 4. **KNW-07** IF the embedding provider fails during a query THEN the system SHALL return the full-text and structured results and mark the result as degraded.
 5. **KNW-18** IF a query is blank or longer than `KNOWLEDGE_QUERY_MAX_CHARS` THEN the system SHALL refuse it without calling the embedding provider.
-6. **KNW-12** The system SHALL read from the environment, with a default used when the variable is absent or invalid: `KNOWLEDGE_OLLAMA_URL` (`http://127.0.0.1:11434`), `KNOWLEDGE_EMBEDDING_MODEL` (`bge-m3`), `KNOWLEDGE_EMBEDDING_TIMEOUT_SECONDS` (30), `KNOWLEDGE_EMBEDDING_BATCH_SIZE` (32), `KNOWLEDGE_CHUNK_MAX_CHARS` (4000), `KNOWLEDGE_MIN_SECTION_RATIO` (0.8), `KNOWLEDGE_SEARCH_K` (8), `KNOWLEDGE_CANDIDATES` (40), `KNOWLEDGE_RRF_K` (60) and `KNOWLEDGE_QUERY_MAX_CHARS` (500).
+6. **KNW-12** The system SHALL read from the environment, with a default used when the variable is absent or invalid: `KNOWLEDGE_OLLAMA_URL` (`http://127.0.0.1:11434`), `KNOWLEDGE_EMBEDDING_MODEL` (o escolhido na Q13), `KNOWLEDGE_EMBEDDING_DIMENSIONS` (1024), `KNOWLEDGE_EMBEDDING_QUERY_TIMEOUT_SECONDS` (30), `KNOWLEDGE_EMBEDDING_INDEX_TIMEOUT_SECONDS` (600), `KNOWLEDGE_EMBEDDING_BATCH_SIZE` (8), `KNOWLEDGE_CHUNK_MAX_CHARS` (4000), `KNOWLEDGE_MIN_SECTION_RATIO` (0.8), `KNOWLEDGE_SEARCH_K` (8), `KNOWLEDGE_CANDIDATES` (40), `KNOWLEDGE_RRF_K` (60) and `KNOWLEDGE_QUERY_MAX_CHARS` (500).
 
 **Independent Test**: consultar o índice de fixtures com o provedor falso, com e sem falha.
 
@@ -138,19 +153,44 @@ none - no question was answered yet
 
 ---
 
+### P1: Serviços em containers ⭐ MVP
+
+**User Story**: As a operador, I want subir todos os serviços em containers so that o sistema esteja pronto para um ambiente.
+
+**Why P1**: pedido do dono (Q1, Q2, Q4).
+
+**Acceptance Criteria**:
+
+1. **KNW-19** WHEN the operator runs the database script THEN the system SHALL start a `pgvector/pgvector:pg17` container with a named volume, published on `127.0.0.1` at `VTES_DB_PORT` (5433).
+2. **KNW-20** WHEN the operator runs the copy script THEN the system SHALL copy every table of the host `vtes_development` into the target container database, only reading the source.
+3. **KNW-29** IF the target database of the copy already has tables THEN the system SHALL abort without changing it.
+4. **KNW-22** WHEN the operator runs the stack script THEN the system SHALL start the database, Ollama and the web application built from the `Dockerfile`, with Solid Queue inside Puma, on one private Docker network with named volumes for database, models and storage.
+5. **KNW-23** The scripts SHALL publish every container port only on `127.0.0.1`.
+6. **KNW-24** IF `RAILS_MASTER_KEY` or `POSTGRES_PASSWORD` is absent THEN the stack script SHALL abort before creating any container, and no script SHALL write a secret to the repository or to an image.
+7. **KNW-25** WHEN the operator takes the stack down THEN the system SHALL remove the containers and keep the named volumes.
+8. **KNW-26** The `config/deploy.yml` SHALL declare database and Ollama accessories with the same images the scripts use and without a publicly published port.
+9. **KNW-27** WHEN the operator runs the model script THEN the system SHALL pull the configured embedding model into the Ollama volume, and no other script SHALL download a model.
+
+**Independent Test**: os testes rodam os scripts com um `docker` falso no `PATH`; a subida real é conferida à mão no fim da fase.
+
+---
+
 ## Decisões propostas
 
 Entram em `.specs/STATE.md` só com a aprovação. AD-068 e AD-069 já são do `deck-simulator`.
 
-| AD | Decisão | Depende de |
+| AD | Decisão | Origem |
 | --- | --- | --- |
-| AD-070 | O banco de dev e test passa a ser o pgvector em Docker; o gate troca de `PGHOST`/porta e vale para toda branch depois do merge | Q1, Q2 |
-| AD-071 | Embeddings `bge-m3` no Ollama do host; trocar de modelo cria índice novo | Q3, Q4 |
+| AD-070 | Dev e test usam o pgvector em Docker na porta 5433, com cópia do `vtes_development`; o gate passa a usar `PGHOST=127.0.0.1 PGPORT=5433` em toda branch depois do merge | Q1, Q2 |
+| AD-071 | O Ollama roda em Docker; trocar de modelo de embeddings cria índice novo | Q4, Q13 |
 | AD-072 | Busca vetorial exata, sem HNSW, enquanto o índice tiver cerca de 10 mil trechos | SP-4 |
 | AD-073 | O índice só tem fontes públicas; texto oficial integral nunca vai ao repositório nem a página pública | Q7, Q12 |
+| AD-074 | Todos os serviços containerizados, por scripts `docker run`; estende a AD-034, que deixava a produção para depois | Q4, Q14 |
+| AD-075 | Gem `neighbor` para o tipo `vector` | Q5 |
 
 ## Sources
 
+- [modelos.md](modelos.md) - levantamento de modelos de embeddings (SP-4).
 - Issues #38 (fase), #39 (SP-7), #40 (SP-4), #41 (SP-3), #37 (dump do `schema.rb`), #45 (TWDA como referência).
 - `.specs/features/vtes-intelligence/spec.md` - KNW, EVAL, VIN, LLM-06 e as respostas Q6, Q7, Q10, Q12, Q14.
 - `.specs/STATE.md` - AD-034, AD-037, AD-038, AD-064, AD-065.
