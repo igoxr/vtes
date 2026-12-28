@@ -3,7 +3,15 @@
 Histórico das versões do VTES, escrito para quem usa o sistema. Cada versão tem um número X.Y.Z e
 os itens agrupados em Adicionado, Modificado, Corrigido e Segurança.
 
-## 0.2.0
+## 0.3.0
+
+### Adicionado
+
+- Simulador de compras no deck: a chance de comprar certas cartas, por sorteios repetidos e pelo cálculo exato.
+- Comparação do deck salvo com uma versão alterada na hora, sem mudar o deck.
+- Distribuição de capacidade na compra inicial da cripta.
+
+## 0.2.0 - 2026-12-28 12:01
 
 ### Adicionado
 
