@@ -43,18 +43,14 @@ os itens agrupados em Adicionado, Modificado, Corrigido e Segurança.
 
 ### Adicionado
 
-- Prévia da carta, em imagem ou texto, nos detalhes de decks, e ícones oficiais de disciplina e tipo.
-- Na página do deck, sugestões dos decks vencedores para adicionar, e confirmação antes de remover o deck.
+- Prévia da carta, em imagem ou texto, nos detalhes de decks, e novos ícones de disciplina e tipo.
+- Na página do deck, botão para adicionar direto as cartas sugeridas.
 
 ### Modificado
 
-- Páginas do deck, do precon, do deck vencedor, da coleção e de Meu estilo redesenhadas.
+- Páginas do deck, do precon, do deck vencedor, da coleção e de Meu estilo redesenhadas, com a confirmação de remover o deck numa janela da própria página.
 - Quantidades ajustadas com os botões − e + e estatísticas do deck mais fáceis de ler.
 - Os mesmos modos de exibição nas três páginas de decks e botões preenchidos nas telas.
-
-### Corrigido
-
-- Linhas, larguras e textos da biblioteca dos decks deixam de se sobrepor ou cortar.
 
 ## 0.0.15 - 2026-12-19 21:48
 
@@ -116,16 +112,12 @@ os itens agrupados em Adicionado, Modificado, Corrigido e Segurança.
 
 ### Adicionado
 
-- Página inicial com busca e atalhos para cripta e biblioteca.
+- Busca e atalhos para cripta e biblioteca na página inicial.
 - Menu lateral recolhível, com o grupo Decks.
 
 ### Modificado
 
 - Nova identidade visual, com logo, fundo e cores próprias de cripta e biblioteca.
-
-### Corrigido
-
-- Rodapé e tabelas se ajustam melhor no celular.
 
 ## 0.0.9 - 2026-12-14 04:00
 
