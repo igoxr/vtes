@@ -3,7 +3,13 @@
 Histórico das versões do VTES, escrito para quem usa o sistema. Cada versão tem um número X.Y.Z e
 os itens agrupados em Adicionado, Modificado, Corrigido e Segurança.
 
-## 0.3.0
+## 0.4.0
+
+### Adicionado
+
+- Preparação da base de consulta de regras, cartas e decks de torneios para o futuro assistente. Ainda não há tela nova.
+
+## 0.3.0 - 2026-12-28 13:11
 
 ### Adicionado
 

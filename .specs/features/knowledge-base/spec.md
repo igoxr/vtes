@@ -54,7 +54,7 @@ O Assistente (I5) e o gerador de decks (I6) precisam responder com trechos verif
 | Sem registro do tipo, o dump do `schema.rb` pula a tabela que tem coluna `vector` | doc | `activerecord-8.1.4.1/lib/active_record/schema_dumper.rb:196` (`Unknown type`) |
 | `pgvector/pgvector:pg17` sobe com `vector` e `unaccent`, e responde por TCP em `127.0.0.1:5433` ao `psql` e à gem `pg` (SP-7) | sandbox | 2026-12-28: PostgreSQL 17.12, `create extension vector` ok (1.0.0), distância por `<=>` calculada; container removido depois |
 | O Ollama aceita `dimensions` em `POST /api/embed` | doc | https://github.com/ollama/ollama/blob/main/docs/api.md |
-| `qwen3-embedding:4b-q4_K_M` responde no Ollama em CPU com 1024 dimensões (SP-4) | sandbox | 2026-12-28, Ollama 0.40.26: consulta 0,8 s; 8 cartas (376 tokens) 9,4 s; 8 textos de deck (2672 tokens) 77 s; 3,3 GB de RAM |
+| `qwen3-embedding:4b-q4_K_M` responde no Ollama em CPU com 1024 dimensões (SP-4) | sandbox | 2026-12-28, Ollama 0.40.26: consulta 0,8 s; 8 cartas (376 tokens) 9,4 s; 8 textos de deck (2672 tokens) 77 s; 3,3 GB de RAM; Rulebook real, 69 trechos, em 685 s; consulta completa na stack 0,83 s; golden set de regras (19 perguntas): Recall@8 1,00, MRR 0,80, NDCG@8 0,84 |
 
 ## Assumptions & Open Questions
 

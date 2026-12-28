@@ -36,6 +36,10 @@ Uso e limites em [docs/deck-simulator.md](docs/deck-simulator.md). Variáveis de
 
 No deploy, `config/deploy.yml` repassa as variáveis definidas na máquina que publica. Todas são inteiros positivos, com mínimo <= padrão <= máximo. Um valor inválido é trocado pelo padrão e registrado como aviso no log; se a ordem não valer, as três variáveis de amostras voltam ao padrão.
 
+## Base de consulta e containers
+
+Banco (pgvector), Ollama e aplicação rodam em containers; veja [docs/knowledge-base.md](docs/knowledge-base.md).
+
 ## Comandos
 
 - `bin/setup`: instala as gems, prepara os bancos (`vtes_development` e `vtes_test`) e inicia o servidor. Use `bin/setup --skip-server` para não iniciar.
