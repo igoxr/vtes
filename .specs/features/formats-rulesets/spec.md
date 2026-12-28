@@ -1,5 +1,7 @@
 # I2 formats-rulesets Specification
 
+**Approved**: 2026-12-28 - user: "A spec está aprovada."
+
 ## Problem Statement
 
 `Deck::Legality` valida cripta, biblioteca e grupos com constantes no código, ignora a banlist e cartas retiradas, e não diz com qual versão das regras validou. A I2 (issue igoxr/vtes#35) põe as regras em um ruleset versionado, com banlist única, erros separados de avisos e formato no deck.
@@ -15,11 +17,11 @@
 
 | Feature | Reason |
 | --- | --- |
-| V5, Restricted, Sealed, Restricted Trade e Drafts (Booster, Table, Mixed) | Uma issue por formato, em `issues-propostas.md`; a I2 entrega a estrutura e o Standard |
+| V5, Restricted, Sealed, Restricted Trade e Drafts (Booster, Table, Mixed) | Uma issue por formato, no backlog sem milestone: V5 #49, Restricted/coleções #50, base Limited #51, Sealed #52, Restricted Trade #53, Booster #54, Table #55, Mixed #56. A I2 entrega a estrutura e o Standard |
 | Pool de cartas e parâmetros por número de boosters | Entram nas issues que os usam |
 | Multi-deck (§3.1.5) e recursion (§7.2.2) | Regras de torneio e de jogo, não de construção |
-| Tela admin de rulesets e banlist | A banlist muda por commit |
-| Escrever no GitHub | As issues são propostas para o dono |
+| Tela admin de rulesets e banlist | Os limites mudam por commit; a banlist vem do CSV |
+| Escrever no GitHub | Sem aprovação nomeada do dono |
 | Simulador, sugestões novas e geração de deck | I3 e I6 |
 
 ---
@@ -48,19 +50,20 @@
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| Q12 Decomposição por formato | I2 = estrutura genérica + Standard; uma issue-base Limited e uma issue por formato (`issues-propostas.md`) | Sealed e Drafts compartilham a §7.2.1 | n |
-| Q13 Fonte da banlist | Arquivo versionado no repositório; a coluna `Banned` do CSV só confere (FMT-22) | Mudança revisada por commit; alternativa: o CSV alimentar a tabela | n |
-| Q14 Remover `cards.banned` | Remover na I2, junto com o trait derivado do CSV | Mantida a coluna, a duplicidade continua | n |
-| Q15 Carta desbanida e TWDA antiga | A entrada guarda ano do banimento e, se houver, ano da liberação; a TWDA julga banida no intervalo | Hoje não há desbanimento nos dados; a alternativa é só o ano do banimento | n |
+| Fluxo de carga da banlist | A importação do catálogo lê a coluna `Banned` e, se o conjunto mudou, cria uma versão nova da banlist na mesma transação | O dono mandou definir o fluxo | y - Q13 delegated |
+| Versões | Ruleset (arquivo) e banlist (CSV) têm versões independentes; a validação grava as duas | Uma ban nova não obriga a editar os arquivos de ruleset | y - Q13 delegated |
+| Ano da liberação | O ano da importação em que o CSV deixa de marcar a carta; um novo banimento cria outra entrada | O CSV não traz o ano da liberação | y - Q13 delegated |
+| CSV sem nenhum banimento, ou com ano inválido | A importação é recusada por inteiro, como em SRC-08 | Um arquivo quebrado liberaria todas as cartas | y - Q13 delegated |
+| Carta retirada na banlist | A entrada segue valendo: ausência no CSV não é liberação | Carta ausente fica `retired` (AD-036) | y - Q13 delegated |
 
-**Open questions:** Q12, Q13, Q14, Q15.
+**Open questions:** none - Q1–Q15 respondidas.
 
 ## Answers
 
-Decisão do dono de 2026-12-27, repassada pelo coordenador (task_5dd762446d9f).
+Decisões do dono de 2026-12-27 (task_5dd762446d9f) e 2026-12-28 (task_5d79f4a20c62), repassadas pelo coordenador.
 
-- Q1 Formatos: "cobrir TODOS os formatos VEKN, não só V:EKN Standard. Estruture a I2 como a estrutura genérica de rulesets mais uma fatia por formato, para que cada formato possa virar uma issue própria e seguirmos item a item. Levante os formatos pelas regras oficiais da VEKN (incluindo o V5 e o pool reduzido) e proponha a decomposição: o que fica na I2 e o que sai em issue/feature por formato. Não escreva no GitHub; entregue a lista proposta de issues para eu levar ao dono." - criteria FMT-30, FMT-07; Out of Scope; Assumptions Q12
-- Q2 Banlist: "pense em uma forma de unificar a banlist: deve existir uma única fonte da verdade para banlists. Reavalie cards.banned, a banlist do ruleset e o uso na TWDA e na classificação de estratégia; proponha o desenho (por exemplo, derivar ou migrar cards.banned para o ruleset e eliminar a duplicidade, mantendo a regra do ano para a TWDA) e traga as decisões em aberto como perguntas." - criteria FMT-01, FMT-09, FMT-23, FMT-24, FMT-25, FMT-28, FMT-29; Assumptions Q13, Q14, Q15
+- Q1 Formatos: "cobrir TODOS os formatos VEKN, não só V:EKN Standard. Estruture a I2 como a estrutura genérica de rulesets mais uma fatia por formato, para que cada formato possa virar uma issue própria e seguirmos item a item. Levante os formatos pelas regras oficiais da VEKN (incluindo o V5 e o pool reduzido) e proponha a decomposição: o que fica na I2 e o que sai em issue/feature por formato. Não escreva no GitHub; entregue a lista proposta de issues para eu levar ao dono." - criteria FMT-30, FMT-07; Out of Scope
+- Q2 Banlist: "pense em uma forma de unificar a banlist: deve existir uma única fonte da verdade para banlists. Reavalie cards.banned, a banlist do ruleset e o uso na TWDA e na classificação de estratégia; proponha o desenho (por exemplo, derivar ou migrar cards.banned para o ruleset e eliminar a duplicidade, mantendo a regra do ano para a TWDA) e traga as decisões em aberto como perguntas." - criteria FMT-01, FMT-09, FMT-23, FMT-24, FMT-25, FMT-28, FMT-29
 - Q3 Ano do banimento na TWDA: "aceita todas as recomendações Q1 a Q11, com duas ressalvas." - criteria FMT-24
 - Q4 Registro da validação: "aceita todas as recomendações Q1 a Q11" - criteria FMT-17, FMT-18, FMT-06, FMT-21
 - Q5 Carta retirada: "aceita todas as recomendações Q1 a Q11" - criteria FMT-26
@@ -68,20 +71,18 @@ Decisão do dono de 2026-12-27, repassada pelo coordenador (task_5dd762446d9f).
 - Q7 Avisos: "aceita todas as recomendações Q1 a Q11" - criteria FMT-03, FMT-06, FMT-19
 - Q8 Versão: "aceita todas as recomendações Q1 a Q11" - criteria FMT-03, FMT-15, FMT-20
 - Q9 Seletor: "aceita todas as recomendações Q1 a Q11" - criteria FMT-16
-- Q10 Divergência do CSV: "aceita todas as recomendações Q1 a Q11" - criteria FMT-22
+- Q10 Divergência do CSV: "aceita todas as recomendações Q1 a Q11" - criteria FMT-22 (reescrito pela Q13)
 - Q11 Must never: "aceita todas as recomendações Q1 a Q11" - criteria FMT-13, FMT-09, FMT-04, FMT-15, FMT-21
+- Q12 Decomposição: "aceita as recomendações Q12 a Q15, com ajustes." e "Q12: sim." - criteria FMT-30; Out of Scope (#49–#56)
+- Q13 Fonte da banlist: "o CSV deve ALIMENTAR a tabela (muda a recomendação: o CSV deixa de ser só conferência; defina o fluxo de carga e a fonte única)." - criteria FMT-32, FMT-33, FMT-34, FMT-35, FMT-36, FMT-37, FMT-22; Assumptions
+- Q14 Remover `cards.banned`: "remover cards.banned e o trait derivado, mas só depois de garantir que tudo já está na nova estrutura (a remoção entra como última fatia, com prova de paridade antes)." - criteria FMT-29, FMT-31
+- Q15 Ano de liberação: "sim (ano de liberação)." - criteria FMT-24, FMT-33
 
 ## Decisões propostas
 
-Entram em `.specs/STATE.md` só após a aprovação; atualizam `design.md:147` e a tabela da I2 do guarda-chuva.
+Entram em `.specs/STATE.md`; atualizam `design.md` e a tabela da I2 do guarda-chuva.
 
-**Banlist única.** Duas cópias hoje: `cards.banned` (ano, vindo do CSV) e o trait `banned` de `card_attributes` (derivado dele, usado no filtro de busca). O design guarda-chuva criaria uma terceira, `banlist_entries` por ruleset.
-
-- `banlists` (versão, data de vigência, URL) e `banlist_entries` (`banlist_id`, `card_id`, `banned_year`, `lifted_year`), carregadas de arquivo versionado.
-- `rulesets` aponta para uma versão da banlist; banlist nova gera versão nova dos rulesets que a usam, e o aviso de desatualizada continua valendo.
-- Validador e estratégia de deck usam a banlist do ruleset do deck; TWDA, página da carta e filtro usam a corrente.
-- `cards.banned` sai; o trait `banned` passa a ser resolvido pela banlist.
-- `rulesets.crypt_group_span` aceita vazio (sem limite de grupo), o que cobre a §7.2.1 sem mudar o esquema. Pool e boosters ficam para as issues próprias.
+**Banlist única.** As tabelas `banlists` e `banlist_entries` são a única fonte; a coluna `Banned` do CSV VEKN as alimenta. `cards.banned` e o trait `banned` saem na última fatia, depois da prova de paridade.
 
 ---
 
@@ -95,17 +96,17 @@ Entram em `.specs/STATE.md` só após a aprovação; atualizam `design.md:147` e
 
 **Acceptance Criteria**:
 
-1. **FMT-01** The system SHALL read the crypt minimum, library minimum, library maximum, crypt group span and banned cards from the selected format's ruleset and the banlist it references, with none of those values written in application code.
+1. **FMT-01** The system SHALL read the crypt minimum, library minimum, library maximum, crypt group span from the selected format's ruleset, and the banned cards from the current banlist, with none of those values written in application code.
 2. **FMT-02** WHEN a deck is validated THEN the system SHALL report one error for a crypt below the ruleset minimum, stating the count and the minimum.
 3. **FMT-08** WHEN a deck is validated THEN the system SHALL report one error for a library below the ruleset minimum or above the ruleset maximum, stating the count and the limit.
-4. **FMT-09** WHEN a deck holds cards on the banlist of its ruleset THEN the system SHALL report one error for each banned card, naming it.
+4. **FMT-09** WHEN a deck holds cards on the current banlist THEN the system SHALL report one error for each banned card, naming it.
 5. **FMT-10** WHEN the concrete crypt groups are neither one group nor groups within the ruleset span THEN the system SHALL report one error stating the groups, with `ANY` ignored.
 6. **FMT-04** IF a deck or import preview line references a card absent from the catalog or retired THEN the system SHALL report an error naming that card.
-7. **FMT-03** WHEN a validation runs THEN the system SHALL return `valid`, the blocking errors, the non-blocking warnings, the ruleset version and the validation time.
+7. **FMT-03** WHEN a validation runs THEN the system SHALL return `valid`, the blocking errors, the non-blocking warnings, the ruleset version, the banlist version and the validation time.
 8. **FMT-05** WHERE a deck has a format selected the system SHALL validate it against that format's current ruleset.
 9. **FMT-11** WHERE a deck has no format selected the system SHALL validate it, its import preview and its line in the deck list against the current V:EKN Standard Constructed ruleset.
 10. **FMT-12** WHEN the deck page, the deck list, the import preview, the strategy classification or the suggestions judge a deck THEN the system SHALL apply the same ruleset.
-11. **FMT-13** IF the format has no current ruleset loaded THEN the system SHALL show that the deck could not be validated and SHALL NOT show it as legal.
+11. **FMT-13** IF the format has no current ruleset, or no banlist is loaded, THEN the system SHALL show that the deck could not be validated and SHALL NOT show it as legal.
 12. **FMT-07** The validator SHALL produce the expected result for every case of the versioned reference set (minimum and maximum library, minimum crypt, banned card, non-consecutive groups as the Standard format restriction, nonexistent card, retired card, outdated ruleset, valid deck).
 13. **FMT-30** WHEN a ruleset file declares a new format using only the supported parameters THEN the system SHALL offer and validate that format with no change to application code.
 
@@ -121,20 +122,20 @@ Entram em `.specs/STATE.md` só após a aprovação; atualizam `design.md:147` e
 
 **Acceptance Criteria**:
 
-1. **FMT-14** WHEN the ruleset seed runs again with unchanged files THEN the system SHALL create no new format, ruleset or banlist entry.
+1. **FMT-14** WHEN the ruleset seed runs again with unchanged files THEN the system SHALL create no new format or ruleset.
 2. **FMT-15** WHEN the ruleset seed finds a new version in the files THEN the system SHALL make it current and SHALL keep every previous version unchanged.
 3. **FMT-16** WHEN the owner creates or edits a deck THEN the system SHALL offer the format in a select on the deck form and save the choice.
-4. **FMT-17** WHEN the owner changes a deck's lines or format THEN the system SHALL record the ruleset version and time of that validation on the deck.
-5. **FMT-06** IF the current ruleset of the deck's format is newer than the one recorded on the deck THEN the deck page SHALL show a warning that the validation is outdated.
-6. **FMT-18** WHEN the owner uses the filled button "Revalidar" on the deck page THEN the system SHALL record the current ruleset version and time and remove the outdated warning.
+4. **FMT-17** WHEN the owner changes a deck's lines or format THEN the system SHALL record the ruleset version, banlist version and time of that validation on the deck.
+5. **FMT-06** IF the current ruleset of the deck's format, or the current banlist, is newer than the one recorded on the deck THEN the deck page SHALL show a warning that the validation is outdated.
+6. **FMT-18** WHEN the owner uses the filled button "Revalidar" on the deck page THEN the system SHALL record the current ruleset version, banlist version and time and remove the outdated warning.
 7. **FMT-19** WHEN the deck page shows a validation THEN the system SHALL list blocking errors and non-blocking warnings in separate blocks.
-8. **FMT-20** WHEN the deck page shows a validation THEN the system SHALL show the format name and ruleset version.
+8. **FMT-20** WHEN the deck page shows a validation THEN the system SHALL show the format name, ruleset version and banlist version.
 9. **FMT-21** IF a user who does not own the deck requests its revalidation THEN the system SHALL respond not found and change nothing.
-10. **FMT-22** WHEN the `Banned` column of an imported catalog CSV diverges from the current banlist THEN the system SHALL record a warning naming the cards on the import run.
+10. **FMT-22** WHEN a catalog import creates a new banlist version THEN the system SHALL record on the import run a message naming the cards banned and lifted.
 
-11. **FMT-27** WHEN the seed makes a new ruleset version current THEN the system SHALL reclassify the strategy of that format's decks.
+11. **FMT-27** WHEN a new ruleset version or banlist version becomes current THEN the system SHALL reclassify the strategy of the decks it applies to.
 
-**Independent Test**: Carregar uma versão 2 com uma carta a mais na banlist, abrir o deck, ver o erro e o aviso, revalidar e ver o aviso sumir.
+**Independent Test**: Carregar uma versão 2 e importar um CSV com uma carta banida a mais, abrir o deck, ver o erro e o aviso, revalidar e ver o aviso sumir.
 
 ---
 
@@ -146,14 +147,21 @@ Entram em `.specs/STATE.md` só após a aprovação; atualizam `design.md:147` e
 
 **Acceptance Criteria**:
 
-1. **FMT-23** WHEN the system classifies a deck's strategy THEN it SHALL mark as ineligible a deck with a card on the banlist of its ruleset.
-2. **FMT-24** WHEN the system classifies a TWDA deck THEN it SHALL treat a card as banned only if its banlist ban year is earlier than the event year and it was not lifted by that year.
+1. **FMT-23** WHEN the system classifies a deck's strategy THEN it SHALL mark as ineligible a deck with a card on the current banlist.
+2. **FMT-24** WHEN the system classifies a TWDA deck THEN it SHALL treat a card as banned only if a banlist entry has a ban year earlier than the event year and either no lift year or a lift year later than the event year.
 3. **FMT-25** WHEN the card page or the banned trait filter shows a ban THEN the system SHALL read it from the current banlist.
 4. **FMT-26** WHEN a deck holds a retired card THEN the system SHALL mark it as ineligible for strategy classification.
 5. **FMT-28** IF no banlist is loaded THEN the system SHALL fail the TWDA import and the strategy classification with an explicit error.
-6. **FMT-29** The system SHALL persist card bans only in the banlist tables.
+6. **FMT-32** WHEN a catalog import's `Banned` values differ from the current banlist THEN the system SHALL create a new current banlist version in the same transaction and SHALL keep previous versions unchanged.
+7. **FMT-36** WHEN a catalog import's `Banned` values equal the current banlist THEN the system SHALL create no banlist version.
+8. **FMT-33** WHEN a card of the current banlist is in the imported CSV without a `Banned` value THEN the new version SHALL record the import year as that entry's lift year.
+9. **FMT-34** IF the CSV marks no card as banned while the current banlist has active bans THEN the system SHALL reject the whole import and leave the published data unchanged.
+10. **FMT-35** IF a `Banned` value is not a four digit year THEN the system SHALL reject the whole import and leave the published data unchanged.
+11. **FMT-37** WHEN the banlist migration runs on a database with banned cards THEN the system SHALL create banlist version 1 with one entry per banned card and its year.
+12. **FMT-31** IF a card's `cards.banned` value has no matching banlist entry when the removal migration runs THEN the migration SHALL abort and keep the column and the trait.
+13. **FMT-29** The system SHALL persist card bans only in the banlist tables.
 
-**Independent Test**: Banir uma carta só no arquivo da banlist e ver validador, estratégia, TWDA, página da carta e filtro mudarem juntos.
+**Independent Test**: Importar um CSV com uma carta banida a mais e ver validador, estratégia, TWDA, página da carta e filtro mudarem juntos.
 
 ---
 
@@ -168,8 +176,8 @@ Entram em `.specs/STATE.md` só após a aprovação; atualizam `design.md:147` e
 | Concurrency / ordering | FMT-17 usa o lock do deck já existente (`with_lock`) |
 | Data lifecycle / expiry | FMT-15 |
 | Observability | FMT-22 |
-| External-dependency failure | N/A, o ruleset é arquivo do repositório |
-| State-transition integrity | FMT-15, FMT-06, FMT-18 |
+| External-dependency failure | FMT-34, FMT-35; o CSV é o único insumo externo |
+| State-transition integrity | FMT-15, FMT-06, FMT-18, FMT-32, FMT-33 |
 
 ## Sources
 
@@ -177,5 +185,5 @@ Entram em `.specs/STATE.md` só após a aprovação; atualizam `design.md:147` e
 - `.specs/features/vtes-intelligence/spec.md` - FMT-01..07 e N1
 - `.specs/features/vtes-intelligence/design.md` - componentes e tabelas da I2
 - https://www.vekn.net/tournament-rules - formatos, limites e banlist
-- `issues-propostas.md` - decomposição por formato
+- `issues-propostas.md` - decomposição por formato (issues #49–#56)
 - https://www.vekn.net/rulebook - grupos da cripta
