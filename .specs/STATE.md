@@ -377,7 +377,7 @@
 | Navegador | nenhum (AD-014) | — | — | — |
 | Migration, config | nenhum | só o `bin/ci` | — | `bin/ci` |
 
-Execução: `PGHOST=/var/run/postgresql PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 flock /tmp/vtes-test-db.lock bin/rails test …` (ver Handoff "Ambiente"; a partir da I4 `PGHOST=127.0.0.1 PGPORT=5433 PGPASSWORD=…`, AD-070; muda para o banco Docker a partir da I4, AD-034). Gate completo: `bin/ci`. Testes nomeados pelo ID do requisito (`test "SRC-03 keeps the previous text version"`). IA e rede só por adaptadores falsos (A-06).
+Execução: `PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 flock /tmp/vtes-test-db.lock bin/rails test …` (banco no container, AD-070: `POSTGRES_PASSWORD=… bin/db-up` antes; o PostgreSQL do host não tem `vector`). Gate completo: `bin/ci`. Testes nomeados pelo ID do requisito (`test "SRC-03 keeps the previous text version"`). IA e rede só por adaptadores falsos (A-06).
 
 ## Handoff
 

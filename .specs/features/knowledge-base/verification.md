@@ -1,7 +1,7 @@
 # Knowledge Base (I4) verification
 
 verified_sha: 0c916215264a29fd9bc5df8fd7599334109dab48
-fix_pass_sha: 3a012fd7aa2d78bbf7a4e76613545297251c6ef5
+fix_pass_sha: fc9d7b1774b305555e171f4ed85a200f920a9f7c
 **Verdict**: FAIL
 **Proofs**: `proofs.md` at 50e6704
 **Verifier**: independent sub-agent (author != verifier)
