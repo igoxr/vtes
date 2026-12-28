@@ -98,7 +98,7 @@ A amostra redigida está em `amostra.md`; com a 0.1.1 e a 0.1.0 ela passa por `C
 | Q7 Telas administrativas (importação de torneios, estratégias) | Omitir da página pública | O leitor é quem usa o sistema | n |
 | Q8 Teste nomeado por requisito | Um arquivo novo `test/models/changelog_backfill_test.rb` | O fluxo exige; não toca arquivo da I2 | n |
 
-**Open questions:** Q1 a Q8, enviadas ao dono.
+**Open questions:** Q1 a Q8, enviadas ao dono. Sem resposta do coordenador, que mandou o executor decidir (2026-12-28): o executor adotou os padrões acima como proposta. Isso não é aprovação do dono: as linhas seguem `n` e o `CHANGELOG.md` não é gravado antes dela.
 
 ## Answers
 
