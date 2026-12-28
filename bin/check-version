@@ -1,0 +1,33 @@
+#!/usr/bin/env ruby
+# Checks VERSION against a git ref or a tag name. It only reads (VER-06, VER-08..10).
+require "open3"
+
+SEMVER = /\A(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\z/
+
+def parse(text, origin)
+  match = SEMVER.match(text.strip) or abort "#{origin}: #{text.strip.inspect} não é uma versão X.Y.Z"
+  match.captures.map(&:to_i)
+end
+
+Dir.chdir(File.expand_path("..", __dir__))
+mode, argument = ARGV
+abort "uso: bin/check-version --base <ref> | --tag <tag>" unless ARGV.size == 2 && %w[--base --tag].include?(mode)
+
+abort "VERSION não existe" unless File.file?("VERSION")
+current = File.read("VERSION").strip
+parsed = parse(current, "VERSION")
+
+if mode == "--tag"
+  abort "a tag #{argument} difere de v#{current}, a versão do arquivo VERSION" unless argument == "v#{current}"
+else
+  # A missing ref is an error, not "the base has no VERSION yet".
+  _, status = Open3.capture2e("git", "rev-parse", "--verify", "--quiet", "--end-of-options", "#{argument}^{commit}")
+  abort "ref #{argument} não encontrado" unless status.success?
+
+  base, _, status = Open3.capture3("git", "show", "--end-of-options", "#{argument}:VERSION")
+  if status.success? && (parsed <=> parse(base, "VERSION em #{argument}")) != 1
+    abort "VERSION #{current} não é maior que #{base.strip}, de #{argument}: rode bin/bump patch|minor|major"
+  end
+end
+
+puts "VERSION #{current}: ok"

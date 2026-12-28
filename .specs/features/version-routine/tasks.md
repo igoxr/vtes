@@ -15,7 +15,7 @@ Sem DESIGN: os padrões existentes resolvem a mudança sem decisão de arquitetu
   Where: `app/models/changelog.rb`, `app/views/changelogs/show.html.erb`, `CHANGELOG.md`
 - [x] **S3** Marcadores, datas e arquivo inválido - CHG-03, CHG-04, CHG-07, CHG-08
 - [x] **S4** Regras do CHANGELOG do repositório - CHG-09, CHG-10
-- [ ] **S5** Scripts `bin/bump` e `bin/check-version` - VER-05..10
+- [x] **S5** Scripts `bin/bump` e `bin/check-version` - VER-05..10
 - [ ] **S6** Guia do processo - VER-11
   Where: `docs/versioning.md`, `README.md`
 

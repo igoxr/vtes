@@ -1,0 +1,17 @@
+#!/usr/bin/env ruby
+# Raises VERSION. It only writes the file: no commit, tag or push (VER-05..07).
+PARTS = %w[major minor patch].freeze
+
+Dir.chdir(File.expand_path("..", __dir__))
+abort "uso: bin/bump patch|minor|major" unless ARGV.size == 1 && PARTS.include?(ARGV.first)
+
+text = File.read("VERSION").strip
+match = /\A(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\z/.match(text) or abort "VERSION: #{text.inspect} não é uma versão X.Y.Z"
+
+numbers = match.captures.map(&:to_i)
+index = PARTS.index(ARGV.first)
+numbers[index] += 1
+numbers.fill(0, index + 1)
+
+File.write("VERSION", "#{numbers.join(".")}\n")
+puts "VERSION #{text} -> #{numbers.join(".")}"
