@@ -1233,6 +1233,15 @@ pt-BR:
       already_granted: "%{email} já tem o papel %{role}."
       revoked: "Papel %{role} revogado de %{email}."
       not_granted: "%{email} não tem o papel %{role}."
+  knowledge:
+    manifest:
+      missing: "faltam os campos: %{fields}"
+      repeated: "id repetido no manifesto"
+      id: "id inválido: use letras, números, _ ou -, e nunca \"corpus\""
+      category: "category deve ser official_rules, strategy_guide ou card_list"
+      authority: "authority deve ser official ou community"
+      outside: "path aponta para fora da pasta de fontes"
+      official: "só rulebook, tournament_rules e judges_guide, em HTML, são oficiais; e esses ids são sempre oficiais"
   import_runs:
     unchanged: "arquivo igual ao da última importação; nada a importar"
     download_failed: "falha no download: %{error}; os dados publicados não foram alterados"

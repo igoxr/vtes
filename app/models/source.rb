@@ -37,4 +37,13 @@ class Source < ApplicationRecord
     insert_all([ { slug:, **REGISTRY.fetch(slug) } ], unique_by: :slug)
     find_by!(slug:)
   end
+
+  # A community file of the source folder: its row follows the manifest (AD-077).
+  def self.community(entry)
+    slug = "kb_#{entry.id}"
+    upsert_all([ { slug:, name: entry.title, url: entry.url.to_s, source_type: "community_document",
+                   reliability_level: "L4", license: "Documento público da comunidade", attribution: entry.author } ],
+               unique_by: :slug)
+    find_by!(slug:)
+  end
 end

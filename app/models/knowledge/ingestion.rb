@@ -49,14 +49,23 @@ module Knowledge
     end
     private_class_method :read
 
-    def initialize(document_key, settings: Knowledge::Settings.current)
+    # +entry+ is the file's manifest entry; the rake of an official document has none.
+    def initialize(document_key, entry: nil, settings: Knowledge::Settings.current)
       @document_key = document_key
+      @entry = entry
       @settings = settings
+    end
+
+    # The row of +sources+ the chunks point to.
+    def source
+      return Source.community(@entry) if @entry && !@entry.official?
+
+      Source.fetch("vekn_#{@document_key}")
     end
 
     # The parsed document, or Refused when publishing it would lose the index (KNW-11).
     def check(content)
-      parsed = DocumentParser.call(content)
+      parsed = parser.call(content)
       raise Refused, :knowledge_no_sections if parsed.sections.empty?
 
       # By reference without the part: two sections may carry the same titles.
@@ -71,32 +80,46 @@ module Knowledge
 
     def items(content, collected_at: Time.current)
       parsed = check(content)
-      source = Source.fetch("vekn_#{@document_key}")
+      source = self.source
       taken = Set.new
       parsed.sections.flat_map do |section|
         base = slug = section.path.map(&:parameterize).join("/")
         number = 1
         # A heading may itself be "Foo 2", so try until the slug is free.
         slug = "#{base}-#{number += 1}" until taken.add?(slug)
-        parts = split(section.text)
-        parts.each_with_index.map do |text, index|
+        parts = split(section)
+        parts.each_with_index.map do |(text, page), index|
           Item.new(kind: "document", reference: [ @document_key, slug, (index + 1 if parts.many?) ].compact.join(":"),
                    source_id: source.id, document_key: @document_key, title: section.title,
                    section: section.path.join(" > "), document_version: parsed.version, collected_at:, content: text,
-                   metadata: { "document" => DOCUMENTS.fetch(@document_key), "url" => source.url })
+                   language: @entry&.language || "en", metadata: metadata(source, page))
         end
       end
     end
 
     private
+      def parser = @entry && File.extname(@entry.path) == ".md" ? MarkdownParser : DocumentParser
+
+      def metadata(source, page)
+        base = { "document" => DOCUMENTS[@document_key] || @entry.title, "url" => @entry&.url.presence || source.url }
+        return base unless @entry
+
+        base.merge({ "author" => @entry.author, "year" => @entry.year, "category" => @entry.category,
+                     "authority" => @entry.authority, "note" => @entry.note, "page" => page }.compact)
+      end
+
       # Whole paragraphs, up to the limit; a paragraph longer than it is cut.
-      def split(text)
+      # Returns [ text, page of its first line ].
+      def split(section)
         limit = @settings.chunk_max_chars
-        text.lines(chomp: true).flat_map { _1.scan(/.{1,#{limit}}/m) }.each_with_object([]) do |line, parts|
-          if parts.any? && parts.last.size + line.size + 1 <= limit
-            parts.last << "\n" << line
-          else
-            parts << line.dup
+        pages = section.respond_to?(:pages) ? section.pages : []
+        section.text.lines(chomp: true).each_with_index.each_with_object([]) do |(line, number), parts|
+          line.scan(/.{1,#{limit}}/m).each do |piece|
+            if parts.any? && parts.last.first.size + piece.size + 1 <= limit
+              parts.last.first << "\n" << piece
+            else
+              parts << [ piece.dup, pages[number] ]
+            end
           end
         end
       end

@@ -46,7 +46,7 @@ module Knowledge
         Chunk.transaction do
           # A new edition keeps the text of most sections: they take its version and date.
           unchanged.each do |item|
-            published[item.reference].update!(item.to_h.slice(:title, :section, :document_version, :collected_at, :metadata))
+            published[item.reference].update!(item.to_h.slice(:title, :section, :language, :document_version, :collected_at, :metadata))
           end
 
           retired = published.keys - items.map(&:reference) + changed.map(&:reference)
@@ -56,7 +56,7 @@ module Knowledge
           versions = scope.where(pending: false, reference: changed.map(&:reference)).group(:reference).maximum(:version)
           changed.each do |item|
             staged.fetch([ item.reference, item.content_hash ]).update!(
-              **item.to_h.slice(:title, :section, :document_version, :collected_at, :metadata),
+              **item.to_h.slice(:title, :section, :language, :document_version, :collected_at, :metadata),
               current: true, pending: false, version: versions.fetch(item.reference, 0) + 1
             )
           end

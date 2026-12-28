@@ -17,6 +17,19 @@ namespace :knowledge do
     report.call(Knowledge::Ingestion.submit(document, file))
   end
 
+  desc "Ingest the changed files of the source folder and bring the index up to date"
+  task sync: :environment do
+    result = Knowledge::Routine.new(trigger: "cli").call
+    puts "já há uma execução em andamento" if result.busy
+    result.runs.each do |run|
+      puts "#{run.source.name}: #{I18n.t("import_runs.statuses.#{run.status}")}"
+      puts run.messages_text if run.messages_text.present?
+    end
+    result.refused.each { |id, message| puts "recusado #{id}: #{message}" }
+    result.unlisted.each { puts "sem manifesto: #{_1}" }
+    exit 1 if result.runs.any?(&:failed?)
+  end
+
   desc "Index the cards, rulings and TWDA decks of the database, and embed documents again after a model change"
   task index: :environment do
     report.call(Knowledge::Indexing.submit)
