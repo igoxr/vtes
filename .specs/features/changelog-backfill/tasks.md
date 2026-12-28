@@ -7,7 +7,7 @@
 
 ## Slices
 
-- [ ] **S1** Histórico anterior em `/changelog` - HIST-01, HIST-02, HIST-03, HIST-04, HIST-05, HIST-07
+- [x] **S1** Histórico anterior em `/changelog` - HIST-01, HIST-02, HIST-03, HIST-04, HIST-05, HIST-07
   Where: `CHANGELOG.md`, `test/models/changelog_backfill_test.rb`
 - [ ] **S2** Exceção registrada - HIST-06
   Where: `docs/versioning.md`, `.specs/STATE.md` (AD-066), `.specs/features/version-routine/spec.md`, `test/models/changelog_backfill_test.rb`
