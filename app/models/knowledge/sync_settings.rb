@@ -1,3 +1,5 @@
+require "fugit"
+
 module Knowledge
   # The routine's parameters, from the environment (ING-28). Read like Settings,
   # and apart from it: these say nothing about the index itself.
@@ -22,11 +24,17 @@ module Knowledge
     def self.schedule(env, logger)
       text = env["KNOWLEDGE_SYNC_SCHEDULE"]
       return DEFAULT_SCHEDULE if text.blank?
-      return text if Fugit.parse(text).instance_of?(Fugit::Cron)
+      return text if cron?(text)
 
       logger.warn("KNOWLEDGE_SYNC_SCHEDULE: #{text.inspect} não é um agendamento; usando #{DEFAULT_SCHEDULE}")
       DEFAULT_SCHEDULE
     end
-    private_class_method :schedule
+    # Read as Solid Queue reads it: several crons in one text are refused too.
+    def self.cron?(text)
+      Fugit.parse(text, multi: :fail).instance_of?(Fugit::Cron)
+    rescue ArgumentError
+      false
+    end
+    private_class_method :schedule, :cron?
   end
 end

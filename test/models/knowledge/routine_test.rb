@@ -362,4 +362,34 @@ class Knowledge::RoutineTest < ActiveSupport::TestCase
     assert_equal %w[another-model], Knowledge::Chunk.current.distinct.pluck(:embedding_model)
     assert_equal %w[gone guide], Knowledge::Chunk.current.pluck(:document_key).sort
   end
+
+  test "ING-29 a file restored after a refusal is indexed again and no longer failed" do
+    write_manifest(add_guide)
+    routine
+    write_source("guides/guide.md", "")
+    routine
+    write_source("guides/guide.md", KnowledgeFolderHelper::GUIDE)
+    embedded = @adapter.texts.size
+
+    routine
+
+    assert_equal "succeeded", ImportRun.where(source: published.first.source).order(:id).last.status
+    assert_equal embedded, @adapter.texts.size
+    assert_equal :indexed, Knowledge::Status.new.rows.find { _1.name == "Invented guide" }.state
+  end
+
+  test "ING-29 a file restored after a pause drops what was left pending" do
+    write_manifest(add_guide)
+    routine
+    Knowledge::Chunk.create!(published.first.attributes.except("id", "created_at", "updated_at")
+                                      .merge("reference" => "guide:left-over", "current" => false, "pending" => true))
+    source = published.first.source
+    ImportRun.create!(source:, trigger: "scheduled", status: "skipped", file_hash: "other", submitted_at: Time.current,
+                      finished_at: Time.current)
+
+    routine
+
+    assert_empty Knowledge::Chunk.pending
+    assert_equal :indexed, Knowledge::Status.new.rows.find { _1.name == "Invented guide" }.state
+  end
 end

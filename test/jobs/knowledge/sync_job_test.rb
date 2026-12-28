@@ -1,4 +1,5 @@
 require "test_helper"
+require "open3"
 
 class Knowledge::SyncJobTest < ActiveJob::TestCase
   include CatalogImportHelper
@@ -108,6 +109,21 @@ class Knowledge::SyncJobTest < ActiveJob::TestCase
 
     invalid = Knowledge::SyncSettings.from_env({ "KNOWLEDGE_SYNC_SCHEDULE" => "often", "KNOWLEDGE_SYNC_BUDGET_MINUTES" => "0" })
     assert_equal [ "every hour at minute 30", 50 ], [ invalid.schedule, invalid.budget_minutes ]
+  end
+
+  test "ING-28 a configured schedule is read by a process that has not loaded the scheduler" do
+    env = { "RAILS_ENV" => "test", "KNOWLEDGE_SYNC_SCHEDULE" => "0 * * * *" }
+    output, status = Open3.capture2e(env, "bin/rails", "runner", "print Knowledge::SyncSettings.current.schedule",
+                                     chdir: Rails.root.to_s)
+
+    assert status.success?, output
+    assert_equal "0 * * * *", output
+  end
+
+  test "ING-28 a schedule that means several crons falls back to the default" do
+    values = Knowledge::SyncSettings.from_env({ "KNOWLEDGE_SYNC_SCHEDULE" => "every day at 9:15 and 18:30" })
+
+    assert_equal Knowledge::SyncSettings::DEFAULT_SCHEDULE, values.schedule
   end
 
   test "ING-28 the recurring task takes its schedule from the variable" do

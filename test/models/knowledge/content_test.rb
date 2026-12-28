@@ -60,4 +60,15 @@ class Knowledge::ContentTest < ActiveSupport::TestCase
     [ "resources/knowledge", "manifest.yml", *variables, *fields.map { "`#{_1}`" },
       "bin/stack up --empty", "bin/ollama-pull", "users:grant_role" ].each { assert_includes guide, _1.to_s }
   end
+
+  test "ING-35 the guide's command confirms the account, so that the owner can sign in without e-mail" do
+    command = Rails.root.join("docs/knowledge-base.md").read[/rails runner '([^']*confirmed_at[^']*)'/, 1]
+    assert command, "the guide has no command that confirms the account"
+    user = User.create!(email_address: "owner@example.test", username: "owner", password: "invented-password-1",
+                        password_confirmation: "invented-password-1")
+
+    eval(command.sub("...", user.email_address))
+
+    assert_not_nil user.reload.confirmed_at
+  end
 end

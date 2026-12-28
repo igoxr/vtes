@@ -55,7 +55,7 @@ Arquivo ausente não retira o que já foi publicado. Arquivo inválido ou grande
 
 ## Rotina e acompanhamento
 
-A rotina ingere o que mudou (arquivo, entrada ou modelo) e depois indexa cartas, rulings e decks. Só uma execução por vez; esgotado o tempo, ela pausa e a seguinte continua. O estado de cada fonte está em `/admin/knowledge` (administrador), onde também se pede uma execução.
+A rotina ingere o que mudou (arquivo, entrada ou modelo) e depois indexa cartas, rulings e decks. Só uma execução por vez; esgotado o tempo, ela pausa e a seguinte continua. O estado de cada fonte está em `/admin/knowledge` (administrador ou moderador), onde também se pede uma execução.
 
 ## Reconstruir um servidor do zero
 
@@ -63,7 +63,12 @@ A rotina ingere o que mudou (arquivo, entrada ou modelo) e depois indexa cartas,
 2. `bin/stack up --empty`: sobe banco, Ollama e aplicação; o `db:prepare` cria as tabelas e as sementes. Baixar as imagens de container em máquina nova exige autorização do dono.
 3. `bin/ollama-pull`: baixa o modelo (2,5 GB). É um passo de provisionamento explícito, também sujeito a autorização; a rotina nunca baixa modelo.
 4. Em até uma hora a rotina agendada pede a importação das fontes (cartas, rulings, TWDA) e passa a indexar; a indexação completa leva cerca de 11 h em CPU.
-5. Cadastre-se pela aplicação e conceda o papel: `docker exec vtes-web bin/rails users:grant_role EMAIL=... ROLE=admin`.
+5. Cadastre-se pela aplicação. Produção ainda não envia e-mail, então confirme a conta e conceda o papel:
+
+   ```sh
+   docker exec vtes-web bin/rails runner 'User.find_by!(email_address: "...").update!(confirmed_at: Time.current)'
+   docker exec vtes-web bin/rails users:grant_role EMAIL=... ROLE=admin
+   ```
 
 Usuários, decks e coleções não se reconstroem pelo código: precisam de backup do banco.
 

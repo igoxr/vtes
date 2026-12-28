@@ -111,8 +111,11 @@ module Knowledge
         end
       end
 
+      # Only the last run counts: after a refusal or a pause the file is run again,
+      # even when it is back to what was published, to settle its state and leftovers.
       def unchanged?(source, fingerprint)
-        ImportRun.succeeded.where(source:).order(:finished_at, :id).last&.file_hash == fingerprint
+        last = ImportRun.where(source:).order(:id).last
+        !!last&.succeeded? && last.file_hash == fingerprint
       end
 
       def refused_before?(source, fingerprint)
