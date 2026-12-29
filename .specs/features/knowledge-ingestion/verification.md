@@ -34,3 +34,4 @@ verified_sha: 364484bea094dc6df525fe0f2b63f83a7c1e041e
 - Access (ING-30): a signed-in person without the role gets 404; an anonymous visitor goes to the sign-in, as in the other admin pages and in the ING-30 test.
 - `docs/knowledge-base.md` now names moderators for `/admin/knowledge`, but reads as if they could also ask for an execution; only an administrator can.
 - Not checked: fidelity of the converted PDFs, the image build and `bin/stack`, which the constraints of this round exclude.
+- Added by the implementer after the verification: the status page now ignores a manual run refused because another was writing (`knowledge_in_progress`), so the collision of `knowledge:index` with the routine no longer leaves cards, rulings and decks "falhou" (test ING-29 in the controller test; not re-checked by the Verifier).

@@ -1,6 +1,6 @@
 # knowledge-ingestion proofs
 
-**HEAD**: 8b7d4f2
+**HEAD**: 6725d32
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 40 pass, 0 fail
@@ -53,19 +53,19 @@
 `Run all` - exit 0
 
 ```
-Knowledge::RoutineTest# ING-21_a_set_another_command_is_writing_is_left_for_the_next_execution = 0.03 s = .
-Knowledge::RoutineTest# ING-24_a_new_embedding_model_embeds_every_published_document_again,_community_files_included = 0.15 s = .
-Knowledge::RoutineTest# ING-06_markdown_chunks_keep_the_heading_path,_the_manifest_data,_the_page_and_the_source_marks = 0.05 s = .
-Knowledge::RoutineTest# ING-02_a_file_under_the_three_folders_with_no_entry_stays_out_and_is_reported = 0.04 s = .
-Knowledge::RoutineTest# ING-18_an_execution_out_of_time_stops_after_the_batch_and_keeps_what_it_embedded_as_pending = 0.02 s = .
-Knowledge::RoutineTest# ING-23_an_execution_with_nothing_changed_creates_no_run = 0.12 s = .
-Knowledge::RoutineTest# ING-29_a_file_restored_after_a_refusal_is_indexed_again_and_no_longer_failed = 0.13 s = .
-Knowledge::RoutineTest# ING-13_a_changed_source_keeps_the_previous_version_of_each_changed_chunk = 0.09 s = .
-Knowledge::RoutineTest# ING-07_every_part_of_a_split_table_repeats_its_header = 0.05 s = .
-Knowledge::RoutineTest# ING-12_a_kind_of_the_database_that_fails_halfway_keeps_its_published_set = 0.12 s = .
-Knowledge::RoutineTest# ING-08_a_section_of_links_to_other_sections_makes_no_chunk = 0.04 s = .
-Knowledge::RoutineTest# ING-09_a_missing_file,_an_empty_folder_or_a_broken_manifest_retire_nothing = 0.09 s = .
+Knowledge::ContentTest# ING-36_the_two_converted_guides_keep_their_headings_and_pages = 0.04 s = .
+Knowledge::ContentTest# ING-36_the_folder_holds_the_three_official_documents_and_the_five_guides,_all_declared_and_readable = 0.32 s = .
+Knowledge::ContentTest# ING-35_the_guide_names_the_folder,_every_manifest_field,_every_routine_variable_and_the_rebuild_steps = 0.00 s = .
+Knowledge::ContentTest# ING-33_at_least_ten_strategy_questions_expect_sections_that_exist_in_the_folder = 0.35 s = .
+Knowledge::ContentTest# ING-35_the_guide's_command_confirms_the_account,_so_that_the_owner_can_sign_in_without_e-mail = 0.02 s = .
+Retrieval::CommunitySearchTest# ING-26_a_section_number_in_the_query_matches_only_official_documents = 0.11 s = .
+Retrieval::CommunitySearchTest# ING-10_a_new_retired_entry_is_indexed_and_never_searchable = 0.18 s = .
+Retrieval::CommunitySearchTest# ING-25_a_community_chunk_carries_its_title,_author,_year,_note_and_the_não_oficial_flag = 0.10 s = .
+Retrieval::CommunitySearchTest# ING-17_a_rules_question_ranks_the_official_chunk_above_every_community_chunk = 0.12 s = .
+Evaluation::GoldenSetTest# EVAL-01_the_versioned_golden_set_has_every_field_in_every_entry = 0.01 s = .
+Evaluation::GoldenSetTest# EVAL-01_a_missing_field_or_a_repeated_id_is_refused = 0.00 s = .
+Retrieval::CommunitySearchTest# ING-10_a_retired_source_stays_indexed_and_no_search_returns_it,_even_with_its_file_gone = 0.16 s = .
 
-Finished in 7.009725s, 19.8296 runs/s, 166.0550 assertions/s.
-139 runs, 1164 assertions, 0 failures, 0 errors, 0 skips
+Finished in 10.013220s, 13.9815 runs/s, 116.5459 assertions/s.
+140 runs, 1167 assertions, 0 failures, 0 errors, 0 skips
 ```
