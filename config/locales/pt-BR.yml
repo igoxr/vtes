@@ -1678,8 +1678,8 @@ pt-BR:
       credential_unreadable: "A sua chave guardada não pode mais ser lida. Cadastre-a de novo."
     reasons:
       no_source: "Não há evidência suficiente nas fontes para responder."
-      no_citations: "O modelo devolveu uma resposta fora do formato, sem as citações exigidas. Tente uma pergunta mais específica."
-      cut_or_timeout: "A resposta foi cortada ou passou do tempo limite. Envie a pergunta de novo ou faça uma mais curta."
+      no_citations: "O modelo não montou uma resposta com as citações exigidas ou devolveu uma resposta fora do formato. Tente uma pergunta mais específica."
+      cut_or_timeout: "A pergunta passou do tempo limite ou a resposta foi cortada. Envie de novo ou faça uma pergunta mais curta."
       provider_unavailable: "O modelo ou o provedor está indisponível. Envie a pergunta de novo mais tarde."
       credential_invalid: "A sua chave de provedor foi recusada ou não pode mais ser lida. Confira em Chave de provedor."
       provider_quota: "A sua chave atingiu o limite no provedor."

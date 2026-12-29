@@ -73,8 +73,14 @@ class Assistant::ReasonsTest < ActionDispatch::IntegrationTest
 
     assert_equal %w[cut_or_timeout cut_or_timeout no_citations], [ cut, late, malformed ].map { _1.diagnostic["category"] }
     assert_equal %w[output_limit malformed], [ cut, malformed ].map { _1.diagnostic["code"] }
-    assert_includes shown(cut).text, "A resposta foi cortada ou passou do tempo limite."
+    assert_includes shown(cut).text, "A pergunta passou do tempo limite ou a resposta foi cortada."
     assert_includes shown(malformed).text, "fora do formato"
+
+    reset_assistant!
+    waited = ask(@user).question
+    waited.fail!(:queue_timeout)
+    assert_equal [ "cut_or_timeout", "queue" ], waited.reload.diagnostic.values_at("category", "stage")
+    assert_includes shown(waited).text, "A pergunta passou do tempo limite"
   end
 
   test "RSN-05 names provider, credential, quota, deck, queue and application failures" do
