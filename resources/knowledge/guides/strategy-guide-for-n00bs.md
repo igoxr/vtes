@@ -804,7 +804,7 @@ Library: [90]
 Master (16)
 
 4 Blood Doll
-4 Sudden Reversal  䅀
+4 Sudden Reversal
 2 Effective Management
 1 Backways
 1 The Barrens
@@ -1045,7 +1045,6 @@ Action Modifier: (8)
 4x Seduction
 
 Reaction: (18)
-군
 6x Wake With Evening's Freshness
 6x Second Tradition: Domain
 6x Deflection
@@ -1141,7 +1140,7 @@ Library [90]
 Master (16-18)
 
 6x Blood Doll
-[or4, if running 2 Minion Tap]  귀
+[or4, if running 2 Minion Tap]
 2x Information Highway
 2x Minion Tap
 [or 2x Direct Intervention]
@@ -1191,7 +1190,7 @@ speed cards card-flow enhancers, intercept locations.
 Action Card Block -- this is where your guys are going to find the stuff they're going to do, so
 it's a pretty important block, even though it's not the largest [the "not-my-turn" phase is the
 longest part of the game, after all]. I can't stress
-놐 იthe importance of using Govern the
+the importance of using Govern the
 Unaligned, Scouting Mission, and/or Enchant Kindred in bulk quantities for your bleed
 actions if you're able to do so: the option to transfer down is so incredibly strong in the early
 and mid-game, and the enhanced bleeds are so strong later. Options, options, options. The
@@ -1386,7 +1385,7 @@ pretty much empty. It sort of doesn't fit in smoothly anywhere. so I'll just tac
 here.
 
 The defensive posture your deck establishes in play is one of the most important aspects of
-VTES play. In the final analysis, your turn only검 represents 20%-25% of the time you spend
+VTES play. In the final analysis, your turn only represents 20%-25% of the time you spend
 playing the game. It is in the "not-my-turn" portion of the game, by far outweighing your own
 active part of the game, that you must defend your minions and your pool long enough to
 experience another effective turn, which is when you will take your best shots at eliminating,
@@ -1485,7 +1484,6 @@ Isabel de Leon [3, AUS]
 They are tiny, and so easily influenced out, and hardly an intrusion into your crypt at all. Pair
 them with their 4-cap brothers [if the grouping on the rest of your deck allows it] Aleph and
 Dorian Strack, and you still have 8 main crypt slots available for the heavy hitters.
-곐
 But, problematically, they are commonly seen, and easy to contest. Having one of these
 vampires, who is serving a role as part of your defensive structure, contested kicks you in the
 dingaling in three ways: one, your defensive position is seriously compromised; two, what
@@ -1584,7 +1582,6 @@ that already has its own, the addition of a second can only be thought of as a p
 you share my feeling that hunting grounds are some of the strongest cards in the game. To
 that effect, for a while I was running three [3!] hunting grounds in my Ahrimanes deck: Fetish
 Club, Society, and Asylum! And it was all good.
-괠
 As far as the minion cards themselves, the obvious choices are:
 
 For intercept:
@@ -1664,4 +1661,3 @@ willing to destroy a piece of his own heart?”
 
 --Aleksandr Solzhenitsyn
 
-군
