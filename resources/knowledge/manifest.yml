@@ -35,7 +35,7 @@ sources:
     path: guides/vtes-guia-de-estrategia.md
     title: "VTES: guia condensado de estratégia"
     source: Compilação de guias da comunidade
-    url: ""
+    url: https://codex-of-the-damned.org/pt/strategy/index.html
     author: Codex of the Damned
     language: pt-BR
     category: strategy_guide
@@ -45,7 +45,30 @@ sources:
     path: card_lists/vtes-melhores-cartas.md
     title: "VTES: melhores cartas"
     source: Codex of the Damned
-    url: ""
+    url: https://codex-of-the-damned.org/pt/
+    urls:
+      - https://codex-of-the-damned.org/pt/best-cards/generic/master-cards.html
+      - https://codex-of-the-damned.org/pt/best-cards/generic/political-actions.html
+      - https://codex-of-the-damned.org/pt/best-cards/generic/no-discipline.html
+      - https://codex-of-the-damned.org/pt/best-cards/generic/animalism.html
+      - https://codex-of-the-damned.org/pt/best-cards/generic/auspex.html
+      - https://codex-of-the-damned.org/pt/best-cards/generic/blood-sorcery.html
+      - https://codex-of-the-damned.org/pt/best-cards/generic/celerity.html
+      - https://codex-of-the-damned.org/pt/best-cards/generic/dominate.html
+      - https://codex-of-the-damned.org/pt/best-cards/generic/protean.html
+      - https://codex-of-the-damned.org/pt/best-cards/generic/presence.html
+      - https://codex-of-the-damned.org/pt/best-cards/generic/potence.html
+      - https://codex-of-the-damned.org/pt/best-cards/generic/oblivion.html
+      - https://codex-of-the-damned.org/pt/best-cards/generic/obfuscate.html
+      - https://codex-of-the-damned.org/pt/best-cards/generic/necromancy.html
+      - https://codex-of-the-damned.org/pt/best-cards/generic/fortitude.html
+      - https://codex-of-the-damned.org/pt/best-cards/sects/anarch.html
+      - https://codex-of-the-damned.org/pt/best-cards/sects/camarilla.html
+      - https://codex-of-the-damned.org/pt/best-cards/sects/laibon.html
+      - https://codex-of-the-damned.org/pt/best-cards/sects/sabbat.html
+      - https://codex-of-the-damned.org/pt/best-cards/paths/caine.html
+      - https://codex-of-the-damned.org/pt/best-cards/paths/cathari.html
+      - https://codex-of-the-damned.org/pt/best-cards/paths/power-and-the-inner-voice.html
     author: Codex of the Damned
     language: pt-BR
     category: card_list
@@ -54,7 +77,46 @@ sources:
     path: card_lists/vtes-melhores-cartas-de-cripta.md
     title: "VTES: melhores cartas de cripta"
     source: Codex of the Damned e vtescsv
-    url: ""
+    url: https://codex-of-the-damned.org/pt/
+    urls:
+      - https://codex-of-the-damned.org/pt/best-cards/clans/ahrimanes.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/akunanse.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/assamite-legacy.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/baali.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/banu-haqim.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/brujah.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/brujah-antitribu.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/daughters-of-cacophony.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/gangrel.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/gangrel-antitribu.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/gargoyles.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/giovanni.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/guruhi.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/harbingers-of-skulls.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/hecata.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/imbued.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/ishtarri.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/kiasyd.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/lasombra.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/malkavian.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/ventrue-antitribu.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/ventrue.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/tzimisce-legacy.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/tzimisce.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/true-brujah.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/tremere-antitribu.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/tremere.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/toreador-antitribu.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/toreador.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/samedi.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/salubri-antitribu.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/salubri-legacy.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/salubri.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/ravnos-legacy.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/ravnos.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/nosferatu-antitribu.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/nosferatu.html
+      - https://codex-of-the-damned.org/pt/best-cards/clans/ministry.html
     author: Codex of the Damned
     language: pt-BR
     category: card_list
@@ -63,7 +125,17 @@ sources:
     path: guides/basic-concepts-in-deck-construction.md
     title: Basic Concepts in Deck Construction
     source: Guia da comunidade
-    url: ""
+    url: https://codex-of-the-damned.org/pt/strategy/index.html
+    urls:
+      - https://codex-of-the-damned.org/pt/strategy/fundamentals.html
+      - https://codex-of-the-damned.org/pt/strategy/combat.html
+      - https://codex-of-the-damned.org/pt/strategy/bloat.html
+      - https://codex-of-the-damned.org/pt/strategy/deck-building.html
+      - https://codex-of-the-damned.org/pt/strategy/archetype-categories.html
+      - https://codex-of-the-damned.org/pt/strategy/table-talk.html
+      - https://codex-of-the-damned.org/pt/strategy/articles/basic/blood-pool-and-grinding-beads.html
+      - https://codex-of-the-damned.org/pt/strategy/articles/basic/combat-primer.html
+      - https://codex-of-the-damned.org/pt/strategy/articles/advanced/combat-modules.html
     author: Gregory Williams
     year: 2005
     language: en
@@ -74,8 +146,12 @@ sources:
     path: guides/strategy-guide-for-n00bs.md
     title: "Strategy Guide for N00bs: Deckbuilding 101"
     source: Guia da comunidade
-    url: ""
-    author: Scribner
+    url: http://codex-of-the-damned.org/static/pdf/strategy-guide-for-n00bs.pdf
+    urls:
+      - https://codex-of-the-damned.org/static/pdf/basic-concepts-in-deck-construction.pdf
+      - http://codex-of-the-damned.org/static/pdf/strategy-guide-for-n00bs.pdf
+      - https://codex-of-the-damned.org/static/pdf/deckbuilding-theory.pdf
+    author: Kevin Scribner
     language: en
     category: strategy_guide
     authority: community

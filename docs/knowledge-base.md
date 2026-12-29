@@ -48,6 +48,7 @@ bin/rails knowledge:evaluate                                            # Recall
 | `category` | sim | `official_rules`, `strategy_guide` ou `card_list` |
 | `authority` | sim | `official` (só os três reservados, em `.html`) ou `community` |
 | `source`, `url` | não | origem; `url` fica `""` sem o link original |
+| `urls` | não | lista das páginas de origem quando são várias; só registro (a citação usa `url`, a principal) |
 | `year`, `note` | não | ano e observação |
 | `retired` | não | `true`: a fonte continua indexada e fica fora da busca |
 
