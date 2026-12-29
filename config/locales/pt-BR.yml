@@ -1558,6 +1558,8 @@ pt-BR:
       degraded: "A busca rodou sem comparação por significado; podem faltar trechos."
       reduced: "O contexto foi reduzido para caber no modelo."
       deck_datum: "dado do deck"
+      cards: "Cartas sugeridas"
+      banned: "banida"
       catalog_text: "texto do catálogo"
       conflict: "As fontes [%{winner}] e [%{loser}] divergem. Prevalece a [%{winner}], de maior autoridade."
       version: "versão %{version}"

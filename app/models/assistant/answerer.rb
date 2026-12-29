@@ -45,11 +45,17 @@ module Assistant
 
       # A question that demands evidence and found none is not even sent (AST-18).
       def respond(intent, result)
-        context = Context.new(question: @question, hits: result.hits, provider: @provider, settings: @settings)
+        context = Context.new(question: @question, hits: result.hits, provider: @provider, settings: @settings, deck:)
         reply = Guard::STRICT.include?(intent) && result.hits.empty? ? Reply::EMPTY : generate(context)
 
-        Guard.new(reply, intent:, evidence: context.evidence).call
+        Guard.new(reply, intent:, evidence: context.evidence, banlist: Banlist.current).call
              .merge("degraded" => result.degraded?, "reduced" => context.reduced?)
+      end
+
+      # The owner's own deck; gone once deleted (AST-10).
+      def deck
+        linked = @question.conversation.deck
+        linked if linked && linked.user_id == @question.user_id
       end
 
       def elapsed(from) = ((Time.current - from) * 1000).round

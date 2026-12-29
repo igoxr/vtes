@@ -32,6 +32,18 @@
   </figure>
 <% end %>
 
+<% if answer["cards"].present? %>
+  <p class="mb-1"><%= t("assistant.answer.cards") %></p>
+  <ul>
+    <% answer["cards"].each do |card| %>
+      <li>
+        <%= link_to card["card"], card_path(card["card_id"]) %>
+        <% if card["banned"] %><%= render Components::BadgeComponent.new(t("assistant.answer.banned"), variant: :secondary) %><% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
 <% Array(answer["conflicts"]).each do |winner, loser| %>
   <p class="alert alert-warning">
     <%= t("assistant.answer.conflict", winner: numbers[winner], loser: numbers[loser]) %>

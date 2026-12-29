@@ -5,7 +5,8 @@ module Assistant
     STRICT = %w[rules_question ruling_question card_search unknown].freeze
     RULES = %w[rules_question ruling_question].freeze
 
-    def initialize(reply, intent:, evidence:)
+    def initialize(reply, intent:, evidence:, banlist: nil)
+      @banlist = banlist
       @reply = reply
       @intent = intent
       @evidence = evidence.index_by(&:id)
@@ -18,7 +19,7 @@ module Assistant
       used = (cited + conflicts.flatten).uniq
 
       { "parts" => parts, "conflicts" => conflicts, "quotes" => parts.empty? ? [] : quotes,
-        "citations" => used.map { @evidence.fetch(_1) }.map { _1.to_h.stringify_keys }, "refusal" => parts.empty? }
+        "citations" => used.map { @evidence.fetch(_1) }.map { _1.to_h.stringify_keys }, "cards" => parts.empty? ? [] : suggestions, "refusal" => parts.empty? }
     end
 
     private
@@ -44,6 +45,14 @@ module Assistant
           found = pair.grep(String).uniq.filter_map { @evidence[_1] }.reject(&:deck?)
           found.sort_by(&:level).map(&:id) if found.size == 2
         end.uniq
+      end
+
+      # Only cards the catalog resolves to one active card; a banned one is marked (AST-28..30).
+      def suggestions
+        banned = @banlist&.active_years || {}
+        @reply.cards.filter_map { CardNames.find(_1) }.uniq(&:id).map do |card|
+          { "card" => Catalog::CardReference.label(card), "card_id" => card.id, "banned" => banned.key?(card.id) }
+        end
       end
 
       # A quoted card text is always the catalog's (AST-20).
