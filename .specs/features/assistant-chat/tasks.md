@@ -19,5 +19,5 @@
 ## Handoff
 
 **Settled mid-build:** dono: "vamos seguir com o modelo atual (pequeno)" (qwen3:4b, a confirmar)
-**Dispatched:** plan reviewer (returned, review.md, 12 achados resolvidos)
+**Dispatched:** plan reviewer (returned, review.md, 12 achados resolvidos); Verifier opus enviado em 2026-12-29 sobre d8added
 **Walked:** 2026-12-29 - servidor e banco descartáveis (vtes_walk) com o Ollama real (qwen3:4b): login, pergunta sobre um deck, espera, proposta 6→8 com antes e depois, Aplicar, segunda confirmação recusada como já aplicada, apagar conversa, telas de chave e de provedores; filas default e assistant atendidas por bin/jobs. Não percorrido pela interface: cadastro de chave (sem chaves de criptografia no ambiente e sem chamada a serviço externo) e pergunta de continuação (só testes).
