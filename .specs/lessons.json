@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 9,
+  "next_id": 13,
   "lessons": [
     {
       "id": "L-001",
@@ -148,6 +148,78 @@
       ],
       "created": "2026-12-28T20:02:22Z",
       "last_seen": "2026-12-28T20:02:22Z"
+    },
+    {
+      "id": "L-009",
+      "key": "weak_test::test each exemption of a filtering rule under every intent or role where the neighbouring rule still applies asserting the outcome the criterion states",
+      "text": "Test each exemption of a filtering rule under every intent or role where the neighbouring rule still applies, asserting the outcome the criterion states",
+      "signal": "weak_test",
+      "scope": "",
+      "status": "candidate",
+      "features": [
+        "assistant-chat"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "app/models/assistant/guard.rb:34"
+      ],
+      "created": "2026-12-29T04:45:28Z",
+      "last_seen": "2026-12-29T04:45:28Z"
+    },
+    {
+      "id": "L-010",
+      "key": "weak_test::test a mandatory fallback message together with every optional output that can coexist with it",
+      "text": "Test a mandatory fallback message together with every optional output that can coexist with it",
+      "signal": "weak_test",
+      "scope": "",
+      "status": "candidate",
+      "features": [
+        "assistant-chat"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "app/models/assistant/answerer.rb:66"
+      ],
+      "created": "2026-12-29T04:45:28Z",
+      "last_seen": "2026-12-29T04:45:28Z"
+    },
+    {
+      "id": "L-011",
+      "key": "weak_test::test a total time limit with a reply that arrives after the deadline not only with a call refused before it starts",
+      "text": "Test a total time limit with a reply that arrives after the deadline, not only with a call refused before it starts",
+      "signal": "weak_test",
+      "scope": "",
+      "status": "candidate",
+      "features": [
+        "assistant-chat"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "app/models/assistant/answerer.rb:101"
+      ],
+      "created": "2026-12-29T04:45:28Z",
+      "last_seen": "2026-12-29T04:45:28Z"
+    },
+    {
+      "id": "L-012",
+      "key": "weak_test::assert cost and usage records on failed external calls that the provider still charges",
+      "text": "Assert cost and usage records on failed external calls that the provider still charges",
+      "signal": "weak_test",
+      "scope": "",
+      "status": "candidate",
+      "features": [
+        "assistant-chat"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "app/models/ai/chat/anthropic.rb:12"
+      ],
+      "created": "2026-12-29T04:45:28Z",
+      "last_seen": "2026-12-29T04:45:28Z"
     }
   ]
 }

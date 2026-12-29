@@ -62,6 +62,30 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: app/models/retrieval/hybrid_search.rb (search)
 - last seen: 2026-12-28T20:02:22Z
 
+### L-009 - Test each exemption of a filtering rule under every intent or role where the neighbouring rule still applies, asserting the outcome the criterion states
+- signal: `weak_test` · recurrence: 1 feature(s) · harmful: 0
+- features: assistant-chat
+- evidence: app/models/assistant/guard.rb:34
+- last seen: 2026-12-29T04:45:28Z
+
+### L-010 - Test a mandatory fallback message together with every optional output that can coexist with it
+- signal: `weak_test` · recurrence: 1 feature(s) · harmful: 0
+- features: assistant-chat
+- evidence: app/models/assistant/answerer.rb:66
+- last seen: 2026-12-29T04:45:28Z
+
+### L-011 - Test a total time limit with a reply that arrives after the deadline, not only with a call refused before it starts
+- signal: `weak_test` · recurrence: 1 feature(s) · harmful: 0
+- features: assistant-chat
+- evidence: app/models/assistant/answerer.rb:101
+- last seen: 2026-12-29T04:45:28Z
+
+### L-012 - Assert cost and usage records on failed external calls that the provider still charges
+- signal: `weak_test` · recurrence: 1 feature(s) · harmful: 0
+- features: assistant-chat
+- evidence: app/models/ai/chat/anthropic.rb:12
+- last seen: 2026-12-29T04:45:28Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
