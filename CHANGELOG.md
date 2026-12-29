@@ -3,7 +3,14 @@
 Histórico das versões do VTES, escrito para quem usa o sistema. Cada versão tem um número X.Y.Z e
 os itens agrupados em Adicionado, Modificado, Corrigido e Segurança.
 
-## 0.6.0
+## 0.6.1
+
+### Modificado
+
+- O assistente passa a dizer por que não respondeu, com um motivo claro para cada caso.
+- Quem administra ganha, na tela de provedores, um resumo das últimas perguntas sem resposta.
+
+## 0.6.0 - 2026-12-29 07:12
 
 ### Adicionado
 
