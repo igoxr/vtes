@@ -394,6 +394,16 @@
 
 Execução: `PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres PGPASSWORD=root RAILS_ENV=test PARALLEL_WORKERS=2 flock /tmp/vtes-test-db.lock bin/rails test …` (banco no container, AD-070: `POSTGRES_PASSWORD=… bin/db-up` antes; o PostgreSQL do host não tem `vector`). Gate completo: `bin/ci`. Testes nomeados pelo ID do requisito (`test "SRC-03 keeps the previous text version"`). IA e rede só por adaptadores falsos (A-06).
 
+### AD-079 — Chat local com modelo pequeno pela API nativa do Ollama
+- **Decisão:** o modelo padrão é `qwen3:4b`, chamado por `POST /api/chat` (`num_ctx`, `format`, `think: false`); os adaptadores `openai`, `openai_compatible` e `anthropic` ficam para as chaves do usuário. `qwen3:8b` é teste futuro. Emenda a AD-038 no porte do modelo e acrescenta um quarto adaptador, só do provedor padrão.
+- **Motivo:** dono (item 79): "vamos seguir com o modelo atual (pequeno)". SP-5 (2026-12-29): a API nativa fixa o contexto sem recriar o container e prende a saída ao esquema.
+- **Status:** active.
+
+### AD-080 — O assistente só grava no deck pela confirmação do dono
+- **Decisão:** a resposta pode trazer uma proposta, conferida por regras do sistema; o dono vê antes e depois e confirma; a gravação é atômica, por `Deck#replace_lines!`, recusada se o deck mudou ou se já foi aplicada. Não há desfazer antes das versões da I6.
+- **Motivo:** dono (item 79), Q1: "ressalva em Q1. botão de aplicar".
+- **Status:** active.
+
 ## Handoff
 
 - **layout-adjustments (`feature/layout-adjustments`):** S1–S57 implementadas; Verifier PASS em `8edc706` (N3 1688 runs, 0 falhas). Em 2026-12-26 o usuário aceitou as duas diferenças de `deck` (S57 não refotografada) e aprovou merge em `main`, push e encerramento. Pendências só de navegador: altura da linha do dono e espaço do seletor; controles que descem ficam a 0px do nome.
