@@ -21,9 +21,9 @@ module Assistant
       result = search(intent, query)
       retrieval_ms = elapsed(retrieval_started)
       generation_started = Time.current
-      answer = respond(intent, result)
+      answer, proposal = respond(intent, result)
 
-      { intent:, search_query: query, answer:, retrieved: retrieved(result.hits), retrieval_ms:,
+      { intent:, search_query: query, answer:, proposal:, retrieved: retrieved(result.hits), retrieval_ms:,
         generation_ms: elapsed(generation_started), provider: @provider.name, model: @provider.model,
         input_tokens: @input_tokens, output_tokens: @output_tokens }
     end
@@ -48,8 +48,11 @@ module Assistant
         context = Context.new(question: @question, hits: result.hits, provider: @provider, settings: @settings, deck:)
         reply = Guard::STRICT.include?(intent) && result.hits.empty? ? Reply::EMPTY : generate(context)
 
-        Guard.new(reply, intent:, evidence: context.evidence, banlist: Banlist.current).call
-             .merge("degraded" => result.degraded?, "reduced" => context.reduced?)
+        answer = Guard.new(reply, intent:, evidence: context.evidence, banlist: Banlist.current).call
+        proposal = Proposal.new(deck, reply.changes, settings: @settings).call if deck
+        answer["refusal"] &&= proposal.nil?
+
+        [ answer.merge("degraded" => result.degraded?, "reduced" => context.reduced?), proposal ]
       end
 
       # The owner's own deck; gone once deleted (AST-10).

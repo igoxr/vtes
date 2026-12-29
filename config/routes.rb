@@ -48,7 +48,9 @@ Rails.application.routes.draw do
   get "assistant", to: "assistant_conversations#index"
   scope :assistant do
     resources :conversations, only: %i[ show destroy ], controller: "assistant_conversations", as: :assistant_conversations
-    resources :questions, only: :create, controller: "assistant_questions", as: :assistant_questions
+    resources :questions, only: :create, controller: "assistant_questions", as: :assistant_questions do
+      resource :application, only: :create, controller: "assistant_applications"
+    end
   end
   get "changelog", to: "changelogs#show"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

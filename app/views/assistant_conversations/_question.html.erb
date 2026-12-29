@@ -8,5 +8,6 @@
     <p class="alert alert-danger" role="alert"><%= t("assistant.failures.#{question.error_kind}", default: t("assistant.failures.internal")) %></p>
   <% else %>
     <%= render "assistant_conversations/answer", question: question, answer: question.answer %>
+    <%= render "assistant_conversations/proposal", question: question if question.proposal %>
   <% end %>
 </li>

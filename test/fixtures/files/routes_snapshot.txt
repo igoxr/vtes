@@ -94,6 +94,7 @@ PUT /admin/combo_signatures/:id(.:format) admin/combo_signatures#update
 GET /assistant(.:format) assistant_conversations#index
 GET /assistant/conversations/:id(.:format) assistant_conversations#show
 DELETE /assistant/conversations/:id(.:format) assistant_conversations#destroy
+POST /assistant/questions/:assistant_question_id/application(.:format) assistant_applications#create
 POST /assistant/questions(.:format) assistant_questions#create
 GET /changelog(.:format) changelogs#show
 GET /up(.:format) rails/health#show
