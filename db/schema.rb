@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_000005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -95,6 +95,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000005) do
     t.integer "generation_ms"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "diagnostic"
     t.index ["conversation_id"], name: "index_assistant_questions_on_conversation_id"
     t.index ["created_at"], name: "index_assistant_questions_on_created_at"
     t.index ["user_id"], name: "index_assistant_questions_on_user_id"

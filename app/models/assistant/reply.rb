@@ -26,9 +26,9 @@ module Assistant
       data = JSON.parse(body)
       return data if data.is_a?(Hash)
 
-      raise Ai::Chat::Error.new(:invalid_output)
+      raise Ai::Chat::Error.new(:invalid_output, code: "malformed")
     rescue JSON::ParserError
-      raise Ai::Chat::Error.new(:invalid_output)
+      raise Ai::Chat::Error.new(:invalid_output, code: "malformed")
     end
 
     def self.parse(text)
@@ -48,7 +48,7 @@ module Assistant
     def self.strict(list)
       raise Ai::Chat::Error.new(:invalid_output) unless list.is_a?(Array)
 
-      list.map { yield(_1) || raise(Ai::Chat::Error.new(:invalid_output)) }
+      list.map { yield(_1) || raise(Ai::Chat::Error.new(:invalid_output, code: "malformed")) }
     end
     private_class_method :strict
   end

@@ -76,6 +76,6 @@ class CardTest < ActiveSupport::TestCase
     end
     # Chunk metadata and the assistant's record of an answer are not domain data (AD-037).
     assert_empty json_columns - [ "knowledge_chunks.metadata", "assistant_questions.answer", "assistant_questions.proposal",
-                                  "assistant_questions.retrieved" ]
+                                  "assistant_questions.retrieved", "assistant_questions.diagnostic" ]
   end
 end

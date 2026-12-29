@@ -74,6 +74,18 @@ class Ai::ChatAdaptersTest < ActiveSupport::TestCase
     assert_equal [ :invalid_output, 9, 50 ], [ error.kind, error.input_tokens, error.output_tokens ]
   end
 
+  test "RSN-04 marks an answer cut at the output limit in the three protocols" do
+    cuts = {
+      [ Ai::Chat::Ollama, "ollama" ] => { message: { content: "{}" }, done_reason: "length" },
+      [ Ai::Chat::Anthropic, "anthropic" ] => { content: [], stop_reason: "max_tokens" },
+      [ Ai::Chat::OpenaiCompatible, "openai" ] => { choices: [ { message: { content: "{}" }, finish_reason: "length" } ] }
+    }
+    cuts.each do |(klass, key), body|
+      error = assert_raises(Ai::Chat::Error) { complete(adapter(klass, key, [ 200, body ])) }
+      assert_equal [ :invalid_output, "output_limit" ], [ error.kind, error.code ], key
+    end
+  end
+
   test "AST-40 names authentication, quota and provider failures without echoing what came back" do
     { 401 => :auth, 429 => :quota, 500 => :provider }.each do |status, kind|
       client = adapter(Ai::Chat::OpenaiCompatible, "openai", [ status, { error: "chave #{KEY} inválida" } ])

@@ -18,7 +18,8 @@ module Ai
         data = parse(reply)
         choice = data.dig("choices", 0) || {}
         used = { input_tokens: data.dig("usage", "prompt_tokens"), output_tokens: data.dig("usage", "completion_tokens") }
-        raise Error.new(:invalid_output, **used) if %w[length content_filter].include?(choice["finish_reason"])
+        raise Error.new(:invalid_output, code: "output_limit", **used) if choice["finish_reason"] == "length"
+        raise Error.new(:invalid_output, code: "model_refused", **used) if choice["finish_reason"] == "content_filter"
 
         answer(choice.dig("message", "content"), **used)
       end

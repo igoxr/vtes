@@ -1,0 +1,35 @@
+<section class="mt-5">
+  <h2 class="h5"><%= t("admin.llm_providers.refusals.title") %></h2>
+  <% if refusals.empty? %>
+    <p><%= t("admin.llm_providers.refusals.none") %></p>
+  <% else %>
+    <% zone = Assistant::Settings.current.limit_time_zone %>
+    <div class="table-responsive">
+      <table class="table table-sm small">
+        <thead>
+          <tr>
+            <% %w[date category stage code passages parts times provider].each do |column| %>
+              <th scope="col"><%= t("admin.llm_providers.refusals.columns.#{column}") %></th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% refusals.each do |question| %>
+            <% detail = question.diagnostic || {} %>
+            <% total = ((question.finished_at - question.started_at) * 1000).round if question.started_at && question.finished_at %>
+            <tr>
+              <td><%= l(question.created_at.in_time_zone(zone), format: :short) %></td>
+              <td><%= Assistant::Reason.of(question) %></td>
+              <td><%= detail["stage"] || "-" %></td>
+              <td><%= [ question.error_kind, detail["code"] ].compact.join(" · ").presence || "-" %></td>
+              <td><%= detail["hits"] || "-" %> / <%= detail["evidence"] || "-" %></td>
+              <td><%= detail["parts_received"] || "-" %> / <%= detail["parts_kept"] || "-" %></td>
+              <td><%= [ question.retrieval_ms, question.generation_ms, total ].map { _1 || "-" }.join(" / ") %></td>
+              <td><%= question.provider %> · <%= question.model %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

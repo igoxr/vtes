@@ -8,6 +8,7 @@ module Admin
     def index
       LlmProvider.fetch_default
       @providers = LlmProvider.includes(:llm_models).order(default: :desc, name: :asc)
+      @refusals = Assistant::Question.recent_refusals_and_failures
     end
 
     def new

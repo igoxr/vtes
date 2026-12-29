@@ -6,6 +6,13 @@ module Assistant
 
     enum :status, { pending: "pending", completed: "completed", failed: "failed" }
 
+    # What an admin reads to diagnose: no question, answer or user is loaded (RSN-10, RSN-12).
+    def self.recent_refusals_and_failures(limit = 20)
+      failed.or(completed.where("answer ->> 'refusal' = 'true'")).order(created_at: :desc, id: :desc).limit(limit)
+            .select(:id, :status, :error_kind, :diagnostic, :provider, :model, :created_at, :started_at, :finished_at,
+                    :retrieval_ms, :generation_ms)
+    end
+
     # Only one worker starts it, and only while it still waits.
     def start!
       self.class.pending.where(id:, started_at: nil).update_all(started_at: Time.current) == 1 && reload && true
@@ -21,6 +28,7 @@ module Assistant
 
     # Only the call that moves it out of pending gives the quota back (AST-51).
     def fail!(kind, attributes = {})
+      attributes = attributes.merge(diagnostic: diagnosis(kind, attributes[:diagnostic]))
       transaction do
         written = self.class.pending.where(id:).update_all(**attributes, status: "failed", error_kind: kind.to_s,
                                                            finished_at: Time.current, updated_at: Time.current)
@@ -32,6 +40,13 @@ module Assistant
     end
 
     private
+      # Where it stopped and under which category (RSN-01, RSN-08).
+      def diagnosis(kind, known)
+        detail = (known || {}).stringify_keys
+        detail["stage"] ||= "queue" if %w[enqueue queue_timeout].include?(kind.to_s)
+        detail.merge("category" => Reason.for_failure(kind, detail["code"]))
+      end
+
       def broadcast_refresh
         Turbo::StreamsChannel.broadcast_refresh_to(conversation_id_stream)
       rescue StandardError => error

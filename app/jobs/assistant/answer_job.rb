@@ -12,10 +12,16 @@ module Assistant
     rescue Ai::Chat::Error => error
       Rails.logger.warn("assistente: pergunta #{question.id} falhou (#{error.kind})")
       Provider.record_failure(question.credential_id, error.kind) if %i[auth quota provider provider_unavailable].include?(error.kind)
-      question.fail!(error.kind, answerer&.record || {})
-    rescue StandardError
-      question&.fail!(:internal, answerer&.record || {})
+      question.fail!(error.kind, record_of(answerer, error.code))
+    rescue StandardError => error
+      question&.fail!(:internal, record_of(answerer, error.class.name))
       raise
     end
+
+    private
+      def record_of(answerer, code)
+        record = answerer&.record || {}
+        record.merge(diagnostic: record.fetch(:diagnostic, {}).merge("code" => code).compact)
+      end
   end
 end
