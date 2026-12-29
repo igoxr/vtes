@@ -20,9 +20,9 @@ class Assistant::AnswerJobTest < ActiveJob::TestCase
   end
 
   test "AST-11 classifies the question and searches with a standalone query before generating" do
-    question = answered(@user, "E essa carta?", intent_name: "card_search")
+    question = answered(@user, "E essa carta?", intent_name: "deck_building")
 
-    assert_equal [ "card_search", "vtes" ], [ question.intent, question.search_query ]
+    assert_equal [ "deck_building", "vtes" ], [ question.intent, question.search_query ]
     assert_equal 2, chat_calls.size
     assert chat_calls.first[:schema][:properties].key?(:intent)
     assert_includes chat_calls.first[:user], "E essa carta?"

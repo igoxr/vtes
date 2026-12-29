@@ -1,0 +1,61 @@
+module Assistant
+  # What may be shown of what the model said. Every rule here is checked against
+  # what was actually retrieved, not against what the model claims.
+  class Guard
+    STRICT = %w[rules_question ruling_question card_search unknown].freeze
+    RULES = %w[rules_question ruling_question].freeze
+
+    def initialize(reply, intent:, evidence:)
+      @reply = reply
+      @intent = intent
+      @evidence = evidence.index_by(&:id)
+    end
+
+    def call
+      parts = @reply.parts.filter_map { judge(_1) }
+      cited = parts.flat_map { _1["sources"] }.uniq
+      conflicts = conflicting
+      used = (cited + conflicts.flatten).uniq
+
+      { "parts" => parts, "conflicts" => conflicts, "quotes" => parts.empty? ? [] : quotes,
+        "citations" => used.map { @evidence.fetch(_1) }.map { _1.to_h.stringify_keys }, "refusal" => parts.empty? }
+    end
+
+    private
+      def judge(part)
+        sources = part["sources"].uniq.filter_map { @evidence[_1] }
+        official = sources.any?(&:official?)
+        datum = sources.any?(&:deck?)
+
+        # A rule without an official source is never shown, whatever it is called (AST-15).
+        return if part["rule"] && !official
+        return if STRICT.include?(@intent) && sources.empty?
+        return if RULES.include?(@intent) && !official && !datum
+        return if part["kind"] == "fato" && sources.empty?
+
+        kind = part["kind"]
+        kind = "opiniao" if kind == "fato" && !official && !datum
+        { "kind" => kind, "text" => part["text"], "sources" => sources.map(&:id) }
+      end
+
+      # The higher authority first: it is the one that prevails (AST-19).
+      def conflicting
+        @reply.conflicts.filter_map do |pair|
+          found = pair.grep(String).uniq.filter_map { @evidence[_1] }.reject(&:deck?)
+          found.sort_by(&:level).map(&:id) if found.size == 2
+        end.uniq
+      end
+
+      # A quoted card text is always the catalog's (AST-20).
+      def quotes
+        @reply.quotes.filter_map do |quote|
+          card = Assistant::CardNames.find(quote["card"])
+          next unless card
+
+          said = quote["text"].to_s.squish
+          { "card" => card.name, "card_id" => card.id, "text" => card.text.to_s,
+            "replaced" => said != card.text.to_s.squish }
+        end
+      end
+  end
+end

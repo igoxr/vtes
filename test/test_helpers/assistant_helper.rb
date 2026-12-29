@@ -1,5 +1,11 @@
 # Scripted chat answers and the records the assistant tests need.
 module AssistantHelper
+  # A catalog card as the importer leaves it, name_search included.
+  def make_card(id, name, kind: :library, **attributes)
+    type = kind.to_s == "crypt" ? "Vampire" : "Action"
+    Card.create!(id:, kind:, name:, name_search: name, card_type: type, **attributes)
+  end
+
   def reset_assistant!
     Ai::Chat::Fake.reset!
   end

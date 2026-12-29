@@ -74,7 +74,7 @@ class Assistant::ConversationsTest < ActionDispatch::IntegrationTest
 
     get assistant_conversation_path(question.conversation)
     assert_select ".assistant-waiting", count: 0
-    assert_select "p", "Comece pela cripta."
+    assert_select "p", /Comece pela cripta\./
   end
 
   test "AST-05 refuses a blank or too long question, keeping the text and the quota" do

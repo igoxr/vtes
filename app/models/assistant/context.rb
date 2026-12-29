@@ -26,10 +26,33 @@ module Assistant
       @settings = settings
     end
 
-    def to_s
-      blocks = Context.history(@question, settings: @settings) +
-               @hits.each_with_index.map { |hit, index| "[S#{index + 1}] #{Context.clean(hit.chunk.content)}" }
-      "#{OPEN}\n#{blocks.join("\n\n")}\n#{CLOSE}\nPergunta: #{Context.clean(@question.content)}"
+    # What the model received, by id.
+    def evidence
+      build
+      @evidence
     end
+
+    # Something was left out to fit the model (AST-31).
+    def reduced?
+      build
+      @reduced
+    end
+
+    def to_s
+      build
+      "#{OPEN}\n#{@body}\n#{CLOSE}\nPergunta: #{Context.clean(@question.content)}"
+    end
+
+    private
+      def build
+        return if @body
+
+        @evidence = @hits.each_with_index.map { Evidence.from_hit("S#{_2 + 1}", _1) }
+        @reduced = false
+        blocks = Context.history(@question, settings: @settings) + @evidence.map { passage(_1) }
+        @body = blocks.join("\n\n")
+      end
+
+      def passage(evidence) = "[#{evidence.id}] #{Context.clean(evidence.passage)}"
   end
 end

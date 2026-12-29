@@ -1549,6 +1549,20 @@ pt-BR:
     deck_gone: "O deck desta conversa foi apagado. As próximas respostas não consideram nenhum deck."
     waiting: "Preparando a resposta. No modelo local pode levar alguns minutos."
     ask_about_deck: "Perguntar ao assistente"
+    answer:
+      kinds:
+        fato: "Fato"
+        inferencia: "Inferência"
+        opiniao: "Opinião"
+      refusal: "Não há evidência suficiente nas fontes para responder."
+      degraded: "A busca rodou sem comparação por significado; podem faltar trechos."
+      reduced: "O contexto foi reduzido para caber no modelo."
+      deck_datum: "dado do deck"
+      catalog_text: "texto do catálogo"
+      conflict: "As fontes [%{winner}] e [%{loser}] divergem. Prevalece a [%{winner}], de maior autoridade."
+      version: "versão %{version}"
+      unofficial: "não oficial"
+      passage: "Trecho citado"
     form:
       label: "Sua pergunta"
       submit: "Perguntar"

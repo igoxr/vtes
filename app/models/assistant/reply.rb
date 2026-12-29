@@ -18,6 +18,7 @@ module Assistant
     )
 
     Parsed = Data.define(:parts, :conflicts, :quotes, :cards, :changes)
+    EMPTY = Parsed.new(parts: [], conflicts: [], quotes: [], cards: [], changes: [])
 
     # Models may wrap the JSON in a code fence or think out loud first.
     def self.json(text)

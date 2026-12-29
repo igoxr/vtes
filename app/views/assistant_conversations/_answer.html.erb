@@ -1,3 +1,59 @@
+<% numbers = citation_numbers(answer) %>
+<% citations = answer["citations"].to_a.index_by { _1["id"] } %>
+
+<% if answer["degraded"] %><p class="small text-warning"><%= t("assistant.answer.degraded") %></p><% end %>
+<% if answer["reduced"] %><p class="small text-warning"><%= t("assistant.answer.reduced") %></p><% end %>
+
+<% if answer["refusal"] %>
+  <p><%= t("assistant.answer.refusal") %></p>
+<% end %>
+
 <% Array(answer["parts"]).each do |part| %>
-  <p><%= part["text"] %></p>
+  <p>
+    <%= render Components::BadgeComponent.new(t("assistant.answer.kinds.#{part["kind"]}"), variant: :secondary) %>
+    <%= part["text"] %>
+    <% part["sources"].each do |id| %>
+      <% if numbers[id] %>
+        <a href="#<%= dom_id(question, id) %>">[<%= numbers[id] %>]</a>
+      <% elsif citations[id] %>
+        <span class="small text-body-secondary">(<%= t("assistant.answer.deck_datum") %>)</span>
+      <% end %>
+    <% end %>
+  </p>
+<% end %>
+
+<% Array(answer["quotes"]).each do |quote| %>
+  <figure class="border-start ps-3">
+    <blockquote><p><%= quote["text"] %></p></blockquote>
+    <figcaption class="small">
+      <%= link_to quote["card"], card_path(quote["card_id"]) %>
+      <% if quote["replaced"] %>· <%= t("assistant.answer.catalog_text") %><% end %>
+    </figcaption>
+  </figure>
+<% end %>
+
+<% Array(answer["conflicts"]).each do |winner, loser| %>
+  <p class="alert alert-warning">
+    <%= t("assistant.answer.conflict", winner: numbers[winner], loser: numbers[loser]) %>
+  </p>
+<% end %>
+
+<% if numbers.any? %>
+  <ol class="list-unstyled small">
+    <% numbers.each do |id, number| %>
+      <% source = citations[id] %>
+      <% official = Retrieval::HybridSearch::OFFICIAL_LEVELS.include?(source["level"]) %>
+      <li id="<%= dom_id(question, id) %>" class="mb-1">
+        [<%= number %>]
+        <%= link_to_if source["url"], source["source"], source["url"], rel: "noopener", target: "_blank" %>
+        · <%= t("assistant.answer.version", version: source["version"]) %>
+        <% if source["section"].present? %>· <%= source["section"] %><% end %>
+        · <%= source["level"] %><% unless official %> · <%= t("assistant.answer.unofficial") %><% end %>
+        <details>
+          <summary><%= t("assistant.answer.passage") %>: <%= source["title"] %></summary>
+          <p class="assistant-passage"><%= source["passage"] %></p>
+        </details>
+      </li>
+    <% end %>
+  </ol>
 <% end %>

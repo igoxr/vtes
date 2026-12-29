@@ -4,6 +4,8 @@ module Assistant
   class Answerer
     INTENTS = %w[card_search rules_question ruling_question archetype_research deck_building deck_analysis
                  card_recommendation combo_research tournament_analysis general_strategy].freeze
+    RULES_INTENTS = %w[rules_question ruling_question].freeze
+    TWDA_INTENTS = %w[archetype_research tournament_analysis].freeze
 
     def initialize(question, settings: Settings.current)
       @question = question
@@ -15,12 +17,15 @@ module Assistant
       @provider = Provider.for(@question.user, settings: @settings)
       @deadline = @question.started_at + @provider.timeout_seconds
       intent, query = classify
-      result = Retrieval::HybridSearch.new(query).call
-      context = Context.new(question: @question, hits: result.hits, provider: @provider, settings: @settings)
-      reply = generate(context)
+      retrieval_started = Time.current
+      result = search(intent, query)
+      retrieval_ms = elapsed(retrieval_started)
+      generation_started = Time.current
+      answer = respond(intent, result)
 
-      { intent:, search_query: query, answer: { parts: reply.parts }, retrieved: retrieved(result.hits),
-        provider: @provider.name, model: @provider.model, input_tokens: @input_tokens, output_tokens: @output_tokens }
+      { intent:, search_query: query, answer:, retrieved: retrieved(result.hits), retrieval_ms:,
+        generation_ms: elapsed(generation_started), provider: @provider.name, model: @provider.model,
+        input_tokens: @input_tokens, output_tokens: @output_tokens }
     end
 
     private
@@ -32,6 +37,22 @@ module Assistant
         query = data["query"].to_s.strip.presence || @question.content
         [ INTENTS.include?(intent) ? intent : "unknown", query.first(Knowledge::Settings.current.query_max_chars) ]
       end
+
+      def search(intent, query)
+        Retrieval::HybridSearch.new(query, intent: RULES_INTENTS.include?(intent) ? :rules : :general,
+                                           include_twda: TWDA_INTENTS.include?(intent)).call
+      end
+
+      # A question that demands evidence and found none is not even sent (AST-18).
+      def respond(intent, result)
+        context = Context.new(question: @question, hits: result.hits, provider: @provider, settings: @settings)
+        reply = Guard::STRICT.include?(intent) && result.hits.empty? ? Reply::EMPTY : generate(context)
+
+        Guard.new(reply, intent:, evidence: context.evidence).call
+             .merge("degraded" => result.degraded?, "reduced" => context.reduced?)
+      end
+
+      def elapsed(from) = ((Time.current - from) * 1000).round
 
       def generate(context)
         Reply.parse(complete(Prompts::ANSWER, context.to_s, Reply::ANSWER_SCHEMA, max_tokens: @provider.max_output_tokens))
