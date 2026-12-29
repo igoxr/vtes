@@ -13,7 +13,8 @@ module Assistant
         "ON CONFLICT (user_id, day) DO UPDATE SET count = assistant_daily_usages.count + 1 " \
         "WHERE assistant_daily_usages.count < ? RETURNING count", user_id, day, limit
       ])
-      ApplicationRecord.connection.select_value(sql).present?
+      # exec_query: it writes, so the query cache must never answer it.
+      ApplicationRecord.connection.exec_query(sql).rows.any?
     end
 
     def self.release!(user_id, day)

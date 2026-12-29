@@ -22,3 +22,6 @@ production:
   sources_sync:
     class: Sources::SyncJob
     schedule: "0 3 * * * America/Sao_Paulo"
+  assistant_purge:
+    class: Assistant::PurgeJob
+    schedule: "<%= Assistant::Settings.current.purge_schedule %>"

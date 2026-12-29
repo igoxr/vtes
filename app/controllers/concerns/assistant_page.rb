@@ -8,6 +8,7 @@ module AssistantPage
 
     def load_conversation(conversation)
       @conversation = conversation
+      Assistant::Retention.new(settings: assistant_settings).expire(conversation.questions)
       @questions = conversation.questions.to_a
     end
 end

@@ -38,7 +38,7 @@ up() {
   export PGPASSWORD="$POSTGRES_PASSWORD"
   env_args=(-e RAILS_MASTER_KEY -e PGPASSWORD -e PGHOST=vtes-db -e PGPORT=5432 -e PGUSER=postgres
             -e KNOWLEDGE_OLLAMA_URL=http://vtes-ollama:11434 -e SOLID_QUEUE_IN_PUMA=true)
-  for name in $(compgen -e | grep -E '^(KNOWLEDGE_|DECK_SIM_)' || true); do
+  for name in $(compgen -e | grep -E '^(KNOWLEDGE_|DECK_SIM_|ASSISTANT_|ACTIVE_RECORD_ENCRYPTION_)' || true); do
     # The folder is the image's own; a path of this machine means nothing in there.
     [ "$name" = KNOWLEDGE_OLLAMA_URL ] || [ "$name" = KNOWLEDGE_SOURCES_DIR ] || env_args+=(-e "$name")
   done

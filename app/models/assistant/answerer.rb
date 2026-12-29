@@ -11,21 +11,28 @@ module Assistant
       @question = question
       @settings = settings
       @input_tokens = @output_tokens = 0
+      @record = { prompt_version: Prompts::VERSION }
     end
 
     def call
       @provider = Provider.for_question(@question, settings: @settings)
       @deadline = @question.started_at + @provider.timeout_seconds
       intent, query = classify
-      retrieval_started = Time.current
-      result = search(intent, query)
-      retrieval_ms = elapsed(retrieval_started)
-      generation_started = Time.current
-      answer, proposal = respond(intent, result)
+      @record.merge!(intent:, search_query: query)
+      result = timed(:retrieval_ms) { search(intent, query) }
+      @record[:retrieved] = retrieved(result.hits)
+      answer, proposal = timed(:generation_ms) { respond(intent, result) }
 
-      { intent:, search_query: query, answer:, proposal:, retrieved: retrieved(result.hits), retrieval_ms:,
-        generation_ms: elapsed(generation_started), provider: @provider.name, model: @provider.model,
-        input_tokens: @input_tokens, output_tokens: @output_tokens }
+      record.merge(answer:, proposal:)
+    end
+
+    # What is known so far about how the answer was produced; a failed question
+    # keeps it too (AST-53).
+    def record
+      return @record unless @provider
+
+      @record.merge(provider: @provider.name, model: @provider.model, input_tokens: @input_tokens,
+                    output_tokens: @output_tokens, estimated_cost:)
     end
 
     private
@@ -61,7 +68,20 @@ module Assistant
         linked if linked && linked.user_id == @question.user_id
       end
 
-      def elapsed(from) = ((Time.current - from) * 1000).round
+      def timed(key)
+        from = Time.current
+        yield
+      ensure
+        @record[key] = ((Time.current - from) * 1000).round
+      end
+
+      # The local model costs nothing; a user's provider charges per million tokens.
+      def estimated_cost
+        return 0 unless @provider.remote
+
+        model = LlmModel.joins(:llm_provider).find_by(slug: @provider.model, llm_providers: { slug: @provider.name })
+        (@input_tokens * model.input_price_per_mtok + @output_tokens * model.output_price_per_mtok) / 1_000_000 if model
+      end
 
       def generate(context)
         Reply.parse(complete(Prompts::ANSWER, context.to_s, Reply::ANSWER_SCHEMA, max_tokens: @provider.max_output_tokens))
