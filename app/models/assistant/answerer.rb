@@ -63,7 +63,6 @@ module Assistant
 
         answer = Guard.new(reply, intent:, evidence: context.evidence, banlist: Banlist.current).call
         proposal = Proposal.new(deck, reply.changes, settings: @settings).call if deck
-        answer["refusal"] &&= proposal.nil?
 
         [ answer.merge("degraded" => result.degraded?, "reduced" => context.reduced?), proposal ]
       end
@@ -99,9 +98,20 @@ module Assistant
         raise Ai::Chat::Error.new(:timeout) unless timeout.positive?
 
         response = Ai::Chat.for(@provider).complete(system:, user:, schema:, max_tokens:, timeout:)
-        @input_tokens += response.input_tokens.to_i
-        @output_tokens += response.output_tokens.to_i
+        count(response)
+        # An answer past the question's total time is not an answer (AST-48).
+        raise Ai::Chat::Error.new(:timeout) if Time.current > @deadline
+
         response.text
+      rescue Ai::Chat::Error => error
+        # A cut or refused answer is still charged for (AST-53).
+        count(error)
+        raise
+      end
+
+      def count(usage)
+        @input_tokens += usage.input_tokens.to_i
+        @output_tokens += usage.output_tokens.to_i
       end
 
       def retrieved(hits)

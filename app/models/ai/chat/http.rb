@@ -18,7 +18,7 @@ module Ai
           @transport.call(verb, URI.parse("#{base}/#{path}"), headers, body&.to_json, timeout)
         rescue Timeout::Error
           raise Error.new(:timeout)
-        rescue IOError, SystemCallError, SocketError, Net::ProtocolError, OpenSSL::SSL::SSLError, URI::Error
+        rescue IOError, SystemCallError, SocketError, Net::ProtocolError, Net::HTTPBadResponse, OpenSSL::SSL::SSLError, URI::Error
           raise Error.new(:network)
         end
 
@@ -33,8 +33,8 @@ module Ai
           raise Error.new(:invalid_output)
         end
 
-        def answer(text, input_tokens, output_tokens)
-          raise Error.new(:invalid_output) if text.blank?
+        def answer(text, input_tokens:, output_tokens:)
+          raise Error.new(:invalid_output, input_tokens:, output_tokens:) if text.blank?
 
           Response.new(text:, input_tokens:, output_tokens:)
         end

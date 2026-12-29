@@ -138,4 +138,13 @@ class Assistant::ApplicationsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_equal original, lines
   end
+
+  test "AST-17 answers with the refusal when no part remains, proposal or not" do
+    question = answered(@user, "mais um", intent_name: "deck_building", deck: @deck,
+                        reply: reply(changes: [ change("add", @wake, 1) ]))
+    get assistant_conversation_path(question.conversation)
+
+    assert_select "p", "Não há evidência suficiente nas fontes para responder."
+    assert_select "button", "Aplicar"
+  end
 end

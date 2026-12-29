@@ -17,9 +17,10 @@ module Ai
 
         data = parse(reply)
         choice = data.dig("choices", 0) || {}
-        raise Error.new(:invalid_output) if %w[length content_filter].include?(choice["finish_reason"])
+        used = { input_tokens: data.dig("usage", "prompt_tokens"), output_tokens: data.dig("usage", "completion_tokens") }
+        raise Error.new(:invalid_output, **used) if %w[length content_filter].include?(choice["finish_reason"])
 
-        answer(choice.dig("message", "content"), data.dig("usage", "prompt_tokens"), data.dig("usage", "completion_tokens"))
+        answer(choice.dig("message", "content"), **used)
       end
 
       def validate!(timeout: 20)

@@ -9,10 +9,11 @@ module Ai
           model: @choice.model, max_tokens:, system: with_schema(system, schema),
           messages: [ { role: "user", content: user } ]
         }))
-        raise Error.new(:invalid_output) if %w[refusal max_tokens].include?(data["stop_reason"])
+        used = { input_tokens: data.dig("usage", "input_tokens"), output_tokens: data.dig("usage", "output_tokens") }
+        raise Error.new(:invalid_output, **used) if %w[refusal max_tokens].include?(data["stop_reason"])
 
         text = Array(data["content"]).filter_map { _1["text"] if _1["type"] == "text" }.join
-        answer(text, data.dig("usage", "input_tokens"), data.dig("usage", "output_tokens"))
+        answer(text, **used)
       end
 
       def validate!(timeout: 20)

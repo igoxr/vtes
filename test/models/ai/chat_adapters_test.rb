@@ -65,12 +65,13 @@ class Ai::ChatAdaptersTest < ActiveSupport::TestCase
   test "AST-37 speaks the Anthropic protocol and refuses a cut answer" do
     client = adapter(Ai::Chat::Anthropic, "anthropic",
                      [ 200, { content: [ { type: "text", text: "{}" } ], stop_reason: "end_turn", usage: { input_tokens: 7, output_tokens: 2 } } ],
-                     [ 200, { content: [], stop_reason: "max_tokens" } ])
+                     [ 200, { content: [], stop_reason: "max_tokens", usage: { input_tokens: 9, output_tokens: 50 } } ])
 
     assert_equal 7, complete(client).input_tokens
     assert_equal "https://api.anthropic.com/v1/messages", @sent.sole.url
     assert_equal KEY, @sent.sole.headers["x-api-key"]
-    assert_equal :invalid_output, assert_raises(Ai::Chat::Error) { complete(client) }.kind
+    error = assert_raises(Ai::Chat::Error) { complete(client) }
+    assert_equal [ :invalid_output, 9, 50 ], [ error.kind, error.input_tokens, error.output_tokens ]
   end
 
   test "AST-40 names authentication, quota and provider failures without echoing what came back" do

@@ -37,7 +37,13 @@ class Assistant::GuardTest < ActiveSupport::TestCase
                      part("regra do deck", kind: "fato", rule: true, sources: [ "D1" ]),
                      part("regra oficial", kind: "fato", rule: true, sources: [ "S1" ]) ])
 
-    assert_equal [ [ "fato", "regra oficial" ] ], texts(result)
+    assert_equal [ [ "fato", "regra do deck" ], [ "fato", "regra oficial" ] ], texts(result)
+  end
+
+  test "AST-16 drops a part resting only on the deck in rules and ruling questions" do
+    parts = [ part("do deck", kind: "fato", sources: [ "D1" ]) ]
+
+    %w[rules_question ruling_question].each { assert_empty texts(guard(parts, intent: _1)), _1 }
   end
 
   test "AST-16 is strict in rules, card and unknown questions" do

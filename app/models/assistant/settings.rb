@@ -25,6 +25,7 @@ module Assistant
       "ASSISTANT_RETENTION_DAYS" => 90
     }.freeze
     URL = "ASSISTANT_OLLAMA_URL".freeze
+    ZONE = "ASSISTANT_LIMIT_TIME_ZONE".freeze
 
     Values = Data.define(*(TEXTS.keys + INTEGERS.keys + [ URL ]).map { _1.delete_prefix("ASSISTANT_").downcase.to_sym })
 
@@ -35,6 +36,7 @@ module Assistant
       TEXTS.each { |name, default| values[name] = env[name].presence || default }
       INTEGERS.each { |name, default| values[name] = integer(env, name, default, logger) }
       values[URL] = url(env, logger)
+      values[ZONE] = zone(values[ZONE], logger)
       Values.new(**values.transform_keys { _1.delete_prefix("ASSISTANT_").downcase.to_sym })
     end
 
@@ -49,6 +51,13 @@ module Assistant
       default
     end
 
+    def self.zone(name, logger)
+      return name if ActiveSupport::TimeZone[name]
+
+      logger.warn("#{ZONE}: #{name.inspect} não é um fuso conhecido; usando #{TEXTS[ZONE]}")
+      TEXTS[ZONE]
+    end
+
     # Unset or invalid: the address the embeddings already use.
     def self.url(env, logger)
       fallback = Knowledge::Settings.from_env(env, logger:).ollama_url
@@ -61,6 +70,6 @@ module Assistant
       logger.warn("#{URL}: #{text.inspect} não é um endereço http(s); usando #{fallback}")
       fallback
     end
-    private_class_method :integer, :url
+    private_class_method :integer, :url, :zone
   end
 end

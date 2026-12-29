@@ -39,6 +39,28 @@ class Assistant::LimitsTest < ActiveJob::TestCase
     assert chat_calls.size <= 1
   end
 
+  test "AST-48 fails an answer that arrives after the total time, and AST-51 returns its quota" do
+    script(intent("general_strategy"), lambda {
+      travel 700.seconds
+      reply(parts: [ part("tarde") ])
+    })
+    question = answer(ask(@user, "uma").question)
+
+    assert_equal [ "failed", "timeout", nil ], [ question.status, question.error_kind, question.answer ]
+    assert_equal 0, used
+  end
+
+  test "AST-53 counts the tokens of an answer that was cut" do
+    script(intent("general_strategy"), Ai::Chat::Error.new(:invalid_output, input_tokens: 5000, output_tokens: 16_000))
+    question = answer(ask(@user, "uma").question)
+
+    assert_equal [ 5010, 16_005 ], [ question.input_tokens, question.output_tokens ]
+  end
+
+  test "AST-49 counts the day in the default zone when the configured one does not exist" do
+    assert_equal "America/Sao_Paulo", settings(ASSISTANT_LIMIT_TIME_ZONE: "Lua/Base").limit_time_zone
+  end
+
   test "AST-48 fails a question that cannot be queued" do
     original = Assistant::AnswerJob.method(:perform_later)
     Assistant::AnswerJob.define_singleton_method(:perform_later) { |*| raise "fila fora" }

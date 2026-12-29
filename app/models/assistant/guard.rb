@@ -28,10 +28,11 @@ module Assistant
         official = sources.any?(&:official?)
         datum = sources.any?(&:deck?)
 
-        # A rule without an official source is never shown, whatever it is called (AST-15).
-        return if part["rule"] && !official
+        # A rule without an official source is never shown, whatever it is called;
+        # the deck's own data is exempt (AST-15).
+        return if part["rule"] && !official && !datum
         return if STRICT.include?(@intent) && sources.empty?
-        return if RULES.include?(@intent) && !official && !datum
+        return if RULES.include?(@intent) && !official
         return if part["kind"] == "fato" && sources.empty?
 
         kind = part["kind"]

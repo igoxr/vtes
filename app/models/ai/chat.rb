@@ -4,11 +4,13 @@ module Ai
   # also validate! a key.
   module Chat
     class Error < StandardError
-      attr_reader :kind
+      attr_reader :kind, :input_tokens, :output_tokens
 
-      def initialize(kind, message = kind.to_s)
+      def initialize(kind, message = kind.to_s, input_tokens: nil, output_tokens: nil)
         super(message)
         @kind = kind.to_sym
+        @input_tokens = input_tokens
+        @output_tokens = output_tokens
       end
     end
 
