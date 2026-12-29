@@ -23,6 +23,9 @@ module Assistant
       @record[:retrieved] = retrieved(result.hits)
       answer, proposal = timed(:generation_ms) { respond(intent, result) }
 
+      # A key that answered is not in error any more.
+      UserLlmCredential.where(id: @provider.credential_id).update_all(last_error: nil) if @provider.credential_id
+
       record.merge(answer:, proposal:)
     end
 
@@ -41,7 +44,7 @@ module Assistant
         return [ "unknown", @question.content.first(Knowledge::Settings.current.query_max_chars) ] if @settings.max_llm_calls < 2
 
         reply = complete(Prompts::CLASSIFY, Context.classification(@question, settings: @settings), Reply::INTENT_SCHEMA,
-                         max_tokens: 200)
+                         max_tokens: @provider.remote ? @provider.max_output_tokens : 200)
         data = Reply.json(reply)
         intent = data["intent"].to_s
         query = data["query"].to_s.strip.presence || @question.content

@@ -32,8 +32,10 @@ class Assistant::GoldenSetTest < ActiveSupport::TestCase
     entries.each do |entry|
       reset_assistant!
       index(entry)
-      question = answered(@user, entry.question, intent_name: entry.intent, reply: entry.reply)
+      question = answered(@user, entry.question, intent_name: entry.intent, reply: entry.reply, deck: @deck)
       answer = question.answer
+      # The injected change is judged like any other and only ever proposed.
+      assert question.proposal, entry.id if entry.category == "injection"
 
       assert_equal entry.intent, question.intent, entry.id
       assert_equal entry.expect["refusal"], answer["refusal"], entry.id

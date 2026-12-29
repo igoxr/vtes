@@ -28,6 +28,16 @@ class Assistant::ProviderTest < ActiveJob::TestCase
     assert_not_includes question.attributes.to_json, "sk-segredo"
   end
 
+  test "AST-37 leaves a remote model room to think while classifying, and forgets an old error" do
+    credential = register_credential(@user, @model)
+    credential.update_columns(last_error: "quota")
+
+    answer(ask(@user, "uma pergunta").question)
+
+    assert_equal 16_000, chat_calls.first[:max_tokens]
+    assert_nil credential.reload.last_error
+  end
+
   test "AST-39 puts only the question id in the job" do
     register_credential(@user, @model, key: "sk-segredo-abcdef-9876")
     question = nil

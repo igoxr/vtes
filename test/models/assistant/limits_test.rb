@@ -89,9 +89,11 @@ class Assistant::LimitsTest < ActiveJob::TestCase
   test "AST-52 runs on its own queue, with its own worker" do
     assert_equal "assistant", Assistant::AnswerJob.new.queue_name
     workers = ActiveSupport::ConfigurationFile.parse(Rails.root.join("config/queue.yml"))["production"]["workers"]
-    queues = workers.map { _1["queues"].split(",") }
+    # As the worker reads them: a list, or one literal queue name.
+    queues = workers.map { SolidQueue::Worker.new(**_1.symbolize_keys).queues }
 
     assert_includes queues, [ "assistant" ]
+    assert_includes queues, %w[default solid_queue_recurring]
     assert_equal 1, queues.flatten.count("assistant")
     assert_not_includes queues.flatten, "*"
   end
