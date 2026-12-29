@@ -5,9 +5,12 @@
       <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> <%= t("assistant.waiting") %>
     </p>
   <% elsif question.failed? %>
-    <p class="alert alert-danger" role="alert"><%= t("assistant.failures.#{question.error_kind}", default: t("assistant.failures.internal")) %></p>
+    <p class="alert alert-danger" role="alert"><%= t("assistant.reasons.#{Assistant::Reason.of(question)}") %></p>
   <% else %>
     <%= render "assistant_conversations/answer", question: question, answer: question.answer %>
-    <%= render "assistant_conversations/proposal", question: question if question.proposal %>
+    <%# In a refusal only what the system validated is shown, never what the model wrote. %>
+    <% if question.proposal && (question.proposal["applicable"] || !question.answer["refusal"]) %>
+      <%= render "assistant_conversations/proposal", question: question %>
+    <% end %>
   <% end %>
 </li>

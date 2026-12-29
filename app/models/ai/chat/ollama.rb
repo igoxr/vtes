@@ -11,7 +11,10 @@ module Ai
           options: { num_ctx: @choice.context_window, num_predict: max_tokens, temperature: 0.2 },
           messages: [ { role: "system", content: system }, { role: "user", content: user } ]
         }))
-        answer(data.dig("message", "content"), input_tokens: data["prompt_eval_count"], output_tokens: data["eval_count"])
+        used = { input_tokens: data["prompt_eval_count"], output_tokens: data["eval_count"] }
+        raise Error.new(:invalid_output, code: "output_limit", **used) if data["done_reason"] == "length"
+
+        answer(data.dig("message", "content"), **used)
       end
     end
   end

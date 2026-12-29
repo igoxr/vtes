@@ -27,14 +27,14 @@ module Ai
           when 200..299 then JSON.parse(reply.body)
           when 401, 403 then raise Error.new(:auth)
           when 402, 429 then raise Error.new(:quota)
-          else raise Error.new(:provider)
+          else raise Error.new(:provider, code: "http_#{reply.status.to_i}")
           end
         rescue JSON::ParserError
-          raise Error.new(:invalid_output)
+          raise Error.new(:invalid_output, code: "malformed")
         end
 
         def answer(text, input_tokens:, output_tokens:)
-          raise Error.new(:invalid_output, input_tokens:, output_tokens:) if text.blank?
+          raise Error.new(:invalid_output, code: "empty", input_tokens:, output_tokens:) if text.blank?
 
           Response.new(text:, input_tokens:, output_tokens:)
         end

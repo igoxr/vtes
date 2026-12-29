@@ -12,14 +12,19 @@ module Assistant
       @settings = settings
       @input_tokens = @output_tokens = 0
       @record = { prompt_version: Prompts::VERSION }
+      @diagnostic = { "stage" => "provider" }
     end
 
     def call
       @provider = Provider.for_question(@question, settings: @settings)
       @deadline = @question.started_at + @provider.timeout_seconds
+      stage("classification")
       intent, query = classify
       @record.merge!(intent:, search_query: query)
+      stage("retrieval")
       result = timed(:retrieval_ms) { search(intent, query) }
+      @diagnostic["hits"] = result.hits.size
+      stage("generation")
       @record[:retrieved] = retrieved(result.hits)
       answer, proposal = timed(:generation_ms) { respond(intent, result) }
 
@@ -32,13 +37,16 @@ module Assistant
     # What is known so far about how the answer was produced; a failed question
     # keeps it too (AST-53).
     def record
-      return @record unless @provider
+      return @record.merge(diagnostic: @diagnostic) unless @provider
 
-      @record.merge(provider: @provider.name, model: @provider.model, input_tokens: @input_tokens,
+      @record.merge(diagnostic: @diagnostic, provider: @provider.name, model: @provider.model, input_tokens: @input_tokens,
                     output_tokens: @output_tokens, estimated_cost:)
     end
 
     private
+      # Codes and counts only: never text (RSN-08).
+      def stage(name) = @diagnostic["stage"] = name
+
       # With a single call allowed it goes to the answer, under the strict path.
       def classify
         return [ "unknown", @question.content.first(Knowledge::Settings.current.query_max_chars) ] if @settings.max_llm_calls < 2
@@ -61,10 +69,19 @@ module Assistant
         context = Context.new(question: @question, hits: result.hits, provider: @provider, settings: @settings, deck:)
         reply = Guard::STRICT.include?(intent) && result.hits.empty? ? Reply::EMPTY : generate(context)
 
+        stage("validation")
         answer = Guard.new(reply, intent:, evidence: context.evidence, banlist: Banlist.current).call
+        note(reply, context, answer)
         proposal = Proposal.new(deck, reply.changes, settings: @settings).call if deck
 
         [ answer.merge("degraded" => result.degraded?, "reduced" => context.reduced?), proposal ]
+      end
+
+      def note(reply, context, answer)
+        counts = { evidence: context.evidence.size, parts: reply.parts.size }
+        @diagnostic.merge!("evidence" => counts[:evidence], "parts_received" => counts[:parts],
+                           "parts_kept" => answer["parts"].size)
+        @diagnostic["category"] = Reason.for_refusal(**counts) if answer["refusal"]
       end
 
       # The owner's own deck; gone once deleted (AST-10).

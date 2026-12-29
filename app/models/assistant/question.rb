@@ -21,6 +21,7 @@ module Assistant
 
     # Only the call that moves it out of pending gives the quota back (AST-51).
     def fail!(kind, attributes = {})
+      attributes = attributes.merge(diagnostic: diagnosis(kind, attributes[:diagnostic]))
       transaction do
         written = self.class.pending.where(id:).update_all(**attributes, status: "failed", error_kind: kind.to_s,
                                                            finished_at: Time.current, updated_at: Time.current)
@@ -32,6 +33,13 @@ module Assistant
     end
 
     private
+      # Where it stopped and under which category (RSN-01, RSN-08).
+      def diagnosis(kind, known)
+        detail = (known || {}).stringify_keys
+        detail["stage"] ||= "queue" if %w[enqueue queue_timeout].include?(kind.to_s)
+        detail.merge("category" => Reason.for_failure(kind, detail["code"]))
+      end
+
       def broadcast_refresh
         Turbo::StreamsChannel.broadcast_refresh_to(conversation_id_stream)
       rescue StandardError => error

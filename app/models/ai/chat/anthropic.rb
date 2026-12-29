@@ -10,7 +10,8 @@ module Ai
           messages: [ { role: "user", content: user } ]
         }))
         used = { input_tokens: data.dig("usage", "input_tokens"), output_tokens: data.dig("usage", "output_tokens") }
-        raise Error.new(:invalid_output, **used) if %w[refusal max_tokens].include?(data["stop_reason"])
+        raise Error.new(:invalid_output, code: "output_limit", **used) if data["stop_reason"] == "max_tokens"
+        raise Error.new(:invalid_output, code: "model_refused", **used) if data["stop_reason"] == "refusal"
 
         text = Array(data["content"]).filter_map { _1["text"] if _1["type"] == "text" }.join
         answer(text, **used)
