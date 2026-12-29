@@ -65,6 +65,21 @@ class Admin::KnowledgeControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "indexado", "1" ], rows.fetch("Textos de cartas").first(2)
   end
 
+  test "ING-29 a knowledge:index refused because the routine is writing leaves the kinds as they were" do
+    write_manifest(add_guide)
+    Card.create!(id: 400_001, kind: :library, name: "Invented", card_type: "Master", text: "Invented.")
+    routine
+    writer = ImportRun.create!(source: Source.fetch("knowledge_index"), trigger: "scheduled", status: "running",
+                               submitted_at: Time.current, started_at: Time.current)
+    Knowledge::Submission.claim!(import_run: writer, document_key: Knowledge::Indexing::KEY)
+    assert Knowledge::Indexing.submit.failed?
+    writer.pause!
+
+    visit_page
+
+    assert_equal [ "indexado", "1" ], rows.fetch("Textos de cartas").first(2)
+  end
+
   test "ING-29 a changed file is pendente until it is indexed again" do
     write_manifest(add_guide)
     routine

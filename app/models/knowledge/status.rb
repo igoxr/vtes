@@ -21,7 +21,12 @@ module Knowledge
     private
       def chunks = Chunk.document.current
 
-      def last_run(slug) = ImportRun.where(source: Source.where(slug:)).order(:id).last
+      # A manual run turned away because another was writing says nothing about the source.
+      def last_run(slug)
+        ImportRun.where(source: Source.where(slug:))
+                 .where.not(status: "failed", messages_text: I18n.t("import_runs.problems.knowledge_in_progress"))
+                 .order(:id).last
+      end
 
       def entry_rows
         @manifest.entries.map do |entry|
