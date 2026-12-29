@@ -88,4 +88,53 @@ class Admin::LlmTest < ActionDispatch::IntegrationTest
     end
     assert_not LlmProvider.exists?(slug: "intruso")
   end
+
+  def refused_and_failed
+    other = users(:two)
+    reset_assistant!
+    refused = answered(other, "pergunta secreta do outro", intent_name: "rules_question")
+    reset_assistant!
+    failed = ask(other, "outra pergunta secreta").question
+    script(intent, Ai::Chat::Error.new(:provider, "mensagem secreta do provedor", code: "http_500"))
+    Assistant::AnswerJob.perform_now(failed.id)
+    [ refused, failed.reload ]
+  end
+
+  test "RSN-10 lists the refused and failed questions with their technical detail" do
+    refused_and_failed
+    get admin_llm_providers_path
+
+    rows = css_select("tbody tr").map { _1.css("td").map { |cell| cell.text.squish } }
+    assert_equal [ "provider_unavailable", "generation", "provider · http_500" ], rows.first[1..3]
+    assert_equal [ "no_source", "validation", "-", "0 / 0", "0 / 0" ], rows.last[1..5]
+    assert_match(/ollama · /, rows.first.last)
+    assert_match(%r{\A\d+ / \d+ / \d+\z}, rows.first[6])
+
+    20.times { Assistant::Question.insert!(Assistant::Question.last.attributes.except("id")) }
+    get admin_llm_providers_path
+    assert_select "tbody tr", 20
+  end
+
+  test "RSN-11 says when there is no refusal or failure" do
+    answered(@admin, reply: reply(parts: [ part("Jogue.") ]))
+    get admin_llm_providers_path
+
+    assert_select "p", "Nenhuma recusa ou falha registrada."
+    assert_select "tbody tr", 0
+  end
+
+  test "RSN-12 shows no question, answer, user or key there, and only to an admin" do
+    register_credential(users(:two), remote_model, key: "sk-segredo-do-outro-1234")
+    refused_and_failed
+    get admin_llm_providers_path
+
+    assert_select "tbody tr", 2
+    assert_no_match(/secret[ao]|sk-segredo|1234|#{Regexp.escape(users(:two).email_address)}/, response.body)
+
+    other = users(:two)
+    other.grant_role!(:moderator)
+    sign_in_as other
+    get admin_llm_providers_path
+    assert_redirected_to root_path
+  end
 end

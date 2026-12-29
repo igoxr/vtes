@@ -6,6 +6,13 @@ module Assistant
 
     enum :status, { pending: "pending", completed: "completed", failed: "failed" }
 
+    # What an admin reads to diagnose: no question, answer or user is loaded (RSN-10, RSN-12).
+    def self.recent_refusals_and_failures(limit = 20)
+      failed.or(completed.where("answer ->> 'refusal' = 'true'")).order(created_at: :desc, id: :desc).limit(limit)
+            .select(:id, :status, :error_kind, :diagnostic, :provider, :model, :created_at, :started_at, :finished_at,
+                    :retrieval_ms, :generation_ms)
+    end
+
     # Only one worker starts it, and only while it still waits.
     def start!
       self.class.pending.where(id:, started_at: nil).update_all(started_at: Time.current) == 1 && reload && true

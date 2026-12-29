@@ -1274,6 +1274,18 @@ pt-BR:
       scheduled: "Agendada"
   admin:
     llm_providers:
+      refusals:
+        title: "Últimas recusas e falhas"
+        none: "Nenhuma recusa ou falha registrada."
+        columns:
+          date: "Data"
+          category: "Categoria"
+          stage: "Etapa"
+          code: "Códigos"
+          passages: "Trechos (achados / enviados)"
+          parts: "Partes (recebidas / mantidas)"
+          times: "Tempos em ms (busca / geração / total)"
+          provider: "Provedor e modelo"
       title: "Provedores de IA"
       new_link: "Novo provedor"
       new_model: "Novo modelo"
