@@ -29,6 +29,16 @@ class Assistant::LimitsTest < ActiveJob::TestCase
     assert_equal 1, chat_calls.size
   end
 
+  test "AST-48 makes no more model calls than ASSISTANT_MAX_LLM_CALLS" do
+    question = ask(@user, "uma").question
+    question.start!
+
+    record = Assistant::Answerer.new(question, settings: settings(ASSISTANT_MAX_LLM_CALLS: "1")).call
+
+    assert_equal "unknown", record[:intent]
+    assert chat_calls.size <= 1
+  end
+
   test "AST-48 fails a question that cannot be queued" do
     original = Assistant::AnswerJob.method(:perform_later)
     Assistant::AnswerJob.define_singleton_method(:perform_later) { |*| raise "fila fora" }

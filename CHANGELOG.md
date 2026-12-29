@@ -3,7 +3,16 @@
 Histórico das versões do VTES, escrito para quem usa o sistema. Cada versão tem um número X.Y.Z e
 os itens agrupados em Adicionado, Modificado, Corrigido e Segurança.
 
-## 0.5.0
+## 0.6.0
+
+### Adicionado
+
+- Um assistente de chat para tirar dúvidas de regras e de cartas e orientar a construção de decks, com as fontes de cada resposta.
+- O assistente considera o seu deck e pode sugerir alterações, que só são aplicadas quando você confirma.
+- É possível usar o modelo do próprio sistema, sem cadastro, ou a sua chave de um provedor de inteligência artificial.
+- Tela para quem administra cadastrar os provedores e modelos disponíveis.
+
+## 0.5.0 - 2026-12-28 23:31
 
 ### Adicionado
 

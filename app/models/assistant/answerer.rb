@@ -36,7 +36,10 @@ module Assistant
     end
 
     private
+      # With a single call allowed it goes to the answer, under the strict path.
       def classify
+        return [ "unknown", @question.content.first(Knowledge::Settings.current.query_max_chars) ] if @settings.max_llm_calls < 2
+
         reply = complete(Prompts::CLASSIFY, Context.classification(@question, settings: @settings), Reply::INTENT_SCHEMA,
                          max_tokens: 200)
         data = Reply.json(reply)

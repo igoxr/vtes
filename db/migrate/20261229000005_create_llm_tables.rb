@@ -9,7 +9,7 @@ class CreateLlmTables < ActiveRecord::Migration[8.1]
       t.boolean :default, null: false, default: false
       t.timestamps
     end
-    add_check_constraint :llm_providers, "adapter_key IN ('ollama', 'openai', 'openai_compatible', 'anthropic')",
+    add_check_constraint :llm_providers, "adapter_key::text = ANY (ARRAY['ollama'::text, 'openai'::text, 'openai_compatible'::text, 'anthropic'::text])",
                          name: "llm_providers_adapter_key"
 
     create_table :llm_models do |t|

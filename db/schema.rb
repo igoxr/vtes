@@ -502,7 +502,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000005) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["slug"], name: "index_llm_providers_on_slug", unique: true
-    t.check_constraint "adapter_key::text = ANY (ARRAY['ollama'::character varying::text, 'openai'::character varying::text, 'openai_compatible'::character varying::text, 'anthropic'::character varying::text])", name: "llm_providers_adapter_key"
+    t.check_constraint "adapter_key::text = ANY (ARRAY['ollama'::text, 'openai'::text, 'openai_compatible'::text, 'anthropic'::text])", name: "llm_providers_adapter_key"
   end
 
   create_table "precon_cards", force: :cascade do |t|

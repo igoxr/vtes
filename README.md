@@ -39,7 +39,7 @@ No deploy, `config/deploy.yml` repassa as variáveis definidas na máquina que p
 
 ## Base de consulta e containers
 
-Banco (pgvector), Ollama e aplicação rodam em containers; veja [docs/knowledge-base.md](docs/knowledge-base.md).
+Banco (pgvector), Ollama e aplicação rodam em containers; veja [docs/knowledge-base.md](docs/knowledge-base.md). O assistente de chat está em [docs/assistant.md](docs/assistant.md).
 
 ## Comandos
 
