@@ -1,6 +1,6 @@
 # knowledge-ingestion proofs
 
-**HEAD**: c138c27
+**HEAD**: 8b7d4f2
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 40 pass, 0 fail
@@ -53,19 +53,19 @@
 `Run all` - exit 0
 
 ```
-Knowledge::StackScriptsTest# KNW-25_taking_the_stack_down_removes_the_containers_and_keeps_the_volumes = 0.02 s = .
-Knowledge::StackScriptsTest# KNW-27_no_other_script_downloads_a_model = 0.00 s = .
-Knowledge::StackScriptsTest# KNW-29_a_target_that_already_has_tables_is_left_unchanged = 0.02 s = .
-Knowledge::StackScriptsTest# KNW-22_every_KNOWLEDGE__variable_set_reaches_the_application = 0.09 s = .
-Knowledge::StackScriptsTest# KNW-20_db-copy_takes_the_target_database_as_argument = 0.03 s = .
-Knowledge::StackScriptsTest# KNW-22_the_stack_starts_database,_Ollama_and_the_application_on_one_network_with_named_volumes = 0.08 s = .
-Knowledge::StackScriptsTest# KNW-24_a_missing_secret_stops_the_stack_before_any_container,_and_no_value_is_written_anywhere = 0.09 s = .
-Knowledge::StackScriptsTest# KNW-20_a_failing_dump_loads_nothing = 0.02 s = .
-Knowledge::StackScriptsTest# KNW-22_the_application_reads_a_database_password_with_YAML_characters_as_it_is = 0.02 s = .
-Knowledge::StackScriptsTest# KNW-26_the_deploy_declares_database_and_Ollama_accessories_with_the_scripts'_images_and_no_published_port = 0.01 s = .
-Knowledge::StackScriptsTest# KNW-23_every_published_port_is_on_the_loopback = 0.09 s = .
-Knowledge::StackScriptsTest# KNW-27_the_model_script_pulls_the_configured_model_into_the_Ollama_volume = 0.02 s = .
+Knowledge::RoutineTest# ING-21_a_set_another_command_is_writing_is_left_for_the_next_execution = 0.03 s = .
+Knowledge::RoutineTest# ING-24_a_new_embedding_model_embeds_every_published_document_again,_community_files_included = 0.15 s = .
+Knowledge::RoutineTest# ING-06_markdown_chunks_keep_the_heading_path,_the_manifest_data,_the_page_and_the_source_marks = 0.05 s = .
+Knowledge::RoutineTest# ING-02_a_file_under_the_three_folders_with_no_entry_stays_out_and_is_reported = 0.04 s = .
+Knowledge::RoutineTest# ING-18_an_execution_out_of_time_stops_after_the_batch_and_keeps_what_it_embedded_as_pending = 0.02 s = .
+Knowledge::RoutineTest# ING-23_an_execution_with_nothing_changed_creates_no_run = 0.12 s = .
+Knowledge::RoutineTest# ING-29_a_file_restored_after_a_refusal_is_indexed_again_and_no_longer_failed = 0.13 s = .
+Knowledge::RoutineTest# ING-13_a_changed_source_keeps_the_previous_version_of_each_changed_chunk = 0.09 s = .
+Knowledge::RoutineTest# ING-07_every_part_of_a_split_table_repeats_its_header = 0.05 s = .
+Knowledge::RoutineTest# ING-12_a_kind_of_the_database_that_fails_halfway_keeps_its_published_set = 0.12 s = .
+Knowledge::RoutineTest# ING-08_a_section_of_links_to_other_sections_makes_no_chunk = 0.04 s = .
+Knowledge::RoutineTest# ING-09_a_missing_file,_an_empty_folder_or_a_broken_manifest_retire_nothing = 0.09 s = .
 
-Finished in 17.528098s, 7.9301 runs/s, 66.4077 assertions/s.
+Finished in 7.009725s, 19.8296 runs/s, 166.0550 assertions/s.
 139 runs, 1164 assertions, 0 failures, 0 errors, 0 skips
 ```
