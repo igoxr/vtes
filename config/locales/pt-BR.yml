@@ -57,6 +57,7 @@ pt-BR:
       precons: "Precons"
       collection: "Minha coleção"
       decks: "Meus decks"
+      assistant: "Assistente"
       admin_group: "Administração"
       twda_import: "Importar TWDA"
       knowledge: "Base de consulta"
@@ -1531,3 +1532,41 @@ pt-BR:
         duplicate_card: "não podem repetir a mesma carta"
         unresolved_library_card: "não é uma carta de biblioteca do catálogo"
         unresolved_crypt_card: "não é o ID de uma carta de cripta do catálogo"
+
+  assistant_conversations:
+    index:
+      title: "Assistente"
+      history: "Conversas"
+      empty: "Pergunte sobre regras, cartas, rulings ou sobre um deck seu. As respostas mostram a fonte de cada fato."
+    show:
+      destroy: "Apagar conversa"
+      confirm_destroy: "Apagar esta conversa? As perguntas e respostas não voltam."
+    destroy:
+      destroyed: "Conversa apagada."
+
+  assistant:
+    about_deck: "Sobre o deck"
+    deck_gone: "O deck desta conversa foi apagado. As próximas respostas não consideram nenhum deck."
+    waiting: "Preparando a resposta. No modelo local pode levar alguns minutos."
+    ask_about_deck: "Perguntar ao assistente"
+    form:
+      label: "Sua pergunta"
+      submit: "Perguntar"
+    refusals:
+      blank: "Escreva uma pergunta."
+      too_long: "A pergunta passa do máximo de %{maximum} caracteres."
+      pending: "Aguarde a resposta da pergunta anterior."
+      limit: "Você chegou ao limite de %{limit} perguntas por dia."
+      unavailable: "O assistente está indisponível."
+    failures:
+      internal: "Não foi possível responder. Envie a pergunta de novo."
+      enqueue: "Não foi possível colocar a pergunta na fila. Envie de novo."
+      timeout: "O modelo passou do tempo limite. Envie a pergunta de novo."
+      queue_timeout: "A pergunta esperou demais na fila. Envie de novo."
+      network: "Não foi possível falar com o modelo. Envie a pergunta de novo."
+      provider: "O provedor do modelo recusou o pedido."
+      provider_unavailable: "O provedor ou o modelo escolhido não está disponível."
+      auth: "O provedor recusou a sua chave."
+      quota: "A sua chave atingiu o limite no provedor."
+      invalid_output: "O modelo devolveu uma resposta fora do formato. Envie a pergunta de novo."
+      deck_too_large: "O deck é grande demais para o modelo."

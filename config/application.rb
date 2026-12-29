@@ -49,6 +49,7 @@ module Vtes
 
     # The version history shown by /changelog, read on every visit (CHG-02).
     config.x.ai.embeddings = :ollama
+    config.x.ai.chat = :ollama
     config.x.changelog_path = Rails.root.join("CHANGELOG.md")
 
     config.i18n.default_locale = :"pt-BR"

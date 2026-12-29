@@ -1,0 +1,20 @@
+<% content_for :title, @conversation.title %>
+<% breadcrumb([ t("assistant_conversations.index.title"), assistant_path ], [ @conversation.title, nil ]) %>
+<%= turbo_stream_from @conversation %>
+<h1 class="h3"><%= @conversation.title %></h1>
+
+<% if @conversation.deck %>
+  <p><%= t("assistant.about_deck") %> <%= link_to @conversation.deck.name, deck_path(@conversation.deck) %></p>
+<% elsif @conversation.deck_gone? %>
+  <p class="alert alert-warning"><%= t("assistant.deck_gone") %></p>
+<% end %>
+
+<ol class="list-unstyled assistant-thread">
+  <% @questions.each do |question| %>
+    <%= render "assistant_conversations/question", question: question %>
+  <% end %>
+</ol>
+
+<%= render "assistant_conversations/form", conversation: @conversation, deck: nil %>
+<%= button_to t(".destroy"), assistant_conversation_path(@conversation), method: :delete, class: "btn btn-danger btn-sm",
+      form: { data: { turbo_confirm: t(".confirm_destroy") } } %>

@@ -7,7 +7,7 @@
 
 ## Slices
 
-- [ ] **S1** Perguntar e ver a resposta, com o adaptador falso - AST-01, AST-02, AST-03, AST-04, AST-05, AST-06, AST-07, AST-08, AST-09, AST-10, AST-55, AST-58
+- [x] **S1** Perguntar e ver a resposta, com o adaptador falso - AST-01, AST-02, AST-03, AST-04, AST-05, AST-06, AST-07, AST-08, AST-09, AST-10, AST-55, AST-58
   Where: migração, `app/models/assistant/`, `app/models/ai/chat*`, job, controllers e views de conversa
 - [ ] **S2** Respostas fundamentadas e guardas - AST-11, AST-12, AST-13, AST-14, AST-15, AST-16, AST-17, AST-18, AST-19, AST-20, AST-21, AST-22, AST-23, AST-24, AST-32
 - [ ] **S3** Contexto do deck - AST-25, AST-26, AST-27, AST-28, AST-29, AST-30, AST-31

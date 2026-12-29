@@ -6,6 +6,7 @@
 Rails.application.configure do
   # No test opens a connection to an embedding provider (VIN-02).
   config.x.ai.embeddings = :fake
+  config.x.ai.chat = :fake
 
   # Settings specified here will take precedence over those in config/application.rb.
 

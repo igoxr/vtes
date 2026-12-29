@@ -1,0 +1,12 @@
+<li id="<%= dom_id(question) %>" class="mb-4">
+  <p class="fw-semibold mb-2"><%= question.content %></p>
+  <% if question.pending? %>
+    <p class="assistant-waiting" role="status">
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> <%= t("assistant.waiting") %>
+    </p>
+  <% elsif question.failed? %>
+    <p class="alert alert-danger" role="alert"><%= t("assistant.failures.#{question.error_kind}", default: t("assistant.failures.internal")) %></p>
+  <% else %>
+    <%= render "assistant_conversations/answer", question: question, answer: question.answer %>
+  <% end %>
+</li>

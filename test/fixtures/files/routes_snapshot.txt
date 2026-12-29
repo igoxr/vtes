@@ -91,6 +91,10 @@ GET /admin/combo_signatures/new(.:format) admin/combo_signatures#new
 GET /admin/combo_signatures/:id/edit(.:format) admin/combo_signatures#edit
 PATCH /admin/combo_signatures/:id(.:format) admin/combo_signatures#update
 PUT /admin/combo_signatures/:id(.:format) admin/combo_signatures#update
+GET /assistant(.:format) assistant_conversations#index
+GET /assistant/conversations/:id(.:format) assistant_conversations#show
+DELETE /assistant/conversations/:id(.:format) assistant_conversations#destroy
+POST /assistant/questions(.:format) assistant_questions#create
 GET /changelog(.:format) changelogs#show
 GET /up(.:format) rails/health#show
 GET / home#show

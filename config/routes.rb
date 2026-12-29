@@ -45,6 +45,11 @@ Rails.application.routes.draw do
     resource :strategy_settings, only: %i[ edit update ]
     resources :combo_signatures, only: %i[ new create edit update ]
   end
+  get "assistant", to: "assistant_conversations#index"
+  scope :assistant do
+    resources :conversations, only: %i[ show destroy ], controller: "assistant_conversations", as: :assistant_conversations
+    resources :questions, only: :create, controller: "assistant_questions", as: :assistant_questions
+  end
   get "changelog", to: "changelogs#show"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -49,6 +49,57 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000003) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_artists_on_name", unique: true
+  end
+
+  create_table "assistant_conversations", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "deck_id"
+    t.boolean "with_deck", default: false, null: false
+    t.string "title", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deck_id"], name: "index_assistant_conversations_on_deck_id"
+    t.index ["user_id"], name: "index_assistant_conversations_on_user_id"
+  end
+
+  create_table "assistant_daily_usages", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.date "day", null: false
+    t.integer "count", default: 0, null: false
+    t.index ["user_id", "day"], name: "index_assistant_daily_usages_on_user_id_and_day", unique: true
+  end
+
+  create_table "assistant_questions", force: :cascade do |t|
+    t.bigint "conversation_id", null: false
+    t.bigint "user_id", null: false
+    t.text "content", null: false
+    t.string "status", default: "pending", null: false
+    t.string "error_kind"
+    t.date "day", null: false
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.string "intent"
+    t.text "search_query"
+    t.jsonb "answer"
+    t.jsonb "retrieved", default: [], null: false
+    t.jsonb "proposal"
+    t.datetime "applied_at"
+    t.string "provider"
+    t.string "model"
+    t.bigint "credential_id"
+    t.string "prompt_version"
+    t.integer "input_tokens"
+    t.integer "output_tokens"
+    t.decimal "estimated_cost", precision: 12, scale: 6
+    t.integer "retrieval_ms"
+    t.integer "generation_ms"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id"], name: "index_assistant_questions_on_conversation_id"
+    t.index ["created_at"], name: "index_assistant_questions_on_created_at"
+    t.index ["user_id"], name: "index_assistant_questions_on_user_id"
+    t.index ["user_id"], name: "index_assistant_questions_one_pending", unique: true, where: "((status)::text = 'pending'::text)"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'completed'::character varying::text, 'failed'::character varying::text])", name: "assistant_questions_status"
   end
 
   create_table "banlist_entries", force: :cascade do |t|
@@ -759,6 +810,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000003) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "assistant_conversations", "decks", on_delete: :nullify
+  add_foreign_key "assistant_conversations", "users"
+  add_foreign_key "assistant_daily_usages", "users", on_delete: :cascade
+  add_foreign_key "assistant_questions", "assistant_conversations", column: "conversation_id", on_delete: :cascade
+  add_foreign_key "assistant_questions", "users"
   add_foreign_key "banlist_entries", "banlists"
   add_foreign_key "banlist_entries", "cards", on_delete: :restrict
   add_foreign_key "card_artists", "artists"

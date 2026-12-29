@@ -14,6 +14,9 @@
 <div class="<%= class_names("deck-detail deck-page", "deck-detail--#{@view}") %>" data-controller="auto-submit card-preview" data-action="keydown.esc@window->card-preview#hide">
   <%= render "decks/header", deck: @deck, owner: @owner, statistics: @statistics, legality: @legality, problems: @strategy_problems %>
   <%= render "decks/delete_modal", deck: @deck if @owner %>
+  <% if @owner %>
+    <p><%= render Components::ButtonComponent.new(t("assistant.ask_about_deck"), href: assistant_path(deck_id: @deck.id), variant: :secondary, size: :sm) %></p>
+  <% end %>
 
   <% if @line_errors.present? %>
     <ul class="error">

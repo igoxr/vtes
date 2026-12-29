@@ -34,6 +34,7 @@
           <div class="nav flex-column" role="group" aria-labelledby="sidebar-inventory">
             <%= main_nav_link label.(t("layouts.application.collection")), collection_path %>
             <%= main_nav_link label.(t("layouts.application.decks")), decks_path %>
+            <%= main_nav_link label.(t("layouts.application.assistant")), assistant_path %>
           </div>
         </div>
         <% if import_admin_access? %>

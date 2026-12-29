@@ -1,0 +1,9 @@
+<%= form_with scope: :question, url: assistant_questions_path, class: "assistant-form mb-4" do |form| %>
+  <%= hidden_field_tag :conversation_id, conversation.id if conversation %>
+  <%= hidden_field_tag :deck_id, deck.id if deck && !conversation %>
+  <% if @error %><p class="alert alert-danger" role="alert"><%= @error %></p><% end %>
+  <%= form.label :content, t("assistant.form.label"), class: "form-label" %>
+  <%= form.text_area :content, value: @content, rows: 3, class: "form-control mb-2", required: true,
+        maxlength: Assistant::Settings.current.message_max_chars, data: { turbo_permanent: true }, id: "question_content" %>
+  <%= render Components::ButtonComponent.new(t("assistant.form.submit"), type: "submit", icon: :"check-lg") %>
+<% end %>

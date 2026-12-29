@@ -1,0 +1,22 @@
+<% content_for :title, t(".title") %>
+<% breadcrumb([ t(".title"), nil ]) %>
+<h1><%= t(".title") %></h1>
+
+<% if @deck %>
+  <p><%= t("assistant.about_deck") %> <%= link_to @deck.name, deck_path(@deck) %></p>
+<% end %>
+<%= render "assistant_conversations/form", conversation: nil, deck: @deck %>
+
+<% if @conversations.empty? %>
+  <p><%= t(".empty") %></p>
+<% else %>
+  <h2><%= t(".history") %></h2>
+  <ul class="list-unstyled">
+    <% @conversations.each do |conversation| %>
+      <li class="mb-2">
+        <%= link_to conversation.title, assistant_conversation_path(conversation) %>
+        <span class="small text-body-secondary"><%= l(conversation.updated_at, format: :short) %></span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
