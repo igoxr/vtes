@@ -1,0 +1,31 @@
+<% content_for :title, t("admin.llm_providers.title") %>
+<% breadcrumb([ t("admin.llm_providers.title"), nil ]) %>
+<h1><%= t("admin.llm_providers.title") %></h1>
+<p><%= render Components::ButtonComponent.new(t("admin.llm_providers.new_link"), href: new_admin_llm_provider_path, icon: :"plus-lg", size: :sm) %></p>
+<% @providers.each do |provider| %>
+  <section class="mb-4">
+    <h2 class="h5"><%= provider.name %></h2>
+    <p>
+      <%= t("admin.llm_providers.adapters.#{provider.adapter_key}") %> ·
+      <%= t(provider.active? ? "admin.llm_providers.on" : "admin.llm_providers.off") %>
+      <% if provider.api_base_url %>· <%= provider.api_base_url %><% end %>
+    </p>
+    <div class="d-flex gap-2 mb-2">
+      <%= render Components::ButtonComponent.new(t("admin.llm_providers.edit_link"), href: edit_admin_llm_provider_path(provider), icon: :"pencil", variant: :secondary, size: :sm) %>
+      <% unless provider.default? %>
+        <%= render Components::ButtonComponent.new(t("admin.llm_providers.new_model"), href: new_admin_llm_model_path(llm_provider_id: provider.id), icon: :"plus-lg", variant: :secondary, size: :sm) %>
+        <%= button_to admin_llm_provider_path(provider), method: :delete, class: "btn btn-danger btn-sm" do %>
+          <%= action_label(:"trash", t("admin.llm_providers.remove")) %>
+        <% end %>
+      <% end %>
+    </div>
+    <ul>
+      <% provider.llm_models.sort_by(&:name).each do |model| %>
+        <li>
+          <%= link_to model.name, edit_admin_llm_model_path(model) %> (<%= model.slug %>) ·
+          <%= t(model.active? ? "admin.llm_providers.on" : "admin.llm_providers.off") %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

@@ -1,0 +1,50 @@
+<% content_for :title, t("assistant.credential.title") %>
+<% breadcrumb([ t("assistant.credential.title"), nil ]) %>
+<h1><%= t("assistant.credential.title") %></h1>
+<p><%= link_to t("assistant.credential.back"), assistant_path %></p>
+<p class="alert alert-warning"><%= t("assistant.credential.disclosure") %></p>
+
+<% if @credential %>
+  <dl>
+    <dt><%= t("assistant.credential.model") %></dt>
+    <dd><%= @credential.llm_model.llm_provider.name %> — <%= @credential.llm_model.name %></dd>
+    <dt><%= t("assistant.credential.key") %></dt>
+    <dd>•••• <%= @credential.key_last4 %></dd>
+    <dt><%= t("assistant.credential.state") %></dt>
+    <dd><%= t(@credential.active? ? "assistant.credential.on" : "assistant.credential.off") %></dd>
+  </dl>
+  <% if @credential.readable_key.nil? %>
+    <p class="alert alert-danger"><%= t("assistant.failures.credential_unreadable") %></p>
+  <% elsif @credential.last_error %>
+    <p class="alert alert-danger"><%= t("assistant.failures.#{@credential.last_error}") %></p>
+  <% end %>
+  <div class="d-flex gap-2 mb-3">
+    <%= button_to assistant_credential_path, method: :patch, params: { active: @credential.active? ? "0" : "1" }, class: "btn btn-secondary btn-sm" do %>
+      <%= action_label(:"key", t(@credential.active? ? "assistant.credential.deactivate" : "assistant.credential.activate")) %>
+    <% end %>
+    <%= button_to assistant_credential_path, method: :delete, class: "btn btn-danger btn-sm",
+          form: { data: { turbo_confirm: t("assistant.credential.confirm_remove") } } do %>
+      <%= action_label(:"trash", t("assistant.credential.remove")) %>
+    <% end %>
+  </div>
+<% else %>
+  <p><%= t("assistant.credential.none") %></p>
+<% end %>
+
+<% if !@encryption %>
+  <p class="alert alert-danger"><%= t("assistant.credential.no_encryption") %></p>
+<% elsif @models.empty? %>
+  <p><%= t("assistant.credential.no_models") %></p>
+<% else %>
+  <%= form_with scope: :credential, url: assistant_credential_path, method: :post do |form| %>
+    <div class="mb-3">
+      <%= form.label :llm_model_id, t("assistant.credential.model"), class: "form-label" %>
+      <%= form.select :llm_model_id, @models.map { [ "#{_1.llm_provider.name} — #{_1.name}", _1.id ] }, {}, class: "form-select" %>
+    </div>
+    <div class="mb-3">
+      <%= form.label :api_key, t("assistant.credential.key"), class: "form-label" %>
+      <%= form.password_field :api_key, required: true, autocomplete: "off", class: "form-control" %>
+    </div>
+    <%= render Components::ButtonComponent.new(t("assistant.credential.save"), type: "submit", icon: :"check-lg") %>
+  <% end %>
+<% end %>

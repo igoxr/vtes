@@ -25,8 +25,10 @@
     <p><%= t("assistant.proposal.applied", at: l(question.applied_at, format: :short)) %></p>
   <% elsif question.conversation.deck %>
     <% summary = proposal["lines"].map { "#{_1["card"]}: #{_1["before"]} → #{_1["after"]}" }.join("\n") %>
-    <%= button_to t("assistant.proposal.apply"), assistant_question_application_path(question), class: "btn btn-primary btn-sm",
-          form: { data: { turbo_confirm: t("assistant.proposal.confirm", changes: summary) } } %>
+    <%= button_to assistant_question_application_path(question), class: "btn btn-primary btn-sm",
+          form: { data: { turbo_confirm: t("assistant.proposal.confirm", changes: summary) } } do %>
+      <%= action_label(:"check-lg", t("assistant.proposal.apply")) %>
+    <% end %>
   <% end %>
 <% else %>
   <p class="mb-1"><%= t("assistant.proposal.text_only", reason: t("assistant.proposal.reasons.#{proposal["reason"]}")) %></p>

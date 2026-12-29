@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_000005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -479,6 +479,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000004) do
     t.index ["import_run_id"], name: "index_knowledge_submissions_on_import_run_id", unique: true
   end
 
+  create_table "llm_models", force: :cascade do |t|
+    t.bigint "llm_provider_id", null: false
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.integer "context_window", null: false
+    t.decimal "input_price_per_mtok", precision: 12, scale: 6, default: "0.0", null: false
+    t.decimal "output_price_per_mtok", precision: 12, scale: 6, default: "0.0", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["llm_provider_id", "slug"], name: "index_llm_models_on_llm_provider_id_and_slug", unique: true
+  end
+
+  create_table "llm_providers", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.string "adapter_key", null: false
+    t.string "api_base_url"
+    t.boolean "active", default: true, null: false
+    t.boolean "default", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_llm_providers_on_slug", unique: true
+    t.check_constraint "adapter_key::text = ANY (ARRAY['ollama'::character varying::text, 'openai'::character varying::text, 'openai_compatible'::character varying::text, 'anthropic'::character varying::text])", name: "llm_providers_adapter_key"
+  end
+
   create_table "precon_cards", force: :cascade do |t|
     t.bigint "precon_id", null: false
     t.bigint "card_id", null: false
@@ -786,6 +812,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000004) do
     t.index ["strategy_id"], name: "index_twda_strategy_corrections_on_strategy_id"
   end
 
+  create_table "user_llm_credentials", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "llm_model_id", null: false
+    t.text "api_key", null: false
+    t.string "key_last4", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "validated_at", null: false
+    t.string "last_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["llm_model_id"], name: "index_user_llm_credentials_on_llm_model_id"
+    t.index ["user_id"], name: "index_user_llm_credentials_on_user_id", unique: true
+  end
+
   create_table "user_roles", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "role_id", null: false
@@ -855,6 +895,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000004) do
   add_foreign_key "import_runs", "users"
   add_foreign_key "knowledge_chunks", "sources"
   add_foreign_key "knowledge_submissions", "import_runs"
+  add_foreign_key "llm_models", "llm_providers"
   add_foreign_key "precon_cards", "cards", on_delete: :cascade
   add_foreign_key "precon_cards", "precons", on_delete: :cascade
   add_foreign_key "precons", "card_sets", on_delete: :cascade
@@ -878,6 +919,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000004) do
   add_foreign_key "twda_decks", "twda_events", on_delete: :restrict
   add_foreign_key "twda_events", "twda_countries", column: "country_id", on_delete: :restrict
   add_foreign_key "twda_strategy_corrections", "strategies", on_delete: :restrict
+  add_foreign_key "user_llm_credentials", "llm_models"
+  add_foreign_key "user_llm_credentials", "users"
   add_foreign_key "user_roles", "roles"
   add_foreign_key "user_roles", "users", on_delete: :cascade
 end

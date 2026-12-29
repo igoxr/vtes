@@ -61,6 +61,7 @@ pt-BR:
       admin_group: "Administração"
       twda_import: "Importar TWDA"
       knowledge: "Base de consulta"
+      llm_providers: "Provedores de IA"
       strategies: "Estratégias"
       skip_link: "Pular para o conteúdo"
       nav_label: "Navegação principal"
@@ -1272,6 +1273,42 @@ pt-BR:
       cli: "Linha de comando"
       scheduled: "Agendada"
   admin:
+    llm_providers:
+      title: "Provedores de IA"
+      new_link: "Novo provedor"
+      new_model: "Novo modelo"
+      edit_link: "Editar"
+      edit_title: "Editar %{name}"
+      remove: "Excluir"
+      name: "Nome"
+      adapter: "Adaptador"
+      adapters:
+        ollama: "Ollama (local)"
+        openai: "OpenAI"
+        openai_compatible: "Compatível com OpenAI"
+        anthropic: "Anthropic"
+      base_url: "URL base"
+      active: "Ativo"
+      "on": "Ativo"
+      "off": "Inativo"
+      default_note: "Provedor padrão: o endereço e o modelo vêm das variáveis de ambiente."
+      save: "Salvar"
+      create:
+        saved: "Provedor salvo."
+      update:
+        saved: "Provedor salvo."
+      destroy:
+        removed: "Provedor excluído."
+    llm_models:
+      name: "Nome"
+      slug: "Identificador no provedor"
+      context_window: "Janela de contexto (tokens)"
+      input_price_per_mtok: "Preço de entrada por milhão de tokens"
+      output_price_per_mtok: "Preço de saída por milhão de tokens"
+      create:
+        saved: "Modelo salvo."
+      update:
+        saved: "Modelo salvo."
     strategies:
       create:
         saved: "Estratégia criada."
@@ -1403,6 +1440,8 @@ pt-BR:
         show_messages: "Ver mensagens"
   activerecord:
     models:
+      llm_provider: "Provedor"
+      llm_model: "Modelo"
       strategy: "Estratégia"
       strategy/signal: "Sinal"
       strategy/setting: "Configuração global"
@@ -1421,6 +1460,15 @@ pt-BR:
         min_points: "Pontos mínimos"
         ratio_threshold: "Limiar (proporção da biblioteca)"
         tie_break_position: "Ordem de desempate"
+      llm_provider:
+        name: "Nome"
+        slug: "Identificador"
+        adapter_key: "Adaptador"
+        api_base_url: "URL base"
+      llm_model:
+        name: "Nome"
+        slug: "Identificador no provedor"
+        context_window: "Janela de contexto"
       strategy/signals:
         source: "Fonte do sinal"
         pattern: "Padrão do sinal"
@@ -1514,6 +1562,15 @@ pt-BR:
         printing_id: "Impressão"
     errors:
       models:
+        llm_provider:
+          attributes:
+            base:
+              keys_exist: "O endereço e o adaptador não mudam enquanto houver chaves cadastradas."
+              default_provider: "O provedor padrão não pode ser excluído."
+            api_base_url:
+              https: "precisa usar https"
+          restrict_dependent_destroy:
+            has_many: "Exclua antes os modelos do provedor."
         deck_card:
           attributes:
             card_id:
@@ -1532,6 +1589,15 @@ pt-BR:
         duplicate_card: "não podem repetir a mesma carta"
         unresolved_library_card: "não é uma carta de biblioteca do catálogo"
         unresolved_crypt_card: "não é o ID de uma carta de cripta do catálogo"
+
+  assistant_credentials:
+    create:
+      saved: "Chave validada e guardada."
+    update:
+      activated: "Chave ativada."
+      deactivated: "Chave desativada."
+    destroy:
+      removed: "Chave apagada."
 
   assistant_conversations:
     index:
@@ -1597,6 +1663,8 @@ pt-BR:
       pending: "Aguarde a resposta da pergunta anterior."
       limit: "Você chegou ao limite de %{limit} perguntas por dia."
       unavailable: "O assistente está indisponível."
+      provider_unavailable: "O provedor ou o modelo da sua chave não está disponível. Ajuste em Chave de provedor."
+      credential_unreadable: "A sua chave guardada não pode mais ser lida. Cadastre-a de novo."
     failures:
       internal: "Não foi possível responder. Envie a pergunta de novo."
       enqueue: "Não foi possível colocar a pergunta na fila. Envie de novo."
@@ -1609,3 +1677,26 @@ pt-BR:
       quota: "A sua chave atingiu o limite no provedor."
       invalid_output: "O modelo devolveu uma resposta fora do formato. Envie a pergunta de novo."
       deck_too_large: "O deck é grande demais para o modelo."
+      unavailable: "O assistente está indisponível."
+      credential_unreadable: "A sua chave guardada não pode mais ser lida. Cadastre-a de novo."
+    credential:
+      title: "Chave de provedor"
+      link: "Usar a minha chave de provedor"
+      back: "Voltar ao assistente"
+      disclosure: "Com uma chave ativa, as suas perguntas, o histórico da conversa e o conteúdo dos seus decks são enviados ao provedor escolhido, que pode cobrar de você por esse uso."
+      model: "Provedor e modelo"
+      key: "Chave"
+      state: "Situação"
+      "on": "Ativa"
+      "off": "Desativada"
+      activate: "Ativar"
+      deactivate: "Desativar"
+      remove: "Apagar chave"
+      confirm_remove: "Apagar a chave guardada?"
+      none: "Nenhuma chave cadastrada. As perguntas vão para o modelo local."
+      no_models: "Nenhum provedor está disponível para chave própria."
+      no_model: "Escolha um provedor e um modelo disponíveis."
+      bad_key: "Informe uma chave válida, sem espaços."
+      no_encryption: "Este servidor não está preparado para guardar chaves com segurança."
+      refused: "A chave não foi guardada. %{reason}"
+      save: "Validar e guardar"

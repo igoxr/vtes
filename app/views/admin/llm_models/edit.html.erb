@@ -1,0 +1,3 @@
+<% content_for :title, @model.name %>
+<h1><%= @model.llm_provider.name %> — <%= @model.name %></h1>
+<%= render "admin/llm_models/form", model: @model %>

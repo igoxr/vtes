@@ -1,6 +1,7 @@
 module Ai
   # Every chat completion goes through one of these adapters, chosen by the
-  # provider's configuration (AST-33). Each answers complete.
+  # provider's configuration (AST-33). Each answers complete; the remote ones
+  # also validate! a key.
   module Chat
     class Error < StandardError
       attr_reader :kind
@@ -13,7 +14,12 @@ module Ai
 
     Response = Data.define(:text, :input_tokens, :output_tokens)
 
-    ADAPTERS = {}.freeze
+    ADAPTERS = {
+      "ollama" => "Ai::Chat::Ollama",
+      "openai" => "Ai::Chat::OpenaiCompatible",
+      "openai_compatible" => "Ai::Chat::OpenaiCompatible",
+      "anthropic" => "Ai::Chat::Anthropic"
+    }.freeze
 
     def self.for(choice)
       return Fake.new(choice) if Rails.configuration.x.ai.chat == :fake

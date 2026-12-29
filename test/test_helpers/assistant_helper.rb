@@ -39,4 +39,13 @@ end
 ActiveSupport.on_load(:active_support_test_case) do
   include AssistantHelper
   setup { reset_assistant! }
+
+  def remote_model
+    provider = LlmProvider.create!(name: "Gateway", adapter_key: "openai_compatible", api_base_url: "https://llm.example")
+    provider.llm_models.create!(name: "Modelo X", slug: "modelo-x", context_window: 128_000)
+  end
+
+  def register_credential(user, model, key: "sk-teste-0000000000")
+    UserLlmCredential.create!(user:, llm_model: model, api_key: key, key_last4: key.last(4), validated_at: Time.current)
+  end
 end

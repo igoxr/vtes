@@ -44,9 +44,12 @@ Rails.application.routes.draw do
     resources :strategies, only: %i[ index new create edit update ]
     resource :strategy_settings, only: %i[ edit update ]
     resources :combo_signatures, only: %i[ new create edit update ]
+    resources :llm_providers, except: :show
+    resources :llm_models, only: %i[ new create edit update ]
   end
   get "assistant", to: "assistant_conversations#index"
   scope :assistant do
+    resource :credential, only: %i[ show create update destroy ], controller: "assistant_credentials", as: :assistant_credential
     resources :conversations, only: %i[ show destroy ], controller: "assistant_conversations", as: :assistant_conversations
     resources :questions, only: :create, controller: "assistant_questions", as: :assistant_questions do
       resource :application, only: :create, controller: "assistant_applications"

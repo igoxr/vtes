@@ -224,7 +224,8 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     assert_select "body > aside #sidebar-inventory.sidebar-heading", t("layouts.application.inventory_group")
     assert_equal [ t("layouts.application.precons"), t("layouts.application.twda") ],
                  css_select("body > aside [aria-labelledby=sidebar-decks] a").map(&:text)
-    assert_equal [ [ t("layouts.application.collection"), collection_path, nil ], [ t("layouts.application.decks"), decks_path, "page" ] ],
+    assert_equal [ [ t("layouts.application.collection"), collection_path, nil ], [ t("layouts.application.decks"), decks_path, "page" ],
+                   [ t("layouts.application.assistant"), assistant_path, nil ] ],
                  css_select("body > aside .nav.flex-column[role=group][aria-labelledby=sidebar-inventory] a.nav-link").map { [ _1.text, _1["href"], _1["aria-current"] ] }
 
     @one.revoke_role!("admin")
@@ -239,7 +240,8 @@ class AccountNavTest < ActionDispatch::IntegrationTest
     sign_in_as @one
     get root_path
     knowledge = [ t("layouts.application.knowledge"), admin_knowledge_index_path ]
-    assert_equal [ [ t("layouts.application.twda_import"), admin_twda_imports_path ], knowledge, [ "Estratégias", admin_strategies_path ] ], admin_links.call
+    assert_equal [ [ t("layouts.application.twda_import"), admin_twda_imports_path ], knowledge, [ "Estratégias", admin_strategies_path ],
+                   [ "Provedores de IA", admin_llm_providers_path ] ], admin_links.call
     get admin_strategies_path
     assert_select "body > aside a.nav-link[aria-current=page][href=?]", admin_strategies_path, 1
     sign_out
@@ -417,7 +419,7 @@ class AccountNavTest < ActionDispatch::IntegrationTest
                  "Meus decks sits right before the account dropdown"
     assert_equal [ [ t("layouts.application.collection"), collection_path ], [ t("layouts.application.decks"), decks_path ] ],
                  panel.css(".user-menu-body > a.dropdown-item").map { [ _1.text, _1["href"] ] }
-    assert_equal [ collection_path, decks_path ], css_select("body > aside [aria-labelledby=sidebar-inventory] a").map { _1["href"] }
+    assert_equal [ collection_path, decks_path, assistant_path ], css_select("body > aside [aria-labelledby=sidebar-inventory] a").map { _1["href"] }
 
     sign_out
     get root_path

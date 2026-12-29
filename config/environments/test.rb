@@ -8,6 +8,11 @@ Rails.application.configure do
   config.x.ai.embeddings = :fake
   config.x.ai.chat = :fake
 
+  # Throwaway keys: the suite never touches real credentials.
+  config.active_record.encryption.primary_key = "test-primary-key-0123456789abcdef"
+  config.active_record.encryption.deterministic_key = "test-deterministic-key-0123456789"
+  config.active_record.encryption.key_derivation_salt = "test-salt-0123456789abcdef012345"
+
   # Settings specified here will take precedence over those in config/application.rb.
 
   # While tests run files are not watched, reloading is not necessary.

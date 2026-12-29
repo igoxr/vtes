@@ -142,7 +142,7 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
 
     assert_equal [ [ t("layouts.application.precons"), "false" ], [ t("layouts.application.twda"), "false" ] ],
                  css_select("body > aside [aria-labelledby=sidebar-decks] a").map { [ _1.text, (_1["aria-current"] == "page").to_s ] }
-    assert_equal [ [ t("layouts.application.collection"), "false" ], [ t("layouts.application.decks"), "true" ] ],
+    assert_equal [ [ t("layouts.application.collection"), "false" ], [ t("layouts.application.decks"), "true" ], [ t("layouts.application.assistant"), "false" ] ],
                  css_select("body > aside .nav.flex-column").last.css("a").map { [ _1.text, (_1["aria-current"] == "page").to_s ] }
     assert_select "body > aside #sidebar-inventory.sidebar-heading", t("layouts.application.inventory_group")
     assert_equal %w[sidebar-cards sidebar-decks sidebar-inventory], css_select("body > aside .sidebar-heading").map { _1["id"] }
@@ -157,8 +157,8 @@ class DesignSystemMarkupTest < ActionDispatch::IntegrationTest
       sign_in_as user
       get root_path
       assert_select "body > aside #sidebar-admin.sidebar-heading", t("layouts.application.admin_group")
-      # STRAT-23 adds Estratégias for the admin only; I4.1 adds Base de consulta for both.
-      assert_select "body > aside [role=group][aria-labelledby=sidebar-admin] a.nav-link", user == @one ? 3 : 2
+      # STRAT-23 adds Estratégias for the admin only; I4.1 adds Base de consulta for both; AST-47 adds the providers, admin only.
+      assert_select "body > aside [role=group][aria-labelledby=sidebar-admin] a.nav-link", user == @one ? 4 : 2
       assert_select "body > aside [role=group][aria-labelledby=sidebar-admin] a.nav-link[href=?]", admin_twda_imports_path, t("layouts.application.twda_import")
 
       get admin_twda_imports_path

@@ -1,0 +1,20 @@
+<%= form_with model: [ :admin, model ] do |form| %>
+  <% if model.errors.any? %>
+    <p class="alert alert-danger" role="alert"><%= model.errors.full_messages.to_sentence %></p>
+  <% end %>
+  <% if model.new_record? %>
+    <%= form.hidden_field :llm_provider_id %>
+  <% end %>
+  <% { name: :text_field, slug: :text_field, context_window: :number_field,
+       input_price_per_mtok: :number_field, output_price_per_mtok: :number_field }.each do |attribute, field| %>
+    <div class="mb-3">
+      <%= form.label attribute, t("admin.llm_models.#{attribute}"), class: "form-label" %>
+      <%= form.public_send(field, attribute, class: "form-control", **(field == :number_field ? { step: "any", min: 0 } : {})) %>
+    </div>
+  <% end %>
+  <div class="form-check mb-3">
+    <%= form.check_box :active, class: "form-check-input" %>
+    <%= form.label :active, t("admin.llm_providers.active"), class: "form-check-label" %>
+  </div>
+  <%= render Components::ButtonComponent.new(t("admin.llm_providers.save"), type: "submit", icon: :"check-lg") %>
+<% end %>

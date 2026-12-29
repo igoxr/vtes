@@ -1,0 +1,3 @@
+<% content_for :title, t("admin.llm_providers.edit_title", name: @provider.name) %>
+<h1><%= t("admin.llm_providers.edit_title", name: @provider.name) %></h1>
+<%= render "admin/llm_providers/form", provider: @provider %>

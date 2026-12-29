@@ -1,6 +1,7 @@
 <% content_for :title, t(".title") %>
 <% breadcrumb([ t(".title"), nil ]) %>
 <h1><%= t(".title") %></h1>
+<p><%= link_to t("assistant.credential.link"), assistant_credential_path %></p>
 
 <% if @deck %>
   <p><%= t("assistant.about_deck") %> <%= link_to @deck.name, deck_path(@deck) %></p>

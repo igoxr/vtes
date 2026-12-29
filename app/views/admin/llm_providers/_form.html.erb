@@ -1,0 +1,26 @@
+<%= form_with model: [ :admin, provider ] do |form| %>
+  <% if provider.errors.any? %>
+    <p class="alert alert-danger" role="alert"><%= provider.errors.full_messages.to_sentence %></p>
+  <% end %>
+  <div class="mb-3">
+    <%= form.label :name, t("admin.llm_providers.name"), class: "form-label" %>
+    <%= form.text_field :name, class: "form-control" %>
+  </div>
+  <% if provider.default? %>
+    <p><%= t("admin.llm_providers.default_note") %></p>
+  <% else %>
+    <div class="mb-3">
+      <%= form.label :adapter_key, t("admin.llm_providers.adapter"), class: "form-label" %>
+      <%= form.select :adapter_key, LlmProvider::REMOTE_ADAPTERS.map { [ t("admin.llm_providers.adapters.#{_1}"), _1 ] }, {}, class: "form-select" %>
+    </div>
+    <div class="mb-3">
+      <%= form.label :api_base_url, t("admin.llm_providers.base_url"), class: "form-label" %>
+      <%= form.url_field :api_base_url, class: "form-control" %>
+    </div>
+  <% end %>
+  <div class="form-check mb-3">
+    <%= form.check_box :active, class: "form-check-input" %>
+    <%= form.label :active, t("admin.llm_providers.active"), class: "form-check-label" %>
+  </div>
+  <%= render Components::ButtonComponent.new(t("admin.llm_providers.save"), type: "submit", icon: :"check-lg") %>
+<% end %>

@@ -4,6 +4,7 @@ class User < ApplicationRecord
   has_many :collection_items, dependent: :delete_all
   has_many :decks, dependent: :destroy
   has_one :collection_import, dependent: :destroy
+  has_one :llm_credential, class_name: "UserLlmCredential", dependent: :destroy
   has_many :user_roles, dependent: :delete_all
   has_many :roles, through: :user_roles
   has_many :import_runs, dependent: :restrict_with_exception

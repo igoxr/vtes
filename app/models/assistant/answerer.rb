@@ -14,7 +14,7 @@ module Assistant
     end
 
     def call
-      @provider = Provider.for(@question.user, settings: @settings)
+      @provider = Provider.for_question(@question, settings: @settings)
       @deadline = @question.started_at + @provider.timeout_seconds
       intent, query = classify
       retrieval_started = Time.current

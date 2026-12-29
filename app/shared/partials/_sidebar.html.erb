@@ -44,6 +44,7 @@
               <%= main_nav_link label.(t("layouts.application.twda_import")), admin_twda_imports_path %>
               <%= main_nav_link label.(t("layouts.application.knowledge")), admin_knowledge_index_path %>
               <%= main_nav_link label.(t("layouts.application.strategies")), admin_strategies_path if strategy_admin_access? %>
+              <%= main_nav_link label.(t("layouts.application.llm_providers")), admin_llm_providers_path if strategy_admin_access? %>
             </div>
           </div>
         <% end %>

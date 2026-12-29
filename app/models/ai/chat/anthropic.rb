@@ -1,0 +1,27 @@
+module Ai
+  module Chat
+    class Anthropic < Http
+      BASE_URL = "https://api.anthropic.com".freeze
+      VERSION = "2023-06-01".freeze
+
+      def complete(system:, user:, schema:, max_tokens:, timeout:)
+        data = parse(call(:post, "v1/messages", timeout:, headers:, body: {
+          model: @choice.model, max_tokens:, system: with_schema(system, schema),
+          messages: [ { role: "user", content: user } ]
+        }))
+        raise Error.new(:invalid_output) if %w[refusal max_tokens].include?(data["stop_reason"])
+
+        text = Array(data["content"]).filter_map { _1["text"] if _1["type"] == "text" }.join
+        answer(text, data.dig("usage", "input_tokens"), data.dig("usage", "output_tokens"))
+      end
+
+      def validate!(timeout: 20)
+        parse(call(:get, "v1/models", timeout:, headers:))
+        true
+      end
+
+      private
+        def headers = { "x-api-key" => @choice.api_key, "anthropic-version" => VERSION }
+    end
+  end
+end

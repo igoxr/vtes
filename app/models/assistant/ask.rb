@@ -17,9 +17,13 @@ module Assistant
       return refuse(:blank) if @content.empty?
       return refuse(:too_long) if @content.length > @settings.message_max_chars
 
+      @provider = Provider.for(@user, settings: @settings)
       question = store or return refuse(@refusal)
       enqueue(question)
       Result.new(question:, error: nil)
+    rescue Ai::Chat::Error => error
+      # The provider cannot be used: no question and no quota unit (AST-40, AST-46).
+      refuse(error.kind)
     end
 
     private
@@ -31,7 +35,8 @@ module Assistant
         Question.transaction(requires_new: true) do
           conversation = @conversation || Conversation.create!(user: @user, deck: @deck, with_deck: !@deck.nil?,
                                                                title: @content.squish.truncate(Conversation::TITLE_LENGTH))
-          question = Question.create!(conversation:, user: @user, content: @content, day:)
+          question = Question.create!(conversation:, user: @user, content: @content, day:, provider: @provider.name,
+                                      model: @provider.model, credential_id: @provider.credential_id)
           unless Quota.consume!(@user.id, day, limit: @settings.daily_limit)
             @refusal = :limit
             raise ActiveRecord::Rollback
