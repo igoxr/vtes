@@ -10,5 +10,5 @@
     </div>
   </details>
   <% version = "v#{ApplicationVersion::VERSION}" %>
-  <%= link_to changelog_path, class: "badge rd-legal__version", aria: { label: t(".version_history", version:) } do %><%= render Components::IconComponent.new(:tag) %><%= version %><% end %>
+  <%= link_to changelog_path, class: "badge rd-legal__version", aria: { label: t(".version_history", version:) } do %><%= render Components::IconComponent.new(:tag, size: 12) %><%= version %><% end %>
 </div>
