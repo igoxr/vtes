@@ -54,6 +54,22 @@ class Layout063Test < ActionDispatch::IntegrationTest
     assert_includes declared("html[data-js] body>main:focus-visible"), "outline-offset:-2px"
   end
 
+  test "LY3-07 inside the scroll frame the footer keeps its own layout, version included" do
+    get root_path
+
+    assert_select "body > footer .rd-legal > details.rd-legal__details + a.rd-legal__version"
+    assert_includes declared(".rd-legal__details>summary"), "grid-area:1/3"
+    assert_includes declared(".rd-legal a.rd-legal__version"), "grid-area:1/4"
+    assert_includes declared(".rd-legal__details::details-content"), "grid-area:2/2/auto/4"
+    [ ".rd-legal__details>summary", ".rd-legal a.rd-legal__version" ].each do |control|
+      assert_includes declared(control), "background:var(--bg-surface-hover)"
+      assert_includes declared(control), "padding:.35em .65em"
+    end
+    # The frame only caps the panel height; it has no other footer rule and the footer no scroll.
+    assert_equal [ "html[data-js] .rd-legal__panel" ], frame.scan(/([^{}]*(?:rd-legal|footer)[^{}]*)\{/).flatten.map(&:strip)
+    assert_no_match(/overflow/, declared("body>footer"))
+  end
+
   private
     def compiled = @compiled ||= Rails.root.join("app/assets/builds/application.css").read.gsub(/\/\*.*?\*\//m, "").gsub(/:\s+/, ":")
 

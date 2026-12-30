@@ -61,6 +61,7 @@ Relato do coordenador junto da resposta: as suposições "créditos abertos enco
 4. **LY3-04** WHEN os créditos estão abertos THEN the system SHALL encolher o conteúdo e limitar o painel a `min(50vh, 100vh - 22rem)`, com rolagem própria.
 5. **LY3-05** WHEN a pessoa volta ou avança no histórico THEN the system SHALL restaurar a posição de rolagem do conteúdo; uma navegação nova ou a página redesenhada por erro de formulário (422) SHALL começar no topo.
 6. **LY3-06** The system SHALL deixar `main#conteudo` focável (`tabindex="-1"`) como destino do link de pular, sem receber foco ao carregar.
+7. **LY3-07** WHILE a moldura de LY3-01 vale, the system SHALL manter o rodapé como aprovado em `footer-layout` (FTR-01..05, com o ajuste Q4): aviso e botão na linha 1, painel abaixo em duas colunas, versão alinhada e no estilo do botão, sem barra de rolagem no rodapé.
 
 **Independent Test**: abrir o catálogo e uma carta, rolar, abrir os créditos, voltar.
 
@@ -69,6 +70,7 @@ Relato do coordenador junto da resposta: as suposições "créditos abertos enco
 ## Sources
 
 - Melhoria 1, pedido do dono: "Em outras telas, a exemplo: gostaria da barra de rolagem apenas dentro do elemento <main id=\"conteudo\"> e não na página toda."
+- Melhoria 1, retorno do dono: "atualiza a branch com o código main. não estou mais vendo as melhorias do rodapé". Causa: `b2400d9` e `5465735` (ajuste Q4 de `footer-layout`) ficaram fora do PR 73; trazidos por cherry-pick. O Q4 substitui o pedido anterior de não tocar na versão.
 
 ---
 
