@@ -3,7 +3,13 @@
 Histórico das versões do VTES, escrito para quem usa o sistema. Cada versão tem um número X.Y.Z e
 os itens agrupados em Adicionado, Modificado, Corrigido e Segurança.
 
-## 0.6.1
+## 0.6.2
+
+### Modificado
+
+- O rodapé foi reorganizado: a versão aparece como um selo ao lado do aviso, e os créditos e direitos abrem logo abaixo, em toda a largura dos dois.
+
+## 0.6.1 - 2026-12-29 09:22
 
 ### Modificado
 
