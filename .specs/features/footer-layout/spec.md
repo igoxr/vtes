@@ -1,6 +1,6 @@
 # Rodapé: tag em badge e créditos sob o aviso
 
-Aprovação do dono pendente. Q1 e Q2 foram perguntadas (msg_48eaa8c26caa) e ficaram sem resposta; o Orca avisou que o coordenador parou e mandou o executor decidir ("Decide it yourself and say what you chose when you report."). Isso não é aprovação da spec.
+**Approved**: 2026-12-30 - user: "aprovo a spec do rodapé, siga com o push e o PR" (transmitida pelo coordenador)
 
 ## Problem Statement
 
@@ -36,14 +36,17 @@ None - nenhuma chamada a terceiro.
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| Q1: estrutura (o app tinha uma linha só e painel para cima; o esboço põe os créditos sob o aviso) | A: como o esboço, com o painel abaixo, dentro do rodapé | segue o esboço e a frase "ocupasse o espaço abaixo" | n |
-| Q2: tema do badge ("parecido com o botão direitos") | A: preenchido primário, como os botões | regra do dono: botões filled | n |
+| Q1: estrutura (o app tinha uma linha só e painel para cima; o esboço põe os créditos sob o aviso) | A: como o esboço, com o painel abaixo, dentro do rodapé | segue o esboço e a frase "ocupasse o espaço abaixo" | y - Q1 |
+| Q2: tema do badge ("parecido com o botão direitos") | A: preenchido primário, como os botões | regra do dono: botões filled | y - Q2 |
 
-**Open questions:** Q1 (estrutura) e Q2 (tema do badge) - perguntadas, sem resposta; construídas com a opção A.
+**Open questions:** none - all resolved or logged above.
 
 ## Answers
 
-none - Q1 e Q2 sem resposta
+- Q1 estrutura (A: como o esboço, painel abaixo dentro do rodapé): "aprovo a spec do rodapé, siga com o push e o PR" - criteria FTR-02, FTR-03, FTR-04
+- Q2 tema do badge (A: preenchido primário): "aprovo a spec do rodapé, siga com o push e o PR" - criteria FTR-01
+
+Relato do coordenador junto da aprovação: "Q1=A e Q2=A ficam como estão, sem troca. Ele viu o layout na 3100."
 
 ## User Stories
 
