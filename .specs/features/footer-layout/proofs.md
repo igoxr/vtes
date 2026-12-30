@@ -1,6 +1,6 @@
 # footer-layout proofs
 
-**HEAD**: 780e265
+**HEAD**: b2400d9
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 6 pass, 0 fail
@@ -22,16 +22,16 @@
 
 # Running:
 
-VersionIndicatorTest# VER-02 a missing or malformed VERSION stops the read that runs at boot = 0.87 s = .
-VersionIndicatorTest# VER-01 the running version is the content of VERSION, held in a constant read at boot = 0.00 s = .
-VersionIndicatorTest# VER-04 the footer keeps the seal, the notice and the credits beside an in-flow indicator = 1.20 s = .
-FooterLayoutTest# FTR-04 the closed footer keeps the seal height from 48rem and reserves two rows below it = 0.07 s = .
-VersionIndicatorTest# VER-03 every page shows the version once in the footer, linked to the history, with and without session = 0.50 s = .
+VersionIndicatorTest# VER-02 a missing or malformed VERSION stops the read that runs at boot = 1.14 s = .
+VersionIndicatorTest# VER-04 the footer keeps the seal, the notice and the credits beside an in-flow indicator = 0.35 s = .
+VersionIndicatorTest# VER-03 every page shows the version once in the footer, linked to the history, with and without session = 1.52 s = .
+VersionIndicatorTest# VER-01 the running version is the content of VERSION, held in a constant read at boot = 0.04 s = .
 FooterLayoutTest# FTR-02 closed, the two-line notice has the credits button on its right, before the version = 0.16 s = .
-FooterLayoutTest# FTR-01 the version is a filled, one-line badge that still links to the history = 0.07 s = .
-FooterLayoutTest# FTR-03 open, the panel flows in two columns below the notice and the button = 0.16 s = .
-FooterLayoutTest# FTR-05 the credits control is a filled wine button with a chevron that turns down when open = 0.15 s = .
+FooterLayoutTest# FTR-03 open, the panel flows in two columns below the notice and the button = 0.10 s = .
+FooterLayoutTest# FTR-04 the closed footer keeps the seal height from 48rem and reserves two rows below it = 0.29 s = .
+FooterLayoutTest# FTR-01 the version is a one-line badge styled like the credits button, still linking to the history = 0.13 s = .
+FooterLayoutTest# FTR-05 the credits control is a filled wine button with a chevron that turns down when open = 0.24 s = .
 
-Finished in 1.918741s, 4.6906 runs/s, 56.2869 assertions/s.
-9 runs, 108 assertions, 0 failures, 0 errors, 0 skips
+Finished in 2.308317s, 3.8989 runs/s, 54.5852 assertions/s.
+9 runs, 126 assertions, 0 failures, 0 errors, 0 skips
 ```
