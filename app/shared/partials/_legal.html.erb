@@ -1,4 +1,4 @@
-<%# Compact fixed footer: seal and the fan notice on one line; "Créditos e direitos" opens the full notices upward. %>
+<%# Compact fixed footer: seal and the fan notice with "Créditos e direitos" under it, which opens below; version badge on the right. %>
 <div class="rd-legal">
   <a href="https://www.paradoxinteractive.com/games/world-of-darkness/community/dark-pack-agreement" target="_blank" rel="noopener" aria-label="Dark Pack"><img src="/img/dark-pack.png" alt="Dark Pack" width="44" height="44" loading="lazy"></a>
   <p class="rd-legal__notice"><%= t(".fan_notice") %></p>
@@ -10,5 +10,5 @@
     </div>
   </details>
   <% version = "v#{ApplicationVersion::VERSION}" %>
-  <%= link_to changelog_path, class: "rd-legal__version", aria: { label: t(".version_history", version:) } do %><%= render Components::IconComponent.new(:tag) %><%= version %><% end %>
+  <%= link_to changelog_path, class: "badge rd-legal__version", aria: { label: t(".version_history", version:) } do %><%= render Components::IconComponent.new(:tag) %><%= version %><% end %>
 </div>

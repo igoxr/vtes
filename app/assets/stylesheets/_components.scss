@@ -566,23 +566,27 @@
     margin-inline-start: var(--space-2);
   }
 
-  /* Compact footer, stuck to the bottom (base.css): the seal and the fan notice on one
-     line; "Créditos e direitos" opens the full notices in a panel above the footer. */
+  /* Compact footer, stuck to the bottom (base.css): seal, the fan notice with "Créditos e
+     direitos" under it, and the version badge; the open credits flow below notice and badge. */
   body > footer {
     color: var(--text-muted);
     font-size: var(--text-xs);
   }
 
   .rd-legal {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--space-3);
+    column-gap: var(--space-3);
   }
 
   .rd-legal a {
-    flex: none;
     display: block;
     border-radius: var(--radius-xs);
+  }
+
+  .rd-legal > a:first-child {
+    grid-area: 1 / 1 / span 2;
   }
 
   .rd-legal img {
@@ -597,53 +601,58 @@
 
   /* One line until the credits open; then the notice shows in full. */
   .rd-legal__notice {
-    flex: 1;
-    min-inline-size: 0;
+    grid-area: 1 / 2;
     max-inline-size: none;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .rd-legal:has(> .rd-legal__details[open]) {
-    flex-wrap: wrap;
+  .rd-legal__details {
+    grid-area: 2 / 2;
+    min-inline-size: 0;
   }
 
-  /* Open: seal and summary on the first row, the whole notice on its own row below. */
   .rd-legal:has(> .rd-legal__details[open]) .rd-legal__notice {
-    order: 1;
-    flex-basis: 100%;
     white-space: normal;
   }
 
   .rd-legal:has(> .rd-legal__details[open]) .rd-legal__details {
-    margin-inline-start: auto;
+    grid-column: 2 / -1;
   }
 
-  .rd-legal__details {
-    flex: none;
+  .rd-legal:has(> .rd-legal__details[open]) > a:first-child {
+    align-self: start;
   }
 
-  /* The running version, last in the footer's flow (VER-03); 24px minimum touch height. */
+  /* The running version, a filled badge like the app's buttons (VER-03); 24px minimum touch height. */
   .rd-legal a.rd-legal__version {
+    grid-area: 1 / 3 / span 2;
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
     min-block-size: 1.5rem;
     margin-inline-start: auto;
-    color: var(--text-secondary);
+    background: var(--action-primary);
+    color: var(--text-on-action);
+    font-size: inherit;
     text-decoration: none;
     white-space: nowrap;
   }
 
   .rd-legal a.rd-legal__version:is(:hover, :focus-visible) {
-    color: var(--text-primary);
-    text-decoration: underline;
+    background: var(--action-primary-hover);
+    color: var(--text-on-action);
+  }
+
+  .rd-legal:has(> .rd-legal__details[open]) a.rd-legal__version {
+    grid-area: 1 / 3;
   }
 
   .rd-legal__details > summary {
-    padding-block: var(--space-2);
+    inline-size: fit-content;
     color: var(--text-secondary);
+    padding-block: 0;
     white-space: nowrap;
   }
 
@@ -651,22 +660,15 @@
     color: var(--text-primary);
   }
 
-  /* The panel opens upward over the page, on the footer's own opaque surface. */
   .rd-legal__panel {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 100%;
     display: grid;
     gap: var(--space-2);
     max-block-size: 50vh;
     overflow-y: auto;
-    padding: var(--space-3) var(--space-4);
-    background: var(--bg-surface);
-    border-top: 1px solid var(--border-subtle);
   }
 
   .rd-legal__panel p {
-    max-inline-size: 72ch;
+    max-inline-size: none;
   }
 
   /* Coin mark before the app name in the main navigation. */
