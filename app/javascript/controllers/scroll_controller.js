@@ -1,16 +1,23 @@
 import { Controller } from "@hotwired/stimulus"
 
 // main scrolls instead of the window (LY3-05), and Turbo restores only the window: keep each
-// history entry's position and put it back when its page is rendered again.
+// history entry's position and put it back on a restore visit (back/forward) only.
 const positions = new Map()
 const entry = () => history.state?.turbo?.restorationIdentifier
 
+let restoring = false
+addEventListener("turbo:visit", (event) => { restoring = event.detail.action === "restore" })
+addEventListener("turbo:load", () => { restoring = false })
+
 export default class extends Controller {
   connect() {
-    if (positions.has(entry())) this.element.scrollTop = positions.get(entry())
+    // Turbo updates history before swapping the body, so a late scroll of the leaving
+    // main must not be saved under the new entry: each main keeps its own key.
+    this.key = entry()
+    if (restoring && positions.has(this.key)) this.element.scrollTop = positions.get(this.key)
   }
 
   save() {
-    if (entry()) positions.set(entry(), this.element.scrollTop)
+    if (this.key) positions.set(this.key, this.element.scrollTop)
   }
 }

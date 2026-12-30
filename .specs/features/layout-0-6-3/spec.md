@@ -55,7 +55,7 @@ None - nenhuma chamada a terceiro.
 2. **LY3-02** WHILE a moldura de LY3-01 vale a partir de 48rem de largura, the system SHALL dar ao menu lateral a altura da linha do conteúdo, com rolagem própria, sem barra falsa quando os créditos abrem.
 3. **LY3-03** IF a janela tem menos de 30rem de altura, não há JavaScript ou a saída é impressão THEN the system SHALL manter a rolagem da página como antes, sem cortar conteúdo.
 4. **LY3-04** WHEN os créditos estão abertos THEN the system SHALL encolher o conteúdo e limitar o painel a `min(50vh, 100vh - 22rem)`, com rolagem própria.
-5. **LY3-05** WHEN a pessoa volta ou avança no histórico THEN the system SHALL restaurar a posição de rolagem do conteúdo; uma navegação nova SHALL começar no topo.
+5. **LY3-05** WHEN a pessoa volta ou avança no histórico THEN the system SHALL restaurar a posição de rolagem do conteúdo; uma navegação nova ou a página redesenhada por erro de formulário (422) SHALL começar no topo.
 6. **LY3-06** The system SHALL deixar `main#conteudo` focável (`tabindex="-1"`) como destino do link de pular, sem receber foco ao carregar.
 
 **Independent Test**: abrir o catálogo e uma carta, rolar, abrir os créditos, voltar.

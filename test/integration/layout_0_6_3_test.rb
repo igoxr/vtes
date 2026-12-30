@@ -41,7 +41,9 @@ class Layout063Test < ActionDispatch::IntegrationTest
 
     script = Rails.root.join("app/javascript/controllers/scroll_controller.js").read
     assert_includes script, "history.state?.turbo?.restorationIdentifier"
-    assert_includes script, "this.element.scrollTop = positions.get(entry())"
+    assert_includes script, 'restoring = event.detail.action === "restore"'
+    assert_includes script, "if (restoring && positions.has(this.key)) this.element.scrollTop = positions.get(this.key)"
+    assert_includes script, "positions.set(this.key, this.element.scrollTop)"
   end
 
   test "LY3-06 main can take the focus from the skip link and does not grab it on load" do
