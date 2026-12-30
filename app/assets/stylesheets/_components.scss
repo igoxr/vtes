@@ -1310,6 +1310,57 @@
     }
   }
 
+  /* App frame (LY3-01..06): with JS and a window at least 30rem tall the page itself does not
+     scroll, only main does. Shorter windows, print and no-JS keep the page scroll and the sticky
+     bars above, so nothing is cut. */
+  @media screen and (height >= 30rem) {
+    html[data-js] body {
+      block-size: 100vh;
+      block-size: 100dvh;
+      min-block-size: 0;
+      grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    }
+
+    /* relative: absolute descendants (.visually-hidden) scroll with it, not with the page. */
+    html[data-js] body > main {
+      position: relative;
+      min-block-size: 0;
+      overflow: auto;
+      scroll-padding-block: var(--space-2);
+    }
+
+    html[data-js] body > main:focus-visible {
+      outline-offset: -2px;
+    }
+
+    /* Open credits take their room from main; on a short window the panel scrolls sooner. */
+    html[data-js] .rd-legal__panel {
+      max-block-size: min(50vh, calc(100vh - 22rem));
+    }
+
+    @media (width >= 48rem) {
+      html[data-js] body {
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+      }
+
+      html[data-js] body > aside {
+        display: flex;
+        flex-direction: column;
+        align-self: stretch;
+        block-size: auto;
+        min-block-size: 0;
+      }
+
+      html[data-js] body .sidebar .offcanvas-body {
+        flex: 1 0 auto;
+      }
+
+      html[data-js] body .sidebar .offcanvas-body > nav {
+        min-block-size: 0;
+      }
+    }
+  }
+
   /* Compact data column, so the page down to Decks Relacionados reads in one 1344×756 window. */
   .card-detail-main h2,
   .card-detail-aside > h2 {
