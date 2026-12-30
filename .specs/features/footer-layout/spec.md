@@ -1,6 +1,6 @@
 # Rodapé: tag em badge e créditos sob o aviso
 
-**Approved**: 2026-12-30 - user: "Decide it yourself and say what you chose when you report." (palavras do coordenador, que encerrou sem repassar as perguntas; o dono não aprovou esta spec nem respondeu a Q1 e Q2)
+Aprovação do dono pendente. Q1 e Q2 foram perguntadas (msg_48eaa8c26caa) e ficaram sem resposta; o Orca avisou que o coordenador parou e mandou o executor decidir ("Decide it yourself and say what you chose when you report."). Isso não é aprovação da spec.
 
 ## Problem Statement
 
@@ -36,14 +36,14 @@ None - nenhuma chamada a terceiro.
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| Q1: estrutura (o app tinha uma linha só e painel para cima; o esboço põe os créditos sob o aviso) | A: como o esboço, com o painel abaixo, dentro do rodapé | segue o esboço e a frase "ocupasse o espaço abaixo" | y - Q1 delegated |
-| Q2: tema do badge ("parecido com o botão direitos") | A: preenchido primário, como os botões | regra do dono: botões filled | y - Q2 delegated |
+| Q1: estrutura (o app tinha uma linha só e painel para cima; o esboço põe os créditos sob o aviso) | A: como o esboço, com o painel abaixo, dentro do rodapé | segue o esboço e a frase "ocupasse o espaço abaixo" | n |
+| Q2: tema do badge ("parecido com o botão direitos") | A: preenchido primário, como os botões | regra do dono: botões filled | n |
 
-**Open questions:** none - Q1 e Q2 decididas por delegação do coordenador; o dono pode trocar.
+**Open questions:** Q1 (estrutura) e Q2 (tema do badge) - perguntadas, sem resposta; construídas com a opção A.
 
 ## Answers
 
-- Delegação de Q1 e Q2: "Decide it yourself and say what you chose when you report." - criteria FTR-01, FTR-02, FTR-03 / Assumptions
+none - Q1 e Q2 sem resposta
 
 ## User Stories
 
