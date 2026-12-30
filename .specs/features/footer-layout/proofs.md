@@ -1,6 +1,6 @@
 # footer-layout proofs
 
-**HEAD**: 00d4cee
+**HEAD**: 787146a
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 5 pass, 0 fail
@@ -18,19 +18,19 @@
 `Run footer` - exit 0
 
 ```
-Run options: -v --seed 12305
+Run options: -v --seed 11060
 
 # Running:
 
-FooterLayoutTest# FTR-04 closed, the two lines fit inside the seal height = 0.48 s = .
-FooterLayoutTest# FTR-02 closed, the credits sit under the one-line notice and the version spans both rows = 0.52 s = .
-FooterLayoutTest# FTR-03 open, the panel flows below the notice and the version = 0.06 s = .
-FooterLayoutTest# FTR-01 the version is a filled, one-line badge that still links to the history = 0.18 s = .
-VersionIndicatorTest# VER-02 a missing or malformed VERSION stops the read that runs at boot = 0.01 s = .
-VersionIndicatorTest# VER-04 the footer keeps the seal, the notice and the credits beside an in-flow indicator = 0.17 s = .
+VersionIndicatorTest# VER-04 the footer keeps the seal, the notice and the credits beside an in-flow indicator = 0.57 s = .
 VersionIndicatorTest# VER-01 the running version is the content of VERSION, held in a constant read at boot = 0.00 s = .
-VersionIndicatorTest# VER-03 every page shows the version once in the footer, linked to the history, with and without session = 0.06 s = .
+VersionIndicatorTest# VER-02 a missing or malformed VERSION stops the read that runs at boot = 0.01 s = .
+VersionIndicatorTest# VER-03 every page shows the version once in the footer, linked to the history, with and without session = 0.63 s = .
+FooterLayoutTest# FTR-04 closed, the two lines fit inside the seal height = 0.02 s = .
+FooterLayoutTest# FTR-03 open, the panel flows below the notice and the version = 0.07 s = .
+FooterLayoutTest# FTR-01 the version is a filled, one-line badge that still links to the history = 0.03 s = .
+FooterLayoutTest# FTR-02 closed, the credits sit under the one-line notice and the version spans both rows = 0.06 s = .
 
-Finished in 1.002774s, 7.9779 runs/s, 76.7870 assertions/s.
+Finished in 0.902720s, 8.8621 runs/s, 85.2978 assertions/s.
 8 runs, 77 assertions, 0 failures, 0 errors, 0 skips
 ```
