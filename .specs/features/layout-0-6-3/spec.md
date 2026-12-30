@@ -32,16 +32,20 @@ None - nenhuma chamada a terceiro.
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| Q1: rodapé nas telas de detalhe (LRF-19 o punha depois do conteúdo) | sempre visível, como nas outras telas; substitui essa parte de LRF-19 | "só o conteúdo rola" | n - coordenador não respondeu; decidido pelo executor |
-| Q2: celular e telas baixas | vale em toda largura; abaixo de 30rem (480px) de altura a página rola inteira | nada cortado em celular deitado ou zoom alto | n - idem |
-| Q3: foco ao abrir uma tela | não mover o foco; `main` recebe foco por clique ou pelo link "Ir para o conteúdo" | o Tab continua começando pelo topo | n - idem |
-| Sem JavaScript | rolagem da página, como hoje | abaixo de 48rem o menu fica no fluxo e esmagaria o conteúdo | n - idem |
+| Q1: rodapé nas telas de detalhe (LRF-19 o punha depois do conteúdo) | sempre visível, como nas outras telas; substitui essa parte de LRF-19 | "só o conteúdo rola" | y - Q1 |
+| Q2: celular e telas baixas | vale em toda largura; abaixo de 30rem (480px) de altura a página rola inteira | nada cortado em celular deitado ou zoom alto | y - Q2 |
+| Q3: foco ao abrir uma tela | não mover o foco; `main` recebe foco por clique ou pelo link "Ir para o conteúdo" | o Tab continua começando pelo topo | y - Q3 |
+| Sem JavaScript | rolagem da página, como hoje | abaixo de 48rem o menu fica no fluxo e esmagaria o conteúdo | n - decidido pelo executor |
 
-**Open questions:** Q1, Q2, Q3 e Sem JavaScript: aplicado o default da tabela; o dono confirma ao ver a tela.
+**Open questions:** Sem JavaScript: aplicado o default da tabela.
 
 ## Answers
 
-- Q1, Q2, Q3: perguntadas ao coordenador (`msg_6b6d9c946fee`), sem resposta. Retorno: "Your coordinator stopped without answering your question (...) Decide it yourself and say what you chose when you report." - criteria LY3-01, LY3-03, LY3-06
+- Q1 rodapé nas telas de detalhe (a: sempre visível, substitui LRF-19): "1. A; 2. A; 3. A" - criteria LY3-01
+- Q2 celular e telas baixas (a: toda largura, página rola abaixo de 480px de altura): "1. A; 2. A; 3. A" - criteria LY3-01, LY3-03
+- Q3 foco do teclado (a: não mover o foco): "1. A; 2. A; 3. A" - criteria LY3-06
+
+Relato do coordenador junto da resposta: as suposições "créditos abertos encolhem o conteúdo; voltar restaura a rolagem; impressão como hoje" valem.
 
 ## User Stories
 
