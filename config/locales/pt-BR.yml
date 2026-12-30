@@ -84,6 +84,7 @@ pt-BR:
         user: "Usuário"
   partials:
     legal:
+      fan_lead: "Fan made, gratuito e sem fins comerciais."
       fan_notice: "Fan made, gratuito e sem fins comerciais. O VTES não é material oficial e não tem vínculo com a Paradox Interactive nem com a Black Chantry Productions. Imagens das cartas e ícones de clã: KRCG."
       icons_notice: "Ícones de disciplinas e tipos de carta: SVGs da KRCG (static.krcg.org), copiados localmente, sob o acordo Dark Pack. Ícones de clã: fonte do KRCG. Imagens das cartas: copiadas da KRCG (static.krcg.org) e servidas localmente, sob o acordo Dark Pack."
       credits: "Créditos e direitos"

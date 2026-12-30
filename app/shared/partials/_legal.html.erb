@@ -1,14 +1,14 @@
-<%# Compact fixed footer: seal and the fan notice on one line; "Créditos e direitos" opens the full notices upward. %>
+<%# Compact fixed footer: seal and the fan notice, the "Créditos e direitos" button and the version badge; the credits open below notice and button. %>
 <div class="rd-legal">
   <a href="https://www.paradoxinteractive.com/games/world-of-darkness/community/dark-pack-agreement" target="_blank" rel="noopener" aria-label="Dark Pack"><img src="/img/dark-pack.png" alt="Dark Pack" width="44" height="44" loading="lazy"></a>
-  <p class="rd-legal__notice"><%= t(".fan_notice") %></p>
+  <p class="rd-legal__notice"><%= highlight(t(".fan_notice"), t(".fan_lead"), highlighter: '<strong>\1</strong>') %></p>
   <details class="rd-legal__details">
-    <summary><%= t(".credits") %></summary>
+    <summary><%= render Components::IconComponent.new(:"chevron-down", size: 12) %><%= t(".credits") %></summary>
     <div class="rd-legal__panel">
       <p><%= t(".icons_notice") %></p>
       <p translate="no" lang="en"><%= t(".copyright") %></p>
     </div>
   </details>
   <% version = "v#{ApplicationVersion::VERSION}" %>
-  <%= link_to changelog_path, class: "rd-legal__version", aria: { label: t(".version_history", version:) } do %><%= render Components::IconComponent.new(:tag) %><%= version %><% end %>
+  <%= link_to changelog_path, class: "badge rd-legal__version", aria: { label: t(".version_history", version:) } do %><%= render Components::IconComponent.new(:tag) %><%= version %><% end %>
 </div>
