@@ -245,6 +245,13 @@
     scroll-padding-block: calc(var(--bar-height) + var(--crumbs-height) + var(--space-2)) calc(var(--footer-height) + var(--space-2));
   }
 
+  /* Narrow, the footer stacks the credits button under the two-line notice. */
+  @media (width < 48rem) {
+    :root {
+      --footer-height: 5.75rem;
+    }
+  }
+
   /* Named areas at every width: main always takes the 1fr row, so on a short page the
      footer keeps its height (below 48rem the aside is a fixed sheet and its row is empty). */
   body {

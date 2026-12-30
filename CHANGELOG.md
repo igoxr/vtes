@@ -7,7 +7,7 @@ os itens agrupados em Adicionado, Modificado, Corrigido e Segurança.
 
 ### Modificado
 
-- O rodapé foi reorganizado: a versão aparece como um selo ao lado do aviso, e os créditos e direitos abrem logo abaixo, em toda a largura dos dois.
+- O rodapé foi reorganizado: a versão aparece como um selo, "Créditos e direitos" virou um botão ao lado do aviso, e os créditos abrem logo abaixo deles, em duas colunas.
 
 ## 0.6.1 - 2026-12-29 09:22
 

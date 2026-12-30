@@ -566,8 +566,9 @@
     margin-inline-start: var(--space-2);
   }
 
-  /* Compact footer, stuck to the bottom (base.css): seal, the fan notice with "Créditos e
-     direitos" under it, and the version badge; the open credits flow below notice and badge. */
+  /* Compact footer, stuck to the bottom (base.css): seal, the fan notice in up to two lines,
+     the "Créditos e direitos" button and the version badge; the open credits flow below the
+     notice and the button. */
   body > footer {
     color: var(--text-muted);
     font-size: var(--text-xs);
@@ -575,7 +576,7 @@
 
   .rd-legal {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
     column-gap: var(--space-3);
   }
@@ -586,7 +587,7 @@
   }
 
   .rd-legal > a:first-child {
-    grid-area: 1 / 1 / span 2;
+    grid-area: 1 / 1;
   }
 
   .rd-legal img {
@@ -599,26 +600,31 @@
     color: inherit;
   }
 
-  /* One line until the credits open; then the notice shows in full. */
+  /* Two lines at most until the credits open; then the notice shows in full. */
   .rd-legal__notice {
     grid-area: 1 / 2;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     max-inline-size: none;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
-  .rd-legal__details {
-    grid-area: 2 / 2;
-    min-inline-size: 0;
+  .rd-legal__notice strong {
+    color: var(--text-primary);
   }
 
   .rd-legal:has(> .rd-legal__details[open]) .rd-legal__notice {
-    white-space: normal;
+    display: block;
   }
 
-  .rd-legal:has(> .rd-legal__details[open]) .rd-legal__details {
-    grid-column: 2 / -1;
+  /* The button and the panel are two grid items of the footer, not a box of their own. */
+  .rd-legal__details {
+    display: contents;
+  }
+
+  .rd-legal__details::details-content {
+    grid-area: 2 / 2 / auto / 4;
   }
 
   .rd-legal:has(> .rd-legal__details[open]) > a:first-child {
@@ -627,7 +633,7 @@
 
   /* The running version, a filled badge like the app's buttons (VER-03); 24px minimum touch height. */
   .rd-legal a.rd-legal__version {
-    grid-area: 1 / 3 / span 2;
+    grid-area: 1 / 4 / span 2;
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
@@ -646,29 +652,92 @@
   }
 
   .rd-legal:has(> .rd-legal__details[open]) a.rd-legal__version {
-    grid-area: 1 / 3;
+    grid-area: 1 / 4;
   }
 
   .rd-legal__details > summary {
-    inline-size: fit-content;
-    color: var(--text-secondary);
-    padding-block: 0;
+    grid-area: 1 / 3;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface-hover);
+    color: var(--text-primary);
+    font-weight: 600;
+    list-style: none;
     white-space: nowrap;
   }
 
-  .rd-legal__details > summary:hover {
-    color: var(--text-primary);
+  .rd-legal__details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .rd-legal__details > summary .icon {
+    color: var(--accent-primary);
+    transform: rotate(-90deg);
+  }
+
+  .rd-legal__details > summary:hover,
+  .rd-legal__details[open] > summary {
+    border-color: var(--selected-border);
+    background: var(--selected-bg);
+  }
+
+  /* base.css gives an open summary a bottom margin; here it would lift the button. */
+  .rd-legal__details[open] > summary {
+    margin-block-end: 0;
+  }
+
+  .rd-legal__details[open] > summary .icon {
+    transform: none;
   }
 
   .rd-legal__panel {
     display: grid;
-    gap: var(--space-2);
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: var(--space-4);
     max-block-size: 50vh;
     overflow-y: auto;
+    margin-block-start: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--selected-border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface-elevated);
   }
 
   .rd-legal__panel p {
     max-inline-size: none;
+    padding-inline-start: var(--space-3);
+    border-inline-start: 2px solid var(--selected-border);
+  }
+
+  .rd-legal__panel p:first-child {
+    color: var(--text-primary);
+  }
+
+  .rd-legal__panel p + p {
+    border-inline-start-color: var(--library-mid);
+  }
+
+  /* Narrow screens: no room beside the notice for a one-line button. */
+  @media (width < 48rem) {
+    .rd-legal > a:first-child {
+      grid-area: 1 / 1 / span 2;
+    }
+
+    .rd-legal__details > summary {
+      grid-area: 2 / 2 / auto / 4;
+      justify-self: start;
+      margin-block-start: var(--space-1);
+      white-space: normal;
+    }
+
+    .rd-legal__details::details-content {
+      grid-area: 3 / 1 / auto / -1;
+    }
   }
 
   /* Coin mark before the app name in the main navigation. */
