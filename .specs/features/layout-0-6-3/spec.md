@@ -10,9 +10,9 @@ Os ajustes de layout da 0.6.3 são pedidos um a um pelo dono. O primeiro: a pág
 
 ## Goals
 
-- [ ] Só o conteúdo (`main#conteudo`) tem barra de rolagem.
+- [x] Só o conteúdo (`main#conteudo`) tem barra de rolagem.
 
-- [ ] Melhoria 2: a tela do assistente em duas colunas, com o chat à esquerda e o deck à direita.
+- [x] Melhoria 2: a tela do assistente em duas colunas, com o chat à esquerda e o deck à direita.
 
 ## Out of Scope
 
@@ -154,6 +154,11 @@ Relato do coordenador: Enter envia, rolagens separadas, sem microfone e emoji e 
 **Independent Test**: abrir o assistente por um deck, perguntar, ocultar o deck, destacar uma carta sugerida, abrir o histórico; em tela estreita, alternar as abas.
 
 ---
+
+## Fechamento
+
+- Melhorias declaradas concluídas pelo dono em 2026-12-31; requisitos finais: LY3-01 a LY3-31. Versão 0.6.3.
+- Decisões registradas em `.specs/STATE.md`: AD-081 (só o conteúdo rola), AD-082 (estado dos painéis no endereço, não no navegador), AD-083 (disciplinas sem moldura e ícones sem margem em todo o app).
 
 ## Sources
 

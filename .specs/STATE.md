@@ -379,6 +379,21 @@
 - **Status:** active.
 
 
+### AD-081 — Só o conteúdo principal rola
+- **Decisão:** em telas com 30rem de altura ou mais e com JavaScript, a moldura (topo, menu, rodapé) fica fixa e a rolagem é a de `main#conteudo`; a posição é restaurada ao voltar ou avançar no histórico. No assistente rolam ainda a conversa e os painéis. Sem JavaScript, ou abaixo dessa altura, rola a página.
+- **Motivo:** pedido do dono (0.6.3, melhoria 1). Código que dependa da rolagem da janela precisa usar a do `main`.
+- **Status:** active.
+
+### AD-082 — O estado dos painéis fica no endereço, não no navegador
+- **Decisão:** histórico, painel do deck, aba e carta destacada do assistente vão em parâmetros (`panel`, `tab`, `highlight`); o estado do botão de exibir/ocultar não é guardado em `localStorage` nem em cookie. O histórico começa fechado; o deck começa aberto só quando se chega pelo botão da página do deck.
+- **Motivo:** resposta R2 do dono (0.6.3, melhoria 2): o estado inicial depende de por onde se chega.
+- **Status:** active.
+
+### AD-083 — Disciplinas sem moldura e ícones KRCG sem margem em todo o app
+- **Decisão:** `.deck-chip` não tem borda nem fundo (a superior se distingue pela cor e pela forma) e `svg.icon-krcg` não tem margem; o vão entre ícone e texto vem do contêiner (`.icon-label` onde não há outro).
+- **Motivo:** dono (0.6.3): "aplica em todo o app também". AD-057 (controles preenchidos) continua valendo para o que tem cara de botão.
+- **Status:** active.
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").
@@ -406,6 +421,7 @@ Execução: `PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres PGPASSWORD=root RAILS_
 
 ## Handoff
 
+- **layout-0-6-3 (`feature/layout-refinements-2`):** LY3-01..31 implementadas e versão 0.6.3 preparada localmente em 2026-12-31; aguarda Verifier independente e conferência no navegador. Sem push, PR, merge ou tag. Junto, só em documento: `deck-revisions` (V1–V9) e `layout-standardization` (Q1–Q12), sem implementação.
 - **layout-adjustments (`feature/layout-adjustments`):** S1–S57 implementadas; Verifier PASS em `8edc706` (N3 1688 runs, 0 falhas). Em 2026-12-26 o usuário aceitou as duas diferenças de `deck` (S57 não refotografada) e aprovou merge em `main`, push e encerramento. Pendências só de navegador: altura da linha do dono e espaço do seletor; controles que descem ficam a 0px do nome.
 - **Bootstrap design system (`feature/bootstrap-design-system`, worktree `.worktrees/feature/bootstrap-design-system`, spec `.specs/features/bootstrap-design-system/`):** S1-S13 implementadas e commitadas localmente em 2026-12-15 (13 fatias em 7 fases; 48 BSD `Implemented`). Decisões: AD-028 a AD-033 registradas; AD-017 e AD-024 superseded by AD-028; AD-021 superseded by AD-033. `DESIGN.md`, `.impeccable/design.json` e o brief do layout descrevem o Bootstrap (rampas tonais do sidecar recalculadas para a paleta vinho/carmesim, pendência citada na AD-023); as specs `design-system` e `design-system-v2` ganharam nota de vigência. Gate final N3 (`zeitwerk:check` + `bin/ci`, S12): 1085 runs, 7479 assertions, 0 failures, 0 errors, 0 skips, EXIT=0. Próximo passo: `check_proofs.py bootstrap-design-system`, Verifier independente (e screens), depois decisão do usuário sobre merge local e encerramento. Riscos: páginas de erro dependem de `public/bootstrap-errors.css` publicado e servido por `public_file_server` ou servidor frontal, com cache de 1 ano sem hash no nome (S13); depois do merge, o checkout da raiz precisa de `bundle config set --local path vendor/bundle` e `bundle install` (BSD-48); comportamento em navegador só por Checks manuais (AD-014). Sem push, MR, merge ou deploy.
 - **VtES Intelligence (feature/vtes-intelligence-plan):** spec guarda-chuva aprovada em 2026-12-15 (`.specs/features/vtes-intelligence/spec.md`, Q1–Q21); `design.md` e `tasks.md` escritos (uma fase-feature por fase I1–I8, só a I1 com fatias detalhadas); ROADMAP atualizado com I1–I8 e as demandas B e C como pré-requisitos; AD-034–AD-044 registradas acima (AD-043 e AD-044 aprovadas pelo usuário em 2026-12-15). Emenda pós-aprovação da spec: SRC-15 (guarda de encolhimento do `twda.json`, resposta R3 = A). **Próximo passo:** demanda B, depois C, depois a spec da I1. Nada de push, MR ou deploy.
