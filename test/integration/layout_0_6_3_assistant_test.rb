@@ -278,6 +278,7 @@ class Layout063AssistantTest < ActionDispatch::IntegrationTest
     get assistant_conversation_path(id)
 
     assert_select ".assistant-block > .assistant-block-label + p"
+    assert_select ".assistant-block-label.text-bg-secondary", 0
     assert_select ".assistant-suggestion .assistant-suggestion-type", "Action"
     %w[fato inferencia opiniao].each { assert_includes css, ".assistant-block--#{_1}{--block:" }
     assert_select "[class*=btn-outline]", 0

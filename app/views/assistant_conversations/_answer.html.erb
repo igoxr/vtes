@@ -9,7 +9,7 @@
 <% else %>
   <% Array(answer["parts"]).each do |part| %>
     <div class="assistant-block assistant-block--<%= part["kind"] %>">
-    <%= render Components::BadgeComponent.new(t("assistant.answer.kinds.#{part["kind"]}"), variant: :secondary, class: "assistant-block-label") %>
+    <%= render Components::BadgeComponent.new(t("assistant.answer.kinds.#{part["kind"]}"), variant: :bare, class: "assistant-block-label") %>
     <p class="mb-0">
       <%= part["text"] %>
       <% part["sources"].each do |id| %>
