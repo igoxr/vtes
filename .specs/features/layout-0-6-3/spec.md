@@ -98,6 +98,8 @@ Relato do coordenador: Enter envia, rolagens separadas, sem microfone e emoji e 
 - Melhoria 3, largura das mensagens: "a class a seguir está limitando a apresentação das mensagens no chatbot, que deveriam preencher o espaço completo - ao invés de ficar limitado ao tamanho indicado. Ou não sei se seria a largura de a exemplo assistant_question_3: p,li,dd { max-width: 72ch; }" - criteria LY3-27
 - Melhoria 3, respiro da conversa: "coloque um padding à direita, semelhante ao utilizado na esquerda, a caixa de texto está ficando muito colada na barra de rolagem" - criteria LY3-28
 - Melhoria 4, carta sugerida: "Na mensagem que sugere a carta, é possível se aproximar do layout proposto na imagem?" - criteria LY3-29
+- Melhoria 5, disciplinas no painel: "Nas classes .deck-chip--superior e .deck-chip, retire as bordas e o background." - criteria LY3-30
+- Melhoria 5, margem dos ícones: "Remova esse espaçamento nos ícones das disciplinas: svg.icon-krcg { margin-inline-end: var(--space-1); }" - criteria LY3-31
 
 ## User Stories
 
@@ -145,6 +147,8 @@ Relato do coordenador: Enter envia, rolagens separadas, sem microfone e emoji e 
 27. **LY3-27** The system SHALL apresentar as mensagens da conversa na largura útil do painel do chat, mantendo a pergunta como balão limitado à direita e a medida de leitura das demais telas.
 28. **LY3-28** WHILE a conversa e a lista do deck rolam, the system SHALL deixar entre o conteúdo e a barra de rolagem o mesmo respiro do lado esquerdo.
 29. **LY3-29** WHEN uma resposta sugere cartas THEN the system SHALL mostrar cada uma com miniatura da imagem local (ou quadro neutro sem arquivo), nome em destaque, subtítulo com tipo e clã ou clã e grupo, e os botões de LY3-12 em linha, com ícone.
+30. **LY3-30** The system SHALL mostrar no painel do deck do assistente as disciplinas sem borda nem fundo, distinguindo a superior pela cor do ícone, sem mudar as demais telas.
+31. **LY3-31** The system SHALL mostrar no painel do deck do assistente os ícones de disciplina sem margem à direita, mantendo a margem nos demais ícones e telas.
 
 **Independent Test**: abrir o assistente por um deck, perguntar, ocultar o deck, destacar uma carta sugerida, abrir o histórico; em tela estreita, alternar as abas.
 

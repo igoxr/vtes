@@ -3257,6 +3257,18 @@
   }
 
 /* The deck panel is one narrow column (LY3-11): the line wraps and its controls take their own row. */
+/* In the panel the discipline marks have no box: the level stays in their colour and shape (LY3-30).
+   Two classes, so it also wins over .deck-chip--superior. */
+.assistant-deck .deck-chip {
+  border: 0;
+  background: transparent;
+}
+
+/* Nor the gap the global rule leaves after an icon, which here has no name beside it (LY3-31). */
+.assistant-deck .deck-chip svg.icon-krcg {
+  margin-inline-end: 0;
+}
+
 .assistant-deck .deck-detail-section .deck-detail-list {
   display: block;
 }

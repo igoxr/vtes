@@ -351,6 +351,18 @@ class Layout063AssistantTest < ActionDispatch::IntegrationTest
     Rails.configuration.x.card_images_dir = previous
   end
 
+  test "LY3-30 the panel's discipline marks have no border or background and keep the superior colour" do
+    assert_includes css, ".assistant-deck .deck-chip{border:0;background:rgba(0,0,0,0)}"
+    assert_match(/\.deck-chip--superior\{[^}]*color:var\(--accent-primary\)/, css)
+    assert_match(/\.deck-chip\{[^}]*border:1px solid var\(--border-subtle\)/, css)
+    assert_no_match(/\.assistant-deck \.deck-chip[^{}]*\{[^}]*[;{]color:/, css)
+  end
+
+  test "LY3-31 the panel's discipline icons have no trailing margin, other screens keep it" do
+    assert_includes css, ".assistant-deck .deck-chip svg.icon-krcg{margin-inline-end:0}"
+    assert_includes css, "svg.icon-krcg{margin-inline-end:var(--space-1)}"
+  end
+
   private
     def suggestion(*names) = reply(parts: [ part("Sugiro") ], cards: names)
 
