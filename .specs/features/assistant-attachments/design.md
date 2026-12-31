@@ -106,7 +106,7 @@ Uma PORO sem banco, com as três regras sobre trechos.
 
 ### Tela
 
-- `_form`: `multipart: true`; dentro de `.assistant-composer`, antes do campo, um `<label class="btn btn-secondary">` com ícone de clipe envolvendo `<input type="file" name="question[attachment]" accept=".txt,.md">` visualmente escondido e focável (`aria-label`, `aria-describedby` no texto de tipos e tamanho; anel de foco por `:focus-within`). Sem JavaScript o input nativo fica visível (`html:not([data-js])`).
+- `_form`: `multipart: true`; dentro de `.assistant-composer`, antes do campo, um `<label class="btn btn-secondary">` com o ícone `upload` (nenhum ícone novo, DESIGN.md) envolvendo `<input type="file" name="question[attachment]" accept=".txt,.md">` visualmente escondido e focável (`aria-label`, `aria-describedby` no texto de tipos e tamanho; anel de foco por `:focus-within`). Sem JavaScript o input nativo fica visível (`html:not([data-js])`).
 - Nome escolhido num `<span aria-live="polite">` junto, preenchido por `assistant#picked`.
 - Botão "Remover" (`Components::ButtonComponent`, `type="button"`, preenchido), nascido `hidden`, mostrado por `picked`; `assistant#removeFile` zera o `value` do input e o nome, esconde o botão e devolve o foco ao input (ATT-34). Sem JavaScript ele não aparece.
 - Input e nome ficam num bloco `data-turbo-permanent` com id por conversa (`question_attachment_<id|new>`): a atualização da página quando a resposta chega não perde a escolha, e o arquivo não passa para outra conversa. `assistant#sent` limpa o bloco no sucesso e na recusa (ATT-07).

@@ -8,7 +8,7 @@
     <%# Permanent, so the chosen file survives the refresh that brings an answer; one box per conversation. %>
     <div class="assistant-attach" id="question_attachment_box_<%= conversation&.id || "new" %>" data-turbo-permanent>
       <label class="btn btn-secondary assistant-attach-button" title="<%= t("assistant.form.attach") %>">
-        <%= render Components::IconComponent.new(:paperclip) %>
+        <%= render Components::IconComponent.new(:upload) %>
         <input type="file" name="question[attachment]" id="question_attachment" class="assistant-attach-input" accept=".txt,.md"
                aria-label="<%= t("assistant.form.attach") %>" aria-describedby="question_attachment_help" data-action="assistant#picked">
       </label>
