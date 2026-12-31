@@ -8,17 +8,19 @@
   <p><%= t("assistant.reasons.#{Assistant::Reason.of(question)}") %></p>
 <% else %>
   <% Array(answer["parts"]).each do |part| %>
-    <p>
+    <div class="assistant-block assistant-block--<%= part["kind"] %>">
+    <p class="mb-0">
       <%= render Components::BadgeComponent.new(t("assistant.answer.kinds.#{part["kind"]}"), variant: :secondary) %>
       <%= part["text"] %>
       <% part["sources"].each do |id| %>
         <% if numbers[id] %>
-          <a href="#<%= dom_id(question, id) %>">[<%= numbers[id] %>]</a>
+          <a href="#<%= dom_id(question, id) %>" data-action="assistant#reveal">[<%= numbers[id] %>]</a>
         <% elsif citations[id] %>
           <span class="small text-body-secondary">(<%= t("assistant.answer.deck_datum") %>)</span>
         <% end %>
       <% end %>
     </p>
+    </div>
   <% end %>
 
   <% Array(answer["quotes"]).each do |quote| %>
@@ -32,15 +34,25 @@
   <% end %>
 
   <% if answer["cards"].present? %>
-    <p class="mb-1"><%= t("assistant.answer.cards") %></p>
-    <ul>
-      <% answer["cards"].each do |card| %>
-        <li>
-          <%= link_to card["card"], card_path(card["card_id"]) %>
-          <% if card["banned"] %><%= render Components::BadgeComponent.new(t("assistant.answer.banned"), variant: :secondary) %><% end %>
-        </li>
-      <% end %>
-    </ul>
+    <div class="assistant-block assistant-block--cards">
+      <p class="mb-1"><%= t("assistant.answer.cards") %></p>
+      <ul class="list-unstyled mb-0">
+        <% answer["cards"].each do |card| %>
+          <li class="assistant-suggestion">
+            <%= link_to card["card"], card_path(card["card_id"]) %>
+            <% if card["banned"] %><%= render Components::BadgeComponent.new(t("assistant.answer.banned"), variant: :secondary) %><% end %>
+            <%= render Components::ButtonComponent.new(t("deck_detail.preview.button"), variant: :secondary, size: :sm, icon: :eye, class: "deck-card-preview-toggle",
+                  aria: { label: t("deck_detail.preview.label", name: card["card"]), expanded: false, controls: "card-preview" },
+                  data: { action: "card-preview#toggle", card_preview_template_param: "card-preview-template-answer-#{card["card_id"]}" }) %>
+            <% if @deck_cards&.key?(card["card_id"]) %>
+              <%= link_to t("assistant.workspace.highlight"),
+                    workspace_path(question.conversation, panel: "deck", tab: "deck", highlight: card["card_id"], anchor: "deck-line-#{card["card_id"]}"),
+                    class: "btn btn-primary btn-sm assistant-highlight", data: { turbo_action: "replace" } %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
   <% end %>
 
   <% Array(answer["conflicts"]).each do |winner, loser| %>
@@ -50,22 +62,6 @@
   <% end %>
 
   <% if numbers.any? %>
-    <ol class="list-unstyled small">
-      <% numbers.each do |id, number| %>
-        <% source = citations[id] %>
-        <% official = Retrieval::HybridSearch::OFFICIAL_LEVELS.include?(source["level"]) %>
-        <li id="<%= dom_id(question, id) %>" class="mb-1">
-          [<%= number %>]
-          <%= link_to_if source["url"], source["source"], source["url"], rel: "noopener", target: "_blank" %>
-          · <%= t("assistant.answer.version", version: source["version"]) %>
-          <% if source["section"].present? %>· <%= source["section"] %><% end %>
-          · <%= source["level"] %><% unless official %> · <%= t("assistant.answer.unofficial") %><% end %>
-          <details>
-            <summary><%= t("assistant.answer.passage") %>: <%= source["title"] %></summary>
-            <p class="assistant-passage"><%= source["passage"] %></p>
-          </details>
-        </li>
-      <% end %>
-    </ol>
+    <%= render "assistant_conversations/sources", question: question, numbers: numbers, citations: citations %>
   <% end %>
 <% end %>

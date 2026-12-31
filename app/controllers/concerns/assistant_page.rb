@@ -30,6 +30,13 @@ module AssistantPage
       scope = @panel_deck ? conversations.where(deck_id: @panel_deck.id) : conversations
       @history = scope.order(updated_at: :desc, id: :desc).to_a
       load_panel_lines if @panel_deck
+      load_suggested_cards
+    end
+
+    # The cards the answers on screen suggest, for their previews (LY3-12).
+    def load_suggested_cards
+      ids = Array(@questions).flat_map { _1.answer.to_h["cards"].to_a.map { |card| card["card_id"] } }.uniq
+      @suggested_cards = Card.where(id: ids).includes(:clans, :card_types, card_disciplines: :discipline, card_discipline_requirements: :discipline).to_a
     end
 
     def load_panel_lines

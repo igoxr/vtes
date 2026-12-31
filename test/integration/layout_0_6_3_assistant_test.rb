@@ -132,7 +132,65 @@ class Layout063AssistantTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "LY3-12 suggested cards have Prévia, and Destacar only when the card is in the deck" do
+    out = make_card(100_002, "Bum's Rush")
+    id = answered(@user, "Sugira", deck: @deck, reply: suggestion(@card.name, out.name)).conversation.id
+
+    get assistant_conversation_path(id)
+
+    assert_select ".assistant-suggestion", 2
+    assert_select ".assistant-suggestion .deck-card-preview-toggle", 2
+    assert_select ".assistant-suggestion a.assistant-highlight", 1
+    target = assistant_conversation_path(id, panel: "deck", tab: "deck", highlight: @card.id, anchor: "deck-line-#{@card.id}")
+    assert_select "a.assistant-highlight[href=?]", target
+    assert_select "template#card-preview-template-answer-#{out.id}", 1
+    assert_equal 3, @line.reload.quantity
+
+    get assistant_conversation_path(id, panel: "deck", highlight: @card.id)
+    assert_select "li#deck-line-#{@card.id}.deck-line--highlighted", 1
+  end
+
+  test "LY3-13 each part of the answer is its own block with the written label" do
+    parts = [ part("Um", kind: "opiniao"), part("Dois", kind: "inferencia") ]
+    get assistant_conversation_path(answered(@user, reply: reply(parts:)).conversation)
+
+    assert_select ".assistant-block.assistant-block--opiniao .badge", "Opinião"
+    assert_select ".assistant-block.assistant-block--inferencia .badge", "Inferência"
+  end
+
+  test "LY3-14 the sources are folded under their count, unofficial ones told in the closed title" do
+    html = ApplicationController.render(partial: "assistant_conversations/sources",
+      locals: { question: Assistant::Question.new(id: 1), numbers: { "S1" => 1 },
+                citations: { "S1" => { "source" => "Guia", "version" => 1, "level" => "L4", "title" => "T", "passage" => "P" } } })
+    page = Nokogiri::HTML5.fragment(html)
+
+    assert_nil page.at("details.assistant-sources")["open"]
+    assert_equal "1 fonte citada · inclui fonte não oficial", page.at("details.assistant-sources > summary").text.strip
+    assert page.at("details.assistant-sources ol li#source_S1_assistant_question_1, details.assistant-sources ol li")
+  end
+
+  test "LY3-15 a refusal shows the reason and nothing from the model" do
+    script(intent("rules_question"), reply(parts: [ part("Inventado", rule: true) ], cards: [ @card.name ]))
+    question = ask(@user, "Regra?", deck: @deck).question
+    Assistant::AnswerJob.perform_now(question.id)
+
+    get assistant_conversation_path(question.conversation_id)
+
+    assert_select ".assistant-thread li", text: /Inventado/, count: 0
+    assert_select ".assistant-block, .assistant-suggestion, .assistant-reply, .assistant-sources", 0
+  end
+
+  test "LY3-16 the proposal keeps its Aplicar button and confirmation" do
+    id = answered(@user, "Mude", deck: @deck, reply: reply(parts: [ part("Ok") ], changes: [ { op: "set", card: @card.name, quantity: 4 } ])).conversation.id
+
+    get assistant_conversation_path(id)
+
+    assert_select ".assistant-thread form[data-turbo-confirm] button", /Aplicar/
+  end
+
   private
+    def suggestion(*names) = reply(parts: [ part("Sugiro") ], cards: names)
+
     def conversation = @conversation ||= answered(@user, "Como melhorar?", deck: @deck).conversation
 
     def css = @css ||= Rails.root.join("app/assets/builds/application.css").read.gsub(/\/\*.*?\*\//m, "").gsub(/:\s+/, ":")

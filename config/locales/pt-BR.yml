@@ -1635,6 +1635,7 @@ pt-BR:
       tab_chat: "Assistente"
       tab_deck: "Deck"
       deck_panel: "Deck da conversa"
+      highlight: "Destacar"
     deck_gone: "O deck desta conversa foi apagado. As próximas respostas não consideram nenhum deck."
     waiting: "Preparando a resposta. No modelo local pode levar alguns minutos."
     ask_about_deck: "Perguntar ao assistente"
@@ -1647,6 +1648,10 @@ pt-BR:
       reduced: "O contexto foi reduzido para caber no modelo."
       deck_datum: "dado do deck"
       cards: "Cartas sugeridas"
+      sources:
+        one: "1 fonte citada"
+        other: "%{count} fontes citadas"
+      has_unofficial: "inclui fonte não oficial"
       banned: "banida"
       catalog_text: "texto do catálogo"
       conflict: "As fontes [%{winner}] e [%{loser}] divergem. Prevalece a [%{winner}], de maior autoridade."

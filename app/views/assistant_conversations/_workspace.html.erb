@@ -106,5 +106,9 @@
     </div>
   </div>
   <%# Outside the frame: a fixed panel inside a container or a blurred box would be placed by it. %>
-  <%= render Components::CardPreviewComponent.new(entries: sections.flat_map { Components::DeckSectionComponent.new(section: _1).previews }) %>
+  <% suggested = @suggested_cards.map do |card|
+       Components::CardPreviewComponent::Entry.new(id: "card-preview-template-answer-#{card.id}", card:, types: card.card_type.split("/"),
+         footer_label: (t("deck_detail.preview.copies") if deck), footer_value: (@deck_cards[card.id]&.quantity.to_i if deck))
+     end %>
+  <%= render Components::CardPreviewComponent.new(entries: sections.flat_map { Components::DeckSectionComponent.new(section: _1).previews } + suggested) %>
 </div>

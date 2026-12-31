@@ -3276,3 +3276,28 @@
   outline-offset: -2px;
   border-radius: var(--radius-sm);
 }
+
+/* Answer blocks (LY3-13): each kind has its written label, the edge colour only repeats it. */
+.assistant-block {
+  margin-block-end: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-inline-start: 3px solid var(--accent-primary);
+  border-radius: var(--radius-sm);
+}
+
+.assistant-block--inferencia {
+  border-inline-start-color: var(--library-mid);
+}
+
+.assistant-block--opiniao {
+  border-inline-start-color: var(--border-strong);
+}
+
+.assistant-suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-end: var(--space-1);
+}
