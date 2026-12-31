@@ -1,50 +1,50 @@
 # assistant-attachments proofs
 
-**HEAD**: 0e9494e
+**HEAD**: 69b35a4
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
-**Result**: 7 pass, 38 fail
+**Result**: 45 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
-| C1 | `visita no navegador, banco descartável` | **fail** |
-| C2 | `visita no navegador, banco descartável` | **fail** |
-| C3 | `visita no navegador, banco descartável` | **fail** |
-| C4 | `visita no navegador, banco descartável` | **fail** |
-| ATT-01 | `check C1` | **C1 not green** |
-| ATT-02 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-03 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-04 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-05 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-06 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-07 | `check C2` | **C2 not green** |
-| ATT-08 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-09 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-10 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-34 | `check C4` | **C4 not green** |
-| ATT-11 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-12 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-13 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-14 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-15 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-16 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-17 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-18 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-19 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-20 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-21 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-22 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-28 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-29 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-32 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-23 | `check C3` | **C3 not green** |
-| ATT-30 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-33 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-31 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-24 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-25 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-26 | `(none)` | **no test names it** - name a test after the requirement |
-| ATT-27 | `(none)` | **no test names it** - name a test after the requirement |
+| C1 | `walk - visita no navegador, banco descartável` | pass (Walked) |
+| C2 | `walk - visita no navegador, banco descartável` | pass (Walked) |
+| C3 | `walk - visita no navegador, banco descartável` | pass (Walked) |
+| C4 | `walk - visita no navegador, banco descartável` | pass (Walked) |
+| ATT-01 | `run all` | pass |
+| ATT-02 | `run all` | pass |
+| ATT-03 | `run all` | pass |
+| ATT-04 | `run all` | pass |
+| ATT-05 | `run all` | pass |
+| ATT-06 | `run all` | pass |
+| ATT-07 | `run all` | pass |
+| ATT-08 | `run all` | pass |
+| ATT-09 | `run all` | pass |
+| ATT-10 | `run all` | pass |
+| ATT-34 | `run all` | pass |
+| ATT-11 | `run all` | pass |
+| ATT-12 | `run all` | pass |
+| ATT-13 | `run all` | pass |
+| ATT-14 | `run all` | pass |
+| ATT-15 | `run all` | pass |
+| ATT-16 | `run all` | pass |
+| ATT-17 | `run all` | pass |
+| ATT-18 | `run all` | pass |
+| ATT-19 | `run all` | pass |
+| ATT-20 | `run all` | pass |
+| ATT-21 | `run all` | pass |
+| ATT-22 | `run all` | pass |
+| ATT-28 | `run all` | pass |
+| ATT-29 | `run all` | pass |
+| ATT-32 | `run all` | pass |
+| ATT-23 | `run all` | pass |
+| ATT-30 | `run all` | pass |
+| ATT-33 | `run all` | pass |
+| ATT-31 | `run all` | pass |
+| ATT-24 | `run all` | pass |
+| ATT-25 | `run all` | pass |
+| ATT-26 | `run all` | pass |
+| ATT-27 | `run all` | pass |
 | Build | `bin/rails dartsass:build` | pass |
 | Build | `bin/rubocop` | pass |
 | Build | `bin/bundler-audit` | pass |
@@ -58,25 +58,19 @@
 `Run all` - exit 0
 
 ```
-Assistant::UploadTest#test_ATT-06_refuses_a_value_that_is_not_an_uploaded_file = 0.00 s = .
-Assistant::UploadTest#test_ATT-05_refuses_what_is_not_readable_text = 0.00 s = .
-Assistant::UploadTest#test_ATT-05_a_name_with_NUL_or_bad_bytes_is_cleaned_instead_of_failing = 0.00 s = .
-Assistant::LimitsControllerTest#test_AST-50_fails_a_stale_question_when_the_page_reads_it = 0.04 s = .
-Assistant::UploadTest#test_ATT-08_drops_the_BOM_and_turns_every_line_break_into_\n = 0.00 s = .
-Assistant::ContextTest#test_ATT-16_sends_excerpts_only_as_data,_without_the_file_name,_and_never_to_the_classification = 0.03 s = .
-Assistant::ContextTest#test_AST-22_asks_for_pt-BR_keeping_card_names_and_game_terms_in_English = 0.00 s = .
-Assistant::ContextTest#test_AST-21_sends_data_only_inside_the_delimiters,_with_the_delimiters_neutralised = 0.05 s = .
-Assistant::ContextTest#test_ATT-17_gives_the_excerpts_their_own_A_ids_and_tells_the_model_they_are_the_user's_report = 0.03 s = .
-Assistant::ContextTest#test_ATT-28_fails_for_lack_of_room,_and_returns_the_quota,_when_the_two_ends_do_not_fit_in_the_reserve = 0.03 s = .
-Assistant::ContextTest#test_ATT-22_reads_up_to_12000_characters_locally_with_a_file,_half_for_it,_cutting_the_base_from_the_last = 0.04 s = .
-Assistant::ContextTest#test_ATT-22_with_the_user's_own_key_the_limit_stays_at_16000 = 0.07 s = .
+AssistantAttachmentsTest# ATT-25_neither_the_content_nor_the_file_name_reaches_the_logs_or_the_job = 0.02 s = .
+AssistantAttachmentsTest# ATT-32_with_a_file_and_nothing_in_the_base,_a_strict_or_unknown_intent_still_asks_the_model = 0.04 s = .
+Assistant::ConversationsTest# AST-03_the_owner's_deck_page_opens_a_conversation_linked_to_that_deck = 0.11 s = .
+Assistant::ConversationsTest# AST-02_lists_the_user's_conversations_newest_first,_with_the_field_and_the_empty_text = 0.09 s = .
+Assistant::ConversationsTest# AST-06_refuses_a_second_question_while_one_is_pending = 0.04 s = .
+Assistant::ConversationsTest# AST-08_deleting_a_conversation_removes_its_questions_and_keeps_the_daily_count = 0.06 s = .
+Assistant::ConversationsTest# AST-03_the_button_is_not_offered_to_who_does_not_own_the_deck = 0.03 s = .
+Assistant::ConversationsTest# AST-10_a_conversation_outlives_its_deck_and_says_it_is_gone = 0.07 s = .
+Assistant::ConversationsTest# AST-05_refuses_a_blank_or_too_long_question,_keeping_the_text_and_the_quota = 0.05 s = .
+Assistant::ConversationsTest# AST-01_a_visitor_is_sent_to_sign-in_from_every_assistant_page_and_action = 0.03 s = .
+Assistant::ConversationsTest# AST-04_stores_the_question,_queues_a_job_with_ids_only_and_replaces_the_waiting_state = 0.09 s = .
+Assistant::ConversationsTest# AST-07_another_user's_conversation_and_deck_are_not_found = 0.39 s = .
 
-Finished in 6.523984s, 21.4593 runs/s, 127.9893 assertions/s.
+Finished in 5.813931s, 24.0801 runs/s, 143.6206 assertions/s.
 140 runs, 835 assertions, 0 failures, 0 errors, 0 skips
-```
-
-`visita no navegador, banco descartável` - exit 127
-
-```
-/usr/bin/bash: line 1: visita: command not found
 ```
