@@ -1625,6 +1625,16 @@ pt-BR:
 
   assistant:
     about_deck: "Sobre o deck"
+    workspace:
+      history: "Histórico"
+      no_history: "Nenhuma conversa ainda."
+      show_deck: "Exibir deck"
+      hide_deck: "Ocultar deck"
+      new_conversation: "Nova conversa"
+      tabs: "Assistente e deck"
+      tab_chat: "Assistente"
+      tab_deck: "Deck"
+      deck_panel: "Deck da conversa"
     deck_gone: "O deck desta conversa foi apagado. As próximas respostas não consideram nenhum deck."
     waiting: "Preparando a resposta. No modelo local pode levar alguns minutos."
     ask_about_deck: "Perguntar ao assistente"

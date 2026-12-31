@@ -3169,3 +3169,95 @@
   .deck-detail-list .badge.border {
     border-color: var(--border-control) !important;
   }
+
+/* Assistant workspace (LY3-08..20). Which panel is open comes from the server, as classes of
+   .assistant-layout: --deck or --history (never both) and --tab-* for the narrow screen. */
+  .assistant-frame {
+    container: assistant / inline-size;
+  }
+
+  .assistant-header,
+  .assistant-toolbar,
+  .assistant-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .assistant-header {
+    justify-content: space-between;
+    margin-block-end: var(--space-3);
+  }
+
+  .assistant-tabs {
+    margin-block-end: var(--space-3);
+  }
+
+  .assistant-tabs a {
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface-hover);
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .assistant-tabs a[aria-current] {
+    background: var(--action-primary);
+    color: var(--text-on-action);
+  }
+
+  .assistant-deck-toggle {
+    display: none;
+  }
+
+  .assistant-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .assistant-layout > .card {
+    min-inline-size: 0;
+    padding: var(--space-4);
+  }
+
+  .assistant-layout > .assistant-history,
+  .assistant-layout > .assistant-deck,
+  .assistant-layout--tab-deck > .assistant-chat {
+    display: none;
+  }
+
+  .assistant-layout--history > .assistant-history,
+  .assistant-layout--tab-deck > .assistant-deck {
+    display: block;
+  }
+
+  @container assistant (width >= 56rem) {
+    .assistant-tabs {
+      display: none;
+    }
+
+    .assistant-deck-toggle {
+      display: inline-block;
+    }
+
+    .assistant-layout > .assistant-chat,
+    .assistant-layout--tab-deck > .assistant-chat {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .assistant-layout--deck {
+      grid-template-columns: minmax(0, 7fr) minmax(20rem, 3fr);
+    }
+
+    .assistant-layout--deck > .assistant-deck {
+      display: block;
+    }
+
+    .assistant-layout--history {
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+  }

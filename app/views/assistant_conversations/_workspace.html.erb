@@ -1,0 +1,89 @@
+<%# locals: (conversation:, title:) %>
+<% content_for :page_frame, "assistant" %>
+<% deck = @panel_deck %>
+<% deck_open = @panel == "deck" %>
+<% history_open = @panel == "history" %>
+<div class="assistant-page">
+  <div class="assistant-frame">
+    <header class="assistant-header">
+      <h1 class="h3 mb-0"><%= title %></h1>
+      <div class="assistant-toolbar">
+        <%= link_to workspace_path(conversation, panel: ("history" unless history_open)), class: "btn btn-secondary btn-sm assistant-history-toggle",
+              aria: { expanded: history_open }, data: { turbo_action: "replace" } do %>
+          <%= action_label(:"arrow-repeat", t("assistant.workspace.history")) %>
+        <% end %>
+        <% if deck %>
+          <%= link_to workspace_path(conversation, panel: ("deck" unless deck_open)), class: "btn btn-secondary btn-sm assistant-deck-toggle",
+                aria: { expanded: deck_open }, data: { turbo_action: "replace" } do %>
+            <%= action_label(:eye, deck_open ? t("assistant.workspace.hide_deck") : t("assistant.workspace.show_deck")) %>
+          <% end %>
+        <% end %>
+        <%= link_to assistant_path(deck_id: deck&.id), class: "btn btn-primary btn-sm" do %>
+          <%= action_label(:"plus-lg", t("assistant.workspace.new_conversation")) %>
+        <% end %>
+        <%= link_to t("assistant.credential.link"), assistant_credential_path, class: "small" %>
+      </div>
+    </header>
+
+    <% if deck %>
+      <nav class="assistant-tabs" aria-label="<%= t("assistant.workspace.tabs") %>">
+        <%= link_to t("assistant.workspace.tab_chat"), workspace_path(conversation, panel: ("deck" if deck_open)),
+              aria: { current: ("page" if @tab == "chat") }, data: { turbo_action: "replace" } %>
+        <%= link_to t("assistant.workspace.tab_deck"), workspace_path(conversation, panel: "deck", tab: "deck"),
+              aria: { current: ("page" if @tab == "deck") }, data: { turbo_action: "replace" } %>
+      </nav>
+    <% end %>
+
+    <div class="<%= class_names("assistant-layout", "assistant-layout--tab-#{@tab}", "assistant-layout--deck": deck_open, "assistant-layout--history": history_open) %>">
+      <aside class="assistant-history card" aria-label="<%= t("assistant.workspace.history") %>">
+        <h2 class="h5"><%= t("assistant_conversations.index.history") %></h2>
+        <% if @history.empty? %>
+          <p class="small mb-0"><%= t("assistant.workspace.no_history") %></p>
+        <% else %>
+          <ul class="list-unstyled mb-0">
+            <% @history.each do |item| %>
+              <li class="mb-2">
+                <%= link_to item.title, assistant_conversation_path(item, panel: "history"), aria: { current: ("page" if item == conversation) } %>
+                <span class="small text-body-secondary d-block"><%= l(item.updated_at, format: :short) %></span>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      </aside>
+
+      <section class="assistant-chat card" aria-label="<%= t("assistant.workspace.tab_chat") %>">
+        <% if conversation&.deck_gone? %>
+          <p class="alert alert-warning"><%= t("assistant.deck_gone") %></p>
+        <% elsif deck %>
+          <p class="small mb-2"><%= t("assistant.about_deck") %> <%= link_to deck.name, deck_path(deck) %></p>
+        <% end %>
+
+        <div class="assistant-scroll">
+          <% if conversation %>
+            <ol class="list-unstyled assistant-thread">
+              <% @questions.each do |question| %>
+                <%= render "assistant_conversations/question", question: question %>
+              <% end %>
+            </ol>
+          <% elsif @history.empty? %>
+            <p><%= t("assistant_conversations.index.empty") %></p>
+          <% end %>
+        </div>
+
+        <%= render "assistant_conversations/form", conversation: conversation, deck: (deck unless conversation) %>
+        <% if conversation %>
+          <%= button_to assistant_conversation_path(conversation), method: :delete, class: "btn btn-danger btn-sm",
+                form: { data: { turbo_confirm: t("assistant_conversations.show.confirm_destroy") } } do %>
+            <%= action_label(:"trash", t("assistant_conversations.show.destroy")) %>
+          <% end %>
+        <% end %>
+      </section>
+
+      <% if deck %>
+        <aside class="assistant-deck card" aria-label="<%= t("assistant.workspace.deck_panel") %>">
+          <h2 class="h5"><%= link_to deck.name, deck_path(deck) %></h2>
+        </aside>
+      <% end %>
+    </div>
+  </div>
+</div>

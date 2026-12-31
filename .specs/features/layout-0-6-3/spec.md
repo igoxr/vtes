@@ -1,5 +1,7 @@
 # Layout 0.6.3: melhorias de layout
 
+**Approved**: 2026-12-30 - user: "Aprovo" (melhoria 2; transmitida pelo coordenador; as respostas R1, R2 e do celular, dadas depois, ajustam LY3-10, 11, 19, 20 e 22)
+
 Spec acumulada: um bloco por melhoria, IDs `LY3-NN`. Fechamento (versão, CHANGELOG, Verifier, PR) só depois da última.
 
 ## Problem Statement
@@ -42,25 +44,25 @@ None - nenhuma chamada a terceiro.
 | Q1: rodapé nas telas de detalhe (LRF-19 o punha depois do conteúdo) | sempre visível, como nas outras telas; substitui essa parte de LRF-19 | "só o conteúdo rola" | y - Q1 |
 | Q2: celular e telas baixas | vale em toda largura; abaixo de 30rem (480px) de altura a página rola inteira | nada cortado em celular deitado ou zoom alto | y - Q2 |
 | Q3: foco ao abrir uma tela | não mover o foco; `main` recebe foco por clique ou pelo link "Ir para o conteúdo" | o Tab continua começando pelo topo | y - Q3 |
-| Sem JavaScript | rolagem da página, como hoje | abaixo de 48rem o menu fica no fluxo e esmagaria o conteúdo | n - decidido pelo executor |
+| Sem JavaScript | rolagem da página, como hoje | abaixo de 48rem o menu fica no fluxo e esmagaria o conteúdo | y - aprovação da spec |
 | Melhoria 2, P1: conteúdo do painel do deck | a listagem da página do deck (Cripta e Biblioteca) em uma coluna, com aumentar, diminuir e excluir; sem cabeçalho, resumo, filtros e modos de exibição | resposta do painel | y - painel |
 | Melhoria 2, P2: "Destacar" | só para carta que já está no deck; as outras só "Prévia"; sem "Adicionar ao Deck" | resposta P2 | y - P2 |
 | Melhoria 2, P3: origem de atalhos e respostas rápidas | textos fixos, com nome do deck ou da carta | resposta P3 | y - P3 |
 | Melhoria 2, P4: clicar num atalho | preenche o campo para revisar, sem enviar | resposta P4 | y - P4 |
-| Melhoria 2, P5: Histórico | gaveta à esquerda que empurra o conteúdo, aberta ao carregar | respostas P5 e histórico | y - histórico |
+| Melhoria 2, P5: Histórico | gaveta à esquerda que empurra o conteúdo, fechada ao carregar; só as conversas do deck no contexto de um deck, senão todas; abrir o histórico fecha a lista do deck e vice-versa | resposta R2 | y - R2 |
 | Melhoria 2, P6: celular | abas "Assistente" (primeira, à esquerda) e "Deck" | resposta P6 | y - P6 |
 | Enter no campo | envia; Shift+Enter quebra linha | como o protótipo; assumido confirmado (relato do coordenador) | y - relato |
 | Visual | vidro fosco translúcido da proposta só nesta tela; fontes e cores do app onde não conflitam | resposta de estilo | y - estilo |
 | Rolagem na tela dividida (ajusta LY3-01) | conversa e painel rolam separados, campo sempre visível; em abas ou tela baixa, rola só `main` como em LY3-01 | assumido confirmado (relato do coordenador) | y - relato |
 | A1: cor do fundo em gradiente | tons do app (vinho), sem o verde do protótipo | resposta de cor | y - cor |
 | A2: resumo e selos no painel | fora: só nome, link e a listagem | "Apenas a listagem das cartas" | y - painel |
-| A3: estado da gaveta | abre a cada carregamento, sem lembrar o fechamento; a resposta que chega não a reabre | "aberta ao carregar" | y - histórico |
+| A3: estado inicial | histórico fechado; lista do deck aberta só quando se chega pelo botão de conversar com o assistente na página do deck; o estado fica no endereço (`panel`), não no navegador | resposta R2 | y - R2 |
 | A4: onde as abas valem | também em janela estreita no computador (menos de 56rem), sem contador | resposta das abas | y - abas |
-| "Salvar revisão" | não existe revisão nem versão de deck no app: hoje cada − / + / × grava na hora | conferido em rotas, schema e textos | n - pergunta R1 |
-| Largura com a gaveta aberta | em 1344px, com menu e gaveta abertos, sobram cerca de 50rem, menos que os 56rem de LY3-08 | a tela comum cairia em abas | n - pergunta R2 |
-| Gaveta em janela estreita (< 56rem) | começa fechada e abre por cima | aberta empurrando, tomaria a tela toda | n - pergunta R3 |
+| "Salvar revisão" | feature própria em `.specs/features/deck-revisions/`; até lá cada − / + / × grava na hora | resposta R1 e decisão do coordenador | y - R1 |
+| Largura com a gaveta aberta | histórico e lista do deck nunca abrem juntos, então não há conflito | resposta R2 | y - R2 |
+| Celular (R3) | as mesmas regras de histórico e lista da tela grande, mantidas as abas | resposta do celular | y - celular |
 
-**Open questions:** Sem JavaScript: aplicado o default da tabela. Melhoria 2: R1 ("salvar revisão"), R2 (largura com a gaveta) e R3 (gaveta em tela estreita), aguardando o dono; nada é implementado antes.
+**Open questions:** none
 
 ## Answers
 
@@ -87,6 +89,9 @@ Relato do coordenador: Enter envia, rolagens separadas, sem microfone e emoji e 
 - Melhoria 2, histórico: "Empurra o conteúdo, aberta ao carregar" - criteria LY3-19
 - Melhoria 2, abas: "também em janela estreita (< 56rem), sem contador" - criteria LY3-20
 - Melhoria 2, spec: "Aprovo" - criteria LY3-08 a LY3-21
+- Melhoria 2, R1: "Deve existir um botão onde se ao clicar cria uma nova revisão, como se fosse uma nova versão, e todas essas alterações passam a persistir nesta nova revisão. A versão anterior continua com o snapshot dela salvo para o cara poder voltar ou poder ver várias versões do deck. [...] para eu poder ver o deck como o deck foi evoluindo com as modificações. Mas seria uma ação que cria, a partir dali, todas as mudanças são aplicadas na nova versão. Os dados anteriores continuariam." - criteria LY3-22 (entregue em `deck-revisions`)
+- Melhoria 2, R2: "Histórico começa fechado. A listagem do deck começa aberto se vier pelo clique do botão de conversar com assistente saindo do deck. Se não, também começa fechado. Esse histórico de conversas são as conversas associadas apenas àquele deck, se estiver dentro do contexto de deck. Se não estiver no contexto do deck, são todas as conversas. [...] Se abre o histórico, fecha as cartas. Se abre as cartas, fecha o histórico." - criteria LY3-10, LY3-19
+- Melhoria 2, celular: "No Celular deve acompanhar o comportamento da tela grande, como há pouco foi descrito." - criteria LY3-20 (R3 sem resposta própria; o coordenador aplicou R2)
 
 ## User Stories
 
@@ -114,7 +119,7 @@ Relato do coordenador: Enter envia, rolagens separadas, sem microfone e emoji e 
 
 8. **LY3-08** WHEN a conversa tem um deck do usuário e a área de conteúdo tem ao menos 56rem THEN the system SHALL mostrar o chat à esquerda, com cerca de 70% da largura, e o painel do deck à direita.
 9. **LY3-09** IF a conversa não tem deck, ou o deck foi excluído, THEN the system SHALL mostrar o chat em largura toda, sem painel e sem botão, mantendo o aviso de deck excluído (AST-10).
-10. **LY3-10** WHILE há ao menos 56rem, WHEN a pessoa usa "Exibir deck" / "Ocultar deck" THEN the system SHALL alternar o painel, informar o estado em `aria-expanded` e lembrar a escolha no navegador como o menu lateral, aplicada antes da primeira pintura; sem JavaScript o painel aparece e o botão some.
+10. **LY3-10** The system SHALL abrir a lista do deck ao chegar pelo botão de conversar com o assistente na página do deck e deixá-la fechada nos outros caminhos; "Exibir deck" / "Ocultar deck" SHALL alternar, informando o estado em `aria-expanded`, e o estado SHALL acompanhar o envio de perguntas e a resposta que chega.
 11. **LY3-11** The painel SHALL mostrar o nome do deck com link para a página dele e a listagem da página do deck (Cripta e Biblioteca, com as contagens), corrida em uma coluna, com "Prévia" e, em cada carta, os controles existentes de diminuir, quantidade, aumentar e excluir (com a confirmação atual), sem cabeçalho de ações, resumo, filtros ou modos de exibição.
 12. **LY3-12** WHEN uma resposta sugere cartas THEN the system SHALL mostrar cada uma num bloco com nome, link, marca de banida e "Prévia", mais "Destacar" só quando a carta está no deck, que mostra o painel (ou a aba "Deck"), leva à linha e a marca; nada disso grava no deck.
 13. **LY3-13** The system SHALL mostrar cada parte da resposta num bloco próprio com o rótulo escrito "Fato", "Inferência" ou "Opinião", além da cor, mantendo os números das fontes e os avisos já existentes (conflito, busca degradada, contexto reduzido, citação de carta).
@@ -123,8 +128,8 @@ Relato do coordenador: Enter envia, rolagens separadas, sem microfone e emoji e 
 16. **LY3-16** The system SHALL manter a proposta de mudança e o botão "Aplicar" com a confirmação atual.
 17. **LY3-17** WHILE há deck, the system SHALL oferecer quatro atalhos por tema (sinergia da cripta, pontos fortes e fracos, otimizar lista, matchups) e, sob a última resposta, até duas respostas rápidas, todos de texto fixo que preenche o campo; WHILE há pergunta pendente SHALL desabilitá-los; sem deck não aparecem.
 18. **LY3-18** The system SHALL manter na tela "Nova conversa" (para o mesmo deck, quando houver) e o campo de pergunta com botão de enviar no pé do chat, com Enter para enviar e Shift+Enter para quebrar linha; WHEN a resposta chega SHALL deixar a resposta nova à vista, sem perder o texto digitado nem o estado do painel, da aba e da gaveta.
-19. **LY3-19** WHILE há ao menos 56rem, the system SHALL mostrar ao carregar o histórico aberto numa gaveta à esquerda que empurra o conteúdo, com as conversas salvas da mais nova para a mais antiga, e o botão "Histórico" SHALL fechá-la e reabri-la informando `aria-expanded`; sem JavaScript ela fica visível.
-20. **LY3-20** WHILE há deck e a área de conteúdo tem menos de 56rem, the system SHALL mostrar as abas "Assistente" (primeira, à esquerda, aberta por padrão) e "Deck", com um painel visível por vez, operáveis por teclado e com o estado anunciado, sem o botão "Exibir deck"; sem JavaScript SHALL empilhar os dois, o chat primeiro.
+19. **LY3-19** The system SHALL manter o histórico fechado ao carregar; "Histórico" SHALL abri-lo e fechá-lo numa gaveta à esquerda que empurra o conteúdo, com as conversas da mais nova para a mais antiga (só as do deck no contexto de um deck, senão todas); abrir o histórico SHALL fechar a lista do deck e abrir a lista SHALL fechar o histórico.
+20. **LY3-20** WHILE há deck e a área de conteúdo tem menos de 56rem, the system SHALL mostrar as abas "Assistente" (primeira, à esquerda, aberta por padrão, mesmo vindo do botão do deck) e "Deck", com um painel visível por vez e a aba atual anunciada, sem o botão "Exibir deck"; o histórico segue LY3-19.
 21. **LY3-21** The system SHALL dar a esta tela o fundo em gradiente e os cartões de vidro fosco translúcido com desfoque, em classes próprias `assistant-glass*` que não afetem outra tela, com texto em contraste AA e superfície opaca sem suporte a desfoque, com transparência reduzida, contraste alto ou cores forçadas.
 22. **LY3-22** WHEN o dono aumenta, diminui ou exclui uma carta no painel THEN the system SHALL usar as mesmas rotas e validações da página do deck, voltar para a mesma conversa com a lista atualizada e mostrar o erro no painel quando a mudança for recusada.
 23. **LY3-23** The system SHALL gravar no deck só por ação do usuário (controles do painel ou "Aplicar"), sem gastar cota do assistente na edição manual; a pergunta seguinte usa o deck atualizado e uma proposta feita sobre o deck antigo é recusada como desatualizada.

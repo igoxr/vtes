@@ -9,13 +9,15 @@ class AssistantQuestionsController < ApplicationController
     result = Assistant::Ask.new(user: Current.user, content:, conversation:, deck:).call
 
     if result.ok?
-      redirect_to assistant_conversation_path(result.question.conversation_id)
+      redirect_to assistant_conversation_path(result.question.conversation_id, **panel_params)
     else
       refuse(result.error, conversation, deck, content)
     end
   end
 
   private
+    def panel_params = { panel: (params[:panel] if AssistantPage::PANELS.include?(params[:panel])) }.compact
+
     # The typed text stays in the field (AST-05).
     def refuse(error, conversation, deck, content)
       @content = content
@@ -23,10 +25,11 @@ class AssistantQuestionsController < ApplicationController
                                                limit: assistant_settings.daily_limit)
       if conversation
         load_conversation(conversation)
+        load_workspace(conversation, nil)
         render "assistant_conversations/show", status: :unprocessable_content
       else
         @deck = deck
-        @conversations = conversations.order(updated_at: :desc, id: :desc)
+        load_workspace(nil, deck)
         render "assistant_conversations/index", status: :unprocessable_content
       end
     end
