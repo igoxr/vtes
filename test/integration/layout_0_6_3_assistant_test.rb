@@ -222,6 +222,18 @@ class Layout063AssistantTest < ActionDispatch::IntegrationTest
     assert_includes css, "html[data-js] .assistant-scroll{flex:1 1 0;min-block-size:0;overflow-y:auto}"
   end
 
+  test "LY3-21 the glass is in its own classes, on this screen only, with opaque fallbacks" do
+    get assistant_conversation_path(conversation, panel: "deck")
+    assert_select ".assistant-page.assistant-glass-wash"
+    assert_select ".assistant-layout > .assistant-glass", 3
+    get deck_path(@deck)
+    assert_select "[class*=assistant-glass]", 0
+
+    assert_includes css, ".assistant-glass-wash{"
+    assert_match(/\.assistant-layout>\.card\.assistant-glass\{[^}]*color-mix/, css)
+    assert_match(/prefers-reduced-transparency:reduce\)[^{]*\{\s*\.assistant-layout>\.card\.assistant-glass\{[^}]*background:var\(--bg-surface\)/, css)
+  end
+
   private
     def suggestion(*names) = reply(parts: [ part("Sugiro") ], cards: names)
 

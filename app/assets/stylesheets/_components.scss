@@ -3361,3 +3361,43 @@ html:not([data-js]) .assistant-shortcuts {
     }
   }
 }
+
+/* Frosted glass of the assistant's screen (LY3-21), in its own classes so it can be taken out
+   whole. Only the three panels blur, never a box inside them, and only from 48rem: backdrop
+   layers cost scroll frames (see the filter boxes above). */
+.assistant-glass-wash {
+  padding: var(--space-3);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--action-primary) 34%, transparent), transparent 55%),
+    radial-gradient(circle at 90% 100%, color-mix(in srgb, var(--action-primary) 20%, transparent), transparent 50%),
+    var(--bg-surface);
+}
+
+.assistant-layout > .card.assistant-glass {
+  --bs-card-bg: transparent;
+  background: color-mix(in srgb, var(--bg-surface-elevated) 72%, transparent);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+@media (width >= 48rem) {
+  .assistant-layout > .card.assistant-glass {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .assistant-layout > .card.assistant-glass {
+    background: var(--bg-surface);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more) {
+  .assistant-layout > .card.assistant-glass {
+    background: var(--bg-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

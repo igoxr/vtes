@@ -20,7 +20,7 @@
      end %>
 <% end %>
 <% pending = Array(@questions).any?(&:pending?) %>
-<div class="assistant-page" data-controller="card-preview assistant" data-action="keydown.esc@window->card-preview#hide">
+<div class="assistant-page assistant-glass-wash" data-controller="card-preview assistant" data-action="keydown.esc@window->card-preview#hide">
   <div class="assistant-frame">
     <header class="assistant-header">
       <h1 class="h3 mb-0"><%= title %></h1>
@@ -52,7 +52,7 @@
     <% end %>
 
     <div class="<%= class_names("assistant-layout", "assistant-layout--tab-#{@tab}", "assistant-layout--deck": deck_open, "assistant-layout--history": history_open) %>">
-      <aside class="assistant-history card" aria-label="<%= t("assistant.workspace.history") %>">
+      <aside class="assistant-history card assistant-glass" aria-label="<%= t("assistant.workspace.history") %>">
         <h2 class="h5"><%= t("assistant_conversations.index.history") %></h2>
         <% if @history.empty? %>
           <p class="small mb-0"><%= t("assistant.workspace.no_history") %></p>
@@ -68,7 +68,7 @@
         <% end %>
       </aside>
 
-      <section class="assistant-chat card" aria-label="<%= t("assistant.workspace.tab_chat") %>">
+      <section class="assistant-chat card assistant-glass" aria-label="<%= t("assistant.workspace.tab_chat") %>">
         <% if conversation&.deck_gone? %>
           <p class="alert alert-warning"><%= t("assistant.deck_gone") %></p>
         <% elsif deck %>
@@ -107,7 +107,7 @@
       </section>
 
       <% if deck %>
-        <aside class="assistant-deck card" aria-label="<%= t("assistant.workspace.deck_panel") %>">
+        <aside class="assistant-deck card assistant-glass" aria-label="<%= t("assistant.workspace.deck_panel") %>">
           <h2 class="h5"><%= link_to deck.name, deck_path(deck) %></h2>
           <% sections.each do |section| %>
             <%= render Components::DeckSectionComponent.new(section:) %>
