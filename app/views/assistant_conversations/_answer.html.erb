@@ -1,5 +1,6 @@
 <% numbers = citation_numbers(answer) %>
 <% citations = answer["citations"].to_a.index_by { _1["id"] } %>
+<% excerpts = @excerpts.to_h[question.id].to_a.index_by { _1["id"] } %>
 
 <% if answer["degraded"] %><p class="small text-warning"><%= t("assistant.answer.degraded") %></p><% end %>
 <% if answer["reduced"] %><p class="small text-warning"><%= t("assistant.answer.reduced") %></p><% end %>
@@ -15,6 +16,10 @@
       <% part["sources"].each do |id| %>
         <% if numbers[id] %>
           <a href="#<%= dom_id(question, id) %>" data-action="assistant#reveal">[<%= numbers[id] %>]</a>
+        <% elsif excerpts[id] %>
+          <a href="#<%= dom_id(question, id) %>" data-action="assistant#reveal"><%= t("assistant.answer.attachment_lines", first: excerpts[id]["lines"].first, last: excerpts[id]["lines"].last) %></a>
+        <% elsif citations.dig(id, "level") == "anexo" %>
+          <span class="small text-body-secondary">(<%= t("assistant.answer.attachment") %>)</span>
         <% elsif citations[id] %>
           <span class="small text-body-secondary">(<%= t("assistant.answer.deck_datum") %>)</span>
         <% end %>
@@ -77,4 +82,9 @@
   <% if numbers.any? %>
     <%= render "assistant_conversations/sources", question: question, numbers: numbers, citations: citations %>
   <% end %>
+<% end %>
+
+<%# Outside the refusal: what was read comes from the stored file, never from the model (ATT-30). %>
+<% if answer["attachment"] %>
+  <%= render "assistant_conversations/attachment_excerpts", question: question, total: answer["attachment"]["total"], excerpts: @excerpts.to_h[question.id] %>
 <% end %>

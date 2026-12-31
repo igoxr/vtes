@@ -152,4 +152,67 @@ class Assistant::AttachmentsTest < ActionDispatch::IntegrationTest
     assert_operator chat_calls.size, :<=, Assistant::Settings.current.max_llm_calls
     assert chat_calls.all? { _1[:timeout] <= Assistant::Settings.current.local_timeout_seconds }
   end
+
+  def page_for(content, intent_name: "general_strategy", parts: [ part("Pouca pressão.", kind: "fato", sources: [ "A1" ]) ], **file)
+    question = answered(@user, "o que houve?", intent_name:, reply: reply(parts:), attachment: upload(content, **file))
+    get assistant_conversation_path(question.conversation)
+    question
+  end
+
+  test "ATT-23 shows the name and the excerpts as plain text, keeping line breaks and making no link" do
+    page_for("<script>alert(1)</script>\n**negrito** [x](http://evil.test)\nhttps://evil.test", name: "<img src=x>.txt")
+
+    assert_select "main script", count: 0
+    assert_select "main img[src=x]", count: 0
+    assert_select "main a[href*='evil']", count: 0
+    assert_select "main strong", text: /negrito/, count: 0
+    assert_select ".assistant-attachment", /<img src=x>\.txt/
+    assert_equal "<script>alert(1)</script>\n**negrito** [x](http://evil.test)\nhttps://evil.test",
+                 css_select(".assistant-attachment-passage").sole.text
+    assert_match(/\.assistant-attachment-passage \{[^}]*white-space: pre-wrap/, Rails.root.join("app/assets/stylesheets/_components.scss").read)
+  end
+
+  test "ATT-30 says how many excerpts were read and lists each with its lines and the stored text" do
+    content = (1..200).map { |n| "turno #{n} ".ljust(100, "x") }.join("\n")
+    question = page_for(content)
+
+    sent = question.answer["attachment"]
+    assert_select "summary", "#{sent["excerpts"].size} de 40 trechos do anexo lidos"
+    assert_select ".assistant-attachment-excerpts > li", sent["excerpts"].size
+    assert_select "##{ActionView::RecordIdentifier.dom_id(question, "A1")}", /Seu anexo · linhas 1–5.*turno 1 /m
+    assert_select "a[href='##{ActionView::RecordIdentifier.dom_id(question, "A1")}'][data-action='assistant#reveal']",
+                  "Seu anexo, linhas 1–5"
+    assert_select ".assistant-block--fato", text: /dado do deck/, count: 0
+  end
+
+  test "ATT-30 lists them on a refused answer too" do
+    page_for("turno 1", parts: [])
+
+    assert_select "p", /Não há evidência|não/i
+    assert_select "summary", "1 de 1 trecho do anexo lido"
+    assert_select ".assistant-attachment-passage", "turno 1"
+  end
+
+  test "ATT-31 says excerpts go to the provider only when the user has an active key" do
+    question = page_for("turno 1")
+    assert_select ".assistant-attach-remote", count: 0
+
+    register_credential(@user, remote_model)
+    [ assistant_path, assistant_conversation_path(question.conversation) ].each do |path|
+      get path
+      assert_select ".assistant-attach-remote", /vão ao provedor/
+    end
+  end
+
+  test "ATT-33 the stored answer holds ids and lines only, and a deleted file is said to be gone" do
+    question = page_for("conteudosigiloso")
+
+    assert_no_match(/conteudosigiloso/, question.answer.to_json)
+    Assistant::Attachment.delete_all
+    get assistant_conversation_path(question.conversation)
+
+    assert_select ".assistant-block--attachment", /Anexo já apagado/
+    assert_no_match(/conteudosigiloso/, response.body)
+    assert_select "a[href$='_A1']", count: 0
+  end
 end

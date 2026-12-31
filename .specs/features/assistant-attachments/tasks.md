@@ -43,7 +43,7 @@ Cada requisito tem ao menos um teste cujo nome começa pelo ID. `<m>` é `test/m
   Where: `answerer.rb`.
   Tests: `<i>` (24, 29, 32 com intenção desconhecida e com pergunta de regra)
   Commit: `feat(assistant): reusar o anexo mais recente da conversa`
-- [ ] **S9** Mostrar o que foi lido e avisar da chave própria - ATT-23, ATT-30, ATT-31, ATT-33
+- [x] **S9** Mostrar o que foi lido e avisar da chave própria - ATT-23, ATT-30, ATT-31, ATT-33
   Where: `_answer`, `_attachment_excerpts`, `assistant_helper.rb`, `assistant_page.rb`, `_form`, `_components.scss`, locales.
   Tests: `<c>/attachments_test.rb` (23 com `<script>` e linhas, 30 também em recusa, 31, 33 com anexo apagado)
   Gate also runs: `bin/rails test test/integration/layout_0_6_3_assistant_test.rb`

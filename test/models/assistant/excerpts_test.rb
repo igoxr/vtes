@@ -68,4 +68,10 @@ class Assistant::ExcerptsTest < ActiveSupport::TestCase
     assert_operator picked.size, :>=, 4
     assert_operator picked.each_cons(2).map { _2 - _1 }.max, :<=, 8
   end
+
+  test "ATT-33 shows the recorded lines even when today's cut differs" do
+    sent = [ { "id" => "A1", "lines" => [ 2, 3 ] }, { "id" => "A9", "lines" => [ 1, 1 ] } ]
+
+    assert_equal [ "b\nc", "a" ], Assistant::Excerpts.shown("a\nb\nc", sent).map { _1["text"] }
+  end
 end

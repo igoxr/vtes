@@ -43,6 +43,19 @@ module Assistant
       end.map(&:first)
     end
 
+    # The excerpts an answer recorded, with their text read from the file. When
+    # today's cut no longer matches, the recorded lines are what is shown (ATT-33).
+    def self.shown(content, sent)
+      cut = split(content).index_by(&:id)
+      lines = content.lines(chomp: true)
+      sent.map do |entry|
+        excerpt = cut[entry["id"]]
+        first, last = entry["lines"]
+        same = excerpt && excerpt.first_line == first && excerpt.last_line == last
+        entry.merge("text" => same ? excerpt.text : lines[(first - 1)..(last - 1)].to_a.join("\n"))
+      end
+    end
+
     # What one takes in the data block: "[A12] " + text + the blank line.
     def self.cost(excerpt) = excerpt.id.length + excerpt.text.length + 5
 

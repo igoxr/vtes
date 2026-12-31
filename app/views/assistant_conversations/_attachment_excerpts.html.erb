@@ -1,0 +1,19 @@
+<%# locals: (question:, total:, excerpts:) %>
+<div class="assistant-block assistant-block--attachment">
+  <p class="assistant-block-label"><%= t("assistant.answer.attachment") %></p>
+  <% if excerpts %>
+    <details>
+      <summary><%= t("assistant.answer.excerpts_read", count: total, read: excerpts.size) %></summary>
+      <ol class="list-unstyled small mb-0 assistant-attachment-excerpts">
+        <% excerpts.each do |excerpt| %>
+          <li id="<%= dom_id(question, excerpt["id"]) %>" class="mb-2">
+            <span class="text-body-secondary"><%= t("assistant.answer.attachment") %> · <%= t("assistant.answer.lines", first: excerpt["lines"].first, last: excerpt["lines"].last) %></span>
+            <p class="assistant-attachment-passage"><%= excerpt["text"] %></p>
+          </li>
+        <% end %>
+      </ol>
+    </details>
+  <% else %>
+    <p class="mb-0 small"><%= t("assistant.answer.attachment_gone") %></p>
+  <% end %>
+</div>

@@ -3536,6 +3536,12 @@ html[data-js] .assistant-attach-input {
   color: var(--text-secondary);
 }
 
+.assistant-attachment-passage {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .assistant-attach-help,
 .assistant-hint {
   margin: 0;

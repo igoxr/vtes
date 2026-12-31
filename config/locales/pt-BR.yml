@@ -1671,6 +1671,13 @@ pt-BR:
       degraded: "A busca rodou sem comparação por significado; podem faltar trechos."
       reduced: "O contexto foi reduzido para caber no modelo."
       deck_datum: "dado do deck"
+      attachment: "Seu anexo"
+      attachment_lines: "Seu anexo, linhas %{first}–%{last}"
+      lines: "linhas %{first}–%{last}"
+      attachment_gone: "Anexo já apagado."
+      excerpts_read:
+        one: "%{read} de %{count} trecho do anexo lido"
+        other: "%{read} de %{count} trechos do anexo lidos"
       cards: "Cartas sugeridas"
       sources:
         one: "1 fonte citada"
@@ -1713,6 +1720,7 @@ pt-BR:
       attach: "Anexar arquivo de texto"
       attach_help: "Um arquivo .txt ou .md de até 300 KB."
       remove: "Remover"
+      attach_remote: "Com a sua chave, trechos do arquivo anexado vão ao provedor dela."
     refusals:
       blank: "Escreva uma pergunta."
       attachment_type: "Só arquivos .txt e .md."

@@ -15,6 +15,14 @@ module AssistantPage
       @conversation = conversation
       Assistant::Retention.new(settings: assistant_settings).expire(conversation.questions)
       @questions = conversation.questions.includes(:attachment).to_a
+      load_excerpts(conversation)
+    end
+
+    # Per answered question, the excerpts it read; none once the file is gone.
+    def load_excerpts(conversation)
+      sent = @questions.filter_map { |question| (read = question.answer&.dig("attachment")) && [ question.id, read ] }
+      contents = Assistant::Attachment.where(conversation_id: conversation.id, id: sent.map { _2["id"] }).pluck(:id, :content).to_h
+      @excerpts = sent.to_h { |id, read| [ id, contents[read["id"]] && Assistant::Excerpts.shown(contents[read["id"]], read["excerpts"]) ] }
     end
 
     # What surrounds the chat (LY3-08..20): the history, of the deck's conversations or of all of
@@ -25,6 +33,7 @@ module AssistantPage
       @panel_deck = linked if linked && linked.user_id == Current.user.id
       @panel = params[:panel] if PANELS.include?(params[:panel])
       @panel = nil if @panel == "deck" && !@panel_deck
+      @remote_key = UserLlmCredential.exists?(user_id: Current.user.id, active: true)
       @tab = @panel == "deck" && params[:tab] == "deck" ? "deck" : "chat"
 
       scope = @panel_deck ? conversations.where(deck_id: @panel_deck.id) : conversations

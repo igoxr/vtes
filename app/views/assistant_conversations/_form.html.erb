@@ -23,5 +23,6 @@
     <%= render Components::ButtonComponent.new(type: "submit", icon: :"arrow-up", title: t("assistant.form.submit"), aria: { label: t("assistant.form.submit") }) %>
   </div>
   <p class="assistant-attach-help" id="question_attachment_help"><%= t("assistant.form.attach_help") %></p>
+  <% if @remote_key %><p class="assistant-attach-help assistant-attach-remote"><%= t("assistant.form.attach_remote") %></p><% end %>
   <p class="assistant-hint"><%= t("assistant.form.hint") %></p>
 <% end %>
