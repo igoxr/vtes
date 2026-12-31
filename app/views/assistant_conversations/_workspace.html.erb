@@ -19,7 +19,8 @@
          title: t("deck_detail.sections.#{kind}", count: entries.sum(&:quantity)))
      end %>
 <% end %>
-<div class="assistant-page" data-controller="card-preview" data-action="keydown.esc@window->card-preview#hide">
+<% pending = Array(@questions).any?(&:pending?) %>
+<div class="assistant-page" data-controller="card-preview assistant" data-action="keydown.esc@window->card-preview#hide">
   <div class="assistant-frame">
     <header class="assistant-header">
       <h1 class="h3 mb-0"><%= title %></h1>
@@ -74,11 +75,21 @@
           <p class="small mb-2"><%= t("assistant.about_deck") %> <%= link_to deck.name, deck_path(deck) %></p>
         <% end %>
 
-        <div class="assistant-scroll">
+        <% if deck %>
+          <%# Fixed texts that only fill the field (LY3-17): nothing is sent, so no quota is spent. %>
+          <div class="assistant-shortcuts" role="group" aria-label="<%= t("assistant.workspace.shortcuts") %>">
+            <% t("assistant.workspace.themes").each_value do |theme| %>
+              <%= render Components::ButtonComponent.new(theme[:label], variant: :secondary, size: :sm, class: "assistant-shortcut", disabled: pending,
+                    data: { action: "assistant#fill", assistant_text_param: format(theme[:text], deck: deck.name) }) %>
+            <% end %>
+          </div>
+        <% end %>
+
+        <div class="assistant-scroll" data-assistant-target="thread">
           <% if conversation %>
             <ol class="list-unstyled assistant-thread">
               <% @questions.each do |question| %>
-                <%= render "assistant_conversations/question", question: question %>
+                <%= render "assistant_conversations/question", question: question, last: question == @questions.last %>
               <% end %>
             </ol>
           <% elsif @history.empty? %>

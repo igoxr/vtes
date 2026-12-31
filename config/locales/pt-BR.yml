@@ -1636,6 +1636,23 @@ pt-BR:
       tab_deck: "Deck"
       deck_panel: "Deck da conversa"
       highlight: "Destacar"
+      shortcuts: "Explorar por tema"
+      themes:
+        synergy:
+          label: "Sinergia da cripta"
+          text: "Quais cartas da biblioteca têm mais sinergia com a cripta do deck %{deck}?"
+        strengths:
+          label: "Pontos fortes e fracos"
+          text: "Quais são os pontos fortes e fracos do deck %{deck}?"
+        optimize:
+          label: "Otimizar lista"
+          text: "O que adicionar ou remover para otimizar o deck %{deck}?"
+        matchups:
+          label: "Matchups"
+          text: "Como o deck %{deck} se comporta contra decks de bleed e de votação?"
+      replies:
+        alternatives: "Quais alternativas a %{card} para o deck %{deck}?"
+        twda: "Compare o deck %{deck} com os decks vencedores (TWDA)."
     deck_gone: "O deck desta conversa foi apagado. As próximas respostas não consideram nenhum deck."
     waiting: "Preparando a resposta. No modelo local pode levar alguns minutos."
     ask_about_deck: "Perguntar ao assistente"

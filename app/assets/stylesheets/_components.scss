@@ -3301,3 +3301,63 @@
   gap: var(--space-2);
   margin-block-end: var(--space-1);
 }
+
+.assistant-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+}
+
+/* They only fill the field, which needs a script. */
+html:not([data-js]) .assistant-shortcuts {
+  display: none;
+}
+
+/* Side by side and tall enough, chat and panels scroll on their own and the field stays in view;
+   otherwise only main scrolls (LY3-01). */
+@media screen and (height >= 30rem) {
+  html[data-js] body[data-page-frame="assistant"] > main {
+    display: flex;
+    flex-direction: column;
+  }
+
+  html[data-js] .assistant-page,
+  html[data-js] .assistant-frame {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+
+  @media (width >= 48rem) {
+    html[data-js] .assistant-page,
+    html[data-js] .assistant-frame {
+      flex: 1 1 0;
+      min-block-size: 20rem;
+    }
+
+    @container assistant (width >= 56rem) {
+      html[data-js] .assistant-layout {
+        flex: 1 1 0;
+        grid-template-rows: minmax(0, 1fr);
+        align-items: stretch;
+        min-block-size: 0;
+      }
+
+      html[data-js] .assistant-layout > .card {
+        min-block-size: 0;
+        overflow-y: auto;
+      }
+
+      html[data-js] .assistant-layout > .assistant-chat {
+        overflow: hidden;
+      }
+
+      html[data-js] .assistant-scroll {
+        flex: 1 1 0;
+        min-block-size: 0;
+        overflow-y: auto;
+      }
+    }
+  }
+}

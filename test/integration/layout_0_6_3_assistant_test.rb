@@ -188,6 +188,40 @@ class Layout063AssistantTest < ActionDispatch::IntegrationTest
     assert_select ".assistant-thread form[data-turbo-confirm] button", /Aplicar/
   end
 
+  test "LY3-17 shortcuts and quick replies fill the field, wait while pending and need a deck" do
+    id = answered(@user, "Sugira", deck: @deck, reply: suggestion(@card.name)).conversation.id
+    get assistant_conversation_path(id)
+    assert_select "button[type=button].assistant-shortcut[data-action='assistant#fill']:not([disabled])", 4
+    assert_select "button.assistant-reply[data-assistant-text-param=?]", "Quais alternativas a #{@card.name} para o deck Meu Lasombra?"
+    assert_select "button.assistant-reply", 2
+
+    ask(@user, "Outra", conversation: Assistant::Conversation.find(id))
+    get assistant_conversation_path(id)
+    assert_select "button.assistant-shortcut[disabled]", 4
+    assert_select "button.assistant-reply", 0
+
+    get assistant_path
+    assert_select ".assistant-shortcut, .assistant-reply", 0
+  end
+
+  test "LY3-18 the composer sends with Enter, keeps the draft and brings the answer into view" do
+    get assistant_conversation_path(conversation)
+
+    assert_select ".assistant-page[data-controller~=assistant] .assistant-scroll[data-assistant-target=thread]"
+    assert_select "textarea#question_content[data-turbo-permanent][data-action='keydown->assistant#keydown']"
+    assert_select "form.assistant-form[data-action='turbo:submit-end->assistant#sent']"
+    assert_select ".assistant-toolbar a[href=?]", assistant_path(deck_id: @deck.id)
+    script = Rails.root.join("app/javascript/controllers/assistant_controller.js").read
+    assert_includes script, "event.shiftKey || event.isComposing"
+    assert_includes script, "requestSubmit()"
+    assert_includes script, "scrollIntoView"
+  end
+
+  test "LY3-18 side by side the chat and the panels scroll on their own" do
+    assert_includes css, "html[data-js] body[data-page-frame=assistant]>main{display:flex;flex-direction:column}"
+    assert_includes css, "html[data-js] .assistant-scroll{flex:1 1 0;min-block-size:0;overflow-y:auto}"
+  end
+
   private
     def suggestion(*names) = reply(parts: [ part("Sugiro") ], cards: names)
 
