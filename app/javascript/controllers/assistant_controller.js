@@ -33,10 +33,9 @@ export default class extends Controller {
 
   // The field outlives the page (turbo-permanent): clear it only once the question was taken.
   sent(event) {
-    if (!event.detail.success) return
-
-    document.getElementById("question_content").value = ""
+    // A refused question asks for the file again, so the choice goes either way (ATT-07).
     this.clearFile(event.target.querySelector(".assistant-attach"))
+    if (event.detail.success) document.getElementById("question_content").value = ""
   }
 
   picked({ target }) {

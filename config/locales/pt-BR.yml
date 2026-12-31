@@ -1720,6 +1720,7 @@ pt-BR:
       attachment_unreadable: "O arquivo não é um texto legível em UTF-8."
       attachment_invalid: "O anexo não pôde ser lido."
       attachment_count: "Envie um arquivo por mensagem."
+      reattach: "Anexe o arquivo de novo."
       too_long: "A pergunta passa do máximo de %{maximum} caracteres."
       pending: "Aguarde a resposta da pergunta anterior."
       limit: "Você chegou ao limite de %{limit} perguntas por dia."

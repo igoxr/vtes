@@ -27,6 +27,8 @@ class AssistantQuestionsController < ApplicationController
       @content = content
       @error = t("assistant.refusals.#{error}", maximum: assistant_settings.message_max_chars,
                                                limit: assistant_settings.daily_limit)
+      # The browser does not keep a chosen file across the answer (ATT-07).
+      @error = "#{@error} #{t("assistant.refusals.reattach")}" if params.dig(:question, :attachment).present?
       if conversation
         load_conversation(conversation)
         load_workspace(conversation, nil)

@@ -23,7 +23,7 @@ Cada requisito tem ao menos um teste cujo nome começa pelo ID. `<m>` é `test/m
   Where: `upload.rb`, controller (`rack.tempfiles`), locales.
   Tests: `<m>/upload_test.rb` (03, 04 no limite e um byte acima, 05 com NUL, Latin-1, vazio, nome com NUL), `<c>/attachments_test.rb` (06 com array e nome repetido)
   Commit: `feat(assistant): recusar anexo de tipo, tamanho ou codificação inválidos`
-- [ ] **S4** Recusa sem efeito e texto obrigatório - ATT-07, ATT-10
+- [x] **S4** Recusa sem efeito e texto obrigatório - ATT-07, ATT-10
   Where: controller, `ask.rb`, `assistant_controller.js`.
   Tests: `<c>/attachments_test.rb` (07: arquivo, cota, pendente, provedor; 10)
   Commit: `feat(assistant): recusa de pergunta com anexo não consome cota`

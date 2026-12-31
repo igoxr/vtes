@@ -84,4 +84,50 @@ class Assistant::AttachmentsTest < ActionDispatch::IntegrationTest
 
     assert_refused "um arquivo por mensagem"
   end
+
+  # The refusal keeps what was typed, asks for the file again and writes nothing.
+  def assert_nothing_written(message, questions: 0)
+    assert_response :unprocessable_content
+    assert_select "[role=alert]", /#{message}.*Anexe o arquivo de novo/m
+    assert_select "#question_content", /o que houve/
+    assert_equal [ questions, 0 ], [ Assistant::Question.count, Assistant::Attachment.count ]
+  end
+
+  test "ATT-07 a refused file, quota, pending question or provider writes nothing and asks for the file again" do
+    send_question(attachment: upload("x", name: "a.pdf"))
+    assert_nothing_written "Só arquivos"
+
+    day = Assistant::Quota.today(settings: Assistant::Settings.current)
+    Assistant::Settings.current.daily_limit.times { Assistant::Quota.consume!(@user.id, day, limit: 1000) }
+    used = Assistant::Quota.used(@user.id, day)
+    send_question(attachment: upload("turno"))
+    assert_nothing_written "limite"
+    assert_equal [ used, 0 ], [ Assistant::Quota.used(@user.id, day), Assistant::Conversation.count ]
+
+    Assistant::Quota.release!(@user.id, day)
+    ask(@user, "pendente")
+    send_question(attachment: upload("turno"))
+    assert_nothing_written "Aguarde", questions: 1
+
+    Assistant::Question.delete_all
+    LlmProvider.fetch_default.update!(active: false)
+    send_question(attachment: upload("turno"))
+    assert_nothing_written "indisponível"
+  end
+
+  test "ATT-07 a refusal without a file does not ask for one" do
+    send_question(content: "  ", attachment: nil)
+
+    assert_select "[role=alert]", text: /Anexe/, count: 0
+  end
+
+  test "ATT-10 the question text is still required, within its own limit, with a file" do
+    send_question(content: " ", attachment: upload("turno"))
+    assert_select "[role=alert]", /Escreva uma pergunta/
+
+    send_question(content: "a" * 2001, attachment: upload("turno"))
+    assert_select "[role=alert]", /2000 caracteres/
+
+    assert_equal [ 0, 0 ], [ Assistant::Question.count, Assistant::Attachment.count ]
+  end
 end
