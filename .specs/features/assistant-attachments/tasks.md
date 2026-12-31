@@ -3,7 +3,7 @@
 **Approved**: 2026-12-31 - user: "aprovo as 9 fatias e incluir o botão de remover"
 
 **Slice gate**: `bin/rails test test/models/assistant test/controllers/assistant test/integration/assistant_attachments_test.rb`
-**Run all**: `bin/rails test test/models/assistant test/controllers/assistant test/integration/assistant_attachments_test.rb -v`
+**Run all**: `bin/rails test test/models/assistant test/controllers/assistant test/integration/assistant_attachments_test.rb -v | sed -E 's/#test_/# /'`
 **Build**: `bin/rails dartsass:build; bin/rubocop; bin/bundler-audit; bin/importmap audit; bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error; bin/rails test; env RAILS_ENV=test bin/rails db:seed:replant`
 
 Cada requisito tem ao menos um teste cujo nome começa pelo ID. `<m>` é `test/models/assistant`, `<c>` é `test/controllers/assistant`, `<i>` é `test/integration/assistant_attachments_test.rb`.
@@ -56,14 +56,14 @@ Versão 0.7.0 (MINOR), definida pelo coordenador. Não entra em nenhuma fatia: `
 ## Checks
 
 **C1** - O composer com o controle de anexar, nome escolhido e foco visível, em tela larga e estreita (ATT-01)
-Proof: visita no navegador, banco descartável
+Proof: walk - visita no navegador, banco descartável
 **C2** - A escolha do arquivo sobrevive à atualização da página quando a resposta chega, some após envio ou recusa e não passa para outra conversa (ATT-07)
-Proof: visita no navegador, banco descartável
+Proof: walk - visita no navegador, banco descartável
 **C3** - Trechos com quebras de linha preservadas na tela (ATT-23)
-Proof: visita no navegador, banco descartável
+Proof: walk - visita no navegador, banco descartável
 
 **C4** - O botão "Remover" aparece ao escolher o arquivo, limpa a escolha sem enviar e mantém o texto (ATT-34)
-Proof: visita no navegador, banco descartável
+Proof: walk - visita no navegador, banco descartável
 
 ## Handoff
 
