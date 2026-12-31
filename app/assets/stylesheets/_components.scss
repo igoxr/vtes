@@ -557,9 +557,11 @@
     vertical-align: -0.125em;
   }
 
-  /* KRCG discipline and card type icons (LAY-38): spaced from the text that names them. */
-  svg.icon-krcg {
-    margin-inline-end: var(--space-1);
+  /* An icon and its name, parted by the gap (LY3-31). */
+  .icon-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
   }
 
   .btn > svg.icon + span {
@@ -627,48 +629,49 @@
     grid-area: 2 / 2 / auto / 4;
   }
 
-  .rd-legal:has(> .rd-legal__details[open]) > a:first-child {
-    align-self: start;
-  }
-
-  /* The running version, a filled badge like the app's buttons (VER-03); 24px minimum touch height. */
-  .rd-legal a.rd-legal__version {
-    grid-area: 1 / 4 / span 2;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    min-block-size: 1.5rem;
-    margin-inline-start: auto;
-    background: var(--action-primary);
-    color: var(--text-on-action);
-    font-size: inherit;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .rd-legal a.rd-legal__version:is(:hover, :focus-visible) {
-    background: var(--action-primary-hover);
-    color: var(--text-on-action);
-  }
-
-  .rd-legal:has(> .rd-legal__details[open]) a.rd-legal__version {
-    grid-area: 1 / 4;
-  }
-
+  /* The "Créditos e direitos" button and the running version share one filled look and size. */
+  .rd-legal a.rd-legal__version,
   .rd-legal__details > summary {
-    grid-area: 1 / 3;
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    margin: 0;
-    padding: var(--space-1) var(--space-3);
+    min-block-size: 1.5rem;
+    padding: 0.35em 0.65em;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
     background: var(--bg-surface-hover);
     color: var(--text-primary);
+    font-size: inherit;
     font-weight: 600;
-    list-style: none;
+    line-height: 1;
     white-space: nowrap;
+  }
+
+  .rd-legal a.rd-legal__version .icon,
+  .rd-legal__details > summary .icon {
+    color: var(--accent-primary);
+  }
+
+  .rd-legal a.rd-legal__version:is(:hover, :focus-visible),
+  .rd-legal__details > summary:hover,
+  .rd-legal__details[open] > summary {
+    border-color: var(--selected-border);
+    background: var(--selected-bg);
+    color: var(--text-primary);
+  }
+
+  /* The running version (VER-03); in the first row with the seal and the button. */
+  .rd-legal a.rd-legal__version {
+    grid-area: 1 / 4;
+    margin-inline-start: auto;
+    text-decoration: none;
+  }
+
+  .rd-legal__details > summary {
+    grid-area: 1 / 3;
+    margin: 0;
+    list-style: none;
   }
 
   .rd-legal__details > summary::-webkit-details-marker {
@@ -676,14 +679,7 @@
   }
 
   .rd-legal__details > summary .icon {
-    color: var(--accent-primary);
     transform: rotate(-90deg);
-  }
-
-  .rd-legal__details > summary:hover,
-  .rd-legal__details[open] > summary {
-    border-color: var(--selected-border);
-    background: var(--selected-bg);
   }
 
   /* base.css gives an open summary a bottom margin; here it would lift the button. */
@@ -724,10 +720,6 @@
 
   /* Narrow screens: no room beside the notice for a one-line button. */
   @media (width < 48rem) {
-    .rd-legal > a:first-child {
-      grid-area: 1 / 1 / span 2;
-    }
-
     .rd-legal__details > summary {
       grid-area: 2 / 2 / auto / 4;
       justify-self: start;
@@ -1310,6 +1302,57 @@
     }
   }
 
+  /* App frame (LY3-01..06): with JS and a window at least 30rem tall the page itself does not
+     scroll, only main does. Shorter windows, print and no-JS keep the page scroll and the sticky
+     bars above, so nothing is cut. */
+  @media screen and (height >= 30rem) {
+    html[data-js] body {
+      block-size: 100vh;
+      block-size: 100dvh;
+      min-block-size: 0;
+      grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    }
+
+    /* relative: absolute descendants (.visually-hidden) scroll with it, not with the page. */
+    html[data-js] body > main {
+      position: relative;
+      min-block-size: 0;
+      overflow: auto;
+      scroll-padding-block: var(--space-2);
+    }
+
+    html[data-js] body > main:focus-visible {
+      outline-offset: -2px;
+    }
+
+    /* Open credits take their room from main; on a short window the panel scrolls sooner. */
+    html[data-js] .rd-legal__panel {
+      max-block-size: min(50vh, calc(100vh - 22rem));
+    }
+
+    @media (width >= 48rem) {
+      html[data-js] body {
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+      }
+
+      html[data-js] body > aside {
+        display: flex;
+        flex-direction: column;
+        align-self: stretch;
+        block-size: auto;
+        min-block-size: 0;
+      }
+
+      html[data-js] body .sidebar .offcanvas-body {
+        flex: 1 0 auto;
+      }
+
+      html[data-js] body .sidebar .offcanvas-body > nav {
+        min-block-size: 0;
+      }
+    }
+  }
+
   /* Compact data column, so the page down to Decks Relacionados reads in one 1344×756 window. */
   .card-detail-main h2,
   .card-detail-aside > h2 {
@@ -1326,8 +1369,8 @@
     margin-block: 0 var(--space-2);
   }
 
-  .card-attribute .icon,
-  .card-detail-heading .icon {
+  .card-attribute .icon:not(.icon-krcg),
+  .card-detail-heading .icon:not(.icon-krcg) {
     margin-inline-end: var(--space-1);
   }
 
@@ -2810,14 +2853,11 @@
   .deck-chip {
     display: inline-flex;
     padding: 2px;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-xs);
     color: var(--text-secondary);
   }
 
+  /* No box: the level shows in the colour and in the icon's shape (LY3-30). */
   .deck-chip--superior {
-    border-color: var(--selected-border);
-    background: var(--selected-bg);
     color: var(--accent-primary);
   }
 
@@ -3128,3 +3168,463 @@
   .deck-detail-list .badge.border {
     border-color: var(--border-control) !important;
   }
+
+/* Assistant workspace (LY3-08..20). Which panel is open comes from the server, as classes of
+   .assistant-layout: --deck or --history (never both) and --tab-* for the narrow screen. */
+  .assistant-frame {
+    container: assistant / inline-size;
+  }
+
+  .assistant-toolbar,
+  .assistant-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .assistant-tabs {
+    margin-block-end: var(--space-3);
+  }
+
+  .assistant-tabs a {
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface-hover);
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .assistant-tabs a[aria-current] {
+    background: var(--action-primary);
+    color: var(--text-on-action);
+  }
+
+  .assistant-deck-toggle {
+    display: none;
+  }
+
+  .assistant-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .assistant-layout > .card {
+    min-inline-size: 0;
+    padding: var(--space-4);
+  }
+
+  .assistant-layout > .assistant-history,
+  .assistant-layout > .assistant-deck,
+  .assistant-layout--tab-deck > .assistant-chat {
+    display: none;
+  }
+
+  .assistant-layout--history > .assistant-history,
+  .assistant-layout--tab-deck > .assistant-deck {
+    display: block;
+  }
+
+  @container assistant (width >= 56rem) {
+    .assistant-tabs {
+      display: none;
+    }
+
+    .assistant-deck-toggle {
+      display: inline-block;
+    }
+
+    .assistant-layout > .assistant-chat,
+    .assistant-layout--tab-deck > .assistant-chat {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .assistant-layout--deck {
+      grid-template-columns: minmax(0, 7fr) minmax(20rem, 3fr);
+    }
+
+    .assistant-layout--deck > .assistant-deck {
+      display: block;
+    }
+
+    .assistant-layout--history {
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+  }
+
+/* The deck panel is one narrow column (LY3-11): the line wraps and its controls take their own row. */
+.assistant-deck .deck-detail-section .deck-detail-list {
+  display: block;
+}
+
+/* About 250px of line: the name, then what the card is, then the controls (L-002). */
+.assistant-deck .deck-detail-list .deck-line--owner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.assistant-deck .deck-detail-list .deck-line--owner > .deck-line-name {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+
+.assistant-deck .deck-detail-list .deck-line--owner > .deck-detail-attributes,
+.assistant-deck .deck-detail-list .deck-line--owner > .deck-line-types {
+  flex: 0 1 auto;
+}
+
+.assistant-deck .deck-detail-list .deck-line--owner > .deck-line-controls {
+  flex: none;
+  margin-block-start: 0;
+  margin-inline-start: auto;
+}
+
+.deck-line--highlighted {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Answer blocks (LY3-13, LY3-24): the written label on top, one colour per kind that only repeats it. */
+.assistant-block {
+  --block: var(--border-strong);
+  margin-block-end: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-inline-start: 3px solid var(--block);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--block) 10%, transparent);
+}
+
+.assistant-block--fato {
+  --block: var(--text-primary);
+}
+
+.assistant-block--inferencia {
+  --block: var(--warning);
+}
+
+.assistant-block--opiniao {
+  --block: var(--accent-primary);
+}
+
+.assistant-block .assistant-block-label {
+  display: block;
+  inline-size: fit-content;
+  margin-block-end: var(--space-1);
+  padding: 0;
+  background: transparent;
+  color: var(--block);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.assistant-block--sources .assistant-block-label,
+.assistant-block--cards .assistant-block-label {
+  color: var(--text-secondary);
+}
+
+/* A suggested card: thumbnail, then title, subtitle and the buttons in a row (LY3-29). */
+.assistant-suggestion {
+  display: flex;
+  gap: var(--space-3);
+  margin-block-end: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.assistant-suggestion-thumb {
+  flex: 0 0 2.5rem;
+  align-self: flex-start;
+  inline-size: 2.5rem;
+  aspect-ratio: 63 / 88;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--bg-surface-hover);
+  object-fit: cover;
+}
+
+.assistant-suggestion-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+}
+
+.assistant-suggestion-type {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.assistant-suggestion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+/* The head of each card (LY3-24): tile, title and, on the chat, the context and the actions. */
+.assistant-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.assistant-avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border: 1px solid var(--selected-border);
+  border-radius: var(--radius-md);
+  background: var(--accent-subtle);
+  color: var(--accent-primary);
+}
+
+.assistant-card-title {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.assistant-card-title h2 {
+  margin: 0;
+  font-size: var(--text-md, 1rem);
+}
+
+.assistant-context {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.assistant-menu {
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+}
+
+.assistant-menu form {
+  margin: 0;
+}
+
+.assistant-deck > .assistant-card-header {
+  position: sticky;
+  inset-block-start: calc(-1 * var(--space-4));
+  z-index: 1;
+  margin-block-start: calc(-1 * var(--space-4));
+  padding-block-start: var(--space-4);
+  background: var(--bg-surface-elevated);
+}
+
+/* Themes: two columns where they fit, title over description (LY3-17). */
+.assistant-starters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+}
+
+.assistant-starters .assistant-shortcut {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  text-align: start;
+}
+
+.assistant-shortcut span {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+/* The global 72ch measure of p, li and dd would hold each message to a column; in the thread they
+   take the panel's width, and the question stays a bubble (LY3-27). */
+.assistant-scroll :where(li, dd, p:not(.assistant-question)) {
+  max-width: none;
+}
+
+.assistant-question {
+  inline-size: fit-content;
+  max-inline-size: 86%;
+  margin-inline-start: auto;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
+  background: var(--bg-surface-hover);
+}
+
+.assistant-author {
+  margin-block-end: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.assistant-composer {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: end;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.assistant-composer:focus-within {
+  border-color: var(--selected-border);
+}
+
+.assistant-hint {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.assistant-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+}
+
+/* They only fill the field, which needs a script. */
+html:not([data-js]) .assistant-starters,
+html:not([data-js]) .assistant-shortcuts,
+html:not([data-js]) .assistant-hint {
+  display: none;
+}
+
+/* Side by side and tall enough, chat and panels scroll on their own and the field stays in view;
+   otherwise only main scrolls (LY3-01). */
+@media screen and (height >= 30rem) {
+  html[data-js] body[data-page-frame="assistant"] > main {
+    display: flex;
+    flex-direction: column;
+  }
+
+  html[data-js] .assistant-page,
+  html[data-js] .assistant-frame {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+
+  @media (width >= 48rem) {
+    html[data-js] .assistant-page,
+    html[data-js] .assistant-frame {
+      flex: 1 1 0;
+      min-block-size: 24rem;
+    }
+
+    @container assistant (width >= 56rem) {
+      html[data-js] .assistant-layout {
+        flex: 1 1 0;
+        grid-template-rows: minmax(0, 1fr);
+        align-items: stretch;
+        min-block-size: 0;
+      }
+
+      html[data-js] .assistant-layout > .card {
+        min-block-size: 0;
+      }
+
+      html[data-js] .assistant-layout > .assistant-history {
+        overflow-y: auto;
+      }
+
+      /* The chat and deck cards never scroll: only the box inside them does (LY3-25, LY3-26). */
+      html[data-js] .assistant-layout--deck > .assistant-deck {
+        display: flex;
+        flex-direction: column;
+      }
+
+      html[data-js] .assistant-scroll,
+      html[data-js] .assistant-deck-scroll {
+        /* relative: its .visually-hidden texts are absolute and, placed by the blurred card outside
+           the thread, would stretch whatever scrolls around it. */
+        position: relative;
+        flex: 1 1 0;
+        min-block-size: 0;
+        /* Keeps the content off the scrollbar, as far as it is from the card's left edge (LY3-28). */
+        padding-inline-end: var(--space-4);
+        overflow-y: auto;
+        /* The width does not jump when the bar appears. */
+        scrollbar-gutter: stable;
+      }
+    }
+  }
+}
+
+/* Frosted glass of the assistant's screen (LY3-21), in its own classes so it can be taken out
+   whole. Only the three panels blur, never a box inside them, and only from 48rem: backdrop
+   layers cost scroll frames (see the filter boxes above). */
+main:has(> .assistant-glass-wash) {
+  background:
+    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--action-primary) 34%, transparent), transparent 55%),
+    radial-gradient(circle at 90% 100%, color-mix(in srgb, var(--action-primary) 20%, transparent), transparent 50%),
+    var(--bg-surface);
+}
+
+.assistant-layout > .card.assistant-glass {
+  --bs-card-bg: transparent;
+  background: color-mix(in srgb, var(--bg-surface-elevated) 72%, transparent);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+@media (width >= 48rem) {
+  .assistant-layout > .card.assistant-glass {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .assistant-layout > .card.assistant-glass {
+    background: var(--bg-surface);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more) {
+  .assistant-layout > .card.assistant-glass {
+    background: var(--bg-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* One compact row: the field and its button. */
+.assistant-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.assistant-form .alert {
+  flex: 1 0 100%;
+}
+
+.assistant-composer .form-control {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  border: 0;
+  background: transparent;
+  resize: none;
+  field-sizing: content;
+  max-block-size: 8rem;
+}

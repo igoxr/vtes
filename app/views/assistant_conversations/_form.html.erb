@@ -1,9 +1,13 @@
-<%= form_with scope: :question, url: assistant_questions_path, class: "assistant-form mb-4" do |form| %>
+<%= form_with scope: :question, url: assistant_questions_path, class: "assistant-form", data: { action: "turbo:submit-end->assistant#sent" } do |form| %>
   <%= hidden_field_tag :conversation_id, conversation.id if conversation %>
   <%= hidden_field_tag :deck_id, deck.id if deck && !conversation %>
+  <%= hidden_field_tag :panel, @panel if @panel %>
   <% if @error %><p class="alert alert-danger" role="alert"><%= @error %></p><% end %>
-  <%= form.label :content, t("assistant.form.label"), class: "form-label" %>
-  <%= form.text_area :content, value: @content, rows: 3, class: "form-control mb-2", required: true,
-        maxlength: Assistant::Settings.current.message_max_chars, data: { turbo_permanent: true }, id: "question_content" %>
-  <%= render Components::ButtonComponent.new(t("assistant.form.submit"), type: "submit", icon: :"check-lg") %>
+  <%= form.label :content, t("assistant.form.label"), class: "visually-hidden" %>
+  <div class="assistant-composer">
+    <%= form.text_area :content, value: @content, rows: 1, placeholder: t("assistant.form.label"), class: "form-control", required: true,
+          maxlength: Assistant::Settings.current.message_max_chars, data: { turbo_permanent: true, action: "keydown->assistant#keydown" }, id: "question_content" %>
+    <%= render Components::ButtonComponent.new(type: "submit", icon: :"arrow-up", title: t("assistant.form.submit"), aria: { label: t("assistant.form.submit") }) %>
+  </div>
+  <p class="assistant-hint"><%= t("assistant.form.hint") %></p>
 <% end %>

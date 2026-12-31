@@ -1,0 +1,144 @@
+<%# locals: (conversation:, title:) %>
+<% content_for :page_frame, "assistant" %>
+<% deck = @panel_deck %>
+<% deck_open = @panel == "deck" %>
+<% history_open = @panel == "history" %>
+<% sections = [] %>
+<% if deck %>
+  <% chat = conversation&.id || "new" %>
+  <% sections = @panel_entries.map do |kind, entries|
+       lines = entries.map do |entry|
+         line = @deck_cards.fetch(entry.card.id)
+         Components::DeckSectionComponent::Line.new(
+           count: entry.quantity, name: entry.name, href: card_path(entry.card), types: entry.types, preview: entry.card,
+           card: (entry.card if entry.kind == "crypt"), quiet_types: true, retired: entry.card.retired_at.present?,
+           id: "deck-line-#{entry.card.id}", highlighted: params[:highlight] == entry.card.id.to_s,
+           actions: render("decks/line_controls", deck:, line:, list: { chat: }))
+       end
+       Components::DeckSectionComponent::Section.new(id: "panel-#{kind}", kind:, lines:, count: entries.sum(&:quantity),
+         title: t("deck_detail.sections.#{kind}", count: entries.sum(&:quantity)))
+     end %>
+<% end %>
+<% pending = Array(@questions).any?(&:pending?) %>
+<div class="assistant-page assistant-glass-wash" data-controller="card-preview assistant" data-action="keydown.esc@window->card-preview#hide">
+  <div class="assistant-frame">
+    <h1 class="visually-hidden"><%= title %></h1>
+
+    <% if deck %>
+      <nav class="assistant-tabs" aria-label="<%= t("assistant.workspace.tabs") %>">
+        <%= link_to t("assistant.workspace.tab_chat"), workspace_path(conversation, panel: ("deck" if deck_open)),
+              aria: { current: ("page" if @tab == "chat") }, data: { turbo_action: "replace" } %>
+        <%= link_to t("assistant.workspace.tab_deck"), workspace_path(conversation, panel: "deck", tab: "deck"),
+              aria: { current: ("page" if @tab == "deck") }, data: { turbo_action: "replace" } %>
+      </nav>
+    <% end %>
+
+    <div class="<%= class_names("assistant-layout", "assistant-layout--tab-#{@tab}", "assistant-layout--deck": deck_open, "assistant-layout--history": history_open) %>">
+      <aside class="assistant-history card assistant-glass" aria-label="<%= t("assistant.workspace.history") %>">
+        <h2 class="h5"><%= t("assistant_conversations.index.history") %></h2>
+        <% if @history.empty? %>
+          <p class="small mb-0"><%= t("assistant.workspace.no_history") %></p>
+        <% else %>
+          <ul class="list-unstyled mb-0">
+            <% @history.each do |item| %>
+              <li class="mb-2">
+                <%= link_to item.title, assistant_conversation_path(item), aria: { current: ("page" if item == conversation) } %>
+                <span class="small text-body-secondary d-block"><%= l(item.updated_at, format: :short) %></span>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      </aside>
+
+      <section class="assistant-chat card assistant-glass" aria-label="<%= t("assistant.workspace.tab_chat") %>">
+        <header class="assistant-card-header">
+          <span class="assistant-avatar" aria-hidden="true"><%= render Components::IconComponent.new(:sparkles, size: 18) %></span>
+          <div class="assistant-card-title">
+            <h2><%= t("assistant.workspace.tab_chat") %></h2>
+            <% if deck %>
+              <p class="assistant-context"><%= t("assistant.workspace.context") %> <%= link_to deck.name, deck_path(deck) %></p>
+            <% end %>
+          </div>
+          <div class="assistant-toolbar">
+            <%= link_to assistant_path(deck_id: deck&.id), class: "btn btn-primary btn-sm" do %>
+              <%= action_label(:"plus-lg", t("assistant.workspace.new_conversation")) %>
+            <% end %>
+            <%= link_to workspace_path(conversation, panel: ("history" unless history_open)), class: "btn btn-secondary btn-sm assistant-history-toggle",
+                  aria: { expanded: history_open }, data: { turbo_action: "replace" } do %>
+              <%= action_label(:"arrow-repeat", t("assistant.workspace.history")) %>
+            <% end %>
+            <% if deck %>
+              <%= link_to workspace_path(conversation, panel: ("deck" unless deck_open)), class: "btn btn-secondary btn-sm assistant-deck-toggle",
+                    aria: { expanded: deck_open }, data: { turbo_action: "replace" } do %>
+                <%= action_label(:eye, deck_open ? t("assistant.workspace.hide_deck") : t("assistant.workspace.show_deck")) %>
+              <% end %>
+            <% end %>
+            <div class="dropdown" data-controller="dropdown"
+                 data-action="keydown@window->dropdown#keydown:capture click@window->dropdown#outside focusout->dropdown#focusout">
+              <%= render Components::ButtonComponent.new(variant: :secondary, size: :sm, icon: :"three-dots-vertical",
+                    title: t("assistant.workspace.more"), aria: { label: t("assistant.workspace.more"), expanded: false, controls: "assistant-menu" },
+                    data: { dropdown_target: "toggle", action: "dropdown#toggle" }) %>
+              <div id="assistant-menu" class="dropdown-menu dropdown-menu-end assistant-menu" data-dropdown-target="menu" hidden>
+                <%= link_to t("assistant.credential.link"), assistant_credential_path, class: "dropdown-item" %>
+                <% if conversation %>
+                  <%= button_to assistant_conversation_path(conversation), method: :delete, class: "dropdown-item",
+                        form: { data: { turbo_confirm: t("assistant_conversations.show.confirm_destroy") } } do %>
+                    <%= action_label(:"trash", t("assistant_conversations.show.destroy")) %>
+                  <% end %>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </header>
+        <% if conversation&.deck_gone? %>
+          <p class="alert alert-warning"><%= t("assistant.deck_gone") %></p>
+        <% end %>
+
+        <div class="assistant-scroll" id="assistant-thread-scroll" data-assistant-target="thread" data-controller="scroll" data-action="scroll->scroll#save">
+          <% if deck %>
+            <%# Fixed texts that only fill the field (LY3-17): nothing is sent, so no quota is spent. %>
+            <div class="assistant-starters" role="group" aria-label="<%= t("assistant.workspace.shortcuts") %>">
+              <% t("assistant.workspace.themes").each_value do |theme| %>
+                <%= render Components::ButtonComponent.new(variant: :secondary, class: "assistant-shortcut", disabled: pending,
+                      data: { action: "assistant#fill", assistant_text_param: format(theme[:text], deck: deck.name) }) do %>
+                  <strong><%= theme[:label] %></strong><span><%= theme[:description] %></span>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
+          <% if conversation %>
+            <ol class="list-unstyled assistant-thread">
+              <% @questions.each do |question| %>
+                <%= render "assistant_conversations/question", question: question, last: question == @questions.last %>
+              <% end %>
+            </ol>
+          <% elsif @history.empty? %>
+            <p><%= t("assistant_conversations.index.empty") %></p>
+          <% end %>
+        </div>
+
+        <%= render "assistant_conversations/form", conversation: conversation, deck: (deck unless conversation) %>
+      </section>
+
+      <% if deck %>
+        <aside class="assistant-deck card assistant-glass" aria-label="<%= t("assistant.workspace.deck_panel") %>">
+          <header class="assistant-card-header">
+            <span class="assistant-avatar" aria-hidden="true"><%= render Components::IconComponent.new(:layers, size: 18) %></span>
+            <div class="assistant-card-title"><h2><%= link_to deck.name, deck_path(deck) %></h2></div>
+          </header>
+          <div class="assistant-deck-scroll">
+            <% sections.each do |section| %>
+              <%= render Components::DeckSectionComponent.new(section:) %>
+            <% end %>
+          </div>
+        </aside>
+      <% end %>
+    </div>
+  </div>
+  <%# Outside the frame: a fixed panel inside a container or a blurred box would be placed by it. %>
+  <% suggested = @suggested_cards.map do |card|
+       Components::CardPreviewComponent::Entry.new(id: "card-preview-template-answer-#{card.id}", card:, types: card.card_type.split("/"),
+         footer_label: (t("deck_detail.preview.copies") if deck), footer_value: (@deck_cards[card.id]&.quantity.to_i if deck))
+     end %>
+  <%= render Components::CardPreviewComponent.new(entries: sections.flat_map { Components::DeckSectionComponent.new(section: _1).previews } + suggested) %>
+</div>

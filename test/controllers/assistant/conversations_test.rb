@@ -38,7 +38,7 @@ class Assistant::ConversationsTest < ActionDispatch::IntegrationTest
   test "AST-03 the owner's deck page opens a conversation linked to that deck" do
     deck = @user.decks.create!(name: "Meu Lasombra")
     get deck_path(deck)
-    assert_select "a[href=?]", assistant_path(deck_id: deck.id), "Perguntar ao assistente"
+    assert_select "a[href=?]", assistant_path(deck_id: deck.id, panel: "deck"), "Perguntar ao assistente"
 
     get assistant_path(deck_id: deck.id)
     assert_select "input[name=deck_id][value=?]", deck.id.to_s

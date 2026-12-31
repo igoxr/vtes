@@ -3,11 +3,12 @@ class AssistantConversationsController < ApplicationController
 
   def index
     @deck = Current.user.decks.find(params[:deck_id]) if params[:deck_id].present?
-    @conversations = conversations.order(updated_at: :desc, id: :desc)
+    load_workspace(nil, @deck)
   end
 
   def show
     load_conversation(conversations.find(params[:id]))
+    load_workspace(@conversation, nil)
   end
 
   def destroy
