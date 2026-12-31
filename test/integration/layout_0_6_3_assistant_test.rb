@@ -219,7 +219,6 @@ class Layout063AssistantTest < ActionDispatch::IntegrationTest
 
   test "LY3-18 side by side the chat and the panels scroll on their own" do
     assert_includes css, "html[data-js] body[data-page-frame=assistant]>main{display:flex;flex-direction:column}"
-    assert_includes css, "html[data-js] .assistant-scroll{flex:1 1 0;min-block-size:0;overflow-y:auto}"
   end
 
   test "LY3-21 the glass is in its own classes, on this screen only, with opaque fallbacks" do
@@ -229,9 +228,24 @@ class Layout063AssistantTest < ActionDispatch::IntegrationTest
     get deck_path(@deck)
     assert_select "[class*=assistant-glass]", 0
 
-    assert_includes css, ".assistant-glass-wash{"
+    assert_includes css, "main:has(>.assistant-glass-wash){"
     assert_match(/\.assistant-layout>\.card\.assistant-glass\{[^}]*color-mix/, css)
     assert_match(/prefers-reduced-transparency:reduce\)[^{]*\{\s*\.assistant-layout>\.card\.assistant-glass\{[^}]*background:var\(--bg-surface\)/, css)
+  end
+
+  test "LY3-11 the panel stays one column and the line wraps in the narrow panel" do
+    assert_includes css, ".assistant-deck .deck-detail-section .deck-detail-list{display:block}"
+    assert_includes css, ".assistant-deck .deck-detail-list .deck-line--owner>.deck-line-name{flex:1 1 100%"
+  end
+
+  test "LY3-18 the field is at the foot of the chat and the thread keeps its own position" do
+    get assistant_conversation_path(conversation)
+
+    assert_select ".assistant-chat > .assistant-form:last-child"
+    assert_select ".assistant-toolbar form[data-turbo-confirm] button", /Apagar/
+    assert_select "#assistant-thread-scroll[data-controller=scroll]"
+    assert_includes css, "html[data-js] .assistant-scroll{flex:1 1 0;min-block-size:12rem;overflow-y:auto}"
+    assert_includes Rails.root.join("app/javascript/controllers/scroll_controller.js").read, "${this.element.id}"
   end
 
   private

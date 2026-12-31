@@ -3263,11 +3263,31 @@
   }
 
 /* The deck panel is one narrow column (LY3-11): the line wraps and its controls take their own row. */
-.assistant-deck .deck-line {
-  flex-wrap: wrap;
+.assistant-deck .deck-detail-section .deck-detail-list {
+  display: block;
 }
 
-.assistant-deck .deck-line-controls {
+/* About 250px of line: the name, then what the card is, then the controls (L-002). */
+.assistant-deck .deck-detail-list .deck-line--owner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.assistant-deck .deck-detail-list .deck-line--owner > .deck-line-name {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+
+.assistant-deck .deck-detail-list .deck-line--owner > .deck-detail-attributes,
+.assistant-deck .deck-detail-list .deck-line--owner > .deck-line-types {
+  flex: 0 1 auto;
+}
+
+.assistant-deck .deck-detail-list .deck-line--owner > .deck-line-controls {
+  flex: none;
+  margin-block-start: 0;
   margin-inline-start: auto;
 }
 
@@ -3349,13 +3369,10 @@ html:not([data-js]) .assistant-shortcuts {
         overflow-y: auto;
       }
 
-      html[data-js] .assistant-layout > .assistant-chat {
-        overflow: hidden;
-      }
-
       html[data-js] .assistant-scroll {
         flex: 1 1 0;
-        min-block-size: 0;
+        /* On a short window the chat scrolls instead of cutting the field. */
+        min-block-size: 12rem;
         overflow-y: auto;
       }
     }
@@ -3365,9 +3382,7 @@ html:not([data-js]) .assistant-shortcuts {
 /* Frosted glass of the assistant's screen (LY3-21), in its own classes so it can be taken out
    whole. Only the three panels blur, never a box inside them, and only from 48rem: backdrop
    layers cost scroll frames (see the filter boxes above). */
-.assistant-glass-wash {
-  padding: var(--space-3);
-  border-radius: var(--radius-xl);
+main:has(> .assistant-glass-wash) {
   background:
     radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--action-primary) 34%, transparent), transparent 55%),
     radial-gradient(circle at 90% 100%, color-mix(in srgb, var(--action-primary) 20%, transparent), transparent 50%),
@@ -3400,4 +3415,21 @@ html:not([data-js]) .assistant-shortcuts {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+/* One compact row: the field and its button. */
+.assistant-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.assistant-form .alert {
+  flex: 1 0 100%;
+}
+
+.assistant-form .form-control {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
 }

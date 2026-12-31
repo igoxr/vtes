@@ -10,12 +10,12 @@ export default class extends Controller {
   static targets = ["thread"]
 
   connect() {
-    const marked = this.element.querySelector(".deck-line--highlighted")
-    if (marked) return marked.scrollIntoView({ block: "center" })
     // Back and forward keep the reading position (scroll_controller.js).
     if (!restoring && this.hasThreadTarget) {
       this.threadTarget.querySelector(".assistant-thread > li:last-child")?.scrollIntoView({ block: "start" })
     }
+    // After the thread: a marked card stays in the address while an answer arrives.
+    this.element.querySelector(".deck-line--highlighted")?.scrollIntoView({ block: "nearest" })
   }
 
   fill({ params: { text } }) {

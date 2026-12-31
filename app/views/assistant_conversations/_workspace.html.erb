@@ -38,6 +38,12 @@
         <%= link_to assistant_path(deck_id: deck&.id), class: "btn btn-primary btn-sm" do %>
           <%= action_label(:"plus-lg", t("assistant.workspace.new_conversation")) %>
         <% end %>
+        <% if conversation %>
+          <%= button_to assistant_conversation_path(conversation), method: :delete, class: "btn btn-danger btn-sm",
+                form: { data: { turbo_confirm: t("assistant_conversations.show.confirm_destroy") } } do %>
+            <%= action_label(:"trash", t("assistant_conversations.show.destroy")) %>
+          <% end %>
+        <% end %>
         <%= link_to t("assistant.credential.link"), assistant_credential_path, class: "small" %>
       </div>
     </header>
@@ -60,7 +66,7 @@
           <ul class="list-unstyled mb-0">
             <% @history.each do |item| %>
               <li class="mb-2">
-                <%= link_to item.title, assistant_conversation_path(item, panel: "history"), aria: { current: ("page" if item == conversation) } %>
+                <%= link_to item.title, assistant_conversation_path(item), aria: { current: ("page" if item == conversation) } %>
                 <span class="small text-body-secondary d-block"><%= l(item.updated_at, format: :short) %></span>
               </li>
             <% end %>
@@ -85,7 +91,7 @@
           </div>
         <% end %>
 
-        <div class="assistant-scroll" data-assistant-target="thread">
+        <div class="assistant-scroll" id="assistant-thread-scroll" data-assistant-target="thread" data-controller="scroll" data-action="scroll->scroll#save">
           <% if conversation %>
             <ol class="list-unstyled assistant-thread">
               <% @questions.each do |question| %>
@@ -98,12 +104,6 @@
         </div>
 
         <%= render "assistant_conversations/form", conversation: conversation, deck: (deck unless conversation) %>
-        <% if conversation %>
-          <%= button_to assistant_conversation_path(conversation), method: :delete, class: "btn btn-danger btn-sm",
-                form: { data: { turbo_confirm: t("assistant_conversations.show.confirm_destroy") } } do %>
-            <%= action_label(:"trash", t("assistant_conversations.show.destroy")) %>
-          <% end %>
-        <% end %>
       </section>
 
       <% if deck %>
