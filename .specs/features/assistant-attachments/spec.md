@@ -1,0 +1,164 @@
+# Anexos de texto nas perguntas do assistente (item 88)
+
+## Problem Statement
+
+A mensagem ao assistente para em 2000 caracteres (`ASSISTANT_MESSAGE_MAX_CHARS`), e o dono precisa perguntar sobre o relato de uma partida com cerca de 121 mil caracteres e 1.949 linhas. O relato passa a entrar como arquivo anexo, e o assistente lê os trechos dele que a pergunta pede.
+
+## Goals
+
+- [ ] O relato do dono (.txt ou .md, até 300 KB) é aceito junto de uma pergunta na conversa.
+- [ ] A resposta usa trechos do relato e mostra quais foram lidos e quantos ficaram de fora.
+- [ ] O anexo não aumenta a cota diária gasta nem o número de chamadas ao LLM por pergunta.
+
+## Out of Scope
+
+| Feature | Reason |
+| --- | --- |
+| PDF, DOCX, imagem, áudio e outros formatos | Q2: só texto |
+| Mais de um arquivo por mensagem | Q5 |
+| Resumir o arquivo inteiro ou fazer várias chamadas sobre ele | Q3 |
+| Contar ou analisar a partida por código (ações por turno, placar) | Não pedido; o formato do relato não é conhecido |
+| Aumentar `ASSISTANT_MESSAGE_MAX_CHARS` ou transformar texto colado em anexo | O pedido é anexar arquivo |
+| Baixar, editar ou apagar um anexo isolado | Q4: some com a conversa |
+| Publicar o anexo na base de conhecimento ou usá-lo em outra conversa | Dado privado de um usuário |
+| Enviar o perfil de estilo do jogador ao assistente | O assistente hoje não o lê (ver Assumptions, estilo) |
+| Fluxo de exclusão de conta | Não existe no app; o anexo só precisa não sobreviver ao usuário |
+| Bump de versão, push, PR e deploy | Demanda própria depois da 0.6.3 (Q1); release pede autorização |
+
+---
+
+## Must never
+
+| # | Must never | Criterion |
+| --- | --- | --- |
+| N1 | Instrução contida no anexo ser obedecida ou chegar ao modelo como instrução | ATT-16 |
+| N2 | Anexo sustentar regra do jogo ou aparecer como fonte oficial | ATT-18 |
+| N3 | Um usuário ler o anexo de outro, pela tela ou pela busca | ATT-24 |
+| N4 | Conteúdo ou nome do anexo aparecer em log ou em `diagnostic` | ATT-25 |
+| N5 | HTML ou script do anexo ser renderizado ou executado | ATT-23 |
+| N6 | Anexo sobreviver à conversa apagada | ATT-26 |
+| N7 | Anexo entrar na base de conhecimento compartilhada | ATT-15 |
+| N8 | Anexo gravar no deck ou na coleção sem o dono confirmar | ATT-19 |
+
+## External behavior
+
+None - a busca no anexo roda no PostgreSQL e no processo do app, sem terceiro novo. O modelo continua chamado pelo mesmo adaptador, ao mesmo provedor e no máximo `ASSISTANT_MAX_LLM_CALLS` vezes.
+
+## Assumptions & Open Questions
+
+| Assumption / decision | Chosen default | Rationale | Confirmed? |
+| --- | --- | --- | --- |
+| Q6 Como buscar os trechos | Busca por palavras (léxica), sem embedding do anexo | Medido em 2026-12-31 nesta máquina de desenvolvimento, só CPU, texto sintético: 64 trechos de 600 caracteres em 162 s com `qwen3-embedding:4b`. O relato (cerca de 200 trechos) levaria cerca de 8 min e 300 KB cerca de 20 min, contra 600 s de prazo da pergunta. A máquina de produção não foi medida | n |
+| Q7 Resposta parcial no caso de aceite | Aceita resposta baseada em trechos, com o aviso "N de M trechos" e sempre o primeiro e o último trecho do arquivo | "Jogar poucas ações foi pontual?" pede a partida inteira; o modelo local lê uma fração pequena | n |
+| Q8 Espaço no modelo local | 12000 caracteres de contexto quando há anexo (6000 sem anexo); chave própria fica em 16000; o anexo usa até metade do que sobra do deck | O deck nunca é cortado e disputa o mesmo espaço. Cabe nos 8192 tokens configurados no Ollama; a resposta fica mais lenta | n |
+| Q9 Perguntas seguintes | Usam o anexo mais recente da conversa | Evita reenviar o arquivo | n |
+| Q10 Retenção de 90 dias | O anexo é apagado junto da pergunta que o trouxe, mesmo que a conversa continue | Mantém a promessa de retenção; Q4 fala só de apagar a conversa | n |
+| Q11 Rótulo de um fato tirado do anexo | Continua "fato", com a fonte marcada "Seu anexo"; nunca vale como regra | É o registro da própria partida, e o trecho fica na tela para conferir | n |
+| Q12 Quais trechos a tela mostra | Todos os enviados ao modelo, inclusive quando a resposta é recusada; o texto vem do arquivo guardado, nunca do modelo | O dono vê o que foi lido | n |
+| Q13 Chave própria | Os trechos vão ao provedor da chave, com aviso junto ao controle de anexar | A pergunta já vai para esse provedor | n |
+| Estilo (Q14) | "Seu estilo de pressão" vem da estratégia do deck ligado e do texto da pergunta | O assistente não lê `StyleProfile` | n |
+| Formato e idioma do relato (Q15) | Texto puro por linhas, em inglês ou português; a busca usa a pergunta original e a reescrita em inglês | A conversa 4 não existe no banco local | n |
+| Codificação (Q16) | Arquivo que não é UTF-8 é recusado, sem conversão | O pedido exige UTF-8 | n |
+| 300 KB | 307200 bytes; um arquivo desse tamanho exato é aceito | Convenção 1 KB = 1024 bytes | y - Q5 delegated |
+
+**Open questions:** Q6, Q7, Q8, Q9, Q10, Q11, Q12, Q13, Q14 (estilo), Q15 (formato do relato), Q16 (codificação).
+
+## Answers
+
+Resposta do dono, transmitida pelo coordenador nesta demanda: "aceito as recomendações nas 5 perguntas dos anexos". As cinco opções abaixo são a transcrição do coordenador.
+
+- Q1 Quando: "aceito as recomendações nas 5 perguntas dos anexos" (demanda própria depois da 0.6.3, ex.: 0.7.0) - Out of Scope
+- Q2 Formatos: "aceito as recomendações nas 5 perguntas dos anexos" (só texto: .txt e .md) - criteria ATT-02, ATT-03
+- Q3 Como ler: "aceito as recomendações nas 5 perguntas dos anexos" (busca só os trechos relevantes, não resume o arquivo) - criteria ATT-11, ATT-12, ATT-21
+- Q4 Guarda: "aceito as recomendações nas 5 perguntas dos anexos" (guardado junto da conversa, some quando ela é apagada) - criteria ATT-08, ATT-26
+- Q5 Limites: "aceito as recomendações nas 5 perguntas dos anexos" (300 KB por arquivo, um por mensagem) - criteria ATT-04, ATT-06
+
+## User Stories
+
+### P1: Anexar um texto à pergunta ⭐ MVP
+
+**User Story**: Como jogador, quero anexar o relato de uma partida à minha pergunta, para não ficar preso ao limite da mensagem.
+
+**Why P1**: É a entrega pedida.
+
+**Acceptance Criteria**:
+
+1. **ATT-01** WHEN o usuário logado vê o campo de mensagem do assistente (conversa nova ou existente) THEN the system SHALL oferecer um controle de anexar um arquivo, acionável por teclado, com nome acessível "Anexar arquivo de texto", botão preenchido (sem outline) e os tipos e o tamanho aceitos descritos junto dele.
+2. **ATT-02** WHEN o usuário envia a pergunta com um arquivo `.txt` ou `.md` (extensão sem diferenciar maiúsculas) válido THEN the system SHALL aceitar a pergunta e guardar o anexo, sem confiar no tipo declarado pelo navegador.
+3. **ATT-03** IF o arquivo tem outra extensão THEN the system SHALL recusar com a mensagem "Só arquivos .txt e .md".
+4. **ATT-04** IF o arquivo passa de 307200 bytes THEN the system SHALL recusar com o limite na mensagem, sem ler o conteúdo.
+5. **ATT-05** IF o arquivo está vazio ou só com espaços, não é UTF-8 válido, ou tem NUL ou outro caractere de controle além de tabulação, quebra de linha, retorno de carro e avanço de página THEN the system SHALL recusar dizendo que o arquivo não é um texto legível.
+6. **ATT-06** IF a requisição traz mais de um arquivo, ou um valor no campo do anexo que não é um arquivo enviado, THEN the system SHALL recusar a requisição inteira.
+7. **ATT-07** WHEN o sistema recusa uma pergunta com anexo por qualquer motivo (arquivo, cota, pergunta pendente, provedor) THEN the system SHALL manter o texto digitado, pedir para anexar o arquivo de novo e não criar pergunta, anexo, conversa nem consumir cota.
+8. **ATT-08** WHEN um anexo é aceito THEN the system SHALL guardá-lo no banco ligado à conversa e à pergunta, sem BOM e com quebras de linha normalizadas para `\n`, sem gem nova.
+9. **ATT-09** WHEN a conversa mostra uma pergunta que trouxe anexo THEN the system SHALL exibir o nome do arquivo (cortado em 120 caracteres) e o tamanho junto da pergunta.
+10. **ATT-10** The system SHALL exigir o texto da pergunta mesmo com anexo, dentro do limite de `ASSISTANT_MESSAGE_MAX_CHARS`.
+
+**Independent Test**: anexar um `.txt` de 121 mil caracteres com uma pergunta curta e ver a pergunta aceita com o nome do arquivo.
+
+### P1: Responder a partir dos trechos ⭐ MVP
+
+**User Story**: Como jogador, quero que o assistente leia no anexo o que interessa à pergunta, para avaliar se o que aconteceu na partida aponta um problema do deck.
+
+**Why P1**: Sem isso o anexo não serve.
+
+**Acceptance Criteria**:
+
+1. **ATT-11** WHEN a pergunta tem anexo THEN the system SHALL dividir o texto em trechos de até 600 caracteres, em linhas inteiras (uma linha maior é partida), cada um com seu intervalo de linhas.
+2. **ATT-12** WHEN o sistema escolhe os trechos THEN the system SHALL ordená-los pelas palavras da pergunta original e da consulta reescrita em inglês, sem chamar modelo de embedding.
+3. **ATT-13** WHEN o anexo é enviado ao modelo THEN the system SHALL incluir o primeiro e o último trecho e completar com os mais bem ordenados até o espaço do anexo, em ordem de linha.
+4. **ATT-14** IF nenhum trecho casa com a pergunta THEN the system SHALL enviar trechos distribuídos ao longo do arquivo em vez de recusar.
+5. **ATT-15** The system SHALL manter o anexo e seus trechos fora de `knowledge_chunks` e da busca da base.
+6. **ATT-16** The system SHALL enviar os trechos somente dentro do bloco de dados delimitado, com os delimitadores removidos do conteúdo, nunca na instrução de sistema nem na chamada de classificação, e sem o nome do arquivo.
+7. **ATT-17** WHEN há anexo THEN the system SHALL dar aos trechos ids próprios (`A1`, `A2`…), distintos de documentos e deck, e dizer no prompt que eles são o relato do usuário, atualizando `Prompts::VERSION`.
+8. **ATT-18** IF uma parte da resposta enuncia regra do jogo, ou a pergunta é de regra ou ruling, e suas fontes oficiais não existem THEN the system SHALL descartá-la mesmo que cite o anexo, e não usar o anexo em conflitos entre fontes.
+9. **ATT-19** WHEN a resposta a uma pergunta com anexo propõe mudanças no deck THEN the system SHALL aplicá-las só pela confirmação do dono já existente.
+10. **ATT-20** WHEN uma parte chamada "fato" cita um trecho do anexo THEN the system SHALL mantê-la como "fato".
+11. **ATT-21** WHEN o sistema responde uma pergunta com anexo THEN the system SHALL consumir uma unidade de cota e fazer no máximo `ASSISTANT_MAX_LLM_CALLS` chamadas, dentro do mesmo prazo total.
+12. **ATT-22** WHEN o contexto passa do limite (12000 caracteres no modelo local com anexo, 16000 com chave própria) THEN the system SHALL cortar primeiro o histórico, depois os trechos da base do último para o primeiro, mantendo o anexo em até metade do que sobra do deck, e marcar a resposta como reduzida.
+13. **ATT-28** IF o deck não deixa espaço para o primeiro e o último trecho THEN the system SHALL falhar a pergunta com o motivo de contexto grande demais, devolvendo a cota.
+14. **ATT-29** WHEN uma pergunta sem arquivo novo é feita numa conversa que tem anexo THEN the system SHALL usar o anexo mais recente da conversa, sob as mesmas regras.
+
+**Independent Test**: numa conversa ligada a um deck, anexar o relato e perguntar se jogar poucas ações foi pontual ou aponta falha do deck; a resposta cita trechos `A` e diz quantos foram lidos.
+
+### P1: Ver o que foi lido e manter o anexo privado ⭐ MVP
+
+**User Story**: Como dono do relato, quero ver o que o assistente leu e saber que o arquivo é só meu, para confiar na resposta.
+
+**Why P1**: Resposta parcial sem isso engana, e o arquivo é dado pessoal.
+
+**Acceptance Criteria**:
+
+1. **ATT-23** WHEN a tela mostra nome ou trecho do anexo THEN the system SHALL exibi-lo como texto puro escapado, preservando as quebras de linha, sem interpretar HTML nem Markdown e sem criar links.
+2. **ATT-30** WHEN uma resposta usou o anexo THEN the system SHALL mostrar "N de M trechos do anexo lidos" e a lista desses trechos, cada um com "Seu anexo", o intervalo de linhas e o texto vindo do arquivo guardado, inclusive quando a resposta é recusada.
+3. **ATT-31** WHERE o usuário tem chave própria ativa, the system SHALL dizer junto do controle de anexar que trechos do arquivo vão ao provedor dessa chave.
+4. **ATT-24** IF um usuário pede conversa, pergunta ou anexo de outro THEN the system SHALL responder como inexistente, e a busca de trechos SHALL ler somente o anexo da conversa da própria pergunta.
+5. **ATT-25** The system SHALL deixar conteúdo e nome do anexo fora dos logs, das mensagens de erro, dos argumentos de job e do campo `diagnostic` (só contagens).
+6. **ATT-26** WHEN a conversa é apagada THEN the system SHALL apagar seus anexos pelo banco (cascata), sem depender de callbacks, e nenhum anexo SHALL sobreviver ao registro do usuário.
+7. **ATT-27** WHEN a limpeza de retenção apaga uma pergunta THEN the system SHALL apagar o anexo que ela trouxe.
+
+**Independent Test**: apagar a conversa e conferir que não há anexo no banco; outro usuário recebe "não encontrado".
+
+---
+
+## Pontos de contato
+
+Para o design, sobre a base já com a 0.6.3 mesclada. Nenhum critério depende do markup atual.
+
+| Onde | O que muda |
+| --- | --- |
+| Form do composer (`assistant_conversations/_form`) | Controle de anexar, envio multipart, aviso da chave própria; hoje o campo usa `turbo_permanent` e envio por Enter |
+| `AssistantQuestionsController#create` / `Assistant::Ask` | Receber e validar o arquivo antes de criar pergunta e consumir cota, na mesma transação |
+| `Assistant::Settings` e `config/deploy.yml` | Limite de contexto local com anexo; limite de bytes |
+| Armazenamento | Tabela própria com FKs `on_delete: :cascade`. Active Storage existe (avatar), mas `Conversation` e `Retention#purge` usam `delete_all`, que deixaria blobs órfãos |
+| `Assistant::Context`, `Evidence`, `Guard`, `Prompts` | Novo tipo de evidência. Hoje `level` nulo significa dado do deck, que passa na regra de "rule" do Guard: o anexo não pode cair nesse caso |
+| `Assistant::Answerer` | Escolha dos trechos depois da classificação; pergunta estrita sem nada na base não chama o modelo, salvo quando há anexo e a pergunta não é de regra |
+| Modelo de pergunta, `_answer`, `_sources`, `_question` | Citações do anexo, contagem de trechos, nome do arquivo |
+| `filter_parameter_logging` | Hoje só cobre `question.content` |
+| Base / `Retrieval::HybridSearch` | Não muda |
+| Migração e backup em produção | Só com aprovação do dono; o backup do banco passa a conter os anexos |
+
+## Sources
+
+- Demanda do item 88 e resposta do dono às 5 perguntas (transmitidas pelo coordenador em 2026-12-31).
+- `.specs/features/assistant-chat/spec.md` - proibições N1–N9 e critérios AST reaproveitados.
