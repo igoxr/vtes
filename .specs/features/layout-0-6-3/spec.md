@@ -93,6 +93,7 @@ Relato do coordenador: Enter envia, rolagens separadas, sem microfone e emoji e 
 - Melhoria 2, R2: "Histórico começa fechado. A listagem do deck começa aberto se vier pelo clique do botão de conversar com assistente saindo do deck. Se não, também começa fechado. Esse histórico de conversas são as conversas associadas apenas àquele deck, se estiver dentro do contexto de deck. Se não estiver no contexto do deck, são todas as conversas. [...] Se abre o histórico, fecha as cartas. Se abre as cartas, fecha o histórico." - criteria LY3-10, LY3-19
 - Melhoria 2, celular: "No Celular deve acompanhar o comportamento da tela grande, como há pouco foi descrito." - criteria LY3-20 (R3 sem resposta própria; o coordenador aplicou R2)
 - Melhoria 2, ajuste da estrutura: "Ajuste o painel do deck no assistente, analise os elementos na imagem, e tente deixar estruturalmente mais próximo da proposta." - criteria LY3-13, LY3-17, LY3-18, LY3-24 (a imagem é um recorte da proposta; "Adicionar ao Deck" segue fora pela resposta P2)
+- Melhoria 2, rolagem do chat: "a section .assistant-chat .card .assistant-glass não deveria ter scroll, pois está tendo dois scrolls (div.assistant-scroll)." - criteria LY3-25
 
 ## User Stories
 
@@ -135,6 +136,7 @@ Relato do coordenador: Enter envia, rolagens separadas, sem microfone e emoji e 
 22. **LY3-22** WHEN o dono aumenta, diminui ou exclui uma carta no painel THEN the system SHALL usar as mesmas rotas e validações da página do deck, voltar para a mesma conversa com a lista atualizada e mostrar o erro no painel quando a mudança for recusada.
 23. **LY3-23** The system SHALL gravar no deck só por ação do usuário (controles do painel ou "Aplicar"), sem gastar cota do assistente na edição manual; a pergunta seguinte usa o deck atualizado e uma proposta feita sobre o deck antigo é recusada como desatualizada.
 24. **LY3-24** The system SHALL dar ao painel do chat um cabeçalho com selo, "Assistente", "Contexto: <deck>", "Nova conversa" e "Histórico" lado a lado e as ações secundárias (apagar, chave de provedor) num menu; mostrar a pergunta como balão à direita e a resposta assinada "Assistente"; a carta sugerida com nome, tipo e botões, e as fontes num bloco "Fontes"; o painel do deck SHALL ter o mesmo cabeçalho, visível ao rolar a lista.
+25. **LY3-25** WHILE chat e painéis rolam separados, the system SHALL rolar no cartão do chat só a conversa, sem rolagem no próprio cartão nem, com altura suficiente, em `main`.
 
 **Independent Test**: abrir o assistente por um deck, perguntar, ocultar o deck, destacar uma carta sugerida, abrir o histórico; em tela estreita, alternar as abas.
 

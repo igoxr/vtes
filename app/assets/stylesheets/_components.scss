@@ -3499,7 +3499,7 @@ html:not([data-js]) .assistant-hint {
     html[data-js] .assistant-page,
     html[data-js] .assistant-frame {
       flex: 1 1 0;
-      min-block-size: 20rem;
+      min-block-size: 24rem;
     }
 
     @container assistant (width >= 56rem) {
@@ -3512,13 +3512,20 @@ html:not([data-js]) .assistant-hint {
 
       html[data-js] .assistant-layout > .card {
         min-block-size: 0;
+      }
+
+      /* The chat card never scrolls: only its thread does (LY3-25). */
+      html[data-js] .assistant-layout > .assistant-history,
+      html[data-js] .assistant-layout > .assistant-deck {
         overflow-y: auto;
       }
 
       html[data-js] .assistant-scroll {
+        /* relative: its .visually-hidden texts are absolute and, placed by the blurred card outside
+           the thread, would stretch whatever scrolls around it. */
+        position: relative;
         flex: 1 1 0;
-        /* On a short window the chat scrolls instead of cutting the field. */
-        min-block-size: 12rem;
+        min-block-size: 0;
         overflow-y: auto;
       }
     }

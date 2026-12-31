@@ -244,7 +244,7 @@ class Layout063AssistantTest < ActionDispatch::IntegrationTest
     assert_select ".assistant-chat > .assistant-form:last-child"
     assert_select ".assistant-toolbar form[data-turbo-confirm] button", /Apagar/
     assert_select "#assistant-thread-scroll[data-controller=scroll]"
-    assert_includes css, "html[data-js] .assistant-scroll{flex:1 1 0;min-block-size:12rem;overflow-y:auto}"
+    assert_includes css, "html[data-js] .assistant-scroll{position:relative;flex:1 1 0;min-block-size:0;overflow-y:auto}"
     assert_includes Rails.root.join("app/javascript/controllers/scroll_controller.js").read, "${this.element.id}"
   end
 
@@ -298,6 +298,12 @@ class Layout063AssistantTest < ActionDispatch::IntegrationTest
     assert_select ".assistant-composer > textarea + button[type=submit][aria-label=Perguntar] svg.icon-arrow-up"
     assert_select ".assistant-form > .assistant-hint", "Enter envia · Shift+Enter quebra linha"
     assert_includes css, "html:not([data-js]) .assistant-hint"
+  end
+
+  test "LY3-25 in the chat card only the thread scrolls" do
+    assert_includes css, "html[data-js] .assistant-layout>.assistant-history,html[data-js] .assistant-layout>.assistant-deck{overflow-y:auto}"
+    assert_no_match(/\.assistant-layout>(\.card|\.assistant-chat)[^{}]*\{[^}]*overflow/, css)
+    assert_includes css, "html[data-js] .assistant-scroll{position:relative;flex:1 1 0;min-block-size:0;overflow-y:auto}"
   end
 
   private
