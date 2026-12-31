@@ -1,4 +1,6 @@
-# Perguntas abertas: anexos (item 88)
+# Perguntas dos anexos (item 88)
+
+**Respondidas em 2026-12-31:** opção A em Q6 a Q18 (spec.md `## Answers`).
 
 Responda, por exemplo, "aceito as recomendações" ou "Q7 B, resto A". A opção A é a recomendada.
 

@@ -1,5 +1,7 @@
 # Anexos de texto nas perguntas do assistente (item 88)
 
+**Approved**: 2026-12-31 - user: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (relato do coordenador)
+
 ## Problem Statement
 
 A mensagem ao assistente para em 2000 caracteres (`ASSISTANT_MESSAGE_MAX_CHARS`), e o dono precisa perguntar sobre o relato de uma partida com cerca de 121 mil caracteres e 1.949 linhas. O relato passa a entrar como arquivo anexo, e o assistente lê os trechos dele que a pergunta pede.
@@ -42,27 +44,16 @@ A mensagem ao assistente para em 2000 caracteres (`ASSISTANT_MESSAGE_MAX_CHARS`)
 
 ## External behavior
 
-None - a busca no anexo roda no PostgreSQL e no processo do app, sem terceiro novo. O modelo continua chamado pelo mesmo adaptador, ao mesmo provedor e no máximo `ASSISTANT_MAX_LLM_CALLS` vezes.
+None - a busca no anexo roda no processo do app, sem terceiro novo. O modelo continua chamado pelo mesmo adaptador, ao mesmo provedor e no máximo `ASSISTANT_MAX_LLM_CALLS` vezes.
 
 ## Assumptions & Open Questions
 
+Todas as perguntas foram respondidas (`## Answers`); o texto das opções está em `questions.md`.
+
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| Q6 Como buscar os trechos | Busca por palavras (léxica), sem embedding do anexo | Medido em 2026-12-31 nesta máquina de desenvolvimento, só CPU, texto sintético: 64 trechos de 600 caracteres em 162 s com `qwen3-embedding:4b`. O relato (cerca de 200 trechos) levaria cerca de 8 min e 300 KB cerca de 20 min, contra 600 s de prazo da pergunta. A máquina de produção não foi medida | n |
-| Q7 Resposta parcial no caso de aceite | Aceita resposta baseada em trechos, com o aviso "N de M trechos" e sempre o primeiro e o último trecho do arquivo | Com um deck de 102 cartas (1290 caracteres) e a regra da ATT-22, o modelo local lê cerca de 8 de 200 trechos (4%); chave própria, cerca de 12 (6%) | n |
-| Q8 Espaço no modelo local | 12000 caracteres de contexto quando há anexo (6000 sem anexo); chave própria fica em 16000; o anexo fica com metade do que sobra do deck | Medido no `qwen3:4b` local, só CPU: 12000 caracteres mais o prompt dão 3946 tokens (cabem em 8192 com os 700 de saída), 148 s de leitura e cerca de 2,7 tokens/s de saída, até uns 7 min numa resposta cheia, contra 10 min de prazo. Com 6000 são 3 trechos (1,5%) | n |
-| Q9 Perguntas seguintes | Usam o anexo mais recente da conversa | Evita reenviar o arquivo | n |
-| Q10 Retenção de 90 dias | O anexo é apagado junto da pergunta que o trouxe, mesmo que a conversa continue | Mantém a promessa de retenção; Q4 fala só de apagar a conversa | n |
-| Q11 Rótulo de um fato tirado do anexo | Continua "fato", com a fonte marcada "Seu anexo"; nunca vale como regra | É o registro da própria partida, e o trecho fica na tela para conferir | n |
-| Q12 Quais trechos a tela mostra | Todos os enviados ao modelo, inclusive quando a resposta é recusada; o texto vem do arquivo guardado, nunca do modelo | O dono vê o que foi lido | n |
-| Q13 Chave própria | Os trechos vão ao provedor da chave, com aviso junto ao controle de anexar | A pergunta já vai para esse provedor | n |
-| Estilo (Q14) | "Seu estilo de pressão" vem da estratégia do deck ligado e do texto da pergunta | O assistente não lê `StyleProfile` | n |
-| Formato e idioma do relato (Q15) | Texto puro por linhas, em inglês ou português; a busca usa a pergunta original e a reescrita em inglês | A conversa 4 não existe no banco local | n |
-| Codificação (Q16) | Arquivo que não é UTF-8 é recusado, sem conversão | O pedido exige UTF-8 | n |
-| Q17 300 KB | 307200 bytes; um arquivo desse tamanho exato é aceito | Q5 fixa 300 KB; a leitura de 1 KB = 1024 bytes é minha | n |
-| Q18 O que nunca pode acontecer | N1 a N8 da tabela `Must never` | Lista proposta, o dono pode acrescentar | n |
 
-**Open questions:** Q6, Q7, Q8, Q9, Q10, Q11, Q12, Q13, Q14 (estilo), Q15 (formato do relato), Q16 (codificação), Q17, Q18.
+**Open questions:** none
 
 ## Answers
 
@@ -73,6 +64,19 @@ Resposta do dono, transmitida pelo coordenador nesta demanda: "aceito as recomen
 - Q3 Como ler: "aceito as recomendações nas 5 perguntas dos anexos" (busca só os trechos relevantes, não resume o arquivo) - criteria ATT-11, ATT-12, ATT-21
 - Q4 Guarda: "aceito as recomendações nas 5 perguntas dos anexos" (guardado junto da conversa, some quando ela é apagada) - criteria ATT-08, ATT-26
 - Q5 Limites: "aceito as recomendações nas 5 perguntas dos anexos" (300 KB por arquivo, um por mensagem) - criteria ATT-04, ATT-06
+- Q6 busca por palavras, sem embedding: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-12
+- Q7 resposta parcial com "N de M trechos" e sempre o começo e o fim: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-13, ATT-30
+- Q8 12000 caracteres no modelo local com anexo: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-22, ATT-28
+- Q9 perguntas seguintes usam o anexo mais recente: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-29
+- Q10 o anexo é apagado com a pergunta aos 90 dias: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-27, ATT-33
+- Q11 fato do anexo continua "fato", nunca regra: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-18, ATT-20
+- Q12 tela mostra todos os trechos lidos, inclusive em recusa: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-30
+- Q13 com chave própria os trechos vão ao provedor, com aviso: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-31
+- Q14 estilo vem da estratégia do deck e da pergunta: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - Out of Scope
+- Q15 relato em linhas, português ou inglês: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-11, ATT-12
+- Q16 arquivo que não é UTF-8 é recusado: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-05
+- Q17 300 KB são 307200 bytes: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-04
+- Q18 a lista N1-N8 basta: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-15, ATT-16, ATT-18, ATT-19, ATT-23, ATT-24, ATT-25, ATT-26
 
 ## User Stories
 
@@ -84,7 +88,7 @@ Resposta do dono, transmitida pelo coordenador nesta demanda: "aceito as recomen
 
 **Acceptance Criteria**:
 
-1. **ATT-01** WHEN o usuário logado vê o campo de mensagem do assistente (conversa nova ou existente) THEN the system SHALL oferecer um controle de anexar um arquivo, acionável por teclado, com nome acessível "Anexar arquivo de texto", botão preenchido (sem outline) e os tipos e o tamanho aceitos descritos junto dele.
+1. **ATT-01** WHEN o usuário logado vê o composer do cartão do chat (conversa nova ou existente) THEN the system SHALL oferecer dentro dele, ao lado do campo de mensagem, um controle de anexar um arquivo, acionável por teclado, com nome acessível "Anexar arquivo de texto", botão preenchido (sem outline) e os tipos e o tamanho aceitos descritos junto dele.
 2. **ATT-02** WHEN o usuário envia a pergunta com um arquivo `.txt` ou `.md` (extensão sem diferenciar maiúsculas) válido THEN the system SHALL aceitar a pergunta e guardar o anexo, sem confiar no tipo declarado pelo navegador.
 3. **ATT-03** IF o arquivo tem outra extensão THEN the system SHALL recusar com a mensagem "Só arquivos .txt e .md".
 4. **ATT-04** IF o arquivo passa de 307200 bytes THEN the system SHALL recusar com o limite na mensagem, sem ler o conteúdo.
@@ -146,17 +150,17 @@ Resposta do dono, transmitida pelo coordenador nesta demanda: "aceito as recomen
 
 ## Pontos de contato
 
-Para o design, sobre a base já com a 0.6.3 mesclada. Nenhum critério depende do markup atual.
+Sobre a 0.6.3 (tela dividida, composer em caixa única no rodapé do cartão do chat). O como está em `design.md`.
 
 | Onde | O que muda |
 | --- | --- |
-| Form do composer (`assistant_conversations/_form`) | Controle de anexar, envio multipart, aviso da chave própria; hoje o campo usa `turbo_permanent` e envio por Enter |
+| Composer (`assistant_conversations/_form`, renderizado por `_workspace`) | Controle de anexar dentro de `.assistant-composer`, envio multipart, aviso da chave própria; o campo usa `turbo_permanent` e envio por Enter |
 | `AssistantQuestionsController#create` / `Assistant::Ask` | Receber e validar o arquivo antes de criar pergunta e consumir cota, na mesma transação |
 | `Assistant::Settings` e `config/deploy.yml` | Limite de contexto local com anexo; limite de bytes |
 | Armazenamento | Tabela própria com FKs `on_delete: :cascade`. Active Storage existe (avatar), mas `Conversation` e `Retention#purge` usam `delete_all`, que deixaria blobs órfãos |
 | `Assistant::Context`, `Evidence`, `Guard`, `Prompts` | Novo tipo de evidência. Hoje `level` nulo significa dado do deck, que passa na regra de "rule" do Guard: o anexo não pode cair nesse caso |
 | `Assistant::Answerer` | Escolha dos trechos depois da classificação; pergunta estrita sem nada na base não chama o modelo, salvo quando há anexo e a pergunta não é de regra |
-| Modelo de pergunta, `_answer`, `_sources`, `_question` | Citações do anexo, contagem de trechos, nome do arquivo |
+| Modelo de pergunta, `_answer`, `_sources`, `_question`, `assistant_helper` | Citações do anexo, contagem de trechos, nome do arquivo |
 | `filter_parameter_logging` | Hoje só cobre `question.content` |
 | Base / `Retrieval::HybridSearch` | Não muda |
 | Migração e backup em produção | Só com aprovação do dono; o backup do banco passa a conter os anexos |

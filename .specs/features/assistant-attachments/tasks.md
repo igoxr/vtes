@@ -1,0 +1,61 @@
+# Anexos no assistente Tasks
+
+**Slice gate**: `bin/rails test test/models/assistant test/controllers/assistant test/integration/assistant_attachments_test.rb`
+**Run all**: `bin/rails test test/models/assistant test/controllers/assistant test/integration/assistant_attachments_test.rb -v`
+**Build**: `bin/rails dartsass:build; bin/rubocop; bin/bundler-audit; bin/importmap audit; bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error; bin/rails test; env RAILS_ENV=test bin/rails db:seed:replant`
+
+Cada requisito tem ao menos um teste cujo nome começa pelo ID. `<m>` é `test/models/assistant`, `<c>` é `test/controllers/assistant`, `<i>` é `test/integration/assistant_attachments_test.rb`.
+
+## Slices
+
+- [ ] **S1** Anexar um .txt, guardar e ver o nome na pergunta - ATT-01, ATT-02, ATT-08, ATT-09
+  Where: migração `create_assistant_attachments` (só dev e teste), `db/schema.rb`, `attachment.rb`, `upload.rb` (caminho feliz, nome saneado, normalização), `ask.rb`, `assistant_questions_controller.rb`, `_form`, `_question`, `assistant_controller.js`, `_components.scss`, `IconComponent` (clipe, se faltar), locales.
+  Tests: `<c>/attachments_test.rb` (01, 02, 09), `<m>/upload_test.rb` (02, 08)
+  Commit: `feat(assistant): anexar um arquivo de texto à pergunta`
+- [ ] **S2** Apagar junto e não vazar - ATT-15, ATT-25, ATT-26, ATT-27
+  Where: `filter_parameter_logging.rb`, `ask.rb` (`logger.silence`), `question.rb`.
+  Tests: `<m>/attachment_test.rb` (15, 26, 27), `<i>` (25: log em debug, args do job, diagnostic)
+  Commit: `feat(assistant): anexo some com a conversa e fica fora dos logs`
+- [ ] **S3** Recusas de arquivo - ATT-03, ATT-04, ATT-05, ATT-06
+  Where: `upload.rb`, controller (`rack.tempfiles`), locales.
+  Tests: `<m>/upload_test.rb` (03, 04 no limite e um byte acima, 05 com NUL, Latin-1, vazio, nome com NUL), `<c>/attachments_test.rb` (06 com array e nome repetido)
+  Commit: `feat(assistant): recusar anexo de tipo, tamanho ou codificação inválidos`
+- [ ] **S4** Recusa sem efeito e texto obrigatório - ATT-07, ATT-10
+  Where: controller, `ask.rb`, `assistant_controller.js`.
+  Tests: `<c>/attachments_test.rb` (07: arquivo, cota, pendente, provedor; 10)
+  Commit: `feat(assistant): recusa de pergunta com anexo não consome cota`
+- [ ] **S5** O modelo lê os trechos - ATT-11, ATT-13, ATT-16, ATT-17
+  Where: `excerpts.rb`, `evidence.rb`, `context.rb`, `answerer.rb`, `prompts.rb`.
+  Tests: `<m>/excerpts_test.rb` (11, 13), `<m>/context_test.rb` (16 com delimitador e rótulo forjado, 17)
+  Commit: `feat(assistant): enviar trechos do anexo ao modelo`
+- [ ] **S6** Busca por palavras e espaço de leitura - ATT-12, ATT-14, ATT-22, ATT-28
+  Where: `excerpts.rb`, `context.rb`, `settings.rb`, `config/deploy.yml`.
+  Tests: `<m>/excerpts_test.rb` (12, 14), `<m>/context_test.rb` (22, 28), `<m>/limits_test.rb` (22)
+  Commit: `feat(assistant): escolher trechos por palavras dentro do limite de leitura`
+- [ ] **S7** O que o anexo pode sustentar, cota e proposta - ATT-18, ATT-19, ATT-20, ATT-21
+  Where: `guard.rb`, `answerer.rb`.
+  Tests: `<m>/guard_test.rb` (18 com `[D1, A3]` e em conflito, 20), `<c>/attachments_test.rb` (19, 21)
+  Commit: `feat(assistant): anexo sustenta fato da partida e nunca regra`
+- [ ] **S8** Perguntas seguintes, base vazia e isolamento - ATT-24, ATT-29, ATT-32
+  Where: `answerer.rb`.
+  Tests: `<i>` (24, 29, 32 com intenção desconhecida e com pergunta de regra)
+  Commit: `feat(assistant): reusar o anexo mais recente da conversa`
+- [ ] **S9** Mostrar o que foi lido e avisar da chave própria - ATT-23, ATT-30, ATT-31, ATT-33
+  Where: `_answer`, `_attachment_excerpts`, `assistant_helper.rb`, `assistant_page.rb`, `_form`, `_components.scss`, locales.
+  Tests: `<c>/attachments_test.rb` (23 com `<script>` e linhas, 30 também em recusa, 31, 33 com anexo apagado)
+  Commit: `feat(assistant): mostrar os trechos lidos do anexo`
+
+## Checks
+
+**C1** - O composer com o controle de anexar, nome escolhido e foco visível, em tela larga e estreita (ATT-01)
+Proof: visita no navegador, banco descartável
+**C2** - A escolha do arquivo sobrevive à atualização da página quando a resposta chega, some após envio ou recusa e não passa para outra conversa (ATT-07)
+Proof: visita no navegador, banco descartável
+**C3** - Trechos com quebras de linha preservadas na tela (ATT-23)
+Proof: visita no navegador, banco descartável
+
+## Handoff
+
+**Settled mid-build:** none
+**Dispatched:** plan review (retornou: review.md, 4 achados corrigidos)
+**Walked:** none
