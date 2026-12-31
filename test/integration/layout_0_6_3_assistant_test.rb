@@ -248,6 +248,57 @@ class Layout063AssistantTest < ActionDispatch::IntegrationTest
     assert_includes Rails.root.join("app/javascript/controllers/scroll_controller.js").read, "${this.element.id}"
   end
 
+  test "LY3-24 the chat card has its own header: avatar, context, actions and a menu" do
+    id = conversation.id
+    get assistant_conversation_path(id)
+
+    assert_select "h1.visually-hidden", 1
+    assert_select ".assistant-chat > header.assistant-card-header:first-child" do
+      assert_select ".assistant-avatar svg.icon-sparkles"
+      assert_select "h2", "Assistente"
+      assert_select ".assistant-context a[href=?]", deck_path(@deck), "Meu Lasombra"
+      assert_select ".assistant-toolbar > a[href=?] + a.assistant-history-toggle", assistant_path(deck_id: @deck.id)
+      assert_select ".assistant-toolbar [data-controller=dropdown] > button[aria-expanded=false][aria-label]"
+      assert_select "[data-controller=dropdown] .dropdown-menu[hidden] form[data-turbo-confirm] button", /Apagar/
+    end
+  end
+
+  test "LY3-24 the question is a bubble, the answer is signed and the deck panel has the same header" do
+    get assistant_conversation_path(conversation, panel: "deck")
+
+    assert_select ".assistant-thread .assistant-question", /Como melhorar\?/
+    assert_select ".assistant-question .visually-hidden", "Você:"
+    assert_select ".assistant-thread .assistant-author", "Assistente"
+    assert_select ".assistant-deck > header.assistant-card-header:first-child .assistant-avatar"
+    assert_includes css, ".assistant-deck>.assistant-card-header{position:sticky"
+  end
+
+  test "LY3-24 blocks have the label on its own line and a colour per kind; sources and card are boxes" do
+    id = answered(@user, "Sugira", deck: @deck, reply: suggestion(@card.name)).conversation.id
+    get assistant_conversation_path(id)
+
+    assert_select ".assistant-block > .assistant-block-label + p"
+    assert_select ".assistant-suggestion .assistant-suggestion-type", "Action"
+    %w[fato inferencia opiniao].each { assert_includes css, ".assistant-block--#{_1}{--block:" }
+    assert_select "[class*=btn-outline]", 0
+  end
+
+  test "LY3-17 the themes are two-column cards with title and description, above the messages" do
+    get assistant_conversation_path(conversation)
+
+    assert_select "#assistant-thread-scroll > .assistant-starters:first-child + ol.assistant-thread"
+    assert_select ".assistant-starters button.assistant-shortcut > strong + span", 4
+    assert_includes css, ".assistant-starters{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(14rem, 100%), 1fr))"
+  end
+
+  test "LY3-18 the composer is one box with an icon to send and the keyboard hint" do
+    get assistant_conversation_path(conversation)
+
+    assert_select ".assistant-composer > textarea + button[type=submit][aria-label=Perguntar] svg.icon-arrow-up"
+    assert_select ".assistant-form > .assistant-hint", "Enter envia · Shift+Enter quebra linha"
+    assert_includes css, "html:not([data-js]) .assistant-hint"
+  end
+
   private
     def suggestion(*names) = reply(parts: [ part("Sugiro") ], cards: names)
 

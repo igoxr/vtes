@@ -1635,20 +1635,27 @@ pt-BR:
       tab_chat: "Assistente"
       tab_deck: "Deck"
       deck_panel: "Deck da conversa"
+      context: "Contexto:"
+      more: "Mais ações"
+      you: "Você:"
       highlight: "Destacar"
       shortcuts: "Explorar por tema"
       themes:
         synergy:
           label: "Sinergia da cripta"
+          description: "Cartas que combinam com seus vampiros"
           text: "Quais cartas da biblioteca têm mais sinergia com a cripta do deck %{deck}?"
         strengths:
           label: "Pontos fortes e fracos"
+          description: "Equilíbrio entre ataque e defesa"
           text: "Quais são os pontos fortes e fracos do deck %{deck}?"
         optimize:
           label: "Otimizar lista"
+          description: "O que entra e o que sai"
           text: "O que adicionar ou remover para otimizar o deck %{deck}?"
         matchups:
           label: "Matchups"
+          description: "Cuidados contra outras mesas"
           text: "Como o deck %{deck} se comporta contra decks de bleed e de votação?"
       replies:
         alternatives: "Quais alternativas a %{card} para o deck %{deck}?"
@@ -1669,6 +1676,7 @@ pt-BR:
         one: "1 fonte citada"
         other: "%{count} fontes citadas"
       has_unofficial: "inclui fonte não oficial"
+      sources_label: "Fontes"
       banned: "banida"
       catalog_text: "texto do catálogo"
       conflict: "As fontes [%{winner}] e [%{loser}] divergem. Prevalece a [%{winner}], de maior autoridade."
@@ -1701,6 +1709,7 @@ pt-BR:
     form:
       label: "Sua pergunta"
       submit: "Perguntar"
+      hint: "Enter envia · Shift+Enter quebra linha"
     refusals:
       blank: "Escreva uma pergunta."
       too_long: "A pergunta passa do máximo de %{maximum} caracteres."

@@ -1,5 +1,7 @@
 <%# locals: (question:, numbers:, citations:) %>
 <% official = ->(source) { Retrieval::HybridSearch::OFFICIAL_LEVELS.include?(source["level"]) } %>
+<div class="assistant-block assistant-block--sources">
+<p class="assistant-block-label"><%= t("assistant.answer.sources_label") %></p>
 <details class="assistant-sources">
   <%# What is not official is told before opening (N3). %>
   <summary><%= t("assistant.answer.sources", count: numbers.size) %><% unless numbers.keys.all? { official.(citations[_1]) } %> · <%= t("assistant.answer.has_unofficial") %><% end %></summary>
@@ -20,3 +22,4 @@
     <% end %>
   </ol>
 </details>
+</div>

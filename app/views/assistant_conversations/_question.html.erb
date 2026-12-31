@@ -1,6 +1,6 @@
 <%# locals: (question:, last: false) %>
 <li id="<%= dom_id(question) %>" class="mb-4">
-  <p class="fw-semibold mb-2"><%= question.content %></p>
+  <p class="assistant-question"><span class="visually-hidden"><%= t("assistant.workspace.you") %></span> <%= question.content %></p>
   <% if question.pending? %>
     <p class="assistant-waiting" role="status">
       <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> <%= t("assistant.waiting") %>
@@ -8,6 +8,7 @@
   <% elsif question.failed? %>
     <p class="alert alert-danger" role="alert"><%= t("assistant.reasons.#{Assistant::Reason.of(question)}") %></p>
   <% else %>
+    <p class="assistant-author"><%= t("assistant.workspace.tab_chat") %></p>
     <%= render "assistant_conversations/answer", question: question, answer: question.answer %>
     <%# In a refusal only what the system validated is shown, never what the model wrote. %>
     <% if question.proposal && (question.proposal["applicable"] || !question.answer["refusal"]) %>

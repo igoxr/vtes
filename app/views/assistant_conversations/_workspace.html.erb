@@ -22,31 +22,7 @@
 <% pending = Array(@questions).any?(&:pending?) %>
 <div class="assistant-page assistant-glass-wash" data-controller="card-preview assistant" data-action="keydown.esc@window->card-preview#hide">
   <div class="assistant-frame">
-    <header class="assistant-header">
-      <h1 class="h3 mb-0"><%= title %></h1>
-      <div class="assistant-toolbar">
-        <%= link_to workspace_path(conversation, panel: ("history" unless history_open)), class: "btn btn-secondary btn-sm assistant-history-toggle",
-              aria: { expanded: history_open }, data: { turbo_action: "replace" } do %>
-          <%= action_label(:"arrow-repeat", t("assistant.workspace.history")) %>
-        <% end %>
-        <% if deck %>
-          <%= link_to workspace_path(conversation, panel: ("deck" unless deck_open)), class: "btn btn-secondary btn-sm assistant-deck-toggle",
-                aria: { expanded: deck_open }, data: { turbo_action: "replace" } do %>
-            <%= action_label(:eye, deck_open ? t("assistant.workspace.hide_deck") : t("assistant.workspace.show_deck")) %>
-          <% end %>
-        <% end %>
-        <%= link_to assistant_path(deck_id: deck&.id), class: "btn btn-primary btn-sm" do %>
-          <%= action_label(:"plus-lg", t("assistant.workspace.new_conversation")) %>
-        <% end %>
-        <% if conversation %>
-          <%= button_to assistant_conversation_path(conversation), method: :delete, class: "btn btn-danger btn-sm",
-                form: { data: { turbo_confirm: t("assistant_conversations.show.confirm_destroy") } } do %>
-            <%= action_label(:"trash", t("assistant_conversations.show.destroy")) %>
-          <% end %>
-        <% end %>
-        <%= link_to t("assistant.credential.link"), assistant_credential_path, class: "small" %>
-      </div>
-    </header>
+    <h1 class="visually-hidden"><%= title %></h1>
 
     <% if deck %>
       <nav class="assistant-tabs" aria-label="<%= t("assistant.workspace.tabs") %>">
@@ -75,23 +51,61 @@
       </aside>
 
       <section class="assistant-chat card assistant-glass" aria-label="<%= t("assistant.workspace.tab_chat") %>">
-        <% if conversation&.deck_gone? %>
-          <p class="alert alert-warning"><%= t("assistant.deck_gone") %></p>
-        <% elsif deck %>
-          <p class="small mb-2"><%= t("assistant.about_deck") %> <%= link_to deck.name, deck_path(deck) %></p>
-        <% end %>
-
-        <% if deck %>
-          <%# Fixed texts that only fill the field (LY3-17): nothing is sent, so no quota is spent. %>
-          <div class="assistant-shortcuts" role="group" aria-label="<%= t("assistant.workspace.shortcuts") %>">
-            <% t("assistant.workspace.themes").each_value do |theme| %>
-              <%= render Components::ButtonComponent.new(theme[:label], variant: :secondary, size: :sm, class: "assistant-shortcut", disabled: pending,
-                    data: { action: "assistant#fill", assistant_text_param: format(theme[:text], deck: deck.name) }) %>
+        <header class="assistant-card-header">
+          <span class="assistant-avatar" aria-hidden="true"><%= render Components::IconComponent.new(:sparkles, size: 18) %></span>
+          <div class="assistant-card-title">
+            <h2><%= t("assistant.workspace.tab_chat") %></h2>
+            <% if deck %>
+              <p class="assistant-context"><%= t("assistant.workspace.context") %> <%= link_to deck.name, deck_path(deck) %></p>
             <% end %>
           </div>
+          <div class="assistant-toolbar">
+            <%= link_to assistant_path(deck_id: deck&.id), class: "btn btn-primary btn-sm" do %>
+              <%= action_label(:"plus-lg", t("assistant.workspace.new_conversation")) %>
+            <% end %>
+            <%= link_to workspace_path(conversation, panel: ("history" unless history_open)), class: "btn btn-secondary btn-sm assistant-history-toggle",
+                  aria: { expanded: history_open }, data: { turbo_action: "replace" } do %>
+              <%= action_label(:"arrow-repeat", t("assistant.workspace.history")) %>
+            <% end %>
+            <% if deck %>
+              <%= link_to workspace_path(conversation, panel: ("deck" unless deck_open)), class: "btn btn-secondary btn-sm assistant-deck-toggle",
+                    aria: { expanded: deck_open }, data: { turbo_action: "replace" } do %>
+                <%= action_label(:eye, deck_open ? t("assistant.workspace.hide_deck") : t("assistant.workspace.show_deck")) %>
+              <% end %>
+            <% end %>
+            <div class="dropdown" data-controller="dropdown"
+                 data-action="keydown@window->dropdown#keydown:capture click@window->dropdown#outside focusout->dropdown#focusout">
+              <%= render Components::ButtonComponent.new(variant: :secondary, size: :sm, icon: :"three-dots-vertical",
+                    title: t("assistant.workspace.more"), aria: { label: t("assistant.workspace.more"), expanded: false, controls: "assistant-menu" },
+                    data: { dropdown_target: "toggle", action: "dropdown#toggle" }) %>
+              <div id="assistant-menu" class="dropdown-menu dropdown-menu-end assistant-menu" data-dropdown-target="menu" hidden>
+                <%= link_to t("assistant.credential.link"), assistant_credential_path, class: "dropdown-item" %>
+                <% if conversation %>
+                  <%= button_to assistant_conversation_path(conversation), method: :delete, class: "dropdown-item",
+                        form: { data: { turbo_confirm: t("assistant_conversations.show.confirm_destroy") } } do %>
+                    <%= action_label(:"trash", t("assistant_conversations.show.destroy")) %>
+                  <% end %>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </header>
+        <% if conversation&.deck_gone? %>
+          <p class="alert alert-warning"><%= t("assistant.deck_gone") %></p>
         <% end %>
 
         <div class="assistant-scroll" id="assistant-thread-scroll" data-assistant-target="thread" data-controller="scroll" data-action="scroll->scroll#save">
+          <% if deck %>
+            <%# Fixed texts that only fill the field (LY3-17): nothing is sent, so no quota is spent. %>
+            <div class="assistant-starters" role="group" aria-label="<%= t("assistant.workspace.shortcuts") %>">
+              <% t("assistant.workspace.themes").each_value do |theme| %>
+                <%= render Components::ButtonComponent.new(variant: :secondary, class: "assistant-shortcut", disabled: pending,
+                      data: { action: "assistant#fill", assistant_text_param: format(theme[:text], deck: deck.name) }) do %>
+                  <strong><%= theme[:label] %></strong><span><%= theme[:description] %></span>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
           <% if conversation %>
             <ol class="list-unstyled assistant-thread">
               <% @questions.each do |question| %>
@@ -108,7 +122,10 @@
 
       <% if deck %>
         <aside class="assistant-deck card assistant-glass" aria-label="<%= t("assistant.workspace.deck_panel") %>">
-          <h2 class="h5"><%= link_to deck.name, deck_path(deck) %></h2>
+          <header class="assistant-card-header">
+            <span class="assistant-avatar" aria-hidden="true"><%= render Components::IconComponent.new(:layers, size: 18) %></span>
+            <div class="assistant-card-title"><h2><%= link_to deck.name, deck_path(deck) %></h2></div>
+          </header>
           <% sections.each do |section| %>
             <%= render Components::DeckSectionComponent.new(section:) %>
           <% end %>

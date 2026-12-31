@@ -9,8 +9,8 @@
 <% else %>
   <% Array(answer["parts"]).each do |part| %>
     <div class="assistant-block assistant-block--<%= part["kind"] %>">
+    <%= render Components::BadgeComponent.new(t("assistant.answer.kinds.#{part["kind"]}"), variant: :secondary, class: "assistant-block-label") %>
     <p class="mb-0">
-      <%= render Components::BadgeComponent.new(t("assistant.answer.kinds.#{part["kind"]}"), variant: :secondary) %>
       <%= part["text"] %>
       <% part["sources"].each do |id| %>
         <% if numbers[id] %>
@@ -35,11 +35,15 @@
 
   <% if answer["cards"].present? %>
     <div class="assistant-block assistant-block--cards">
-      <p class="mb-1"><%= t("assistant.answer.cards") %></p>
+      <p class="assistant-block-label"><%= t("assistant.answer.cards") %></p>
+      <% types = @suggested_cards.to_a.index_by(&:id) %>
       <ul class="list-unstyled mb-0">
         <% answer["cards"].each do |card| %>
           <li class="assistant-suggestion">
-            <%= link_to card["card"], card_path(card["card_id"]) %>
+            <span class="assistant-suggestion-name">
+              <%= link_to card["card"], card_path(card["card_id"]) %>
+              <% if type = types[card["card_id"]]&.card_type %><span class="assistant-suggestion-type"><%= type %></span><% end %>
+            </span>
             <% if card["banned"] %><%= render Components::BadgeComponent.new(t("assistant.answer.banned"), variant: :secondary) %><% end %>
             <%= render Components::ButtonComponent.new(t("deck_detail.preview.button"), variant: :secondary, size: :sm, icon: :eye, class: "deck-card-preview-toggle",
                   aria: { label: t("deck_detail.preview.label", name: card["card"]), expanded: false, controls: "card-preview" },
