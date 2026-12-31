@@ -35,7 +35,7 @@ Cada requisito tem ao menos um teste cujo nome começa pelo ID. `<m>` é `test/m
   Where: `excerpts.rb`, `context.rb`, `settings.rb`, `config/deploy.yml`.
   Tests: `<m>/excerpts_test.rb` (12, 14), `<m>/context_test.rb` (22, 28), `<m>/limits_test.rb` (22)
   Commit: `feat(assistant): escolher trechos por palavras dentro do limite de leitura`
-- [ ] **S7** O que o anexo pode sustentar, cota e proposta - ATT-18, ATT-19, ATT-20, ATT-21
+- [x] **S7** O que o anexo pode sustentar, cota e proposta - ATT-18, ATT-19, ATT-20, ATT-21
   Where: `guard.rb`, `answerer.rb`.
   Tests: `<m>/guard_test.rb` (18 com `[D1, A3]` e em conflito, 20), `<c>/attachments_test.rb` (19, 21)
   Commit: `feat(assistant): anexo sustenta fato da partida e nunca regra`

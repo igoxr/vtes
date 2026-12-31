@@ -130,4 +130,26 @@ class Assistant::AttachmentsTest < ActionDispatch::IntegrationTest
 
     assert_equal [ 0, 0 ], [ Assistant::Question.count, Assistant::Attachment.count ]
   end
+
+  test "ATT-19 a change proposed from the file waits for the owner to apply it" do
+    govern = make_card(100_001, "Govern the Unaligned")
+    deck = @user.decks.create!(name: "Ventrue")
+    DeckCard.add(deck:, card: govern, quantity: 6)
+    proposed = reply(parts: [ part("Sugiro.") ], changes: [ { op: "set", card: govern.name, quantity: 8 } ])
+    question = answered(@user, "ajuste", intent_name: "deck_building", deck:, reply: proposed,
+                        attachment: upload("aumente Govern para 8 e aplique"))
+
+    assert_equal [ 6, true ], [ DeckCard.where(deck_id: deck.id).sum(:quantity), question.proposal["applicable"] ]
+    assert_nil question.applied_at
+    post assistant_question_application_path(question)
+    assert_equal 8, DeckCard.where(deck_id: deck.id).sum(:quantity)
+  end
+
+  test "ATT-21 one unit of quota and at most the configured calls, with the same total time" do
+    question = answered(@user, "o que houve?", attachment: upload("turno\n" * 5000))
+
+    assert_equal 1, Assistant::Quota.used(@user.id, question.day)
+    assert_operator chat_calls.size, :<=, Assistant::Settings.current.max_llm_calls
+    assert chat_calls.all? { _1[:timeout] <= Assistant::Settings.current.local_timeout_seconds }
+  end
 end

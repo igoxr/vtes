@@ -78,4 +78,35 @@ class Assistant::GuardTest < ActiveSupport::TestCase
 
     assert_equal [ { "card" => card.name, "card_id" => card.id, "text" => "+1 bleed.", "replaced" => true } ], result["quotes"]
   end
+
+  def with_file
+    @evidence << Assistant::Evidence.attachment(Assistant::Excerpts::Excerpt.new(index: 3, first_line: 1, last_line: 2, text: "turno 1"))
+  end
+
+  test "ATT-18 drops a rule with no official source even when it cites the file, alone or with the deck" do
+    with_file
+    %w[general_strategy deck_analysis].each do |intent|
+      result = guard([ part("regra do anexo", kind: "fato", rule: true, sources: [ "A3" ]),
+                       part("regra deck e anexo", kind: "fato", rule: true, sources: [ "D1", "A3" ]),
+                       part("regra guia e anexo", rule: true, sources: [ "S2", "A3" ]),
+                       part("regra oficial", kind: "fato", rule: true, sources: [ "S1", "A3" ]) ], intent:)
+
+      assert_equal [ [ "fato", "regra oficial" ] ], texts(result), intent
+    end
+    assert_empty guard([ part("pela partida", kind: "fato", sources: [ "A3" ]) ], intent: "rules_question")["parts"]
+  end
+
+  test "ATT-18 never puts the file in a conflict between sources" do
+    with_file
+
+    assert_empty guard([ part("x") ], conflicts: [ [ "A3", "S1" ] ])["conflicts"]
+  end
+
+  test "ATT-20 keeps a fact that cites the file as a fact, and cites it by id and level only" do
+    with_file
+    result = guard([ part("você bloqueou pouco", kind: "fato", sources: [ "A3" ]) ], intent: "deck_analysis")
+
+    assert_equal [ [ "fato", "você bloqueou pouco" ] ], texts(result)
+    assert_equal [ { "id" => "A3", "level" => "anexo" } ], result["citations"]
+  end
 end

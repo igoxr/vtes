@@ -19,7 +19,7 @@ module Assistant
       used = (cited + conflicts.flatten).uniq
 
       { "parts" => parts, "conflicts" => conflicts, "quotes" => parts.empty? ? [] : quotes,
-        "citations" => used.map { @evidence.fetch(_1) }.map { _1.to_h.stringify_keys }, "cards" => parts.empty? ? [] : suggestions, "refusal" => parts.empty? }
+        "citations" => used.map { citation(@evidence.fetch(_1)) }, "cards" => parts.empty? ? [] : suggestions, "refusal" => parts.empty? }
     end
 
     private
@@ -27,23 +27,32 @@ module Assistant
         sources = part["sources"].uniq.filter_map { @evidence[_1] }
         official = sources.any?(&:official?)
         datum = sources.any?(&:deck?)
+        attached = sources.any?(&:attachment?)
 
         # A rule without an official source is never shown, whatever it is called;
-        # the deck's own data is exempt (AST-15).
-        return if part["rule"] && !official && !datum
+        # the deck's own data is exempt (AST-15), unless the part also leans on
+        # the user's file, which proves no rule (ATT-18).
+        return if part["rule"] && !official && (!datum || attached)
         return if STRICT.include?(@intent) && sources.empty?
         return if RULES.include?(@intent) && !official
         return if part["kind"] == "fato" && sources.empty?
 
         kind = part["kind"]
-        kind = "opiniao" if kind == "fato" && !official && !datum
+        kind = "opiniao" if kind == "fato" && !official && !datum && !attached
         { "kind" => kind, "text" => part["text"], "sources" => sources.map(&:id) }
+      end
+
+      # The file's words stay with the file: deleting it leaves no copy (ATT-33).
+      def citation(evidence)
+        return { "id" => evidence.id, "level" => evidence.level } if evidence.attachment?
+
+        evidence.to_h.stringify_keys
       end
 
       # The higher authority first: it is the one that prevails (AST-19).
       def conflicting
         @reply.conflicts.filter_map do |pair|
-          found = pair.grep(String).uniq.filter_map { @evidence[_1] }.reject(&:deck?)
+          found = pair.grep(String).uniq.filter_map { @evidence[_1] }.reject { _1.deck? || _1.attachment? }
           found.sort_by(&:level).map(&:id) if found.size == 2
         end.uniq
       end
