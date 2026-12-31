@@ -1,6 +1,6 @@
 # assistant-attachments proofs
 
-**HEAD**: 69b35a4
+**HEAD**: 11d5602
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 45 pass, 0 fail
@@ -58,19 +58,19 @@
 `Run all` - exit 0
 
 ```
-AssistantAttachmentsTest# ATT-25_neither_the_content_nor_the_file_name_reaches_the_logs_or_the_job = 0.02 s = .
-AssistantAttachmentsTest# ATT-32_with_a_file_and_nothing_in_the_base,_a_strict_or_unknown_intent_still_asks_the_model = 0.04 s = .
-Assistant::ConversationsTest# AST-03_the_owner's_deck_page_opens_a_conversation_linked_to_that_deck = 0.11 s = .
-Assistant::ConversationsTest# AST-02_lists_the_user's_conversations_newest_first,_with_the_field_and_the_empty_text = 0.09 s = .
-Assistant::ConversationsTest# AST-06_refuses_a_second_question_while_one_is_pending = 0.04 s = .
-Assistant::ConversationsTest# AST-08_deleting_a_conversation_removes_its_questions_and_keeps_the_daily_count = 0.06 s = .
-Assistant::ConversationsTest# AST-03_the_button_is_not_offered_to_who_does_not_own_the_deck = 0.03 s = .
-Assistant::ConversationsTest# AST-10_a_conversation_outlives_its_deck_and_says_it_is_gone = 0.07 s = .
-Assistant::ConversationsTest# AST-05_refuses_a_blank_or_too_long_question,_keeping_the_text_and_the_quota = 0.05 s = .
-Assistant::ConversationsTest# AST-01_a_visitor_is_sent_to_sign-in_from_every_assistant_page_and_action = 0.03 s = .
-Assistant::ConversationsTest# AST-04_stores_the_question,_queues_a_job_with_ids_only_and_replaces_the_waiting_state = 0.09 s = .
-Assistant::ConversationsTest# AST-07_another_user's_conversation_and_deck_are_not_found = 0.39 s = .
+Assistant::ExcerptsTest# ATT-12_never_calls_the_embedding_model = 0.00 s = .
+Assistant::ExcerptsTest# ATT-11_cuts_whole_lines_into_excerpts_of_up_to_600_characters_with_their_line_ranges = 0.00 s = .
+Assistant::ExcerptsTest# ATT-13_a_file_of_one_excerpt_is_sent_once,_and_no_room_for_both_ends_gives_nothing = 0.00 s = .
+Assistant::ExcerptsTest# ATT-33_shows_the_recorded_lines_even_when_today's_cut_differs = 0.00 s = .
+Assistant::ExcerptsTest# ATT-12_ranks_by_the_words_of_the_question_and_of_the_English_query,_ignoring_case_and_accents = 0.00 s = .
+Assistant::ExcerptsTest# ATT-14_with_no_matching_word_sends_excerpts_from_along_the_file = 0.00 s = .
+Assistant::AnswersTest# AST-18_refuses_a_rules_question_with_no_passage,_without_asking_the_model_to_answer = 0.07 s = .
+Assistant::ExcerptsTest# ATT-11_slices_a_line_longer_than_an_excerpt_and_keeps_its_line_number = 0.00 s = .
+Assistant::ExcerptsTest# ATT-13_sends_the_first_and_the_last_excerpt_and_as_many_others_as_fit,_in_line_order = 0.00 s = .
+Assistant::GoldenSetTest# AST-60_reports_the_metrics_over_the_provider_and_lists_what_got_worse_since_the_last_run = 0.06 s = .
+Assistant::GoldenSetTest# AST-60_reports_a_failing_provider_by_question = 0.03 s = .
+Assistant::GoldenSetTest# AST-59_the_conversation_golden_set_routes,_refuses,_cites,_labels_authority_and_changes_no_deck = 0.24 s = .
 
-Finished in 5.813931s, 24.0801 runs/s, 143.6206 assertions/s.
-140 runs, 835 assertions, 0 failures, 0 errors, 0 skips
+Finished in 7.110044s, 19.6905 runs/s, 117.7208 assertions/s.
+140 runs, 837 assertions, 0 failures, 0 errors, 0 skips
 ```
