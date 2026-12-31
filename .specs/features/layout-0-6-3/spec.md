@@ -1,7 +1,5 @@
 # Layout 0.6.3: melhorias de layout
 
-**Approved**: 2026-12-30 - user: "Aprovo" (melhoria 2, LY3-08..21; transmitida pelo coordenador junto das respostas abaixo, que mudam LY3-11 e LY3-19)
-
 Spec acumulada: um bloco por melhoria, IDs `LY3-NN`. Fechamento (versão, CHANGELOG, Verifier, PR) só depois da última.
 
 ## Problem Statement
