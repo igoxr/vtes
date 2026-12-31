@@ -20,7 +20,7 @@ Os ajustes de layout da 0.6.3 são pedidos um a um pelo dono. O primeiro: a pág
 | Impressão | segue como hoje; a moldura vale só para tela |
 | Recolhimento da barra de endereço do navegador no celular | só acontece com rolagem da página; efeito esperado do pedido |
 | Melhoria 2: mudar prompt, schema de resposta, `Guard`, cota ou o fluxo "Aplicar" | a estrutura fato/inferência/opinião, as cartas sugeridas, o histórico e a proposta já existem; muda só a apresentação |
-| Melhoria 2: editar o deck pela tela do assistente, microfone, emoji, abas Deck/Assistente | pedido do dono (sem abas); edição continua na página do deck |
+| Melhoria 2: editar o deck pela tela do assistente, "Adicionar ao Deck", microfone, emoji | respostas P1, P2 e assumidos confirmados; edição continua na página do deck |
 
 ## Must never
 
@@ -43,17 +43,21 @@ None - nenhuma chamada a terceiro.
 | Q2: celular e telas baixas | vale em toda largura; abaixo de 30rem (480px) de altura a página rola inteira | nada cortado em celular deitado ou zoom alto | y - Q2 |
 | Q3: foco ao abrir uma tela | não mover o foco; `main` recebe foco por clique ou pelo link "Ir para o conteúdo" | o Tab continua começando pelo topo | y - Q3 |
 | Sem JavaScript | rolagem da página, como hoje | abaixo de 48rem o menu fica no fluxo e esmagaria o conteúdo | n - decidido pelo executor |
-| Melhoria 2, P1: conteúdo do painel do deck | nome, selos, resumo e lista compacta só de leitura, com link para a página do deck | o painel tem cerca de 30% da largura | n - pergunta P1 |
-| Melhoria 2, P2: "Destacar" e "Adicionar ao Deck" | só "Destacar", e só para carta que já está no deck; fora do deck, só "Prévia" | adicionar mudaria o deck fora do fluxo "Aplicar" | n - pergunta P2 |
-| Melhoria 2, P3: origem de atalhos e respostas rápidas | textos fixos, preenchidos com nome do deck ou da carta; nunca escritos pelo modelo | o modelo local é lento e pouco confiável | n - pergunta P3 |
-| Melhoria 2, P4: clicar num atalho | preenche o campo para revisar, sem enviar | cada envio gasta a cota diária | n - pergunta P4 |
-| Melhoria 2, P5: Histórico | abre uma lista por cima da tela (modal), reaproveitando as conversas salvas | é como o protótipo | n - pergunta P5 |
-| Melhoria 2, P6: celular ("esquerda o chatbot") | chat primeiro; o deck fica fechado atrás do botão e abre acima da conversa; sem abas | interpretação da resposta 4 | n - pergunta P6 |
-| Enter no campo | envia; Shift+Enter quebra linha | como o protótipo | n - decidido pelo executor |
-| Visual | tokens e classes do app (sem o verde das imagens), botões preenchidos | resposta 5 e regra do dono | y - resposta 5 |
-| Rolagem na tela dividida (ajusta LY3-01) | conversa e painel rolam separados, campo de pergunta sempre visível; empilhado ou em tela baixa, rola só `main` como em LY3-01 | o protótipo tem o chat fixo | n - decidido pelo executor |
+| Melhoria 2, P1: conteúdo do painel do deck | a listagem da página do deck (`DeckSectionComponent`), Cripta e depois Biblioteca, corrida em uma coluna, só leitura, com link para o deck; sem resumo, distribuição, filtros e modos de exibição | resposta P1 | y - P1 |
+| Melhoria 2, P2: "Destacar" | só para carta que já está no deck; as outras só "Prévia"; sem "Adicionar ao Deck" | resposta P2 | y - P2 |
+| Melhoria 2, P3: origem de atalhos e respostas rápidas | textos fixos, com nome do deck ou da carta | resposta P3 | y - P3 |
+| Melhoria 2, P4: clicar num atalho | preenche o campo para revisar, sem enviar | resposta P4 | y - P4 |
+| Melhoria 2, P5: Histórico | gaveta que abre pela esquerda por um botão de alternar | resposta P5 | y - P5 |
+| Melhoria 2, P6: celular | abas "Assistente" (primeira, à esquerda) e "Deck" | resposta P6 | y - P6 |
+| Enter no campo | envia; Shift+Enter quebra linha | como o protótipo; assumido confirmado (relato do coordenador) | y - relato |
+| Visual | vidro fosco translúcido da proposta só nesta tela; fontes e cores do app onde não conflitam | resposta de estilo | y - estilo |
+| Rolagem na tela dividida (ajusta LY3-01) | conversa e painel rolam separados, campo sempre visível; em abas ou tela baixa, rola só `main` como em LY3-01 | assumido confirmado (relato do coordenador) | y - relato |
+| A1: cor do fundo em gradiente | tons do app (vinho), com o vidro da proposta; não o verde esmeralda do protótipo | "manter a identidade" e cores só onde não conflitar | n - confirmar na aprovação |
+| A2: resumo e selos no painel | fora: só nome, link e a listagem | P1 pede a listagem | n - confirmar na aprovação |
+| A3: gaveta do histórico | por cima da tela, começa fechada e não é lembrada; fecha no botão, Esc ou clique fora | como o menu no celular | n - confirmar na aprovação |
+| A4: onde as abas valem | sempre que a área de conteúdo tem menos de 56rem (celular e janela estreita), começando em "Assistente"; sem contador na aba | os dois painéis não cabem lado a lado | n - confirmar na aprovação |
 
-**Open questions:** Sem JavaScript: aplicado o default da tabela. Melhoria 2: P1 a P6, Enter no campo e rolagem na tela dividida, aguardando o dono; os critérios LY3-08 a LY3-18 seguem os defaults e mudam com a resposta.
+**Open questions:** Sem JavaScript: aplicado o default da tabela. Melhoria 2: A1, A2, A3 e A4, a confirmar pelo dono na aprovação da spec.
 
 ## Answers
 
@@ -62,6 +66,19 @@ None - nenhuma chamada a terceiro.
 - Q3 foco do teclado (a: não mover o foco): "1. A; 2. A; 3. A" - criteria LY3-06
 
 Relato do coordenador junto da resposta: as suposições "créditos abertos encolhem o conteúdo; voltar restaura a rolagem; impressão como hoje" valem.
+- Melhoria 2, resposta 1: "Quero tudo nesta demanda. Mantenha o layout o mais aderente a identidade visual da aplicação, mas atendendo a todos os elementos estruturais da proposta." - criteria LY3-08 a LY3-21
+- Melhoria 2, resposta 2 (conversa sem deck: painel some, chat em largura toda, sem botão): "ok" - criteria LY3-09
+- Melhoria 2, resposta 3 (lembrar o painel aberto ou fechado): "Semelhante é salvo o toggle do menu sidebar." - criteria LY3-10
+- Melhoria 2, resposta 4: "Não, esquerda o chatbot" - criteria LY3-08, LY3-20
+- Melhoria 2, resposta 5 (relato do coordenador): "usar a identidade do app (tokens/classes existentes), chegando o mais perto possível das imagens; o dono achou o resultado das imagens interessante" - criteria LY3-13, LY3-21
+- Melhoria 2, P1: "Semelhante é a listagem do Deck na página visualizar meu Deck só que listagem corrida em uma coluna." - criteria LY3-11
+- Melhoria 2, P2: "de acordo" (só "Destacar" para carta do deck; sem "Adicionar ao Deck") - criteria LY3-12
+- Melhoria 2, P3 e P4: "Ok" (frases fixas; o clique preenche o campo) - criteria LY3-17
+- Melhoria 2, P5: "Um toggle que abre do lado esquerdo." - criteria LY3-19
+- Melhoria 2, P6: "eu quero as abas; a aba da esquerda é o chatbot, seguindo a mesma disposição da tela grande" - criteria LY3-20
+- Melhoria 2, estilo: "façamos conforme proposta com o fundo fosco de vidro translúcido, igual está na proposta" - criteria LY3-21
+
+Relato do coordenador: Enter envia, rolagens separadas, sem microfone e emoji e sem atalhos sem deck ficam confirmados; o vidro é restrito a esta tela, para ser fácil reverter, e o dono revisa depois se padroniza.
 
 ## User Stories
 
@@ -87,30 +104,28 @@ Relato do coordenador junto da resposta: as suposições "créditos abertos enco
 
 **Acceptance Criteria** (valem em `/assistant`, na conversa e na tela redesenhada por erro de envio):
 
-8. **LY3-08** WHEN a conversa tem um deck do usuário e a área de conteúdo tem ao menos 56rem THEN the system SHALL mostrar o chat à esquerda, com cerca de 70% da largura, e o painel do deck à direita; abaixo disso SHALL empilhar, com o chat primeiro.
+8. **LY3-08** WHEN a conversa tem um deck do usuário e a área de conteúdo tem ao menos 56rem THEN the system SHALL mostrar o chat à esquerda, com cerca de 70% da largura, e o painel do deck à direita.
 9. **LY3-09** IF a conversa não tem deck, ou o deck foi excluído, THEN the system SHALL mostrar o chat em largura toda, sem painel e sem botão, mantendo o aviso de deck excluído (AST-10).
-10. **LY3-10** WHEN a pessoa usa o botão "Exibir deck" / "Ocultar deck" THEN the system SHALL alternar o painel, informar o estado em `aria-expanded` e lembrar a escolha no navegador como o menu lateral: lembrada a partir de 56rem e aplicada antes da primeira pintura; empilhado, começa fechado; sem JavaScript o painel aparece e o botão some.
-11. **LY3-11** The painel SHALL mostrar o nome do deck com link para a página dele, os selos, o resumo de cripta e biblioteca e a lista compacta só de leitura com quantidade, nome e "Prévia" de cada carta.
-12. **LY3-12** WHEN uma resposta sugere cartas THEN the system SHALL mostrar cada uma num bloco com nome, link, marca de banida, "Prévia" e, se a carta está no deck, "Destacar", que abre o painel, leva à linha e a marca; nada disso grava no deck.
+10. **LY3-10** WHILE há ao menos 56rem, WHEN a pessoa usa "Exibir deck" / "Ocultar deck" THEN the system SHALL alternar o painel, informar o estado em `aria-expanded` e lembrar a escolha no navegador como o menu lateral, aplicada antes da primeira pintura; sem JavaScript o painel aparece e o botão some.
+11. **LY3-11** The painel SHALL mostrar o nome do deck com link para a página dele e a listagem da página do deck (Cripta e Biblioteca, com as contagens), corrida em uma coluna, com "Prévia" em cada carta e sem controles de edição, filtros ou modos de exibição.
+12. **LY3-12** WHEN uma resposta sugere cartas THEN the system SHALL mostrar cada uma num bloco com nome, link, marca de banida e "Prévia", mais "Destacar" só quando a carta está no deck, que mostra o painel (ou a aba "Deck"), leva à linha e a marca; nada disso grava no deck.
 13. **LY3-13** The system SHALL mostrar cada parte da resposta num bloco próprio com o rótulo escrito "Fato", "Inferência" ou "Opinião", além da cor, mantendo os números das fontes e os avisos já existentes (conflito, busca degradada, contexto reduzido, citação de carta).
 14. **LY3-14** The system SHALL recolher as fontes sob "N fontes citadas", indicando no título, com elas fechadas, quando há fonte não oficial; clicar num número de fonte SHALL abrir a lista na fonte (altera AST-12: antes a lista ficava aberta).
 15. **LY3-15** IF a resposta é recusa ou falha THEN the system SHALL mostrar só o motivo do sistema, sem blocos, cartas sugeridas, respostas rápidas nem texto do modelo.
 16. **LY3-16** The system SHALL manter a proposta de mudança e o botão "Aplicar" com a confirmação atual.
 17. **LY3-17** WHILE há deck, the system SHALL oferecer quatro atalhos por tema (sinergia da cripta, pontos fortes e fracos, otimizar lista, matchups) e, sob a última resposta, até duas respostas rápidas, todos de texto fixo que preenche o campo; WHILE há pergunta pendente SHALL desabilitá-los; sem deck não aparecem.
-18. **LY3-18** The system SHALL manter na tela "Nova conversa" (para o mesmo deck, quando houver), "Histórico" (conversas salvas, da mais nova para a mais antiga) e o campo de pergunta com botão de enviar no pé do chat; WHEN a resposta chega SHALL deixar a resposta nova à vista, sem perder o texto digitado nem o estado do painel.
+18. **LY3-18** The system SHALL manter na tela "Nova conversa" (para o mesmo deck, quando houver) e o campo de pergunta com botão de enviar no pé do chat, com Enter para enviar e Shift+Enter para quebrar linha; WHEN a resposta chega SHALL deixar a resposta nova à vista, sem perder o texto digitado nem o estado do painel, da aba e da gaveta.
+19. **LY3-19** WHEN a pessoa usa o botão "Histórico" THEN the system SHALL alternar uma gaveta que abre pela esquerda com as conversas salvas, da mais nova para a mais antiga, informando `aria-expanded`, levando o foco para ela e devolvendo ao botão ao fechar (botão, Esc ou clique fora); sem JavaScript as conversas continuam acessíveis em `/assistant` (mantém AST-02).
+20. **LY3-20** WHILE há deck e a área de conteúdo tem menos de 56rem, the system SHALL mostrar as abas "Assistente" (primeira, à esquerda, aberta por padrão) e "Deck", com um painel visível por vez, operáveis por teclado e com o estado anunciado, sem o botão "Exibir deck"; sem JavaScript SHALL empilhar os dois, o chat primeiro.
+21. **LY3-21** The system SHALL dar a esta tela o fundo em gradiente e os cartões de vidro fosco translúcido com desfoque, em classes próprias `assistant-glass*` que não afetem outra tela, com texto em contraste AA e superfície opaca sem suporte a desfoque, com transparência reduzida, contraste alto ou cores forçadas.
 
-**Independent Test**: abrir o assistente por um deck, perguntar, ocultar o deck, destacar uma carta sugerida, abrir o histórico.
+**Independent Test**: abrir o assistente por um deck, perguntar, ocultar o deck, destacar uma carta sugerida, abrir o histórico; em tela estreita, alternar as abas.
 
 ---
 
 ## Sources
 
 - Melhoria 1, pedido do dono: "Em outras telas, a exemplo: gostaria da barra de rolagem apenas dentro do elemento <main id=\"conteudo\"> e não na página toda."
-- Melhoria 2, resposta 1: "Quero tudo nesta demanda. Mantenha o layout o mais aderente a identidade visual da aplicação, mas atendendo a todos os elementos estruturais da proposta." - criteria LY3-08 a LY3-18
-- Melhoria 2, resposta 2 (conversa sem deck: painel some, chat em largura toda, sem botão): "ok" - criteria LY3-09
-- Melhoria 2, resposta 3 (lembrar o painel aberto ou fechado): "Semelhante é salvo o toggle do menu sidebar." - criteria LY3-10
-- Melhoria 2, resposta 4: "Não, esquerda o chatbot" - criteria LY3-08, LY3-18
-- Melhoria 2, resposta 5 (relato do coordenador): usar a identidade do app, chegando o mais perto possível das imagens; o dono achou o resultado das imagens interessante - criteria LY3-08, LY3-13
 - Melhoria 1, retorno do dono: "atualiza a branch com o código main. não estou mais vendo as melhorias do rodapé". Causa: `b2400d9` e `5465735` (ajuste Q4 de `footer-layout`) ficaram fora do PR 73; trazidos por cherry-pick. O Q4 substitui o pedido anterior de não tocar na versão.
 - Melhoria 2: protótipo `/tmp/lt-proto-assistente.html` e imagens `/tmp/lt-proto-img1.jpeg` (celular) e `/tmp/lt-proto-img2.jpeg` (computador). Diferença pedida: chat à esquerda (~70%), deck à direita com botão exibir/ocultar.
 
