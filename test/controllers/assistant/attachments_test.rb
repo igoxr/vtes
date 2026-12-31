@@ -27,6 +27,8 @@ class Assistant::AttachmentsTest < ActionDispatch::IntegrationTest
       assert_select "form[enctype='multipart/form-data']"
       assert_select "[class*=btn-outline]", count: 0
     end
+    # The row wraps only for the chosen file: the field takes what the two buttons leave.
+    assert_match(/\.assistant-composer \.form-control \{[^}]*flex: 1 1 0;/, Rails.root.join("app/assets/stylesheets/_components.scss").read)
   end
 
   test "ATT-02 takes the question and keeps the file" do

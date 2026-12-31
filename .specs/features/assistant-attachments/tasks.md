@@ -67,6 +67,6 @@ Proof: visita no navegador, banco descartável
 
 ## Handoff
 
-**Settled mid-build:** none
+**Settled mid-build:** none (o botão de remover entrou antes da S1, ATT-34)
 **Dispatched:** plan review (retornou: review.md, 4 achados corrigidos)
-**Walked:** none
+**Walked:** 2026-12-31, Chrome headless, banco descartável `vtes_walk_att`, login de um usuário criado por `runner`, `qwen3:4b` local, sem base de conhecimento. Anexar: botão com anel de foco, nome e "Remover" aparecem; remover limpa e mantém o texto; `.pdf` recusado limpa a escolha e pede de novo (ATT-07, C4). Enviar: campo e escolha limpos, nome e tamanho sob a pergunta; escolha feita enquanto a resposta não chegava sobreviveu à atualização e não passou para outra conversa (C2). Responder: "10 de 23 trechos" com quebras de linha preservadas (C3); a resposta levou 438 s. Larguras 1366 e 390: achado o composer em três linhas, corrigido e refotografado (C1).

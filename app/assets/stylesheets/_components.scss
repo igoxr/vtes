@@ -3675,7 +3675,8 @@ main:has(> .assistant-glass-wash) {
 }
 
 .assistant-composer .form-control {
-  flex: 1 1 auto;
+  /* Basis 0: the row wraps only for the chosen file, never for the field. */
+  flex: 1 1 0;
   min-inline-size: 0;
   border: 0;
   background: transparent;
