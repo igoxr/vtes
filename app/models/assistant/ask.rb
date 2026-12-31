@@ -18,7 +18,10 @@ module Assistant
       return refuse(:blank) if @content.empty?
       return refuse(:too_long) if @content.length > @settings.message_max_chars
 
-      @file = Upload.read(@attachment) if @attachment
+      if @attachment
+        @file = Upload.read(@attachment)
+        return refuse(@file.error) if @file.error
+      end
 
       @provider = Provider.for(@user, settings: @settings)
       question = store or return refuse(@refusal)

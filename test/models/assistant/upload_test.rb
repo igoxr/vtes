@@ -23,4 +23,42 @@ class Assistant::UploadTest < ActiveSupport::TestCase
 
     assert_equal "ab.txt", result.filename
   end
+
+  test "ATT-03 refuses any other extension" do
+    [ "a.pdf", "a.docx", "a.txt.exe", "semextensao", ".txt" ].each do |name|
+      assert_equal :attachment_type, read("x", name:).error, name
+    end
+  end
+
+  test "ATT-04 takes 307200 bytes and refuses one more without reading it" do
+    assert_nil read("x" * 307_200).error
+
+    param = upload("x" * 307_201)
+    def param.read(*) = raise("lido")
+
+    assert_equal :attachment_too_big, Assistant::Upload.read(param).error
+  end
+
+  test "ATT-05 refuses what is not readable text" do
+    { "vazio" => "", "só espaços" => " \n\t ", "Latin-1" => "a\xE7\xE3o", "NUL" => "a\u0000b", "escape" => "a\u001Bb",
+      "DEL" => "a\u007Fb" }.each do |label, content|
+      assert_equal :attachment_unreadable, read(content).error, label
+    end
+    assert_nil read("a\tb\fc\n").error
+  end
+
+  test "ATT-05 a name with NUL or bad bytes is cleaned instead of failing" do
+    [ "a\u0000.txt", "a\xFF.txt" ].each do |name|
+      param = upload("x")
+      param.define_singleton_method(:original_filename) { name }
+
+      assert_nil Assistant::Upload.read(param).error
+    end
+  end
+
+  test "ATT-06 refuses a value that is not an uploaded file" do
+    [ "texto", [ upload("x") ], { "a" => "b" } ].each do |value|
+      assert_equal :attachment_invalid, Assistant::Upload.read(value).error
+    end
+  end
 end

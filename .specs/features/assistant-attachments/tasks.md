@@ -19,7 +19,7 @@ Cada requisito tem ao menos um teste cujo nome começa pelo ID. `<m>` é `test/m
   Where: `filter_parameter_logging.rb`, `ask.rb` (`logger.silence`), `question.rb`.
   Tests: `<m>/attachment_test.rb` (15, 26, 27), `<i>` (25: log em debug e args do job; o `diagnostic` é provado na S5)
   Commit: `feat(assistant): anexo some com a conversa e fica fora dos logs`
-- [ ] **S3** Recusas de arquivo - ATT-03, ATT-04, ATT-05, ATT-06
+- [x] **S3** Recusas de arquivo - ATT-03, ATT-04, ATT-05, ATT-06
   Where: `upload.rb`, controller (`rack.tempfiles`), locales.
   Tests: `<m>/upload_test.rb` (03, 04 no limite e um byte acima, 05 com NUL, Latin-1, vazio, nome com NUL), `<c>/attachments_test.rb` (06 com array e nome repetido)
   Commit: `feat(assistant): recusar anexo de tipo, tamanho ou codificação inválidos`

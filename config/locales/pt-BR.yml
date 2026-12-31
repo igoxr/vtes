@@ -1715,6 +1715,11 @@ pt-BR:
       remove: "Remover"
     refusals:
       blank: "Escreva uma pergunta."
+      attachment_type: "Só arquivos .txt e .md."
+      attachment_too_big: "O arquivo passa de 300 KB."
+      attachment_unreadable: "O arquivo não é um texto legível em UTF-8."
+      attachment_invalid: "O anexo não pôde ser lido."
+      attachment_count: "Envie um arquivo por mensagem."
       too_long: "A pergunta passa do máximo de %{maximum} caracteres."
       pending: "Aguarde a resposta da pergunta anterior."
       limit: "Você chegou ao limite de %{limit} perguntas por dia."

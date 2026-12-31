@@ -7,6 +7,9 @@ class AssistantQuestionsController < ApplicationController
     deck = Current.user.decks.find(params[:deck_id]) if conversation.nil? && params[:deck_id].present?
     content = params.expect(question: %i[content])[:content]
     attachment = params.dig(:question, :attachment).presence
+    # Counted in what Rack saved: a repeated field name leaves only the last one in the params.
+    return refuse(:attachment_count, conversation, deck, content) if request.env["rack.tempfiles"].to_a.size > 1
+
     result = Assistant::Ask.new(user: Current.user, content:, conversation:, deck:, attachment:).call
 
     if result.ok?

@@ -50,7 +50,7 @@ Integração: nada muda em `Retrieval::HybridSearch`, `knowledge_chunks`, `Provi
 
 - **Purpose**: transforma o parâmetro enviado em texto aceito ou em um motivo de recusa.
 - **Interfaces**: `Upload.read(param) -> Upload::Result(filename, content, byte_size, error)`; `error` é `:attachment_invalid`, `:attachment_type`, `:attachment_too_big` ou `:attachment_unreadable`; `Upload::MAX_BYTES = 307_200`.
-- **Ordem**: é `ActionDispatch::Http::UploadedFile`; o nome é saneado antes de qualquer uso (`force_encoding(UTF_8).scrub("?")`, sem `[[:cntrl:]]`, porque o Rack entrega `%00` e `%FF` decodificados); extensão de `File.basename` do nome saneado; `param.size`; só então lê; `force_encoding(UTF_8).valid_encoding?`; tira BOM; `\r\n` e `\r` viram `\n`; recusa `/[[:cntrl:]&&[^\t\n\r\f]]/`; recusa só espaços. `filename` cortado em 255.
+- **Ordem**: é um arquivo enviado (responde a `original_filename`); o nome é saneado antes de qualquer uso (`force_encoding(UTF_8).scrub("?")`, sem `[[:cntrl:]]`, porque o Rack entrega `%00` e `%FF` decodificados); extensão de `File.basename` do nome saneado; `param.size`; só então lê; `force_encoding(UTF_8).valid_encoding?`; tira BOM; `\r\n` e `\r` viram `\n`; recusa `/[[:cntrl:]&&[^\t\n\r\f]]/`; recusa só espaços. `filename` cortado em 255.
 - `content_type` não é lido.
 
 ### Controller
