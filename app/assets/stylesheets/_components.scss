@@ -3537,6 +3537,8 @@ html:not([data-js]) .assistant-hint {
         position: relative;
         flex: 1 1 0;
         min-block-size: 0;
+        /* Keeps the content off the scrollbar, as far as it is from the card's left edge (LY3-28). */
+        padding-inline-end: var(--space-4);
         overflow-y: auto;
       }
     }
