@@ -1,5 +1,7 @@
 # Anexos no assistente Tasks
 
+**Approved**: 2026-12-31 - user: "aprovo as 9 fatias e incluir o botão de remover"
+
 **Slice gate**: `bin/rails test test/models/assistant test/controllers/assistant test/integration/assistant_attachments_test.rb`
 **Run all**: `bin/rails test test/models/assistant test/controllers/assistant test/integration/assistant_attachments_test.rb -v`
 **Build**: `bin/rails dartsass:build; bin/rubocop; bin/bundler-audit; bin/importmap audit; bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error; bin/rails test; env RAILS_ENV=test bin/rails db:seed:replant`
@@ -8,9 +10,9 @@ Cada requisito tem ao menos um teste cujo nome começa pelo ID. `<m>` é `test/m
 
 ## Slices
 
-- [ ] **S1** Anexar um .txt, guardar e ver o nome na pergunta - ATT-01, ATT-02, ATT-08, ATT-09
+- [ ] **S1** Anexar um .txt, guardar e ver o nome na pergunta - ATT-01, ATT-02, ATT-08, ATT-09, ATT-34
   Where: migração `create_assistant_attachments` (só dev e teste), `db/schema.rb`, `attachment.rb`, `upload.rb` (caminho feliz, nome saneado, normalização), `ask.rb`, `assistant_questions_controller.rb`, `_form`, `_question`, `assistant_controller.js`, `_components.scss`, `IconComponent` (clipe, se faltar), locales.
-  Tests: `<c>/attachments_test.rb` (01, 02, 09), `<m>/upload_test.rb` (02, 08), `<i>` criado aqui com o caminho ponta a ponta (02)
+  Tests: `<c>/attachments_test.rb` (01, 02, 09, 34), `<m>/upload_test.rb` (02, 08), `<i>` criado aqui com o caminho ponta a ponta (02)
   Gate also runs: `bin/rails test test/integration/layout_0_6_3_assistant_test.rb`
   Commit: `feat(assistant): anexar um arquivo de texto à pergunta`
 - [ ] **S2** Apagar junto e não vazar - ATT-15, ATT-25, ATT-26, ATT-27
@@ -58,6 +60,9 @@ Proof: visita no navegador, banco descartável
 **C2** - A escolha do arquivo sobrevive à atualização da página quando a resposta chega, some após envio ou recusa e não passa para outra conversa (ATT-07)
 Proof: visita no navegador, banco descartável
 **C3** - Trechos com quebras de linha preservadas na tela (ATT-23)
+Proof: visita no navegador, banco descartável
+
+**C4** - O botão "Remover" aparece ao escolher o arquivo, limpa a escolha sem enviar e mantém o texto (ATT-34)
 Proof: visita no navegador, banco descartável
 
 ## Handoff

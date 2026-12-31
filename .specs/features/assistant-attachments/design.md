@@ -108,6 +108,7 @@ Uma PORO sem banco, com as três regras sobre trechos.
 
 - `_form`: `multipart: true`; dentro de `.assistant-composer`, antes do campo, um `<label class="btn btn-secondary">` com ícone de clipe envolvendo `<input type="file" name="question[attachment]" accept=".txt,.md">` visualmente escondido e focável (`aria-label`, `aria-describedby` no texto de tipos e tamanho; anel de foco por `:focus-within`). Sem JavaScript o input nativo fica visível (`html:not([data-js])`).
 - Nome escolhido num `<span aria-live="polite">` junto, preenchido por `assistant#picked`.
+- Botão "Remover" (`Components::ButtonComponent`, `type="button"`, preenchido), nascido `hidden`, mostrado por `picked`; `assistant#removeFile` zera o `value` do input e o nome, esconde o botão e devolve o foco ao input (ATT-34). Sem JavaScript ele não aparece.
 - Input e nome ficam num bloco `data-turbo-permanent` com id por conversa (`question_attachment_<id|new>`): a atualização da página quando a resposta chega não perde a escolha, e o arquivo não passa para outra conversa. `assistant#sent` limpa o bloco no sucesso e na recusa (ATT-07).
 - Aviso de chave própria (ATT-31): `@remote_credential`, carregado em `AssistantPage#load_workspace`; uma linha sob o composer sempre que há chave ativa, o que cobre o controle e a conversa que já tem anexo.
 - `_question`: sob o balão, nome (`truncate` 120) e tamanho do anexo da própria pergunta (ATT-09).
@@ -168,7 +169,7 @@ Recusas acontecem antes de qualquer escrita; a cota é consumida depois do anexo
 | "fato" que cita anexo e guia fica "fato" | `guard.rb` `judge` | Afirmação de guia com rótulo forte | É o que ATT-20 pede |
 | Corpo de requisição sem teto no app | `AssistantQuestionsController` | Upload enorme é gravado em disco antes da recusa | `Upload` recusa pelo tamanho sem ler; teto de corpo no proxy fica fora desta demanda |
 | Página lê o texto de cada anexo citado | `_attachment_excerpts` | Até 300 KB por anexo a cada carga | Aceitável no uso de um jogador; anexos memoizados por página |
-| Não há controle para desfazer a escolha do arquivo antes de enviar | composer | Quem escolheu errado precisa escolher outro ou recarregar | Nenhum critério pede; pendência para o dono |
+| O gesto de remover é só de JavaScript | composer | O teste do repositório não executa JavaScript (AD-014) | O teste confere a marcação; o gesto é conferido no navegador (C4) |
 
 ---
 

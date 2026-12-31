@@ -1,6 +1,6 @@
 # Anexos de texto nas perguntas do assistente (item 88)
 
-**Approved**: 2026-12-31 - user: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (relato do coordenador)
+**Approved**: 2026-12-31 - user: "aprovo a spec dos anexos como está"
 
 ## Problem Statement
 
@@ -59,6 +59,7 @@ Todas as perguntas foram respondidas (`## Answers`); o texto das opções está 
 
 Resposta do dono, transmitida pelo coordenador nesta demanda: "aceito as recomendações nas 5 perguntas dos anexos". As cinco opções abaixo são a transcrição do coordenador.
 
+- Q19 Desfazer a escolha do arquivo: "aprovo as 9 fatias e incluir o botão de remover" - criteria ATT-34
 - Q1 Quando: "aceito as recomendações nas 5 perguntas dos anexos" (demanda própria depois da 0.6.3, ex.: 0.7.0) - Out of Scope
 - Q2 Formatos: "aceito as recomendações nas 5 perguntas dos anexos" (só texto: .txt e .md) - criteria ATT-02, ATT-03
 - Q3 Como ler: "aceito as recomendações nas 5 perguntas dos anexos" (busca só os trechos relevantes, não resume o arquivo) - criteria ATT-11, ATT-12, ATT-21
@@ -98,6 +99,7 @@ Resposta do dono, transmitida pelo coordenador nesta demanda: "aceito as recomen
 8. **ATT-08** WHEN um anexo é aceito THEN the system SHALL guardá-lo no banco ligado à conversa e à pergunta, sem BOM e com quebras de linha normalizadas para `\n`, sem gem nova.
 9. **ATT-09** WHEN a conversa mostra uma pergunta que trouxe anexo THEN the system SHALL exibir o nome do arquivo (cortado em 120 caracteres) e o tamanho junto da pergunta.
 10. **ATT-10** The system SHALL exigir o texto da pergunta mesmo com anexo, dentro do limite de `ASSISTANT_MESSAGE_MAX_CHARS`.
+11. **ATT-34** WHEN o usuário usa o botão "Remover" do arquivo escolhido e ainda não enviado THEN the system SHALL limpar a escolha sem enviar nada, manter o texto digitado e voltar o controle ao estado vazio; o botão SHALL ser preenchido, sem contorno, e aparecer só quando há arquivo escolhido.
 
 **Independent Test**: anexar um `.txt` de 121 mil caracteres com uma pergunta curta e ver a pergunta aceita com o nome do arquivo.
 
