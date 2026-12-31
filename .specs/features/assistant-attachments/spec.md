@@ -23,9 +23,9 @@ A mensagem ao assistente para em 2000 caracteres (`ASSISTANT_MESSAGE_MAX_CHARS`)
 | Aumentar `ASSISTANT_MESSAGE_MAX_CHARS` ou transformar texto colado em anexo | O pedido é anexar arquivo |
 | Baixar, editar ou apagar um anexo isolado | Q4: some com a conversa |
 | Publicar o anexo na base de conhecimento ou usá-lo em outra conversa | Dado privado de um usuário |
-| Enviar o perfil de estilo do jogador ao assistente | O assistente hoje não o lê (ver Assumptions, estilo) |
+| Enviar o perfil de estilo do jogador ao assistente | O assistente hoje não o lê (Q14) |
 | Fluxo de exclusão de conta | Não há rota que apague conta; o anexo cai junto com a conversa |
-| Bump de versão, push, PR e deploy | Demanda própria depois da 0.6.3 (Q1); release pede autorização |
+| Push, PR, merge, tag e deploy | Operações remotas pedem autorização; a versão 0.7.0 é aplicada no fechamento (AD-064) |
 
 ---
 

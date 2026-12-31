@@ -10,11 +10,12 @@ Cada requisito tem ao menos um teste cujo nome começa pelo ID. `<m>` é `test/m
 
 - [ ] **S1** Anexar um .txt, guardar e ver o nome na pergunta - ATT-01, ATT-02, ATT-08, ATT-09
   Where: migração `create_assistant_attachments` (só dev e teste), `db/schema.rb`, `attachment.rb`, `upload.rb` (caminho feliz, nome saneado, normalização), `ask.rb`, `assistant_questions_controller.rb`, `_form`, `_question`, `assistant_controller.js`, `_components.scss`, `IconComponent` (clipe, se faltar), locales.
-  Tests: `<c>/attachments_test.rb` (01, 02, 09), `<m>/upload_test.rb` (02, 08)
+  Tests: `<c>/attachments_test.rb` (01, 02, 09), `<m>/upload_test.rb` (02, 08), `<i>` criado aqui com o caminho ponta a ponta (02)
+  Gate also runs: `bin/rails test test/integration/layout_0_6_3_assistant_test.rb`
   Commit: `feat(assistant): anexar um arquivo de texto à pergunta`
 - [ ] **S2** Apagar junto e não vazar - ATT-15, ATT-25, ATT-26, ATT-27
   Where: `filter_parameter_logging.rb`, `ask.rb` (`logger.silence`), `question.rb`.
-  Tests: `<m>/attachment_test.rb` (15, 26, 27), `<i>` (25: log em debug, args do job, diagnostic)
+  Tests: `<m>/attachment_test.rb` (15, 26, 27), `<i>` (25: log em debug e args do job; o `diagnostic` é provado na S5)
   Commit: `feat(assistant): anexo some com a conversa e fica fora dos logs`
 - [ ] **S3** Recusas de arquivo - ATT-03, ATT-04, ATT-05, ATT-06
   Where: `upload.rb`, controller (`rack.tempfiles`), locales.
@@ -26,7 +27,7 @@ Cada requisito tem ao menos um teste cujo nome começa pelo ID. `<m>` é `test/m
   Commit: `feat(assistant): recusa de pergunta com anexo não consome cota`
 - [ ] **S5** O modelo lê os trechos - ATT-11, ATT-13, ATT-16, ATT-17
   Where: `excerpts.rb`, `evidence.rb`, `context.rb`, `answerer.rb`, `prompts.rb`.
-  Tests: `<m>/excerpts_test.rb` (11, 13), `<m>/context_test.rb` (16 com delimitador e rótulo forjado, 17)
+  Tests: `<m>/excerpts_test.rb` (11, 13), `<m>/context_test.rb` (16 com delimitador e rótulo forjado, 17), `<i>` (25: `diagnostic` e log depois do `Answerer`, em sucesso e em falha)
   Commit: `feat(assistant): enviar trechos do anexo ao modelo`
 - [ ] **S6** Busca por palavras e espaço de leitura - ATT-12, ATT-14, ATT-22, ATT-28
   Where: `excerpts.rb`, `context.rb`, `settings.rb`, `config/deploy.yml`.
@@ -43,7 +44,12 @@ Cada requisito tem ao menos um teste cujo nome começa pelo ID. `<m>` é `test/m
 - [ ] **S9** Mostrar o que foi lido e avisar da chave própria - ATT-23, ATT-30, ATT-31, ATT-33
   Where: `_answer`, `_attachment_excerpts`, `assistant_helper.rb`, `assistant_page.rb`, `_form`, `_components.scss`, locales.
   Tests: `<c>/attachments_test.rb` (23 com `<script>` e linhas, 30 também em recusa, 31, 33 com anexo apagado)
+  Gate also runs: `bin/rails test test/integration/layout_0_6_3_assistant_test.rb`
   Commit: `feat(assistant): mostrar os trechos lidos do anexo`
+
+## Fechamento
+
+Versão 0.7.0 (MINOR), definida pelo coordenador. Não entra em nenhuma fatia: `VERSION` e `CHANGELOG.md` mudam no fechamento, depois do rebase, com `bin/bump minor` e `bin/check-version --base main` (AD-064, `docs/versioning.md`). Migração em produção e backup só com aprovação do dono.
 
 ## Checks
 

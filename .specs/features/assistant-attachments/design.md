@@ -113,7 +113,7 @@ Uma PORO sem banco, com as três regras sobre trechos.
 - `_question`: sob o balão, nome (`truncate` 120) e tamanho do anexo da própria pergunta (ATT-09).
 - `_attachment_excerpts` (parcial nova), fora do `if answer["refusal"]` de `_answer`: "N de M trechos do anexo lidos", `<details>` com cada trecho, `id` `dom_id(question, "A12")`, texto escapado em `<p class="assistant-attachment-passage">`, regra nova em `_components.scss` com `white-space: pre-wrap; overflow-wrap: anywhere`. Sem o anexo no banco: "Anexo já apagado".
 - `_answer`: parte que cita `A#` ganha link "Seu anexo, linhas a-b" (abre o `details` por `assistant#reveal`); `citation_numbers` exclui `level == "anexo"`.
-- O texto dos trechos vem de `Excerpts.split` sobre o anexo guardado, lido só para os ids citados em `answer["attachment"]` da própria conversa.
+- O texto dos trechos vem de `Excerpts.split` sobre o anexo guardado, lido só para os ids citados em `answer["attachment"]` da própria conversa. Se as linhas do trecho recalculado não batem com as gravadas (a regra de divisão mudou), a tela mostra o intervalo de linhas gravado, lido do arquivo.
 
 ---
 
@@ -163,6 +163,7 @@ Recusas acontecem antes de qualquer escrita; a cota é consumida depois do anexo
 | Concern | Location | Impact | Mitigation |
 | --- | --- | --- | --- |
 | Prazo apertado no modelo local | `ASSISTANT_LOCAL_TIMEOUT_SECONDS` 600 | 12000 caracteres: 148 s de leitura e até uns 260 s de saída, medidos aqui em CPU | Falha com o motivo de tempo e cota devolvida (já existe); limite ajustável por ambiente |
+| Tamanho do bloco no modelo local | `ASSISTANT_OLLAMA_CONTEXT_LENGTH` 8192 | 12000 caracteres mais o prompt deram 3946 tokens no `qwen3:4b` (2026-12-31); cabem com os 700 de saída | Texto com mais tokens por caractere ainda tem folga de cerca de 3500 |
 | Resposta anterior pode repetir texto do anexo no histórico | `context.rb` `history` | Paráfrase chega à classificação | É texto do modelo, dentro de `<<<DADOS`; os trechos em si não vão |
 | "fato" que cita anexo e guia fica "fato" | `guard.rb` `judge` | Afirmação de guia com rótulo forte | É o que ATT-20 pede |
 | Corpo de requisição sem teto no app | `AssistantQuestionsController` | Upload enorme é gravado em disco antes da recusa | `Upload` recusa pelo tamanho sem ler; teto de corpo no proxy fica fora desta demanda |
@@ -176,6 +177,7 @@ Recusas acontecem antes de qualquer escrita; a cota é consumida depois do anexo
 | Decision | Choice | Rationale |
 | --- | --- | --- |
 | Armazenamento | Coluna `text` em tabela própria | Active Storage deixaria blobs órfãos com `delete_all` |
-| Trechos | Calculados na hora, não gravados | 300 KB dividem em milissegundos; nada a migrar quando a regra mudar |
+| Trechos | Calculados na hora, não gravados | 300 KB dividem em milissegundos; sem tabela de trechos para migrar |
+| Regra que cita só o deck | A isenção do AST-15 continua para parte sem anexo | ATT-18 trata da parte que cita o anexo; não é defeito manter a regra apoiada só em dado do deck |
 | Busca | Ruby, em memória | Cerca de 500 trechos no máximo; a regra fica testável sem banco |
 | Id do trecho | Posição no arquivo (`A57`) | Identifica o mesmo trecho ao exibir, inclusive em linha fatiada |
