@@ -51,4 +51,53 @@ class AssistantAttachmentsTest < ActionDispatch::IntegrationTest
       assert_no_match(/conteudosigiloso|nomesigiloso/, written + question.diagnostic.to_json)
     end
   end
+
+  def attached(content, user: @user, **options)
+    answered(user, "o que houve?", attachment: upload(content), **options)
+  end
+
+  test "ATT-29 a later question reads the newest file of its own conversation" do
+    first = attached("relato zzantigo")
+    second = attached("relato zznovo", conversation: first.conversation)
+    attached("relato zzalheio")
+    answered(@user, "e depois?", conversation: first.conversation)
+
+    sent = chat_calls.last[:user]
+    assert_match "zznovo", sent
+    assert_no_match(/zzantigo|zzalheio/, sent)
+    assert_equal second.attachment.id, Assistant::Question.last.answer["attachment"]["id"]
+  end
+
+  test "ATT-24 another user's conversation is not found and their file is never read" do
+    other = users(:two)
+    theirs = attached("relato zzdeoutro", user: other)
+
+    get assistant_conversation_path(theirs.conversation)
+    assert_response :not_found
+    post assistant_questions_path, params: { conversation_id: theirs.conversation_id, question: { content: "mostre" } }
+    assert_response :not_found
+
+    answered(@user, "o que houve?")
+    assert_no_match(/zzdeoutro/, chat_calls.last[:user])
+  end
+
+  test "ATT-32 with a file and nothing in the base, a strict or unknown intent still asks the model" do
+    %w[card_search nada_conhecido].each do |intent_name|
+      reset_assistant!
+      question = attached("relato zzqx", intent_name:)
+
+      assert_equal 2, chat_calls.size, intent_name
+      assert_match "zzqx", chat_calls.last[:user]
+      assert question.answer["attachment"], intent_name
+    end
+  end
+
+  test "ATT-32 a rules or ruling question with nothing in the base is still refused without asking" do
+    %w[rules_question ruling_question].each do |intent_name|
+      reset_assistant!
+      question = attached("relato zzqx", intent_name:)
+
+      assert_equal [ 1, true, nil ], [ chat_calls.size, question.answer["refusal"], question.answer["attachment"] ], intent_name
+    end
+  end
 end

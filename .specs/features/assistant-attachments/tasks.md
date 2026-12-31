@@ -39,7 +39,7 @@ Cada requisito tem ao menos um teste cujo nome começa pelo ID. `<m>` é `test/m
   Where: `guard.rb`, `answerer.rb`.
   Tests: `<m>/guard_test.rb` (18 com `[D1, A3]` e em conflito, 20), `<c>/attachments_test.rb` (19, 21)
   Commit: `feat(assistant): anexo sustenta fato da partida e nunca regra`
-- [ ] **S8** Perguntas seguintes, base vazia e isolamento - ATT-24, ATT-29, ATT-32
+- [x] **S8** Perguntas seguintes, base vazia e isolamento - ATT-24, ATT-29, ATT-32
   Where: `answerer.rb`.
   Tests: `<i>` (24, 29, 32 com intenção desconhecida e com pergunta de regra)
   Commit: `feat(assistant): reusar o anexo mais recente da conversa`

@@ -68,7 +68,8 @@ module Assistant
       def respond(intent, query, result)
         context = Context.new(question: @question, hits: result.hits, provider: @provider, settings: @settings, deck:,
                               attachment:, queries: [ @question.content, query ])
-        called = !(Guard::STRICT.include?(intent) && result.hits.empty?)
+        # The file is evidence for anything but a rule (ATT-32).
+        called = result.hits.any? || !Guard::STRICT.include?(intent) || (attachment.present? && !RULES_INTENTS.include?(intent))
         if (sent = context.excerpts)
           @diagnostic.merge!("excerpts_sent" => sent["excerpts"].size, "excerpts_total" => sent["total"])
         end
@@ -90,7 +91,13 @@ module Assistant
         @diagnostic["category"] = Reason.for_refusal(**counts) if answer["refusal"]
       end
 
-      def attachment = Attachment.find_by(question_id: @question.id)
+      # The newest file of this conversation, as of this question (ATT-24, ATT-29).
+      def attachment
+        return @attachment if defined?(@attachment)
+
+        @attachment = Attachment.where(conversation_id: @question.conversation_id, question_id: ..@question.id)
+                                .order(:question_id).last
+      end
 
       # The owner's own deck; gone once deleted (AST-10).
       def deck
