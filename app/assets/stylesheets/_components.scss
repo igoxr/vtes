@@ -3514,13 +3514,18 @@ html:not([data-js]) .assistant-hint {
         min-block-size: 0;
       }
 
-      /* The chat card never scrolls: only its thread does (LY3-25). */
-      html[data-js] .assistant-layout > .assistant-history,
-      html[data-js] .assistant-layout > .assistant-deck {
+      html[data-js] .assistant-layout > .assistant-history {
         overflow-y: auto;
       }
 
-      html[data-js] .assistant-scroll {
+      /* The chat and deck cards never scroll: only the box inside them does (LY3-25, LY3-26). */
+      html[data-js] .assistant-layout--deck > .assistant-deck {
+        display: flex;
+        flex-direction: column;
+      }
+
+      html[data-js] .assistant-scroll,
+      html[data-js] .assistant-deck-scroll {
         /* relative: its .visually-hidden texts are absolute and, placed by the blurred card outside
            the thread, would stretch whatever scrolls around it. */
         position: relative;

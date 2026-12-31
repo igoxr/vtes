@@ -126,9 +126,11 @@
             <span class="assistant-avatar" aria-hidden="true"><%= render Components::IconComponent.new(:layers, size: 18) %></span>
             <div class="assistant-card-title"><h2><%= link_to deck.name, deck_path(deck) %></h2></div>
           </header>
-          <% sections.each do |section| %>
-            <%= render Components::DeckSectionComponent.new(section:) %>
-          <% end %>
+          <div class="assistant-deck-scroll">
+            <% sections.each do |section| %>
+              <%= render Components::DeckSectionComponent.new(section:) %>
+            <% end %>
+          </div>
         </aside>
       <% end %>
     </div>

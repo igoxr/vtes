@@ -94,6 +94,7 @@ Relato do coordenador: Enter envia, rolagens separadas, sem microfone e emoji e 
 - Melhoria 2, celular: "No Celular deve acompanhar o comportamento da tela grande, como há pouco foi descrito." - criteria LY3-20 (R3 sem resposta própria; o coordenador aplicou R2)
 - Melhoria 2, ajuste da estrutura: "Ajuste o painel do deck no assistente, analise os elementos na imagem, e tente deixar estruturalmente mais próximo da proposta." - criteria LY3-13, LY3-17, LY3-18, LY3-24 (a imagem é um recorte da proposta; "Adicionar ao Deck" segue fora pela resposta P2)
 - Melhoria 2, rolagem do chat: "a section .assistant-chat .card .assistant-glass não deveria ter scroll, pois está tendo dois scrolls (div.assistant-scroll)." - criteria LY3-25
+- Melhoria 3, painel do deck: "As sections .card .deck-detail-section .deck-detail-section--crypt e .card .deck-detail-section .deck-detail-section--library de dentro de aside .assistant-deck .card .assistant-glass deveriam estar dentro de uma div com scroll, semelhante a div.assistant-scroll" - criteria LY3-26
 
 ## User Stories
 
@@ -137,6 +138,7 @@ Relato do coordenador: Enter envia, rolagens separadas, sem microfone e emoji e 
 23. **LY3-23** The system SHALL gravar no deck só por ação do usuário (controles do painel ou "Aplicar"), sem gastar cota do assistente na edição manual; a pergunta seguinte usa o deck atualizado e uma proposta feita sobre o deck antigo é recusada como desatualizada.
 24. **LY3-24** The system SHALL dar ao painel do chat um cabeçalho com selo, "Assistente", "Contexto: <deck>", "Nova conversa" e "Histórico" lado a lado e as ações secundárias (apagar, chave de provedor) num menu; mostrar a pergunta como balão à direita e a resposta assinada "Assistente"; a carta sugerida com nome, tipo e botões, e as fontes num bloco "Fontes"; o painel do deck SHALL ter o mesmo cabeçalho, visível ao rolar a lista.
 25. **LY3-25** WHILE chat e painéis rolam separados, the system SHALL rolar no cartão do chat só a conversa, sem rolagem no próprio cartão nem, com altura suficiente, em `main`.
+26. **LY3-26** WHILE o painel do deck rola separado, the system SHALL manter o cabeçalho do painel fixo e rolar cripta e biblioteca numa caixa própria, sem rolagem no cartão do painel.
 
 **Independent Test**: abrir o assistente por um deck, perguntar, ocultar o deck, destacar uma carta sugerida, abrir o histórico; em tela estreita, alternar as abas.
 

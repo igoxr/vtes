@@ -244,7 +244,7 @@ class Layout063AssistantTest < ActionDispatch::IntegrationTest
     assert_select ".assistant-chat > .assistant-form:last-child"
     assert_select ".assistant-toolbar form[data-turbo-confirm] button", /Apagar/
     assert_select "#assistant-thread-scroll[data-controller=scroll]"
-    assert_includes css, "html[data-js] .assistant-scroll{position:relative;flex:1 1 0;min-block-size:0;overflow-y:auto}"
+    assert_includes css, "html[data-js] .assistant-scroll,html[data-js] .assistant-deck-scroll{position:relative;flex:1 1 0;min-block-size:0;overflow-y:auto}"
     assert_includes Rails.root.join("app/javascript/controllers/scroll_controller.js").read, "${this.element.id}"
   end
 
@@ -301,9 +301,18 @@ class Layout063AssistantTest < ActionDispatch::IntegrationTest
   end
 
   test "LY3-25 in the chat card only the thread scrolls" do
-    assert_includes css, "html[data-js] .assistant-layout>.assistant-history,html[data-js] .assistant-layout>.assistant-deck{overflow-y:auto}"
+    assert_includes css, "html[data-js] .assistant-layout>.assistant-history{overflow-y:auto}"
     assert_no_match(/\.assistant-layout>(\.card|\.assistant-chat)[^{}]*\{[^}]*overflow/, css)
-    assert_includes css, "html[data-js] .assistant-scroll{position:relative;flex:1 1 0;min-block-size:0;overflow-y:auto}"
+    assert_includes css, "html[data-js] .assistant-scroll,html[data-js] .assistant-deck-scroll{position:relative;flex:1 1 0;min-block-size:0;overflow-y:auto}"
+  end
+
+  test "LY3-26 the deck panel keeps its header and scrolls crypt and library in their own box" do
+    get assistant_conversation_path(conversation, panel: "deck")
+
+    assert_select ".assistant-deck > header.assistant-card-header + div.assistant-deck-scroll:last-child > section.deck-detail-section", 2
+    assert_includes css, "html[data-js] .assistant-layout--deck>.assistant-deck{display:flex;flex-direction:column}"
+    assert_includes css, "html[data-js] .assistant-scroll,html[data-js] .assistant-deck-scroll{position:relative;flex:1 1 0;min-block-size:0;overflow-y:auto}"
+    assert_no_match(/\.assistant-layout(--deck)?>(\.card|\.assistant-deck)[^{}]*\{[^}]*overflow/, css)
   end
 
   private
