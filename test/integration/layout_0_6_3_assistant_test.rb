@@ -328,6 +328,29 @@ class Layout063AssistantTest < ActionDispatch::IntegrationTest
     assert_match(/\.assistant-scroll,html\[data-js\] \.assistant-deck-scroll\{[^}]*padding-inline-end:var\(--space-4\);overflow-y:auto;scrollbar-gutter:stable\}/, css)
   end
 
+  test "LY3-29 a suggested card shows thumbnail, title, subtitle and the buttons in a row" do
+    crypt = make_card(100_003, "Calebros", kind: :crypt, crypt_group: "6", capacity: 7)
+    crypt.clans << Clan.find_or_create_by!(name: "Nosferatu")
+    id = answered(@user, "Sugira", deck: @deck, reply: suggestion(crypt.name, @card.name)).conversation.id
+    previous = Rails.configuration.x.card_images_dir
+
+    Dir.mktmpdir do |dir|
+      File.binwrite(File.join(dir, Catalog::CardImage.file_name(crypt)), "x")
+      Rails.configuration.x.card_images_dir = dir
+      get assistant_conversation_path(id)
+    end
+
+    assert_select ".assistant-suggestion:first-child > img.assistant-suggestion-thumb[src=?][alt='']", Catalog::CardImage.path(crypt)
+    assert_select ".assistant-suggestion:last-child > span.assistant-suggestion-thumb[aria-hidden=true]"
+    assert_select ".assistant-suggestion-body > strong.assistant-suggestion-name + span.assistant-suggestion-type", "Nosferatu G6"
+    assert_select ".assistant-suggestion-actions > .deck-card-preview-toggle svg.icon-eye", 2
+    assert_select ".assistant-suggestion-actions > a.btn.btn-primary.assistant-highlight svg.icon-search", 1
+    assert_select ".assistant-suggestion form, .assistant-suggestion [class*=btn-outline]", 0
+    assert_includes css, ".assistant-suggestion-actions{display:flex;flex-wrap:wrap"
+  ensure
+    Rails.configuration.x.card_images_dir = previous
+  end
+
   private
     def suggestion(*names) = reply(parts: [ part("Sugiro") ], cards: names)
 

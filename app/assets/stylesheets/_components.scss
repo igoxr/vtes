@@ -3332,9 +3332,33 @@
   color: var(--text-secondary);
 }
 
-.assistant-suggestion-name {
-  display: grid;
-  flex: 1 1 10rem;
+/* A suggested card: thumbnail, then title, subtitle and the buttons in a row (LY3-29). */
+.assistant-suggestion {
+  display: flex;
+  gap: var(--space-3);
+  margin-block-end: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.assistant-suggestion-thumb {
+  flex: 0 0 2.5rem;
+  align-self: flex-start;
+  inline-size: 2.5rem;
+  aspect-ratio: 63 / 88;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--bg-surface-hover);
+  object-fit: cover;
+}
+
+.assistant-suggestion-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
 }
 
 .assistant-suggestion-type {
@@ -3342,12 +3366,11 @@
   font-size: var(--text-xs);
 }
 
-.assistant-suggestion {
+.assistant-suggestion-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: var(--space-2);
-  margin-block-end: var(--space-1);
+  margin-block-start: var(--space-2);
 }
 
 /* The head of each card (LY3-24): tile, title and, on the chat, the context and the actions. */

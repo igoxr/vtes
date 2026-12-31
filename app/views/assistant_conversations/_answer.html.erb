@@ -39,20 +39,29 @@
       <% types = @suggested_cards.to_a.index_by(&:id) %>
       <ul class="list-unstyled mb-0">
         <% answer["cards"].each do |card| %>
+          <% record = types[card["card_id"]] %>
           <li class="assistant-suggestion">
-            <span class="assistant-suggestion-name">
-              <%= link_to card["card"], card_path(card["card_id"]) %>
-              <% if type = types[card["card_id"]]&.card_type %><span class="assistant-suggestion-type"><%= type %></span><% end %>
-            </span>
-            <% if card["banned"] %><%= render Components::BadgeComponent.new(t("assistant.answer.banned"), variant: :secondary) %><% end %>
-            <%= render Components::ButtonComponent.new(t("deck_detail.preview.button"), variant: :secondary, size: :sm, icon: :eye, class: "deck-card-preview-toggle",
-                  aria: { label: t("deck_detail.preview.label", name: card["card"]), expanded: false, controls: "card-preview" },
-                  data: { action: "card-preview#toggle", card_preview_template_param: "card-preview-template-answer-#{card["card_id"]}" }) %>
-            <% if @deck_cards&.key?(card["card_id"]) %>
-              <%= link_to t("assistant.workspace.highlight"),
-                    workspace_path(question.conversation, panel: "deck", tab: "deck", highlight: card["card_id"], anchor: "deck-line-#{card["card_id"]}"),
-                    class: "btn btn-primary btn-sm assistant-highlight", data: { turbo_action: "replace" } %>
+            <% if record && Catalog::CardImage.available?(record) %>
+              <img class="assistant-suggestion-thumb" src="<%= Catalog::CardImage.path(record) %>" alt="" loading="lazy">
+            <% else %>
+              <span class="assistant-suggestion-thumb" aria-hidden="true"></span>
             <% end %>
+            <div class="assistant-suggestion-body">
+              <strong class="assistant-suggestion-name"><%= link_to card["card"], card_path(card["card_id"]) %></strong>
+              <% if card["banned"] %><%= render Components::BadgeComponent.new(t("assistant.answer.banned"), variant: :secondary) %><% end %>
+              <% if record %><span class="assistant-suggestion-type"><%= card_subtitle(record) %></span><% end %>
+              <%# "Adicionar" would go here, after the owner decides; it must confirm before it writes. %>
+              <div class="assistant-suggestion-actions">
+                <%= render Components::ButtonComponent.new(t("deck_detail.preview.button"), variant: :secondary, size: :sm, icon: :eye, class: "deck-card-preview-toggle",
+                      aria: { label: t("deck_detail.preview.label", name: card["card"]), expanded: false, controls: "card-preview" },
+                      data: { action: "card-preview#toggle", card_preview_template_param: "card-preview-template-answer-#{card["card_id"]}" }) %>
+                <% if @deck_cards&.key?(card["card_id"]) %>
+                  <%= render Components::ButtonComponent.new(t("assistant.workspace.highlight"), size: :sm, icon: :search, class: "assistant-highlight",
+                        href: workspace_path(question.conversation, panel: "deck", tab: "deck", highlight: card["card_id"], anchor: "deck-line-#{card["card_id"]}"),
+                        data: { turbo_action: "replace" }) %>
+                <% end %>
+              </div>
+            </div>
           </li>
         <% end %>
       </ul>
