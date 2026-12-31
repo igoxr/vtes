@@ -351,16 +351,21 @@ class Layout063AssistantTest < ActionDispatch::IntegrationTest
     Rails.configuration.x.card_images_dir = previous
   end
 
-  test "LY3-30 the panel's discipline marks have no border or background and keep the superior colour" do
-    assert_includes css, ".assistant-deck .deck-chip{border:0;background:rgba(0,0,0,0)}"
-    assert_match(/\.deck-chip--superior\{[^}]*color:var\(--accent-primary\)/, css)
-    assert_match(/\.deck-chip\{[^}]*border:1px solid var\(--border-subtle\)/, css)
-    assert_no_match(/\.assistant-deck \.deck-chip[^{}]*\{[^}]*[;{]color:/, css)
+  # LY3-30/31 began scoped to the panel; the owner then asked for the whole app.
+  test "LY3-30 discipline marks have no border or background anywhere and keep the superior colour" do
+    assert_match(/\.deck-chip\{display:inline-flex;padding:2px;color:var\(--text-secondary\)\}/, css)
+    assert_match(/\.deck-chip--superior\{color:var\(--accent-primary\)\}/, css)
   end
 
-  test "LY3-31 the panel's discipline icons have no trailing margin, other screens keep it" do
-    assert_includes css, ".assistant-deck .deck-chip svg.icon-krcg{margin-inline-end:0}"
-    assert_includes css, "svg.icon-krcg{margin-inline-end:var(--space-1)}"
+  test "LY3-31 no rule gives the KRCG icons a trailing margin, and a flex gap parts them from their names" do
+    assert_no_match(/svg\.icon-krcg[^{}]*\{[^}]*margin|(?<!:not\(\.)icon-krcg[^{}()]*\{[^}]*margin/, css)
+    assert_includes css, ".icon-label{display:inline-flex;align-items:center;gap:var(--space-1)}"
+    assert_includes css, ".card-attribute .icon:not(.icon-krcg),.card-detail-heading .icon:not(.icon-krcg){margin-inline-end:var(--space-1)}"
+
+    helper = ApplicationController.helpers
+    html = Nokogiri::HTML.fragment(helper.card_type_with_icons("Action"))
+    assert_equal 1, html.css("span.icon-label > svg.icon-krcg").size
+    assert_equal "Action", html.text
   end
 
   private

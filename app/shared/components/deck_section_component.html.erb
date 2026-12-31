@@ -88,7 +88,7 @@
             <% if line.types.any? %><%= tag.span class: "deck-line-types" do %>
               <% line.types.each do |type| %>
                 <% icon = Components::KrcgIconComponent.card_type(type) %>
-                <%= render Components::BadgeComponent.new(safe_join([ (render(icon) if icon), type ]), variant: :outline,
+                <%= render Components::BadgeComponent.new(helpers.icon_label((render(icon) if icon), type), variant: :outline,
                       class: class_names("deck-detail-type", type_class(type), ("visually-hidden" if quiet), ("deck-detail-type--single" if line.types.size == 1))) %>
               <% end %>
             <% end %><% end %>
