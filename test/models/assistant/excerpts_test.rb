@@ -38,4 +38,34 @@ class Assistant::ExcerptsTest < ActiveSupport::TestCase
     assert_equal %w[A1], Assistant::Excerpts.pick(split("um"), [ "um" ], room: 100).map(&:id)
     assert_nil Assistant::Excerpts.pick(split(long_text), [ "x" ], room: 700)
   end
+
+  def with_lines(**marked) = (1..50).map { |n| (marked[:"l#{n}"] || "linha neutra #{n} ").ljust(100, "x") }.join("\n")
+
+  test "ATT-12 ranks by the words of the question and of the English query, ignoring case and accents" do
+    excerpts = split(with_lines(l23: "o BLOQUEIO do ancião ", l37: "bleed with Govern the Unaligned "))
+
+    ranked = Assistant::Excerpts.rank(excerpts, [ "houve bloqueio do anciao?", "bleed govern" ])
+
+    assert_equal [ 5, 8 ], ranked.first(2).map(&:index).sort
+    picked = Assistant::Excerpts.pick(excerpts, [ "bloqueio ancião", "bleed govern" ], room: 2100)
+    assert_equal %w[A1 A5 A8 A10], picked.map(&:id)
+  end
+
+  test "ATT-12 never calls the embedding model" do
+    embeddings = Ai::Embeddings.method(:current)
+    Ai::Embeddings.define_singleton_method(:current) { |**| raise "embedding chamado" }
+
+    assert Assistant::Excerpts.rank(split("bleed"), [ "bleed" ]).any?
+  ensure
+    Ai::Embeddings.define_singleton_method(:current, embeddings)
+  end
+
+  test "ATT-14 with no matching word sends excerpts from along the file" do
+    excerpts = split(long_text(100))
+    picked = Assistant::Excerpts.pick(excerpts, [ "zzqx" ], room: 3200).map(&:index)
+
+    assert_equal [ 1, 20 ], picked.values_at(0, -1)
+    assert_operator picked.size, :>=, 4
+    assert_operator picked.each_cons(2).map { _2 - _1 }.max, :<=, 8
+  end
 end

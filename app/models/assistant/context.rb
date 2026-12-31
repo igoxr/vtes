@@ -64,18 +64,18 @@ module Assistant
         deck = @deck ? DeckContext.new(@deck).evidence : []
         history = Context.history(@question, settings: @settings)
         passages = @hits.each_with_index.map { Evidence.from_hit("S#{_2 + 1}", _1) }
-        attached = attached_evidence
+        attached = attached_evidence(deck)
         @reduced = false
 
         size = -> { render(history, passages, deck + attached).length }
-        while size.call > @provider.context_max_chars
+        while size.call > limit
           @reduced = true
           if history.any?
             history.shift
           elsif passages.size > 1
             passages.pop
           else
-            shorten(passages, size.call - @provider.context_max_chars)
+            shorten(passages, size.call - limit)
             break
           end
         end
@@ -84,11 +84,21 @@ module Assistant
         @body = render(history, passages, deck + attached)
       end
 
-      def attached_evidence
+      # The local model reads more when there is a file (ATT-22).
+      def limit
+        return @settings.local_attachment_context_max_chars if @attachment && !@provider.remote
+
+        @provider.context_max_chars
+      end
+
+      # Half of what the deck leaves is the file's (ATT-22, ATT-28).
+      def attached_evidence(deck)
         return [] unless @attachment
 
         all = Excerpts.split(@attachment.content)
-        picked = Excerpts.pick(all, @queries, room: @provider.context_max_chars / 2)
+        picked = Excerpts.pick(all, @queries, room: (limit - render([], [], deck).length) / 2)
+        raise Ai::Chat::Error.new(:deck_too_large) unless picked
+
         @excerpts = { "id" => @attachment.id, "total" => all.size,
                       "excerpts" => picked.map { { "id" => _1.id, "lines" => [ _1.first_line, _1.last_line ] } } }
         picked.map { Evidence.attachment(_1) }

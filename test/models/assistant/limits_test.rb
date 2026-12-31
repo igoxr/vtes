@@ -172,4 +172,10 @@ class Assistant::LimitsTest < ActiveJob::TestCase
     tasks = ActiveSupport::ConfigurationFile.parse(Rails.root.join("config/recurring.yml"))["production"]
     assert_equal [ "Assistant::PurgeJob", "every day at 4am" ], tasks["assistant_purge"].values_at("class", "schedule")
   end
+
+  test "ATT-22 the local limit with a file is a parameter, 12000 by default, passed to production" do
+    assert_equal 12_000, Assistant::Settings.from_env({}).local_attachment_context_max_chars
+    assert_equal 9000, Assistant::Settings.from_env({ "ASSISTANT_LOCAL_ATTACHMENT_CONTEXT_MAX_CHARS" => "9000" }).local_attachment_context_max_chars
+    assert_match "ASSISTANT_LOCAL_ATTACHMENT_CONTEXT_MAX_CHARS", Rails.root.join("config/deploy.yml").read
+  end
 end

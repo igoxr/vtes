@@ -24,6 +24,25 @@ module Assistant
       end
     end
 
+    STOPWORDS = %w[que com para por uma uns das dos nas nos mas foi sao como mais nao meu seu
+                   the and was for that this with you are].freeze
+
+    def self.words(text) = I18n.transliterate(text.to_s.downcase).scan(/[a-z0-9]{3,}/) - STOPWORDS
+
+    # Best match first, by rare words said often. Ties, no match included, come
+    # middle first, then quarters, so what fills the room is spread (ATT-12, ATT-14).
+    def self.rank(excerpts, queries)
+      bags = excerpts.map { words(_1.text).tally }
+      weights = words(queries.join(" ")).uniq.to_h do |term|
+        [ term, Math.log(1 + excerpts.size.fdiv(1 + bags.count { _1.key?(term) })) ]
+      end
+      bits = excerpts.size.bit_length
+      excerpts.each_with_index.sort_by do |_, position|
+        score = weights.sum { |term, weight| (count = bags[position].fetch(term, 0)) / (count + 1.2) * weight }
+        [ -score, position.to_s(2).rjust(bits, "0").reverse.to_i(2) ]
+      end.map(&:first)
+    end
+
     # What one takes in the data block: "[A12] " + text + the blank line.
     def self.cost(excerpt) = excerpt.id.length + excerpt.text.length + 5
 
@@ -34,7 +53,7 @@ module Assistant
       used = ends.sum { cost(_1) }
       return if used > room
 
-      others = (excerpts - ends).select do |excerpt|
+      others = (rank(excerpts, queries) - ends).select do |excerpt|
         next false if used + cost(excerpt) > room
 
         used += cost(excerpt)

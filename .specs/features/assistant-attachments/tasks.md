@@ -31,7 +31,7 @@ Cada requisito tem ao menos um teste cujo nome começa pelo ID. `<m>` é `test/m
   Where: `excerpts.rb`, `evidence.rb`, `context.rb`, `answerer.rb`, `prompts.rb`.
   Tests: `<m>/excerpts_test.rb` (11, 13), `<m>/context_test.rb` (16 com delimitador e rótulo forjado, 17), `<i>` (25: `diagnostic` e log depois do `Answerer`, em sucesso e em falha)
   Commit: `feat(assistant): enviar trechos do anexo ao modelo`
-- [ ] **S6** Busca por palavras e espaço de leitura - ATT-12, ATT-14, ATT-22, ATT-28
+- [x] **S6** Busca por palavras e espaço de leitura - ATT-12, ATT-14, ATT-22, ATT-28
   Where: `excerpts.rb`, `context.rb`, `settings.rb`, `config/deploy.yml`.
   Tests: `<m>/excerpts_test.rb` (12, 14), `<m>/context_test.rb` (22, 28), `<m>/limits_test.rb` (22)
   Commit: `feat(assistant): escolher trechos por palavras dentro do limite de leitura`
