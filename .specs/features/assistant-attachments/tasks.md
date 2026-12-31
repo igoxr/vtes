@@ -27,7 +27,7 @@ Cada requisito tem ao menos um teste cujo nome começa pelo ID. `<m>` é `test/m
   Where: controller, `ask.rb`, `assistant_controller.js`.
   Tests: `<c>/attachments_test.rb` (07: arquivo, cota, pendente, provedor; 10)
   Commit: `feat(assistant): recusa de pergunta com anexo não consome cota`
-- [ ] **S5** O modelo lê os trechos - ATT-11, ATT-13, ATT-16, ATT-17
+- [x] **S5** O modelo lê os trechos - ATT-11, ATT-13, ATT-16, ATT-17
   Where: `excerpts.rb`, `evidence.rb`, `context.rb`, `answerer.rb`, `prompts.rb`.
   Tests: `<m>/excerpts_test.rb` (11, 13), `<m>/context_test.rb` (16 com delimitador e rótulo forjado, 17), `<i>` (25: `diagnostic` e log depois do `Answerer`, em sucesso e em falha)
   Commit: `feat(assistant): enviar trechos do anexo ao modelo`

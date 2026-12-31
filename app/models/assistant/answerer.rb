@@ -26,7 +26,7 @@ module Assistant
       @diagnostic["hits"] = result.hits.size
       stage("generation")
       @record[:retrieved] = retrieved(result.hits)
-      answer, proposal = timed(:generation_ms) { respond(intent, result) }
+      answer, proposal = timed(:generation_ms) { respond(intent, query, result) }
 
       # A key that answered is not in error any more.
       UserLlmCredential.where(id: @provider.credential_id).update_all(last_error: nil) if @provider.credential_id
@@ -65,15 +65,21 @@ module Assistant
       end
 
       # A question that demands evidence and found none is not even sent (AST-18).
-      def respond(intent, result)
-        context = Context.new(question: @question, hits: result.hits, provider: @provider, settings: @settings, deck:)
-        reply = Guard::STRICT.include?(intent) && result.hits.empty? ? Reply::EMPTY : generate(context)
+      def respond(intent, query, result)
+        context = Context.new(question: @question, hits: result.hits, provider: @provider, settings: @settings, deck:,
+                              attachment:, queries: [ @question.content, query ])
+        called = !(Guard::STRICT.include?(intent) && result.hits.empty?)
+        if (sent = context.excerpts)
+          @diagnostic.merge!("excerpts_sent" => sent["excerpts"].size, "excerpts_total" => sent["total"])
+        end
+        reply = called ? generate(context) : Reply::EMPTY
 
         stage("validation")
         answer = Guard.new(reply, intent:, evidence: context.evidence, banlist: Banlist.current).call
         note(reply, context, answer)
         proposal = Proposal.new(deck, reply.changes, settings: @settings).call if deck
 
+        answer["attachment"] = context.excerpts if called && context.excerpts
         [ answer.merge("degraded" => result.degraded?, "reduced" => context.reduced?), proposal ]
       end
 
@@ -83,6 +89,8 @@ module Assistant
                            "parts_kept" => answer["parts"].size)
         @diagnostic["category"] = Reason.for_refusal(**counts) if answer["refusal"]
       end
+
+      def attachment = Attachment.find_by(question_id: @question.id)
 
       # The owner's own deck; gone once deleted (AST-10).
       def deck

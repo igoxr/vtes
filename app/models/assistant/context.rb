@@ -22,12 +22,20 @@ module Assistant
     # Below this a passage says nothing.
     MIN_PASSAGE = 500
 
-    def initialize(question:, hits:, provider:, settings:, deck: nil)
+    def initialize(question:, hits:, provider:, settings:, deck: nil, attachment: nil, queries: [])
       @question = question
       @deck = deck
       @hits = hits
       @provider = provider
       @settings = settings
+      @attachment = attachment
+      @queries = queries
+    end
+
+    # Which excerpts of the file went in, out of how many; never their text.
+    def excerpts
+      build
+      @excerpts
     end
 
     # What the model received, by id.
@@ -56,9 +64,10 @@ module Assistant
         deck = @deck ? DeckContext.new(@deck).evidence : []
         history = Context.history(@question, settings: @settings)
         passages = @hits.each_with_index.map { Evidence.from_hit("S#{_2 + 1}", _1) }
+        attached = attached_evidence
         @reduced = false
 
-        size = -> { render(history, passages, deck).length }
+        size = -> { render(history, passages, deck + attached).length }
         while size.call > @provider.context_max_chars
           @reduced = true
           if history.any?
@@ -71,8 +80,18 @@ module Assistant
           end
         end
 
-        @evidence = passages + deck
-        @body = render(history, passages, deck)
+        @evidence = passages + deck + attached
+        @body = render(history, passages, deck + attached)
+      end
+
+      def attached_evidence
+        return [] unless @attachment
+
+        all = Excerpts.split(@attachment.content)
+        picked = Excerpts.pick(all, @queries, room: @provider.context_max_chars / 2)
+        @excerpts = { "id" => @attachment.id, "total" => all.size,
+                      "excerpts" => picked.map { { "id" => _1.id, "lines" => [ _1.first_line, _1.last_line ] } } }
+        picked.map { Evidence.attachment(_1) }
       end
 
       def shorten(passages, excess)

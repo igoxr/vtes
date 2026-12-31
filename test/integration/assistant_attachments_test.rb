@@ -40,4 +40,15 @@ class AssistantAttachmentsTest < ActionDispatch::IntegrationTest
     assert_no_match(/conteudosigiloso|nomesigiloso/, written)
     assert_equal [ Assistant::Question.sole.id ], enqueued_jobs.sole[:args]
   end
+
+  test "ATT-25 the diagnostic and the logs of an answered or failed question carry counts only" do
+    [ reply, Ai::Chat::Error.new(:provider) ].each do |outcome|
+      script(intent, outcome)
+      question = ask(@user, "o que houve?", attachment: upload("conteudosigiloso", name: "nomesigiloso.txt")).question
+      written = logs { Assistant::AnswerJob.perform_now(question.id) }
+
+      assert_equal [ 1, 1 ], question.reload.diagnostic.values_at("excerpts_sent", "excerpts_total")
+      assert_no_match(/conteudosigiloso|nomesigiloso/, written + question.diagnostic.to_json)
+    end
+  end
 end
