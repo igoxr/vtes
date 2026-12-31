@@ -58,7 +58,9 @@
       <div class="page-bar"><%= yield :breadcrumb %><%= yield :page_actions %></div>
     <% end %>
     <%= render "partials/sidebar" %>
-    <main id="conteudo">
+    <%# The only scrolling area of the page (LY3-01): focusable so the skip link moves the arrow and
+        PageDown keys into it, without taking the focus on load. %>
+    <main id="conteudo" tabindex="-1" data-controller="scroll" data-action="scroll->scroll#save">
       <%= tag.div(flash[:alert], class: "alert alert-danger") if flash[:alert] %>
       <%= tag.div(flash[:notice], class: "alert alert-success") if flash[:notice] %>
       <%= yield %>

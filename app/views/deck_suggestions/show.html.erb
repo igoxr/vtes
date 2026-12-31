@@ -104,9 +104,11 @@ end %>
                       <%= t(".affinity.no_match") %>
                     <% else %>
                       <%= safe_join(affinity.matches.map { |match|
-                        safe_join([ dimension_icon(match.dimension, match.bucket),
-                          t(".affinity.#{match.dimension}", bucket: match.bucket == :none ? t(".affinity.no_discipline") : match.bucket,
-                            share: number_to_percentage(match.share.to_f * 100, precision: 1)) ])
+                        icon = dimension_icon(match.dimension, match.bucket)
+                        text = t(".affinity.#{match.dimension}", bucket: match.bucket == :none ? t(".affinity.no_discipline") : match.bucket,
+                          share: number_to_percentage(match.share.to_f * 100, precision: 1))
+                        # A clan glyph stays as it was: only the KRCG svgs lost their margin (LY3-31).
+                        match.dimension.to_s == "clan" ? safe_join([ icon, text ]) : icon_label(icon, text)
                       }, "; ") %>
                     <% end %>
                   </small>

@@ -26,9 +26,11 @@
         <% end %>
         <% if card.text.present? %><p class="deck-card-preview-card-text"><%= helpers.card_text(card) %></p><% end %>
       <% end %>
-      <dl class="deck-card-preview-attributes deck-card-preview-footer">
-        <dt><%= entry.footer_label %></dt><dd><%= entry.footer_value %></dd>
-      </dl>
+      <% if entry.footer_label %>
+        <dl class="deck-card-preview-attributes deck-card-preview-footer">
+          <dt><%= entry.footer_label %></dt><dd><%= entry.footer_value %></dd>
+        </dl>
+      <% end %>
       <% if local %>
         <div class="deck-card-preview-flip">
           <%= render Components::ButtonComponent.new(variant: :ghost, size: :sm, icon: :"arrow-repeat", title: t("deck_detail.preview.flip"),

@@ -1,0 +1,25 @@
+<%# locals: (question:, numbers:, citations:) %>
+<% official = ->(source) { Retrieval::HybridSearch::OFFICIAL_LEVELS.include?(source["level"]) } %>
+<div class="assistant-block assistant-block--sources">
+<p class="assistant-block-label"><%= t("assistant.answer.sources_label") %></p>
+<details class="assistant-sources">
+  <%# What is not official is told before opening (N3). %>
+  <summary><%= t("assistant.answer.sources", count: numbers.size) %><% unless numbers.keys.all? { official.(citations[_1]) } %> · <%= t("assistant.answer.has_unofficial") %><% end %></summary>
+  <ol class="list-unstyled small mb-0">
+    <% numbers.each do |id, number| %>
+      <% source = citations[id] %>
+      <li id="<%= dom_id(question, id) %>" class="mb-1">
+        [<%= number %>]
+        <%= link_to_if source["url"], source["source"], source["url"], rel: "noopener", target: "_blank" %>
+        · <%= t("assistant.answer.version", version: source["version"]) %>
+        <% if source["section"].present? %>· <%= source["section"] %><% end %>
+        · <%= source["level"] %><% unless official.(source) %> · <%= t("assistant.answer.unofficial") %><% end %>
+        <details>
+          <summary><%= t("assistant.answer.passage") %>: <%= source["title"] %></summary>
+          <p class="assistant-passage"><%= source["passage"] %></p>
+        </details>
+      </li>
+    <% end %>
+  </ol>
+</details>
+</div>

@@ -1,5 +1,6 @@
+<%# locals: (question:, last: false) %>
 <li id="<%= dom_id(question) %>" class="mb-4">
-  <p class="fw-semibold mb-2"><%= question.content %></p>
+  <p class="assistant-question"><span class="visually-hidden"><%= t("assistant.workspace.you") %></span> <%= question.content %></p>
   <% if question.pending? %>
     <p class="assistant-waiting" role="status">
       <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> <%= t("assistant.waiting") %>
@@ -7,10 +8,22 @@
   <% elsif question.failed? %>
     <p class="alert alert-danger" role="alert"><%= t("assistant.reasons.#{Assistant::Reason.of(question)}") %></p>
   <% else %>
+    <p class="assistant-author"><%= t("assistant.workspace.tab_chat") %></p>
     <%= render "assistant_conversations/answer", question: question, answer: question.answer %>
     <%# In a refusal only what the system validated is shown, never what the model wrote. %>
     <% if question.proposal && (question.proposal["applicable"] || !question.answer["refusal"]) %>
       <%= render "assistant_conversations/proposal", question: question %>
     <% end %>
+  <% end %>
+  <%# Under the last answer only, and never after a refusal (LY3-15, LY3-17). %>
+  <% if last && @panel_deck && !question.pending? && !question.failed? && !question.answer["refusal"] %>
+    <div class="assistant-shortcuts">
+      <% replies = [ (t("assistant.workspace.replies.alternatives", card: question.answer["cards"].first["card"], deck: @panel_deck.name) if question.answer["cards"].present?),
+                     t("assistant.workspace.replies.twda", deck: @panel_deck.name) ].compact %>
+      <% replies.each do |text| %>
+        <%= render Components::ButtonComponent.new(text, variant: :secondary, size: :sm, class: "assistant-reply",
+              data: { action: "assistant#fill", assistant_text_param: text }) %>
+      <% end %>
+    </div>
   <% end %>
 </li>

@@ -74,8 +74,12 @@ module CardsHelper
   end
 
   # "Action/Combat": each type with its svg, in one piece of text (LAY-38).
+  # The KRCG svgs carry no margin (LY3-31): the gap of this box parts them from each other and
+  # from their name, without adding text. No icon, no box.
+  def icon_label(icon, text) = icon.present? ? tag.span(safe_join([ icon, text ].compact), class: "icon-label") : text
+
   def card_type_with_icons(card_type)
-    safe_join(card_type.to_s.split("/").map { safe_join([ card_type_icon(_1.strip), _1 ]) }, "/")
+    safe_join(card_type.to_s.split("/").map { icon_label(card_type_icon(_1.strip), _1) }, "/")
   end
 
   # For the views that have the discipline's name, not its abbreviation; inferior symbol.
@@ -157,7 +161,10 @@ module CardsHelper
     when :type then card.library? ? card.card_type.split("/").filter_map { card_type_icon(_1.strip) } : []
     else []
     end
-    safe_join(icons) if icons.any?
+    return if icons.blank?
+
+    # The clan glyphs are spaced by a margin; the KRCG svgs have none, so their box parts them.
+    key == :type ? icon_label(safe_join(icons), nil) : safe_join(icons)
   end
 
   # A crypt card's text as printed: the leading "<sect> <title>:" clause of the first line (up to

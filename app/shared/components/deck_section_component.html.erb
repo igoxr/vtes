@@ -51,7 +51,7 @@
       <% end %>
       <ul class="list-unstyled deck-detail-list">
         <% box.lines.each do |line| %>
-          <li class="<%= class_names("deck-line", ("deck-line--owner" if line.actions)) %>">
+          <%= tag.li id: line.id, class: class_names("deck-line", ("deck-line--owner" if line.actions), ("deck-line--highlighted" if line.highlighted)) do %>
             <% unless line.actions %>
               <span class="<%= class_names("deck-line-count", ("deck-line-count--many" if line.count.to_i > 1)) %>"><%= line.count %>x</span>
             <% end %>
@@ -88,14 +88,14 @@
             <% if line.types.any? %><%= tag.span class: "deck-line-types" do %>
               <% line.types.each do |type| %>
                 <% icon = Components::KrcgIconComponent.card_type(type) %>
-                <%= render Components::BadgeComponent.new(safe_join([ (render(icon) if icon), type ]), variant: :outline,
+                <%= render Components::BadgeComponent.new(helpers.icon_label((render(icon) if icon), type), variant: :outline,
                       class: class_names("deck-detail-type", type_class(type), ("visually-hidden" if quiet), ("deck-detail-type--single" if line.types.size == 1))) %>
               <% end %>
             <% end %><% end %>
             <% if line.code %><span class="deck-line-code"><%= line.code %></span><% end %>
             <%= tag.span("— #{line.comment}", class: "deck-line-comment") if line.comment.present? %>
             <%= line.actions %>
-          </li>
+          <% end %>
         <% end %>
       </ul>
       <% if grouped %></div><% end %>

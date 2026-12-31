@@ -3,7 +3,21 @@
 Histórico das versões do VTES, escrito para quem usa o sistema. Cada versão tem um número X.Y.Z e
 os itens agrupados em Adicionado, Modificado, Corrigido e Segurança.
 
-## 0.6.2
+## 0.6.3
+
+### Adicionado
+
+- Na tela do assistente, o deck aparece ao lado da conversa e é possível aumentar, diminuir e excluir cartas sem sair dela.
+- O histórico de conversas abre numa gaveta, e há atalhos de perguntas e respostas rápidas.
+
+### Modificado
+
+- Só o conteúdo da página rola: o topo, o menu e o rodapé ficam no lugar.
+- A tela do assistente ganhou um novo visual, com as respostas separadas em blocos, as fontes recolhidas e as cartas sugeridas com miniatura. No celular, conversa e deck ficam em abas.
+- As disciplinas aparecem sem moldura, e os ícones de disciplina e de tipo ficaram mais compactos em todo o sistema.
+- O selo da versão, os créditos e o botão do rodapé ficaram alinhados.
+
+## 0.6.2 - 2026-12-30 14:42
 
 ### Modificado
 

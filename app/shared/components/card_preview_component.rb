@@ -36,7 +36,7 @@ module Components
         return helpers.crypt_line_disciplines(card) if card.crypt?
 
         names = card.card_discipline_requirements.map { _1.discipline.name }.uniq.sort
-        safe_join(names.map { |name| safe_join([ helpers.discipline_name_icon(name), name ]) }, ", ")
+        safe_join(names.map { |name| helpers.icon_label(helpers.discipline_name_icon(name), name) }, ", ")
       end
   end
 end
