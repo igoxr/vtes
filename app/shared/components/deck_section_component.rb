@@ -24,8 +24,9 @@ module Components
     # `clan` shows the vampire's clans in the line. `actions` (HTML) takes the place of the count and
     # is drawn at the end of the line (LAY-103): the owner's controls of a deck line.
     # `retired` marks the card of a user's deck line (SRC-25); TWDA and precon lists leave it off.
-    Line = Data.define(:count, :name, :href, :note, :types, :comment, :card, :preview, :code, :quiet_types, :clan, :actions, :retired) do
-      def initialize(count:, name:, href: nil, note: nil, types: [], comment: nil, card: nil, preview: nil, code: nil, quiet_types: false, clan: true, actions: nil, retired: false) = super
+    # `id` and `highlighted` let another part of a page point at the line (LY3-12).
+    Line = Data.define(:count, :name, :href, :note, :types, :comment, :card, :preview, :code, :quiet_types, :clan, :actions, :retired, :id, :highlighted) do
+      def initialize(count:, name:, href: nil, note: nil, types: [], comment: nil, card: nil, preview: nil, code: nil, quiet_types: false, clan: true, actions: nil, retired: false, id: nil, highlighted: false) = super
     end
 
     # Icon tile of each section heading.

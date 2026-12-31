@@ -3261,3 +3261,18 @@
       grid-template-columns: 15rem minmax(0, 1fr);
     }
   }
+
+/* The deck panel is one narrow column (LY3-11): the line wraps and its controls take their own row. */
+.assistant-deck .deck-line {
+  flex-wrap: wrap;
+}
+
+.assistant-deck .deck-line-controls {
+  margin-inline-start: auto;
+}
+
+.deck-line--highlighted {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}

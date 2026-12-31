@@ -35,7 +35,8 @@ module AssistantPage
     def load_panel_lines
       lines = @panel_deck.lines.sort_by { [ _1.card.name.downcase, _1.card.crypt_group.to_s, _1.card.advanced? ? 1 : 0 ] }
       @deck_cards = lines.index_by(&:card_id)
-      @panel_summary = Deck::ListSummary.new(lines.map { list_entry(_1) })
+      summary = Deck::ListSummary.new(lines.map { list_entry(_1) })
+      @panel_entries = %w[crypt library].to_h { [ _1, summary.section(_1) ] }
     end
 
     def workspace_path(conversation, **extra)

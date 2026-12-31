@@ -51,7 +51,7 @@
       <% end %>
       <ul class="list-unstyled deck-detail-list">
         <% box.lines.each do |line| %>
-          <li class="<%= class_names("deck-line", ("deck-line--owner" if line.actions)) %>">
+          <%= tag.li id: line.id, class: class_names("deck-line", ("deck-line--owner" if line.actions), ("deck-line--highlighted" if line.highlighted)) do %>
             <% unless line.actions %>
               <span class="<%= class_names("deck-line-count", ("deck-line-count--many" if line.count.to_i > 1)) %>"><%= line.count %>x</span>
             <% end %>
@@ -95,7 +95,7 @@
             <% if line.code %><span class="deck-line-code"><%= line.code %></span><% end %>
             <%= tag.span("— #{line.comment}", class: "deck-line-comment") if line.comment.present? %>
             <%= line.actions %>
-          </li>
+          <% end %>
         <% end %>
       </ul>
       <% if grouped %></div><% end %>

@@ -3,7 +3,23 @@
 <% deck = @panel_deck %>
 <% deck_open = @panel == "deck" %>
 <% history_open = @panel == "history" %>
-<div class="assistant-page">
+<% sections = [] %>
+<% if deck %>
+  <% chat = conversation&.id || "new" %>
+  <% sections = @panel_entries.map do |kind, entries|
+       lines = entries.map do |entry|
+         line = @deck_cards.fetch(entry.card.id)
+         Components::DeckSectionComponent::Line.new(
+           count: entry.quantity, name: entry.name, href: card_path(entry.card), types: entry.types, preview: entry.card,
+           card: (entry.card if entry.kind == "crypt"), quiet_types: true, retired: entry.card.retired_at.present?,
+           id: "deck-line-#{entry.card.id}", highlighted: params[:highlight] == entry.card.id.to_s,
+           actions: render("decks/line_controls", deck:, line:, list: { chat: }))
+       end
+       Components::DeckSectionComponent::Section.new(id: "panel-#{kind}", kind:, lines:, count: entries.sum(&:quantity),
+         title: t("deck_detail.sections.#{kind}", count: entries.sum(&:quantity)))
+     end %>
+<% end %>
+<div class="assistant-page" data-controller="card-preview" data-action="keydown.esc@window->card-preview#hide">
   <div class="assistant-frame">
     <header class="assistant-header">
       <h1 class="h3 mb-0"><%= title %></h1>
@@ -82,8 +98,13 @@
       <% if deck %>
         <aside class="assistant-deck card" aria-label="<%= t("assistant.workspace.deck_panel") %>">
           <h2 class="h5"><%= link_to deck.name, deck_path(deck) %></h2>
+          <% sections.each do |section| %>
+            <%= render Components::DeckSectionComponent.new(section:) %>
+          <% end %>
         </aside>
       <% end %>
     </div>
   </div>
+  <%# Outside the frame: a fixed panel inside a container or a blurred box would be placed by it. %>
+  <%= render Components::CardPreviewComponent.new(entries: sections.flat_map { Components::DeckSectionComponent.new(section: _1).previews }) %>
 </div>
