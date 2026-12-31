@@ -14,7 +14,7 @@ module AssistantPage
     def load_conversation(conversation)
       @conversation = conversation
       Assistant::Retention.new(settings: assistant_settings).expire(conversation.questions)
-      @questions = conversation.questions.to_a
+      @questions = conversation.questions.includes(:attachment).to_a
     end
 
     # What surrounds the chat (LY3-08..20): the history, of the deck's conversations or of all of

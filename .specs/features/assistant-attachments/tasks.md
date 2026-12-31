@@ -10,7 +10,7 @@ Cada requisito tem ao menos um teste cujo nome começa pelo ID. `<m>` é `test/m
 
 ## Slices
 
-- [ ] **S1** Anexar um .txt, guardar e ver o nome na pergunta - ATT-01, ATT-02, ATT-08, ATT-09, ATT-34
+- [x] **S1** Anexar um .txt, guardar e ver o nome na pergunta - ATT-01, ATT-02, ATT-08, ATT-09, ATT-34
   Where: migração `create_assistant_attachments` (só dev e teste), `db/schema.rb`, `attachment.rb`, `upload.rb` (caminho feliz, nome saneado, normalização), `ask.rb`, `assistant_questions_controller.rb`, `_form`, `_question`, `assistant_controller.js`, `_components.scss`, `IconComponent` (clipe, se faltar), locales.
   Tests: `<c>/attachments_test.rb` (01, 02, 09, 34), `<m>/upload_test.rb` (02, 08), `<i>` criado aqui com o caminho ponta a ponta (02)
   Gate also runs: `bin/rails test test/integration/layout_0_6_3_assistant_test.rb`

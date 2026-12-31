@@ -6,7 +6,8 @@ class AssistantQuestionsController < ApplicationController
     conversation = conversations.find(params[:conversation_id]) if params[:conversation_id].present?
     deck = Current.user.decks.find(params[:deck_id]) if conversation.nil? && params[:deck_id].present?
     content = params.expect(question: %i[content])[:content]
-    result = Assistant::Ask.new(user: Current.user, content:, conversation:, deck:).call
+    attachment = params.dig(:question, :attachment).presence
+    result = Assistant::Ask.new(user: Current.user, content:, conversation:, deck:, attachment:).call
 
     if result.ok?
       redirect_to assistant_conversation_path(result.question.conversation_id, **panel_params)

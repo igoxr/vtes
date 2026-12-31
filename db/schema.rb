@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -49,6 +49,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_artists_on_name", unique: true
+  end
+
+  create_table "assistant_attachments", force: :cascade do |t|
+    t.bigint "conversation_id", null: false
+    t.bigint "question_id", null: false
+    t.bigint "user_id", null: false
+    t.string "filename", null: false
+    t.integer "byte_size", null: false
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.index ["conversation_id"], name: "index_assistant_attachments_on_conversation_id"
+    t.index ["question_id"], name: "index_assistant_attachments_on_question_id", unique: true
+    t.index ["user_id"], name: "index_assistant_attachments_on_user_id"
   end
 
   create_table "assistant_conversations", force: :cascade do |t|
@@ -851,6 +864,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "assistant_attachments", "assistant_conversations", column: "conversation_id", on_delete: :cascade
+  add_foreign_key "assistant_attachments", "assistant_questions", column: "question_id", on_delete: :cascade
+  add_foreign_key "assistant_attachments", "users", on_delete: :cascade
   add_foreign_key "assistant_conversations", "decks", on_delete: :nullify
   add_foreign_key "assistant_conversations", "users"
   add_foreign_key "assistant_daily_usages", "users", on_delete: :cascade

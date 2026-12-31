@@ -1,6 +1,12 @@
 <%# locals: (question:, last: false) %>
 <li id="<%= dom_id(question) %>" class="mb-4">
   <p class="assistant-question"><span class="visually-hidden"><%= t("assistant.workspace.you") %></span> <%= question.content %></p>
+  <% if question.attachment %>
+    <p class="assistant-attachment">
+      <%= render Components::IconComponent.new(:paperclip, size: 14) %>
+      <%= question.attachment.filename.truncate(120) %> · <%= number_to_human_size(question.attachment.byte_size) %>
+    </p>
+  <% end %>
   <% if question.pending? %>
     <p class="assistant-waiting" role="status">
       <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> <%= t("assistant.waiting") %>

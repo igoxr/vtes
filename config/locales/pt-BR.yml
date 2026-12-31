@@ -1710,6 +1710,9 @@ pt-BR:
       label: "Sua pergunta"
       submit: "Perguntar"
       hint: "Enter envia · Shift+Enter quebra linha"
+      attach: "Anexar arquivo de texto"
+      attach_help: "Um arquivo .txt ou .md de até 300 KB."
+      remove: "Remover"
     refusals:
       blank: "Escreva uma pergunta."
       too_long: "A pergunta passa do máximo de %{maximum} caracteres."

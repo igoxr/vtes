@@ -3,6 +3,8 @@ module Assistant
   class Question < ApplicationRecord
     belongs_to :conversation, class_name: "Assistant::Conversation"
     belongs_to :user
+    # Without the content: pages list questions, only the job reads the text.
+    has_one :attachment, -> { select(:id, :question_id, :conversation_id, :filename, :byte_size) }, class_name: "Assistant::Attachment"
 
     enum :status, { pending: "pending", completed: "completed", failed: "failed" }
 
