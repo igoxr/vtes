@@ -22,7 +22,7 @@ A mensagem ao assistente para em 2000 caracteres (`ASSISTANT_MESSAGE_MAX_CHARS`)
 | Baixar, editar ou apagar um anexo isolado | Q4: some com a conversa |
 | Publicar o anexo na base de conhecimento ou usá-lo em outra conversa | Dado privado de um usuário |
 | Enviar o perfil de estilo do jogador ao assistente | O assistente hoje não o lê (ver Assumptions, estilo) |
-| Fluxo de exclusão de conta | Não existe no app; o anexo só precisa não sobreviver ao usuário |
+| Fluxo de exclusão de conta | Não há rota que apague conta; o anexo cai junto com a conversa |
 | Bump de versão, push, PR e deploy | Demanda própria depois da 0.6.3 (Q1); release pede autorização |
 
 ---
@@ -49,8 +49,8 @@ None - a busca no anexo roda no PostgreSQL e no processo do app, sem terceiro no
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
 | Q6 Como buscar os trechos | Busca por palavras (léxica), sem embedding do anexo | Medido em 2026-12-31 nesta máquina de desenvolvimento, só CPU, texto sintético: 64 trechos de 600 caracteres em 162 s com `qwen3-embedding:4b`. O relato (cerca de 200 trechos) levaria cerca de 8 min e 300 KB cerca de 20 min, contra 600 s de prazo da pergunta. A máquina de produção não foi medida | n |
-| Q7 Resposta parcial no caso de aceite | Aceita resposta baseada em trechos, com o aviso "N de M trechos" e sempre o primeiro e o último trecho do arquivo | "Jogar poucas ações foi pontual?" pede a partida inteira; o modelo local lê uma fração pequena | n |
-| Q8 Espaço no modelo local | 12000 caracteres de contexto quando há anexo (6000 sem anexo); chave própria fica em 16000; o anexo usa até metade do que sobra do deck | O deck nunca é cortado e disputa o mesmo espaço. Cabe nos 8192 tokens configurados no Ollama; a resposta fica mais lenta | n |
+| Q7 Resposta parcial no caso de aceite | Aceita resposta baseada em trechos, com o aviso "N de M trechos" e sempre o primeiro e o último trecho do arquivo | Com um deck de 102 cartas (1290 caracteres) e a regra da ATT-22, o modelo local lê cerca de 8 de 200 trechos (4%); chave própria, cerca de 12 (6%) | n |
+| Q8 Espaço no modelo local | 12000 caracteres de contexto quando há anexo (6000 sem anexo); chave própria fica em 16000; o anexo fica com metade do que sobra do deck | Medido no `qwen3:4b` local, só CPU: 12000 caracteres mais o prompt dão 3946 tokens (cabem em 8192 com os 700 de saída), 148 s de leitura e cerca de 2,7 tokens/s de saída, até uns 7 min numa resposta cheia, contra 10 min de prazo. Com 6000 são 3 trechos (1,5%) | n |
 | Q9 Perguntas seguintes | Usam o anexo mais recente da conversa | Evita reenviar o arquivo | n |
 | Q10 Retenção de 90 dias | O anexo é apagado junto da pergunta que o trouxe, mesmo que a conversa continue | Mantém a promessa de retenção; Q4 fala só de apagar a conversa | n |
 | Q11 Rótulo de um fato tirado do anexo | Continua "fato", com a fonte marcada "Seu anexo"; nunca vale como regra | É o registro da própria partida, e o trecho fica na tela para conferir | n |
@@ -59,9 +59,10 @@ None - a busca no anexo roda no PostgreSQL e no processo do app, sem terceiro no
 | Estilo (Q14) | "Seu estilo de pressão" vem da estratégia do deck ligado e do texto da pergunta | O assistente não lê `StyleProfile` | n |
 | Formato e idioma do relato (Q15) | Texto puro por linhas, em inglês ou português; a busca usa a pergunta original e a reescrita em inglês | A conversa 4 não existe no banco local | n |
 | Codificação (Q16) | Arquivo que não é UTF-8 é recusado, sem conversão | O pedido exige UTF-8 | n |
-| 300 KB | 307200 bytes; um arquivo desse tamanho exato é aceito | Convenção 1 KB = 1024 bytes | y - Q5 delegated |
+| Q17 300 KB | 307200 bytes; um arquivo desse tamanho exato é aceito | Q5 fixa 300 KB; a leitura de 1 KB = 1024 bytes é minha | n |
+| Q18 O que nunca pode acontecer | N1 a N8 da tabela `Must never` | Lista proposta, o dono pode acrescentar | n |
 
-**Open questions:** Q6, Q7, Q8, Q9, Q10, Q11, Q12, Q13, Q14 (estilo), Q15 (formato do relato), Q16 (codificação).
+**Open questions:** Q6, Q7, Q8, Q9, Q10, Q11, Q12, Q13, Q14 (estilo), Q15 (formato do relato), Q16 (codificação), Q17, Q18.
 
 ## Answers
 
@@ -111,13 +112,14 @@ Resposta do dono, transmitida pelo coordenador nesta demanda: "aceito as recomen
 5. **ATT-15** The system SHALL manter o anexo e seus trechos fora de `knowledge_chunks` e da busca da base.
 6. **ATT-16** The system SHALL enviar os trechos somente dentro do bloco de dados delimitado, com os delimitadores removidos do conteúdo, nunca na instrução de sistema nem na chamada de classificação, e sem o nome do arquivo.
 7. **ATT-17** WHEN há anexo THEN the system SHALL dar aos trechos ids próprios (`A1`, `A2`…), distintos de documentos e deck, e dizer no prompt que eles são o relato do usuário, atualizando `Prompts::VERSION`.
-8. **ATT-18** IF uma parte da resposta enuncia regra do jogo, ou a pergunta é de regra ou ruling, e suas fontes oficiais não existem THEN the system SHALL descartá-la mesmo que cite o anexo, e não usar o anexo em conflitos entre fontes.
+8. **ATT-18** IF uma parte enuncia regra do jogo, ou a pergunta é de regra ou ruling, e a parte não cita fonte oficial THEN the system SHALL descartá-la, mesmo que cite o anexo, e SHALL não usar o anexo em conflitos entre fontes.
 9. **ATT-19** WHEN a resposta a uma pergunta com anexo propõe mudanças no deck THEN the system SHALL aplicá-las só pela confirmação do dono já existente.
 10. **ATT-20** WHEN uma parte chamada "fato" cita um trecho do anexo THEN the system SHALL mantê-la como "fato".
 11. **ATT-21** WHEN o sistema responde uma pergunta com anexo THEN the system SHALL consumir uma unidade de cota e fazer no máximo `ASSISTANT_MAX_LLM_CALLS` chamadas, dentro do mesmo prazo total.
-12. **ATT-22** WHEN o contexto passa do limite (12000 caracteres no modelo local com anexo, 16000 com chave própria) THEN the system SHALL cortar primeiro o histórico, depois os trechos da base do último para o primeiro, mantendo o anexo em até metade do que sobra do deck, e marcar a resposta como reduzida.
-13. **ATT-28** IF o deck não deixa espaço para o primeiro e o último trecho THEN the system SHALL falhar a pergunta com o motivo de contexto grande demais, devolvendo a cota.
+12. **ATT-22** WHEN o contexto passa do limite (12000 caracteres no modelo local com anexo, 16000 com chave própria) THEN the system SHALL cortar o histórico, depois os trechos da base do último para o primeiro até restar um, reservando ao anexo metade (arredondada para baixo) de limite menos deck, e marcar a resposta como reduzida.
+13. **ATT-28** IF a reserva do anexo (metade de limite menos deck) não comporta o primeiro e o último trecho THEN the system SHALL falhar a pergunta com o motivo de contexto grande demais, devolvendo a cota.
 14. **ATT-29** WHEN uma pergunta sem arquivo novo é feita numa conversa que tem anexo THEN the system SHALL usar o anexo mais recente da conversa, sob as mesmas regras.
+15. **ATT-32** WHEN há anexo, a base não devolve nada e a pergunta não é de regra nem de ruling (inclusive intenção não identificada) THEN the system SHALL chamar o modelo só com o anexo e o deck.
 
 **Independent Test**: numa conversa ligada a um deck, anexar o relato e perguntar se jogar poucas ações foi pontual ou aponta falha do deck; a resposta cita trechos `A` e diz quantos foram lidos.
 
@@ -131,11 +133,12 @@ Resposta do dono, transmitida pelo coordenador nesta demanda: "aceito as recomen
 
 1. **ATT-23** WHEN a tela mostra nome ou trecho do anexo THEN the system SHALL exibi-lo como texto puro escapado, preservando as quebras de linha, sem interpretar HTML nem Markdown e sem criar links.
 2. **ATT-30** WHEN uma resposta usou o anexo THEN the system SHALL mostrar "N de M trechos do anexo lidos" e a lista desses trechos, cada um com "Seu anexo", o intervalo de linhas e o texto vindo do arquivo guardado, inclusive quando a resposta é recusada.
-3. **ATT-31** WHERE o usuário tem chave própria ativa, the system SHALL dizer junto do controle de anexar que trechos do arquivo vão ao provedor dessa chave.
-4. **ATT-24** IF um usuário pede conversa, pergunta ou anexo de outro THEN the system SHALL responder como inexistente, e a busca de trechos SHALL ler somente o anexo da conversa da própria pergunta.
-5. **ATT-25** The system SHALL deixar conteúdo e nome do anexo fora dos logs, das mensagens de erro, dos argumentos de job e do campo `diagnostic` (só contagens).
-6. **ATT-26** WHEN a conversa é apagada THEN the system SHALL apagar seus anexos pelo banco (cascata), sem depender de callbacks, e nenhum anexo SHALL sobreviver ao registro do usuário.
-7. **ATT-27** WHEN a limpeza de retenção apaga uma pergunta THEN the system SHALL apagar o anexo que ela trouxe.
+3. **ATT-33** WHEN uma resposta é gravada THEN the system SHALL guardar de cada trecho do anexo só o id e o intervalo de linhas, sem o texto, e a tela SHALL mostrar "Anexo já apagado" quando ele não existe mais.
+4. **ATT-31** WHERE o usuário tem chave própria ativa, the system SHALL dizer junto do composer que trechos vão ao provedor dessa chave, tanto no controle de anexar quanto numa conversa que já tem anexo.
+5. **ATT-24** IF um usuário pede conversa, pergunta ou anexo de outro THEN the system SHALL responder como inexistente, e a busca de trechos SHALL ler somente o anexo da conversa da própria pergunta.
+6. **ATT-25** The system SHALL deixar conteúdo e nome do anexo fora dos logs, das mensagens de erro, dos argumentos de job e do campo `diagnostic` (só contagens).
+7. **ATT-26** WHEN a conversa é apagada THEN the system SHALL apagar seus anexos pelo banco (cascata), sem depender de callbacks.
+8. **ATT-27** WHEN a limpeza de retenção apaga uma pergunta THEN the system SHALL apagar o anexo que ela trouxe.
 
 **Independent Test**: apagar a conversa e conferir que não há anexo no banco; outro usuário recebe "não encontrado".
 
