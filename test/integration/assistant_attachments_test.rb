@@ -98,6 +98,7 @@ class AssistantAttachmentsTest < ActionDispatch::IntegrationTest
       question = attached("relato zzqx", intent_name:)
 
       assert_equal [ 1, true, nil ], [ chat_calls.size, question.answer["refusal"], question.answer["attachment"] ], intent_name
+      assert_nil question.diagnostic["excerpts_sent"], "nothing was sent"
     end
   end
 end

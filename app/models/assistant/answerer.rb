@@ -70,7 +70,7 @@ module Assistant
                               attachment:, queries: [ @question.content, query ])
         # The file is evidence for anything but a rule (ATT-32).
         called = result.hits.any? || !Guard::STRICT.include?(intent) || (attachment.present? && !RULES_INTENTS.include?(intent))
-        if (sent = context.excerpts)
+        if called && (sent = context.excerpts)
           @diagnostic.merge!("excerpts_sent" => sent["excerpts"].size, "excerpts_total" => sent["total"])
         end
         reply = called ? generate(context) : Reply::EMPTY
