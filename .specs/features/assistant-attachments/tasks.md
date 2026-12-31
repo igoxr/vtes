@@ -15,7 +15,7 @@ Cada requisito tem ao menos um teste cujo nome começa pelo ID. `<m>` é `test/m
   Tests: `<c>/attachments_test.rb` (01, 02, 09, 34), `<m>/upload_test.rb` (02, 08), `<i>` criado aqui com o caminho ponta a ponta (02)
   Gate also runs: `bin/rails test test/integration/layout_0_6_3_assistant_test.rb`
   Commit: `feat(assistant): anexar um arquivo de texto à pergunta`
-- [ ] **S2** Apagar junto e não vazar - ATT-15, ATT-25, ATT-26, ATT-27
+- [x] **S2** Apagar junto e não vazar - ATT-15, ATT-25, ATT-26, ATT-27
   Where: `filter_parameter_logging.rb`, `ask.rb` (`logger.silence`), `question.rb`.
   Tests: `<m>/attachment_test.rb` (15, 26, 27), `<i>` (25: log em debug e args do job; o `diagnostic` é provado na S5)
   Commit: `feat(assistant): anexo some com a conversa e fica fora dos logs`

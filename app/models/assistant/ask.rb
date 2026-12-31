@@ -54,9 +54,13 @@ module Assistant
         nil
       end
 
+      # The SQL log at debug level would print the file (ATT-25).
       def attach(question)
-        Attachment.create!(conversation: question.conversation, question:, user: @user, filename: @file.filename,
-                           byte_size: @file.byte_size, content: @file.content)
+        create = proc do
+          Attachment.create!(conversation: question.conversation, question:, user: @user, filename: @file.filename,
+                             byte_size: @file.byte_size, content: @file.content)
+        end
+        ActiveRecord::Base.logger ? ActiveRecord::Base.logger.silence(&create) : create.call
       end
 
       def enqueue(question)
