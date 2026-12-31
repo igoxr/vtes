@@ -315,6 +315,15 @@ class Layout063AssistantTest < ActionDispatch::IntegrationTest
     assert_no_match(/\.assistant-layout(--deck)?>(\.card|\.assistant-deck)[^{}]*\{[^}]*overflow/, css)
   end
 
+  test "LY3-27 the chat messages take the panel's width and only the thread drops the global measure" do
+    get assistant_conversation_path(conversation)
+
+    assert_select ".assistant-scroll li > p.assistant-question"
+    assert_includes css, ".assistant-scroll :where(li,dd,p:not(.assistant-question)){max-width:none}"
+    assert_includes css, "p,li,dd{max-width:72ch}"
+    assert_match(/\.assistant-question\{[^}]*max-inline-size:86%/, css)
+  end
+
   private
     def suggestion(*names) = reply(parts: [ part("Sugiro") ], cards: names)
 

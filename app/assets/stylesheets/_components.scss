@@ -3429,6 +3429,12 @@
   font-size: var(--text-xs);
 }
 
+/* The global 72ch measure of p, li and dd would hold each message to a column; in the thread they
+   take the panel's width, and the question stays a bubble (LY3-27). */
+.assistant-scroll :where(li, dd, p:not(.assistant-question)) {
+  max-width: none;
+}
+
 .assistant-question {
   inline-size: fit-content;
   max-inline-size: 86%;
