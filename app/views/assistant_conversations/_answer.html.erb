@@ -25,6 +25,12 @@
         <% end %>
       <% end %>
     </p>
+    <% if (read = answer["attachment"]) && part["sources"].any? { citations.dig(_1, "level") == "anexo" } %>
+      <% counted = t("assistant.answer.excerpts_read", count: read["total"], read: read["excerpts"].size) %>
+      <p class="assistant-attachment-partial small text-body-secondary mb-0">
+        <%= read["excerpts"].size < read["total"] ? t("assistant.answer.partial", read: counted) : "#{counted}." %>
+      </p>
+    <% end %>
     </div>
   <% end %>
 

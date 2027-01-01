@@ -38,7 +38,10 @@ module Assistant
         return if part["kind"] == "fato" && sources.empty?
 
         kind = part["kind"]
-        kind = "opiniao" if kind == "fato" && !official && !datum && !attached
+        kind = "opiniao" if kind == "fato" && !official && !datum
+        # Nothing said from the user's file can be checked by code, so it is never
+        # a fact, nor passed off as an opinion of ours (ATT-20).
+        kind = "inferencia" if attached
         { "kind" => kind, "text" => part["text"], "sources" => sources.map(&:id) }
       end
 

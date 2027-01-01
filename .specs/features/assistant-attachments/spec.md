@@ -70,7 +70,8 @@ Resposta do dono, transmitida pelo coordenador nesta demanda: "aceito as recomen
 - Q8 12000 caracteres no modelo local com anexo: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-22, ATT-28
 - Q9 perguntas seguintes usam o anexo mais recente: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-29
 - Q10 o anexo é apagado com a pergunta aos 90 dias: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-27, ATT-33
-- Q11 fato do anexo continua "fato", nunca regra: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-18, ATT-20
+- Q11 fato do anexo (revisada em 2026-12-31): "Rotular como Inferência, com fonte "Seu anexo" e aviso de leitura parcial; Fato só para o que o código confere" - criteria ATT-18, ATT-20 (substitui a opção A, que mantinha "fato"; o código não confere nenhuma afirmação sobre a partida, então nenhum "Fato" vem do anexo)
+- Q20 testar na porta 3100 antes do fechamento: "Não, seguir direto para o fechamento 0.7.0 e o Verifier" - Out of Scope
 - Q12 tela mostra todos os trechos lidos, inclusive em recusa: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-30
 - Q13 com chave própria os trechos vão ao provedor, com aviso: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - criteria ATT-31
 - Q14 estilo vem da estratégia do deck e da pergunta: "Spec ATT-01..33 aprovada pelo dono; respostas Q7-Q13 nas recomendações; padrões Q6, Q11, Q12, Q14-Q18 opção A" (opção A) - Out of Scope
@@ -120,7 +121,7 @@ Resposta do dono, transmitida pelo coordenador nesta demanda: "aceito as recomen
 7. **ATT-17** WHEN há anexo THEN the system SHALL dar aos trechos ids próprios (`A1`, `A2`…), distintos de documentos e deck, e dizer no prompt que eles são o relato do usuário, atualizando `Prompts::VERSION`.
 8. **ATT-18** IF uma parte enuncia regra do jogo, ou a pergunta é de regra ou ruling, e a parte não cita fonte oficial THEN the system SHALL descartá-la, mesmo que cite o anexo, e SHALL não usar o anexo em conflitos entre fontes.
 9. **ATT-19** WHEN a resposta a uma pergunta com anexo propõe mudanças no deck THEN the system SHALL aplicá-las só pela confirmação do dono já existente.
-10. **ATT-20** WHEN uma parte chamada "fato" cita um trecho do anexo THEN the system SHALL mantê-la como "fato".
+10. **ATT-20** WHEN uma parte da resposta cita um trecho do anexo THEN the system SHALL apresentá-la como "Inferência", nunca como "Fato", com a fonte "Seu anexo" e o aviso "N de M trechos do anexo lidos", precedido de "Leitura parcial" quando N é menor que M.
 11. **ATT-21** WHEN o sistema responde uma pergunta com anexo THEN the system SHALL consumir uma unidade de cota e fazer no máximo `ASSISTANT_MAX_LLM_CALLS` chamadas, dentro do mesmo prazo total.
 12. **ATT-22** WHEN o contexto passa do limite (12000 caracteres no modelo local com anexo, 16000 com chave própria) THEN the system SHALL cortar o histórico, depois os trechos da base do último para o primeiro até restar um, reservando ao anexo metade (arredondada para baixo) de limite menos deck, e marcar a resposta como reduzida.
 13. **ATT-28** IF a reserva do anexo (metade de limite menos deck) não comporta o primeiro e o último trecho THEN the system SHALL falhar a pergunta com o motivo de contexto grande demais, devolvendo a cota.

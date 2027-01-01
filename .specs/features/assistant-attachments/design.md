@@ -88,7 +88,9 @@ Uma PORO sem banco, com as três regras sobre trechos.
 ### Assistant::Guard
 
 - A isenção de `rule` vale só para parte que cita dado do deck **e nenhum anexo**: `rule` sem fonte oficial é descartada com `[D1, A3]`, com teste nesse par; `RULES` segue exigindo fonte oficial (ATT-18).
-- A troca de "fato" para "opiniao" passa a poupar partes que citam anexo (ATT-20).
+- Parte que cita anexo sai sempre como `inferencia` (ATT-20), mesmo citando também dado do deck ou fonte oficial; a regra "rule" é julgada antes, sem mudança.
+- **O que o código consegue conferir:** que o id `A#` citado é um trecho que foi enviado, e que o texto mostrado é o do arquivo guardado. Nada disso confere a frase do modelo sobre a partida (contagem, sequência, causa); por isso nenhum "Fato" vem do anexo. Conferir citação literal foi descartado: uma linha copiada não prova a afirmação em volta dela.
+- A parte que cita anexo leva embaixo o aviso de leitura (`excerpts_read`, com "Leitura parcial:" quando N < M), calculado de `answer["attachment"]`, e continua valendo com o anexo apagado.
 - `conflicting` rejeita `deck?` e `attachment?`.
 - Citação de anexo sai só com `{"id", "level" => "anexo"}`, sem `passage` (ATT-33).
 
@@ -166,7 +168,7 @@ Recusas acontecem antes de qualquer escrita; a cota é consumida depois do anexo
 | Prazo apertado no modelo local | `ASSISTANT_LOCAL_TIMEOUT_SECONDS` 600 | 12000 caracteres: 148 s de leitura e até uns 260 s de saída, medidos aqui em CPU | Falha com o motivo de tempo e cota devolvida (já existe); limite ajustável por ambiente |
 | Tamanho do bloco no modelo local | `ASSISTANT_OLLAMA_CONTEXT_LENGTH` 8192 | 12000 caracteres mais o prompt deram 3946 tokens no `qwen3:4b` (2026-12-31); cabem com os 700 de saída | Texto com mais tokens por caractere ainda tem folga de cerca de 3500 |
 | Resposta anterior pode repetir texto do anexo no histórico | `context.rb` `history` | Paráfrase chega à classificação | É texto do modelo, dentro de `<<<DADOS`; os trechos em si não vão |
-| "fato" que cita anexo e guia fica "fato" | `guard.rb` `judge` | Afirmação de guia com rótulo forte | É o que ATT-20 pede |
+| Parte tirada do anexo sem citar `A#` | `guard.rb` `judge` | Sai sem "Seu anexo" nem aviso; como "fato" só se citar dado do deck ou fonte oficial | O código não detecta a origem de um texto; registrado para o dono |
 | Corpo de requisição sem teto no app | `AssistantQuestionsController` | Upload enorme é gravado em disco antes da recusa | `Upload` recusa pelo tamanho sem ler; teto de corpo no proxy fica fora desta demanda |
 | Página lê o texto de cada anexo citado | `_attachment_excerpts` | Até 300 KB por anexo a cada carga | Aceitável no uso de um jogador; anexos memoizados por página |
 | O gesto de remover é só de JavaScript | composer | O teste do repositório não executa JavaScript (AD-014) | O teste confere a marcação; o gesto é conferido no navegador (C4) |

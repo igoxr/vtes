@@ -33,7 +33,7 @@ Responda, por exemplo, "aceito as recomendações" ou "Q7 B, resto A". A opção
 - A: por palavras, instantânea.
 - B: por significado (embedding); cerca de 8 min para o seu relato nesta máquina, não cabe no prazo atual.
 
-**Q11. Fato tirado do anexo.**
+**Q11. Fato tirado do anexo.** (revisada em 2026-12-31: Inferência; ver spec.md `## Answers`)
 - A: aparece como "fato", fonte "Seu anexo"; nunca vale como regra.
 - B: aparece como "opinião".
 

@@ -1675,6 +1675,7 @@ pt-BR:
       attachment_lines: "Seu anexo, linhas %{first}–%{last}"
       lines: "linhas %{first}–%{last}"
       attachment_gone: "Anexo já apagado."
+      partial: "Leitura parcial: %{read}."
       excerpts_read:
         one: "%{read} de %{count} trecho do anexo lido"
         other: "%{read} de %{count} trechos do anexo lidos"

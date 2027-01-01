@@ -184,7 +184,7 @@ class Assistant::AttachmentsTest < ActionDispatch::IntegrationTest
     assert_select "##{ActionView::RecordIdentifier.dom_id(question, "A1")}", /Seu anexo · linhas 1–5.*turno 1 /m
     assert_select "a[href='##{ActionView::RecordIdentifier.dom_id(question, "A1")}'][data-action='assistant#reveal']",
                   "Seu anexo, linhas 1–5"
-    assert_select ".assistant-block--fato", text: /dado do deck/, count: 0
+    assert_select ".assistant-block--fato", count: 0
   end
 
   test "ATT-30 lists them on a refused answer too" do
@@ -216,5 +216,28 @@ class Assistant::AttachmentsTest < ActionDispatch::IntegrationTest
     assert_select ".assistant-block--attachment", /Anexo já apagado/
     assert_no_match(/conteudosigiloso/, response.body)
     assert_select "a[href$='_A1']", count: 0
+  end
+
+  test "ATT-20 the page labels what came from the file as Inferência, with Seu anexo and the partial reading" do
+    question = page_for((1..200).map { |n| "turno #{n} ".ljust(100, "x") }.join("\n"))
+    read = question.answer["attachment"]["excerpts"].size
+
+    assert_select ".assistant-block--inferencia" do
+      assert_select ".assistant-block-label", "Inferência"
+      assert_select "a", /Seu anexo, linhas/
+      assert_select ".assistant-attachment-partial", "Leitura parcial: #{read} de 40 trechos do anexo lidos."
+    end
+    assert_select ".assistant-block-label", text: "Fato", count: 0
+  end
+
+  test "ATT-20 a file read whole is not called partial, and a deleted one keeps the label" do
+    question = page_for("turno 1")
+    assert_select ".assistant-attachment-partial", "1 de 1 trecho do anexo lido."
+
+    Assistant::Attachment.delete_all
+    get assistant_conversation_path(question.conversation)
+
+    assert_select ".assistant-block--inferencia .assistant-attachment-partial", "1 de 1 trecho do anexo lido."
+    assert_select ".assistant-block--inferencia", /Seu anexo/
   end
 end

@@ -91,7 +91,7 @@ class Assistant::GuardTest < ActiveSupport::TestCase
                        part("regra guia e anexo", rule: true, sources: [ "S2", "A3" ]),
                        part("regra oficial", kind: "fato", rule: true, sources: [ "S1", "A3" ]) ], intent:)
 
-      assert_equal [ [ "fato", "regra oficial" ] ], texts(result), intent
+      assert_equal [ [ "inferencia", "regra oficial" ] ], texts(result), intent
     end
     assert_empty guard([ part("pela partida", kind: "fato", sources: [ "A3" ]) ], intent: "rules_question")["parts"]
   end
@@ -102,11 +102,20 @@ class Assistant::GuardTest < ActiveSupport::TestCase
     assert_empty guard([ part("x") ], conflicts: [ [ "A3", "S1" ] ])["conflicts"]
   end
 
-  test "ATT-20 keeps a fact that cites the file as a fact, and cites it by id and level only" do
+  test "ATT-20 shows anything drawn from the file as an inference, never as a fact" do
     with_file
-    result = guard([ part("você bloqueou pouco", kind: "fato", sources: [ "A3" ]) ], intent: "deck_analysis")
+    result = guard([ part("você bloqueou pouco", kind: "fato", sources: [ "A3" ]),
+                     part("acho pouco", kind: "opiniao", sources: [ "A3" ]),
+                     part("com o deck", kind: "fato", sources: [ "D1", "A3" ]),
+                     part("com fonte oficial", kind: "fato", sources: [ "S1", "A3" ]) ], intent: "deck_analysis")
 
-    assert_equal [ [ "fato", "você bloqueou pouco" ] ], texts(result)
-    assert_equal [ { "id" => "A3", "level" => "anexo" } ], result["citations"]
+    assert_equal [ "inferencia" ] * 4, result["parts"].map { _1["kind"] }
+    assert_equal({ "id" => "A3", "level" => "anexo" }, result["citations"].find { _1["id"] == "A3" })
+  end
+
+  test "ATT-20 leaves a fact that cites no excerpt as it was" do
+    with_file
+
+    assert_equal [ [ "fato", "do deck" ] ], texts(guard([ part("do deck", kind: "fato", sources: [ "D1" ]) ]))
   end
 end
