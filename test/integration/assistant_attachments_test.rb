@@ -66,6 +66,35 @@ class AssistantAttachmentsTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "ab" ], [ { "card" => "c", "text" => "d" } ] ], [ parsed.cards, parsed.quotes ]
   end
 
+  # The dev server broadcasts to two loggers; the owner wants no level to print the answer.
+  test "ATT-25 debug the SQL log of an answered question carries none of the reply's text" do
+    deck = @user.decks.create!(name: "Deck")
+    script(intent, reply(parts: [ part("zzresposta", sources: [ "A1" ]) ], cards: [ "zzcarta" ],
+                         quotes: [ { card: "zzcitada", text: "zzcitacao" } ], changes: [ { op: "add", card: "zzmudanca", quantity: 1 } ]))
+    question = ask(@user, "o que houve?", deck:, attachment: upload("relato")).question
+    written = logs do
+      console = StringIO.new
+      ActiveRecord::Base.logger = ActiveSupport::BroadcastLogger.new(ActiveRecord::Base.logger,
+                                                                     ActiveSupport::Logger.new(console, level: :debug))
+      Assistant::AnswerJob.perform_now(question.id)
+      assert_no_match(/zz(resposta|carta|citada|citacao|mudanca)/i, console.string)
+      Assistant::Question.count # the log is back after the job
+    end
+
+    assert_equal [ "zzresposta" ], question.reload.answer["parts"].pluck("text")
+    assert_match "SELECT COUNT", written
+    assert_no_match(/zz(resposta|carta|citada|citacao|mudanca)/i, written)
+  end
+
+  # The rewritten query is the model's text too, and a failed question stores it.
+  test "ATT-25 debug a failed question stores the model's query without logging it" do
+    question = ask(@user, "o que houve?", attachment: upload("relato")).question
+    written = logs { question.fail!(:internal, search_query: "zzconsulta") }
+
+    assert_equal "zzconsulta", question.reload.search_query
+    assert_no_match(/zzconsulta/, written)
+  end
+
   def attached(content, user: @user, **options)
     answered(user, "o que houve?", attachment: upload(content), **options)
   end

@@ -60,6 +60,7 @@ Todas as perguntas foram respondidas (`## Answers`); o texto das opções está 
 Resposta do dono, transmitida pelo coordenador nesta demanda: "aceito as recomendações nas 5 perguntas dos anexos". As cinco opções abaixo são a transcrição do coordenador.
 
 - Q19 Desfazer a escolha do arquivo: "aprovo as 9 fatias e incluir o botão de remover" - criteria ATT-34
+- Q21 log em `debug` e migração: "fecha a brecha e a migração deve ir junto com o PR" - criteria ATT-25
 - Q1 Quando: "aceito as recomendações nas 5 perguntas dos anexos" (demanda própria depois da 0.6.3, ex.: 0.7.0) - Out of Scope
 - Q2 Formatos: "aceito as recomendações nas 5 perguntas dos anexos" (só texto: .txt e .md) - criteria ATT-02, ATT-03
 - Q3 Como ler: "aceito as recomendações nas 5 perguntas dos anexos" (busca só os trechos relevantes, não resume o arquivo) - criteria ATT-11, ATT-12, ATT-21

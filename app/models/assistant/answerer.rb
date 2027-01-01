@@ -76,9 +76,10 @@ module Assistant
         reply = called ? generate(context) : Reply::EMPTY
 
         stage("validation")
-        answer = Guard.new(reply, intent:, evidence: context.evidence, banlist: Banlist.current).call
+        # Both look up in the catalog the card names the model wrote.
+        answer = Question.without_sql_log { Guard.new(reply, intent:, evidence: context.evidence, banlist: Banlist.current).call }
         note(reply, context, answer)
-        proposal = Proposal.new(deck, reply.changes, settings: @settings).call if deck
+        proposal = Question.without_sql_log { Proposal.new(deck, reply.changes, settings: @settings).call } if deck
 
         answer["attachment"] = context.excerpts if called && context.excerpts
         [ answer.merge("degraded" => result.degraded?, "reduced" => context.reduced?), proposal ]
