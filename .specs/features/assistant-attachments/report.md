@@ -128,3 +128,16 @@ Verifier independente, bump 0.7.0, CHANGELOG, migração em produção, push, PR
 - Versão 0.7.0, CHANGELOG, AD-084..086; `bin/check-version --base main`: ok.
 - Gate: `validate_spec` e `validate_tasks --strict` 0 erros; `check_proofs` 45 pass, 0 fail; `bin/ci` 2272 runs, 18158 assertions, 0 falhas, 0 erros, exit 0.
 - Falta o Verifier independente (`verifier-request.md`). A caminhada no navegador não foi repetida depois da mudança do rótulo.
+
+## Correções do Verifier (2026-12-31)
+`verification.md` deu FAIL em 63f53d5 com 2 achados; ambos corrigidos, sem nova verificação.
+
+| Achado | Commit | Teste | Antes → depois |
+| --- | --- | --- | --- |
+| ATT-06: valor em branco no campo do anexo descartava o arquivo | 6f1ff10 | `ATT-06 refuses a blank value...` (e `...empty file field`, guarda do envio sem arquivo) | 302 → 422, nada gravado, pede o arquivo de novo |
+| ATT-25: NUL na resposta do modelo levava texto ao log | 5f2f29e | `ATT-25 a NUL in the model's reply...` | erro do PostgreSQL → respondida, sem texto no log em `info` |
+
+- ATT-06: a recusa também passou a pedir o arquivo de novo quando o valor é em branco (ATT-07).
+- ATT-25: a limpeza fica em `Reply.json`, usado por `Reply.parse` e pela classificação (`query`).
+- Gate em 5f2f29e: `bin/ci` 2275 runs, 18191 assertions, 0 falhas, 0 erros, exit 0; `check_proofs` 45 pass, 0 fail; `bin/check-version --base main` ok.
+- Em aberto, decisão do dono: em `debug`, `Question#complete!` grava no SQL texto derivado do arquivo (não alterado). As demais notas do Verifier não foram tratadas.

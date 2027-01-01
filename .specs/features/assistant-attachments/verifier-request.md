@@ -2,7 +2,10 @@
 
 Leia o diff contra a `main` (`git diff main -- . ':!.specs'`), `spec.md` (ATT-01..34, `## Must never`, `## Answers`) e `design.md`. Siga `references/validate.md` da skill `tlc-spec-driven`: uma sonda descartável em `HEAD` confirma cada suspeita; só comportamento Major confirmado é finding, o resto é nota. Não corrija nada. Escreva `verification.md`.
 
-Código avaliado: `HEAD` 63f53d5 (depois dele só mudam arquivos em `.specs/`). Gate registrado: `check_proofs` 45/0, `bin/ci` 2272 runs, 0 falhas.
+Código avaliado: `HEAD` 5f2f29e (depois dele só mudam arquivos em `.specs/`). Gate registrado: `check_proofs` 45/0, `bin/ci` 2275 runs, 0 falhas.
+
+## Rodada anterior
+`verification.md` (FAIL em 63f53d5) trouxe 2 achados: ATT-06 (valor em branco descartava o arquivo; corrigido em 6f1ff10) e ATT-25 (NUL na resposta do modelo levava texto ao log; corrigido em 5f2f29e). Confira as duas correções e que o envio sem arquivo pelo navegador (`filename=""`) continua aceito. O log em `debug` de `Question#complete!` segue como está, à espera do dono.
 
 ## Como rodar
 Uma suíte por vez: `flock /tmp/vtes-test-db.lock`, banco do contêiner `vtes-db` em `127.0.0.1:5433` (`PGUSER=postgres`, senha lida de `docker inspect` dentro do comando, sem imprimir), `RAILS_ENV=test PARALLEL_WORKERS=2`; `bin/rails dartsass:build` antes. Sondas que escrevam só no banco de teste ou em um descartável.
