@@ -6,5 +6,7 @@
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc,
   # The text of a question to the assistant (AST-54).
-  "question.content"
+  "question.content",
+  # A file attached to it, name included (ATT-25).
+  "question.attachment"
 ]

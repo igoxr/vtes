@@ -3,7 +3,15 @@
 Histórico das versões do VTES, escrito para quem usa o sistema. Cada versão tem um número X.Y.Z e
 os itens agrupados em Adicionado, Modificado, Corrigido e Segurança.
 
-## 0.6.3
+## 0.7.0
+
+### Adicionado
+
+- No assistente, é possível anexar um arquivo de texto (.txt ou .md, até 300 KB) à pergunta, como o relato de uma partida, e desistir dele antes de enviar.
+- A resposta mostra os trechos lidos do arquivo e quantos existem nele; o que vier do arquivo aparece como inferência, para você conferir.
+- O arquivo é apagado junto com a conversa ou quando a pergunta que o trouxe completa 90 dias.
+
+## 0.6.3 - 2026-12-31 11:06
 
 ### Adicionado
 

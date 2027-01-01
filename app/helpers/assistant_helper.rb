@@ -10,6 +10,6 @@ module AssistantHelper
   end
 
   def citation_numbers(answer)
-    answer["citations"].to_a.reject { _1["level"].nil? }.each_with_index.to_h { [ _1["id"], _2 + 1 ] }
+    answer["citations"].to_a.reject { [ nil, "anexo" ].include?(_1["level"]) }.each_with_index.to_h { [ _1["id"], _2 + 1 ] }
   end
 end

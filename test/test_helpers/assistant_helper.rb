@@ -23,6 +23,11 @@ module AssistantHelper
     { kind:, text:, rule:, sources: }
   end
 
+  # A file as the browser sends it; the declared type is whatever the test says.
+  def upload(content, name: "partida.txt", type: "text/plain")
+    Rack::Test::UploadedFile.new(StringIO.new(content.b), type, original_filename: name)
+  end
+
   def ask(user, content = "Como começo um deck?", **options)
     Assistant::Ask.new(user:, content:, **options).call
   end

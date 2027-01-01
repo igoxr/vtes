@@ -33,7 +33,32 @@ export default class extends Controller {
 
   // The field outlives the page (turbo-permanent): clear it only once the question was taken.
   sent(event) {
+    // A refused question asks for the file again, so the choice goes either way (ATT-07).
+    this.clearFile(event.target.querySelector(".assistant-attach"))
     if (event.detail.success) document.getElementById("question_content").value = ""
+  }
+
+  picked({ target }) {
+    this.showFile(target.closest(".assistant-attach"), target.files[0]?.name)
+  }
+
+  // Only the choice goes: nothing is sent and the typed text stays (ATT-34).
+  removeFile({ currentTarget }) {
+    const box = currentTarget.closest(".assistant-attach")
+    this.clearFile(box)
+    box.querySelector("input[type=file]").focus()
+  }
+
+  clearFile(box) {
+    if (!box) return
+
+    box.querySelector("input[type=file]").value = ""
+    this.showFile(box)
+  }
+
+  showFile(box, name = "") {
+    box.querySelector(".assistant-attach-name").textContent = name
+    box.querySelector("button").hidden = !name
   }
 
   reveal({ currentTarget }) {

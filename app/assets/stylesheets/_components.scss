@@ -3475,6 +3475,7 @@
 
 .assistant-composer {
   display: flex;
+  flex-wrap: wrap;
   flex: 1 0 100%;
   align-items: end;
   gap: var(--space-2);
@@ -3488,6 +3489,60 @@
   border-color: var(--selected-border);
 }
 
+.assistant-attach {
+  display: contents;
+}
+
+.assistant-attach-button {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.assistant-attach-button:focus-within {
+  border-color: var(--selected-border);
+  box-shadow: 0 0 0 2px var(--selected-border);
+}
+
+/* Without a script the browser's own control is the one that shows what was chosen. */
+html[data-js] .assistant-attach-input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+
+.assistant-attach-chosen {
+  order: 1;
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.assistant-attach-chosen:has(.assistant-attach-name:empty) {
+  display: none;
+}
+
+.assistant-attach-name,
+.assistant-attachment {
+  overflow-wrap: anywhere;
+  font-size: var(--text-xs);
+}
+
+.assistant-attachment {
+  margin-inline-start: auto;
+  inline-size: fit-content;
+  color: var(--text-secondary);
+}
+
+.assistant-attachment-passage {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.assistant-attach-help,
 .assistant-hint {
   margin: 0;
   color: var(--text-secondary);
@@ -3620,7 +3675,8 @@ main:has(> .assistant-glass-wash) {
 }
 
 .assistant-composer .form-control {
-  flex: 1 1 auto;
+  /* Basis 0: the row wraps only for the chosen file, never for the field. */
+  flex: 1 1 0;
   min-inline-size: 0;
   border: 0;
   background: transparent;
