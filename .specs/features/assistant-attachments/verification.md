@@ -1,11 +1,38 @@
 # assistant-attachments verification
 
-verified_sha: 6307d191dbb2ddab1ea89c0d2fd44a6d51d8bdcd
+verified_sha: 75c2c66af4b96e784e66d3902183b3bc2b9d5521
 **Verdict**: PASS
-**Proofs**: `proofs.md` at 5f2f29e (regravado em 6307d19 com o mesmo resultado, 45/0, e descartado)
-**Verifier**: independent sub-agent, segunda rodada (author != verifier; não é o da primeira)
+**Proofs**: `proofs.md` em 75c2c66 (45 pass, 0 fail; regravação descartada)
+**Verifier**: independent sub-agent, terceira rodada (author != verifier; não é o das anteriores)
 
-Código avaliado: 6307d19 (depois de 5f2f29e só `.specs/`), contra a `main` 2e603cc.
+Escopo: só o delta 50e4257..75c2c66 (11350d2 código e teste, 75c2c66 docs): log em `debug` (Q21). O restante vale pela segunda rodada, abaixo.
+
+## Rodada 3: findings
+
+Nenhum.
+
+## Rodada 3: evidência
+
+- **Sonda** (descartável, fora da árvore): `BroadcastLogger` com dois destinos em `debug`, deck ligado, anexo; POST, `AnswerJob`, página, aplicação da proposta, erro do provedor, turno seguinte, `fail!` e `complete!` diretos. Marcadores no texto, conflitos, cards, quotes, changes, conteúdo e nome do arquivo: nenhum em nenhuma linha. Só o marcador da consulta reescrita aparece, em 2 SELECTs da busca por job (`Knowledge::Chunk`, `Card`).
+- **Contraprova:** com `without_sql_log` neutralizado, o job imprime o `UPDATE` com `answer` e três buscas de cartas com os nomes escritos pelo modelo. A sonda enxerga o vazamento que o delta fecha.
+- **Comportamento:** status, `answer` (sem o id do anexo), proposta, consulta e `error_kind` iguais com e sem o silêncio. `complete!` devolve `true` e depois `false`; `fail!` idem e devolve a cota uma vez só. Com dois loggers o bloco roda uma vez, e `local_level` volta a `nil`. Proposta `applicable: true` gravada; o POST de aplicação respondeu 302 com 78 SQLs (14 na não aplicável), sem conferir o conteúdo do deck. A comparação com e sem o silêncio usou só o caso de proposta não aplicável.
+- **Migração:** `db/migrate/20261231000000_create_assistant_attachments.rb` versionada; `db/schema.rb` na versão 2026_12_31_000000 com `assistant_attachments`.
+- **Gate (N3):** `bin/ci` 2277 runs, 18201 assertions, 0 falhas, 0 erros, 0 skips, exit 0; `check_proofs` 45/0; `bin/check-version --base main` ok (0.7.0).
+
+## Rodada 3: notes
+
+- **Consulta reescrita em `debug` (`HybridSearch`, não alterado): nota, não achado.** Não é conteúdo nem nome do anexo: no primeiro turno a classificação não vê o arquivo (ATT-16). Num turno seguinte o histórico pode levar paráfrase da resposta anterior à classificação, e um modelo poderia repetir um trecho na consulta; isso depende do modelo, só ocorre em `debug` (produção usa `info`) e fica fora das gravações que o delta fecha. Fechar exige o mesmo silêncio na busca, se o dono quiser.
+- `silence` esconde também linhas `debug` que não são SQL dentro de `Guard` e `Proposal`; `info`, avisos e erros seguem.
+
+## Rodada 3: não exercitado
+
+Servidor de desenvolvimento real e navegador, provedor real, base de conhecimento povoada, log do PostgreSQL, migração aplicada do zero ou em produção.
+
+---
+
+# Segunda rodada (PASS em 6307d19)
+
+O item "`debug` registra texto derivado do arquivo" foi tratado na rodada 3.
 
 ## Findings
 
