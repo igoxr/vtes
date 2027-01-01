@@ -1,6 +1,6 @@
 # assistant-attachments proofs
 
-**HEAD**: 5f2f29e
+**HEAD**: 11350d2
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 45 pass, 0 fail
@@ -58,19 +58,19 @@
 `Run all` - exit 0
 
 ```
-Assistant::AttachmentTest# ATT-26_the_database_removes_the_attachment_with_its_conversation,_with_no_callback = 0.02 s = .
-Assistant::AttachmentTest# ATT-27_the_retention_purge_removes_the_attachment_with_its_question,_keeping_newer_ones = 0.03 s = .
-Assistant::AttachmentTest# ATT-15_an_attachment_never_becomes_part_of_the_shared_knowledge_base = 0.05 s = .
-AssistantAttachmentsTest# ATT-25_neither_the_content_nor_the_file_name_reaches_the_logs_or_the_job = 0.02 s = .
-Assistant::LimitsControllerTest# AST-49_tells_the_limit_and_keeps_the_card_search_available = 0.17 s = .
-AssistantAttachmentsTest# ATT-25_a_NUL_in_the_model's_reply_is_dropped,_so_the_database_never_quotes_the_text_in_a_log = 0.03 s = .
-AssistantAttachmentsTest# ATT-32_a_rules_or_ruling_question_with_nothing_in_the_base_is_still_refused_without_asking = 0.09 s = .
-AssistantAttachmentsTest# ATT-29_a_later_question_reads_the_newest_file_of_its_own_conversation = 0.13 s = .
-AssistantAttachmentsTest# ATT-24_another_user's_conversation_is_not_found_and_their_file_is_never_read = 0.25 s = .
-AssistantAttachmentsTest# ATT-32_with_a_file_and_nothing_in_the_base,_a_strict_or_unknown_intent_still_asks_the_model = 0.06 s = .
-AssistantAttachmentsTest# ATT-02_a_file_sent_with_the_question_is_stored_with_it_and_named_on_the_page = 0.04 s = .
-AssistantAttachmentsTest# ATT-25_the_diagnostic_and_the_logs_of_an_answered_or_failed_question_carry_counts_only = 0.05 s = .
+Assistant::GuardTest# AST-13_drops_a_fact_that_cites_nothing_retrieved_and_keeps_marked_parts = 0.00 s = .
+Assistant::ApplicationsTest# AST-61_shows_before_and_after_of_each_line_with_an_Aplicar_button = 0.36 s = .
+Assistant::GoldenSetTest# AST-59_the_conversation_golden_set_routes,_refuses,_cites,_labels_authority_and_changes_no_deck = 0.49 s = .
+Assistant::ApplicationsTest# AST-65_refuses_when_a_card_of_the_proposal_was_banned_after_it_was_made = 0.41 s = .
+Assistant::ApplicationsTest# AST-66_applies_once,_however_many_times_it_is_confirmed = 0.49 s = .
+Assistant::ApplicationsTest# AST-62_shows_a_broken_proposal_only_as_text,_with_no_button = 1.03 s = .
+Assistant::ApplicationsTest# AST-67_keeps_the_deck_as_it_was_when_a_write_fails = 0.35 s = .
+Assistant::ApplicationsTest# AST-65_refuses_a_proposal_when_the_deck_changed_since_it_was_made = 0.38 s = .
+Assistant::ApplicationsTest# AST-63_withholds_the_button_when_the_change_adds_a_validation_error,_not_when_one_already_exists = 0.37 s = .
+Assistant::ApplicationsTest# AST-64_applies_every_change,_revalidates_and_shows_it_as_applied = 0.36 s = .
+Assistant::ApplicationsTest# AST-68_answers_404_to_whoever_is_not_the_owner_and_changes_nothing = 0.66 s = .
+Assistant::ApplicationsTest# AST-17_answers_with_the_refusal_when_no_part_remains,_proposal_or_not = 0.31 s = .
 
-Finished in 6.609976s, 22.0878 runs/s, 134.0398 assertions/s.
-146 runs, 886 assertions, 0 failures, 0 errors, 0 skips
+Finished in 13.889124s, 10.6558 runs/s, 64.5109 assertions/s.
+148 runs, 896 assertions, 0 failures, 0 errors, 0 skips
 ```

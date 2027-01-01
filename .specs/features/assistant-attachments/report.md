@@ -141,3 +141,14 @@ Verifier independente, bump 0.7.0, CHANGELOG, migração em produção, push, PR
 - ATT-25: a limpeza fica em `Reply.json`, usado por `Reply.parse` e pela classificação (`query`).
 - Gate em 5f2f29e: `bin/ci` 2275 runs, 18191 assertions, 0 falhas, 0 erros, exit 0; `check_proofs` 45 pass, 0 fail; `bin/check-version --base main` ok.
 - Em aberto, decisão do dono: em `debug`, `Question#complete!` grava no SQL texto derivado do arquivo (não alterado). As demais notas do Verifier não foram tratadas.
+
+## Log em `debug` e migração (2026-12-31, Q21)
+Substitui o item "Em aberto" acima. Commit 11350d2; não passou por verificação independente (`verification.md` cobre o código anterior).
+
+- `Question#complete!` e `#fail!` gravam sem a linha de SQL em `debug` (`Question.without_sql_log`, silêncio até `info`; avisos e erros seguem).
+- `Guard` e `Proposal` também: a busca das cartas citadas pela resposta imprimia os nomes escritos pelo modelo.
+- Testes `ATT-25 debug ...` (2): vermelhos antes, verdes depois.
+- Migração `20261231000000_create_assistant_attachments` versionada e `db/schema.rb` com a tabela, índices e 3 FKs: vão no PR. Não rodou em produção.
+- Gate em 11350d2: `bin/ci` 2277 runs, 18201 assertions, 0 falhas, 0 erros, exit 0; `check_proofs` 45 pass, 0 fail; `bin/check-version --base main` ok. CHANGELOG sem entrada: nada muda para quem usa.
+- Risco que resta: a consulta reescrita pelo modelo ainda aparece em `debug` nos SELECTs da busca e, num turno seguinte, pode repetir trecho do arquivo (`HybridSearch` não alterado).
+
