@@ -3,7 +3,13 @@
 Histórico das versões do VTES, escrito para quem usa o sistema. Cada versão tem um número X.Y.Z e
 os itens agrupados em Adicionado, Modificado, Corrigido e Segurança.
 
-## 0.7.0
+## 0.7.1
+
+### Segurança
+
+- Melhorada a privacidade dos arquivos anexados no assistente.
+
+## 0.7.0 - 2027-01-01 16:11
 
 ### Adicionado
 

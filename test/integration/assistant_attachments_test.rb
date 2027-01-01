@@ -95,6 +95,20 @@ class AssistantAttachmentsTest < ActionDispatch::IntegrationTest
     assert_no_match(/zzconsulta/, written)
   end
 
+  # The search puts the query in its SELECTs, and later turns may rewrite it from the file.
+  test "ATT-25 (consulta) the search's SQL log carries none of the model's query" do
+    script(intent("rules_question", query: "zzconsulta 6.2"), reply)
+    question = ask(@user, "o que houve?", attachment: upload("relato")).question
+    written = logs do
+      Assistant::AnswerJob.perform_now(question.id)
+      Assistant::Question.count
+    end
+
+    assert_equal [ "completed", "zzconsulta 6.2" ], question.reload.values_at(:status, :search_query)
+    assert_match "SELECT COUNT", written
+    assert_no_match(/zzconsulta/i, written)
+  end
+
   def attached(content, user: @user, **options)
     answered(user, "o que houve?", attachment: upload(content), **options)
   end
