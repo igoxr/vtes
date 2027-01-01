@@ -87,6 +87,29 @@ class Assistant::AttachmentsTest < ActionDispatch::IntegrationTest
     assert_refused "um arquivo por mensagem"
   end
 
+  def send_parts(*attachments)
+    body = [ "name=\"question[content]\"\r\n\r\no que houve?", *attachments ].map { "--x\r\nContent-Disposition: form-data; #{_1}\r\n" }
+
+    post assistant_questions_path, params: "#{body.join}--x--\r\n", headers: { "CONTENT_TYPE" => "multipart/form-data; boundary=x" }
+  end
+
+  test "ATT-06 refuses a blank value in the attachment field, alone or after a file, instead of dropping it" do
+    [ "", "  " ].each do |blank|
+      send_question(attachment: blank)
+      assert_nothing_written "O anexo não pôde ser lido"
+
+      send_parts("name=\"question[attachment]\"; filename=\"a.txt\"\r\n\r\num", "name=\"question[attachment]\"\r\n\r\n#{blank}")
+      assert_nothing_written "O anexo não pôde ser lido"
+    end
+  end
+
+  test "ATT-06 takes the question when the browser sends its empty file field" do
+    send_parts("name=\"question[attachment]\"; filename=\"\"\r\nContent-Type: application/octet-stream\r\n\r\n")
+
+    assert_redirected_to assistant_conversation_path(Assistant::Question.sole.conversation_id)
+    assert_equal 0, Assistant::Attachment.count
+  end
+
   # The refusal keeps what was typed, asks for the file again and writes nothing.
   def assert_nothing_written(message, questions: 0)
     assert_response :unprocessable_content
