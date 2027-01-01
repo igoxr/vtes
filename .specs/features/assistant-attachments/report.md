@@ -122,3 +122,9 @@ Verifier independente, bump 0.7.0, CHANGELOG, migração em produção, push, PR
 
 ## Ambiente
 `.bundle/config` e `vendor/bundle` foram copiados para o worktree (ignorados pelo git); sem eles o teste BSD-48 falha.
+
+## Fase 3 (2026-12-31)
+- Q11 revisada: parte que cita o anexo sai como "Inferência", com "Seu anexo" e a contagem de leitura; nenhum "Fato" vem do anexo. Substitui o risco 1 acima: uma contagem falsa ainda pode aparecer, agora rotulada como inferência.
+- Versão 0.7.0, CHANGELOG, AD-084..086; `bin/check-version --base main`: ok.
+- Gate: `validate_spec` e `validate_tasks --strict` 0 erros; `check_proofs` 45 pass, 0 fail; `bin/ci` 2272 runs, 18158 assertions, 0 falhas, 0 erros, exit 0.
+- Falta o Verifier independente (`verifier-request.md`). A caminhada no navegador não foi repetida depois da mudança do rótulo.

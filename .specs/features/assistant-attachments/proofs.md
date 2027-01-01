@@ -1,6 +1,6 @@
 # assistant-attachments proofs
 
-**HEAD**: 11d5602
+**HEAD**: 63f53d5
 **Tree**: clean
 **Shell**: /usr/bin/bash -o pipefail
 **Result**: 45 pass, 0 fail
@@ -58,19 +58,19 @@
 `Run all` - exit 0
 
 ```
-Assistant::ExcerptsTest# ATT-12_never_calls_the_embedding_model = 0.00 s = .
-Assistant::ExcerptsTest# ATT-11_cuts_whole_lines_into_excerpts_of_up_to_600_characters_with_their_line_ranges = 0.00 s = .
-Assistant::ExcerptsTest# ATT-13_a_file_of_one_excerpt_is_sent_once,_and_no_room_for_both_ends_gives_nothing = 0.00 s = .
-Assistant::ExcerptsTest# ATT-33_shows_the_recorded_lines_even_when_today's_cut_differs = 0.00 s = .
-Assistant::ExcerptsTest# ATT-12_ranks_by_the_words_of_the_question_and_of_the_English_query,_ignoring_case_and_accents = 0.00 s = .
-Assistant::ExcerptsTest# ATT-14_with_no_matching_word_sends_excerpts_from_along_the_file = 0.00 s = .
-Assistant::AnswersTest# AST-18_refuses_a_rules_question_with_no_passage,_without_asking_the_model_to_answer = 0.07 s = .
-Assistant::ExcerptsTest# ATT-11_slices_a_line_longer_than_an_excerpt_and_keeps_its_line_number = 0.00 s = .
-Assistant::ExcerptsTest# ATT-13_sends_the_first_and_the_last_excerpt_and_as_many_others_as_fit,_in_line_order = 0.00 s = .
-Assistant::GoldenSetTest# AST-60_reports_the_metrics_over_the_provider_and_lists_what_got_worse_since_the_last_run = 0.06 s = .
+Assistant::LimitsTest# AST-51_gives_the_quota_back_exactly_once = 0.04 s = .
+Assistant::LimitsTest# AST-53_records_how_a_completed_and_a_failed_question_were_produced = 0.07 s = .
+Assistant::LimitsTest# AST-52_runs_on_its_own_queue,_with_its_own_worker = 0.00 s = .
+Assistant::LimitsTest# AST-48_fails_an_answer_that_arrives_after_the_total_time,_and_AST-51_returns_its_quota = 0.03 s = .
+Assistant::LimitsTest# AST-50_fails_what_waited_too_long_in_the_queue_or_ran_past_its_time = 0.04 s = .
+Assistant::LimitsTest# AST-49_counts_the_day_in_the_default_zone_when_the_configured_one_does_not_exist = 0.00 s = .
+Assistant::LimitsTest# AST-54_writes_no_question_or_answer_text_to_the_log = 0.05 s = .
+Assistant::LimitsTest# AST-48_counts_the_total_time_from_the_start_of_the_job,_across_calls = 0.02 s = .
+Assistant::LimitsTest# AST-49_refuses_past_the_daily_limit_of_the_configured_zone,_saying_the_limit = 0.05 s = .
 Assistant::GoldenSetTest# AST-60_reports_a_failing_provider_by_question = 0.03 s = .
+Assistant::GoldenSetTest# AST-60_reports_the_metrics_over_the_provider_and_lists_what_got_worse_since_the_last_run = 0.06 s = .
 Assistant::GoldenSetTest# AST-59_the_conversation_golden_set_routes,_refuses,_cites,_labels_authority_and_changes_no_deck = 0.24 s = .
 
-Finished in 7.110044s, 19.6905 runs/s, 117.7208 assertions/s.
-140 runs, 837 assertions, 0 failures, 0 errors, 0 skips
+Finished in 6.727775s, 21.2552 runs/s, 126.7878 assertions/s.
+143 runs, 853 assertions, 0 failures, 0 errors, 0 skips
 ```
