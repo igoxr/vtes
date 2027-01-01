@@ -24,12 +24,23 @@ module Assistant
     def self.json(text)
       body = text.to_s.sub(%r{\A\s*<think>.*?</think>}m, "").strip.delete_prefix("```json").delete_prefix("```").delete_suffix("```")
       data = JSON.parse(body)
-      return data if data.is_a?(Hash)
+      return without_nul(data) if data.is_a?(Hash)
 
       raise Ai::Chat::Error.new(:invalid_output, code: "malformed")
     rescue JSON::ParserError
       raise Ai::Chat::Error.new(:invalid_output, code: "malformed")
     end
+
+    # PostgreSQL stores no NUL and quotes the text around it in its error (ATT-25).
+    def self.without_nul(value)
+      case value
+      when Hash then value.to_h { |key, item| [ key, without_nul(item) ] }
+      when Array then value.map { without_nul(_1) }
+      when String then value.delete("\u0000")
+      else value
+      end
+    end
+    private_class_method :without_nul
 
     def self.parse(text)
       data = json(text)

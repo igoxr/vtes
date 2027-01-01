@@ -15,10 +15,10 @@ class AssistantAttachmentsTest < ActionDispatch::IntegrationTest
     assert_select ".assistant-attachment", /partida\.txt/
   end
 
-  # Everything the app writes while the block runs, at the most talkative level.
-  def logs
+  # Everything the app writes while the block runs, at the most talkative level unless told otherwise.
+  def logs(level = :debug)
     out = StringIO.new
-    logger = ActiveSupport::Logger.new(out, level: :debug)
+    logger = ActiveSupport::Logger.new(out, level:)
     holders = [ Rails, ActiveRecord::Base, ActionController::Base, ActiveJob::Base ]
     before = holders.map(&:logger)
     holders.each { _1.logger = logger }
@@ -50,6 +50,20 @@ class AssistantAttachmentsTest < ActionDispatch::IntegrationTest
       assert_equal [ 1, 1 ], question.reload.diagnostic.values_at("excerpts_sent", "excerpts_total")
       assert_no_match(/conteudosigiloso|nomesigiloso/, written + question.diagnostic.to_json)
     end
+  end
+
+  # Production logs at info. PostgreSQL refuses a NUL and quotes the text around it in the error.
+  test "ATT-25 a NUL in the model's reply is dropped, so the database never quotes the text in a log" do
+    script(intent(query: "zz\u0000busca"), reply(parts: [ part("ZZCONT\u0000fim", sources: [ "A1" ]) ]))
+    question = ask(@user, "o que houve?", attachment: upload("ZZCONT fim")).question
+    written = logs(:info) { Assistant::AnswerJob.perform_now(question.id) }
+
+    assert_equal [ "ZZCONTfim" ], question.reload.answer["parts"].pluck("text")
+    assert_equal "zzbusca", question.search_query
+    assert_no_match(/ZZCONT/, written)
+
+    parsed = Assistant::Reply.parse(reply(cards: [ "a\u0000b" ], quotes: [ { card: "c\u0000", text: "\u0000d" } ]).to_json)
+    assert_equal [ [ "ab" ], [ { "card" => "c", "text" => "d" } ] ], [ parsed.cards, parsed.quotes ]
   end
 
   def attached(content, user: @user, **options)
