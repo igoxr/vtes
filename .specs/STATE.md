@@ -394,6 +394,21 @@
 - **Motivo:** dono (0.6.3): "aplica em todo o app também". AD-057 (controles preenchidos) continua valendo para o que tem cara de botão.
 - **Status:** active.
 
+### AD-084 — O anexo da pergunta é texto em tabela própria, apagado pelo banco
+- **Decisão:** o arquivo vira texto em `assistant_attachments`, preso à pergunta, à conversa e ao usuário por chaves com `on_delete: :cascade`; sem Active Storage, sem tabela de trechos e fora de `knowledge_chunks`. Os trechos são recalculados do texto a cada uso, e a resposta guarda só id e intervalo de linhas.
+- **Motivo:** `Conversation` e `Retention#purge` usam `delete_all`, que deixaria blobs órfãos; o arquivo é dado privado (spec `assistant-attachments`, Q4 e Q10). Trocar o armazenamento exige migrar os anexos.
+- **Status:** active.
+
+### AD-085 — O que o modelo tira do anexo é Inferência, nunca Fato
+- **Decisão:** parte que cita trecho do anexo é mostrada como "Inferência", com "Seu anexo" e a contagem de trechos lidos; o anexo nunca sustenta regra do jogo. "Fato" só para o que o código confere, e hoje ele não confere nenhuma afirmação sobre o anexo.
+- **Motivo:** dono (item 88), Q11 revisada: "Rotular como Inferência, com fonte "Seu anexo" e aviso de leitura parcial; Fato só para o que o código confere". Na caminhada o modelo local afirmou como fato uma contagem falsa.
+- **Status:** active.
+
+### AD-086 — Limites do anexo: 307200 bytes, um por mensagem, leitura parcial
+- **Decisão:** só `.txt` e `.md` em UTF-8, até 307200 bytes, um por mensagem. O modelo lê trechos de até 600 caracteres escolhidos por palavras, com o primeiro e o último, em até metade do espaço que o deck deixa; o contexto local sobe para 12000 caracteres quando há anexo. Sem embedding do anexo e sem chamada extra ao modelo.
+- **Motivo:** dono (item 88), Q2, Q3, Q5 e Q6 a Q8. Embedding do relato levaria cerca de 8 min na CPU medida, contra 10 min de prazo da pergunta.
+- **Status:** active.
+
 ## Testing
 
 > De `config/ci.rb`, `test/test_helper.rb` e das suítes existentes (F0–F6, mais de 900 runs); confirmado pelo usuário em 2026-12-15 ("Confirmar (Recomendada)").
