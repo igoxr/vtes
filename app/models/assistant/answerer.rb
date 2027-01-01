@@ -59,9 +59,12 @@ module Assistant
         [ INTENTS.include?(intent) ? intent : "unknown", query.first(Knowledge::Settings.current.query_max_chars) ]
       end
 
+      # The search's SELECTs carry the query, which the model may write from the file (ATT-25).
       def search(intent, query)
-        Retrieval::HybridSearch.new(query, intent: RULES_INTENTS.include?(intent) ? :rules : :general,
-                                           include_twda: TWDA_INTENTS.include?(intent)).call
+        Question.without_sql_log do
+          Retrieval::HybridSearch.new(query, intent: RULES_INTENTS.include?(intent) ? :rules : :general,
+                                             include_twda: TWDA_INTENTS.include?(intent)).call
+        end
       end
 
       # A question that demands evidence and found none is not even sent (AST-18).
